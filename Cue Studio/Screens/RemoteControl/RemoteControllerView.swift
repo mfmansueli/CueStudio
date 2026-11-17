@@ -103,7 +103,9 @@ struct RemoteControllerView: View {
                 UsageMeter(fraction: status.progress, color: Palette.acc, height: 4, animated: true)
                 HStack {
                     if status.isRecording {
-                        Label("Recording", systemImage: "record.circle")
+                        // A take going on now ("Gravando"), not the Recording settings ("Gravação"): a key of its own (LOCALIZATION.md).
+                        Label(String(inInterfaceLanguage: LocalizedStringResource("status.recording", defaultValue: "Recording")),
+                              systemImage: "record.circle")
                             .foregroundStyle(Palette.record)
                     } else {
                         Text(status.isPlaying ? "Playing" : "Paused")

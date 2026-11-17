@@ -203,6 +203,10 @@ names in **bold** stay in English in every language.
   - **Line**: the caption animation keeps `Line`; Studio's reading line chip and slider is `studio.readingLine`.
   - **Next**: the button keeps `Next`; the status of the step that comes next (first voyage, onboarding pill) is `step.next`;
     `Next: %@` is My Cue Voice's status heading and Cover studio's button is `coverStudio.next`.
+  - **Recording**: the settings (Settings › Recording, the camera sheet's tab) keep `Recording`, a noun (pt-BR *Gravação*, id
+    *Perekaman*, nl *Opname*, th *การบันทึก*, vi *Quay video*); a take going on now (the remote's state beside Playing / Paused,
+    VoiceOver on the REC pill) is `status.recording`, the live form (pt-BR *Gravando*, it *In registrazione*, nl *Neemt op*, th
+    *กำลังบันทึก*), the words the Watch's own `Recording` says during a take (17 Nov 2026, native review).
 - Voice: talk to one creator (pt-BR *você*, es *tú*, fr *vous*, de *du*, it *tu*, id *kamu*,
   tr *sen*, vi *bạn*, zh *你*, ar the singular, hi *आप*, nl *je*, sv *du*, da *du*, nb *du*; ja and ko
   polite and neutral), short sentences, no jargon.
@@ -255,6 +259,12 @@ English as above. zh-Hant uses Taiwan wording (照片, 檔案, 儲存, 螢幕), 
 of the five is right to left; Traditional Chinese is written without spaces (`WordSegmenter`).
 Strings are translated by the model that built the app. In October 2026 every language had an AI review in a native
 speaker's role (below); a human native review is still welcome before a public release.
+
+**The standard for every translation** (owner, 17 Nov 2026: the app, the site, the App Store and everything else): it reads as
+if a native wrote it there first. A separate reviewer, briefed as a senior native copywriter of that country (not a translator),
+checks each text against the English for meaning and claims. It rewrites what is correct but still sounds translated (calques,
+jargon, English word order, stiffness) and keeps what already sounds native. pt-BR: "A first draft. Yours to change." is *Um
+primeiro rascunho. Mude o que quiser.*, never the calque *Seu para mudar*.
 
 | English | es | pt-BR | fr | de | it | ja | ko | zh-Hans | hi | id | ar | tr | th | vi |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|

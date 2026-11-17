@@ -117,6 +117,26 @@ final class GenerateScriptUITests: XCTestCase {
         XCTAssertFalse(app.buttons["page.stopButton"].exists)
     }
 
+    /// While the AI writes, Stop shares the strip and "Ready to record" still says its whole name: as wide beside Stop as once Stop has
+    /// gone. Portuguese ("Pronto para gravar" beside "Parar") and Dutch (where Stop is only its symbol) on the iPhone the tests run on.
+    func testReadyToRecordKeepsItsWholeNameBesideStop() {
+        for language in ["pt", "nl"] {
+            let app = CueApp.launch(seeded: true, appLanguage: language, extraArguments: ["-uiTestSlowWriting"])
+            let field = element(app, "ideaCard.field")
+            XCTAssertTrue(field.exists(within: 15), language)
+            field.tap()
+            field.typeText("30 days without coffee")
+            app.buttons["ideaCard.submit"].tap()
+            let stop = app.buttons["page.stopButton"]
+            XCTAssertTrue(stop.exists(within: 20), "\(language): no Stop while the AI writes")
+            let ready = app.pageReadyToggle
+            let besideStop = ready.frame.width
+            XCTAssertTrue(stop.waitForNonExistence(timeout: 90), "\(language): the writing never ended")
+            XCTAssertGreaterThanOrEqual(besideStop, ready.frame.width - 1, "\(language): Ready to record lost its end beside Stop")
+            app.terminate()
+        }
+    }
+
     func testImproveOffersInMyVoiceOnTheFreePlan() {
         let app = CueApp.launch(seeded: true)
         app.openScriptPage(titled: "Unboxing the Lumen desk lamp")
