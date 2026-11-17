@@ -30,7 +30,10 @@ struct IdeaRouletteTests {
         edit(&created)
         profile.profile = created
         let writer = FakeScriptWriter()
-        let service = IdeaSuggestionService(writer: writer, profile: profile, interfaceLanguage: { .english }, defaults: defaults.defaults)
+        // No region, so no occasion near today ties an idea to it (`IdeaCalendar`): the starters are the topics' own on any day.
+        let service = IdeaSuggestionService(
+            writer: writer, profile: profile, interfaceLanguage: { .english }, region: { nil }, defaults: defaults.defaults
+        )
         service.busyRetry = .milliseconds(5)
         return Rig(service: service, writer: writer, profile: profile, defaults: defaults)
     }

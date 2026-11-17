@@ -18,7 +18,7 @@ struct CleanUpRetakeCard: View {
             Text("Said \(group.tries.count) times", comment: "Clean up › Words: a script line was said this many times")
                 .cueFont(.caption, weight: .semibold)
                 .foregroundStyle(Palette.ink2)
-            Text(verbatim: "“\(group.line)”")
+            Text("“\(group.line)”")
                 .cueFont(.subheadline, weight: .semibold)
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)

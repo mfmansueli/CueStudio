@@ -33,6 +33,7 @@ struct PanelFrame<Fixed: View, Content: View, Footer: View>: View {
             compare: compare, play: play, accessory: accessory,
             expansion: panel.isExpandable ? expansion : nil, clearsHomeIndicator: panel.scrollsClearOfHomeIndicator, contentKey: viewModel.panelTab,
             keptOffset: keptOffset, revealID: revealID, revealsAdvanced: viewModel.showsAdvanced,
+            onHeaderGrowth: { [panel] growth in viewModel.noteHeaderGrowth(growth, of: panel) },
             onApply: viewModel.closePanel, fixed: { keepTheirOwn; fixed }, content: { content }, footer: { footer }
         )
         .accessibilityIdentifier("edit.panel.\(panel.rawValue)")

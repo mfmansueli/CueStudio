@@ -41,7 +41,7 @@ nonisolated extension WritingFinding.Value {
         case .swearing(let value): return value.label
         case .speaksAs(let value): return value.label
         case .length(let value): return value.label
-        case .phrases(let phrases): return phrases.map { "“\($0)”" }.joined(separator: separator)
+        case .phrases(let phrases): return phrases.map { String(localized: "“\($0)”") }.joined(separator: separator)
         case .openings(let ids): return ids.map(VoiceChoiceCatalog.openingLabel).joined(separator: separator)
         case .endings(let ids): return ids.map(VoiceChoiceCatalog.endingLabel).joined(separator: separator)
         }

@@ -2172,7 +2172,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · sur les coupes que tu feras"
+            "value" : "%@ · sur les coupes que vous ferez"
           }
         },
         "hi" : {
@@ -3481,7 +3481,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · ton style"
+            "value" : "%@ · votre style"
           }
         },
         "hi" : {
@@ -5240,13 +5240,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld clip plus près · vers ton visage quand il est net"
+                  "value" : "%lld clip plus près · vers votre visage quand il est net"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld clips plus près · vers ton visage quand il est net"
+                  "value" : "%lld clips plus près · vers votre visage quand il est net"
                 }
               }
             }
@@ -12629,13 +12629,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Une police que tu as importée n’est pas sur cet iPad · importe-la à nouveau ou choisis-en une autre"
+                  "value" : "Une police que vous avez importée n’est pas sur cet iPad · importez-la à nouveau ou choisissez-en une autre"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Une police que tu as importée n’est pas sur cet iPhone · importe-la à nouveau ou choisis-en une autre"
+                  "value" : "Une police que vous avez importée n’est pas sur cet iPhone · importez-la à nouveau ou choisissez-en une autre"
                 }
               }
             }
@@ -13113,13 +13113,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Une police que tu as importée n’est pas sur cet iPad."
+                  "value" : "Une police que vous avez importée n’est pas sur cet iPad."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Une police que tu as importée n’est pas sur cet iPhone."
+                  "value" : "Une police que vous avez importée n’est pas sur cet iPhone."
                 }
               }
             }
@@ -14694,49 +14694,49 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ملقّن يتبع صوتك، مع ترجمة نصية ونشر على كل شبكاتك."
+            "value" : "ملقّن يتبع صوتك، مع ترجمة نصية ونشر على كل منصاتك."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En teleprompter, der følger din stemme, med undertekster og opslag på alle dine kanaler."
+            "value" : "En teleprompter, der følger din stemme, med undertekster og opslag på alle dine platforme."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Teleprompter, der deiner Stimme folgt, mit Untertiteln und Posten auf all deinen Kanälen."
+            "value" : "Ein Teleprompter, der deiner Stimme folgt, mit Untertiteln und Posten auf all deinen Plattformen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un teleprompter que sigue tu voz, con subtítulos y publicación en todas tus redes."
+            "value" : "Un teleprompter que sigue tu voz, con subtítulos y publicación en todas tus plataformas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un téléprompteur qui suit votre voix, avec sous-titres et publication sur tous vos réseaux."
+            "value" : "Un téléprompteur qui suit votre voix, avec sous-titres et publication sur toutes vos plateformes."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपकी आवाज़ के साथ चलने वाला टेलीप्रॉम्प्टर, कैप्शन और आपके सभी सोशल नेटवर्क पर पोस्टिंग के साथ।"
+            "value" : "आपकी आवाज़ के साथ चलने वाला टेलीप्रॉम्प्टर, कैप्शन और सभी प्लेटफ़ॉर्म पर पोस्टिंग के साथ।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teleprompter yang mengikuti suaramu, dengan teks dan posting ke semua media sosialmu."
+            "value" : "Teleprompter yang mengikuti suaramu, dengan teks dan posting ke semua platformmu."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un teleprompter che segue la tua voce, con sottotitoli e pubblicazione su tutti i tuoi social."
+            "value" : "Un teleprompter che segue la tua voce, con sottotitoli e pubblicazione su tutte le tue piattaforme."
           }
         },
         "ja" : {
@@ -14748,49 +14748,49 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "목소리를 따라오는 프롬프터. 자막을 넣고 모든 채널에 올리세요."
+            "value" : "목소리를 따라오는 프롬프터. 자막을 넣고 모든 플랫폼에 올리세요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En teleprompter som følger stemmen din, med undertekster og publisering på alle kanalene dine."
+            "value" : "En teleprompter som følger stemmen din, med undertekster og publisering på alle plattformene dine."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een teleprompter die je stem volgt, met ondertitels en posten op al je kanalen."
+            "value" : "Een teleprompter die je stem volgt, met ondertitels en posten op al je platforms."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um teleprompter que segue a sua voz, com legendas e publicação em todas as suas redes."
+            "value" : "Um teleprompter que segue a sua voz, com legendas e publicação em todas as suas plataformas."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En teleprompter som följer din röst, med undertexter och publicering i alla dina kanaler."
+            "value" : "En teleprompter som följer din röst, med undertexter och publicering på alla dina plattformar."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เทเลพรอมป์เตอร์ที่ตามเสียงของคุณ พร้อมคำบรรยาย และโพสต์ได้ทุกช่องทางของคุณ"
+            "value" : "เทเลพรอมป์เตอร์ที่ตามเสียงของคุณ พร้อมคำบรรยาย และโพสต์ได้ทุกแพลตฟอร์ม"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sesini takip eden bir teleprompter; altyazılar ve tüm sosyal ağlarında paylaşım dahil."
+            "value" : "Sesini takip eden bir teleprompter; altyazılar ve tüm platformlarda paylaşım dahil."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teleprompter chạy theo giọng nói của bạn, có phụ đề và đăng lên mọi mạng xã hội của bạn."
+            "value" : "Teleprompter chạy theo giọng nói của bạn, có phụ đề và đăng lên mọi nền tảng."
           }
         },
         "zh-Hans" : {
@@ -33858,125 +33858,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清除我的回答"
-          }
-        }
-      }
-    },
-    "Clear pauses, ums and earlier tries of a line (the last try stays)" : {
-      "comment" : "Auto edit: what the speech step takes out",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "التوقفات الواضحة وكلمات التردد والمحاولات السابقة لسطر (تبقى آخر محاولة)"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tydelige pauser, øh'er og tidligere forsøg på en linje (det sidste forsøg bliver)"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eindeutige Pausen, Ähms und frühere Versuche einer Zeile (der letzte Versuch bleibt)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pausas claras, muletillas e intentos anteriores de una frase (se queda el último)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pauses claires, euh et essais précédents d'une phrase (le dernier essai reste)"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "साफ़ ठहराव, अं-आं और किसी लाइन की पिछली कोशिशें (आख़िरी कोशिश रहती है)"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeda jelas, eh, dan percobaan sebelumnya pada satu baris (percobaan terakhir tetap)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pause chiare, ehm e tentativi precedenti di una frase (l'ultimo resta)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "はっきりした間、「えー」、行の前のテイク（最後のテイクは残します）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "확실한 쉼, 음·어, 한 줄의 이전 시도(마지막 시도는 남겨요)"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tydelige pauser, eh-er og tidligere forsøk på en linje (det siste forsøket blir)"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Duidelijke pauzes, uhs en eerdere pogingen van een regel (de laatste poging blijft)"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pausas claras, hesitações e tentativas anteriores de uma frase (a última fica)"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tydliga pauser, öh och tidigare försök på en rad (sista försöket blir kvar)"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ช่วงเงียบที่ชัดเจน คำอ้ำอึ้ง และครั้งก่อนของบรรทัดเดิม (เก็บครั้งสุดท้ายไว้)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Net duraklamalar, ııı'lar ve bir satırın önceki denemeleri (son deneme kalır)"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Khoảng lặng rõ, tiếng ừm và các lần nói trước của một dòng (giữ lần cuối)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "明确的停顿、嗯啊和同一句之前的尝试（保留最后一次）"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "明確的停頓、嗯啊和同一句之前的嘗試（保留最後一次）"
           }
         }
       }
@@ -75848,115 +75729,115 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "احتفظ بطريقة تنظيفك وضبطك للصوت والتكبير: التوقفات، مستوى الموسيقى، Studio Voice، الاقتراب. لا يُقص شيء حتى تضغط إزالة."
+            "value" : "احتفظ بطريقة تنظيفك وضبطك للصوت والتكبير: التوقفات، مستوى الموسيقى، صوت الاستوديو، الاقتراب. لا يُقص شيء حتى تضغط إزالة."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gem, hvordan du rydder op, indstiller lyden og zoomer: pauser, musikniveau, Studio Voice, punch ins. Intet klippes, før du trykker på Fjern."
+            "value" : "Gem, hvordan du rydder op, indstiller lyden og zoomer: pauser, musikniveau, Studiostemme, punch ins. Intet klippes, før du trykker på Fjern."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Behalte, wie du aufräumst, den Ton einstellst und zoomst: Pausen, Musikpegel, Studio Voice, Punch-ins. Nichts wird geschnitten, bis du auf Entfernen tippst."
+            "value" : "Behalte, wie du aufräumst, den Ton einstellst und zoomst: Pausen, Musikpegel, Studio-Stimme, Punch-ins. Nichts wird geschnitten, bis du auf Entfernen tippst."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guarda cómo limpias, ajustas el sonido y haces zoom: pausas, volumen de la música, Studio Voice, acercamientos. No se corta nada hasta que toques Quitar."
+            "value" : "Guarda cómo limpias, ajustas el sonido y haces zoom: pausas, volumen de la música, Voz de estudio, acercamientos. No se corta nada hasta que toques Quitar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Garde ta façon de nettoyer, de régler le son et de zoomer : pauses, niveau de la musique, Studio Voice, zooms secs. Rien n’est coupé avant que tu touches Retirer."
+            "value" : "Gardez votre façon de nettoyer, de régler le son et de zoomer : pauses, niveau de la musique, Voix studio, zooms secs. Rien n’est coupé avant que vous touchiez Retirer."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आप कैसे साफ़ करते हैं, आवाज़ और ज़ूम कैसे सेट करते हैं, उसे रखें: रुकावटें, म्यूज़िक लेवल, Studio Voice, पंच इन। जब तक आप हटाएँ पर टैप न करें, कुछ नहीं कटता।"
+            "value" : "आप कैसे साफ़ करते हैं, आवाज़ और ज़ूम कैसे सेट करते हैं, उसे रखें: रुकावटें, म्यूज़िक लेवल, स्टूडियो आवाज़, पंच इन। जब तक आप हटाएँ पर टैप न करें, कुछ नहीं कटता।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Simpan cara kamu merapikan, mengatur suara, dan zoom: jeda, level musik, Studio Voice, zoom cepat. Tidak ada yang dipotong sampai kamu ketuk Hapus."
+            "value" : "Simpan cara kamu merapikan, mengatur suara, dan zoom: jeda, level musik, Suara Studio, zoom cepat. Tidak ada yang dipotong sampai kamu ketuk Hapus."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conserva come ripulisci, regoli il suono e lo zoom: pause, livello della musica, Studio Voice, stacchi ravvicinati. Non si taglia nulla finché non tocchi Rimuovi."
+            "value" : "Conserva come ripulisci, regoli il suono e lo zoom: pause, livello della musica, Voce da studio, stacchi ravvicinati. Non si taglia nulla finché non tocchi Rimuovi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "整え方、音とズームの設定を保存：間、音楽の音量、Studio Voice、パンチイン。「削除」をタップするまで何もカットされません。"
+            "value" : "整え方、音とズームの設定を保存：間、音楽の音量、スタジオ音声、パンチイン。「削除」をタップするまで何もカットされません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "정리 방식, 소리와 확대 설정을 저장해요: 쉼, 음악 볼륨, Studio Voice, 펀치 인. 제거를 탭할 때까지 아무것도 잘리지 않아요."
+            "value" : "정리 방식, 소리와 확대 설정을 저장해요: 쉼, 음악 볼륨, 스튜디오 음성, 펀치 인. 제거를 탭할 때까지 아무것도 잘리지 않아요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Behold hvordan du rydder opp, stiller inn lyden og zoomer: pauser, musikknivå, Studio Voice, innzoominger. Ingenting klippes før du trykker på Fjern."
+            "value" : "Behold hvordan du rydder opp, stiller inn lyden og zoomer: pauser, musikknivå, Studiostemme, innzoominger. Ingenting klippes før du trykker på Fjern."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewaar hoe je opschoont, het geluid instelt en zoomt: pauzes, muziekniveau, Studio Voice, snelle inzooms. Er wordt niets geknipt tot je op Verwijder tikt."
+            "value" : "Bewaar hoe je opschoont, het geluid instelt en zoomt: pauzes, muziekniveau, Studiostem, snelle inzooms. Er wordt niets geknipt tot je op Verwijder tikt."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guarde como você limpa, ajusta o som e o zoom: pausas, volume da música, Studio Voice, aproximações. Nada é cortado até você tocar em Remover."
+            "value" : "Guarde como você limpa, ajusta o som e o zoom: pausas, volume da música, Voz de estúdio, aproximações. Nada é cortado até você tocar em Remover."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spara hur du rensar, ställer in ljudet och zoomar: pauser, musiknivå, Studio Voice, inzoomningar. Inget klipps förrän du trycker på Ta bort."
+            "value" : "Spara hur du rensar, ställer in ljudet och zoomar: pauser, musiknivå, Studioröst, inzoomningar. Inget klipps förrän du trycker på Ta bort."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เก็บวิธีเก็บงาน ตั้งเสียง และซูมของคุณ: ช่วงหยุด ระดับเพลง Studio Voice การซูมเข้า ไม่มีอะไรถูกตัดจนกว่าคุณจะแตะลบ"
+            "value" : "เก็บวิธีเก็บงาน ตั้งเสียง และซูมของคุณ: ช่วงหยุด ระดับเพลง เสียงสตูดิโอ การซูมเข้า ไม่มีอะไรถูกตัดจนกว่าคุณจะแตะลบ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Temizleme, ses ve yakınlaştırma ayarlarını sakla: duraklamalar, müzik seviyesi, Studio Voice, ani yakınlaşmalar. Kaldır'a dokunana kadar hiçbir şey kesilmez."
+            "value" : "Temizleme, ses ve yakınlaştırma ayarlarını sakla: duraklamalar, müzik seviyesi, Stüdyo Sesi, ani yakınlaşmalar. Kaldır'a dokunana kadar hiçbir şey kesilmez."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Giữ cách bạn dọn, chỉnh âm thanh và thu phóng: khoảng ngừng, mức nhạc, Studio Voice, phóng nhanh. Không gì bị cắt cho đến khi bạn chạm Xóa."
+            "value" : "Giữ cách bạn dọn, chỉnh âm thanh và thu phóng: khoảng ngừng, mức nhạc, Giọng studio, phóng nhanh. Không gì bị cắt cho đến khi bạn chạm Xóa."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保留你的清理方式、声音和缩放设置：停顿、音乐音量、Studio Voice、快速推近。点按“移除”前不会剪掉任何内容。"
+            "value" : "保留你的清理方式、声音和缩放设置：停顿、音乐音量、录音棚人声、快速推近。点按“移除”前不会剪掉任何内容。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保留你的清理方式、聲音和縮放設定：停頓、音樂音量、Studio Voice、快速拉近。點按「移除」前不會剪掉任何內容。"
+            "value" : "保留你的清理方式、聲音和縮放設定：停頓、音樂音量、錄音室人聲、快速拉近。點按「移除」前不會剪掉任何內容。"
           }
         }
       }
@@ -81907,6 +81788,125 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "生活風格與日常"
+          }
+        }
+      }
+    },
+    "Long pauses, ums and earlier tries of a line (the last try stays)" : {
+      "comment" : "Auto edit: what the speech step takes out, a list: the long pauses (as Clean up names them, \"Long pause\"), the ums, and the earlier tries of a line said more than once",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوقفات الطويلة وكلمات التردد والمحاولات السابقة لسطر (تبقى آخر محاولة)"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lange pauser, øh'er og tidligere forsøg på en linje (det sidste forsøg bliver)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lange Pausen, Ähms und frühere Versuche einer Zeile (der letzte Versuch bleibt)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausas largas, muletillas e intentos anteriores de una frase (se queda el último)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauses longues, euh et essais précédents d’une phrase (le dernier essai reste)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लंबे ठहराव, अं-आं और किसी लाइन की पिछली कोशिशें (आख़िरी कोशिश रहती है)"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeda panjang, eh, dan percobaan sebelumnya pada satu baris (percobaan terakhir tetap)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause lunghe, ehm e tentativi precedenti di una frase (l’ultimo resta)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長い間、「えー」、行の前のテイク（最後のテイクは残します）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "긴 멈춤, 음·어, 한 줄의 이전 시도(마지막 시도는 남겨요)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lange pauser, eh-er og tidligere forsøk på en linje (det siste forsøket blir)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lange pauzes, uhs en eerdere pogingen van een regel (de laatste poging blijft)"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausas longas, hesitações e tentativas anteriores de uma frase (a última fica)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Långa pauser, öh och tidigare försök på en rad (sista försöket blir kvar)"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ช่วงหยุดนาน คำอ้ำอึ้ง และครั้งก่อนของบรรทัดเดิม (เก็บครั้งสุดท้ายไว้)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzun duraklamalar, ııı’lar ve bir satırın önceki denemeleri (son deneme kalır)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khoảng dừng dài, tiếng ừm và các lần nói trước của một dòng (giữ lần cuối)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "长停顿、嗯啊和同一句之前的尝试（保留最后一次）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長停頓、嗯啊和同一句之前的嘗試（保留最後一次）"
           }
         }
       }
@@ -98414,7 +98414,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ステップ2の台本がプラットフォームの長さを大きく超えたときだけ。その台本、長さ、あなたの話し方。"
+            "value" : "ステップ2の台本がSNSに合う長さを大きく超えたときだけ。その台本、長さ、あなたの話し方。"
           }
         },
         "ko" : {
@@ -98438,7 +98438,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Só quando o roteiro da etapa 2 passa bem do tempo da rede: esse roteiro, o tempo e como você fala."
+            "value" : "Só quando o roteiro da etapa 2 passa bem do tempo da plataforma: esse roteiro, o tempo e como você fala."
           }
         },
         "sv" : {
@@ -133931,7 +133931,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "言語、プラットフォーム、フォーマット、長さ"
+            "value" : "言語、SNS、フォーマット、長さ"
           }
         },
         "ko" : {
@@ -136287,7 +136287,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce clip garde le zoom et le recadrage que tu lui as donnés"
+            "value" : "Ce clip garde le zoom et le recadrage que vous lui avez donnés"
           }
         },
         "hi" : {
@@ -162487,6 +162487,7 @@
       }
     },
     "“%@”" : {
+      "comment" : "A line in quotes (an inspiration card's opening line, a line said more than once in Clean up, a phrase from the creator's writing): the language's own quotation marks around it",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -175544,6 +175545,7 @@
       }
     },
     "%@ to %@" : {
+      "comment" : "A countdown, not a range: the time still missing to reach a length (\"18s to 1:00\" beside the recording clock, \"12s to monetize\" on the script page). %1$@ is the time left, %2$@ the length or the goal",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -193557,49 +193559,49 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "✓ ملف نظيف لكل شبكة · بلا علامات مائية"
+            "value" : "✓ ملف نظيف لكل منصة · بلا علامات مائية"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "✓ REN FIL TIL ALLE NETVÆRK · INGEN VANDMÆRKER"
+            "value" : "✓ REN FIL TIL ALLE PLATFORME · INGEN VANDMÆRKER"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "✓ SAUBERE DATEI FÜR JEDES NETZWERK · KEINE WASSERZEICHEN"
+            "value" : "✓ SAUBERE DATEI FÜR JEDE PLATTFORM · KEINE WASSERZEICHEN"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "✓ ARCHIVO LIMPIO PARA CADA RED · SIN MARCAS DE AGUA"
+            "value" : "✓ ARCHIVO LIMPIO PARA CADA PLATAFORMA · SIN MARCAS DE AGUA"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "✓ FICHIER PROPRE POUR CHAQUE RÉSEAU · SANS FILIGRANE"
+            "value" : "✓ FICHIER PROPRE POUR CHAQUE PLATEFORME · SANS FILIGRANE"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "✓ हर नेटवर्क के लिए साफ़ फ़ाइल · कोई वॉटरमार्क नहीं"
+            "value" : "✓ हर प्लेटफ़ॉर्म के लिए साफ़ फ़ाइल · कोई वॉटरमार्क नहीं"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "✓ FILE BERSIH UNTUK SEMUA JARINGAN · TANPA WATERMARK"
+            "value" : "✓ FILE BERSIH UNTUK SEMUA PLATFORM · TANPA WATERMARK"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "✓ FILE PULITO PER OGNI RETE · NESSUNA FILIGRANA"
+            "value" : "✓ FILE PULITO PER OGNI PIATTAFORMA · NESSUNA FILIGRANA"
           }
         },
         "ja" : {
@@ -193617,43 +193619,43 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "✓ REN FIL FOR ALLE NETTVERK · INGEN VANNMERKER"
+            "value" : "✓ REN FIL FOR ALLE PLATTFORMER · INGEN VANNMERKER"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "✓ SCHOON BESTAND VOOR ELK NETWERK · GEEN WATERMERKEN"
+            "value" : "✓ SCHOON BESTAND VOOR ELK PLATFORM · GEEN WATERMERKEN"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "✓ ARQUIVO LIMPO PARA TODAS AS REDES · SEM MARCA D’ÁGUA"
+            "value" : "✓ ARQUIVO LIMPO PARA TODAS AS PLATAFORMAS · SEM MARCA D’ÁGUA"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "✓ REN FIL FÖR ALLA NÄTVERK · INGA VATTENSTÄMPLAR"
+            "value" : "✓ REN FIL FÖR ALLA PLATTFORMAR · INGA VATTENSTÄMPLAR"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "✓ ไฟล์สะอาดสำหรับทุกเครือข่าย · ไม่มีลายน้ำ"
+            "value" : "✓ ไฟล์สะอาดสำหรับทุกแพลตฟอร์ม · ไม่มีลายน้ำ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "✓ HER AĞ İÇİN TEMİZ DOSYA · FİLİGRAN YOK"
+            "value" : "✓ HER PLATFORM İÇİN TEMİZ DOSYA · FİLİGRAN YOK"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "✓ TỆP SẠCH CHO MỌI MẠNG XÃ HỘI · KHÔNG HÌNH MỜ"
+            "value" : "✓ TỆP SẠCH CHO MỌI NỀN TẢNG · KHÔNG HÌNH MỜ"
           }
         },
         "zh-Hans" : {
@@ -202397,7 +202399,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プラットフォームが別の設定を提案することがあります。選ぶのはあなたです。"
+            "value" : "SNSによっては別の設定が推奨されます。選ぶのはあなたです。"
           }
         },
         "ko" : {
@@ -213799,7 +213801,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべてのプラットフォーム"
+            "value" : "すべてのSNS"
           }
         },
         "ko" : {
@@ -215410,43 +215412,43 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تمت المشاركة بالفعل على الشبكات التي اخترتها"
+            "value" : "تمت المشاركة بالفعل على المنصات التي اخترتها"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allerede delt på de netværk, du valgte"
+            "value" : "Allerede delt på de platforme, du valgte"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schon in den gewählten Netzwerken geteilt"
+            "value" : "Schon auf den gewählten Plattformen geteilt"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ya se compartió en las redes que elegiste"
+            "value" : "Ya se compartió en las plataformas que elegiste"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déjà partagée sur les réseaux choisis"
+            "value" : "Déjà partagée sur les plateformes choisies"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपके चुने नेटवर्क पर पहले ही शेयर हो चुका है"
+            "value" : "आपके चुने प्लेटफ़ॉर्म पर पहले ही शेयर हो चुका है"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sudah dibagikan di jaringan yang kamu pilih"
+            "value" : "Sudah dibagikan di platform yang kamu pilih"
           }
         },
         "it" : {
@@ -215470,43 +215472,43 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allerede delt på nettverkene du valgte"
+            "value" : "Allerede delt på plattformene du valgte"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al gedeeld op de netwerken die je koos"
+            "value" : "Al gedeeld op de platforms die je koos"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Já compartilhado nas redes que você escolheu"
+            "value" : "Já compartilhado nas plataformas que você escolheu"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Redan delad på nätverken du valde"
+            "value" : "Redan delad på plattformarna du valde"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แชร์ไปยังเครือข่ายที่คุณเลือกแล้ว"
+            "value" : "แชร์ไปยังแพลตฟอร์มที่คุณเลือกแล้ว"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seçtiğin ağlarda zaten paylaşıldı"
+            "value" : "Seçtiğin platformlarda zaten paylaşıldı"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đã chia sẻ lên các mạng xã hội bạn chọn"
+            "value" : "Đã chia sẻ lên các nền tảng bạn chọn"
           }
         },
         "zh-Hans" : {
@@ -253183,7 +253185,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プラットフォームとプリセットを変更します"
+            "value" : "SNSとプリセットを変更します"
           }
         },
         "ko" : {
@@ -254323,43 +254325,43 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تحقّق من أن الترجمة النصية بعيدة عن أزرار الشبكة."
+            "value" : "تحقّق من أن الترجمة النصية بعيدة عن أزرار المنصة."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tjek, at dine undertekster går fri af netværkets knapper."
+            "value" : "Tjek, at dine undertekster går fri af platformens knapper."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prüfe, ob deine Untertitel nicht unter den Tasten des Netzwerks liegen."
+            "value" : "Prüfe, ob deine Untertitel nicht unter den Tasten der Plattform liegen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comprueba que tus subtítulos no queden bajo los botones de la red."
+            "value" : "Comprueba que tus subtítulos no queden bajo los botones de la plataforma."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vérifiez que vos sous-titres ne passent pas sous les boutons du réseau."
+            "value" : "Vérifiez que vos sous-titres ne passent pas sous les boutons de la plateforme."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "जाँचें कि आपके कैप्शन नेटवर्क के बटनों से दूर रहें।"
+            "value" : "जाँचें कि आपके कैप्शन प्लेटफ़ॉर्म के बटनों से दूर रहें।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pastikan teksmu tidak tertutup tombol jaringan."
+            "value" : "Pastikan teksmu tidak tertutup tombol platform."
           }
         },
         "it" : {
@@ -254383,43 +254385,43 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sjekk at undertekstene holder seg unna nettverkets knapper."
+            "value" : "Sjekk at undertekstene holder seg unna plattformens knapper."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Controleer of je ondertitels vrij blijven van de knoppen van het netwerk."
+            "value" : "Controleer of je ondertitels vrij blijven van de knoppen van het platform."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confira se suas legendas ficam longe dos botões da rede."
+            "value" : "Confira se suas legendas ficam longe dos botões da plataforma."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kontrollera att dina undertexter inte hamnar under nätverkets knappar."
+            "value" : "Kontrollera att dina undertexter inte hamnar under plattformens knappar."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ตรวจดูว่าคำบรรยายไม่ถูกปุ่มของเครือข่ายบัง"
+            "value" : "ตรวจดูว่าคำบรรยายไม่ถูกปุ่มของแพลตฟอร์มบัง"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Altyazılarının ağın düğmelerinin altında kalmadığından emin ol."
+            "value" : "Altyazılarının platformun düğmelerinin altında kalmadığından emin ol."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kiểm tra để phụ đề không bị các nút của mạng xã hội che."
+            "value" : "Kiểm tra để phụ đề không bị các nút của nền tảng che."
           }
         },
         "zh-Hans" : {
@@ -256107,7 +256109,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プラットフォームを選択"
+            "value" : "SNSを選択"
           }
         },
         "ko" : {
@@ -256581,7 +256583,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プラットフォームを1つ選択"
+            "value" : "SNSを1つ選択"
           }
         },
         "ko" : {
@@ -268771,43 +268773,43 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تابع مشاركة الفيديو على الشبكات التي اخترتها."
+            "value" : "تابع مشاركة الفيديو على المنصات التي اخترتها."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fortsæt med at dele din video på de netværk, du valgte."
+            "value" : "Fortsæt med at dele din video på de platforme, du valgte."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teile dein Video in den gewählten Netzwerken weiter."
+            "value" : "Teile dein Video auf den gewählten Plattformen weiter."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sigue compartiendo tu video en las redes que elegiste."
+            "value" : "Sigue compartiendo tu video en las plataformas que elegiste."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continuez à partager votre vidéo sur les réseaux choisis."
+            "value" : "Continuez à partager votre vidéo sur les plateformes choisies."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अपने चुने नेटवर्क पर वीडियो शेयर करना जारी रखें।"
+            "value" : "अपने चुने प्लेटफ़ॉर्म पर वीडियो शेयर करना जारी रखें।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lanjutkan membagikan videomu ke jaringan yang kamu pilih."
+            "value" : "Lanjutkan membagikan videomu ke platform yang kamu pilih."
           }
         },
         "it" : {
@@ -268831,43 +268833,43 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fortsett å dele videoen på nettverkene du valgte."
+            "value" : "Fortsett å dele videoen på plattformene du valgte."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deel je video verder op de netwerken die je koos."
+            "value" : "Deel je video verder op de platforms die je koos."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continue compartilhando seu vídeo nas redes que você escolheu."
+            "value" : "Continue compartilhando seu vídeo nas plataformas que você escolheu."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fortsätt dela videon på nätverken du valde."
+            "value" : "Fortsätt dela videon på plattformarna du valde."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แชร์วิดีโอต่อไปยังเครือข่ายที่คุณเลือก"
+            "value" : "แชร์วิดีโอต่อไปยังแพลตฟอร์มที่คุณเลือก"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videonu seçtiğin ağlarda paylaşmaya devam et."
+            "value" : "Videonu seçtiğin platformlarda paylaşmaya devam et."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tiếp tục chia sẻ video lên các mạng xã hội bạn đã chọn."
+            "value" : "Tiếp tục chia sẻ video lên các nền tảng bạn đã chọn."
           }
         },
         "zh-Hans" : {
@@ -281448,7 +281450,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cueがそのプラットフォームに合わせて、画面の比率、理想の長さ、セーフゾーンを設定します。"
+            "value" : "CueがそのSNSに合わせて、画面の比率、理想の長さ、セーフゾーンを設定します。"
           }
         },
         "ko" : {
@@ -409578,7 +409580,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しい台本の対象プラットフォーム"
+            "value" : "新しい台本の対象SNS"
           }
         },
         "ko" : {
@@ -429841,7 +429843,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sur ton écran pendant l’enregistrement · pas dans la vidéo"
+            "value" : "Sur votre écran pendant l’enregistrement · pas dans la vidéo"
           }
         },
         "hi" : {
@@ -447335,43 +447337,43 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اختر شبكة"
+            "value" : "اختر منصة"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vælg et netværk"
+            "value" : "Vælg en platform"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Netzwerk wählen"
+            "value" : "Plattform wählen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige una red"
+            "value" : "Elige una plataforma"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez un réseau"
+            "value" : "Choisissez une plateforme"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कोई नेटवर्क चुनें"
+            "value" : "कोई प्लेटफ़ॉर्म चुनें"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pilih jaringan"
+            "value" : "Pilih platform"
           }
         },
         "it" : {
@@ -447395,43 +447397,43 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Velg et nettverk"
+            "value" : "Velg en plattform"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies een netwerk"
+            "value" : "Kies een platform"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolha uma rede"
+            "value" : "Escolha uma plataforma"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Välj ett nätverk"
+            "value" : "Välj en plattform"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เลือกเครือข่าย"
+            "value" : "เลือกแพลตฟอร์ม"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir ağ seç"
+            "value" : "Bir platform seç"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chọn một mạng xã hội"
+            "value" : "Chọn một nền tảng"
           }
         },
         "zh-Hans" : {
@@ -448689,7 +448691,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "別の段階やプラットフォームを選ぶか、すべての動画を表示してください。"
+            "value" : "別の段階やSNSを選ぶか、すべての動画を表示してください。"
           }
         },
         "ko" : {
@@ -451772,7 +451774,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プラットフォーム、%@"
+            "value" : "SNS、%@"
           }
         },
         "ko" : {
@@ -451891,7 +451893,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プラットフォームと長さ"
+            "value" : "SNSと長さ"
           }
         },
         "ko" : {
@@ -457062,40 +457064,52 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "النشر على %lld شبكات"
+                  "value" : "النشر على %lld منصات"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "النشر على %lld شبكة"
+                  "value" : "النشر على %lld منصة"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "النشر على شبكة واحدة"
+                  "value" : "النشر على منصة واحدة"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "النشر على %lld شبكة"
+                  "value" : "النشر على %lld منصة"
                 }
               },
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "النشر على شبكتين"
+                  "value" : "النشر على منصتين"
                 }
               }
             }
           }
         },
         "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deler til %lld netværk"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deler til %lld platform"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deler til %lld platforme"
+                }
+              }
+            }
           }
         },
         "de" : {
@@ -457104,13 +457118,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Posten auf %lld Netzwerk"
+                  "value" : "Posten auf %lld Plattform"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Posten auf %lld Netzwerken"
+                  "value" : "Posten auf %lld Plattformen"
                 }
               }
             }
@@ -457140,13 +457154,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Publicando en %lld red"
+                  "value" : "Publicando en %lld plataforma"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Publicando en %lld redes"
+                  "value" : "Publicando en %lld plataformas"
                 }
               }
             }
@@ -457158,13 +457172,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Publication sur %lld réseau"
+                  "value" : "Publication sur %lld plateforme"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Publication sur %lld réseaux"
+                  "value" : "Publication sur %lld plateformes"
                 }
               }
             }
@@ -457173,13 +457187,13 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld नेटवर्क पर पोस्ट करना"
+            "value" : "%lld प्लेटफ़ॉर्म पर पोस्ट करना"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memposting ke %lld jaringan"
+            "value" : "Memposting ke %lld platform"
           }
         },
         "it" : {
@@ -457213,9 +457227,21 @@
           }
         },
         "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poster på %lld nettverk"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Poster på %lld plattform"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Poster på %lld plattformer"
+                }
+              }
+            }
           }
         },
         "nl" : {
@@ -457224,13 +457250,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Posten op %lld netwerk"
+                  "value" : "Posten op %lld platform"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Posten op %lld netwerken"
+                  "value" : "Posten op %lld platforms"
                 }
               }
             }
@@ -457242,40 +457268,52 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Postando em %lld rede"
+                  "value" : "Postando em %lld plataforma"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Postando em %lld redes"
+                  "value" : "Postando em %lld plataformas"
                 }
               }
             }
           }
         },
         "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Postar på %lld nätverk"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Postar på %lld plattform"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Postar på %lld plattformar"
+                }
+              }
+            }
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "โพสต์ไป %lld เครือข่าย"
+            "value" : "โพสต์ไป %lld แพลตฟอร์ม"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld ağda paylaşım"
+            "value" : "%lld platformda paylaşım"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đăng lên %lld mạng xã hội"
+            "value" : "Đăng lên %lld nền tảng"
           }
         },
         "zh-Hans" : {
@@ -458646,7 +458684,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プラットフォームの変更に合わせてプリセットも更新されます。"
+            "value" : "SNSの仕様変更に合わせてプリセットも更新されます。"
           }
         },
         "ko" : {
@@ -508447,40 +508485,52 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "شارك على %lld شبكات"
+                  "value" : "شارك على %lld منصات"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "شارك على %lld شبكة"
+                  "value" : "شارك على %lld منصة"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "شارك على شبكة واحدة"
+                  "value" : "شارك على منصة واحدة"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "شارك على %lld شبكة"
+                  "value" : "شارك على %lld منصة"
                 }
               },
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "شارك على شبكتين"
+                  "value" : "شارك على منصتين"
                 }
               }
             }
           }
         },
         "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Del til %lld netværk"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Del til %lld platform"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Del til %lld platforme"
+                }
+              }
+            }
           }
         },
         "de" : {
@@ -508489,13 +508539,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Auf %lld Netzwerk teilen"
+                  "value" : "Auf %lld Plattform teilen"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Auf %lld Netzwerken teilen"
+                  "value" : "Auf %lld Plattformen teilen"
                 }
               }
             }
@@ -508525,13 +508575,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Compartir en %lld red"
+                  "value" : "Compartir en %lld plataforma"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Compartir en %lld redes"
+                  "value" : "Compartir en %lld plataformas"
                 }
               }
             }
@@ -508543,13 +508593,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Partager sur %lld réseau"
+                  "value" : "Partager sur %lld plateforme"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Partager sur %lld réseaux"
+                  "value" : "Partager sur %lld plateformes"
                 }
               }
             }
@@ -508558,13 +508608,13 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld नेटवर्क पर शेयर करें"
+            "value" : "%lld प्लेटफ़ॉर्म पर शेयर करें"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bagikan ke %lld jaringan"
+            "value" : "Bagikan ke %lld platform"
           }
         },
         "it" : {
@@ -508598,9 +508648,21 @@
           }
         },
         "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Del på %lld nettverk"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Del på %lld plattform"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Del på %lld plattformer"
+                }
+              }
+            }
           }
         },
         "nl" : {
@@ -508609,13 +508671,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Delen op %lld netwerk"
+                  "value" : "Delen op %lld platform"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Delen op %lld netwerken"
+                  "value" : "Delen op %lld platforms"
                 }
               }
             }
@@ -508627,40 +508689,52 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Compartilhar em %lld rede"
+                  "value" : "Compartilhar em %lld plataforma"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Compartilhar em %lld redes"
+                  "value" : "Compartilhar em %lld plataformas"
                 }
               }
             }
           }
         },
         "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dela till %lld nätverk"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dela till %lld plattform"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dela till %lld plattformar"
+                }
+              }
+            }
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แชร์ไป %lld เครือข่าย"
+            "value" : "แชร์ไป %lld แพลตฟอร์ม"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld ağda paylaş"
+            "value" : "%lld platformda paylaş"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chia sẻ lên %lld mạng xã hội"
+            "value" : "Chia sẻ lên %lld nền tảng"
           }
         },
         "zh-Hans" : {
@@ -509242,7 +509316,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แชร์วิดีโอแรกของคุณ แล้วดาวเคราะห์ของเครือข่ายนั้นจะปรากฏที่นี่"
+            "value" : "แชร์วิดีโอแรกของคุณ แล้วดาวเคราะห์ของแพลตฟอร์มนั้นจะปรากฏที่นี่"
           }
         },
         "tr" : {
@@ -509633,40 +509707,52 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تمت المشاركة على %lld شبكات"
+                  "value" : "تمت المشاركة على %lld منصات"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تمت المشاركة على %lld شبكة"
+                  "value" : "تمت المشاركة على %lld منصة"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تمت المشاركة على شبكة واحدة"
+                  "value" : "تمت المشاركة على منصة واحدة"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تمت المشاركة على %lld شبكة"
+                  "value" : "تمت المشاركة على %lld منصة"
                 }
               },
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تمت المشاركة على شبكتين"
+                  "value" : "تمت المشاركة على منصتين"
                 }
               }
             }
           }
         },
         "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DELT TIL %lld NETVÆRK"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "DELT TIL %lld PLATFORM"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "DELT TIL %lld PLATFORME"
+                }
+              }
+            }
           }
         },
         "de" : {
@@ -509675,13 +509761,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "AUF %lld NETZWERK GETEILT"
+                  "value" : "AUF %lld PLATTFORM GETEILT"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "AUF %lld NETZWERKEN GETEILT"
+                  "value" : "AUF %lld PLATTFORMEN GETEILT"
                 }
               }
             }
@@ -509711,13 +509797,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "COMPARTIDO EN %lld RED"
+                  "value" : "COMPARTIDO EN %lld PLATAFORMA"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "COMPARTIDO EN %lld REDES"
+                  "value" : "COMPARTIDO EN %lld PLATAFORMAS"
                 }
               }
             }
@@ -509729,13 +509815,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "PARTAGÉ SUR %lld RÉSEAU"
+                  "value" : "PARTAGÉ SUR %lld PLATEFORME"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "PARTAGÉ SUR %lld RÉSEAUX"
+                  "value" : "PARTAGÉ SUR %lld PLATEFORMES"
                 }
               }
             }
@@ -509744,13 +509830,13 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld नेटवर्क पर शेयर किया"
+            "value" : "%lld प्लेटफ़ॉर्म पर शेयर किया"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DIBAGIKAN KE %lld JARINGAN"
+            "value" : "DIBAGIKAN KE %lld PLATFORM"
           }
         },
         "it" : {
@@ -509784,9 +509870,21 @@
           }
         },
         "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DELT PÅ %lld NETTVERK"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "DELT PÅ %lld PLATTFORM"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "DELT PÅ %lld PLATTFORMER"
+                }
+              }
+            }
           }
         },
         "nl" : {
@@ -509795,13 +509893,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "GEDEELD OP %lld NETWERK"
+                  "value" : "GEDEELD OP %lld PLATFORM"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "GEDEELD OP %lld NETWERKEN"
+                  "value" : "GEDEELD OP %lld PLATFORMS"
                 }
               }
             }
@@ -509813,40 +509911,52 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "COMPARTILHADO EM %lld REDE"
+                  "value" : "COMPARTILHADO EM %lld PLATAFORMA"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "COMPARTILHADO EM %lld REDES"
+                  "value" : "COMPARTILHADO EM %lld PLATAFORMAS"
                 }
               }
             }
           }
         },
         "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DELAT TILL %lld NÄTVERK"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "DELAT TILL %lld PLATTFORM"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "DELAT TILL %lld PLATTFORMAR"
+                }
+              }
+            }
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แชร์ไป %lld เครือข่ายแล้ว"
+            "value" : "แชร์ไป %lld แพลตฟอร์มแล้ว"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld AĞDA PAYLAŞILDI"
+            "value" : "%lld PLATFORMDA PAYLAŞILDI"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ĐÃ CHIA SẺ LÊN %lld MẠNG XÃ HỘI"
+            "value" : "ĐÃ CHIA SẺ LÊN %lld NỀN TẢNG"
           }
         },
         "zh-Hans" : {
@@ -579165,43 +579275,43 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "في أعلى الشاشة. ينقلك Cue إلى الشبكة التالية."
+            "value" : "في أعلى الشاشة. ينقلك Cue إلى المنصة التالية."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Øverst til venstre på skærmen. Cue tager dig videre til det næste netværk."
+            "value" : "Øverst til venstre på skærmen. Cue tager dig videre til den næste platform."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oben links auf dem Bildschirm. Cue bringt dich zum nächsten Netzwerk."
+            "value" : "Oben links auf dem Bildschirm. Cue bringt dich zur nächsten Plattform."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arriba a la izquierda de la pantalla. Cue te lleva a la siguiente red."
+            "value" : "Arriba a la izquierda de la pantalla. Cue te lleva a la siguiente plataforma."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En haut à gauche de l’écran. Cue vous emmène vers le réseau suivant."
+            "value" : "En haut à gauche de l’écran. Cue vous emmène vers la plateforme suivante."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "स्क्रीन के ऊपर बाईं ओर। Cue आपको अगले नेटवर्क पर ले जाता है।"
+            "value" : "स्क्रीन के ऊपर बाईं ओर। Cue आपको अगले प्लेटफ़ॉर्म पर ले जाता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di kiri atas layar. Cue membawamu ke jaringan berikutnya."
+            "value" : "Di kiri atas layar. Cue membawamu ke platform berikutnya."
           }
         },
         "it" : {
@@ -579225,43 +579335,43 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Øverst til venstre på skjermen. Cue tar deg til neste nettverk."
+            "value" : "Øverst til venstre på skjermen. Cue tar deg til neste plattform."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Linksboven op het scherm. Cue brengt je naar het volgende netwerk."
+            "value" : "Linksboven op het scherm. Cue brengt je naar het volgende platform."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No canto superior esquerdo da tela. O Cue leva você à próxima rede."
+            "value" : "No canto superior esquerdo da tela. O Cue leva você à próxima plataforma."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Högst upp till vänster på skärmen. Cue tar dig till nästa nätverk."
+            "value" : "Högst upp till vänster på skärmen. Cue tar dig till nästa plattform."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "มุมซ้ายบนของหน้าจอ Cue จะพาคุณไปเครือข่ายถัดไป"
+            "value" : "มุมซ้ายบนของหน้าจอ Cue จะพาคุณไปแพลตฟอร์มถัดไป"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ekranın sol üstünde. Cue seni bir sonraki ağa götürür."
+            "value" : "Ekranın sol üstünde. Cue seni bir sonraki platforma götürür."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ở góc trên bên trái màn hình. Cue sẽ đưa bạn tới mạng xã hội tiếp theo."
+            "value" : "Ở góc trên bên trái màn hình. Cue sẽ đưa bạn tới nền tảng tiếp theo."
           }
         },
         "zh-Hans" : {
@@ -608372,7 +608482,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ยินดีต้อนรับกลับมา เมื่อโพสต์ออนไลน์แล้ว Cue จะจุดดาวเคราะห์ของเครือข่ายนี้"
+            "value" : "ยินดีต้อนรับกลับมา เมื่อโพสต์ออนไลน์แล้ว Cue จะจุดดาวเคราะห์ของแพลตฟอร์มนี้"
           }
         },
         "tr" : {
@@ -634958,7 +635068,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le zoom s’arrête à %@ · pour que ta tête reste dans le cadre"
+            "value" : "Le zoom s’arrête à %@ · pour que votre tête reste dans le cadre"
           }
         },
         "hi" : {

@@ -343,4 +343,53 @@ struct EditorLayoutTests {
         let after = EditorLayout(usableHeight: usable, panel: .full)
         #expect(before == after)
     }
+
+    // MARK: - A header on two rows
+
+    /// Owner 17/11/2026: a panel whose title went under its buttons (Spanish «Estilo de subtítulos» once Restablecer joins them) is
+    /// taller by that row, so its content keeps the room its size gives it; the video gives the room, never below its smallest.
+    @Test func aHeaderOnTwoRowsMakesThePanelTallerByThatRow() {
+        let growth: CGFloat = 37
+        for screen in [Screen.iPhone16, .iPhone16Pro, .iPhone16ProMax] {
+            let usable = screen.rawValue
+            for size in sizes {
+                let one = EditorLayout(usableHeight: usable, panel: size)
+                let two = EditorLayout(usableHeight: usable, panel: size, panelHeaderGrowth: growth)
+                #expect(abs(two.panel - (one.panel + growth)) < 0.01, "\(screen) \(size)")
+                #expect(abs(two.preview + two.playerBar + two.timeline + two.panel - usable) < 0.5, "\(screen) \(size)")
+                #expect(two.preview >= EditorLayout.previewMinimum(for: usable) - 0.01, "\(screen) \(size)")
+            }
+        }
+        for screen in Screen.allCases where screen != .iPhoneSE {
+            let usable = screen.rawValue
+            let one = EditorLayout(usableHeight: usable, panel: .full, panelFocusesLane: true)
+            let two = EditorLayout(usableHeight: usable, panel: .full, panelFocusesLane: true, panelHeaderGrowth: growth)
+            #expect(two.panel > one.panel, "\(screen)")
+            #expect(two.panel >= EditorPanelSize.fullMinimum + growth, "\(screen)")
+            #expect(abs(two.preview + two.playerBar + two.timeline + two.panel - usable) < 0.5, "\(screen)")
+            #expect(EditorLayout(usableHeight: usable, panel: .full, panelHeaderGrowth: 0) == EditorLayout(usableHeight: usable, panel: .full))
+        }
+    }
+
+    /// The header's row counts on the SE's sheet (its first height) and over the keyboard (the field keeps its room under it).
+    @Test func aHeaderOnTwoRowsCountsInTheSheetAndOverTheKeyboard() {
+        let growth: CGFloat = 37
+        let usableSE = Screen.iPhoneSE.rawValue
+        guard case .sheet(let medium, let large) = EditorLayout(usableHeight: usableSE, panel: .full).panelPresentation,
+              case .sheet(let grown, let grownLarge) = EditorLayout(usableHeight: usableSE, panel: .full, panelHeaderGrowth: growth)
+                  .panelPresentation else {
+            Issue.record("Expected sheets on the SE")
+            return
+        }
+        #expect(abs(grown - min(medium + growth, large)) < 0.01)
+        #expect(grownLarge == large)
+        for screen in Screen.allCases where screen != .iPhoneSE {
+            let usable = screen.rawValue - keyboard
+            let typing = EditorLayout(
+                usableHeight: usable, stableHeight: screen.rawValue, panel: .full, typesInHeaderField: true, panelHeaderGrowth: growth
+            )
+            #expect(typing.panel <= EditorLayout.typingPanelHeight + growth, "\(screen)")
+            #expect(abs(typing.preview + typing.playerBar + typing.timeline + typing.panel - usable) < 0.5, "\(screen)")
+        }
+    }
 }

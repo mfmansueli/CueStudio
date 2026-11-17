@@ -43,7 +43,7 @@ struct AutoEditSheet: View {
         Form {
             Section {
                 Toggle(isOn: binding(.speech)) {
-                    rowLabel(AutoEditStep.speech.title, String(localized: "Clear pauses, ums and earlier tries of a line (the last try stays)"))
+                    rowLabel(AutoEditStep.speech.title, String(localized: "Long pauses, ums and earlier tries of a line (the last try stays)"))
                 }
                 .accessibilityIdentifier("edit.autoEdit.speech")
                 Toggle(isOn: binding(.captions)) {

@@ -109,7 +109,8 @@ struct OnboardingViewModelTests {
         #expect(scenario.profile.profile.niches == [.food])
         #expect(scenario.profile.profile.customTopics == ["Budget travel"])
         #expect(scenario.profile.profile.defaultPlatform == .shorts)
-        #expect(scenario.ideaDraft.platform == .shorts)
+        // The dock's Create for stays unpicked: the card follows the default until the creator picks a network there.
+        #expect(scenario.ideaDraft.platform == nil)
     }
 
     @Test func nothingPickedLeavesTheProfileAsItWas() {

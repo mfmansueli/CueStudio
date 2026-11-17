@@ -29,6 +29,18 @@ extension QuickEditViewModel {
         return panel.size
     }
 
+    /// What the open panel's header takes past its one row (`panelHeaderGrowth`): the editor adds it to the panel's height.
+    var openPanelHeaderGrowth: CGFloat {
+        guard let panel else { return 0 }
+        return panelHeaderGrowth[panel] ?? 0
+    }
+
+    /// A panel's header says how much taller than its one row it is now (zero when its title is back beside the buttons).
+    func noteHeaderGrowth(_ growth: CGFloat, of panel: EditorPanel) {
+        guard panelHeaderGrowth[panel, default: 0] != growth else { return }
+        panelHeaderGrowth[panel] = growth
+    }
+
     /// The open panel takes all the room but the smallest preview's: a styling panel expanded, or Clean up grown (its own
     /// height, kept apart from the styling panels').
     var panelIsExpanded: Bool {

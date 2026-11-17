@@ -78,8 +78,9 @@ struct InspirationCard: View {
             }
             if let opening = content.openingLine {
                 section(label: "Opening line", identifier: "inspiration.card.opening") {
-                    // The quotes are the card's: a line to say, never a claim the creator made.
-                    Text(verbatim: "“\(opening)”")
+                    // The quotes are the card's: a line to say, never a claim the creator made. Each language's own marks
+                    // („…“, « … », 「…」): the catalog's "“%@”".
+                    Text("“\(opening)”")
                         .italic()
                 }
                 .rises(isRevealed, step: 3)

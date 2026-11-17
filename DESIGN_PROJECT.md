@@ -2821,7 +2821,11 @@ iguais ou melhores; o fundo e o recorte num painel só, de propósito.
   começa neste vídeo e sem movimento, ficando palavras, lugar, tempo e giro; **Graphic** volta à cor do tipo, 100%, sem giro e sem movimento;
   **Motion** de uma foto ou vídeo tira entrada, saída e keyframes; **Photo or video** volta a janela a Original, tamanho e opacidade de quando
   entrou (como aparece, a parte que toca e a ordem ficam). Com o estilo de todos os textos, não há Reset de um texto. O Background do vídeo
-  inteiro não tem Reset: o caminho de volta é o tile Original.
+  inteiro não tem Reset: o caminho de volta é o tile Original. Quando título e botões não cabem numa linha (uma língua de palavras longas, o
+  Reset entrando), o título desce para baixo dos botões em vez de cortar um rótulo (`ViewThatFits`; dono, 02/11/2026), e o painel cresce para
+  cima pela altura dessa linha (`EditorLayout(panelHeaderGrowth:)`, guardado por painel em `QuickEditViewModel.panelHeaderGrowth`, então um
+  painel reaberto já abre na altura certa): o conteúdo fica com a altura de sempre e a prévia cede até o mínimo dela (no iPhone 17, Caption
+  style em espanhol cresce 27 dos 37 pt); na folha do SE e sobre o teclado o crescimento também entra.
 - **◐ Compare with original** (`PanelCompare`, `PanelCompareButton`) no cabeçalho de Adjust, Filters, Background e Studio Voice: toque mostra
   o original até o próximo toque; segurar mostra só enquanto o dedo está; esmaecido quando não há o que comparar. A prévia diz "Original" (a
   imagem como gravada: sem Auto, Adjust, filtro **nem fundo**, `TakeEdit.withoutPictureLook`) ou "Original audio".
