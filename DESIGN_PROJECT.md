@@ -724,6 +724,11 @@ ajuda um idioma, então o idioma vem antes). Escrever à mão, importar, telepro
 
 ## 9. Compartilhar: o que cada estado afirma
 
+O envio para **Instagram Reels** entre 3 e 60 s abre o compositor com o vídeo (`MetaAppID` do Cue); o dono confirmou no iPhone em 16/11/2026 que
+o vídeo apareceu. O app não sabe se houve publicação. Demais redes, vídeos fora desse intervalo e Stories sem validação usam a folha do sistema.
+O TikTok tem uma rota de sandbox somente em Debug (`-testTikTokShare`): o dono confirmou em 17/11/2026 que o vídeo abriu no TikTok; a confirmação
+da rota e do retorno ao Cue, a gravação para análise e a aprovação do TikTok seguem pendentes antes de ativá-la em produção.
+
 Regra de contagem e rotas em `SHARING.md`. **Contagem:** uma exportação por arquivo, descontada quando o vídeo comprovadamente sai do Cue (salvo em Fotos,
 atividade da folha concluída, Share Kit do TikTok); abrir um app, preparar, cancelar ou falhar não desconta. **"On its way" / "Shared to X"** só com
 entrega comprovada; só o app abriu → "Ready to travel" (`ReadyToTravelView`) com "Ready to post on X"; LinkedIn só salva ("Saved to Photos · Open LinkedIn

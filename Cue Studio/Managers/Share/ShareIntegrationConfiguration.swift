@@ -5,8 +5,7 @@
 
 import Foundation
 
-/// The IDs the platform integrations need, read from Info.plist. Cue ships without them (they belong to the developer
-/// accounts that register the app with TikTok and Meta): while one is empty, its integration is off and the destination
+/// The IDs the platform integrations need, read from Info.plist. While one is empty, its integration is off and the destination
 /// uses a fallback, never a pretend delivery. See `SHARING.md` for where each value comes from.
 nonisolated struct ShareIntegrationConfiguration: Equatable, Sendable {
     /// TikTok for Developers › the app's Client key (`TikTokClientKey`).
@@ -16,16 +15,27 @@ nonisolated struct ShareIntegrationConfiguration: Equatable, Sendable {
     var tikTokRedirectURI: String?
     /// The Meta app ID that Instagram's hand-off asks for (`MetaAppID`).
     var metaAppID: String?
-    /// Phase A of "Share to universe" (`HANDOFF-HOJE` §6): every network goes through the system share sheet, whatever is configured. The app turns
-    /// this on (`Self.integrationsEnabled`) when TikTok's Share Kit and Instagram's hand-off are validated on a device; until then the code for them
-    /// stays, off.
+    /// Enables all integration routes. It stays off in production while individual routes are validated separately.
     var integrationsEnabled: Bool
+    /// A device test can exercise Instagram without switching the other destinations away from the share sheet.
+    var instagramOnly: Bool
+    /// Device validation can exercise TikTok without enabling the other unvalidated destinations.
+    var tikTokOnly: Bool
+    /// Reels can ship independently after its device test; Stories and the other integrations remain on phase A.
+    var instagramReelsEnabled: Bool
 
     /// What the shipping app uses: false in phase A.
     static let integrationsEnabled = false
+    static let instagramReelsEnabled = true
 
-    init(tikTokClientKey: String? = nil, tikTokRedirectURI: String? = nil, metaAppID: String? = nil, integrationsEnabled: Bool = true) {
+    init(
+        tikTokClientKey: String? = nil, tikTokRedirectURI: String? = nil, metaAppID: String? = nil,
+        integrationsEnabled: Bool = true, instagramOnly: Bool = false, tikTokOnly: Bool = false, instagramReelsEnabled: Bool = false
+    ) {
         self.integrationsEnabled = integrationsEnabled
+        self.instagramOnly = instagramOnly
+        self.tikTokOnly = tikTokOnly
+        self.instagramReelsEnabled = instagramReelsEnabled
         self.tikTokClientKey = Self.clean(tikTokClientKey)
         self.tikTokRedirectURI = Self.clean(tikTokRedirectURI)
         self.metaAppID = Self.clean(metaAppID)
@@ -37,9 +47,18 @@ nonisolated struct ShareIntegrationConfiguration: Equatable, Sendable {
 
     static func fromBundle(_ bundle: Bundle = .main) -> ShareIntegrationConfiguration {
         func value(_ key: String) -> String? { bundle.object(forInfoDictionaryKey: key) as? String }
+        #if DEBUG
+        let instagramDeviceTest = ProcessInfo.processInfo.arguments.contains("-testInstagramShare")
+        let tikTokDeviceTest = ProcessInfo.processInfo.arguments.contains("-testTikTokShare")
+        #else
+        let instagramDeviceTest = false
+        let tikTokDeviceTest = false
+        #endif
         return ShareIntegrationConfiguration(
             tikTokClientKey: value("TikTokClientKey"), tikTokRedirectURI: value("TikTokShareRedirectURI"), metaAppID: value("MetaAppID"),
-            integrationsEnabled: Self.integrationsEnabled
+            integrationsEnabled: Self.integrationsEnabled || instagramDeviceTest || tikTokDeviceTest,
+            instagramOnly: instagramDeviceTest, tikTokOnly: tikTokDeviceTest,
+            instagramReelsEnabled: Self.instagramReelsEnabled
         )
     }
 
