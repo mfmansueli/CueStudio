@@ -34,14 +34,14 @@ struct ScriptRequestFactoryTests {
         #expect(request.type == nil)
     }
 
-    @Test func withoutAChosenPlatformItIsTheCreatorsDefaultOrTikTok() {
+    @Test func withoutAChosenPlatformItIsTheCreatorsDefault() {
         let defaults = TestDefaults()
         defer { defaults.tearDown() }
         let (factory, profile) = makeFactory(defaults: defaults)
         #expect(factory.request(idea: "x", platform: nil, format: nil).platform == profile.profile.defaultPlatform)
         profile.profile.defaultPlatform = .stories
-        // Stories isn't a platform the card offers by default: it falls back to TikTok.
-        #expect(factory.defaultPlatform == .tiktok)
+        // Whichever it is (Stories too): the creator's default, the same one a blank script gets.
+        #expect(factory.defaultPlatform == .stories)
     }
 
     @Test func theVoiceIsNeverAppliedFromTheDefaultsOfANewProfileOrWhenOff() {
