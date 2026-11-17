@@ -93662,7 +93662,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nenhuma música, efeito, estilo ou outro corte é adicionado."
+            "value" : "Nada de música, efeitos, estilos ou outros cortes."
           }
         },
         "sv" : {
@@ -126676,6 +126676,131 @@
         }
       }
     },
+    "status.recording" : {
+      "comment" : "Live status while a take is being recorded: the remote's script card (beside Playing / Paused) and VoiceOver on the teleprompter's REC badge. Not the Recording settings (key \"Recording\"): a verb form where the language has one (pt Gravando).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ التسجيل"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optager"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufnahme läuft"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grabando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिकॉर्ड हो रहा है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merekam"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In registrazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "録画中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "녹화 중"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tar opp"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neemt op"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gravando"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spelar in"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำลังบันทึก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydediliyor"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang quay"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在录制"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "錄影中"
+          }
+        }
+      }
+    },
     "Step %lld done" : {
       "comment" : "VoiceOver announcement when a first voyage step is done in place (its number)",
       "localizations" : {
@@ -144125,7 +144250,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rascunho do Ultra AI pronto · Confira os fatos"
+            "value" : "Rascunho do Ultra AI · Confira os fatos"
           }
         },
         "sv" : {
@@ -200401,7 +200526,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um primeiro rascunho. Seu para mudar."
+            "value" : "Um primeiro rascunho. Mude o que quiser."
           }
         },
         "sv" : {
@@ -269794,7 +269919,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cozinhe um jantar rápido do começo ao fim."
+            "value" : "Cozinhe um jantar rápido do início ao fim."
           }
         },
         "sv" : {
@@ -474551,7 +474676,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Merekam"
+            "value" : "Perekaman"
           }
         },
         "it" : {
@@ -474581,7 +474706,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opnemen"
+            "value" : "Opname"
           }
         },
         "pt" : {
@@ -474599,7 +474724,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "กำลังอัด"
+            "value" : "การบันทึก"
           }
         },
         "tr" : {
@@ -474611,7 +474736,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đang quay"
+            "value" : "Quay video"
           }
         },
         "zh-Hans" : {
@@ -553663,7 +553788,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dez minutos, uma panela e o jantar está pronto."
+            "value" : "Dez minutos, uma panela e jantar pronto."
           }
         },
         "sv" : {
@@ -557866,6 +557991,7 @@
       }
     },
     "The 5-minute habit that fixed my sleep" : {
+      "comment" : "Find inspiration: a wellness idea's title (ThemeCatalog)",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -557942,7 +558068,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O hábito de 5 minutos que consertou meu sono"
+            "value" : "O hábito de 5 minutos que salvou meu sono"
           }
         },
         "sv" : {

@@ -36,7 +36,7 @@ struct RecordingBadge: View {
             withAnimation(.easeInOut(duration: 0.55).repeatForever()) { dotVisible = false }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("Recording"))
+        .accessibilityLabel(Text(String(inInterfaceLanguage: LocalizedStringResource("status.recording", defaultValue: "Recording"))))
         .accessibilityIdentifier("prompter.recordingBadge")
     }
 }

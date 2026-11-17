@@ -6594,7 +6594,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registrazione"
+            "value" : "In registrazione"
           }
         },
         "ja" : {
@@ -6618,7 +6618,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opnemen"
+            "value" : "Neemt op"
           }
         },
         "pt" : {
@@ -6636,7 +6636,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "กำลังอัด"
+            "value" : "กำลังบันทึก"
           }
         },
         "tr" : {
@@ -6743,7 +6743,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O iPhone grava ao chegar a zero."
+            "value" : "O iPhone começa a gravar no zero."
           }
         },
         "sv" : {
@@ -6862,7 +6862,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ainda não grava"
+            "value" : "Ainda sem gravar"
           }
         },
         "sv" : {
