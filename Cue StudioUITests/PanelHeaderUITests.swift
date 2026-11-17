@@ -55,4 +55,41 @@ final class PanelHeaderUITests: XCTestCase {
     func testHeadersStayOnOneLineInGerman() {
         headers(in: "de")
     }
+
+    /// Caption style with Reset in its header (a style picked first if the captions wear none): where the panel's top is, and
+    /// whether the title went under the buttons. Captured for the report.
+    private func captionStyleTop(in language: String) -> (top: CGFloat, stacked: Bool) {
+        let app = EditorApp.open(demo: true, arguments: ["-uiTestAppLanguage", language])
+        EditorApp.tapTool(app, "captions")
+        let style = app.buttons["edit.captionsStyleButton"]
+        XCTAssertTrue(style.exists(within: 5), "\(language): no Style in Captions")
+        style.tap()
+        let panel = app.descendants(matching: .any)["edit.panel.captionStyle"]
+        XCTAssertTrue(panel.exists(within: 5), "\(language): Caption style didn't open")
+        let reset = app.buttons["edit.panel.reset"]
+        if !reset.exists(within: 2) {
+            let presets = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'edit.captionPreset.'"))
+            XCTAssertTrue(presets.firstMatch.exists(within: 5), "\(language): no styles")
+            presets.allElementsBoundByIndex.first { !$0.isSelected && $0.isHittable }?.tap()
+        }
+        XCTAssertTrue(reset.exists(within: 5), "\(language): no Reset in Caption style's header")
+        // The layout settles (the panel grows with its header) before it is measured.
+        RunLoop.current.run(until: Date().addingTimeInterval(1))
+        let stacked = app.staticTexts["edit.panel.subtitle"].frame.minY > app.buttons["edit.panel.apply"].frame.maxY
+        EditorApp.capture(app, "header-\(language)-caption-style-room")
+        let top = panel.frame.minY
+        app.terminate()
+        return (top, stacked)
+    }
+
+    /// Owner 17/11/2026: in Spanish «Estilo de subtítulos» goes under Restablecer, ◐, Vista previa and ✓, and the panel grows by
+    /// that row (as far as the video's smallest size lets it), so the styles keep their room instead of sliding under the Home
+    /// Indicator. English keeps one row and its height.
+    func testCaptionStyleGrowsWhenItsTitleGoesUnderTheButtons() {
+        let english = captionStyleTop(in: "en")
+        let spanish = captionStyleTop(in: "es")
+        XCTAssertFalse(english.stacked, "English's title should share the row with its buttons")
+        XCTAssertTrue(spanish.stacked, "Spanish's title should go under its buttons, else this proves nothing")
+        XCTAssertGreaterThan(english.top - spanish.top, 15, "The panel didn't grow with its header's second row")
+    }
 }

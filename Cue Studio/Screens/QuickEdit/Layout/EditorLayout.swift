@@ -28,6 +28,8 @@ import CoreGraphics
 ///   controls take more lines, and the video is what can give.
 /// - A full panel (Text style, Caption style), and Clean up, can be expanded: the preview goes down to its minimum
 ///   and the panel takes the rest, so its controls have room.
+/// - A panel whose title went under its buttons (a language with longer words, Reset coming in) is taller by that row
+///   (`panelHeaderGrowth`): its content keeps the room its size gives it, and stays where it was as the header grows upward.
 /// - On a very compact screen (iPhone SE) the full panels open as a sheet whose top stops under the
 ///   smallest preview, never over the video (expanded, the sheet is at that height).
 /// - With the keyboard up (a field in a panel is being typed in) the height left is shorter, but what
@@ -102,6 +104,9 @@ nonisolated struct EditorLayout: Equatable, Sendable {
     ///   - panelIsExpanded: an expandable panel (a full one, or Clean up) takes all the room but the smallest preview's.
     ///   - typesInHeaderField: while the keyboard is up the panel shows only its header, the field being typed in and its tabs
     ///     (Text style), so it takes just that and the video gets the rest.
+    ///   - panelHeaderGrowth: how much taller than its one row the open panel's header is: its title gone under its buttons
+    ///     (Spanish «Estilo de subtítulos» once Restablecer joins them). The panel grows by that, so its content keeps the room its
+    ///     size gives it, as in English (owner, 17/11/2026).
     ///   - timelineLanes: every track of the edit (`TimelineGeometry.lanes`, a new edit's by default); with every track out
     ///     they share the timeline's room, and a panel opening keeps the preview at the size they left it.
     ///   - collapsesTimeline: the timeline shows the video track and the current track alone.
@@ -110,6 +115,7 @@ nonisolated struct EditorLayout: Equatable, Sendable {
     init(
         usableHeight: CGFloat, stableHeight: CGFloat? = nil, panel: EditorPanelSize? = nil,
         panelFocusesLane: Bool = false, largeText: Bool = false, panelIsExpanded: Bool = false, typesInHeaderField: Bool = false,
+        panelHeaderGrowth: CGFloat = 0,
         timelineLanes: [TimelineLane] = TimelineGeometry.lanes(hasBlurs: false, hasMusic: false, hasVoice: false),
         collapsesTimeline: Bool = false, timelineReveal: CGFloat? = nil
     ) {
@@ -152,7 +158,9 @@ nonisolated struct EditorLayout: Equatable, Sendable {
             return
         }
         toolbar = 0
-        let panelHeight = panel.height(for: usable)
+        let growth = max(0, panelHeaderGrowth)
+        let baseHeight = panel.height(for: usable)
+        let panelHeight = baseHeight + growth
 
         if panel == .full, heightClass == .veryCompact {
             // A sheet over the editor: the preview shrinks to its minimum so the sheet's tallest
@@ -162,7 +170,7 @@ nonisolated struct EditorLayout: Equatable, Sendable {
             preview = full.preview
             timeline = full.timeline
             self.panel = 0
-            panelPresentation = .sheet(medium: min(EditorPanelSize.full.height(for: stable), full.large), large: full.large)
+            panelPresentation = .sheet(medium: min(EditorPanelSize.full.height(for: stable) + growth, full.large), large: full.large)
             panelIsCompressed = false
             return
         }
@@ -173,7 +181,7 @@ nonisolated struct EditorLayout: Equatable, Sendable {
             // timeline steps aside, and the panel sits over the keyboard with what it needs to type.
             let room = max(0, usable - bars)
             let floor = min(Self.previewMinimumWithKeyboard(for: usable), room)
-            let needed = typesInHeaderField ? min(panelHeight, Self.typingPanelHeight) : panelHeight
+            let needed = typesInHeaderField ? min(panelHeight, Self.typingPanelHeight + growth) : panelHeight
             let fitting = min(needed, max(0, room - floor))
             self.panel = fitting
             preview = room - fitting
@@ -199,12 +207,12 @@ nonisolated struct EditorLayout: Equatable, Sendable {
             // Text style and Caption style (owner, canvas 2 R10 §7.3): the ruler and the panel's own track stay above it, the
             // video keeps its smallest size, and the panel gives what that takes down to its least (a whole row of styles).
             needed = heightClass.rulerHeight + heightClass.panelLaneHeight + Self.timelineBottomPadding
-            inlineHeight = max(EditorPanelSize.fullMinimum, min(panelHeight, room - previewMinimum - needed))
+            inlineHeight = max(EditorPanelSize.fullMinimum + growth, min(panelHeight, room - previewMinimum - needed))
         }
         if largeText, panel != .full {
             // Large text: the controls need more lines, so the panel grows (by half at most) and the video gives the room, down
             // to its minimum. The ruler and the video track stay.
-            inlineHeight = max(panelHeight, min(panelHeight * Self.largeTextPanelGrowth, room - previewMinimum - needed))
+            inlineHeight = max(panelHeight, min(baseHeight * Self.largeTextPanelGrowth + growth, room - previewMinimum - needed))
         }
         let available = max(0, usable - bars - inlineHeight)
         let preview = min(restingPreview, max(previewMinimum, available - needed))

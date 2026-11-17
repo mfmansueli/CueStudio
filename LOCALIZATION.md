@@ -232,6 +232,12 @@ names in **bold** stay in English in every language.
   / soạn nháp*, nl *concept*, sv/nb *utkast*, da *udkast*. These texts are kept as short as the English (German and French
   run about 30% longer), so each line still fits where it sits.
 - "%@ to %@" is a countdown ("18s to 1:00", "12s to monetize"), not a range.
+- **Platform**: where a video is posted (TikTok, Reels, Shorts, YouTube, LinkedIn) is one word in each language, the same in
+  the platform chooser, the ideal length, the share sheet, the send-off and the universe (owner, 17 Nov 2026). The English
+  says *network* in some strings and *platform* in others; both are this one word. Japanese says *SNS*, as Japanese
+  creators do. "All your networks" becomes "all platforms" where the possessive would read as translated (tr, vi, th, hi).
+- A line in quotes ("“%@”": an idea's opening line, a line said twice in Clean up, a phrase from the creator's writing)
+  takes the language's own quotation marks (de „…“, fr « … », ja 「…」), never a verbatim “…”.
 - Quick edit's Audio menu holds Studio Voice (the take's own speech, treated), Music and Voice-over, and a video over the
   take has its Sound.
 - Type preset names (Cue, Impact, Editorial, Soft, Minimal, Label, Pop) are translated where the
@@ -243,7 +249,8 @@ opptak / 鏡頭*, Script *script / manus / manuskript / manus / 腳本*, Caption
 undertekster / undertekster / 字幕*, Settings *Instellingen / Inställningar / Indstillinger / Innstillinger /
 設定*, Record *Opnemen / Spela in / Optag / Ta opp / 錄影*, Teleprompter *Teleprompter / Teleprompter /
 Teleprompter / Teleprompter / 提詞機*, Hook stays *hook* in nl/sv/da/nb (zh-Hant 開場鉤子), Voice Following
-*Stem volgen / Följ rösten / Følg stemmen / Følg stemmen / 跟隨語音*. Brand and feature names stay in
+*Stem volgen / Följ rösten / Følg stemmen / Følg stemmen / 跟隨語音*, Platform *platform / plattform / platform /
+plattform / 平台*. Brand and feature names stay in
 English as above. zh-Hant uses Taiwan wording (照片, 檔案, 儲存, 螢幕), not the zh-Hans glyph swap. None
 of the five is right to left; Traditional Chinese is written without spaces (`WordSegmenter`).
 Strings are translated by the model that built the app. In October 2026 every language had an AI review in a native
@@ -280,6 +287,7 @@ speaker's role (below); a human native review is still welcome before a public r
 | Background | Fondo | Fundo | Arrière-plan | Hintergrund | Sfondo | 背景 | 배경 | 背景 | बैकग्राउंड | Latar | الخلفية | Arka plan | พื้นหลัง | Nền |
 | Color key | Croma | Chroma key | Incrustation | Farbschlüssel | Chroma key | カラーキー | 컬러 키 | 色键抠像 | कलर की | Kunci warna | مفتاح اللون | Renk anahtarı | คีย์สี | Tách màu nền |
 | Draft | Borrador | Rascunho | Brouillon | Entwurf | Bozza | 下書き | 초안 | 草稿 | ड्राफ़्ट | Draf | مسودة | Taslak | ฉบับร่าง | Bản nháp |
+| Platform (also "network") | Plataforma | Plataforma | Plateforme | Plattform | Piattaforma | SNS | 플랫폼 | 平台 | प्लेटफ़ॉर्म | Platform | منصة | Platform | แพลตฟอร์ม | Nền tảng |
 | Language & Region | Idioma y región | Idioma e região | Langue et région | Sprache & Region | Lingua e area geografica | 言語と地域 | 언어 및 지역 | 语言与地区 | भाषा और क्षेत्र | Bahasa & Wilayah | اللغة والمنطقة | Dil ve Bölge | ภาษาและภูมิภาค | Ngôn ngữ & Vùng |
 
 ### 2.1 The October 2026 review

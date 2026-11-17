@@ -47,6 +47,9 @@ struct EditorPanelContainer<Fixed: View, Content: View, Footer: View>: View {
     /// True while the panel's Advanced is open: as it opens, the content scrolls to put Advanced at the top with its controls under
     /// it, so they show whole without a search (owner, canvas 2: Volume › Advanced reached whole; the panel grows at the same time).
     var revealsAdvanced = false
+    /// Hears how much taller than its one row the header is (its title under its buttons; zero when they share the row again),
+    /// so the editor makes the panel that much taller and the content keeps its room (`EditorLayout` `panelHeaderGrowth`).
+    var onHeaderGrowth: (@MainActor (CGFloat) -> Void)?
     let onApply: () -> Void
     @ViewBuilder var fixed: Fixed
     @ViewBuilder var content: Content
@@ -56,6 +59,8 @@ struct EditorPanelContainer<Fixed: View, Content: View, Footer: View>: View {
     /// The content whose kept offset has been put back: until then the scroll view's first offsets (its top, as it is laid out)
     /// aren't kept, or they would overwrite the offset it is about to go back to.
     @State private var restoredKey: AnyHashable?
+    /// The header's height while its title is under its buttons (zero while they share one row).
+    @State private var stackedHeaderHeight: CGFloat = 0
 
     private var isRoomy: Bool { expansion != nil || clearsHomeIndicator }
 
@@ -125,6 +130,7 @@ struct EditorPanelContainer<Fixed: View, Content: View, Footer: View>: View {
                 }
                 .ignoresSafeArea(edges: .bottom)
         }
+        .onChange(of: headerGrowth, initial: true) { _, growth in onHeaderGrowth?(growth) }
         .accessibilityElement(children: .contain)
         // VoiceOver's escape (a two-finger Z) closes the panel like ✓: its changes are already on the video.
         .accessibilityAction(.escape, onApply)
@@ -153,11 +159,13 @@ struct EditorPanelContainer<Fixed: View, Content: View, Footer: View>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.bottom, 6)
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stackedHeaderHeight = $0 }
+            .onDisappear { stackedHeaderHeight = 0 }
         }
         .padding(.leading, 20)
         .padding(.trailing, 10)
         .padding(.top, expansion == nil ? 0 : 6)
-        .frame(minHeight: 56)
+        .frame(minHeight: Self.headerRowHeight)
         .overlay(alignment: .top) {
             if expansion != nil {
                 Capsule()
@@ -169,6 +177,17 @@ struct EditorPanelContainer<Fixed: View, Content: View, Footer: View>: View {
         }
         .contentShape(Rectangle())
         .gesture(expansionDrag, isEnabled: expansion != nil)
+    }
+
+    /// The header's height with the title beside the buttons: what every panel's size counts on.
+    private static var headerRowHeight: CGFloat { 56 }
+
+    /// How much taller than its one row the header is while its title is under its buttons (with the grabber's room above it in
+    /// the expandable panels), in whole points; zero while they share the row.
+    private var headerGrowth: CGFloat {
+        guard stackedHeaderHeight > 0 else { return 0 }
+        let top: CGFloat = expansion == nil ? 0 : 6
+        return max(0, (stackedHeaderHeight + top - Self.headerRowHeight).rounded(.up))
     }
 
     /// The least room the title and subtitle keep beside the buttons: under it the subtitle would need more than three lines.

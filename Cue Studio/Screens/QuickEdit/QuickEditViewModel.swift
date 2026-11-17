@@ -101,6 +101,10 @@ final class QuickEditViewModel: EditorHost, EditorPart {
     /// The styling panels (Text style, Caption style) are expanded: the video gets as small as it
     /// ever gets so the controls have room. Kept while the editor is open.
     var stylePanelIsExpanded = false
+    /// How much taller than its one row each panel's header is (its title under its buttons), as the panel last said: the editor
+    /// gives the open one that much more height (`EditorLayout` `panelHeaderGrowth`). Kept per panel, so one opening again
+    /// starts at its height.
+    var panelHeaderGrowth: [EditorPanel: CGFloat] = [:]
     /// The edit and its undo steps (`EditDocument`): the edit changes only there, and this hears each change.
     let document: EditDocument
     private(set) var source: Source = .loading

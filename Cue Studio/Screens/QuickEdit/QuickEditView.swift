@@ -302,6 +302,7 @@ struct QuickEditView: View {
             panelIsExpanded: viewModel.panelIsExpanded,
             typesInHeaderField: viewModel.panel == .textStyle && viewModel.selectedText?.graphic == nil
                 && TextStylePanel.hidesControlsWhileTyping(dynamicTypeSize),
+            panelHeaderGrowth: viewModel.panelIsTucked ? 0 : viewModel.openPanelHeaderGrowth,
             timelineLanes: viewModel.timelineLanes, collapsesTimeline: !viewModel.tracks.isExpanded,
             timelineReveal: viewModel.panel == nil ? viewModel.timelineReveal : nil
         )
