@@ -13,7 +13,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "nedtælling"
+            "value" : "tæller ned"
           }
         },
         "de" : {
@@ -26,6 +26,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "cuenta atrás"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cuenta regresiva"
           }
         },
         "fr" : {
@@ -67,13 +73,13 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "nedtelling"
+            "value" : "teller ned"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "aftellen"
+            "value" : "telt af"
           }
         },
         "pt" : {
@@ -142,6 +148,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a la pantalla de grabación en el iPhone."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vuelve a la pantalla de grabación en el iPhone."
@@ -263,7 +275,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comprueba en el iPhone si se guardó la toma."
+            "value" : "Revisa en el iPhone si se ha guardado la toma."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa en el iPhone si se guardó la toma."
           }
         },
         "fr" : {
@@ -385,6 +403,12 @@
             "value" : "Revisa la cámara del iPhone."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa la cámara del iPhone."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -501,6 +525,12 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "No ha empezado a grabar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "No empezó a grabar"
           }
         },
@@ -519,7 +549,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tidak mulai merekam"
+            "value" : "Rekaman tidak dimulai"
           }
         },
         "it" : {
@@ -567,7 +597,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ไม่ได้เริ่มอัด"
+            "value" : "เริ่มอัดไม่สำเร็จ"
           }
         },
         "tr" : {
@@ -585,13 +615,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "没有开始录制"
+            "value" : "未能开始录制"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "沒有開始錄影"
+            "value" : "無法開始錄影"
           }
         }
       }
@@ -608,7 +638,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tjek på din iPhone, om det blev gjort."
+            "value" : "Tjek på din iPhone, om det lykkedes."
           }
         },
         "de" : {
@@ -620,7 +650,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comprueba en el iPhone si se hizo."
+            "value" : "Revisa en el iPhone si se ha hecho."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa en el iPhone si se hizo."
           }
         },
         "fr" : {
@@ -662,7 +698,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sjekk på iPhonen om det ble gjort."
+            "value" : "Sjekk på iPhonen om det gikk."
           }
         },
         "nl" : {
@@ -680,7 +716,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kontrollera på din iPhone om det gjordes."
+            "value" : "Kolla på din iPhone om det gick igenom."
           }
         },
         "th" : {
@@ -704,13 +740,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请在 iPhone 上确认是否已执行。"
+            "value" : "请在 iPhone 上查看操作是否完成。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請在 iPhone 上確認是否已執行。"
+            "value" : "請在 iPhone 上確認是否已完成。"
           }
         }
       }
@@ -737,6 +773,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Listo"
@@ -787,7 +829,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klaar"
+            "value" : "Gereed"
           }
         },
         "pt" : {
@@ -840,19 +882,19 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "التاج يضبط السرعة %@. اضغط للإفلات."
+            "value" : "التاج الرقمي يضبط السرعة %@. اضغط لتحريره."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kronen justerer hastigheden %@. Tryk for at slippe."
+            "value" : "Digital Crown justerer hastigheden: %@. Tryk for at slippe."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krone stellt Tempo %@ ein. Zum Lösen tippen."
+            "value" : "Die Digital Crown stellt das Tempo ein: %@. Zum Freigeben tippen."
           }
         },
         "es" : {
@@ -861,52 +903,58 @@
             "value" : "La corona ajusta la velocidad %@. Toca para soltarla."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La corona ajusta la velocidad %@. Toca para soltarla."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La couronne règle la vitesse %@. Touchez pour la libérer."
+            "value" : "La couronne règle la vitesse, %@. Touchez pour ne plus l’utiliser."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "क्राउन गति %@ बदल रहा है। छोड़ने के लिए टैप करें।"
+            "value" : "Digital Crown गति %@ बदल रहा है। छोड़ने के लिए टैप करें।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crown mengatur kecepatan %@. Ketuk untuk melepas."
+            "value" : "Digital Crown mengatur kecepatan: %@. Ketuk untuk melepas."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La corona regola la velocità %@. Tocca per rilasciarla."
+            "value" : "La corona regola la velocità, %@. Tocca per disattivarla."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "クラウンで速度 %@ を調整中。タップで解除。"
+            "value" : "Digital Crownで速度%@を調整中。タップで解除。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "크라운으로 속도 %@ 조절 중. 탭하면 해제해요."
+            "value" : "Digital Crown으로 속도 %@ 조절 중. 탭하면 해제돼요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kronen justerer farten %@. Trykk for å slippe."
+            "value" : "Digital Crown justerer farten: %@. Trykk for å slippe."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kroon past snelheid %@ aan. Tik om los te laten."
+            "value" : "De Digital Crown regelt de snelheid: %@. Tik om los te koppelen."
           }
         },
         "pt" : {
@@ -918,37 +966,37 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kronan justerar hastigheten %@. Tryck för att släppa."
+            "value" : "Digital Crown justerar hastigheten %@. Tryck för att släppa."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เม็ดมะยมกำลังปรับความเร็ว %@ แตะเพื่อปล่อย"
+            "value" : "Digital Crown กำลังปรับความเร็ว %@ แตะเพื่อปล่อย"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Taç hızı %@ olarak ayarlıyor. Bırakmak için dokun."
+            "value" : "Hızı Digital Crown ayarlıyor: %@. Bırakmak için dokun."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Núm xoay đang chỉnh tốc độ %@. Chạm để thả."
+            "value" : "Digital Crown đang chỉnh tốc độ: %@. Chạm để thôi chỉnh."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "表冠正在调整速度 %@。轻点以释放。"
+            "value" : "正在用数码表冠调整速度：%@。轻点即可停止调整。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "錶冠正在調整速度 %@。點一下以放開。"
+            "value" : "正在用數位錶冠調整速度：%@。點一下即可停止調整。"
           }
         }
       }
@@ -975,6 +1023,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más rápido"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Más rápido"
@@ -1084,16 +1138,22 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "krone"
+            "value" : "drej kronen"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krone"
+            "value" : "Digital Crown"
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "corona"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "corona"
@@ -1114,7 +1174,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "crown"
+            "value" : "Digital Crown"
           }
         },
         "it" : {
@@ -1138,7 +1198,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "krone"
+            "value" : "Vri kronen"
           }
         },
         "nl" : {
@@ -1156,7 +1216,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "krona"
+            "value" : "Digital Crown"
           }
         },
         "th" : {
@@ -1168,7 +1228,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "taç"
+            "value" : "Digital Crown"
           }
         },
         "vi" : {
@@ -1203,7 +1263,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afslut prøven"
+            "value" : "Stop med at øve"
           }
         },
         "de" : {
@@ -1218,6 +1278,12 @@
             "value" : "Terminar ensayo"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar ensayo"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1227,7 +1293,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "रिहर्सल खत्म करें"
+            "value" : "रिहर्सल ख़त्म करें"
           }
         },
         "id" : {
@@ -1275,7 +1341,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avsluta repetitionen"
+            "value" : "Sluta öva"
           }
         },
         "th" : {
@@ -1334,19 +1400,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atrás 3 líneas"
+            "value" : "3 líneas atrás"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 líneas atrás"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Revenir de 3 lignes"
+            "value" : "Reculer de 3 lignes"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "3 पंक्तियाँ पीछे"
+            "value" : "3 लाइन पीछे"
           }
         },
         "id" : {
@@ -1451,6 +1523,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atrás"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atrás"
@@ -1575,6 +1653,12 @@
             "value" : "Termina la toma en el iPhone"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina la toma en el iPhone"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1689,6 +1773,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminar"
@@ -1813,6 +1903,12 @@
             "value" : "Grabación libre"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grabación libre"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1932,6 +2028,12 @@
             "value" : "Cancelar"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1977,7 +2079,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Annuleer"
+            "value" : "Annuleren"
           }
         },
         "pt" : {
@@ -2051,6 +2153,12 @@
             "value" : "Terminando en el iPhone"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminando en el iPhone"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2072,7 +2180,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interruzione sull’iPhone"
+            "value" : "Chiusura sull’iPhone"
           }
         },
         "ja" : {
@@ -2096,7 +2204,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stoppen op je iPhone"
+            "value" : "Je iPhone stopt de opname"
           }
         },
         "pt" : {
@@ -2126,7 +2234,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đang dừng trên iPhone"
+            "value" : "Đang kết thúc trên iPhone"
           }
         },
         "zh-Hans" : {
@@ -2167,7 +2275,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pidiendo al iPhone"
+            "value" : "Preguntando al iPhone"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntando al iPhone"
           }
         },
         "fr" : {
@@ -2185,7 +2299,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meminta ke iPhone"
+            "value" : "Bertanya ke iPhone"
           }
         },
         "it" : {
@@ -2209,7 +2323,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spør iPhonen"
+            "value" : "Kontakter iPhonen"
           }
         },
         "nl" : {
@@ -2257,7 +2371,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在請求 iPhone"
+            "value" : "正在通知 iPhone"
           }
         }
       }
@@ -2284,6 +2398,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificando el iPhone"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verificando el iPhone"
@@ -2387,7 +2507,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "استعداد"
+            "value" : "جارٍ الاستعداد"
           }
         },
         "da" : {
@@ -2399,10 +2519,16 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VORBEREITEN"
+            "value" : "VORBEREITUNG"
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PREPARANDO"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "PREPARANDO"
@@ -2527,6 +2653,12 @@
             "value" : "● REC"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "● REC"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2641,6 +2773,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectando"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conectando"
@@ -2765,6 +2903,12 @@
             "value" : "iPhone"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2863,7 +3007,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يوجد تسجيل"
+            "value" : "ليس قيد التسجيل"
           }
         },
         "da" : {
@@ -2884,10 +3028,16 @@
             "value" : "sin grabar"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sin grabar"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "pas d’enregistrement"
+            "value" : "pas d’enregistrement en cours"
           }
         },
         "hi" : {
@@ -2905,7 +3055,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "nessuna registrazione"
+            "value" : "non registra"
           }
         },
         "ja" : {
@@ -2998,6 +3148,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "listo"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "listo"
@@ -3107,7 +3263,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "prøve"
+            "value" : "øver"
           }
         },
         "de" : {
@@ -3122,10 +3278,16 @@
             "value" : "ensayando"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ensayando"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "répétition"
+            "value" : "en répétition"
           }
         },
         "hi" : {
@@ -3161,7 +3323,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "øving"
+            "value" : "øver"
           }
         },
         "nl" : {
@@ -3179,7 +3341,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "repetition"
+            "value" : "övar"
           }
         },
         "th" : {
@@ -3236,6 +3398,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "toma %lld guardada"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "toma %lld guardada"
@@ -3360,10 +3528,16 @@
             "value" : "guardando"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "guardando"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "enregistrement en cours"
+            "value" : "sauvegarde en cours"
           }
         },
         "hi" : {
@@ -3405,7 +3579,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bewaren"
+            "value" : "wordt bewaard"
           }
         },
         "pt" : {
@@ -3479,10 +3653,16 @@
             "value" : "grabando, %@"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "grabando, %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "enregistrement, %@"
+            "value" : "enregistrement en cours, %@"
           }
         },
         "hi" : {
@@ -3500,7 +3680,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "registrazione, %@"
+            "value" : "in registrazione, %@"
           }
         },
         "ja" : {
@@ -3598,6 +3778,12 @@
             "value" : "Último estado a las %@: %@"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último estado a las %@: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3607,7 +3793,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ पर आखिरी स्थिति: %@"
+            "value" : "%@ पर आख़िरी स्थिति: %@"
           }
         },
         "id" : {
@@ -3679,13 +3865,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 的最后状态：%@"
+            "value" : "截至 %@ 的状态：%@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 的最後狀態：%@"
+            "value" : "截至 %@ 的狀態：%@"
           }
         }
       }
@@ -3712,6 +3898,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone conectado"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone conectado"
@@ -3836,6 +4028,12 @@
             "value" : "No disponible ahora"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No disponible ahora"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3955,6 +4153,12 @@
             "value" : "OK"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4059,7 +4263,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gemning ikke bekræftet"
+            "value" : "Lagring ikke bekræftet"
           }
         },
         "de" : {
@@ -4074,10 +4278,16 @@
             "value" : "Guardado sin confirmar"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado sin confirmar"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrement non confirmé"
+            "value" : "Sauvegarde non confirmée"
           }
         },
         "hi" : {
@@ -4143,7 +4353,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kayıt onaylanmadı"
+            "value" : "Kaydedildiği doğrulanamadı"
           }
         },
         "vi" : {
@@ -4155,13 +4365,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未确认存储"
+            "value" : "未收到存储确认"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未確認儲存"
+            "value" : "未收到儲存確認"
           }
         }
       }
@@ -4188,6 +4398,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Actualizar"
@@ -4312,6 +4528,12 @@
             "value" : "Intentar de nuevo"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intentar de nuevo"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4416,7 +4638,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Optagelsen kan fortsætte på din iPhone. Tjek den der."
+            "value" : "Optagelsen kører måske stadig på din iPhone. Se efter dér."
           }
         },
         "de" : {
@@ -4428,13 +4650,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La grabación puede seguir en el iPhone. Revísalo allí."
+            "value" : "La grabación puede seguir en el iPhone. Revísalo ahí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La grabación puede seguir en el iPhone. Revísalo ahí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’enregistrement peut continuer sur l’iPhone. Vérifiez-y."
+            "value" : "L’iPhone filme peut-être encore. Vérifiez-le."
           }
         },
         "hi" : {
@@ -4464,13 +4692,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone에서 녹화가 계속될 수 있어요. 거기서 확인하세요."
+            "value" : "iPhone에서는 녹화가 계속되고 있을 수 있어요. iPhone을 확인하세요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opptaket kan fortsette på iPhonen. Sjekk der."
+            "value" : "Opptaket kan fortsatt være i gang på iPhonen. Sjekk der."
           }
         },
         "nl" : {
@@ -4488,13 +4716,13 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inspelningen kan fortsätta på din iPhone. Kolla där."
+            "value" : "Inspelningen kan fortfarande pågå på din iPhone. Kolla där."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "การอัดอาจยังดำเนินต่อบน iPhone ตรวจสอบที่นั่น"
+            "value" : "iPhone อาจยังอัดอยู่ ตรวจดูที่ iPhone"
           }
         },
         "tr" : {
@@ -4506,19 +4734,19 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cảnh quay có thể vẫn đang tiếp tục trên iPhone. Hãy kiểm tra ở đó."
+            "value" : "iPhone có thể vẫn đang quay. Hãy kiểm tra trên iPhone."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "录制可能仍在 iPhone 上进行，请在那里查看。"
+            "value" : "iPhone 可能仍在录制，请在 iPhone 上查看。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "錄影可能仍在 iPhone 上進行，請在那裡查看。"
+            "value" : "iPhone 可能仍在錄影，請到 iPhone 上查看。"
           }
         }
       }
@@ -4545,6 +4773,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Cue en el iPhone y elige un guion o una grabación libre."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre Cue en el iPhone y elige un guion o una grabación libre."
@@ -4619,7 +4853,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone’da Cue’yu aç, bir metin ya da serbest kayıt seç."
+            "value" : "iPhone’da Cue’yu aç, bir senaryo ya da serbest kayıt seç."
           }
         },
         "vi" : {
@@ -4654,7 +4888,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forbered på din iPhone"
+            "value" : "Gør klar på din iPhone"
           }
         },
         "de" : {
@@ -4669,10 +4903,16 @@
             "value" : "Prepara en el iPhone"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepara en el iPhone"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Préparez sur l’iPhone"
+            "value" : "Préparez tout sur l’iPhone"
           }
         },
         "hi" : {
@@ -4714,7 +4954,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bereid voor op je iPhone"
+            "value" : "Bereid alles voor op je iPhone"
           }
         },
         "pt" : {
@@ -4779,7 +5019,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch einen aufnehmen"
+            "value" : "Neue Aufnahme"
           }
         },
         "es" : {
@@ -4788,10 +5028,16 @@
             "value" : "Grabar otra"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grabar otra"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrer une autre"
+            "value" : "Nouvelle prise"
           }
         },
         "hi" : {
@@ -4857,7 +5103,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir tane daha kaydet"
+            "value" : "Bir çekim daha"
           }
         },
         "vi" : {
@@ -4902,6 +5148,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toma %lld · %@"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toma %lld · %@"
@@ -5026,6 +5278,12 @@
             "value" : "Toma guardada"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toma guardada"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5124,22 +5382,28 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "السرعة %@. اضغط لاستخدام التاج."
+            "value" : "السرعة %@. اضغط لاستخدام التاج الرقمي."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hastighed %@. Tryk for at bruge kronen."
+            "value" : "Hastighed %@. Tryk for at bruge Digital Crown."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tempo %@. Tippen, um die Krone zu verwenden."
+            "value" : "Tempo %@. Tippen, um die Digital Crown zu nutzen."
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidad %@. Toca para usar la corona."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Velocidad %@. Toca para usar la corona."
@@ -5154,13 +5418,13 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "गति %@. क्राउन इस्तेमाल करने के लिए टैप करें।"
+            "value" : "गति %@। Digital Crown इस्तेमाल करने के लिए टैप करें।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kecepatan %@. Ketuk untuk memakai crown."
+            "value" : "Kecepatan %@. Ketuk untuk memakai Digital Crown."
           }
         },
         "it" : {
@@ -5172,25 +5436,25 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "速度 %@。タップでクラウンを使用。"
+            "value" : "速度%@。タップするとDigital Crownで調整できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "속도 %@. 탭하면 크라운으로 조절해요."
+            "value" : "속도 %@. 탭하면 Digital Crown으로 조절할 수 있어요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fart %@. Trykk for å bruke kronen."
+            "value" : "Fart %@. Trykk for å bruke Digital Crown."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Snelheid %@. Tik om de kroon te gebruiken."
+            "value" : "Snelheid %@. Tik om de Digital Crown te gebruiken."
           }
         },
         "pt" : {
@@ -5202,37 +5466,37 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hastighet %@. Tryck för att använda kronan."
+            "value" : "Hastighet %@. Tryck för att använda Digital Crown."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ความเร็ว %@ แตะเพื่อใช้เม็ดมะยม"
+            "value" : "ความเร็ว %@ แตะเพื่อใช้ Digital Crown"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hız %@. Tacı kullanmak için dokun."
+            "value" : "Hız %@. Digital Crown’u kullanmak için dokun."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tốc độ %@. Chạm để dùng núm xoay."
+            "value" : "Tốc độ %@. Chạm để dùng Digital Crown."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "速度 %@。轻点以使用表冠。"
+            "value" : "速度：%@。轻点后可用数码表冠调整。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "速度 %@。點一下以使用錶冠。"
+            "value" : "速度：%@。點一下後，可以用數位錶冠調整。"
           }
         }
       }
@@ -5259,6 +5523,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más lento"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Más lento"
@@ -5383,6 +5653,12 @@
             "value" : "velocidad"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "velocidad"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5502,6 +5778,12 @@
             "value" : "La cámara sigue grabando."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cámara sigue grabando."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5612,10 +5894,16 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Tempo folgt deiner Stimme."
+            "value" : "Das Tempo folgt deiner Stimme."
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La velocidad sigue tu voz."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La velocidad sigue tu voz."
@@ -5654,7 +5942,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "속도가 목소리를 따라가요."
+            "value" : "목소리에 맞춰 속도가 달라져요."
           }
         },
         "nb" : {
@@ -5690,7 +5978,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hız sesini takip eder."
+            "value" : "Hız, sesini takip eder."
           }
         },
         "vi" : {
@@ -5735,6 +6023,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leer"
@@ -5821,13 +6115,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "阅读"
+            "value" : "开始读"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "閱讀"
+            "value" : "讀稿"
           }
         }
       }
@@ -5859,6 +6153,12 @@
             "value" : "Pausar"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5868,7 +6168,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "रोकें"
+            "value" : "पॉज़"
           }
         },
         "id" : {
@@ -5978,6 +6278,12 @@
             "value" : "Reanudar texto"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reanudar texto"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6005,13 +6311,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "テキストを再開"
+            "value" : "スクロールを再開"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "텍스트 다시 시작"
+            "value" : "스크롤 재개"
           }
         },
         "nb" : {
@@ -6053,19 +6359,19 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tiếp tục chữ"
+            "value" : "Cuộn tiếp"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "继续文字"
+            "value" : "继续滚动"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "繼續文字"
+            "value" : "繼續捲動"
           }
         }
       }
@@ -6097,6 +6403,12 @@
             "value" : "Pausar texto"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar texto"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6106,7 +6418,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "टेक्स्ट रोकें"
+            "value" : "टेक्स्ट पॉज़ करें"
           }
         },
         "id" : {
@@ -6124,13 +6436,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "テキストを一時停止"
+            "value" : "スクロールを一時停止"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "텍스트 일시정지"
+            "value" : "스크롤 일시정지"
           }
         },
         "nb" : {
@@ -6178,13 +6490,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "暂停文字"
+            "value" : "暂停滚动"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "暫停文字"
+            "value" : "暫停捲動"
           }
         }
       }
@@ -6216,6 +6528,12 @@
             "value" : "Lectura manual"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lectura manual"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6225,7 +6543,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "मैनुअल पढ़ाई"
+            "value" : "मैनुअल स्क्रॉल"
           }
         },
         "id" : {
@@ -6297,13 +6615,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "手动阅读"
+            "value" : "手动调速"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "手動閱讀"
+            "value" : "手動調速"
           }
         }
       }
@@ -6330,6 +6648,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca dos veces para terminar la toma"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toca dos veces para terminar la toma"
@@ -6454,6 +6778,12 @@
             "value" : "Toca de nuevo para terminar"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca de nuevo para terminar"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6573,6 +6903,12 @@
             "value" : "Grabando"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grabando"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6636,7 +6972,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "กำลังบันทึก"
+            "value" : "กำลังอัด"
           }
         },
         "tr" : {
@@ -6677,13 +7013,13 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Din iPhone optager, når den når nul."
+            "value" : "Din iPhone begynder at optage ved nul."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein iPhone nimmt bei null auf."
+            "value" : "Bei null startet dein iPhone die Aufnahme."
           }
         },
         "es" : {
@@ -6692,10 +7028,16 @@
             "value" : "El iPhone graba al llegar a cero."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El iPhone graba al llegar a cero."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’iPhone enregistre à zéro."
+            "value" : "L’iPhone filme à zéro."
           }
         },
         "hi" : {
@@ -6707,13 +7049,13 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone merekam saat mencapai nol."
+            "value" : "iPhone mulai merekam saat hitungan sampai nol."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’iPhone registra quando arriva a zero."
+            "value" : "L’iPhone inizia a registrare allo zero."
           }
         },
         "ja" : {
@@ -6731,7 +7073,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhonen tar opp når den når null."
+            "value" : "iPhonen begynner å ta opp ved null."
           }
         },
         "nl" : {
@@ -6761,7 +7103,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone sıfıra gelince kaydeder."
+            "value" : "iPhone sıfırda kayda başlar."
           }
         },
         "vi" : {
@@ -6811,6 +7153,12 @@
             "value" : "Aún no graba"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no graba"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6844,7 +7192,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "아직 녹화 안 함"
+            "value" : "아직 녹화 전이에요"
           }
         },
         "nb" : {
@@ -6880,7 +7228,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Henüz kayıt yok"
+            "value" : "Kayıt henüz başlamadı"
           }
         },
         "vi" : {
@@ -6925,6 +7273,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grabando en %lld"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Grabando en %lld"
@@ -6999,7 +7353,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld içinde kayıt"
+            "value" : "Kayıt %lld saniye sonra başlıyor"
           }
         },
         "vi" : {
@@ -7049,6 +7403,12 @@
             "value" : "Ensayar"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensayar"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7082,7 +7442,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "리허설하기"
+            "value" : "리허설"
           }
         },
         "nb" : {
@@ -7106,7 +7466,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Repetera"
+            "value" : "Öva"
           }
         },
         "th" : {
@@ -7168,10 +7528,16 @@
             "value" : "Grabar"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grabar"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrer"
+            "value" : "Filmer"
           }
         },
         "hi" : {
@@ -7237,7 +7603,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaydet"
+            "value" : "Kayda başla"
           }
         },
         "vi" : {
@@ -7282,6 +7648,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manual · %@"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manual · %@"
@@ -7406,6 +7778,12 @@
             "value" : "Seguimiento de voz"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguimiento de voz"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7433,7 +7811,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "音声追従"
+            "value" : "声に合わせる"
           }
         },
         "ko" : {
@@ -7525,6 +7903,12 @@
             "value" : "Sin guion en pantalla"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin guion en pantalla"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7594,7 +7978,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ekranda metin yok"
+            "value" : "Ekranda senaryo yok"
           }
         },
         "vi" : {
@@ -7639,6 +8023,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GUION"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "GUION"
@@ -7713,7 +8103,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "METİN"
+            "value" : "SENARYO"
           }
         },
         "vi" : {
@@ -7758,6 +8148,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviando al iPhone"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enviando al iPhone"
@@ -7882,10 +8278,16 @@
             "value" : "Guardando en el iPhone"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardando en el iPhone"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrement sur l’iPhone"
+            "value" : "Sauvegarde sur l’iPhone"
           }
         },
         "hi" : {
@@ -7969,7 +8371,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在儲存到 iPhone"
+            "value" : "正在 iPhone 上儲存"
           }
         }
       }
@@ -7996,6 +8398,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espera la confirmación."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Espera la confirmación."
@@ -8120,6 +8528,12 @@
             "value" : "Todavía no está grabando."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no está grabando."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8236,7 +8650,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El estado aparece cuando el iPhone responda."
+            "value" : "El estado aparecerá cuando el iPhone responda."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El estado aparecerá cuando el iPhone responda."
           }
         },
         "fr" : {
@@ -8343,7 +8763,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PRØVE"
+            "value" : "ØVER"
           }
         },
         "de" : {
@@ -8353,6 +8773,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ENSAYO"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ENSAYO"
@@ -8415,7 +8841,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "REPETITION"
+            "value" : "ÖVNING"
           }
         },
         "th" : {
@@ -8477,6 +8903,12 @@
             "value" : "Sin respuesta"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin respuesta"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8516,7 +8948,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingen respons"
+            "value" : "Ikke noe svar"
           }
         },
         "nl" : {
@@ -8591,6 +9023,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin conexión"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin conexión"

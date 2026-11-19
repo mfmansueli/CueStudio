@@ -1866,7 +1866,7 @@ nada de história, resultado, número ou tendência inventados).
   antes a 7 depois; sem região, nenhuma), uma vaga a cada dois lotes é sobre ela; nos outros, uma continua um dos 3 vídeos compartilhados mais novos; a
   cada três, uma responde a próxima pergunta depois de um comentário já respondido. Nunca o lote inteiro. **Ideias de partida:** primeiro as ligadas (a
   data chegando, os 2 vídeos mais novos), depois 6 escritas por tema nos 10 temas antigos e a **biblioteca** (`IdeaLibrary`, ~40 por tema nos 34 temas e nos 20
-  idiomas, 26.996 ideias e 9,6 MB dentro do app, escritas uma vez pela Ultra AI nativamente em cada idioma: os 10 temas antigos em 01/11/2026,
+  idiomas, o espanhol em dois pacotes: `es` nas palavras da Espanha e `es-419` nas da América Latina; 28.415 ideias e 10,0 MB dentro do app, escritas uma vez pela Ultra AI nativamente em cada idioma: os 10 temas antigos em 01/11/2026,
   ~US$ 17 em 100 chamadas do iPhone; os 24 novos em 03/11/2026, ~US$ 41 em 240 chamadas do Mac, `tools/ideas/write_library.py`, a mesma chamada
   sem ocupar o iPhone; tudo dos créditos do Google; filtradas por idioma, ideia fraca, repetida e porcentagem: `IdeaLibraryDeviceTests`, `tools/ideas/collect_library.py`,
   `IdeaLibraryBuildTests`; como nos roteiros, é um rascunho: cena imaginada em primeira pessoa pode, número, estudo, credencial ou resultado inventado
@@ -2129,7 +2129,9 @@ auditoria: `reports/editor-award-checklist.md`.
   **Com o teclado aberto** (título, Line above, etiqueta ou @handle, rótulos do antes/depois) somem a barra de etapas e o cabeçalho da etapa, e os
   controles ganham a altura que a capa cede (ela fica com 28% do que sobra acima do teclado, até 150 pt): no Title, o campo, Words e as palavras em destaque ficam acima do teclado,
   e Line above, tocado, sobe para cima do teclado; tocar na capa recolhe o teclado. A faixa de quadros é um editor local da capa (R10): escolher quadros muda só a
-  prévia da capa; abrir e fechar o estúdio deixa a agulha do editor onde estava. A timeline mostra a capa desenhada no bloco de capa.
+  prévia da capa; abrir e fechar o estúdio deixa a agulha do editor onde estava. A timeline mostra a capa desenhada no bloco de capa
+  (50 pt), com o lápis e a palavra "Cover" (10,5 pt, negrito) por cima; uma palavra mais larga que o bloco ("Copertina", "Couverture")
+  diminui de meio em meio ponto até caber, nunca abaixo de 7,5 pt (`TimelineContentView.coverLabelSize`).
 - **Texto da capa** (`CoverTextLayout`, Core Text): o bloco inteiro cabe — a letra diminui (até 3,4% da largura) até a palavra mais longa, as
   linhas (até 6) e a altura caberem, sempre dentro da capa em volta do centro e longe de tags, @handle e rótulos do antes/depois. Quebra só no
   início de uma palavra (separação de palavras do sistema: espaços, ou dicionário em japonês, chinês e tailandês); RTL alinha do próprio lado;

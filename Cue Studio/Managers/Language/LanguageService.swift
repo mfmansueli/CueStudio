@@ -21,6 +21,10 @@ final class LanguageService {
     /// What the interface shows now: `appLanguage`, else the iPhone's language when Cue is
     /// translated into it, else English.
     private(set) var interfaceLanguage: CueLanguage
+    /// The `.lproj` the interface is in: `interfaceLanguage`'s own, or the regional variant of it Cue has when that is the
+    /// one picked or the one the iPhone's languages pick (es-419, Latin American Spanish, for an iPhone in es-MX, es-AR or
+    /// es-US; LOCALIZATION.md, "Regional variants").
+    private(set) var interfaceLocalization: String
 
     /// Nil listens in each script's language.
     var voiceFollowingLanguage: CueLanguage? {
@@ -35,24 +39,26 @@ final class LanguageService {
     private let defaults: UserDefaults
     private let store: AppLanguageStoring
 
-    /// - Parameter apply: makes `interfaceLanguage` the running app's (see `AppServices`). Unit
+    /// - Parameter apply: makes `interfaceLanguage`, in `interfaceLocalization`, the running app's (see `AppServices`). Unit
     ///   tests leave it out, so they never change the language other tests read strings in.
-    init(defaults: UserDefaults = .standard, store: AppLanguageStoring, apply: (CueLanguage) -> Void = { _ in }) {
+    init(defaults: UserDefaults = .standard, store: AppLanguageStoring, apply: (CueLanguage, String) -> Void = { _, _ in }) {
         self.defaults = defaults
         self.store = store
         let chosen = store.chosenLocalization.flatMap(CueLanguage.matching(interfaceLocalization:))
         let interface = Self.interfaceLanguage(chosen: chosen, store: store)
+        let localization = Self.localization(of: interface, picked: chosen == nil ? store.systemLocalization : store.chosenLocalization)
         appLanguage = chosen
         interfaceLanguage = interface
+        interfaceLocalization = localization
         voiceFollowingLanguage = Self.load(key: DefaultsKey.voiceFollowingLanguage, from: defaults)
         scriptLanguage = Self.load(key: DefaultsKey.scriptLanguage, from: defaults)
-        apply(interface)
+        apply(interface, localization)
     }
 
     // MARK: - App language
 
     /// The locale SwiftUI and `String(localized:)` resolve the interface in.
-    var interfaceLocale: Locale { Locale(identifier: interfaceLanguage.interfaceLocalization) }
+    var interfaceLocale: Locale { Locale(identifier: interfaceLocalization) }
 
     /// The iPhone's own languages, most preferred first (never the interface's): where the creator's
     /// regional variants come from. The device's country is never read for content.
@@ -130,6 +136,13 @@ final class LanguageService {
 
     private static func interfaceLanguage(chosen: CueLanguage?, store: AppLanguageStoring) -> CueLanguage {
         chosen ?? CueLanguage.matching(interfaceLocalization: store.systemLocalization) ?? .english
+    }
+
+    /// `picked` (one of the app's `.lproj`s) when it is `language` or a regional variant of it, else `language`'s own `.lproj`
+    /// (an iPhone in a language Cue doesn't have runs Cue in English, in `en`).
+    private static func localization(of language: CueLanguage, picked: String?) -> String {
+        guard let picked, CueLanguage.matching(interfaceLocalization: picked) == language else { return language.interfaceLocalization }
+        return picked
     }
 
     private func save(_ language: CueLanguage?, key: String) {

@@ -31,6 +31,14 @@ extension QuickEditViewModel {
         sheet = .autoEdit
     }
 
+    /// What Clean up speech takes out, as its row says it: the ums only where Cue finds them (`ClipsViewModel.findsFillers`),
+    /// so the row never promises a cut the step can't make.
+    var autoEditSpeechDetail: String {
+        clips.findsFillers
+            ? String(localized: "Long pauses, ums and earlier tries of a line (the last try stays)")
+            : String(localized: "Long pauses and earlier tries of a line (the last try stays)")
+    }
+
     /// Whether the captions step can run: only on a video without captions.
     var autoEditCanMakeCaptions: Bool { edit.captions.isEmpty }
 

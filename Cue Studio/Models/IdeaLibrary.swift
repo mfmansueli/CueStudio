@@ -14,7 +14,18 @@ nonisolated enum IdeaLibrary {
     /// The pack of the language the app runs in.
     static let current: IdeaLibraryPack? = Bundle.main.preferredLocalizations.first.flatMap { load($0) }
 
+    /// A regional variant of the interface reads its own pack when the bundle has one (`IdeaLibrary-es-419.json`, Latin American Spanish:
+    /// « video », « celular », « computadora », while `es` is Spain's « vídeo », « móvil », « ordenador »), else its language's.
     static func load(_ localization: String, bundle: Bundle = .main) -> IdeaLibraryPack? {
+        if let pack = pack(named: localization, bundle: bundle) { return pack }
+        // The localization without its region ("es-419" is "es"). Not rebuilt from `Locale.Language`: its script is the likely one
+        // even when the identifier has none ("es-Latn").
+        guard let region = Locale.Language(identifier: localization).region?.identifier,
+              localization.lowercased().hasSuffix("-" + region.lowercased()) else { return nil }
+        return pack(named: String(localization.dropLast(region.count + 1)), bundle: bundle)
+    }
+
+    private static func pack(named localization: String, bundle: Bundle) -> IdeaLibraryPack? {
         guard let url = bundle.url(forResource: resourceName(for: localization), withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(IdeaLibraryPack.self, from: data)

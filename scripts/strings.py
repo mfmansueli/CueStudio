@@ -11,6 +11,8 @@ as the entries it touched and nothing else.
                                                          (comments don't count), whatever Xcode last wrote in
                                                          extractionState: only the Xcode IDE rewrites that, and the
                                                          scripts build without it, so "stale" can be months old
+  scripts/strings.py variants [--check]                 writes each regional variant (es-419) into every catalog it
+                                                         changes a string of (below); --check only says what is off
 
 NAME is Localizable (default), InfoPlist, AppShortcuts or Watch (the Apple Watch app). The JSON for `add` maps each key (the English text, with
 %@ / %lld where the code interpolates) to its comment and every other language of the catalog:
@@ -35,8 +37,16 @@ asks `LocalizedStringResource("step.next", defaultValue: "Next")`) gives its Eng
 English's placeholders:
 
   {"coverStudio.next": {"comment": "…", "en": "Next: %@", "pt": "Próximo: %@", …}}
+
+A regional variant (LOCALIZATION.md, "Regional variants": es-419, Latin American Spanish) is its base language's text except
+the strings the region says differently, which tools/l10n/<variant>.json keeps with the base text they were written against.
+iOS doesn't look a string missing from the variant up in the base (it shows the English), so a catalog the variant changes a
+string of holds the variant complete: `variants` writes it there (a copy of the base, or the variant's own string), and `add`
+fills it the same way, so a JSON for `add` gives the variant only for a string the region says differently. A base string
+with one of the file's "words" (Añadir, Ajustes…) needs the variant's own, or the key listed in the file's "keep".
 """
 
+import copy
 import json
 import os
 import re
@@ -54,6 +64,9 @@ CATALOGS = {
     "Watch": "Cue Studio Watch/Localizable.xcstrings",
 }
 SPECIFIER = re.compile(r"%(\d+\$)?(lld|ld|llu|lu|d|u|@|f|\.\d+f)")
+# Each regional variant and the language it varies (LOCALIZATION.md, "Regional variants"), with its strings in VARIANT_FILE.
+VARIANTS = {"es-419": "es"}
+VARIANT_FILE = "tools/l10n/{}.json"
 
 
 def load(name):
@@ -112,6 +125,7 @@ PLURAL_CATEGORIES = {
     "id": {"other"}, "ja": {"other"}, "ko": {"other"}, "th": {"other"}, "vi": {"other"},
     "zh-Hans": {"other"}, "zh-Hant": {"other"},
 }
+PLURAL_CATEGORIES.update({variant: PLURAL_CATEGORIES[base] for variant, base in VARIANTS.items()})
 
 
 def unit(value):
@@ -141,11 +155,139 @@ def check_value(key, language, value, problems):
             problems.append(f"{key!r} [{language}{'.' + category if category else ''}]: placeholders differ from the key")
 
 
+def load_variant(code):
+    path = os.path.join(ROOT, VARIANT_FILE.format(code))
+    with open(path, encoding="utf-8") as handle:
+        return path, json.load(handle)
+
+
+def save_variant(path, data):
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+
+
+def simple(entry):
+    """A language's entry as `add` takes it: its text, its plural forms ({"one": …, "other": …}) or its device forms
+    ({"__device__": {"ipad": …, "other": …}}); None for anything else (substitutions)."""
+    if set(entry) == {"stringUnit"}:
+        return entry["stringUnit"]["value"]
+    variations = entry.get("variations", {}) if set(entry) == {"variations"} else {}
+    for kind in ("plural", "device"):
+        if set(variations) == {kind}:
+            forms = {name: simple(form) for name, form in variations[kind].items()}
+            if None in forms.values():
+                return None
+            return forms if kind == "plural" else {"__device__": forms}
+    return None
+
+
+def xcode(value):
+    """`simple`'s value as Xcode writes it (forms in sorted order)."""
+    if isinstance(value, str):
+        return unit(value)
+    if "__device__" in value:
+        return {"variations": {"device": {device: xcode(form) for device, form in sorted(value["__device__"].items())}}}
+    return {"variations": {"plural": {category: xcode(form) for category, form in sorted(value.items())}}}
+
+
+def texts(value):
+    """Every text of a `simple` value."""
+    if isinstance(value, str):
+        return [value]
+    forms = value["__device__"] if "__device__" in value else value
+    return [text for form in forms.values() for text in texts(form)]
+
+
+def unit_texts(node):
+    """Every text of a language's entry, however it varies."""
+    if not isinstance(node, dict):
+        return []
+    found = [node["stringUnit"]["value"]] if "stringUnit" in node else []
+    for name, child in node.items():
+        if name != "stringUnit":
+            found += unit_texts(child)
+    return found
+
+
+def check_any(key, language, value, problems):
+    """check_value, for device forms too."""
+    if isinstance(value, dict) and "__device__" in value:
+        for form in value["__device__"].values():
+            check_any(key, language, form, problems)
+    else:
+        check_value(key, language, value, problems)
+
+
+def write_variant(name, catalog, code, base, data, problems):
+    """Writes `code` into the catalog's entries when the variant file holds this catalog (a copy of `base`'s entry, or the
+    file's own string), and takes it out when it doesn't (iOS then reads the base's table). Returns how many entries change;
+    adds to `problems` what a person must decide: an own string whose key or base text changed, a base string with one of
+    the file's words and neither an own string nor a place in "keep"."""
+    holds = name in data["strings"]
+    own = data["strings"].get(name, {})
+    keep = set(data.get("keep", {}).get(name, []))
+    words = [re.compile(word) for word in data.get("words", [])]
+    source = catalog["sourceLanguage"]
+    strings = catalog["strings"]
+    problems += [f"{name} {key!r} [{code}]: the key is gone; take it out of {VARIANT_FILE.format(code)}" for key in own if key not in strings]
+    changed = 0
+    for key, entry in strings.items():
+        localizations = entry.get("localizations", {})
+        base_entry = localizations.get(base)
+        english = simple(localizations[source]) if source in localizations else None
+        if key in own:
+            if base_entry is None or simple(base_entry) != own[key][base]:
+                problems.append(f"{name} {key!r}: its {base} changed since its {code} was written; write it again")
+            check_any(english if isinstance(english, str) else key, code, own[key][code], problems)
+            wanted = xcode(own[key][code])
+        else:
+            if base_entry is not None and key not in keep:
+                said = [word.pattern for word in words if any(word.search(text) for text in unit_texts(base_entry))]
+                if said:
+                    problems.append(f"{name} {key!r}: {base} says {said[0]!r}, which {code} says differently; give its {code} or keep it")
+            wanted = copy.deepcopy(base_entry) if base_entry is not None else None
+        if not holds:
+            wanted = None
+        if localizations.get(code) != wanted:
+            if wanted is None:
+                del localizations[code]
+            else:
+                localizations[code] = wanted
+            entry["localizations"] = dict(sorted(localizations.items()))
+            changed += 1
+    return changed
+
+
+def variants(check):
+    """Every regional variant into every catalog (`write_variant`); with `check`, nothing is written and what is off is said."""
+    problems, off, ready = [], [], []
+    for code, base in VARIANTS.items():
+        _, data = load_variant(code)
+        for name in CATALOGS:
+            path, catalog, newline = load(name)
+            changed = write_variant(name, catalog, code, base, data, problems)
+            if changed:
+                off.append(f"{CATALOGS[name]}: {changed} entr{'y' if changed == 1 else 'ies'} of {code} to write")
+                ready.append((path, catalog, newline, code, changed, name))
+    if problems:
+        sys.exit("Nothing written:\n  " + "\n  ".join(problems))
+    if check:
+        if off:
+            sys.exit("Out of date (scripts/strings.py variants writes them):\n  " + "\n  ".join(off))
+        print("✔ Regional variants: " + ", ".join(VARIANTS) + " up to date")
+        return
+    for path, catalog, newline, code, changed, name in ready:
+        save(path, catalog, newline)
+        print(f"✔ {code}: {changed} entries written in {CATALOGS[name]}")
+    if not ready:
+        print("✔ Regional variants: " + ", ".join(VARIANTS) + " up to date")
+
+
 def add(name, json_path):
     path, catalog, newline = load(name)
     with open(json_path, encoding="utf-8") as handle:
         additions = json.load(handle)
-    wanted = languages(catalog)
+    wanted = [language for language in languages(catalog) if language not in VARIANTS]
     source = catalog["sourceLanguage"]
     problems = []
     for key, values in additions.items():
@@ -161,6 +303,31 @@ def add(name, json_path):
             if language in ("comment", source) and isinstance(value, str):
                 continue
             check_value(english or key, language, value, problems)
+    # A regional variant takes its base's text unless the JSON gives its own (kept in its file with the base it was
+    # written against); a key whose base changes or says one of the file's words needs it.
+    variant_files = []
+    for code, base in VARIANTS.items():
+        variant_path, data = load_variant(code)
+        own = data["strings"].get(name, {})
+        keep = set(data.get("keep", {}).get(name, []))
+        words = [re.compile(word) for word in data.get("words", [])]
+        for key, values in additions.items():
+            if code in values or values.get(base) is None:
+                continue
+            if key in own and own[key][base] != values[base]:
+                problems.append(f"{key!r}: its {base} changes, so its {code} (own string) must be given again")
+            elif key not in own and key not in keep and any(word.search(text) for word in words for text in texts(values[base])):
+                problems.append(f"{key!r}: its {base} says what {code} says differently; give its {code} (or keep the key)")
+        given = {key: values for key, values in additions.items() if code in values}
+        if given:
+            mine = data["strings"].setdefault(name, {})
+            for key, values in given.items():
+                if values[code] == values.get(base):
+                    mine.pop(key, None)
+                else:
+                    mine[key] = {base: values[base], code: values[code]}
+            data["strings"][name] = dict(sorted(mine.items()))
+        variant_files.append((code, base, variant_path, data, bool(given)))
     if problems:
         sys.exit("Nothing written:\n  " + "\n  ".join(problems))
 
@@ -189,8 +356,16 @@ def add(name, json_path):
         entry.clear()
         entry.update(sorted(updated.items()))
     catalog["strings"] = dict(ordered)
+    elsewhere = []
+    for code, base, _, data, _ in variant_files:
+        write_variant(name, catalog, code, base, data, elsewhere)
     save(path, catalog, newline)
+    for code, base, variant_path, data, given in variant_files:
+        if given:
+            save_variant(variant_path, data)
     print(f"✔ {len(new_keys)} added, {len(additions) - len(new_keys)} updated in {CATALOGS[name]}")
+    if elsewhere:
+        print("⚠ Regional variants, in other entries (scripts/strings.py variants --check):\n  " + "\n  ".join(elsewhere))
 
 
 def missing(name):
@@ -296,6 +471,8 @@ def main(arguments):
         stale(name, remove="--remove" in arguments)
     elif command == "unused" and len(arguments) in (1, 2):
         unused(name, remove="--remove" in arguments)
+    elif command == "variants" and len(arguments) in (1, 2):
+        variants(check="--check" in arguments)
     else:
         sys.exit(__doc__)
 

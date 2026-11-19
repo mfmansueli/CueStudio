@@ -383,7 +383,11 @@ final class TimelineContentView: UIView {
         dim.frame = cover.bounds
         dim.backgroundColor = UIColor.black.withAlphaComponent(sources.coverImage == nil ? 0.45 : 0.4).cgColor
         cover.addSublayer(dim)
-        let label = textLayer(String(localized: "Cover"), size: 10.5, weight: .bold, color: .white)
+        // The word fits the tile: a longer one ("Copertina", "Couverture") is drawn smaller, never cut on both sides.
+        let word = String(localized: "Cover"), room = frame.width - Self.coverLabelInset * 2
+        let size = Self.coverLabelSize(room: room) { textLayer(word, size: $0, weight: .bold, color: .white).frame.width }
+        let label = textLayer(word, size: size, weight: .bold, color: .white)
+        label.frame.size.width = min(label.frame.width, room)
         let icon = symbolLayer("pencil", size: 12, color: .white)
         let iconHeight = icon?.frame.height ?? 0
         let total = iconHeight + 2 + label.frame.height
@@ -394,6 +398,20 @@ final class TimelineContentView: UIView {
         label.frame.origin = CGPoint(x: (frame.width - label.frame.width) / 2, y: (frame.height - total) / 2 + iconHeight + 2)
         cover.addSublayer(label)
         return cover
+    }
+
+    static let coverLabelBase: CGFloat = 10.5
+    static let coverLabelInset: CGFloat = 3
+
+    /// The cover label's size: `base`, or smaller when the word is wider than the tile's room, by half points down to 7 pt (the
+    /// French "Couverture" needs it; past that the word ends with "…"). Each size is measured: the system font draws a smaller
+    /// size relatively wider, so scaling the width down would leave the word a point too wide.
+    static func coverLabelSize(room: CGFloat, base: CGFloat = coverLabelBase, measure: (CGFloat) -> CGFloat) -> CGFloat {
+        var size = base
+        while size > 7, room > 0, measure(size) > room {
+            size -= 0.5
+        }
+        return size
     }
 
     /// A frame of a clip turned, mirrored and cropped as the video shows it: the layer turned on its middle (lying on its side,

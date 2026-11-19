@@ -93,12 +93,38 @@ struct LanguageServiceTests {
         let defaults = TestDefaults()
         defer { defaults.tearDown() }
         var applied: [CueLanguage] = []
+        var localizations: [String] = []
         _ = LanguageService(
             defaults: defaults.defaults,
             store: InMemoryAppLanguageStore(chosenLocalization: "ar", systemLocalization: "en", systemLanguages: ["en-US"]),
-            apply: { applied.append($0) }
+            apply: { language, localization in
+                applied.append(language)
+                localizations.append(localization)
+            }
         )
         #expect(applied == [.arabic])
+        #expect(localizations == ["ar"])
+    }
+
+    /// Latin American Spanish is a regional variant of the interface (es-419: Agregar, Configuración…): an iPhone in Spanish
+    /// from Mexico, Argentina or the US gets it, one in Spanish from Spain gets `es`, and a pick in the iPhone's Settings
+    /// (Cue › Language) is kept. Either way the interface language is Spanish.
+    @Test(arguments: [
+        (nil, "es-419", "es-419"), (nil, "es", "es"), ("es-419", "en", "es-419"), ("es", "es-419", "es"), (nil, "en", "en"),
+        ("pt", "es-419", "pt"),
+    ] as [(String?, String, String)])
+    func aRegionalVariantOfTheInterfaceIsKept(chosen: String?, system: String, expected: String) {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        var applied: [String] = []
+        let service = LanguageService(
+            defaults: defaults.defaults,
+            store: InMemoryAppLanguageStore(chosenLocalization: chosen, systemLocalization: system, systemLanguages: ["es-MX"]),
+            apply: { _, localization in applied.append(localization) }
+        )
+        #expect(service.interfaceLocalization == expected)
+        #expect(applied == [expected])
+        #expect(service.interfaceLanguage == CueLanguage.matching(interfaceLocalization: expected))
     }
 
     /// The app language is never what Voice Following listens for.

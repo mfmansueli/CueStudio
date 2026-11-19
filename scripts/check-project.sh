@@ -1,8 +1,9 @@
 #!/bin/bash
 # Checks the project's own files in about a second, before a build of minutes finds out the hard way: project.pbxproj
 # parses and holds no build settings (they live in Config/*.xcconfig), every xcconfig it points at exists, the shared
-# scheme is well-formed XML, the test plans are valid JSON and name tests that exist, and xcodebuild can read the project and
-# its schemes.
+# scheme is well-formed XML, the test plans are valid JSON and name tests that exist, the String Catalogs' regional variant
+# (es-419) is in step with its language (scripts/strings.py variants --check), and xcodebuild can read the project and its
+# schemes.
 # scripts/check-warnings.sh runs it first.
 
 source "$(dirname "$0")/_xcode.sh"
@@ -63,9 +64,14 @@ if [ -n "$missing" ]; then
     printf '%s\n' "$missing" | sed 's/^/    /'
 fi
 
+if ! variants="$(python3 "$REPO_ROOT/scripts/strings.py" variants --check 2>&1)"; then
+    fail "a regional variant of the String Catalogs is out of step (LOCALIZATION.md, \"Regional variants\"):"
+    printf '%s\n' "$variants" | sed 's/^/    /'
+fi
+
 xcodebuild -list -project "$PROJECT" > /dev/null 2>&1 || fail "xcodebuild can't read the project (xcodebuild -list)"
 
 if [ "$problems" -ne 0 ]; then
     exit 1
 fi
-echo "✔ Project files: pbxproj, Config/*.xcconfig, scheme and test plans."
+echo "✔ Project files: pbxproj, Config/*.xcconfig, scheme, test plans and the catalogs' regional variant."
