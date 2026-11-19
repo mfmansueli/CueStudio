@@ -47,6 +47,32 @@ struct LocalizationCatalogTests {
         #expect(language?.script == expectedLanguage.script, "regional matches must still keep the requested writing system")
     }
 
+    /// Latin American Spanish (`es-419`) is the Spanish with only the strings Latin America says differently (Agregar,
+    /// Configuración…; `tools/l10n/es-419.json`, written by `scripts/strings.py variants`). An iPhone in Spanish from
+    /// Mexico, Argentina or the US gets it; one in Spanish from Spain keeps `es`.
+    @Test(arguments: [
+        (["es-MX", "en-MX"], "es-419"), (["es-AR", "en"], "es-419"), (["es-US", "en-US"], "es-419"), (["es-419"], "es-419"),
+        (["es-ES", "en-ES"], "es"),
+    ])
+    func spanishFollowsTheIPhonesRegion(preferences: [String], expected: String) {
+        #expect(Bundle.preferredLocalizations(from: Bundle.main.localizations, forPreferences: preferences).first == expected)
+    }
+
+    /// iOS doesn't look a string missing from `es-419` up in `es`: it shows the English. So the variant has every string
+    /// the Spanish has, with the English's placeholders and no dashes, and says some differently.
+    @Test func latinAmericanSpanishHasEveryString() throws {
+        let english = try #require(Self.strings("en"))
+        let spanish = try #require(Self.strings("es"))
+        let latinAmerican = try #require(Self.strings("es-419"))
+        let missing = spanish.keys.filter { latinAmerican[$0] == nil }
+        #expect(missing.isEmpty, "es-419 is missing \(missing.count): \(missing.prefix(5))")
+        let mismatched = latinAmerican.filter { key, text in english[key].map { Self.specifiers(in: text) != Self.specifiers(in: $0) } ?? false }
+        #expect(mismatched.isEmpty, "es-419: placeholders differ in \(mismatched.keys.prefix(5))")
+        let dashes = CharacterSet(charactersIn: "\u{2012}\u{2013}\u{2014}\u{2015}\u{2E3A}\u{2E3B}\u{FE58}\u{FE63}\u{FF0D}")
+        #expect(!latinAmerican.values.contains { $0.rangeOfCharacter(from: dashes) != nil }, "es-419 has a dash")
+        #expect(latinAmerican.contains { spanish[$0.key] != $0.value }, "es-419 says nothing differently from es")
+    }
+
     @Test(arguments: CueLanguage.allCases)
     func theLanguageIsInTheApp(language: CueLanguage) throws {
         #expect(Bundle.main.localizations.contains { $0.caseInsensitiveCompare(language.interfaceLocalization) == .orderedSame })

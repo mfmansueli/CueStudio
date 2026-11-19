@@ -81,6 +81,17 @@ extension ClipsViewModel {
         return String(localized: "Ums: English, Portuguese and Spanish. Pauses work in every language.")
     }
 
+    /// Whether Clean up looks for ums in this take: the language its words were heard in or, before it listens, the one it
+    /// will listen in (`speechLanguage`) is one whose hesitation sounds Cue knows (`FillerWordDetector.sounds`). Words that
+    /// couldn't be heard find none; a language that can't be told yet counts as yes.
+    var findsFillers: Bool {
+        if let hearing = edit.cleanUpHearing {
+            return hearing.wordsLanguage.map { FillerWordDetector.sounds[$0] != nil } ?? false
+        }
+        guard let code = SpeechLocaleResolver.target(for: speechLanguage)?.languageCode else { return true }
+        return FillerWordDetector.sounds[code] != nil
+    }
+
     /// What finding the tries at a script line needs, when this take doesn't have it.
     var scriptRetakesNote: String? {
         guard captionScript?.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true else { return nil }

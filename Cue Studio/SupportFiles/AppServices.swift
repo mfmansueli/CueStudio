@@ -124,8 +124,8 @@ struct AppServices {
     let logsDockMotion: Bool
 
     init(options: LaunchOptions) {
-        languages = LanguageService(defaults: options.defaults, store: options.languageStore) { language in
-            InterfaceLocale.current = Locale(identifier: language.interfaceLocalization)
+        languages = LanguageService(defaults: options.defaults, store: options.languageStore) { language, localization in
+            InterfaceLocale.current = Locale(identifier: localization)
             InterfaceDirection.apply(rightToLeft: language.isRightToLeft)
         }
         capabilities = LanguageCapabilityService(checker: options.languageCapabilities)

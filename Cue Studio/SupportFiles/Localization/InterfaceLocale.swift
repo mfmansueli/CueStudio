@@ -17,6 +17,13 @@ nonisolated enum InterfaceLocale {
         get { storage.withLock { $0 } }
         set { storage.withLock { $0 = newValue } }
     }
+
+    /// The locale text written in `language` is looked up in: the interface's when the interface is in that language, so a
+    /// regional variant (es-419) stays, else the language's own `.lproj`.
+    static func locale(writing language: CueLanguage) -> Locale {
+        if let current, CueLanguage.matching(language: current.language) == language { return current }
+        return Locale(identifier: language.interfaceLocalization)
+    }
 }
 
 extension Locale {

@@ -16,7 +16,10 @@ struct QuickEditAutoEditTests {
         let editor: FakeTakeEditor
     }
 
-    private func makeScenario(captionDelay: Duration? = nil) async -> Scenario {
+    private func makeScenario(
+        captionDelay: Duration? = nil, speechLanguage: @escaping (Script?) -> SpeechLanguageRequest = SpeechLanguageRequest.script,
+        transcript: TakeTranscript? = nil
+    ) async -> Scenario {
         var take = TestData.take(scriptID: nil, number: 1)
         take.duration = 64
         let takes = TakeLibraryService(repository: FakeTakeRepository(takes: [take]))
@@ -25,6 +28,7 @@ struct QuickEditAutoEditTests {
         library.load()
         let editor = FakeTakeEditor()
         editor.captionDelay = captionDelay
+        editor.transcript = transcript
         editor.captions = [
             Self.line("We grew 40% in one year", at: 2),
             Self.line("and then we kept going", at: 5),
@@ -32,7 +36,8 @@ struct QuickEditAutoEditTests {
         ]
         let viewModel = QuickEditViewModel(
             take: takes.takes[0], takes: takes, library: library, editing: editor,
-            drafts: FakeDraftStore(), toast: ToastService(), player: FakeEditPlayback(), styles: FakeTextStyleStore()
+            drafts: FakeDraftStore(), toast: ToastService(), player: FakeEditPlayback(), styles: FakeTextStyleStore(),
+            speechLanguage: speechLanguage
         )
         await viewModel.prepare()
         return Scenario(viewModel: viewModel, editor: editor)
@@ -58,6 +63,28 @@ struct QuickEditAutoEditTests {
         viewModel.perform(.openAutoEdit)
         #expect(viewModel.sheet == .autoEdit)
         #expect(viewModel.autoEdit?.steps == [.speech, .captions], "Zoom only when the creator picks it")
+    }
+
+    /// The speech row promises ums only where Cue finds them: in the language the take's words were heard in or, before it
+    /// listens, the one they will be heard in (a creator recording in Italian isn't promised their "ehm" go).
+    @Test func theSpeechRowPromisesUmsOnlyWhereTheyAreFound() async {
+        let withUms = "Long pauses, ums and earlier tries of a line (the last try stays)"
+        let withoutUms = "Long pauses and earlier tries of a line (the last try stays)"
+        let italian = await makeScenario(speechLanguage: { _ in .language(.italian) }).viewModel
+        #expect(italian.autoEditSpeechDetail == withoutUms)
+        let spanish = await makeScenario(speechLanguage: { _ in .language(.spanish) }).viewModel
+        #expect(spanish.autoEditSpeechDetail == withUms)
+
+        // Heard in English though the script is Italian: what was heard decides.
+        let english = TakeTranscript(words: [TimedWord(text: "Hello", start: 1, end: 1.3)], languageCode: "en")
+        let heard = await makeScenario(speechLanguage: { _ in .language(.italian) }, transcript: english).viewModel
+        await heard.clips.analyzeIfNeeded()
+        #expect(heard.autoEditSpeechDetail == withUms)
+
+        // No word could be heard: no ums can be found either.
+        let unheard = await makeScenario(speechLanguage: { _ in .language(.spanish) }).viewModel
+        await unheard.clips.analyzeIfNeeded()
+        #expect(unheard.autoEditSpeechDetail == withoutUms)
     }
 
     @Test func oneRunIsOneUndoStep() async throws {

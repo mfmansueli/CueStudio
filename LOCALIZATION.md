@@ -158,12 +158,27 @@ rewrite leaves as written never pass through it; a translation is cleaned in ful
 written (the page replays the finished, cleaned text). Ideas saved by older versions are cleaned when restored; Logbook
 notes are the creator's and stay.
 
-**Regional variants.** Only the 20 languages above have a translated interface; no variant gets one of its
-own. Every interface localization is the language alone (`es`, `fr`, `pt`…), except the two Chinese scripts:
-iOS prefers English over a localization whose region doesn't match, so with `pt-BR` an iPhone in pt-PT with
-English second opened Cue in English. With `pt`, es-MX/es-419, fr-CA, de-AT, zh-HK, nn-NO, ar-EG and the rest
-reach their language (`LocalizationCatalogTests.aRegionalVariantGetsItsLanguage`); Malay and other languages Cue
-doesn't have fall back to English. The Portuguese text is Brazilian, and the App Store has its own pt-PT page.
+**Regional variants.** The 20 languages above have a translated interface, each localization the language alone
+(`es`, `fr`, `pt`…) except the two Chinese scripts: iOS prefers English over a localization whose region doesn't
+match, so with `pt-BR` an iPhone in pt-PT with English second opened Cue in English. With `pt`, fr-CA, de-AT,
+zh-HK, nn-NO, ar-EG and the rest reach their language (`LocalizationCatalogTests.aRegionalVariantGetsItsLanguage`);
+Malay and other languages Cue doesn't have fall back to English. The Portuguese text is Brazilian, and the App
+Store has its own pt-PT page.
+
+One variant has words of its own: **Latin American Spanish (`es-419`)**, for an iPhone in Spanish from Mexico,
+Argentina, the US and the rest of the Americas; Spain keeps `es` (`spanishFollowsTheIPhonesRegion`), which is
+written as Spain writes it (« vídeo », « coche », « cuenta atrás »; a Madrid localizer's sweep, 19/11). The variant is the
+Spanish except the strings Latin America says differently (Agregar for Añadir, Configuración for Ajustes, video
+for vídeo, the preterite where Spain says the present perfect: « No se pudo » for « No se ha podido »…), which
+`tools/l10n/es-419.json` keeps with the Spanish each was written against. iOS doesn't look a string missing from
+`es-419` up in `es` (it shows the English), so `scripts/strings.py variants` writes the variant complete into
+every catalog it changes a string of, `add` fills it the same way (a JSON gives `es-419` only for a string Latin
+America says differently, and must for one with a word of the file's `words`), and `scripts/check-project.sh`
+fails when it is out of step (a Spanish string changed without its variant). A catalog the variant changes
+nothing in has no `es-419`: iOS reads its `es` table. The interface keeps the variant
+(`LanguageService.interfaceLocalization`), and so do text written in Spanish while the interface is in it
+(`InterfaceLocale.locale(writing:)`) and the idea library, which has a pack of its own for each (`IdeaLibrary-es.json` in Spain's words,
+`IdeaLibrary-es-419.json` in Latin America's, split and reviewed by a Madrid and a Mexico City reviewer, 19/11).
 A language the creator picked (Script Language, Voice Following Language) is used as picked, in Cue's
 variant (pt-BR, zh-CN…). A language *read from the text* (Auto-detect) keeps the variant of the creator's own
 language list (en-GB, pt-PT, es-MX: `CueLanguage.variant(among:)`) for dictation, Voice Following, captions
@@ -268,7 +283,7 @@ primeiro rascunho. Mude o que quiser.*, never the calque *Seu para mudar*.
 
 | English | es | pt-BR | fr | de | it | ja | ko | zh-Hans | hi | id | ar | tr | th | vi |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Teleprompter | Teleprompter | Teleprompter | Téléprompteur | Teleprompter | Teleprompter | プロンプター | 프롬프터 | 提词器 | टेलीप्रॉम्प्टर | Teleprompter | الملقّن | Teleprompter | เทเลพรอมป์เตอร์ | Teleprompter |
+| Teleprompter | Teleprompter | Teleprompter | Téléprompteur | Teleprompter | Teleprompter | プロンプター | 프롬프터 | 提词器 | टेलीप्रॉम्प्टर | Teleprompter | الملقّن | Teleprompter | เทเลพรอมพ์เตอร์ | Teleprompter |
 | Voice Following | Seguimiento de voz | Seguir voz | Suivi vocal | Stimme folgen | Segui voce | 音声追従 | 음성 따라가기 | 语音跟随 | आवाज़ ट्रैकिंग | Ikuti Suara | تتبّع الصوت | Ses Takibi | ติดตามเสียง | Theo giọng nói |
 | Script | Guion | Roteiro | Script | Skript | Copione | 台本 | 대본 | 脚本 | स्क्रिप्ट | Naskah | النص | Senaryo | สคริปต์ | Kịch bản |
 | Take | Toma | Take | Prise | Take | Ripresa | テイク | 테이크 | 镜头 | टेक | Take | اللقطة | Çekim | เทค | Cảnh quay |

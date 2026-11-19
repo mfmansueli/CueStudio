@@ -27,6 +27,19 @@ struct ScriptRowLineTests {
         #expect(ScriptRowLine(script: blank, state: .draft, takes: [], hasDraft: { _ in false }).values == ["Reels", "Blank"])
     }
 
+    /// A draft's age never starts with a sign: French, Swedish and Norwegian write the short form "-5 h", which reads as a
+    /// minus, so they get "il y a 5 h"; every other language keeps the short form.
+    @Test(arguments: CueLanguage.allCases)
+    func aDraftsAgeNeverStartsWithASign(language: CueLanguage) {
+        let locale = Locale(identifier: language.interfaceLocalization)
+        let ages: [TimeInterval] = [-5 * 3600, -2 * 86400, -10 * 86400]
+        for seconds in ages {
+            let age = ScriptRowLine.ago(Date(timeIntervalSinceNow: seconds), locale: locale)
+            #expect(!age.isEmpty && !"-+\u{2212}".contains(age.first!), "\(language.interfaceLocalization): \(age)")
+        }
+        #expect(ScriptRowLine.ago(Date(timeIntervalSinceNow: -5 * 3600), locale: Locale(identifier: "en")) == "5h ago")
+    }
+
     @Test func aRecordedScriptShowsItsTakesAndTheStageOfItsVideo() {
         let script = TestData.script(platform: .tiktok)
         let one = ScriptRowLine(script: script, state: .recorded, takes: [take(script)], hasDraft: { _ in false })

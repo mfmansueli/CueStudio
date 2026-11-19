@@ -26,9 +26,16 @@ nonisolated struct ScriptRowLine: Equatable, Sendable {
     }
 
     /// "2h ago", "yesterday", in the interface's language.
-    static func ago(_ date: Date) -> String {
+    /// The short form, unless the language writes it as a signed number (French "-5 h", Swedish "−5 h", Norwegian "-5 t"),
+    /// which reads as a minus: then the abbreviated one ("il y a 5 h").
+    static func ago(_ date: Date, locale: Locale = .interface) -> String {
         var style = Date.RelativeFormatStyle(presentation: .named, unitsStyle: .narrow)
-        style.locale = Locale.interface
+        style.locale = locale
+        let short = date.formatted(style)
+        guard let first = short.unicodeScalars.first, signs.contains(first) else { return short }
+        style.unitsStyle = .abbreviated
         return date.formatted(style)
     }
+
+    private static let signs = CharacterSet(charactersIn: "-+\u{2212}")
 }

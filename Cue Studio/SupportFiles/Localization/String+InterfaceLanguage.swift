@@ -40,7 +40,7 @@ extension String {
     nonisolated init(localized keyAndValue: String.LocalizationValue, writtenIn language: CueLanguage?, comment: StaticString? = nil) {
         var resource = LocalizedStringResource(keyAndValue, comment: comment)
         if let language {
-            resource.locale = Locale(identifier: language.interfaceLocalization)
+            resource.locale = InterfaceLocale.locale(writing: language)
         } else if let locale = InterfaceLocale.current {
             resource.locale = locale
         }

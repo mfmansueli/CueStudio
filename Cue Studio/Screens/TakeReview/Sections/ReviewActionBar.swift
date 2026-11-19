@@ -28,13 +28,16 @@ struct ReviewActionBar: View {
             HStack(spacing: 8) {
                 tile(editTitle, systemImage: "scissors", identifier: "review.editButton", isEnabled: onEdit != nil, action: onEdit ?? {})
                 if let onRetake {
-                    tile("Retake", systemImage: "arrow.clockwise", identifier: "review.retakeButton", action: onRetake)
+                    tile(String(localized: "Retake"), systemImage: "arrow.clockwise", identifier: "review.retakeButton", action: onRetake)
                 }
                 tile(
                     justSaved ? String(localized: "Saved") : String(localized: "Save"), systemImage: "arrow.down.to.line", identifier: "review.saveButton",
                     isRunning: runningAction == .save, isDone: justSaved, action: onSave
                 )
-                tile("Script", systemImage: "doc.text", identifier: "review.scriptButton", isEnabled: onScript != nil, action: onScript ?? {})
+                tile(
+                    String(localized: "Script"), systemImage: "doc.text", identifier: "review.scriptButton",
+                    isEnabled: onScript != nil, action: onScript ?? {}
+                )
             }
             Button(action: onShare) {
                 HStack(spacing: 8) {

@@ -46,6 +46,25 @@ struct IdeaLibraryTests {
         }
     }
 
+    /// Latin American Spanish (es-419) reads its own pack, in its own words, and Spain's Spanish (es) Spain's; another regional variant
+    /// reads its language's pack (fr-CA is French); a language Cue doesn't have reads none.
+    @Test func aRegionalVariantReadsItsOwnPackOrItsLanguages() throws {
+        let spain = try #require(IdeaLibrary.load("es"))
+        let latinAmerica = try #require(IdeaLibrary.load("es-419"))
+        #expect(latinAmerica.language == "es" && spain.language == "es")
+        #expect(latinAmerica.ideas.count == spain.ideas.count)
+        let words = { (pack: IdeaLibraryPack, pattern: String) in
+            pack.ideas.filter { idea in
+                [idea.title, idea.openingLine, idea.pointOfView].contains { $0.range(of: pattern, options: .regularExpression) != nil }
+            }.count
+        }
+        #expect(words(spain, #"\b[Vv]ideos?\b"#) == 0, "Spain says « vídeo »")
+        #expect(words(latinAmerica, #"\b[Vv]ídeos?\b|\bordenador|\bcoches?\b"#) == 0, "Latin America says « video », « computadora », « auto »")
+        #expect(IdeaLibrary.load("fr-CA")?.language == "fr")
+        #expect(IdeaLibrary.load("ru") == nil)
+        #expect(IdeaLibrary.load("ru-RU") == nil)
+    }
+
     @Test func aPacksIdeasAreStartersWithWholeBriefs() throws {
         let pack = IdeaLibraryPack(language: "pt", ideas: [
             .init(topic: "beauty", angle: "myth", title: "Protetor com cor substitui a base?", pointOfView: "Compare cobertura e proteção.",
