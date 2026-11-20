@@ -259,7 +259,7 @@ struct TakeReviewViewModelTests {
         defer { scenario.defaults.tearDown() }
         let viewModel = scenario.viewModel
         #expect(viewModel.outputDifference(for: edit) == nil)
-        #expect(viewModel.outputSummary(for: edit) == "1080p · captions on")
+        #expect(viewModel.outputSummary(for: edit) == BidiText.list(["1080p", "captions on"]))
         #expect(viewModel.effectiveQualityLabel == "1080p")
         // Both languages for this export only: Save uses it, the edit stays in English.
         viewModel.setOutput(ExportOutputChoice(burnsInCaptions: true, captionDisplay: .bilingual(.english)), for: edit)
@@ -271,7 +271,7 @@ struct TakeReviewViewModelTests {
         // No captions in the file: said, and the edit keeps them.
         viewModel.burnsInCaptions = false
         #expect(viewModel.outputDifference(for: viewModel.take?.edit) == .removesCaptions)
-        #expect(viewModel.outputSummary(for: viewModel.take?.edit) == "1080p · no captions")
+        #expect(viewModel.outputSummary(for: viewModel.take?.edit) == BidiText.list(["1080p", "no captions"]))
         #expect(viewModel.take?.edit?.showsCaptions == true)
         // The editor hides its captions in a new version: the export starts from it again (no captions, no difference).
         var hidden = try #require(viewModel.take?.edit)
@@ -314,7 +314,7 @@ struct TakeReviewViewModelTests {
         defer { scenario.defaults.tearDown() }
         let viewModel = scenario.viewModel
         // An imported video's shape is only known from its file.
-        #expect(viewModel.outputSummary(for: edit) == "1080p · captions on")
+        #expect(viewModel.outputSummary(for: edit) == BidiText.list(["1080p", "captions on"]))
         viewModel.recordingUprightSize = CGSize(width: 1920, height: 1080)
         #expect(viewModel.outputSummary(for: edit) == "606×1080 · captions on")
         #expect(viewModel.outputSizeNote(for: edit) == "This format exports at 606×1080 · never enlarged")
@@ -323,7 +323,7 @@ struct TakeReviewViewModelTests {
         #expect(viewModel.outputSizeLabel(for: vertical) == "864×1080")
         var own = edit
         own.aspect = .landscape
-        #expect(viewModel.outputSummary(for: own) == "1080p · captions on")
+        #expect(viewModel.outputSummary(for: own) == BidiText.list(["1080p", "captions on"]))
         #expect(viewModel.outputSizeNote(for: own) == nil)
     }
 
@@ -364,7 +364,7 @@ struct TakeReviewViewModelTests {
     /// What "Ready to travel" says the saved file is: "1080P · 9:16".
     private func savedFormat(_ viewModel: TakeReviewViewModel) -> String? {
         guard case .readyToTravel(let video)? = viewModel.celebration else { return nil }
-        return video.formatLabel
+        return video.format.joined(separator: " · ")
     }
 
     @Test func qualityOnlyScalesDown() async {

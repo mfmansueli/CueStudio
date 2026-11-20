@@ -77,7 +77,7 @@ struct PrompterViewModelSetupTests {
         #expect(scenario.viewModel.session.prompter.size == 36)
         #expect(scenario.viewModel.session.prompter.speed == 1.2)
         #expect(!scenario.viewModel.showsRecommendation)
-        #expect(scenario.viewModel.captureSummary == "1080p · 9:16")
+        #expect(scenario.viewModel.captureSummary == BidiText.list(["1080p", "9:16"]))
         await scenario.viewModel.disappear()
     }
 

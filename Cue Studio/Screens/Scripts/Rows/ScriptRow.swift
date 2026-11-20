@@ -23,6 +23,7 @@ struct ScriptRow: View {
     let onTakes: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.layoutDirection) private var layoutDirection
 
     var body: some View {
         // At the accessibility text sizes the title and its line take more lines instead of being cut short.
@@ -68,14 +69,14 @@ struct ScriptRow: View {
             RecPill(action: onRecord, accessibilityIdentifier: "row.recordButton")
         case .draft:
             // Only the arrow: the whole row opens the draft (the owner took "Continue" off, 30/10/2026).
-            Image(systemName: "chevron.right")
+            Image(systemName: "chevron.forward")
                 .cueFont(14, weight: .semibold)
                 .foregroundStyle(Palette.ink2)
                 .accessibilityLabel(Text("Continue"))
                 .accessibilityIdentifier("row.continue")
         case .recorded:
             Button(action: onTakes) {
-                Text(verbatim: "×\(takeCount) ›")
+                Text(verbatim: BidiText.reading("×\(takeCount) ›", rightToLeft: layoutDirection == .rightToLeft))
                     .cueFont(13.5, weight: .semibold)
                     .foregroundStyle(Palette.ink2)
                     .lineLimit(1)

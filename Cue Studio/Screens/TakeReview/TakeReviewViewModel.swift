@@ -834,7 +834,7 @@ final class TakeReviewViewModel {
         let fontFallback = ExportedFileRecord.read(at: url)?.fontFallback
         return ExportedVideo(
             operationID: operation.id, take: take, url: url,
-            formatLabel: "\(outputSizeLabel(for: take.edit).uppercased()) · \(take.outputAspect.label)",
+            format: [outputSizeLabel(for: take.edit).uppercased(), take.outputAspect.label],
             hasCaptions: burnsInCaptions && captionNotice == nil, missingCaptions: burnsInCaptions ? captionNotice : nil,
             exportsLeft: quota.exportsLeft(for: currentTier), platform: take.platform, fontFallback: fontFallback
         )

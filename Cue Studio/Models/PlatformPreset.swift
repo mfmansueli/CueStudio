@@ -26,13 +26,15 @@ nonisolated struct PlatformPreset: Hashable, Sendable {
 
     /// "9:16 · 1080p30"
     var captureSummary: String {
-        "\(aspect.label) · \(resolution.label)\(frameRate.rawValue)"
+        BidiText.list(capturePieces)
     }
+
+    private var capturePieces: [String] { [aspect.label, "\(resolution.label)\(frameRate.rawValue)"] }
 
     /// "9:16 · 1080p30 · safe zones · ideal 1:00 to 1:30"
     var summary: String {
         let ideal = DurationText.range(idealRange)
-        let zones = showsSafeZones ? " · " + String(localized: "safe zones") : ""
-        return captureSummary + zones + " · " + String(localized: "ideal \(ideal)")
+        let zones = showsSafeZones ? [String(localized: "safe zones")] : []
+        return BidiText.list(capturePieces + zones + [String(localized: "ideal \(ideal)")])
     }
 }

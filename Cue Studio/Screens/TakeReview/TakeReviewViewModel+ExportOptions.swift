@@ -43,7 +43,7 @@ extension TakeReviewViewModel {
     /// `edit` is made with, for the quiet lines that open Export options.
     func outputSummary(for edit: TakeEdit?) -> String {
         let captions = output(for: edit).burnsInCaptions ? String(localized: "captions on") : String(localized: "no captions")
-        return "\(outputSizeLabel(for: edit)) · \(captions)"
+        return BidiText.list([outputSizeLabel(for: edit), captions])
     }
 
     // MARK: - The file's real size

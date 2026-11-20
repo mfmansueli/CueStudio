@@ -18,6 +18,7 @@ struct SetupSummaryPill: View {
     let isEnabled: Bool
     var showsSource = true
     let action: () -> Void
+    @Environment(\.layoutDirection) private var layoutDirection
 
     var body: some View {
         Button(action: action) {
@@ -30,7 +31,8 @@ struct SetupSummaryPill: View {
                 }
                 Text(summary)
                     .foregroundStyle(showsSource || source == .creatorSetup ? Palette.ink : Palette.accText)
-                Text("›")
+                // The angle points the layout's way: « ‹ » in Arabic.
+                Text(BidiText.reading("›", rightToLeft: layoutDirection == .rightToLeft))
                     .foregroundStyle(Palette.ink2)
             }
             .hudFont()

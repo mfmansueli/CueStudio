@@ -15,7 +15,7 @@ extension ScriptTool {
         case .moreEnergy: "flame"
         case .fixGrammar: "checkmark"
         case .translate: "character.bubble"
-        case .strongerCTA: "arrow.right"
+        case .strongerCTA: "arrow.forward"
         case .addDisclosure: "tag"
         case .moreHuman: "heart"
         case .lessDefensive: "shield"

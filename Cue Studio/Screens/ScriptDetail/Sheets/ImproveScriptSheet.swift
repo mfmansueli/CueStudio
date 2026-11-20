@@ -67,7 +67,7 @@ struct ImproveScriptSheet: View {
                         .foregroundStyle(Palette.ink2)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
+                Image(systemName: "chevron.forward")
                     .cueFont(.caption, weight: .semibold)
                     .foregroundStyle(Palette.ink2)
                     .accessibilityHidden(true)
@@ -107,7 +107,7 @@ struct ImproveScriptSheet: View {
                     .foregroundStyle(Palette.ink2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Image(systemName: "chevron.right")
+            Image(systemName: "chevron.forward")
                 .cueFont(.caption, weight: .semibold)
                 .foregroundStyle(Palette.ink2)
                 .accessibilityHidden(true)
