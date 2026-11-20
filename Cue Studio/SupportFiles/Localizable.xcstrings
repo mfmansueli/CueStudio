@@ -383430,7 +383430,7 @@
       }
     },
     "Football" : {
-      "comment" : "My Cue Voice: a more specific topic inside a topic",
+      "comment" : "My Cue Voice: a more specific topic inside Sports: association football. US English says Soccer and British English Football; the key stays Football, the subtopic's saved id",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -383448,6 +383448,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fußball"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soccer"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Football"
           }
         },
         "es" : {

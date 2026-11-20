@@ -177,6 +177,13 @@ struct LocalizationCatalogTests {
         }
     }
 
+    /// The My Cue Voice subtopic kept as "Football" (its saved id) reads as each country says the game: Soccer in US and Canadian
+    /// English and Canadian French, Football in British English.
+    @Test(arguments: [("en", "Soccer"), ("en-GB", "Football"), ("fr-CA", "Soccer"), ("fr", "Football"), ("pt", "Futebol")])
+    func theFootballSubtopicReadsAsTheCountrySaysIt(localization: String, expected: String) {
+        #expect(Self.strings(localization)?["Football"] == expected)
+    }
+
     /// The cut-out creator VoiceOver names on the editor's preview (`PersonPlaceLayer`) has its own key, apart from the Edit Profile
     /// header "You": a language may word the two differently (pt-PT says «Sobre si» over the profile and «A sua figura» on the video).
     @Test func theCreatorsFigureIsNamedApartFromTheProfileHeader() throws {
