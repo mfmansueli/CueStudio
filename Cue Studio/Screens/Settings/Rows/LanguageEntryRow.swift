@@ -33,7 +33,7 @@ struct LanguageEntryRow: View {
                 HStack(spacing: 12) {
                     Text(entry.title).foregroundStyle(Palette.ink)
                     Spacer(minLength: 8)
-                    Text(languages.appLanguage?.nativeName ?? String(localized: "iPhone Language")).foregroundStyle(Palette.ink2)
+                    Text(languages.appLanguage == nil ? String(localized: "iPhone Language") : languages.interfaceDisplayName).foregroundStyle(Palette.ink2)
                     Image(systemName: "chevron.forward").cueFont(.footnote, weight: .semibold).foregroundStyle(Palette.ink3)
                 }
                 .frame(minHeight: Metrics.listRowContent)

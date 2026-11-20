@@ -103,7 +103,7 @@ struct LocalizationCatalogTests {
         _ = try #require(Self.strings(language.interfaceLocalization), "\(language.interfaceLocalization) has no Localizable.strings")
     }
 
-    @Test(arguments: CueLanguage.allCases.filter { $0 != .english })
+    @Test(arguments: CueLanguage.allCases.filter { $0.base != .english })
     func everyStringIsTranslatedAndKeepsItsPlaceholders(language: CueLanguage) throws {
         let english = try #require(Self.strings("en"))
         let table = try #require(Self.strings(language.interfaceLocalization))
@@ -148,7 +148,7 @@ struct LocalizationCatalogTests {
             "Captions couldn’t listen for %@ in this take, so those parts may be missing. Check the lines or write them yourself.",
             "Apple Intelligence needs a short break. Try again in a few minutes.",
         ]
-        for language in CueLanguage.allCases where language != .english {
+        for language in CueLanguage.allCases where language.base != .english {
             let table = try #require(Self.strings(language.interfaceLocalization))
             for key in keys {
                 let text = try #require(table[key], "\(language.interfaceLocalization) lacks “\(key.prefix(40))…”")
@@ -167,7 +167,7 @@ struct LocalizationCatalogTests {
             "%@ didn’t take the video",
             "Saved to Photos · Open %@ to post it",
         ]
-        for language in CueLanguage.allCases where language != .english {
+        for language in CueLanguage.allCases where language.base != .english {
             let table = try #require(Self.strings(language.interfaceLocalization))
             for key in keys {
                 let text = try #require(table[key], "\(language.interfaceLocalization) lacks “\(key.prefix(40))…”")

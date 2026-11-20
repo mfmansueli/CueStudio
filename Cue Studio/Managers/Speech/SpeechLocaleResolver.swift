@@ -86,7 +86,9 @@ nonisolated struct SpeechLocaleResolver: Sendable {
             let detected = LanguageDetector.dominantLanguage(in: text, preferring: systemLanguages)
                 ?? (text.isEmpty ? systemLanguages.first.map { Locale.Language(identifier: $0) } : nil)
             guard let code = detected?.languageCode?.identifier else { return nil }
-            let language = detected.flatMap(CueLanguage.matching(language:))
+            // The language, never a regional variant of it (an empty text reads the iPhone's first language, "pt-PT"): the
+            // creator's variant is a candidate below, and Cue's default for the language stays the fallback.
+            let language = detected.flatMap(CueLanguage.matching(language:))?.base
             // The creator's own variants of the detected language come first (en-GB over en-US), but only
             // ones in the writing system the text uses.
             var candidates = systemLanguages

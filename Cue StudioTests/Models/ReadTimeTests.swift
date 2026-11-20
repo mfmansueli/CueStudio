@@ -44,6 +44,15 @@ struct ReadTimeTests {
         #expect(ReadTime.words(for: 60, language: .portugueseBrazil) == 150)
     }
 
+    /// A regional variant is spoken at its language's pace: a Mexican script is as long as a Spanish one of the same words.
+    @Test func aRegionalVariantKeepsItsLanguagesPace() {
+        for language in CueLanguage.allCases where language.isRegionalVariant {
+            #expect(ReadTime.pace(for: language) == ReadTime.pace(for: language.base), "\(language)")
+        }
+        #expect(ReadTime.pace(for: .spanishMexico) == 1.1)
+        #expect(ReadTime.pace(for: .frenchCanada) == 1.15)
+    }
+
     /// A script the creator wrote has no language set: it is timed at the pace of the language its words are in, the same in the list and on
     /// the page.
     @Test func aScriptWithoutALanguageIsTimedByItsWords() {

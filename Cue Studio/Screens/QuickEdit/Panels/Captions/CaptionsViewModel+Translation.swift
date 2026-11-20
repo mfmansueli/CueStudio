@@ -25,10 +25,11 @@ extension CaptionsViewModel {
         return LanguageDetector.dominantLanguage(in: edit.captions.map(\.text).joined(separator: " "))
     }
 
-    /// Languages to translate into: every language Cue knows but the captions' own.
+    /// Languages to translate into: every language Cue knows but the captions' own, never a regional variant (Apple's Translation
+    /// translates between languages, not into en-GB or pt-PT).
     var translationTargets: [CueLanguage] {
         let source = captionSourceLanguage?.languageCode?.identifier
-        return CueLanguage.allCases.filter { $0.languageCode != source }
+        return CueLanguage.bases.filter { $0.languageCode != source }
     }
 
     func translation(_ language: CueLanguage) -> CaptionTranslation? {

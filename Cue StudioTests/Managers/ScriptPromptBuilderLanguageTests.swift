@@ -36,6 +36,19 @@ struct ScriptPromptBuilderLanguageTests {
         #expect(instructions.contains("Portuguese (Portugal)"))
     }
 
+    /// New hooks for a British script are asked in British English, never "not in English"; other languages as before.
+    @Test func hooksForBritishEnglishAreAskedInIt() {
+        func hooks(_ language: CueLanguage) -> String {
+            let context = RewriteContext(structure: .generic, platform: .tiktok, idealRange: 30...60, sourceLanguage: language.locale.language)
+            return ScriptPromptBuilder.hooksPrompt(for: "Here is my morning routine. [pause] It starts with water.", context: context)
+        }
+        #expect(hooks(.englishUK).contains("Write them in English (United Kingdom)."))
+        #expect(!hooks(.englishUK).contains("not in English"))
+        #expect(hooks(.english).contains("Write them in English."))
+        #expect(hooks(.portuguesePortugal).contains("Write them in Portuguese (Portugal), not in English."))
+        #expect(hooks(.spanish).contains("Write them in Spanish, not in English."))
+    }
+
     @Test func theLengthIsAMinimumAndNotJustARange() {
         let prompt = ScriptPromptBuilder.prompt(for: request(.english))
         let asked = ScriptPromptBuilder.askedRange(for: 60...90)

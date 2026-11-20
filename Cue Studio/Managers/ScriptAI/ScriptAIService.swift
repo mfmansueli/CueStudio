@@ -528,7 +528,7 @@ final class ScriptAIService: ScriptWriting {
     private func edited(
         _ answers: [IdeaBriefReader.Answer], slots: [IdeaSlot], language: CueLanguage?, creator: IdeaCreator?
     ) async -> (answers: [IdeaBriefReader.Answer], slots: [IdeaSlot]) {
-        guard Self.editsIdeas, let language, language != .english, !answers.isEmpty, cloudHasRoomForIdeas,
+        guard Self.editsIdeas, let language, language.base != .english, !answers.isEmpty, cloudHasRoomForIdeas,
               await capabilities.cloudSupports(language.locale) else { return (answers, slots) }
         let session = session(on: .privateCloud, instructions: ScriptPromptBuilder.ideaEditInstructions(language: language))
         let prompt = ScriptPromptBuilder.ideaEditPrompt(answers: answers, slots: slots, language: language, creator: creator)

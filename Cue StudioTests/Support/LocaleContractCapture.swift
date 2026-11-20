@@ -104,9 +104,10 @@ enum LocaleContractCapture {
         let context = rewriteContext(for: cell, profile: profile)
         let text = script(in: cell.profile.language)
         let target = translationTarget(for: cell.profile.language)
-        let interface = languages.interfaceLanguage
+        // Ideas are in the interface's language as `IdeaSuggestionService` is given it (`LanguageService.ideasLanguage`).
+        let interface = languages.ideasLanguage
 
-        var fields: [Field] = [("interface", "\(interface.rawValue) (\(languages.interfaceLocalization))")]
+        var fields: [Field] = [("interface", "\(languages.interfaceLanguage.rawValue) (\(languages.interfaceLocalization))")]
         fields += scriptFields(request)
         fields += ultraFields(ultra, script: text)
         fields += rewriteFields(context, script: text, target: target)

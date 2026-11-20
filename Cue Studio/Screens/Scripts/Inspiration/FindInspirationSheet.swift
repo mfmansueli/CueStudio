@@ -73,7 +73,7 @@ struct FindInspirationSheet: View {
     }
 
     /// Whether Apple Intelligence can write the ideas, which are interface text: in the interface's language.
-    private var ideasDrafting: DraftingAvailability { writer.drafting(in: languages.interfaceLanguage) }
+    private var ideasDrafting: DraftingAvailability { writer.drafting(in: languages.ideasLanguage) }
 
     /// Apple Intelligence can write ideas now.
     private var hasAI: Bool { ideasDrafting.isAvailable }
@@ -191,7 +191,7 @@ struct FindInspirationSheet: View {
     /// Why the ideas are the starters: an interface language the model doesn't write ideas in, or no Apple Intelligence.
     private var startersNote: Text {
         if ideasDrafting.cause?.isLanguage == true {
-            return Text("Apple Intelligence can’t suggest ideas in \(languages.interfaceLanguage.localizedName) yet. Here are starter ideas to write yourself.")
+            return Text("Apple Intelligence can’t suggest ideas in \(languages.ideasLanguage.localizedName) yet. Here are starter ideas to write yourself.")
         }
         return Text("Starter ideas to write yourself. With Apple Intelligence, Cue suggests more.")
     }

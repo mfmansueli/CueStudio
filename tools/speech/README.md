@@ -10,6 +10,10 @@ To rebuild them (needs `ffmpeg` and Xcode's `swift`), from an empty folder outsi
 2. `python3 -I topup.py raw` replaces two clips with the other voice from the train split where the test split has one voice.
 3. `python3 -I build.py raw "<repo>/Cue StudioTests/Fixtures/Speech/Human"` encodes them (AAC 16 kHz mono, −16 LUFS), converts
    zh-TW transcripts to Traditional characters (`hant.swift`) and writes the manifest.
+4. The regional variants (build.py doesn't write them): es-MX lists es-ES's four es_419 readings again (same files, its own `language`
+   and `note`); en-GB, fr-CA and pt-PT have none yet (`SpeechSample.humanless` says why). Their system voice: `say -v Daniel|Paulina|Joana|
+   Amélie -o x.aiff "<the script in VoiceFollowingSpeechTests.scripts>"`, then `afconvert x.aiff speech-<id>.m4a -f m4af -d aac@16000 -c 1
+   -b 32000`.
 
 To read a run: `python3 -I collect.py build/logs/test-device.log` (system voice against people, per language);
 `python3 -I table.py captions.log following.log spoken.log latency.log` prints the table in `LOCALIZATION.md` §5.

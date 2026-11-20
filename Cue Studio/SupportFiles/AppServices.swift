@@ -232,7 +232,7 @@ struct AppServices {
         watch = WatchLinkService(transport: options.watchTransport)
         logbook = LogbookService(defaults: options.defaults)
         ideaSuggestions = IdeaSuggestionService(
-            writer: options.writer, profile: profile, interfaceLanguage: { [languages] in languages.interfaceLanguage },
+            writer: options.writer, profile: profile, interfaceLanguage: { [languages] in languages.ideasLanguage },
             inspiration: { [library, logbook] in IdeaInspiration.recent(scripts: library.scripts, notes: logbook.waiting) },
             notes: { [logbook] in logbook.waiting },
             signals: { [milestones, takes, library] in

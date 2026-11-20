@@ -168,6 +168,43 @@ struct ScriptRequestFactoryTests {
         #expect(request.language == .spanish && request.languageVariant?.identifier(.bcp47) == "es-MX")
     }
 
+    /// A regional interface stands in for the language as Auto-detect does: Spanish, with the iPhone's own Spanish (es-AR), else Mexico's.
+    @Test(arguments: [(["es-AR"], "es-AR"), (["es-MX"], "es-MX"), (["en-US"], "es-MX")])
+    func aRegionalInterfaceIsWrittenAsOnAutoDetect(preferred: [String], variant: String) {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let factory = makeFactory(interface: .spanishMexico, preferred: preferred, defaults: defaults)
+        let request = factory.request(idea: "Café", platform: nil, format: nil)
+        #expect(request.language == .spanish)
+        #expect(request.languageVariant?.identifier(.bcp47) == variant)
+    }
+
+    /// A variant picked in Language & Region is its own language: named in the instructions, with no variant on top, and the
+    /// creator's voice is their Portuguese one (My Cue Voice is per language).
+    @Test func aPickedVariantIsItsOwnLanguage() {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let (portugal, profile) = makeFactory(scriptLanguage: .portuguesePortugal, defaults: defaults)
+        let request = portugal.request(idea: "Porque deixei de beber café", platform: nil, format: nil)
+        #expect(request.language == .portuguesePortugal && request.languageVariant == nil)
+        #expect(ScriptPromptBuilder.instructions(for: request).contains("Write the title and every block in Portuguese (Portugal)."))
+        let brazil = ScriptRequestFactory(profile: profile, scriptLanguage: .portugueseBrazil, interfaceLanguage: .english)
+        #expect(request.voice == brazil.request(idea: "Porque deixei de beber café", platform: nil, format: nil).voice)
+        #expect(request.voice != nil)
+    }
+
+    /// British English is English: no "not in English" for it.
+    @Test func britishEnglishIsNeverToldItIsNotEnglish() {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let (factory, _) = makeFactory(scriptLanguage: .englishUK, defaults: defaults)
+        let request = factory.request(idea: "Why I quit coffee for thirty days", platform: nil, format: nil)
+        let instructions = ScriptPromptBuilder.instructions(for: request)
+        #expect(instructions.contains("Write the title and every block in English (United Kingdom)."))
+        #expect(!instructions.contains("not in English"))
+        #expect(ScriptPromptBuilder.prompt(for: request).contains("Language of the script: English (United Kingdom)."))
+    }
+
     @Test func aTraditionalIdeaIsWrittenInTraditionalChinese() {
         let defaults = TestDefaults()
         defer { defaults.tearDown() }

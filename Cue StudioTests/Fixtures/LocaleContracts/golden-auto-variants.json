@@ -1349,7 +1349,7 @@
       "List 8 everyday things, kinds of product (never a brand) and habits around business, entrepreneurship and marketing that people in Spain know, for a creator who makes short videos about business, entrepreneurship and marketing. Write each the way people in Spain would say it to a friend: a short phrase of two to seven words, never a title or a whole sentence, and never starting with the words myth, mistake, belief or error. Keep to business, entrepreneurship and marketing itself: nothing that belongs more to Cerámica artesanal. The creator is the owner of a business (a shop, salon, studio or service). Their videos aim to sell a product or service and build a community, and the subjects serve that. No brands, statistics, studies or numbers. Write them in Spanish."
     ],
     "interface" : [
-      "es-ES (es-419)"
+      "es-MX (es-419)"
     ],
     "planner.byIdentifier.format" : [
       "[es-ES] → route=onDevice usable=[onDevice] deferredCloud=[es-ES]"
@@ -1672,10 +1672,10 @@
       "transcriber es-ES language=es-ES"
     ],
     "speech.dictation.empty.regional" : [
-      "transcriber es-ES language=es-ES"
+      "transcriber es-MX language=es-ES"
     ],
     "speech.dictation.empty.request" : [
-      "language(es-ES)"
+      "detect(text: empty, systemLanguages: [es-MX])"
     ],
     "speech.dictation.typed.basesOnly" : [
       "transcriber es-ES language=es-ES"
@@ -1945,7 +1945,7 @@
       "List 8 everyday things, kinds of product (never a brand) and habits around Cerámica artesanal that people in Spain know, for a creator who makes short videos about Cerámica artesanal. Write each the way people in Spain would say it to a friend: a short phrase of two to seven words, never a title or a whole sentence, and never starting with the words myth, mistake, belief or error. The creator is the owner of a business (a shop, salon, studio or service). No brands, statistics, studies or numbers. Write them in Spanish."
     ],
     "interface" : [
-      "es-ES (es-419)"
+      "es-MX (es-419)"
     ],
     "planner.byIdentifier.format" : [
       "[es-ES] → route=onDevice usable=[onDevice] deferredCloud=[es-ES]"
@@ -2189,10 +2189,10 @@
       "transcriber es-ES language=es-ES"
     ],
     "speech.dictation.empty.regional" : [
-      "transcriber es-ES language=es-ES"
+      "transcriber es-MX language=es-ES"
     ],
     "speech.dictation.empty.request" : [
-      "language(es-ES)"
+      "detect(text: empty, systemLanguages: [es-MX])"
     ],
     "speech.dictation.typed.basesOnly" : [
       "transcriber es-ES language=es-ES"
@@ -4615,7 +4615,7 @@
       "=@ auto[es-MX]/full | ingredients.thing.prompt"
     ],
     "interface" : [
-      "es-ES (es-419)"
+      "es-MX (es-419)"
     ],
     "planner.byIdentifier.format" : [
       "[es-ES] → route=onDevice usable=[onDevice] deferredCloud=[es-ES]"
@@ -4893,7 +4893,7 @@
       "transcriber es-ES language=es-ES"
     ],
     "speech.dictation.empty.request" : [
-      "language(es-ES)"
+      "detect(text: empty, systemLanguages: [es-AR])"
     ],
     "speech.dictation.typed.basesOnly" : [
       "transcriber es-ES language=es-ES"
@@ -4902,7 +4902,7 @@
       "transcriber es-ES language=es-ES"
     ],
     "speech.dictation.typed.request" : [
-      "language(es-ES)"
+      "detect(text: empty, systemLanguages: [es-AR])"
     ],
     "speech.likelySpokenLanguages" : [
       "es-ES,en-US"
@@ -5126,7 +5126,7 @@
       "=@ auto[es-MX]/none | ingredients.thing.prompt"
     ],
     "interface" : [
-      "es-ES (es-419)"
+      "es-MX (es-419)"
     ],
     "planner.byIdentifier.format" : [
       "[es-ES] → route=onDevice usable=[onDevice] deferredCloud=[es-ES]"
@@ -5358,7 +5358,7 @@
       "transcriber es-ES language=es-ES"
     ],
     "speech.dictation.empty.request" : [
-      "language(es-ES)"
+      "detect(text: empty, systemLanguages: [es-AR])"
     ],
     "speech.dictation.typed.basesOnly" : [
       "transcriber es-ES language=es-ES"
@@ -5367,7 +5367,7 @@
       "transcriber es-ES language=es-ES"
     ],
     "speech.dictation.typed.request" : [
-      "language(es-ES)"
+      "detect(text: empty, systemLanguages: [es-AR])"
     ],
     "speech.likelySpokenLanguages" : [
       "es-ES,en-US"
@@ -5549,7 +5549,7 @@
       "=@ auto[es-MX]/full | ingredients.thing.prompt"
     ],
     "interface" : [
-      "es-ES (es-419)"
+      "es-MX (es-419)"
     ],
     "planner.byIdentifier.format" : [
       "[es-ES] → route=onDevice usable=[onDevice] deferredCloud=[es-ES]"
@@ -5824,19 +5824,19 @@
       "transcriber es-ES language=es-ES"
     ],
     "speech.dictation.empty.regional" : [
-      "transcriber es-ES language=es-ES"
+      "transcriber es-MX language=es-ES"
     ],
     "speech.dictation.empty.request" : [
-      "language(es-ES)"
+      "detect(text: empty, systemLanguages: [es-MX])"
     ],
     "speech.dictation.typed.basesOnly" : [
       "transcriber es-ES language=es-ES"
     ],
     "speech.dictation.typed.regional" : [
-      "transcriber es-ES language=es-ES"
+      "transcriber es-MX language=es-ES"
     ],
     "speech.dictation.typed.request" : [
-      "language(es-ES)"
+      "detect(text: empty, systemLanguages: [es-MX])"
     ],
     "speech.likelySpokenLanguages" : [
       "es-ES,en-US"
@@ -6060,7 +6060,7 @@
       "=@ auto[es-MX]/none | ingredients.thing.prompt"
     ],
     "interface" : [
-      "es-ES (es-419)"
+      "es-MX (es-419)"
     ],
     "planner.byIdentifier.format" : [
       "[es-ES] → route=onDevice usable=[onDevice] deferredCloud=[es-ES]"
@@ -6252,19 +6252,19 @@
       "transcriber es-ES language=es-ES"
     ],
     "speech.dictation.empty.regional" : [
-      "transcriber es-ES language=es-ES"
+      "transcriber es-MX language=es-ES"
     ],
     "speech.dictation.empty.request" : [
-      "language(es-ES)"
+      "detect(text: empty, systemLanguages: [es-MX])"
     ],
     "speech.dictation.typed.basesOnly" : [
       "transcriber es-ES language=es-ES"
     ],
     "speech.dictation.typed.regional" : [
-      "transcriber es-ES language=es-ES"
+      "transcriber es-MX language=es-ES"
     ],
     "speech.dictation.typed.request" : [
-      "language(es-ES)"
+      "detect(text: empty, systemLanguages: [es-MX])"
     ],
     "speech.likelySpokenLanguages" : [
       "es-ES,en-US"

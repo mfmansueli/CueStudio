@@ -52,9 +52,9 @@ nonisolated enum ReadTime {
     /// second of people reading aloud (FLEURS, four people a language, silences trimmed) and the words each language needs to say what English
     /// says (the app's translated sentences of eight words or more). The pace is their geometric mean, brought a quarter of the way back to 1 for
     /// the four readings' noise, to the nearest 0.05; 1 when it is within 7% of 1 or when the two point opposite ways (Japanese, Swedish, Thai,
-    /// Portuguese). Nil (unknown) is English's.
+    /// Portuguese). Nil (unknown) is English's. A regional variant is spoken at its language's pace (es-MX at Spanish's).
     static func pace(for language: CueLanguage?) -> Double {
-        switch language {
+        switch language?.base {
         case .korean: 0.75
         case .turkish: 0.8
         case .indonesian: 0.85

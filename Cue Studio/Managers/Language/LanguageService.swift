@@ -60,6 +60,27 @@ final class LanguageService {
     /// The locale SwiftUI and `String(localized:)` resolve the interface in.
     var interfaceLocale: Locale { Locale(identifier: interfaceLocalization) }
 
+    /// The language Find inspiration's ideas are written in: the interface's, as a language (a regional interface's ideas are its
+    /// language's, as before it had a variant of its own).
+    var ideasLanguage: CueLanguage { interfaceLanguage.base }
+
+    /// The interface's language as Settings names it, in itself: the running `.lproj`'s name, so an es-419 interface is
+    /// "Español (Latinoamérica)" (what iOS Settings shows) for every iPhone that runs it, never one country's.
+    var interfaceDisplayName: String {
+        Self.displayName(of: interfaceLanguage, localization: interfaceLocalization)
+    }
+
+    /// `interfaceDisplayName` for `language` running in `localization`: its own name, unless the `.lproj` stands for more than
+    /// the language's region (Latin America's `es-419` for es-MX).
+    static func displayName(of language: CueLanguage, localization: String) -> String {
+        guard language.isRegionalVariant, localization.caseInsensitiveCompare(language.localeIdentifier) != .orderedSame else {
+            return language.nativeName
+        }
+        let locale = Locale(identifier: localization)
+        guard let name = locale.localizedString(forIdentifier: localization) else { return language.nativeName }
+        return name.prefix(1).uppercased(with: locale) + name.dropFirst()
+    }
+
     /// The iPhone's own languages, most preferred first (never the interface's): where the creator's
     /// regional variants come from. The device's country is never read for content.
     var systemLanguages: [String] { store.systemLanguages }
@@ -92,7 +113,8 @@ final class LanguageService {
 
     /// The languages a take without a script is most likely spoken in, for captions to hear its first seconds in each
     /// (`SpokenLanguageIdentifier`): the one `captionRequest(for: nil)` hears first, the iPhone's languages, the interface's and
-    /// English, four at most. None for a take with a script: it was read in the script's language.
+    /// English, four at most, each language once and as the language, never a regional variant of it (an iPhone in en-GB
+    /// doesn't spend two of the four on English). None for a take with a script: it was read in the script's language.
     func likelySpokenLanguages(for script: Script?) -> [CueLanguage] {
         guard script == nil else { return [] }
         var languages: [CueLanguage] = []
@@ -100,7 +122,7 @@ final class LanguageService {
         languages += store.systemLanguages.compactMap(CueLanguage.matching(languageCode:))
         languages += [interfaceLanguage, .english]
         var seen = Set<CueLanguage>()
-        return Array(languages.filter { seen.insert($0).inserted }.prefix(Self.likelySpokenLanguageLimit))
+        return Array(languages.map(\.base).filter { seen.insert($0).inserted }.prefix(Self.likelySpokenLanguageLimit))
     }
 
     /// Each language costs a fraction of a second to hear (`TranscriberLanguageListener`).
@@ -111,7 +133,8 @@ final class LanguageService {
     /// What an idea spoken into the empty Scripts card is heard in: the language the script will be
     /// written in (`ScriptRequestFactory` decides it the same way), so what is said and what comes
     /// back agree. The Script Language when one is set; else the language of what is already typed
-    /// there (three words or more); else the interface's. Voice Following's language never takes part.
+    /// there (three words or more); else the interface's (`interfaceSpeechRequest`). Voice Following's
+    /// language never takes part.
     func dictationRequest(existingText: String) -> SpeechLanguageRequest {
         if let scriptLanguage { return .language(scriptLanguage) }
         let typed = existingText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -120,16 +143,32 @@ final class LanguageService {
             // Read from the text, so the creator's own variant (en-GB over en-US) is kept, as in captions.
             return .detect(text: typed, systemLanguages: store.systemLanguages)
         }
-        return .language(interfaceLanguage)
+        return Self.interfaceSpeechRequest(interfaceLanguage, systemLanguages: store.systemLanguages)
+    }
+
+    /// What the interface's language is heard in when it stands in for what the creator will say. A regional interface is
+    /// Auto-detect's way (D3): the iPhone's own variant of the language first (es-AR on an es-419 interface, so an Argentinian is
+    /// never heard as Mexican), else the interface's variant (pt-PT), and the language's own (pt-BR) when the iPhone has neither,
+    /// as before the variants. The other interfaces are their language, as they always were.
+    static func interfaceSpeechRequest(_ interface: CueLanguage, systemLanguages: [String]) -> SpeechLanguageRequest {
+        guard interface.isRegionalVariant else { return .language(interface) }
+        let own = systemLanguages.filter { Locale(identifier: $0).language.languageCode?.identifier == interface.languageCode }
+        return .detect(text: "", systemLanguages: own.isEmpty ? [interface.rawValue] : own)
     }
 
     /// When Voice Following listens for `script` in another language than its captions do (a
     /// Voice Following language picked in Language & Region), which two. Nil when they agree.
+    ///
+    /// A script whose language was picked is heard in that variant only, so Voice Following in another variant of it is
+    /// another recognizer and says so (es-ES script, Voice Following in es-MX). A script on Auto-detect is its language in any
+    /// variant (captions take the iPhone's own), so Voice Following in a variant of that language agrees with it.
     func languageConflict(for script: Script?) -> SpeechLanguageConflict? {
-        guard let script, let listening = voiceFollowingLanguage,
-              let captions = script.language ?? LanguageDetector.language(in: script.text),
-              captions != listening else { return nil }
-        return SpeechLanguageConflict(voiceFollowing: listening, captions: captions)
+        guard let script, let listening = voiceFollowingLanguage else { return nil }
+        if let picked = script.language {
+            return picked == listening ? nil : SpeechLanguageConflict(voiceFollowing: listening, captions: picked)
+        }
+        guard let detected = LanguageDetector.language(in: script.text), detected != listening.base else { return nil }
+        return SpeechLanguageConflict(voiceFollowing: listening, captions: detected)
     }
 
     // MARK: - Storage

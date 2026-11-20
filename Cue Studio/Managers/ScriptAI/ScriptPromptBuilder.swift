@@ -48,7 +48,8 @@ nonisolated enum ScriptPromptBuilder {
         }
         if let language = request.language {
             lines.append(languageRule(language, variant: request.languageVariant))
-            if insistsOnLanguage || language != .english { lines.append(languageInsistence(language, variant: request.languageVariant)) }
+            // "Not in English" is for a language other than English: never for British English.
+            if insistsOnLanguage || language.base != .english { lines.append(languageInsistence(language, variant: request.languageVariant)) }
         }
         // Gender agreement and the form of address, in the languages that mark them (the owner's B8; §11.7).
         let theirs = request.voice ?? request.rules
@@ -475,10 +476,12 @@ nonisolated enum ScriptPromptBuilder {
     static func hooksPrompt(for text: String, context: RewriteContext) -> String {
         let hook = ScriptHook.text(of: text)
         let words = Int(ScriptBlocks.hookTarget * ReadTime.wordsPerMinute(speed: ReadTime.naturalSpeed, language: context.paceLanguage) / 60)
-        let language = context.sourceLanguage.flatMap(CueLanguage.matching(language:)).map { languageName($0) }
+        let cue = context.sourceLanguage.flatMap(CueLanguage.matching(language:))
+        let language = cue.map { languageName($0) }
         let replaces = hook.isEmpty ? "" : "Each takes the place of the opening line the script has now (\"\(CueParser.stripCues(hook))\") and leads "
             + "into what comes after it. "
-        let written = language.map { $0 == "English" ? "Write them in English." : "Write them in \($0), not in English." }
+        // English in any region is English: British English gets its name, never "not in English".
+        let written = language.map { cue?.base == .english ? "Write them in \($0)." : "Write them in \($0), not in English." }
             ?? "Write them in the language the script is written in."
         return """
         Write five new opening lines for this script, which will be posted on \(context.platform.promptName). \

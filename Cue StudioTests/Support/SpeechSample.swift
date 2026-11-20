@@ -74,6 +74,14 @@ struct SpeechSample: Sendable, CustomTestStringConvertible {
         return SpeechSample(language: language, name: name, script: script, voice: .synthetic, speaker: nil, note: nil, url: url)
     }
 
+    /// The languages no free set of people reads yet, and why: FLEURS has one accent a language (en_us, fr_fr, pt_br, es_419; es-MX
+    /// reads es_419's four people, as es-ES does). Their system voice still plays (`synthetic(of:)`).
+    static let humanless: [CueLanguage: String] = [
+        .englishUK: "FLEURS has US English only; OpenSLR 83 (UK and Ireland English) is the free set to add",
+        .frenchCanada: "FLEURS has France's French only; no free Canadian set without Common Voice's terms",
+        .portuguesePortugal: "FLEURS has Brazilian Portuguese only; no free European set without Common Voice's terms",
+    ]
+
     /// Every FLEURS reading, in the manifest's order.
     static func human() throws -> [SpeechSample] {
         let listed = try #require(bundle.url(forResource: "human-speech", withExtension: "json"), "the human speech manifest is missing")

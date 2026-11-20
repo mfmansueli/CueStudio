@@ -108,7 +108,8 @@ struct LanguageServiceTests {
 
     /// Latin American Spanish is a regional variant of the interface (es-419: Agregar, Configuración…): an iPhone in Spanish
     /// from Mexico, Argentina or the US gets it, one in Spanish from Spain gets `es`, and a pick in the iPhone's Settings
-    /// (Cue › Language) is kept. Either way the interface language is Spanish. pt-PT, en-GB and fr-CA are kept the same way.
+    /// (Cue › Language) is kept. es-419 is Mexico's Spanish (`spanishMexico`), `es` Spain's; pt-PT, en-GB and fr-CA are kept the
+    /// same way.
     @Test(arguments: [
         (nil, "es-419", "es-419"), (nil, "es", "es"), ("es-419", "en", "es-419"), ("es", "es-419", "es"), (nil, "en", "en"),
         ("pt", "es-419", "pt"), (nil, "pt-PT", "pt-PT"), (nil, "en-GB", "en-GB"), (nil, "fr-CA", "fr-CA"), ("pt-PT", "en", "pt-PT"),
@@ -126,6 +127,35 @@ struct LanguageServiceTests {
         #expect(service.interfaceLocalization == expected)
         #expect(applied == [expected])
         #expect(service.interfaceLanguage == CueLanguage.matching(interfaceLocalization: expected))
+    }
+
+    /// An es-419 interface is Mexico's Spanish for the `.lproj`, but Settings names it as iOS does, for every country that runs it, and
+    /// its ideas are in Spanish, the language.
+    @Test func anES419InterfaceIsNamedForLatinAmerica() {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let service = makeService(defaults: defaults, store: InMemoryAppLanguageStore(systemLocalization: "es-419", systemLanguages: ["es-AR"]))
+        #expect(service.interfaceLanguage == .spanishMexico)
+        #expect(service.interfaceDisplayName == "Español (Latinoamérica)")
+        #expect(service.ideasLanguage == .spanish)
+        #expect(LanguageService.displayName(of: .portuguesePortugal, localization: "pt-PT") == "Português (Portugal)")
+        #expect(LanguageService.displayName(of: .englishUK, localization: "en-GB") == "English (United Kingdom)")
+        #expect(LanguageService.displayName(of: .frenchCanada, localization: "fr-CA") == "Français (Canada)")
+        #expect(LanguageService.displayName(of: .spanish, localization: "es") == "Español")
+        #expect(LanguageService.displayName(of: .portugueseBrazil, localization: "pt") == "Português (Brasil)")
+    }
+
+    /// A regional variant picked for Voice Following or new scripts is kept as itself after a relaunch.
+    @Test func aRegionalVariantSurvivesARelaunch() {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let first = makeService(defaults: defaults)
+        first.voiceFollowingLanguage = .englishUK
+        first.scriptLanguage = .frenchCanada
+        let relaunched = makeService(defaults: defaults)
+        #expect(relaunched.voiceFollowingLanguage == .englishUK)
+        #expect(relaunched.scriptLanguage == .frenchCanada)
+        #expect(defaults.defaults.string(forKey: DefaultsKey.scriptLanguage) == "fr-CA")
     }
 
     /// The app language is never what Voice Following listens for.
@@ -202,6 +232,34 @@ struct LanguageServiceTests {
         #expect(service.languageConflict(for: nil) == nil)
     }
 
+    /// A picked script language is heard in that variant only: Voice Following in another variant of it is another recognizer, and
+    /// captions say so. A script on Auto-detect is its language in any variant, so Voice Following in one of them agrees with it.
+    @Test func aRegionalVariantConflictsOnlyWithAScriptPickedInAnotherVariant() {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let service = makeService(defaults: defaults)
+        service.voiceFollowingLanguage = .spanishMexico
+        let text = "Estos son tres hábitos que cambiaron mis mañanas. Primero, bebo un vaso de agua antes de mirar el móvil."
+        let spain = TestData.script(text: text, language: .spanish)
+        #expect(service.languageConflict(for: spain) == SpeechLanguageConflict(voiceFollowing: .spanishMexico, captions: .spanish))
+        #expect(service.languageConflict(for: TestData.script(text: text, language: .spanishMexico)) == nil)
+        #expect(service.languageConflict(for: TestData.script(text: text)) == nil)
+        service.voiceFollowingLanguage = .english
+        #expect(service.languageConflict(for: TestData.script(text: text)) == SpeechLanguageConflict(voiceFollowing: .english, captions: .spanish))
+        service.voiceFollowingLanguage = .spanish
+        let mexico = TestData.script(text: text, language: .spanishMexico)
+        #expect(service.languageConflict(for: mexico) == SpeechLanguageConflict(voiceFollowing: .spanish, captions: .spanishMexico))
+    }
+
+    /// An iPhone in en-GB and fr-CA doesn't spend the four languages a take is heard in on two Englishes or two Frenches.
+    @Test func aTakesLikelyLanguagesAreEachLanguageOnce() {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let store = InMemoryAppLanguageStore(systemLocalization: "en", systemLanguages: ["en-GB", "fr-CA", "fr-FR"])
+        let service = makeService(defaults: defaults, store: store)
+        #expect(service.likelySpokenLanguages(for: nil) == [.english, .french])
+    }
+
     // MARK: - Dictation
 
     @Test func anIdeaIsHeardInTheScriptLanguageWhenOneIsSet() {
@@ -253,6 +311,40 @@ struct LanguageServiceTests {
         let catalog = FakeSpeechLocaleCatalog(transcriber: ["en-US", "en-GB"])
         let route = try await SpeechLocaleResolver(catalog: catalog).resolve(.language(.english)).get()
         #expect(route.locale.identifier(.bcp47) == "en-US")
+    }
+
+    /// An empty card on a regional interface is heard as on Auto-detect: the iPhone's own variant of the language (es-AR on an
+    /// es-419 interface, never Mexico's), else the interface's; the other interfaces in their language, as always.
+    @Test(arguments: [
+        (CueLanguage.spanishMexico, ["es-AR", "en-US"], SpeechLanguageRequest.detect(text: "", systemLanguages: ["es-AR"])),
+        (.spanishMexico, ["en-US", "es-MX"], .detect(text: "", systemLanguages: ["es-MX"])),
+        (.spanishMexico, ["en-US"], .detect(text: "", systemLanguages: ["es-MX"])),
+        (.portuguesePortugal, ["pt-PT", "en-PT"], .detect(text: "", systemLanguages: ["pt-PT"])),
+        (.spanish, ["es-AR"], .language(.spanish)),
+        (.italian, ["it-IT"], .language(.italian)),
+    ])
+    func anEmptyCardIsHeardInTheInterfacesLanguage(interface: CueLanguage, systemLanguages: [String], expected: SpeechLanguageRequest) {
+        #expect(LanguageService.interfaceSpeechRequest(interface, systemLanguages: systemLanguages) == expected)
+    }
+
+    /// The interface's variant when the iPhone has it, the language's own when it doesn't: never "not available" where Cue
+    /// dictated before the variants.
+    @Test func aRegionalInterfaceDictatesInItsVariantOrElseInItsLanguage() async throws {
+        let request = LanguageService.interfaceSpeechRequest(.portuguesePortugal, systemLanguages: ["pt-PT"])
+        let both = FakeSpeechLocaleCatalog(transcriber: ["pt-BR", "pt-PT"])
+        let brazilOnly = FakeSpeechLocaleCatalog(transcriber: ["pt-BR"])
+        #expect(try await SpeechLocaleResolver(catalog: both).resolve(request).get().locale.identifier(.bcp47) == "pt-PT")
+        #expect(try await SpeechLocaleResolver(catalog: brazilOnly).resolve(request).get().locale.identifier(.bcp47) == "pt-BR")
+    }
+
+    @Test func anArgentinianOnALatinAmericanInterfaceIsHeardInArgentinianSpanish() async throws {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let service = makeService(defaults: defaults, store: InMemoryAppLanguageStore(systemLocalization: "es-419", systemLanguages: ["es-AR"]))
+        let catalog = FakeSpeechLocaleCatalog(transcriber: ["es-ES", "es-MX", "es-AR"])
+        let route = try await SpeechLocaleResolver(catalog: catalog).resolve(service.dictationRequest(existingText: "")).get()
+        #expect(route.locale.identifier(.bcp47) == "es-AR")
+        #expect(route.language == .spanish)
     }
 
     @Test func voiceFollowingsLanguageNeverDecidesWhatAnIdeaIsHeardIn() {

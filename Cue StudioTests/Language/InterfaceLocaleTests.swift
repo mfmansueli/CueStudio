@@ -35,6 +35,18 @@ struct InterfaceLocaleTests {
         #expect(english.region == Locale.Region("SA"))
     }
 
+    /// Text Cue puts into a script is looked up in the interface only when the interface is that script's language as Cue has it: an es-ES
+    /// script on an es-419 interface reads Spain's `es`, a pt-BR one on a pt-PT interface `pt`, an es-MX one keeps es-419.
+    @Test(arguments: [
+        (CueLanguage.spanish, "es-419", "es"), (.spanishMexico, "es-419", "es-419"), (.portugueseBrazil, "pt-PT", "pt"),
+        (.portuguesePortugal, "pt-PT", "pt-PT"), (.portuguesePortugal, "pt", "pt-PT"), (.english, "en-GB", "en"), (.englishUK, "en", "en-GB"),
+        (.portugueseBrazil, "pt", "pt"), (.english, "en", "en"), (.chineseTraditional, "zh-Hant", "zh-Hant"), (.german, "en", "de"),
+    ])
+    func textInAScriptIsInTheScriptsOwnVariant(language: CueLanguage, interface: String, expected: String) {
+        let locale = InterfaceLocale.locale(writing: language, interface: Locale(identifier: interface))
+        #expect(locale.identifier(.bcp47) == expected, "\(language.rawValue) on \(interface)")
+    }
+
     /// The region stays the iPhone's, whatever the interface's language ("en" in Italy formats as English in Italy).
     @Test func theRegionIsTheIPhones() {
         let locale = Locale.interface(writing: Locale.Language(identifier: "en"), on: Locale(identifier: "it_IT"))

@@ -107,7 +107,8 @@ final class AppNotificationFacts: NotificationFactsSource {
     /// Reads the language only where a tool could be offered: ready scripts with no take, and takes.
     private func fillLanguages(_ facts: inout NotificationFacts, scripts: [Script]) {
         let byID = Dictionary(uniqueKeysWithValues: scripts.map { ($0.id, $0) })
-        let fallback = sources.languages.scriptLanguage ?? sources.languages.interfaceLanguage
+        // The interface stands in for a script's language as Auto-detect does: the language, whatever the interface's region.
+        let fallback = sources.languages.scriptLanguage ?? sources.languages.interfaceLanguage.base
         func language(of script: Script?) -> CueLanguage {
             guard let script else { return fallback }
             return script.language ?? LanguageDetector.language(in: script.text) ?? fallback
@@ -130,11 +131,12 @@ final class AppNotificationFacts: NotificationFactsSource {
         var languages: [CueLanguage] = []
         for language in wanted where !languages.contains(language) && languages.count < Self.languageLimit { languages.append(language) }
         let service = sources.capabilities
-        let interface = sources.languages.interfaceLanguage
+        // Captions are translated into the languages, never a regional variant of one.
+        let interface = sources.languages.interfaceLanguage.base
         for language in languages {
             if await service.support(.voiceFollowing, for: language).isUsable { capabilities.voiceFollowing.insert(language) }
             if await service.support(.captions, for: language).isUsable { capabilities.captions.insert(language) }
-            let target: CueLanguage = language == interface ? (language == .english ? .spanish : .english) : interface
+            let target: CueLanguage = language.base == interface ? (interface == .english ? .spanish : .english) : interface
             let source = Locale.Language(identifier: language.rawValue)
             if await service.translation(from: source, to: target).isUsable { capabilities.captionTranslation.insert(language) }
         }

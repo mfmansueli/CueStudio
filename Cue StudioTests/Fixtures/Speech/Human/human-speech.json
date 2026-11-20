@@ -117,6 +117,62 @@
    "note": "Latin American Spanish (FLEURS has no Spain Spanish)"
   },
   {
+   "language": "es-MX",
+   "file": "human-es-ES-1",
+   "script": "Se recomienda enfáticamente a los viajeros que se informen sobre cualquier riesgo de clima extremo en el área que visitan, dado que ello puede afectar sus planes de viaje.",
+   "voice": "male",
+   "seconds": 12.84,
+   "fleurs": {
+    "config": "es_419",
+    "split": "test",
+    "file": "1001146817223348054.wav",
+    "sentence": 2001
+   },
+   "note": "The same FLEURS es_419 reading as es-ES (Latin American Spanish; FLEURS has no Mexico-only set)"
+  },
+  {
+   "language": "es-MX",
+   "file": "human-es-ES-2",
+   "script": "Fue tanta la cantidad de gente que se concentró, que no todos pudieron acceder al funeral en la Plaza de San Pedro.",
+   "voice": "male",
+   "seconds": 9.72,
+   "fleurs": {
+    "config": "es_419",
+    "split": "test",
+    "file": "1008205615316519958.wav",
+    "sentence": 1764
+   },
+   "note": "The same FLEURS es_419 reading as es-ES (Latin American Spanish; FLEURS has no Mexico-only set)"
+  },
+  {
+   "language": "es-MX",
+   "file": "human-es-ES-3",
+   "script": "Duvall, que está casado y tiene dos hijos adultos, no causó una buena impresión a Miller, que fue a quien le relató la historia.",
+   "voice": "female",
+   "seconds": 10.26,
+   "fleurs": {
+    "config": "es_419",
+    "split": "test",
+    "file": "10150624747569080019.wav",
+    "sentence": 1816
+   },
+   "note": "The same FLEURS es_419 reading as es-ES (Latin American Spanish; FLEURS has no Mexico-only set)"
+  },
+  {
+   "language": "es-MX",
+   "file": "human-es-ES-4",
+   "script": "Se puede definir a una civilización como una cultura específica de la que forma parte un extenso grupo de personas que viven y trabajan en conjunto; es decir, una sociedad.",
+   "voice": "female",
+   "seconds": 12.12,
+   "fleurs": {
+    "config": "es_419",
+    "split": "test",
+    "file": "10192388533260519980.wav",
+    "sentence": 1794
+   },
+   "note": "The same FLEURS es_419 reading as es-ES (Latin American Spanish; FLEURS has no Mexico-only set)"
+  },
+  {
    "language": "pt-BR",
    "file": "human-pt-BR-1",
    "script": "Construída pelos egípcios no século 3 A.C., a Grande Pirâmide é uma das muitas grandes estruturas de pirâmide construídas para honrar faraós mortos.",

@@ -6,10 +6,10 @@
 import Foundation
 @testable import Cue_Studio
 
-/// One case for each of the 20 languages Cue writes in, in `CueLanguage`'s order; none is missing (`LanguageSweepCasesTests` checks it). The
-/// topics change from one language to the next (food, fitness, money, study, travel, beauty, productivity, parenting, tech…) and so do the
-/// angles, so a language is never judged on one subject alone. Every brief fits the composer whole, whatever the interface's labels
-/// (`IdeaPromptDraft.maxCharacters`), so the model gets all of it.
+/// One case for each of the 24 languages Cue writes in (the twenty and their four regional variants), in `CueLanguage`'s order; none is
+/// missing (`LanguageSweepCasesTests` checks it). The topics change from one language to the next (food, fitness, money, study, travel,
+/// beauty, productivity, parenting, tech…) and so do the angles, so a language is never judged on one subject alone. Every brief fits the
+/// composer whole, whatever the interface's labels (`IdeaPromptDraft.maxCharacters`), so the model gets all of it.
 nonisolated enum LanguageSweepCases {
     static let all: [LanguageSweepCase] = [
         LanguageSweepCase(
@@ -18,9 +18,19 @@ nonisolated enum LanguageSweepCases {
             openingLine: "A messy desk steals more focus than you think.", angleKind: .tutorial, topic: .productivity
         ),
         LanguageSweepCase(
+            language: .englishUK, idea: "3 mistakes that make your weekly food shop cost a fortune",
+            subject: "Batch cooking on a Sunday", angle: "Show how to cook three meals on a Sunday that last until Friday.",
+            openingLine: "One Sunday afternoon in the kitchen can save you a tenner a day.", angleKind: .tutorial, topic: .food
+        ),
+        LanguageSweepCase(
             language: .spanish, idea: "4 errores que arruinan tu tortilla de patatas",
             subject: "Cómo gastar menos en el súper", angle: "Da tres trucos sencillos para ahorrar en la compra de cada semana.",
             openingLine: "La lista de la compra te puede ahorrar más de lo que crees.", angleKind: .list, topic: .finance
+        ),
+        LanguageSweepCase(
+            language: .spanishMexico, idea: "4 errores que cometes cuando empiezas a ir al gym",
+            subject: "Rutina de 20 minutos en casa", angle: "Enseña una rutina corta que se pueda hacer en casa sin aparatos.",
+            openingLine: "No necesitas pagar gimnasio para empezar a moverte.", angleKind: .tutorial, topic: .fitness
         ),
         LanguageSweepCase(
             language: .portugueseBrazil, idea: "3 gastos pequenos que estão detonando seu salário",
@@ -28,9 +38,19 @@ nonisolated enum LanguageSweepCases {
             openingLine: "Reserva de emergência não é coisa de quem ganha muito.", angleKind: .myth, topic: .finance
         ),
         LanguageSweepCase(
+            language: .portuguesePortugal, idea: "3 erros que te fazem gastar demasiado no supermercado",
+            subject: "Almoços para levar para o trabalho", angle: "Mostra como preparar ao domingo os almoços da semana inteira.",
+            openingLine: "Um domingo na cozinha poupa-te dinheiro a semana toda.", angleKind: .tutorial, topic: .food
+        ),
+        LanguageSweepCase(
             language: .french, idea: "3 erreurs qui font que tu oublies tout ce que tu révises",
             subject: "La méthode Pomodoro, ça marche vraiment ?", angle: "Compare des révisions par blocs de 25 minutes et d'une traite.",
             openingLine: "Réviser quatre heures d'affilée, c'est souvent du temps perdu.", angleKind: .comparison, topic: .education
+        ),
+        LanguageSweepCase(
+            language: .frenchCanada, idea: "3 erreurs qui font exploser ta facture d'épicerie",
+            subject: "Préparer ses lunchs pour la semaine", angle: "Montre comment préparer cinq lunchs le dimanche en une heure.",
+            openingLine: "Une heure le dimanche, et tes lunchs de la semaine sont prêts.", angleKind: .tutorial, topic: .finance
         ),
         LanguageSweepCase(
             language: .german, idea: "5 Fehler, die deinen Muskelaufbau ausbremsen",
