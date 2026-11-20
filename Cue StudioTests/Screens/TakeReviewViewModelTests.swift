@@ -316,7 +316,7 @@ struct TakeReviewViewModelTests {
         // An imported video's shape is only known from its file.
         #expect(viewModel.outputSummary(for: edit) == BidiText.list(["1080p", "captions on"]))
         viewModel.recordingUprightSize = CGSize(width: 1920, height: 1080)
-        #expect(viewModel.outputSummary(for: edit) == "606×1080 · captions on")
+        #expect(viewModel.outputSummary(for: edit) == BidiText.list(["606×1080", "captions on"]))
         #expect(viewModel.outputSizeNote(for: edit) == "This format exports at 606×1080 · never enlarged")
         var vertical = edit
         vertical.aspect = .vertical

@@ -13,7 +13,9 @@ import UIKit
 /// made them (`legacy-caption-looks.json`: each edit's JSON, where its lines sat and when, and pictures of a state of each
 /// line, `legacy-caption-<case>-<n>.png`), so a new reading of the presets, a new control or a new renderer can never
 /// restyle a video someone already made. Recorded once with `TEST_RUNNER_CUE_RECORD_CAPTION_LOOKS=<folder on the Mac>`,
-/// from the code that made those edits; never re-recorded to make a change pass.
+/// from the code that made those edits; never re-recorded to make a change pass. One exception, before launch (21/11/2026):
+/// `v2-cue-japanese`'s states and pictures were recorded again, because the first recording split 動画 across its two lines
+/// (« 今日は新しい動 / 画を作ります »), the defect `CaptionText.phraseEnds` fixed; every other case is as first recorded.
 @MainActor
 @Suite("Legacy caption looks")
 struct LegacyCaptionLookTests {
