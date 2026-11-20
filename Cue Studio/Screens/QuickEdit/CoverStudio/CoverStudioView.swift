@@ -145,7 +145,7 @@ struct CoverStudioView: View {
                             "coverStudio.next", defaultValue: "Next: \(next.label)",
                             comment: "Cover studio: the button that goes on to the next step, naming it. An action, not a status."
                         ))) }
-                        Image(systemName: "chevron.right").font(.editorGlyph(EditorGlyph.chip, weight: .bold))
+                        Image(systemName: "chevron.forward").font(.editorGlyph(EditorGlyph.chip, weight: .bold))
                     }
                     .font(.system(.subheadline, weight: .semibold))
                     .foregroundStyle(Palette.ink)

@@ -84,7 +84,7 @@ struct ReviewInfoPanel: View {
                 Text(verbatim: "\(platformName) · \(DurationText.clock(take.duration))")
                     .cueFont(.subheadline, weight: .medium)
                     .foregroundStyle(Palette.ink2)
-                Image(systemName: "chevron.right")
+                Image(systemName: "chevron.forward")
                     .cueFont(.caption2, weight: .bold)
                     .foregroundStyle(Palette.ink2)
                     .rotationEffect(.degrees(showsDetails ? 90 : 0))

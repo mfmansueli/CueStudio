@@ -381,6 +381,13 @@ Those term lists extend the table above. What the review taught, for every langu
   label widths are minimum widths.
 - Japanese, Chinese and Thai have no spaces between words: word counts, reading time and Voice
   Following use `WordSegmenter` (Voice Following, captions and Clean Up through `WordTokenizer`).
+- Pieces that read left to right by themselves (a resolution, a ratio, "30 fps", a network's name) listed with " · " are
+  isolated (`BidiText.list`), in the interface's direction: « تم التصدير · 1080P · 9:16 » meets 1080P first from the right,
+  and a line that starts with a Latin piece ("1080p · captions on") no longer takes that piece's direction. Without it the
+  Unicode algorithm glued the Latin pieces into one left-to-right run. A text with no letter of its own ("×3 ›", "›") reads
+  in the layout's direction (`BidiText.reading`): « ‹ 3× » in Arabic. A disclosure arrow is `chevron.forward`, never
+  `chevron.right`; arrows that mean time (previous line, next keyframe, one frame back) stay left and right, in controls kept
+  left to right (`keepsLeftToRight()`). `BidiTextTests` measure where Core Text draws each piece.
 - Arabic: the prompter reads the script right to left (`ScriptDirection`), and Voice Following
   matches it whatever the interface's direction; only the text's layout mirrors, never the reading
   guide, the timeline or the video.

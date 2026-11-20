@@ -24,7 +24,7 @@ struct ScriptOptionRow<Value: View>: View {
                     .cueFont(.subheadline)
                     .foregroundStyle(Palette.ink2)
                     .lineLimit(1)
-                Image(systemName: "chevron.right")
+                Image(systemName: "chevron.forward")
                     .cueFont(.caption, weight: .semibold)
                     .foregroundStyle(Palette.ink2)
                     .accessibilityHidden(true)

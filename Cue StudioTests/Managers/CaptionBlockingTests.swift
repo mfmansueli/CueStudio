@@ -127,6 +127,15 @@ struct CaptionBlockingTests {
         #expect(cut.allSatisfy { lineCount($0) <= 2 })
     }
 
+    /// A block that has to end (here, too long to read) never leaves the sentence's last word alone: it takes the word before
+    /// it (« جميل. » stood alone after « …فكرة شيء » in the Arabic store pictures, 20/11).
+    @Test func aSentencesLastWordNeverStandsAlone() {
+        #expect(blocks([line("Cats run fast every day here.", step: 0.65)], .phrase).map(\.text) == ["Cats run fast every", "day here."])
+        let arabic = blocks([line("أن تكون لديك فكرة شيء جميل.", step: 0.65)], .phrase)
+        #expect(arabic.count > 1)
+        #expect(arabic.last?.text == "شيء جميل.", "\(arabic.map(\.text))")
+    }
+
     @Test func rightToLeftLinesKeepTheirWords() {
         let arabic = "اليوم سأريكم ثلاث عادات غيرت صباحي وكيف يمكنكم البدء بها غدا دون شراء أي شيء على الإطلاق"
         let made = [line(arabic)]
