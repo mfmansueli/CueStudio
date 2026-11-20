@@ -73,6 +73,16 @@ enum WritingSamples {
             + "Nosotros todavía recordamos ese día. Sígueme para ver nuestra historia completa.",
     ]
 
+    /// A home cook against food waste, in French: short sentences, "on" for the steps, a question to open, a comment to close.
+    static let camille: [String] = [
+        "Salut tout le monde ! Vous avez du riz d'hier ? On en fait des galettes. On mélange le riz avec un œuf et un peu de fromage, "
+            + "on forme des petits ronds et on les dore à la poêle. Dites-moi en commentaire ce que vous faites de vos restes.",
+        "Salut tout le monde ! Les fanes de carottes, on ne les jette pas. On les lave, on les mixe avec de l'ail et de l'huile d'olive, "
+            + "et ça donne un pesto parfait pour les pâtes. Essayez cette semaine et racontez-moi.",
+        "Salut tout le monde ! Ma règle du dimanche est simple : on ouvre le frigo et on cuisine d'abord ce qui va se perdre. "
+            + "Hier, c'était trois tomates molles et un reste de poulet. Résultat : une sauce express. Abonnez-vous pour la suite.",
+    ]
+
     /// A paste as it comes out of a notes app: separators, bullets, a title, links, hashtags, a phone number, time stamps and stage cues.
     static let messyPaste = """
     # Script 1 — Morning routine

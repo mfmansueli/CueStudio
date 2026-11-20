@@ -8,9 +8,9 @@ import Testing
 @testable import Cue_Studio
 
 /// The creators the script-quality measurement writes for (`ScriptQualityDeviceTests`), one per language the owner reads (English, Brazilian
-/// Portuguese, Spanish), each with My Cue Voice answered in full (every question, imported writing, a pasted example, an approved script) and
-/// half-way (the essentials a creator answers in the first minute), so a change is judged on what both kinds of creator get. Invented, not any
-/// real creator.
+/// Portuguese, Spanish; French too, outside `all`, for the locale contract), each with My Cue Voice answered in full (every question, imported
+/// writing, a pasted example, an approved script) and half-way (the essentials a creator answers in the first minute), so a change is judged on
+/// what both kinds of creator get. Invented, not any real creator.
 nonisolated struct QualityProfile: Sendable, CustomTestStringConvertible {
     /// How much of My Cue Voice is answered: everything, the essentials, or the voice off.
     enum Condition: String, CaseIterable, Codable, Sendable {
@@ -129,6 +129,35 @@ nonisolated enum QualityProfiles {
             openingLine: "No todas las tazas de cerámica son iguales.", language: "es", angleKind: IdeaAngle.tutorial.rawValue, topicKey: "Cerámica artesanal"
         ),
         notes: ["Clientes que piden tazas personalizadas", "El esmalte azul que siempre se agota"]
+    )
+
+    // MARK: - French: a home cook against food waste (outside `all`: the measurement runs the owner's three; the locale contract has it)
+
+    static let french = QualityProfile(
+        language: .french,
+        full: complete(
+            CreatorProfile(
+                niches: [.food], phrases: ["Salut tout le monde !"], role: .personal, sounds: [.warmCalm, .funny], confirmedVoiceSteps: [.audience, .tone],
+                openings: ["Question"], endings: ["Comment your answer"], formats: [.tutorial, .list],
+                style: VoiceDelivery(energy: .balanced, sentences: .short, words: .plain, swearing: .never), avoid: ["Clickbait"],
+                reach: VoiceReach(platforms: [.reels, .tiktok], length: .thirtyToSixty, humor: .little), audienceLevel: .some,
+                examples: [VoiceExample(text: "Salut tout le monde ! Vous jetez votre pain rassis ? Moi, j'en fais du pain perdu en dix minutes. Un œuf, un peu de lait, une poêle chaude, et c'est prêt.")],
+                topicDetails: ["food": ["Cuisine anti-gaspi", "Recettes rapides"]], audienceGroup: .youngAdults, watchReasons: [.learn, .solveProblem],
+                contentGoals: [.teach, .community], speaksAs: .i,
+                approvedSamples: [VoiceExample(text: "Salut tout le monde ! Votre omelette colle toujours ? Le secret, c'est le feu doux. On bat les œufs, on verse, et on ne touche à rien pendant une minute. Dites-moi en commentaire si ça a marché !", source: "My scripts")]
+            ),
+            writing: WritingSamples.camille
+        ),
+        half: CreatorProfile(
+            niches: [.food], phrases: ["Salut tout le monde !"], role: .personal, sounds: [.warmCalm], confirmedVoiceSteps: [.audience, .tone]
+        ),
+        ideas: ["3 erreurs qui gâchent vos restes de riz", "Pourquoi je ne jette plus jamais le pain rassis"],
+        brief: IdeaBrief(
+            subject: "Le frigo vide du dimanche soir", angle: "Montrez un dîner complet avec ce qui reste dans le frigo.",
+            openingLine: "Dimanche soir, frigo presque vide, et pourtant on va bien manger.", language: "fr", angleKind: IdeaAngle.tutorial.rawValue,
+            topicKey: "food"
+        ),
+        notes: ["Recettes avec les fanes de carottes", "Combien de temps se garde une soupe maison ?"]
     )
 
     /// The profile with the creator's writing imported ("Import my writing"): the excerpts and the measured habits.
