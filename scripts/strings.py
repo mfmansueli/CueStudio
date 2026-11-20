@@ -11,8 +11,9 @@ as the entries it touched and nothing else.
                                                          (comments don't count), whatever Xcode last wrote in
                                                          extractionState: only the Xcode IDE rewrites that, and the
                                                          scripts build without it, so "stale" can be months old
-  scripts/strings.py variants [--check]                 writes each regional variant (es-419) into every catalog it
-                                                         changes a string of (below); --check only says what is off
+  scripts/strings.py variants [--check]                 writes each regional variant (es-419, pt-PT, en-GB, fr-CA) into
+                                                         every catalog it changes a string of (below); --check only says
+                                                         what is off
 
 NAME is Localizable (default), InfoPlist, AppShortcuts or Watch (the Apple Watch app). The JSON for `add` maps each key (the English text, with
 %@ / %lld where the code interpolates) to its comment and every other language of the catalog:
@@ -38,12 +39,21 @@ English's placeholders:
 
   {"coverStudio.next": {"comment": "…", "en": "Next: %@", "pt": "Próximo: %@", …}}
 
-A regional variant (LOCALIZATION.md, "Regional variants": es-419, Latin American Spanish) is its base language's text except
-the strings the region says differently, which tools/l10n/<variant>.json keeps with the base text they were written against.
-iOS doesn't look a string missing from the variant up in the base (it shows the English), so a catalog the variant changes a
-string of holds the variant complete: `variants` writes it there (a copy of the base, or the variant's own string), and `add`
-fills it the same way, so a JSON for `add` gives the variant only for a string the region says differently. A base string
-with one of the file's "words" (Añadir, Ajustes…) needs the variant's own, or the key listed in the file's "keep".
+A regional variant (LOCALIZATION.md, "Regional variants": es-419 Latin American Spanish, pt-PT European Portuguese, en-GB
+British English, fr-CA Canadian French) is its base language's text except the strings the region says differently, which
+tools/l10n/<variant>.json keeps with the base text they were written against. iOS doesn't look a string missing from the
+variant up in the base (it shows the English), so a catalog the variant changes a string of holds the variant complete:
+`variants` writes it there (a copy of the base, or the variant's own string), and `add` fills it the same way.
+
+en-GB's base is the catalogs' source language: an entry whose English is its key has no "en", so its base text is the key, and
+en-GB gets nothing for it (iOS shows the key, which is the English); it gets a copy of every entry with an explicit "en"
+(plurals, keys that aren't their English).
+
+Each variant file says how `add` treats a new string:
+  - "words" (es-419, en-GB, fr-CA): the JSON gives the variant only for a string the region says differently, and must for a
+    base string with one of the file's words (Añadir, Ajustes, color…), unless the key is listed in the file's "keep".
+  - "requires": true (pt-PT, which differs in too many strings for a word list to catch): every key needs the variant, even
+    when it is the base's text (it is then a copy, not an own string).
 """
 
 import copy
@@ -65,7 +75,7 @@ CATALOGS = {
 }
 SPECIFIER = re.compile(r"%(\d+\$)?(lld|ld|llu|lu|d|u|@|f|\.\d+f)")
 # Each regional variant and the language it varies (LOCALIZATION.md, "Regional variants"), with its strings in VARIANT_FILE.
-VARIANTS = {"es-419": "es"}
+VARIANTS = {"es-419": "es", "pt-PT": "pt", "en-GB": "en", "fr-CA": "fr"}
 VARIANT_FILE = "tools/l10n/{}.json"
 
 
@@ -218,6 +228,14 @@ def check_any(key, language, value, problems):
         check_value(key, language, value, problems)
 
 
+def base_text(key, localizations, base, source):
+    """The base language's text of an entry in `simple`'s shape: its own entry, or the key when the base is the catalog's
+    source language and the entry has none (en-GB: the English is the key); None when the base has no text."""
+    if base in localizations:
+        return simple(localizations[base])
+    return key if base == source else None
+
+
 def write_variant(name, catalog, code, base, data, problems):
     """Writes `code` into the catalog's entries when the variant file holds this catalog (a copy of `base`'s entry, or the
     file's own string), and takes it out when it doesn't (iOS then reads the base's table). Returns how many entries change;
@@ -234,17 +252,20 @@ def write_variant(name, catalog, code, base, data, problems):
     for key, entry in strings.items():
         localizations = entry.get("localizations", {})
         base_entry = localizations.get(base)
+        base_value = base_text(key, localizations, base, source)
         english = simple(localizations[source]) if source in localizations else None
         if key in own:
-            if base_entry is None or simple(base_entry) != own[key][base]:
+            if base_value is None or base_value != own[key][base]:
                 problems.append(f"{name} {key!r}: its {base} changed since its {code} was written; write it again")
             check_any(english if isinstance(english, str) else key, code, own[key][code], problems)
             wanted = xcode(own[key][code])
         else:
-            if base_entry is not None and key not in keep:
-                said = [word.pattern for word in words if any(word.search(text) for text in unit_texts(base_entry))]
+            if (base_entry is not None or base == source) and key not in keep:
+                scanned = unit_texts(base_entry) if base_entry is not None else [key]
+                said = [word.pattern for word in words if any(word.search(text) for text in scanned)]
                 if said:
                     problems.append(f"{name} {key!r}: {base} says {said[0]!r}, which {code} says differently; give its {code} or keep it")
+            # The base's entry; none for a source-language base the entry has no "en" of (iOS shows the key, the English).
             wanted = copy.deepcopy(base_entry) if base_entry is not None else None
         if not holds:
             wanted = None
@@ -261,14 +282,19 @@ def write_variant(name, catalog, code, base, data, problems):
 def variants(check):
     """Every regional variant into every catalog (`write_variant`); with `check`, nothing is written and what is off is said."""
     problems, off, ready = [], [], []
-    for code, base in VARIANTS.items():
-        _, data = load_variant(code)
-        for name in CATALOGS:
-            path, catalog, newline = load(name)
-            changed = write_variant(name, catalog, code, base, data, problems)
+    files = {code: load_variant(code)[1] for code in VARIANTS}
+    # Each catalog is read once and gets every variant before it is saved (two variants of one catalog, saved apart, would
+    # each write over the other's).
+    for name in CATALOGS:
+        path, catalog, newline = load(name)
+        written = []
+        for code, base in VARIANTS.items():
+            changed = write_variant(name, catalog, code, base, files[code], problems)
             if changed:
                 off.append(f"{CATALOGS[name]}: {changed} entr{'y' if changed == 1 else 'ies'} of {code} to write")
-                ready.append((path, catalog, newline, code, changed, name))
+                written.append((code, changed))
+        if written:
+            ready.append((path, catalog, newline, name, written))
     if problems:
         sys.exit("Nothing written:\n  " + "\n  ".join(problems))
     if check:
@@ -276,9 +302,10 @@ def variants(check):
             sys.exit("Out of date (scripts/strings.py variants writes them):\n  " + "\n  ".join(off))
         print("✔ Regional variants: " + ", ".join(VARIANTS) + " up to date")
         return
-    for path, catalog, newline, code, changed, name in ready:
+    for path, catalog, newline, name, written in ready:
         save(path, catalog, newline)
-        print(f"✔ {code}: {changed} entries written in {CATALOGS[name]}")
+        for code, changed in written:
+            print(f"✔ {code}: {changed} entries written in {CATALOGS[name]}")
     if not ready:
         print("✔ Regional variants: " + ", ".join(VARIANTS) + " up to date")
 
@@ -304,28 +331,35 @@ def add(name, json_path):
                 continue
             check_value(english or key, language, value, problems)
     # A regional variant takes its base's text unless the JSON gives its own (kept in its file with the base it was
-    # written against); a key whose base changes or says one of the file's words needs it.
+    # written against); a key whose base changes or says one of the file's words needs it, and a file that "requires" the
+    # variant (pt-PT) needs it for every key. en-GB's base is the source language: the key, or the JSON's "en".
     variant_files = []
     for code, base in VARIANTS.items():
         variant_path, data = load_variant(code)
         own = data["strings"].get(name, {})
         keep = set(data.get("keep", {}).get(name, []))
         words = [re.compile(word) for word in data.get("words", [])]
+
+        def base_of(key, values):
+            return values.get(base) if base != source else (values.get(source) or key)
+
         for key, values in additions.items():
-            if code in values or values.get(base) is None:
+            if code not in values and data.get("requires"):
+                problems.append(f"{key!r}: missing {code} ({VARIANT_FILE.format(code)} requires it; it may be its {base}'s text)")
+            if code in values or base_of(key, values) is None:
                 continue
-            if key in own and own[key][base] != values[base]:
+            if key in own and own[key][base] != base_of(key, values):
                 problems.append(f"{key!r}: its {base} changes, so its {code} (own string) must be given again")
-            elif key not in own and key not in keep and any(word.search(text) for word in words for text in texts(values[base])):
+            elif key not in own and key not in keep and any(word.search(text) for word in words for text in texts(base_of(key, values))):
                 problems.append(f"{key!r}: its {base} says what {code} says differently; give its {code} (or keep the key)")
         given = {key: values for key, values in additions.items() if code in values}
         if given:
             mine = data["strings"].setdefault(name, {})
             for key, values in given.items():
-                if values[code] == values.get(base):
+                if values[code] == base_of(key, values):
                     mine.pop(key, None)
                 else:
-                    mine[key] = {base: values[base], code: values[code]}
+                    mine[key] = {base: base_of(key, values), code: values[code]}
             data["strings"][name] = dict(sorted(mine.items()))
         variant_files.append((code, base, variant_path, data, bool(given)))
     if problems:
@@ -376,9 +410,13 @@ def missing(name):
         if entry.get("extractionState") == "stale" or entry.get("shouldTranslate") is False:
             continue
         localizations = entry.get("localizations", {})
-        absent = [language for language in wanted if language not in localizations]
+        # A regional variant is checked by `variants --check`: it is absent wherever it says nothing of its own (en-GB from
+        # every entry whose English is its key, all four from a catalog they change nothing in).
+        absent = [language for language in wanted if language not in localizations and language not in VARIANTS]
+        # A variant's copy of its base is as done as the base (en-GB's copy of an "en" Xcode left "new").
         new = [language for language, entry in localizations.items()
-               if language != catalog["sourceLanguage"] and not translated(entry)]
+               if language != catalog["sourceLanguage"] and not translated(entry)
+               and not (language in VARIANTS and entry == localizations.get(VARIANTS[language]))]
         if absent or new:
             count += 1
             print(f"{key!r}: missing {absent or '-'}; not translated yet {new or '-'}")

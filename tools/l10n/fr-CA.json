@@ -1,0 +1,711 @@
+{
+  "about": "Canadian French (fr-CA): the French (fr) except the strings Québec writes differently (courriel, commandité, magasinage, balado, déjeuner/dîner/souper, Soccer; no space before ? ! ;, as Apple's Français (Canada)), each with the fr text it was written against. Written by a Montréal writer and reviewed by a separate Montréal reviewer, 20/11.",
+  "base": "fr",
+  "words": [
+    "[   ][?!;]",
+    "[Ss]ponsoris",
+    "\\b[Pp]odcast",
+    "\\b[Ee]-mail",
+    "\\b[Ss]hopping\\b",
+    "[Cc]ommunity manager",
+    "\\b[Uu]nboxing\\b",
+    "[Kk]inésithérap",
+    "[Bb]asket-ball",
+    "[Vv]olley-ball",
+    "[Pp]etit-déjeuner",
+    "[Bb]urn-out",
+    "\\b[Ff]reelance\\b",
+    "\\bFootball\\b"
+  ],
+  "keep": {},
+  "strings": {
+    "Localizable": {
+      "+ Not here? Add your topic": {
+        "fr": "+ Pas ici ? Ajoutez votre sujet",
+        "fr-CA": "+ Pas ici? Ajoutez votre sujet"
+      },
+      "A phrase you always say?": {
+        "fr": "Une phrase que vous dites toujours ?",
+        "fr-CA": "Une phrase que vous dites toujours?"
+      },
+      "A sponsored ad for %@ by %@": {
+        "fr": "Une pub sponsorisée pour %1$@ de %2$@",
+        "fr-CA": "Une pub commanditée pour %1$@ de %2$@"
+      },
+      "Accountant": {
+        "fr": "Expert-comptable",
+        "fr-CA": "Comptable"
+      },
+      "Adding oil to the pasta water? Let’s talk about that.": {
+        "fr": "Vous mettez de l’huile dans l’eau des pâtes ? Parlons-en.",
+        "fr-CA": "Vous mettez de l’huile dans l’eau des pâtes? Parlons-en."
+      },
+      "Any phrase you always say?": {
+        "fr": "Une phrase que vous répétez toujours ?",
+        "fr-CA": "Une phrase que vous répétez toujours?"
+      },
+      "Any swearing?": {
+        "fr": "Des gros mots ?",
+        "fr-CA": "Des gros mots?"
+      },
+      "Anything Cue should never write?": {
+        "fr": "Quelque chose que Cue ne doit jamais écrire ?",
+        "fr-CA": "Quelque chose que Cue ne doit jamais écrire?"
+      },
+      "Apply this style to captions?": {
+        "fr": "Appliquer ce style aux sous-titres ?",
+        "fr-CA": "Appliquer ce style aux sous-titres?"
+      },
+      "Basketball": {
+        "fr": "Basket-ball",
+        "fr-CA": "Basketball"
+      },
+      "Before and After compare right after the run; Undo still takes it all back.": {
+        "fr": "Avant et Après comparent juste après le passage ; Annuler revient toujours sur tout.",
+        "fr-CA": "Avant et Après comparent juste après le passage; Annuler revient toujours sur tout."
+      },
+      "Being an agent": {
+        "fr": "Être agent immobilier",
+        "fr-CA": "Être courtier immobilier"
+      },
+      "Breakfast ideas": {
+        "fr": "Idées de petit-déjeuner",
+        "fr-CA": "Idées de déjeuner"
+      },
+      "Builder or contractor": {
+        "fr": "Entrepreneur du bâtiment",
+        "fr-CA": "Entrepreneur en construction"
+      },
+      "Burnout": {
+        "fr": "Burn-out",
+        "fr-CA": "Épuisement professionnel"
+      },
+      "Can we talk about this for a second?": {
+        "fr": "On peut en parler une seconde ?",
+        "fr-CA": "On peut en parler une seconde?"
+      },
+      "Cancel export?": {
+        "fr": "Annuler l’export ?",
+        "fr-CA": "Annuler l’export?"
+      },
+      "Cardio or weights first?": {
+        "fr": "Cardio ou muscu en premier ?",
+        "fr-CA": "Cardio ou muscu en premier?"
+      },
+      "Celebrity news": {
+        "fr": "Actu people",
+        "fr-CA": "Potins de vedettes"
+      },
+      "Clear My Cue Voice?": {
+        "fr": "Effacer My Cue Voice ?",
+        "fr-CA": "Effacer My Cue Voice?"
+      },
+      "Closing all your apps to save battery? Let’s talk about that.": {
+        "fr": "Vous fermez toutes vos apps pour économiser la batterie ? Parlons-en.",
+        "fr-CA": "Vous fermez toutes vos apps pour économiser la batterie? Parlons-en."
+      },
+      "Commercial real estate": {
+        "fr": "Immobilier d’entreprise",
+        "fr-CA": "Immobilier commercial"
+      },
+      "Construction": {
+        "fr": "BTP",
+        "fr-CA": "Construction"
+      },
+      "Credit scores": {
+        "fr": "Score de crédit",
+        "fr-CA": "Cote de crédit"
+      },
+      "Customer service": {
+        "fr": "Service client",
+        "fr-CA": "Service à la clientèle"
+      },
+      "Deals & discounts": {
+        "fr": "Bons plans et promos",
+        "fr-CA": "Aubaines et promos"
+      },
+      "Delete all %lld caption lines?": {
+        "fr": {
+          "one": "Supprimer la %lld ligne de sous-titres ?",
+          "other": "Supprimer les %lld lignes de sous-titres ?"
+        },
+        "fr-CA": {
+          "one": "Supprimer la %lld ligne de sous-titres?",
+          "other": "Supprimer les %lld lignes de sous-titres?"
+        }
+      },
+      "Detailing": {
+        "fr": "Detailing auto",
+        "fr-CA": "Esthétique automobile"
+      },
+      "Did you mean “%@”?": {
+        "fr": "Vouliez-vous dire « %@ » ?",
+        "fr-CA": "Vouliez-vous dire « %@ »?"
+      },
+      "Digital nomad life": {
+        "fr": "Vie de nomade digital",
+        "fr-CA": "Vie de nomade numérique"
+      },
+      "Discard this cover's changes?": {
+        "fr": "Ignorer les modifications de cette couverture ?",
+        "fr-CA": "Ignorer les modifications de cette couverture?"
+      },
+      "Discard what you picked?": {
+        "fr": "Abandonner votre sélection ?",
+        "fr-CA": "Abandonner votre sélection?"
+      },
+      "Do you swear on camera?": {
+        "fr": "Vous dites des gros mots devant la caméra ?",
+        "fr-CA": "Vous dites des gros mots devant la caméra?"
+      },
+      "Does it sound like you?": {
+        "fr": "Cela vous ressemble ?",
+        "fr-CA": "Cela vous ressemble?"
+      },
+      "Does this sound like you?": {
+        "fr": "Cela vous ressemble-t-il ?",
+        "fr-CA": "Cela vous ressemble-t-il?"
+      },
+      "Doing more than one? Pick the one you film most.": {
+        "fr": "Vous en faites plusieurs ? Choisissez celui que vous filmez le plus.",
+        "fr-CA": "Vous en faites plusieurs? Choisissez celui que vous filmez le plus."
+      },
+      "Drag the mask on the video to show another part; pinch to resize it, turn with two fingers.": {
+        "fr": "Faites glisser le masque sur la vidéo pour montrer une autre partie ; pincez pour le redimensionner et tournez avec deux doigts.",
+        "fr-CA": "Faites glisser le masque sur la vidéo pour montrer une autre partie; pincez pour le redimensionner et tournez avec deux doigts."
+      },
+      "Drag the picture under the mask to reframe it; pinch to bring it closer.": {
+        "fr": "Faites glisser l’image sous le masque pour changer le cadrage ; pincez pour la rapprocher.",
+        "fr-CA": "Faites glisser l’image sous le masque pour changer le cadrage; pincez pour la rapprocher."
+      },
+      "Driver or trucker": {
+        "fr": "Chauffeur ou routier",
+        "fr-CA": "Chauffeur ou camionneur"
+      },
+      "E-commerce": {
+        "fr": "E-commerce",
+        "fr-CA": "Commerce en ligne"
+      },
+      "Eating out every meal adds up fast. Here’s how to keep it affordable.": {
+        "fr": "Manger au resto à chaque repas, ça chiffre vite. Voici comment rester raisonnable.",
+        "fr-CA": "Manger au resto à chaque repas, ça finit par coûter cher. Voici comment rester raisonnable."
+      },
+      "Event or wedding planner": {
+        "fr": "Wedding ou event planner",
+        "fr-CA": "Organisateur d’événements ou de mariages"
+      },
+      "Exam or test prep tutor": {
+        "fr": "Prof de soutien pour examens",
+        "fr-CA": "Tuteur pour examens"
+      },
+      "Farm machinery": {
+        "fr": "Machinisme agricole",
+        "fr-CA": "Machinerie agricole"
+      },
+      "Financial advisor or planner": {
+        "fr": "Conseiller en gestion de patrimoine",
+        "fr-CA": "Planificateur ou conseiller financier"
+      },
+      "First-time buyers": {
+        "fr": "Primo-accédants",
+        "fr-CA": "Premiers acheteurs"
+      },
+      "Follow for more tips!": {
+        "fr": "Abonnez-vous pour plus de conseils !",
+        "fr-CA": "Abonnez-vous pour plus de conseils!"
+      },
+      "Football": {
+        "fr": "Football",
+        "fr-CA": "Soccer"
+      },
+      "Freelancer": {
+        "fr": "Freelance",
+        "fr-CA": "Travailleur autonome"
+      },
+      "Freelancing": {
+        "fr": "Freelance",
+        "fr-CA": "Travail autonome"
+      },
+      "Grocery hauls": {
+        "fr": "Courses de la semaine",
+        "fr-CA": "Épicerie de la semaine"
+      },
+      "Gym for beginners": {
+        "fr": "Débuter à la salle",
+        "fr-CA": "Débuter au gym"
+      },
+      "Gym mistakes I made for years": {
+        "fr": "Les erreurs de salle que j’ai faites pendant des années",
+        "fr-CA": "Les erreurs que j’ai faites au gym pendant des années"
+      },
+      "Gym or studio owner": {
+        "fr": "Gérant de salle de sport ou de studio",
+        "fr-CA": "Gérant de gym ou de studio"
+      },
+      "Have a friend’s code?": {
+        "fr": "Vous avez le code d’un ami ?",
+        "fr-CA": "Vous avez le code d’un ami?"
+      },
+      "Have a friend’s code? Type it here.": {
+        "fr": "Vous avez le code d’un ami ? Saisissez-le ici.",
+        "fr-CA": "Vous avez le code d’un ami? Saisissez-le ici."
+      },
+      "Honest verdict, no sponsor.": {
+        "fr": "Verdict honnête, sans sponsor.",
+        "fr-CA": "Verdict honnête, sans commanditaire."
+      },
+      "How did you start?": {
+        "fr": "Comment avez-vous commencé ?",
+        "fr-CA": "Comment avez-vous commencé?"
+      },
+      "How do you like to open?": {
+        "fr": "Comment aimez-vous commencer ?",
+        "fr-CA": "Comment aimez-vous commencer?"
+      },
+      "How do you talk on camera?": {
+        "fr": "Comment parlez-vous face caméra ?",
+        "fr-CA": "Comment parlez-vous face caméra?"
+      },
+      "How do you talk?": {
+        "fr": "Comment parlez-vous ?",
+        "fr-CA": "Comment parlez-vous?"
+      },
+      "How do you usually end a video?": {
+        "fr": "Comment terminez-vous d’habitude une vidéo ?",
+        "fr-CA": "Comment terminez-vous d’habitude une vidéo?"
+      },
+      "How do you want to start?": {
+        "fr": "Comment voulez-vous commencer ?",
+        "fr-CA": "Comment voulez-vous commencer?"
+      },
+      "How long are your videos, usually?": {
+        "fr": "Quelle est la durée habituelle de vos vidéos ?",
+        "fr-CA": "Quelle est la durée habituelle de vos vidéos?"
+      },
+      "How much do they already know?": {
+        "fr": "Que savent-ils déjà ?",
+        "fr-CA": "Que savent-ils déjà?"
+      },
+      "How much humor in your videos?": {
+        "fr": "Quelle part d’humour dans vos vidéos ?",
+        "fr-CA": "Quelle part d’humour dans vos vidéos?"
+      },
+      "How should Cue build it?": {
+        "fr": "Comment Cue doit-il le construire ?",
+        "fr-CA": "Comment Cue doit-il le construire?"
+      },
+      "How should scripts speak to viewers?": {
+        "fr": "Comment les scripts doivent-ils s’adresser au public ?",
+        "fr-CA": "Comment les scripts doivent-ils s’adresser au public?"
+      },
+      "How should scripts talk about you?": {
+        "fr": "Comment les scripts doivent-ils parler de vous ?",
+        "fr-CA": "Comment les scripts doivent-ils parler de vous?"
+      },
+      "How should scripts write you?": {
+        "fr": "Comment les scripts doivent-ils parler de vous ?",
+        "fr-CA": "Comment les scripts doivent-ils parler de vous?"
+      },
+      "How should scripts write your team?": {
+        "fr": "Comment les scripts doivent-ils parler de votre équipe ?",
+        "fr-CA": "Comment les scripts doivent-ils parler de votre équipe?"
+      },
+      "How technical are your words?": {
+        "fr": "À quel point vos mots sont-ils techniques ?",
+        "fr-CA": "À quel point vos mots sont-ils techniques?"
+      },
+      "I'm going to get hate for this. [pause]": {
+        "fr": "Je vais me faire allumer pour ça. [pause]",
+        "fr-CA": "Je vais me faire ramasser pour ça. [pause]"
+      },
+      "Interviews": {
+        "fr": "Entretiens",
+        "fr-CA": "Entrevues d’embauche"
+      },
+      "Is it ready to post?": {
+        "fr": "Est-elle prête à être publiée ?",
+        "fr-CA": "Est-elle prête à être publiée?"
+      },
+      "Is it worth upgrading this year?": {
+        "fr": "Faut-il changer cette année ?",
+        "fr-CA": "Faut-il changer cette année?"
+      },
+      "Is this right?": {
+        "fr": "C’est bien ça ?",
+        "fr-CA": "C’est bien ça?"
+      },
+      "Is this worth the hype? Let's see.": {
+        "fr": "Ça vaut le buzz ? On va voir.",
+        "fr-CA": "Ça vaut le buzz? On va voir."
+      },
+      "It’s one of the most common gym questions. Let’s settle it.": {
+        "fr": "C’est l’une des questions les plus courantes à la salle. Tranchons.",
+        "fr-CA": "C’est l’une des questions les plus courantes au gym. Tranchons."
+      },
+      "Let’s make mornings a little softer, okay?": {
+        "fr": "Rendons les matins un peu plus doux, d’accord ?",
+        "fr-CA": "Rendons les matins un peu plus doux, d’accord?"
+      },
+      "Live seller": {
+        "fr": "Vendeur en live",
+        "fr-CA": "Vendeur en direct"
+      },
+      "Live selling": {
+        "fr": "Vente en live",
+        "fr-CA": "Vente en direct"
+      },
+      "Lock one priority before email.": {
+        "fr": "Fixez une priorité avant d’ouvrir vos e-mails.",
+        "fr-CA": "Fixez une priorité avant d’ouvrir vos courriels."
+      },
+      "Luxury homes": {
+        "fr": "Biens de prestige",
+        "fr-CA": "Propriétés de prestige"
+      },
+      "Luxury shopping": {
+        "fr": "Shopping de luxe",
+        "fr-CA": "Magasinage de luxe"
+      },
+      "Massage or holistic therapist": {
+        "fr": "Masseur ou thérapeute holistique",
+        "fr-CA": "Massothérapeute ou thérapeute holistique"
+      },
+      "Mortgages": {
+        "fr": "Prêts immobiliers",
+        "fr-CA": "Prêts hypothécaires"
+      },
+      "Nail technician": {
+        "fr": "Prothésiste ongulaire",
+        "fr-CA": "Technicien en pose d’ongles"
+      },
+      "New developments": {
+        "fr": "Programmes neufs",
+        "fr-CA": "Constructions neuves"
+      },
+      "New phone? Change these settings before anything else.": {
+        "fr": "Nouveau téléphone ? Changez ces réglages avant tout le reste.",
+        "fr-CA": "Nouveau téléphone? Changez ces réglages avant tout le reste."
+      },
+      "No gym, no equipment. Just three moves to start with.": {
+        "fr": "Pas de salle, pas de matériel. Juste trois mouvements pour commencer.",
+        "fr-CA": "Pas de gym, pas de matériel. Juste trois mouvements pour commencer."
+      },
+      "Nonprofit or NGO": {
+        "fr": "Association ou ONG",
+        "fr-CA": "Organisme sans but lucratif ou ONG"
+      },
+      "Nonprofits": {
+        "fr": "Associations",
+        "fr-CA": "Organismes sans but lucratif"
+      },
+      "Not sure what to record?": {
+        "fr": "Vous ne savez pas quoi filmer ?",
+        "fr-CA": "Vous ne savez pas quoi filmer?"
+      },
+      "One of your ideas is waiting to become a video. Want to develop it?": {
+        "fr": "Une de vos idées attend de devenir une vidéo. Envie de la développer ?",
+        "fr-CA": "Une de vos idées attend de devenir une vidéo. Envie de la développer?"
+      },
+      "Personal branding": {
+        "fr": "Personal branding",
+        "fr-CA": "Marque personnelle"
+      },
+      "Personal trainer": {
+        "fr": "Coach sportif",
+        "fr-CA": "Entraîneur personnel"
+      },
+      "Personal training": {
+        "fr": "Coaching sportif",
+        "fr-CA": "Entraînement personnel"
+      },
+      "Physical therapist": {
+        "fr": "Kinésithérapeute",
+        "fr-CA": "Physiothérapeute"
+      },
+      "Physical therapy": {
+        "fr": "Kinésithérapie",
+        "fr-CA": "Physiothérapie"
+      },
+      "Podcaster": {
+        "fr": "Podcasteur",
+        "fr-CA": "Animateur de balado"
+      },
+      "Podcaster, chef, gamer…": {
+        "fr": "Podcasteur, cuisinier, gameur…",
+        "fr-CA": "Animateur de balado, cuisinier, gamer…"
+      },
+      "Point out common gym mistakes and the simple fix for each.": {
+        "fr": "Montrez les erreurs courantes à la salle et la solution simple pour chacune.",
+        "fr-CA": "Montrez les erreurs courantes au gym et la solution simple pour chacune."
+      },
+      "Posted on %@?": {
+        "fr": "Publié sur %@ ?",
+        "fr-CA": "Publié sur %@?"
+      },
+      "Property tours": {
+        "fr": "Visites guidées de biens",
+        "fr-CA": "Visites guidées de propriétés"
+      },
+      "Quick heads-up: this video is sponsored.": {
+        "fr": "Petite précision : cette vidéo est sponsorisée.",
+        "fr-CA": "Petite précision : cette vidéo est commanditée."
+      },
+      "Quick one: three habits that changed everything!": {
+        "fr": "Vite fait : trois habitudes qui ont tout changé !",
+        "fr-CA": "Vite fait : trois habitudes qui ont tout changé!"
+      },
+      "READ!": {
+        "fr": "LISEZ !",
+        "fr-CA": "LISEZ!"
+      },
+      "Read it once; nothing is recorded": {
+        "fr": "Lisez-le une fois ; rien n’est filmé",
+        "fr-CA": "Lisez-le une fois; rien n’est filmé"
+      },
+      "Ready for the next one?": {
+        "fr": "Prêt pour le suivant ?",
+        "fr-CA": "Prêt pour le suivant?"
+      },
+      "Ready for your next video?": {
+        "fr": "Prêt pour votre prochaine vidéo ?",
+        "fr-CA": "Prêt pour votre prochaine vidéo?"
+      },
+      "Ready to put your ideas into orbit? 🚀 I make my videos with Cue Studio: from the first idea to the script, from recording to editing. And the teleprompter follows my voice while I record.": {
+        "fr": "Envie de mettre tes idées en orbite ? 🚀 Je crée mes vidéos avec Cue Studio : de la première idée au script, du tournage au montage. Et le téléprompteur suit ma voix pendant que je filme.",
+        "fr-CA": "Envie de mettre tes idées en orbite? 🚀 Je crée mes vidéos avec Cue Studio : de la première idée au script, du tournage au montage. Et le téléprompteur suit ma voix pendant que je filme."
+      },
+      "Real estate agent": {
+        "fr": "Agent immobilier",
+        "fr-CA": "Courtier immobilier"
+      },
+      "Remove the cover?": {
+        "fr": "Supprimer la couverture ?",
+        "fr-CA": "Supprimer la couverture?"
+      },
+      "Replace your edited captions?": {
+        "fr": "Remplacer vos sous-titres modifiés ?",
+        "fr-CA": "Remplacer vos sous-titres modifiés?"
+      },
+      "Reptiles & exotic pets": {
+        "fr": "Reptiles et NAC",
+        "fr-CA": "Reptiles et animaux exotiques"
+      },
+      "Salesperson": {
+        "fr": "Commercial",
+        "fr-CA": "Représentant des ventes"
+      },
+      "Share one simple email rule and how to start using it.": {
+        "fr": "Partagez une règle simple pour les e-mails et comment s’y mettre.",
+        "fr-CA": "Partagez une règle simple pour les courriels et comment s’y mettre."
+      },
+      "Shopping & reviews": {
+        "fr": "Shopping et avis",
+        "fr-CA": "Magasinage et avis"
+      },
+      "Short sentences or longer ones?": {
+        "fr": "Phrases courtes ou plus longues ?",
+        "fr-CA": "Phrases courtes ou plus longues?"
+      },
+      "Six steps from an idea to your first star. Go at your own pace; nothing here is locked.": {
+        "fr": "Six étapes d’une idée à votre première étoile. À votre rythme ; rien n’est verrouillé.",
+        "fr-CA": "Six étapes d’une idée à votre première étoile. À votre rythme; rien n’est verrouillé."
+      },
+      "Skipping your warm-up? Here’s one that takes two minutes.": {
+        "fr": "Vous sautez l’échauffement ? En voici un qui prend deux minutes.",
+        "fr-CA": "Vous sautez l’échauffement? En voici un qui prend deux minutes."
+      },
+      "Social media manager": {
+        "fr": "Community manager",
+        "fr-CA": "Gestionnaire de médias sociaux"
+      },
+      "Sponsored ad": {
+        "fr": "Pub sponsorisée",
+        "fr-CA": "Pub commanditée"
+      },
+      "Sponsored ad · Brand brief": {
+        "fr": "Pub sponsorisée · Brief de marque",
+        "fr-CA": "Pub commanditée · Brief de marque"
+      },
+      "Talking head, tutorial, sponsored ad… you write it": {
+        "fr": "Face caméra, tuto, pub sponsorisée… vous l’écrivez",
+        "fr-CA": "Face caméra, tuto, pub commanditée… vous l’écrivez"
+      },
+      "Ten minutes, one pan, and dinner is done.": {
+        "fr": "Dix minutes, une poêle et à table !",
+        "fr-CA": "Dix minutes, une poêle et à table!"
+      },
+      "Thanksgiving": {
+        "fr": "Thanksgiving",
+        "fr-CA": "Action de grâce"
+      },
+      "The effect keeps its finish; this Motion plays instead of its own way in and out.": {
+        "fr": "L’effet garde son rendu ; ce Mouvement remplace sa propre entrée et sortie.",
+        "fr-CA": "L’effet garde son rendu; ce Mouvement remplace sa propre entrée et sortie."
+      },
+      "The email rule that saves me an hour a day": {
+        "fr": "La règle d’e-mail qui me fait gagner une heure par jour",
+        "fr-CA": "La règle de courriel qui me fait gagner une heure par jour"
+      },
+      "The inspiration the idea came from, a sponsored script’s brand details and words you ask it to say": {
+        "fr": "L’inspiration d’où vient l’idée, les infos de la marque d’un script sponsorisé et les mots que vous lui demandez de dire",
+        "fr-CA": "L’inspiration d’où vient l’idée, les infos de la marque d’un script commandité et les mots que vous lui demandez de dire"
+      },
+      "These gym mistakes are so common that most people never notice them.": {
+        "fr": "Ces erreurs à la salle sont si courantes que la plupart ne les remarquent jamais.",
+        "fr-CA": "Ces erreurs au gym sont si courantes que la plupart ne les remarquent jamais."
+      },
+      "Trades & construction": {
+        "fr": "Métiers manuels et BTP",
+        "fr-CA": "Métiers et construction"
+      },
+      "Tradesperson": {
+        "fr": "Artisan du bâtiment",
+        "fr-CA": "Artisan de la construction"
+      },
+      "Trainer, doctor, lawyer, consultant": {
+        "fr": "Coach sportif, médecin, avocat, consultant",
+        "fr-CA": "Entraîneur, médecin, avocat, consultant"
+      },
+      "Translate your corrected lines again?": {
+        "fr": "Traduire à nouveau vos lignes corrigées ?",
+        "fr-CA": "Traduire à nouveau vos lignes corrigées?"
+      },
+      "UGC, reviews, social media manager": {
+        "fr": "UGC, avis, community manager",
+        "fr-CA": "UGC, avis, gestionnaire de médias sociaux"
+      },
+      "Unboxing": {
+        "fr": "Unboxing",
+        "fr-CA": "Déballage"
+      },
+      "Unboxing, first look": {
+        "fr": "Unboxing, premier aperçu",
+        "fr-CA": "Déballage, premier aperçu"
+      },
+      "Venues": {
+        "fr": "Lieux de réception",
+        "fr-CA": "Salles de réception"
+      },
+      "Volleyball": {
+        "fr": "Volley-ball",
+        "fr-CA": "Volleyball"
+      },
+      "Wait, what?": {
+        "fr": "Attends, quoi ?",
+        "fr-CA": "Attends, quoi?"
+      },
+      "Want Cue to remind you to finish this video?": {
+        "fr": "Voulez-vous que Cue vous rappelle de terminer cette vidéo ?",
+        "fr-CA": "Voulez-vous que Cue vous rappelle de terminer cette vidéo?"
+      },
+      "Want a different setting?": {
+        "fr": "Envie d’un autre décor ?",
+        "fr-CA": "Envie d’un autre décor?"
+      },
+      "Want a reminder to record this script?": {
+        "fr": "Voulez-vous un rappel pour filmer ce script ?",
+        "fr-CA": "Voulez-vous un rappel pour filmer ce script?"
+      },
+      "Want scripts that sound more like you?": {
+        "fr": "Envie de scripts qui vous ressemblent davantage ?",
+        "fr-CA": "Envie de scripts qui vous ressemblent davantage?"
+      },
+      "What didn’t sound like you?": {
+        "fr": "Qu’est-ce qui ne vous ressemblait pas ?",
+        "fr-CA": "Qu’est-ce qui ne vous ressemblait pas?"
+      },
+      "What do you create?": {
+        "fr": "Que créez-vous ?",
+        "fr-CA": "Que créez-vous?"
+      },
+      "What do you film most?": {
+        "fr": "Que filmez-vous le plus ?",
+        "fr-CA": "Que filmez-vous le plus?"
+      },
+      "What do you talk about?": {
+        "fr": "De quoi parlez-vous ?",
+        "fr-CA": "De quoi parlez-vous?"
+      },
+      "What do you usually talk about?": {
+        "fr": "De quoi parlez-vous d’habitude ?",
+        "fr-CA": "De quoi parlez-vous d’habitude?"
+      },
+      "What kind of creator are you?": {
+        "fr": "Quel type de créateur êtes-vous ?",
+        "fr-CA": "Quel type de créateur êtes-vous?"
+      },
+      "What may the ad say?": {
+        "fr": "Que peut dire la pub ?",
+        "fr-CA": "Que peut dire la pub?"
+      },
+      "What was too long?": {
+        "fr": "Qu’est-ce qui était trop long ?",
+        "fr-CA": "Qu’est-ce qui était trop long?"
+      },
+      "What's the idea?": {
+        "fr": "Quelle est l’idée ?",
+        "fr-CA": "Quelle est l’idée?"
+      },
+      "What’s your energy on camera?": {
+        "fr": "Quelle énergie avez-vous face caméra ?",
+        "fr-CA": "Quelle énergie avez-vous face caméra?"
+      },
+      "Where do you post most?": {
+        "fr": "Où publiez-vous le plus ?",
+        "fr-CA": "Où publiez-vous le plus?"
+      },
+      "Where will you share your videos?": {
+        "fr": "Où allez-vous partager vos vidéos ?",
+        "fr-CA": "Où allez-vous partager vos vidéos?"
+      },
+      "Which one are you trying first? Tell me below.": {
+        "fr": "Laquelle essayez-vous en premier ? Dites-le-moi en commentaire.",
+        "fr-CA": "Laquelle essayez-vous en premier? Dites-le-moi en commentaire."
+      },
+      "Which take is the one?": {
+        "fr": "Quelle prise est la bonne ?",
+        "fr-CA": "Quelle prise est la bonne?"
+      },
+      "Which video are you making?": {
+        "fr": "Quelle vidéo faites-vous ?",
+        "fr-CA": "Quelle vidéo faites-vous?"
+      },
+      "Who do you talk to?": {
+        "fr": "À qui parlez-vous ?",
+        "fr-CA": "À qui parlez-vous?"
+      },
+      "Who is watching?": {
+        "fr": "Qui vous regarde ?",
+        "fr-CA": "Qui vous regarde?"
+      },
+      "Who’s watching?": {
+        "fr": "Qui vous regarde ?",
+        "fr-CA": "Qui vous regarde?"
+      },
+      "Why do some mornings feel like a fight?": {
+        "fr": "Pourquoi certains matins ressemblent à un combat ?",
+        "fr-CA": "Pourquoi certains matins ressemblent à un combat?"
+      },
+      "Why do they watch you?": {
+        "fr": "Pourquoi vous regardent-ils ?",
+        "fr-CA": "Pourquoi vous regardent-ils?"
+      },
+      "You probably say it every day. Do you know where it comes from?": {
+        "fr": "Vous le dites sûrement tous les jours. Vous savez d’où ça vient ?",
+        "fr-CA": "Vous le dites sûrement tous les jours. Vous savez d’où ça vient?"
+      },
+      "You’ve got it. Ready to record?": {
+        "fr": "Vous y êtes. On filme ?",
+        "fr-CA": "Vous y êtes. On filme?"
+      },
+      "✦ Cue noticed · right?": {
+        "fr": "✦ Cue a remarqué · c’est bien ça ?",
+        "fr-CA": "✦ Cue a remarqué · c’est bien ça?"
+      },
+      "✦ Does it sound like you?": {
+        "fr": "✦ Cela vous ressemble ?",
+        "fr-CA": "✦ Cela vous ressemble?"
+      }
+    }
+  }
+}

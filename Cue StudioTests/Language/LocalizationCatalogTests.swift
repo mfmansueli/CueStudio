@@ -33,11 +33,12 @@ struct LocalizationCatalogTests {
     }
 
     /// An iPhone in a regional variant Cue has no localization of gets the language, not English, even with English
-    /// second in its list: iOS prefers English over a localization whose region doesn't match (pt-BR for pt-PT).
+    /// second in its list: iOS prefers English over a localization whose region doesn't match. (pt-PT, fr-CA and en-GB
+    /// have their own now: `aRegionalInterfaceOpensInItsVariant`.)
     @Test(arguments: [
-        (["pt-PT", "en-PT"], "pt"), (["pt-BR", "en-BR"], "pt"), (["es-US", "en-US"], "es"), (["es-419", "en"], "es"),
-        (["fr-CA", "en-CA"], "fr"), (["de-AT", "en-AT"], "de"), (["zh-HK", "en-HK"], "zh-Hant"), (["zh-Hans-SG", "en-SG"], "zh-Hans"),
-        (["nn-NO", "en-NO"], "nb"), (["ar-EG", "en"], "ar"), (["en-GB"], "en"),
+        (["pt-BR", "en-BR"], "pt"), (["es-US", "en-US"], "es"), (["es-419", "en"], "es"),
+        (["de-AT", "en-AT"], "de"), (["zh-HK", "en-HK"], "zh-Hant"), (["zh-Hans-SG", "en-SG"], "zh-Hans"),
+        (["nn-NO", "en-NO"], "nb"), (["ar-EG", "en"], "ar"),
     ])
     func aRegionalVariantGetsItsLanguage(preferences: [String], expected: String) {
         let actual = Bundle.preferredLocalizations(from: Bundle.main.localizations, forPreferences: preferences).first
@@ -58,19 +59,42 @@ struct LocalizationCatalogTests {
         #expect(Bundle.preferredLocalizations(from: Bundle.main.localizations, forPreferences: preferences).first == expected)
     }
 
-    /// iOS doesn't look a string missing from `es-419` up in `es`: it shows the English. So the variant has every string
-    /// the Spanish has, with the English's placeholders and no dashes, and says some differently.
-    @Test func latinAmericanSpanishHasEveryString() throws {
+    /// The four regional variants with words of their own (`tools/l10n/<variant>.json`, written by `scripts/strings.py variants`):
+    /// the iPhone's list picks the variant, the base keeps its own countries, and a mixed list reaches the variant it names
+    /// (LOCALIZATION.md, "Regional variants"). What iOS answers, measured on the Simulator, not assumed: Australian, Indian, Irish
+    /// and New Zealand English get en-GB, Canadian English gets en; an iPhone in Italian with pt-PT second stays in Italian.
+    @Test(arguments: [
+        (["pt-PT", "en-PT"], "pt-PT"), (["pt-AO"], "pt-PT"), (["pt-MZ"], "pt-PT"), (["pt-BR", "en-BR"], "pt"), (["pt"], "pt"),
+        (["en-GB"], "en-GB"), (["en-AU"], "en-GB"), (["en-IN"], "en-GB"), (["en-IE"], "en-GB"), (["en-NZ"], "en-GB"),
+        (["en-US"], "en"), (["en"], "en"), (["en-CA"], "en"),
+        (["fr-CA", "en-CA"], "fr-CA"), (["fr-FR"], "fr"), (["fr-BE"], "fr"), (["fr-CH"], "fr"),
+        (["es-MX"], "es-419"), (["es-AR"], "es-419"), (["es-US"], "es-419"), (["es-ES"], "es"),
+        (["it", "pt-PT"], "it"), (["pt-PT", "en"], "pt-PT"),
+    ] as [([String], String)])
+    func aRegionalInterfaceOpensInItsVariant(preferences: [String], expected: String) {
+        #expect(Bundle.preferredLocalizations(from: Bundle.main.localizations, forPreferences: preferences).first == expected)
+    }
+
+    /// iOS doesn't look a string missing from a variant up in its base: it shows the English. So es-419, pt-PT and fr-CA have
+    /// every string their base has; en-GB, whose base is the source language, has every one whose English isn't its key
+    /// (plurals, keyed strings), the rest being the key. Each keeps the English's placeholders, has no dashes, and says some
+    /// strings differently from its base.
+    @Test(arguments: [
+        ("es-419", "es", "Agregar"), ("pt-PT", "pt", "guião"), ("fr-CA", "fr", "courriel"), ("en-GB", "en", "colour"),
+    ] as [(String, String, String)])
+    func aRegionalVariantHasEveryString(variant: String, base: String, word: String) throws {
         let english = try #require(Self.strings("en"))
-        let spanish = try #require(Self.strings("es"))
-        let latinAmerican = try #require(Self.strings("es-419"))
-        let missing = spanish.keys.filter { latinAmerican[$0] == nil }
-        #expect(missing.isEmpty, "es-419 is missing \(missing.count): \(missing.prefix(5))")
-        let mismatched = latinAmerican.filter { key, text in english[key].map { Self.specifiers(in: text) != Self.specifiers(in: $0) } ?? false }
-        #expect(mismatched.isEmpty, "es-419: placeholders differ in \(mismatched.keys.prefix(5))")
+        let baseTable = try #require(Self.strings(base))
+        let table = try #require(Self.strings(variant))
+        let needed = base == "en" ? english.filter { $0.key != $0.value }.map(\.key) : Array(baseTable.keys)
+        let missing = needed.filter { table[$0] == nil }
+        #expect(missing.isEmpty, "\(variant) is missing \(missing.count): \(missing.prefix(5))")
+        let mismatched = table.filter { key, text in english[key].map { Self.specifiers(in: text) != Self.specifiers(in: $0) } ?? false }
+        #expect(mismatched.isEmpty, "\(variant): placeholders differ in \(mismatched.keys.prefix(5))")
         let dashes = CharacterSet(charactersIn: "\u{2012}\u{2013}\u{2014}\u{2015}\u{2E3A}\u{2E3B}\u{FE58}\u{FE63}\u{FF0D}")
-        #expect(!latinAmerican.values.contains { $0.rangeOfCharacter(from: dashes) != nil }, "es-419 has a dash")
-        #expect(latinAmerican.contains { spanish[$0.key] != $0.value }, "es-419 says nothing differently from es")
+        #expect(!table.values.contains { $0.rangeOfCharacter(from: dashes) != nil }, "\(variant) has a dash")
+        #expect(table.contains { (baseTable[$0.key] ?? $0.key) != $0.value }, "\(variant) says nothing differently from \(base)")
+        #expect(table.values.contains { $0.localizedCaseInsensitiveContains(word) }, "\(variant) never says « \(word) »")
     }
 
     @Test(arguments: CueLanguage.allCases)

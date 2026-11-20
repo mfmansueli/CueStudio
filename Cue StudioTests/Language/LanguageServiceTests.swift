@@ -108,10 +108,11 @@ struct LanguageServiceTests {
 
     /// Latin American Spanish is a regional variant of the interface (es-419: Agregar, Configuración…): an iPhone in Spanish
     /// from Mexico, Argentina or the US gets it, one in Spanish from Spain gets `es`, and a pick in the iPhone's Settings
-    /// (Cue › Language) is kept. Either way the interface language is Spanish.
+    /// (Cue › Language) is kept. Either way the interface language is Spanish. pt-PT, en-GB and fr-CA are kept the same way.
     @Test(arguments: [
         (nil, "es-419", "es-419"), (nil, "es", "es"), ("es-419", "en", "es-419"), ("es", "es-419", "es"), (nil, "en", "en"),
-        ("pt", "es-419", "pt"),
+        ("pt", "es-419", "pt"), (nil, "pt-PT", "pt-PT"), (nil, "en-GB", "en-GB"), (nil, "fr-CA", "fr-CA"), ("pt-PT", "en", "pt-PT"),
+        ("pt", "pt-PT", "pt"),
     ] as [(String?, String, String)])
     func aRegionalVariantOfTheInterfaceIsKept(chosen: String?, system: String, expected: String) {
         let defaults = TestDefaults()

@@ -310,6 +310,9 @@
 				da,
 				nb,
 				"es-419",
+				"pt-PT",
+				"en-GB",
+				"fr-CA",
 			);
 			mainGroup = 000000000000000000000001;
 			minimizedProjectReferenceProxies = 1;

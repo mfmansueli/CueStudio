@@ -162,25 +162,44 @@ notes are the creator's and stay.
 
 **Regional variants.** The 20 languages above have a translated interface, each localization the language alone
 (`es`, `fr`, `pt`…) except the two Chinese scripts: iOS prefers English over a localization whose region doesn't
-match, so with `pt-BR` an iPhone in pt-PT with English second opened Cue in English. With `pt`, fr-CA, de-AT,
+match, so with `pt-BR` an iPhone in pt-PT with English second opened Cue in English. With the language alone, de-AT,
 zh-HK, nn-NO, ar-EG and the rest reach their language (`LocalizationCatalogTests.aRegionalVariantGetsItsLanguage`);
-Malay and other languages Cue doesn't have fall back to English. The Portuguese text is Brazilian, and the App
-Store has its own pt-PT page.
+Malay and other languages Cue doesn't have fall back to English.
 
-One variant has words of its own: **Latin American Spanish (`es-419`)**, for an iPhone in Spanish from Mexico,
-Argentina, the US and the rest of the Americas; Spain keeps `es` (`spanishFollowsTheIPhonesRegion`), which is
-written as Spain writes it (« vídeo », « coche », « cuenta atrás »; a Madrid localizer's sweep, 19/11). The variant is the
-Spanish except the strings Latin America says differently (Agregar for Añadir, Configuración for Ajustes, video
-for vídeo, the preterite where Spain says the present perfect: « No se pudo » for « No se ha podido »…), which
-`tools/l10n/es-419.json` keeps with the Spanish each was written against. iOS doesn't look a string missing from
-`es-419` up in `es` (it shows the English), so `scripts/strings.py variants` writes the variant complete into
-every catalog it changes a string of, `add` fills it the same way (a JSON gives `es-419` only for a string Latin
-America says differently, and must for one with a word of the file's `words`), and `scripts/check-project.sh`
-fails when it is out of step (a Spanish string changed without its variant). A catalog the variant changes
-nothing in has no `es-419`: iOS reads its `es` table. The interface keeps the variant
-(`LanguageService.interfaceLocalization`), and so do text written in Spanish while the interface is in it
-(`InterfaceLocale.locale(writing:)`) and the idea library, which has a pack of its own for each (`IdeaLibrary-es.json` in Spain's words,
-`IdeaLibrary-es-419.json` in Latin America's, split and reviewed by a Madrid and a Mexico City reviewer, 19/11).
+Four variants have words of their own, each the base language's text except the strings the region says
+differently, which `tools/l10n/<variant>.json` keeps with the base text each was written against:
+
+| Variant | Base | For an iPhone in | Its own strings | Written and reviewed |
+|---|---|---|---|---|
+| **Latin American Spanish (`es-419`)** | `es` (Spain's: « vídeo », « coche », « cuenta atrás ») | es-MX, es-AR, es-US and the rest of the Americas | Agregar for Añadir, Configuración for Ajustes, video, the preterite (« No se pudo ») | Madrid sweep and Mexico City review, 19/11 |
+| **European Portuguese (`pt-PT`)** | `pt` (Brazil's) | pt-PT, and pt-AO, pt-MZ… | about 1,930: formal like iOS in Portugal (imperatives, « o seu », never « você »), guião, guardar, partilhar, ecrã, câmara, Definições; lines said to camera in « tu » | Lisbon writer and reviewer, 20/11 |
+| **British English (`en-GB`)** | `en`, the catalogs' source language | en-GB, en-AU, en-IN, en-IE, en-NZ (en-CA gets `en`: `aRegionalInterfaceOpensInItsVariant`) | 127: colour, favourite, -ise, trainers, Mum, pounds | London writer and reviewer, 20/11 |
+| **Canadian French (`fr-CA`)** | `fr` | fr-CA | 170: courriel, commandité, magasinage, balado, déjeuner/dîner/souper, Soccer, no space before ? ! ; | Montréal writer and reviewer, 20/11 |
+
+Spain keeps `es`, Brazil `pt`, the US `en`, France, Belgium and Switzerland `fr`. iOS doesn't look a string missing
+from a variant up in its base (it shows the English), so `scripts/strings.py variants` writes each variant complete
+into every catalog it changes a string of (a copy of the base, or its own string), and `scripts/check-project.sh`
+fails when one is out of step (a base string changed without its variant). A catalog a variant changes nothing in
+has no localization for it, and iOS reads the base's table (fr-CA in InfoPlist, AppShortcuts and the Watch's; en-GB
+in AppShortcuts and the Watch's). Each variant is also in `knownRegions` (the project file), so Settings › Cue ›
+Language lists it.
+
+**en-GB's base is the source language.** Most entries have no `en`: their English is the key, and an `en-GB` table
+without the string returns the key, which is the English. So en-GB holds only its own strings and a copy of every
+entry with an explicit `en` (plurals and keys that aren't their English, which would otherwise show the raw key);
+for `strings.py` the base text of a key-only entry is the key.
+
+**A new string** (`scripts/strings.py add`) gives the 20 languages **and `pt-PT` always** (it may be the `pt` text:
+then it is a copy, not an own string), because European Portuguese differs in more than a third of the strings and
+no word list catches that: `tools/l10n/pt-PT.json` says `"requires": true`, and `add` refuses a key without it. The
+other three are given only when the region says the string differently, and must be when the base text has one of
+their file's `words` (es-419: Añadir, Ajustes, vídeo…; en-GB: color, favorite, center, -ize…; fr-CA: e-mail, podcast,
+shopping, a space before ? ! ;…), unless the key is listed in the file's `keep`.
+
+The interface keeps the variant (`LanguageService.interfaceLocalization`), and so do text written in its language
+while the interface is in it (`InterfaceLocale.locale(writing:)`) and the idea library, which reads a variant's own
+pack when the bundle has one (`IdeaLibrary-es-419.json`, `-pt-PT`, `-en-GB`, `-fr-CA`, each in its region's words;
+the pack's `"language"` is the base).
 A language the creator picked (Script Language, Voice Following Language) is used as picked, in Cue's
 variant (pt-BR, zh-CN…). A language *read from the text* (Auto-detect) keeps the variant of the creator's own
 language list (en-GB, pt-PT, es-MX: `CueLanguage.variant(among:)`) for dictation, Voice Following, captions

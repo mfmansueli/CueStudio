@@ -21,10 +21,15 @@ struct IdeaLibraryTests {
         #expect(Set(asked) == Set(Niche.offered))
     }
 
-    @Test(arguments: Self.localizations)
-    func everyLanguageHasAPackAboutEveryTopic(_ localization: String) throws {
+    /// The regional variants with a pack of their own, and the language each pack says it is in (its base).
+    static let variants: [(String, String)] = [("es-419", "es"), ("pt-PT", "pt"), ("en-GB", "en"), ("fr-CA", "fr")]
+    /// Each pack the app holds, with the language it says it is in.
+    static let packs: [(String, String)] = localizations.map { ($0, $0) } + variants
+
+    @Test(arguments: Self.packs)
+    func everyLanguageHasAPackAboutEveryTopic(_ localization: String, language: String) throws {
         let pack = try #require(IdeaLibrary.load(localization), "No pack for \(localization)")
-        #expect(pack.language == localization)
+        #expect(pack.language == language)
         #expect(pack.version == IdeaLibraryPack.currentVersion)
         // Every theme the first flight offers (the 24 added on 03/11/2026 too).
         for niche in Niche.offered {
@@ -46,8 +51,9 @@ struct IdeaLibraryTests {
         }
     }
 
-    /// Latin American Spanish (es-419) reads its own pack, in its own words, and Spain's Spanish (es) Spain's; another regional variant
-    /// reads its language's pack (fr-CA is French); a language Cue doesn't have reads none.
+    /// Latin American Spanish (es-419) reads its own pack, in its own words, and Spain's Spanish (es) Spain's; so do European Portuguese,
+    /// British English and Canadian French; another regional variant reads its language's pack (de-AT is German); a language Cue doesn't
+    /// have reads none.
     @Test func aRegionalVariantReadsItsOwnPackOrItsLanguages() throws {
         let spain = try #require(IdeaLibrary.load("es"))
         let latinAmerica = try #require(IdeaLibrary.load("es-419"))
@@ -60,7 +66,16 @@ struct IdeaLibraryTests {
         }
         #expect(words(spain, #"\b[Vv]ideos?\b"#) == 0, "Spain says « vídeo »")
         #expect(words(latinAmerica, #"\b[Vv]ídeos?\b|\bordenador|\bcoches?\b"#) == 0, "Latin America says « video », « computadora », « auto »")
-        #expect(IdeaLibrary.load("fr-CA")?.language == "fr")
+        let pairs = [("pt-PT", "pt", #"\b[Vv]ocê\b"#), ("en-GB", "en", #"\b[Cc]olor\b|\b[Ff]avorite"#)]
+        for (variant, base, baseWords) in pairs {
+            let own = try #require(IdeaLibrary.load(variant))
+            let language = try #require(IdeaLibrary.load(base))
+            #expect(own.language == base && own.ideas.count == language.ideas.count, "\(variant)")
+            #expect(own.ideas != language.ideas, "\(variant) reads its own pack")
+            #expect(words(own, baseWords) == 0, "\(variant) says it its own way")
+        }
+        #expect(try #require(IdeaLibrary.load("fr-CA")).ideas != IdeaLibrary.load("fr")?.ideas)
+        #expect(IdeaLibrary.load("de-AT")?.language == "de")
         #expect(IdeaLibrary.load("ru") == nil)
         #expect(IdeaLibrary.load("ru-RU") == nil)
     }

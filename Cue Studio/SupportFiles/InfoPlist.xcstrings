@@ -10,6 +10,12 @@
             "state" : "new",
             "value" : "Cue Studio"
           }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Cue Studio"
+          }
         }
       },
       "shouldTranslate" : false
@@ -19,6 +25,12 @@
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Cue Studio"
+          }
+        },
+        "en-GB" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Cue Studio"
@@ -50,6 +62,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Cue records your takes with the camera while your script scrolls under the lens."
+          }
+        },
+        "en-GB" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Cue records your takes with the camera while your script scrolls under the lens."
@@ -113,6 +131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Cue grava seus takes com a câmera enquanto o roteiro rola logo abaixo da lente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Cue grava os seus takes com a câmara enquanto o guião se desloca logo abaixo da lente."
           }
         },
         "sv" : {
@@ -181,6 +205,12 @@
             "value" : "Cue connects to your other iPhone or iPad nearby, so one can control the teleprompter on the other."
           }
         },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Cue connects to your other iPhone or iPad nearby, so one can control the teleprompter on the other."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -239,6 +269,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Cue se conecta ao seu outro iPhone ou iPad por perto, para que um controle o teleprompter do outro."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Cue liga-se ao seu outro iPhone ou iPad por perto, para que um controle o teleprompter do outro."
           }
         },
         "sv" : {
@@ -307,6 +343,12 @@
             "value" : "Cue records your voice with each take and for voice-overs, can follow your voice to scroll the script, and listens when you dictate an idea."
           }
         },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Cue records your voice with each take and for voice-overs, can follow your voice to scroll the script, and listens when you dictate an idea."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -365,6 +407,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Cue grava sua voz em cada take e nas narrações, pode seguir sua voz para rolar o roteiro e ouve você quando dita uma ideia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Cue grava a sua voz em cada take e nas narrações, pode seguir a sua voz para deslocar o guião e ouve-a quando dita uma ideia."
           }
         },
         "sv" : {
@@ -433,6 +481,12 @@
             "value" : "Cue saves the takes you export to your photo library."
           }
         },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Cue saves the takes you export to your photo library."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -491,6 +545,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Cue salva na sua fototeca os takes que você exporta."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Cue guarda na sua fototeca os takes que exporta."
           }
         },
         "sv" : {
@@ -559,6 +619,12 @@
             "value" : "Cue recognizes your speech on this iPhone to keep the script on the line you're reading and to turn an idea you dictate into text. Nothing leaves the device."
           }
         },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue recognises your speech on this iPhone to keep the script on the line you're reading and to turn an idea you dictate into text. Nothing leaves the device."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -617,6 +683,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Cue reconhece sua fala neste iPhone para manter o roteiro na linha que você está lendo e transformar em texto uma ideia que você dita. Nada sai do aparelho."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Cue reconhece a sua fala neste iPhone para manter o guião na linha que está a ler e transformar em texto uma ideia que dita. Nada sai do dispositivo."
           }
         },
         "sv" : {
