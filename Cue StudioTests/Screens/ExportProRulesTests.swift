@@ -110,7 +110,7 @@ struct ExportProRulesTests {
         await viewModel.save()
         let options = try #require(scenario.exporter.exports.last)
         #expect(options.shortSide == 1080)
-        #expect(readyVideo(viewModel)?.formatLabel.hasPrefix("1080P") == true)
+        #expect(readyVideo(viewModel)?.format.first == "1080P")
         // The recording stays as it was: only the file is smaller.
         #expect(scenario.takes.take(id: scenario.take.id)?.resolution == .uhd4K)
     }
@@ -141,7 +141,7 @@ struct ExportProRulesTests {
         await viewModel.save()
         let options = try #require(scenario.exporter.exports.last)
         #expect(options.shortSide == nil, "4K keeps the recording's resolution")
-        #expect(readyVideo(viewModel)?.formatLabel.hasPrefix("4K") == true)
+        #expect(readyVideo(viewModel)?.format.first == "4K")
     }
 
     /// Pro bought from the question: the video goes in 4K. A plan that ends with 4K picked exports in 1080p, on a Try again or a share alike.

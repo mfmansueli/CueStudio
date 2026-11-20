@@ -138,11 +138,11 @@ nonisolated struct CreatorSetup: Hashable, Sendable {
 
     /// The fields' labels in reading order: "9:16 · 4K · 30 fps".
     func summary(of fields: Set<SetupField>) -> String {
-        SetupField.allCases.filter(fields.contains).map { label(for: $0) }.joined(separator: " · ")
+        BidiText.list(SetupField.allCases.filter(fields.contains).map { label(for: $0) })
     }
 
-    /// What the recording screen shows: "4K · 9:16".
+    /// What the recording screen shows: "4K · 9:16" (`BidiText`: from the right in Arabic).
     var captureSummary: String {
-        "\(resolution.label) · \(aspect.label)"
+        BidiText.list([resolution.label, aspect.label])
     }
 }

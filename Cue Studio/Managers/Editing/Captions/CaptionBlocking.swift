@@ -8,10 +8,11 @@ import Foundation
 
 /// Caption lines cut again into what shows at once, by a format (`CaptionFormat`): the same words, with the corrections and
 /// times they have, grouped anew. A block ends where the speech does (a sentence's end, a long pause), likes to end at a comma
-/// or a short pause, never ends on a word that leans on the next ("the", "de", "and") when it can help it, and ends before it
-/// would take more lines than the format allows in the style's own type at its own size (`CaptionCollectionRenderer.measure`),
-/// so nothing shrinks to fit: only a word wider than the whole room, alone in its block, is drawn smaller. A block stays long
-/// enough to be read when the silence after it leaves room.
+/// or a short pause, never ends on a word that leans on the next ("the", "de", "and") when it can help it, never leaves a
+/// sentence's last word alone after a block that had to end, and ends before it would take more lines than the format allows
+/// in the style's own type at its own size (`CaptionCollectionRenderer.measure`), so nothing shrinks to fit: only a word wider
+/// than the whole room, alone in its block, is drawn smaller. A block stays long enough to be read when the silence after it
+/// leaves room.
 ///
 /// What a creator decided stays: lines split or joined by hand (`CaptionCue.keepsBlock`) or broken onto a new line by hand
 /// (`CaptionCue.lineBreaks`) are left as they are, as are empty lines, and the lines of another recording or with a style of
@@ -130,11 +131,24 @@ nonisolated enum CaptionBlocking {
             let fits = measured.map { $0.lines <= allowed && !$0.overlong } ?? true
             if fits, next.end - tokens[start].word.start <= format.longestBlock { continue }
             var end = index + 1
-            if end - start > 1, leansOnNext(word.text) { end -= 1 }
+            if end - start > 1, leansOnNext(word.text) {
+                end -= 1
+            } else if end - start > 2, closesAlone(at: index + 1, in: tokens) {
+                // The sentence's last word never stands alone after a block that had to end: it takes the word before it
+                // (« شيء جميل. », not « جميل. » on its own; the Arabic store pictures, 20/11).
+                end -= 1
+            }
             groups.append(start..<end)
             start = end
         }
         return groups.filter { !$0.isEmpty }
+    }
+
+    /// The word at `index` is the last before a sure break: the end of the words, a sentence's end, or a long pause after it.
+    private static func closesAlone(at index: Int, in tokens: [Token]) -> Bool {
+        let word = tokens[index].word
+        guard index + 1 < tokens.count else { return true }
+        return endsSentence(word.text) || tokens[index + 1].word.start - word.end >= pauseBreak
     }
 
     /// A block of `tokens`: its words and their times as they were. It shows as long as the line it closes did (or to its last

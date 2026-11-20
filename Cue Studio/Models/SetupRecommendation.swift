@@ -59,9 +59,9 @@ nonisolated struct SetupRecommendation: Hashable, Sendable {
 
     /// "9:16 · 1080p · 30 fps · TikTok safe zone"
     var summary: String {
-        let values = applied(to: CreatorSetup()).summary(of: fields)
-        guard hasSafeZone else { return values }
-        return values + " · " + String(localized: "\(platform.label) safe zone")
+        let setup = applied(to: CreatorSetup())
+        let values = SetupField.allCases.filter(fields.contains).map { setup.label(for: $0) }
+        return BidiText.list(hasSafeZone ? values + [String(localized: "\(platform.label) safe zone")] : values)
     }
 
     /// "TikTok setup", on the recording screen while it's in use.

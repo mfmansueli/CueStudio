@@ -14,6 +14,7 @@ struct TakeVideoRow: View {
     var showsFirstStar = false
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.layoutDirection) private var layoutDirection
 
     var body: some View {
         HStack(spacing: 14) {
@@ -27,7 +28,10 @@ struct TakeVideoRow: View {
                     ColorDot(color: video.platform?.tint ?? Palette.Platform.neutral, size: 6)
                     Text(video.platform?.label ?? String(localized: "Freestyle")).foregroundStyle(Palette.ink)
                     if let best = video.best {
-                        Text("· \(best.aspect.label) · \(best.resolution.label)")
+                        // The dot beside the network's name, then the frame and the quality, in the layout's direction.
+                        Text(verbatim: BidiText.reading(
+                            "· " + BidiText.list([best.aspect.label, best.resolution.label]), rightToLeft: layoutDirection == .rightToLeft
+                        ))
                     }
                 }
                 .cueFont(.footnote)

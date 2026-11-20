@@ -162,7 +162,7 @@ struct SessionSetupTests {
 
     @Test func theRecommendationSummaryNamesTheSafeZone() {
         #expect(tiktok.title == "Recommended for TikTok")
-        #expect(tiktok.summary == "9:16 · 1080p · 30 fps · TikTok safe zone")
-        #expect(SetupRecommendation(platform: .youtube, preset: TestData.preset(.youtube)).summary == "16:9 · 4K · 24 fps")
+        #expect(tiktok.summary == BidiText.list(["9:16", "1080p", "30 fps", "TikTok safe zone"]))
+        #expect(SetupRecommendation(platform: .youtube, preset: TestData.preset(.youtube)).summary == BidiText.list(["16:9", "4K", "24 fps"]))
     }
 }

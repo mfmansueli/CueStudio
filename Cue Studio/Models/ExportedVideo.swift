@@ -12,8 +12,10 @@ nonisolated struct ExportedVideo: Equatable, Sendable {
     let take: Take
     /// The exported file (already in Photos when it was saved).
     let url: URL
-    /// "1080P · 9:16".
-    let formatLabel: String
+    /// What the file is, in pieces: "1080P", "9:16".
+    let format: [String]
+    /// "1080P · 9:16", its pieces in the line's own order in a language read right to left (`BidiText`).
+    var formatLabel: String { BidiText.list(format) }
     let hasCaptions: Bool
     /// Why the video has no captions although they were asked for ("Couldn’t listen to this take…"): the cover says so.
     var missingCaptions: String?

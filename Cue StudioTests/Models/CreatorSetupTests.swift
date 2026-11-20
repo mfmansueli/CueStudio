@@ -70,8 +70,8 @@ struct CreatorSetupTests {
         #expect(setup.label(for: .quality) == "4K")
         #expect(setup.label(for: .frameRate) == "30 fps")
         #expect(setup.label(for: .textSize) == "36 pt")
-        #expect(setup.summary(of: [.quality, .format]) == "9:16 · 4K")
-        #expect(setup.captureSummary == "4K · 9:16")
+        #expect(setup.summary(of: [.quality, .format]) == BidiText.list(["9:16", "4K"]))
+        #expect(setup.captureSummary == BidiText.list(["4K", "9:16"]))
     }
 
     /// The size and the speed read as their sliders write them: points, and multiples of the natural pace.
