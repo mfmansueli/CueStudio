@@ -7,7 +7,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "عدّ تنازلي"
+            "value" : "عد تنازلي"
           }
         },
         "da" : {
@@ -257,7 +257,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تحقّق على iPhone من حفظ اللقطة."
+            "value" : "تحقق على iPhone من حفظ اللقطة."
           }
         },
         "da" : {
@@ -382,7 +382,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تحقّق من الكاميرا على iPhone."
+            "value" : "تحقق من الكاميرا على iPhone."
           }
         },
         "da" : {
@@ -632,7 +632,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تحقّق على iPhone من تنفيذ الأمر."
+            "value" : "تحقق على iPhone من تنفيذ الأمر."
           }
         },
         "da" : {
@@ -1293,7 +1293,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "रिहर्सल ख़त्म करें"
+            "value" : "रिहर्सल खत्म करें"
           }
         },
         "id" : {
@@ -3793,7 +3793,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ पर आख़िरी स्थिति: %@"
+            "value" : "%@ पर आखिरी स्थिति: %@"
           }
         },
         "id" : {
@@ -4632,7 +4632,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "قد يستمر التسجيل على iPhone. تحقّق منه هناك."
+            "value" : "قد يستمر التسجيل على iPhone. تحقق منه هناك."
           }
         },
         "da" : {

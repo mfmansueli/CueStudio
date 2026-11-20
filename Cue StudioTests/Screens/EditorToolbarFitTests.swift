@@ -4,8 +4,10 @@
 //
 
 import CoreGraphics
+import CoreText
 import Foundation
 import Testing
+import UIKit
 @testable import Cue_Studio
 
 /// The toolbar's widths (`EditorToolbarFit`): tools that fit keep the class's width; tools that only just overflow (a picked
@@ -93,5 +95,25 @@ struct EditorToolbarBadgeTests {
             report.append("\(language.interfaceLocalization) \(heightClass) narrowest \(narrowest) pt: \(words) (\(width) pt)")
         }
         Attachment.record(report.joined(separator: "\n"), named: "badge-\(language.interfaceLocalization).txt")
+    }
+
+    /// Every mark of the badge's words sits on its yellow, `markRoom` from the capsule's edge: Thai's « ทั้งหมด » rose over it onto the dark
+    /// bar (the Thai store pictures, 20/11). Latin capitals keep the 1 pt they always had.
+    @Test(arguments: CueLanguage.allCases)
+    func everyMarkSitsOnTheBadge(language: CueLanguage) {
+        let words = (Self.strings(language.interfaceLocalization)["All"] ?? "All")
+            .uppercased(with: Locale(identifier: language.interfaceLocalization))
+        let font = EditorToolbarBadge.font
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: words, attributes: [.font: font]))
+        let ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+        let room = EditorToolbarBadge.verticalPadding(of: words)
+        let roomAbove = font.ascender + room.top - ink.maxY, roomBelow = -font.descender + room.bottom + ink.minY
+        #expect(roomAbove >= EditorToolbarBadge.markRoom, "\(language.interfaceLocalization): “\(words)” has \(roomAbove) pt over its marks")
+        #expect(roomBelow >= EditorToolbarBadge.markRoom, "\(language.interfaceLocalization): “\(words)” has \(roomBelow) pt under them")
+    }
+
+    @Test func latinCapitalsKeepTheirPoint() {
+        #expect(EditorToolbarBadge.verticalPadding(of: "ALL") == (1, 1))
+        #expect(EditorToolbarBadge.verticalPadding(of: "ทั้งหมด").top > 1)
     }
 }

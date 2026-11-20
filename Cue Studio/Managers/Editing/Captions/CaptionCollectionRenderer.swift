@@ -493,12 +493,24 @@ nonisolated enum CaptionCollectionRenderer {
             spaceOut(storage, by: CGFloat(spec.wordSpacing) * pointSize)
             let manager = NSLayoutManager()
             storage.addLayoutManager(manager)
-            // Favor two balanced lines for a short sentence, while keeping the longest word whole.
+            // Favor two balanced lines for a short sentence, while keeping the longest word whole (Vietnamese counts its words by
+            // `CaptionText.balanceCount`).
             let fullWidth = marked.isEmpty && spec.wordSpacing == 0 ? measure(display, font: font) : storage.size().width
             let longest = marked.isEmpty ? (words.map { measure($0, font: font) }.max() ?? 0) : (wordWidths(pointSize).max() ?? 0)
+            // Written without spaces, the balanced width grows to end a phrase (`CaptionText.phraseEnds`): TextKit breaks such a line
+            // at any character, and « アイデアが浮かぶ / のはうれしい。 » began its second line with a particle.
+            let ends = CaptionText.phraseEnds(words, in: display)
+            func onAPhrase(_ target: CGFloat) -> CGFloat {
+                for end in ends where end < storage.length {
+                    let prefix = storage.attributedSubstring(from: NSRange(location: 0, length: end)).size().width
+                    if prefix >= target { return prefix + 0.5 }
+                }
+                return target
+            }
             // A line broken by hand goes on a new line only where the creator put it.
             let balanced = display.contains("\n") ? maxWidth
-                : words.count > spec.balanceFromWords ? max(longest + 2 * unit, fullWidth / balanceRatio) : fullWidth
+                : CaptionText.balanceCount(words, in: display) > spec.balanceFromWords
+                    ? onAPhrase(max(longest + 2 * unit, fullWidth / balanceRatio)) : fullWidth
             var width = min(maxWidth, max(1, balanced))
             let container = NSTextContainer(size: CGSize(width: width, height: .greatestFiniteMagnitude))
             container.lineFragmentPadding = 0

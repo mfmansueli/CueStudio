@@ -64,7 +64,7 @@ nonisolated struct WordEmphasis: Hashable, Sendable {
             if position > 0, breaks.contains(position - 1) {
                 line += "\n"
             } else if let previous = line.unicodeScalars.last, let first = shown.unicodeScalars.first,
-                      !(WordSegmenter.isUnspaced(previous) && WordSegmenter.isUnspaced(first)) {
+                      !WordSegmenter.joinsTight(previous, first) {
                 line += " "
             }
             let location = (line as NSString).length

@@ -93,6 +93,22 @@ struct TimelineDrawingTests {
         #expect(after.filter { !before.contains(ObjectIdentifier($0)) }.count == 1)
     }
 
+    /// A name in a language written right to left starts beside its clip's start, as time runs left to right: on the clip's whole
+    /// width the natural alignment put it at the far end, off screen (« ♪ » alone, the Arabic store pictures, 20/11).
+    @Test func aNameWrittenRightToLeftStartsAtItsClipsStart() async throws {
+        let scene = try await makeScene()
+        let index = try #require(scene.viewModel.edit.texts.firstIndex { abs($0.span.start - 300) < 1 })
+        scene.viewModel.changeEdit { $0.texts[index].text = "فكرة الفيديو الجديد" }
+        scene.show()
+        func texts(in layer: CALayer) -> [CATextLayer] {
+            let own = (layer as? CATextLayer).map { [$0] } ?? []
+            return own + (layer.sublayers ?? []).flatMap(texts(in:))
+        }
+        let named = texts(in: scene.content.layer).filter { ($0.string as? String)?.contains("فكرة") == true }
+        #expect(!named.isEmpty)
+        #expect(named.allSatisfy { $0.alignmentMode == .left })
+    }
+
     /// Picking a clip changes the clips (the picked one framed, its handles) and dims the other tracks: those are drawn again,
     /// the ruler, the cover, the hints and "+" are kept.
     @Test func pickingAClipKeepsWhatPickingDoesntChange() async throws {

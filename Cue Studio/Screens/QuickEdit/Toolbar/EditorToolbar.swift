@@ -37,10 +37,11 @@ struct EditorToolbar: View {
         // A short crossfade when the tools change.
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: context)
         .onChange(of: context) { scrollEdges = ScrollEdges() }
-        .background(Palette.bg)
-        .overlay(alignment: .top) {
+        // The line on top lies under the tools: a badge taller in a language whose marks rise over the line (Thai) reaches over it.
+        .background(alignment: .top) {
             Rectangle().fill(Palette.Editor.separator).frame(height: 0.5)
         }
+        .background(Palette.bg)
         .disabled(!viewModel.isReady || viewModel.audio.isRecordingVoiceOver)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("edit.toolbar")
@@ -89,6 +90,10 @@ struct EditorToolbar: View {
                         viewModel.toolbarScroll.scrolled(to: items.first { visible.contains($0.id) }?.id, in: context)
                     }
                     .scrollIndicators(.hidden)
+                    // A badge taller in a language whose marks rise over the line (Thai's « ทั้งหมด ») reaches over the bar's top edge,
+                    // whole: the scroll view doesn't cut it (it was cut flat there, the Thai store pictures, 20/11), and the fade's mask
+                    // below reaches past the bar above and under, so only the sides are cut.
+                    .scrollClipDisabled()
                     .onScrollGeometryChange(for: ScrollEdges.self) { geometry in
                         ScrollEdges(
                             hidesLeading: geometry.contentOffset.x > 4,
@@ -108,6 +113,7 @@ struct EditorToolbar: View {
                             ],
                             startPoint: .leading, endPoint: .trailing
                         )
+                        .padding(.vertical, -12)
                     }
                 }
             }
@@ -207,18 +213,21 @@ struct EditorToolbar: View {
                         }
                     }
                     .overlay(alignment: .topTrailing) {
-                        // Above the icon's corner, clear of the icon (the bar has room above it at every height): it says the
-                        // reach, the tool does what it always does.
+                        // Above the icon's corner, clear of the icon (the bar has room above it at every height; a taller one
+                        // reaches over the bar's edge): it says the reach, the tool does what it always does.
                         if let badge = item.scopeBadge {
-                            Text(EditorToolbarBadge.words(badge))
+                            // Taller where a language's marks rise over the line (Thai), growing upwards: the words stay put.
+                            let words = EditorToolbarBadge.words(badge), room = EditorToolbarBadge.verticalPadding(of: words)
+                            Text(words)
                                 .font(.editorGlyph(EditorGlyph.badge, weight: .heavy))
                                 .foregroundStyle(Palette.accInk)
                                 .lineLimit(1)
                                 .padding(.horizontal, EditorToolbarFit.badgePadding)
-                                .padding(.vertical, 1)
+                                .padding(.top, room.top)
+                                .padding(.bottom, room.bottom)
                                 .background(Palette.acc, in: Capsule())
                                 .fixedSize()
-                                .offset(x: 12, y: -10)
+                                .offset(x: 12, y: -10 - (room.top - 1))
                                 .accessibilityHidden(true)
                         }
                     }

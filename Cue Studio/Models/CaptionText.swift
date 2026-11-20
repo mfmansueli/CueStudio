@@ -13,7 +13,7 @@ nonisolated enum CaptionText {
         var line = ""
         for word in words where !word.isEmpty {
             if let last = line.unicodeScalars.last, let first = word.unicodeScalars.first,
-               !(WordSegmenter.isUnspaced(last) && WordSegmenter.isUnspaced(first)) {
+               !WordSegmenter.joinsTight(last, first) {
                 line += " "
             }
             line += word
@@ -30,7 +30,7 @@ nonisolated enum CaptionText {
             if index > 0, breaks.contains(index - 1) {
                 line += "\n"
             } else if let last = line.unicodeScalars.last, let first = word.unicodeScalars.first,
-                      !(WordSegmenter.isUnspaced(last) && WordSegmenter.isUnspaced(first)) {
+                      !WordSegmenter.joinsTight(last, first) {
                 line += " "
             }
             line += word
@@ -55,6 +55,41 @@ nonisolated enum CaptionText {
     /// that keep their punctuation (`WordTokenizer.displayWords`).
     static func words(in line: String, language: CueLanguage? = nil) -> [String] {
         WordTokenizer.displayWords(in: line, language: language)
+    }
+
+    /// Whether `line` is Vietnamese, which writes each syllable apart (« ý tưởng » is one word): its letters ơ and ư, or a vowel
+    /// with a mark only Vietnamese uses (Latin Extended Additional, ạ to ỹ). ê, ô, â or ă alone are French, Portuguese or Romanian too.
+    static func writesSyllablesApart(_ line: String) -> Bool {
+        line.precomposedStringWithCanonicalMapping.unicodeScalars.contains {
+            "ơưƠƯ".unicodeScalars.contains($0) || (0x1EA0...0x1EF9).contains($0.value)
+        }
+    }
+
+    /// How many words `words` (of `line`) count when a short sentence is balanced onto two lines: Vietnamese counts its syllables
+    /// two to a word, or « Có ý tưởng là tốt. » was balanced as five words onto three lines and split « ý tưởng ».
+    static func balanceCount(_ words: [String], in line: String) -> Int {
+        writesSyllablesApart(line) ? (words.count + 1) / 2 : words.count
+    }
+
+    /// Where `line`, written without spaces (Japanese, Chinese), may go on a new line between phrases: the UTF-16 offset after
+    /// each of its `words` that the next one doesn't hang on. A word hangs on the one before it when it's only punctuation or, in
+    /// Japanese, two kana at most (a particle or an ending: が, の, は, て, ます), so « アイデアが浮かぶのは » stays whole. Empty for a line
+    /// with spaces or words that don't spell it.
+    static func phraseEnds(_ words: [String], in line: String) -> [Int] {
+        guard words.count > 1, !line.contains(where: \.isWhitespace), words.joined() == line else { return [] }
+        var ends: [Int] = []
+        var offset = 0
+        for (index, word) in words.enumerated().dropLast() {
+            offset += word.utf16.count
+            if !hangs(words[index + 1]) { ends.append(offset) }
+        }
+        return ends
+    }
+
+    private static func hangs(_ word: String) -> Bool {
+        let scalars = word.unicodeScalars
+        if scalars.allSatisfy({ CharacterSet.punctuationCharacters.contains($0) || CharacterSet.symbols.contains($0) }) { return true }
+        return word.count <= 2 && scalars.allSatisfy { (0x3041...0x309F).contains($0.value) }
     }
 
     /// How long a line reads, in characters (spaces left out), for breaking lines evenly.
