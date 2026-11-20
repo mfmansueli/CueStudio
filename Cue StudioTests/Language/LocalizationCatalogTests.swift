@@ -152,4 +152,16 @@ struct LocalizationCatalogTests {
             }
         }
     }
+
+    /// The cut-out creator VoiceOver names on the editor's preview (`PersonPlaceLayer`) has its own key, apart from the Edit Profile
+    /// header "You": a language may word the two differently (pt-PT says «Sobre si» over the profile and «A sua figura» on the video).
+    @Test func theCreatorsFigureIsNamedApartFromTheProfileHeader() throws {
+        #expect(Self.strings("en")?["personPlace.you"] == "You")
+        for localization in Bundle.main.localizations where localization != "Base" && !localization.hasPrefix("en") {
+            let table = try #require(Self.strings(localization), "\(localization) has no Localizable.strings")
+            let figure = try #require(table["personPlace.you"], "\(localization) lacks personPlace.you")
+            #expect(!figure.isEmpty && figure != "You", "\(localization) left personPlace.you in English")
+            #expect(table["You"] != nil, "\(localization) lacks the profile header")
+        }
+    }
 }
