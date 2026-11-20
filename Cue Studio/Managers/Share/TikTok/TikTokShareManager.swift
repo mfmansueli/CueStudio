@@ -50,6 +50,8 @@ final class TikTokShareManager: TikTokSharing {
     private nonisolated static func responseHandler(_ deliver: @escaping @MainActor @Sendable (ShareOutcome) -> Void) -> (TikTokBaseResponse) -> Void {
         { response in
             guard let response = response as? TikTokShareResponse else { return }
+            // Sandbox diagnostics: only numeric status codes, never the callback URL or creator content.
+            print("TikTok Share Kit response: errorCode=\(response.errorCode.rawValue) shareState=\(response.shareState.rawValue)")
             let outcome = TikTokShareResult.outcome(errorCode: response.errorCode.rawValue, shareState: response.shareState.rawValue)
             Task { @MainActor in deliver(outcome) }
         }

@@ -99,12 +99,14 @@ TikTok e as demais redes seguem na folha em produção. Stories ainda não apare
      `-testTikTokShare` escolhe a rota real para o sandbox. O callback passa por `onOpenURL`/`onContinueUserActivity` em `RootView`.
    - o redirect de teste é `https://appoliumlabs.firebaseapp.com/cue`; o domínio já fornece associação para o bundle do Cue e consta no
      entitlement **apenas Debug**. A associação pública cobre todo o domínio alternativo, não apenas esse caminho.
-   - em 17/11/2026, o dono confirmou no iPhone que o TikTok abriu com o vídeo de teste. A rota efetivamente usada e o retorno ao Cue ainda precisam ser confirmados; o TikTok
-     verificou a propriedade de `https://appoliumlabs.web.app/`, que cobre as URLs da política e dos termos.
+   - em 17/11/2026, no iPhone, o TikTok abriu o vídeo e voltou ao Cue; em um retorno o Cue mostrou “Compartilhado com o TikTok”. Em outro,
+     após salvar como rascunho, o dono viu “Back to Cue” e o Cue mostrou “O TikTok não aceitou o vídeo”. Os códigos dessa resposta não foram
+     capturados: a causa ainda não está confirmada. O diagnóstico Debug registra somente os códigos numéricos do callback, sem conteúdo do criador.
+     O TikTok verificou a propriedade de `https://appoliumlabs.web.app/`, que cobre as URLs da política e dos termos.
      O arquivo público de verificação foi adicionado à versão publicada do site; sua cópia está em `tools/tiktok/`. Integrá-lo ao build do site
      na raiz em próximos deploys para não perder a verificação (o projeto do site tem alterações em andamento e não foi modificado nesta entrega).
-   - **Pendente:** confirmar que o envio usou o Share Kit e validar o retorno ao Cue no iPhone, gravar o vídeo de demonstração, enviar para
-     revisão e obter aprovação. A produção precisa da chave e esquema próprios, de um universal link adequado e da rota habilitada depois da validação.
+   - **Pendente:** capturar os códigos reais do retorno de rascunho, corrigir a interpretação comprovada, validar a fila com mais de uma rede,
+     gravar uma demonstração completa, enviar para revisão e obter aprovação. A produção precisa da chave e esquema próprios, de um universal link adequado e da rota habilitada depois da validação.
      O TikTok pede que apps móveis estejam disponíveis nas lojas; em 17/11/2026, a consulta pública pelo Apple ID do Cue não retornou resultado
      nas lojas dos EUA, Brasil, Itália e Reino Unido. Há uma avaliação excepcional para apps ainda não lançados, a critério do TikTok.
 2. **Instagram Reels / Stories** (Meta for Developers):
