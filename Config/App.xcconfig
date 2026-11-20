@@ -5,6 +5,7 @@
 
 // Identity and signing
 CODE_SIGN_ENTITLEMENTS    = Cue Studio/SupportFiles/Cue Studio.entitlements
+CODE_SIGN_ENTITLEMENTS[config=Debug] = Cue Studio/SupportFiles/Cue Studio Debug.entitlements
 CODE_SIGN_STYLE           = Automatic
 CURRENT_PROJECT_VERSION   = 1
 DEVELOPMENT_TEAM          = X5392U638Q
@@ -13,6 +14,9 @@ PRODUCT_BUNDLE_IDENTIFIER = com.cuestudioteleprompter
 // Cue's Apple ID in App Store Connect (App Information › Apple ID), for the invite message's link (Info.plist CueAppStoreID,
 // `AppStoreLink`). Empty: the message names the App Store without a link.
 CUE_APP_STORE_ID          = 6817889695
+// Public client key of the TikTok test sandbox; release is left unconfigured until TikTok approves the app.
+CUE_TIKTOK_CLIENT_KEY =
+CUE_TIKTOK_CLIENT_KEY[config=Debug] = sbawr7b0wiusbbhfcv
 PRODUCT_NAME              = $(TARGET_NAME)
 
 // Platforms
@@ -48,6 +52,8 @@ ASSETCATALOG_COMPILER_APPICON_NAME               = AppIcon
 ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO
 
 // Swift
+// The Share Kit is compiled for device validation; production keeps the existing share-sheet route.
+SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug] = $(inherited) TIKTOK_SHARE_KIT
 SWIFT_APPROACHABLE_CONCURRENCY                  = YES
 SWIFT_DEFAULT_ACTOR_ISOLATION                   = MainActor
 SWIFT_EMIT_LOC_STRINGS                          = YES

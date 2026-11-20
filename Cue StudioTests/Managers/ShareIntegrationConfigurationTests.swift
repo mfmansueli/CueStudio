@@ -23,10 +23,13 @@ struct ShareIntegrationConfigurationTests {
         #expect(ShareIntegrationConfiguration(tikTokClientKey: "key", tikTokRedirectURI: "https://cue.example/tiktok").isTikTokConfigured)
     }
 
-    @Test func theShippedBundleHasNoIDsYet() {
-        // Cue's own Info.plist carries the keys, empty: the integrations stay off until the developer accounts exist.
+    @Test func theShippedBundleHasTheMetaAppID() {
         let configuration = ShareIntegrationConfiguration.fromBundle()
-        #expect(configuration.metaAppID == nil)
+        #expect(configuration.metaAppID == "1440795130983564")
+        #if DEBUG
+        #expect(configuration.isTikTokConfigured)
+        #else
         #expect(!configuration.isTikTokConfigured)
+        #endif
     }
 }

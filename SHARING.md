@@ -52,7 +52,7 @@ exportação de vídeo.
 ## 1.1. "Share to universe" (fase A): uma exportação por envio, uma rede por vez
 
 O botão amarelo da revisão renderiza o arquivo uma vez (`ExportAction.render`: nada sai, nada conta) e a fila (`ShareQueue`) leva o **mesmo arquivo** a cada rede escolhida, pela **folha de compartilhamento do sistema**
-(`ShareIntegrationConfiguration.integrationsEnabled = false`: `ShareRouteResolver` devolve `.activitySheet` para todos). Conta **uma** exportação: quando o arquivo sai (salvo em Fotos pela opção "Also save to Photos", ou a primeira atividade
+(`ShareRouteResolver` usa o hand-off do Instagram para Reels de 3 a 60 s e a folha de compartilhamento do sistema nas outras redes). Conta **uma** exportação: quando o arquivo sai (salvo em Fotos pela opção "Also save to Photos", ou a primeira atividade
 concluída), nunca por rede; editar e reexportar dentro da fila herda a contagem (`ExportLedgerService.begin(inheritingCountFrom:)`), também com 0
 grátis sobrando (a fila já contou: não abre "Your video is ready"). Uma atividade concluída pergunta "Posted on {rede}?": só **Yes, it's live** marca a rede como postada,
 grava o `ShareRecord` (plataforma, data, tema) e acende o planeta; **Not yet** volta ao passo; cancelar a folha também. O Cue nunca afirma que algo foi publicado sem a resposta do criador.
@@ -72,7 +72,7 @@ envios com entrega.
 
 | Destino | Rota | Evidência de entrega | Sem configuração / app ausente |
 |---|---|---|---|
-| TikTok | **Share Kit** (`TikTokShareManager`, fase B: o SDK fica fora do app de lançamento, §4): salva em Fotos, manda o `localIdentifier` do asset | callback do Share Kit (`errorCode == 0` e `shareState` 20000/20015) | sem client key/redirect URI: **salvar e abrir**; sem app: folha do sistema |
+| TikTok | **Share Kit** (`TikTokShareManager`, só no teste de sandbox em Debug, §4): salva em Fotos, manda o `localIdentifier` do asset | callback do Share Kit (`errorCode == 0` e `shareState` 20000/20015) | produção e testes sem a flag: folha do sistema; sem app: folha do sistema |
 | Instagram Reels | `instagram-reels://share` + vídeo na área de transferência (`com.instagram.sharedSticker.backgroundVideo`, expira em 5 min) | **nenhuma** (a Meta não dá callback). O vídeo vai para a área de transferência local e o compositor abre com ele; **não sobe para a rede** até a pessoa tocar em compartilhar lá. Conta como saída do Cue (`pasteboardHandoff`), sem celebração | sem Meta App ID, vídeo fora de 3–60 s: salvar e abrir |
 | Instagram Stories | `instagram-stories://share?source_application=<ID>` + o mesmo item | **nenhuma** (idem) | sem Meta App ID, vídeo > 20 s: salvar e abrir |
 | YouTube / Shorts | folha do sistema (a extensão de compartilhamento do app do YouTube, quando a versão instalada tem) | atividade concluída | app ausente: folha do sistema |
@@ -85,37 +85,42 @@ criação, que não precisa de leitura; quem lê o vídeo pelo identificador é 
 acha o asset com acesso só de adição, a mudança é pedir `.readWrite` apenas na rota do Share Kit. Sem acesso a Fotos, os destinos usam a folha do
 sistema, que recebe o arquivo direto.
 
-## 4. O que falta (configuração externa) — nada abaixo está validado
+## 4. Configuração externa e validação
 
-As integrações vêm **desligadas**: as chaves em `SupportFiles/Info.plist` estão vazias e a rota cai no fallback honesto. Nenhuma credencial
-foi inventada.
+O hand-off de **Reels** está ligado com o App ID da Meta em `SupportFiles/Info.plist`: em 16/11/2026 o dono confirmou no iPhone que o Instagram abriu
+com o vídeo de teste, sem publicar. Vídeos fora de 3 a 60 s usam a folha do sistema. O Cue não recebe confirmação de que o vídeo foi publicado.
+TikTok e as demais redes seguem na folha em produção. Stories ainda não aparece no seletor e não foi validado. Em Debug,
+`-testInstagramShare` permite testar as duas rotas Instagram; `-testTikTokShare` ativa apenas o Share Kit do sandbox e mantém Reels.
 
 1. **TikTok Share Kit** (TikTok for Developers):
-   - registrar o app, adicionar o produto **Share Kit** e obter a **Client key** → `TikTokClientKey` no Info.plist **e** adicionar a mesma chave
-     em `CFBundleURLTypes › CFBundleURLSchemes`;
-   - um **universal link** do Cue (domínio com `apple-app-site-association`) registrado como redirect URI → `TikTokShareRedirectURI`, mais o
-     entitlement **Associated Domains** (`applinks:<domínio>`) em `Cue Studio.entitlements`;
-   - a aprovação do app/Share Kit pela TikTok. Sem ela o app do TikTok não devolve resultado. A TikTok só aprova apps já publicados na App Store; o FAQ
-     dela fala de uma revisão excepcional para app não lançado, mas o plano não conta com ela.
-   - **Fase B: o SDK** (decisão do dono, 01/11/2026). O Cue é lançado **sem** o `tiktok-opensdk-ios`: na fase A nada o chama, e um SDK parado não
-     entra no app. Conferido antes de tirar: código-fonte (2,9 MB no checkout, dois bundles de 20 KB no app), manifestos de privacidade sem dado
-     coletado, sem rastreio e sem API de motivo declarado, e um único arquivo do app o usava. O código da fase B fica, isolado:
-     `Managers/Share/TikTok/TikTokShareManager.swift` compila o Share Kit só com `#if TIKTOK_SHARE_KIT` (uma condição explícita: `canImport`
-     diria sim numa pasta de build que ainda guarda os módulos do SDK); sem ela, a mesma classe responde "não enviado" e o TikTok usa o fallback. `TikTokShareResult` (os códigos do Share Kit) e a rota seguem testados. **Para ligar:**
-     (1) adicionar o pacote `https://github.com/tiktok/tiktok-opensdk-ios` (2.5.0 ou mais novo da 2.x) ao alvo do app com os produtos
-     `TikTokOpenSDKCore` e `TikTokOpenShareSDK`, e `TIKTOK_SHARE_KIT` em `SWIFT_ACTIVE_COMPILATION_CONDITIONS` de `Config/App.xcconfig`; (2) voltar `LSApplicationQueriesSchemes` com `tiktoksharesdk`, `snssdk1180` e `snssdk1233` (o SDK
-     consulta esses esquemas); (3) as chaves acima; (4) `ShareIntegrationConfiguration.integrationsEnabled = true` depois da validação em aparelho.
-     O callback já entra por `onOpenURL`/`onContinueUserActivity` (`RootView`).
+   - o app Cue Studio e o sandbox **Cue Studio - Testes** foram criados na organização Appolium Labs; o Share Kit e uma conta de teste foram
+     configurados no sandbox. A chave pública do sandbox é usada só em Debug (`CUE_TIKTOK_CLIENT_KEY`); o esquema está em `Info.plist`.
+   - o SDK 2.x (`TikTokOpenSDKCore`, `TikTokOpenShareSDK`) está no projeto; sua implementação só compila em Debug, com `TIKTOK_SHARE_KIT`.
+     `-testTikTokShare` escolhe a rota real para o sandbox. O callback passa por `onOpenURL`/`onContinueUserActivity` em `RootView`.
+   - o redirect de teste é `https://appoliumlabs.firebaseapp.com/cue`; o domínio já fornece associação para o bundle do Cue e consta no
+     entitlement **apenas Debug**. A associação pública cobre todo o domínio alternativo, não apenas esse caminho.
+   - em 17/11/2026, no iPhone, o TikTok abriu o vídeo e voltou ao Cue; em um retorno o Cue mostrou “Compartilhado com o TikTok”. Em outro,
+     após salvar como rascunho, o dono viu “Back to Cue” e o Cue mostrou “O TikTok não aceitou o vídeo”. Os códigos dessa resposta não foram
+     capturados: a causa ainda não está confirmada. O diagnóstico Debug registra somente os códigos numéricos do callback, sem conteúdo do criador.
+     O TikTok verificou a propriedade de `https://appoliumlabs.web.app/`, que cobre as URLs da política e dos termos.
+     O arquivo público de verificação foi adicionado à versão publicada do site; sua cópia está em `tools/tiktok/`. Integrá-lo ao build do site
+     na raiz em próximos deploys para não perder a verificação (o projeto do site tem alterações em andamento e não foi modificado nesta entrega).
+   - **Pendente:** capturar os códigos reais do retorno de rascunho, corrigir a interpretação comprovada, validar a fila com mais de uma rede,
+     gravar uma demonstração completa, enviar para revisão e obter aprovação. A produção precisa da chave e esquema próprios, de um universal link adequado e da rota habilitada depois da validação.
+     O TikTok pede que apps móveis estejam disponíveis nas lojas; em 17/11/2026, a consulta pública pelo Apple ID do Cue não retornou resultado
+     nas lojas dos EUA, Brasil, Itália e Reino Unido. Há uma avaliação excepcional para apps ainda não lançados, a critério do TikTok.
 2. **Instagram Reels / Stories** (Meta for Developers):
-   - criar um app Meta, deixá-lo **Live**, e colocar o **App ID** em `MetaAppID`. A página de Reels exige o App ID e o app em produção.
+   - o app Meta Cue Studio foi criado e o **App ID** configurado em `MetaAppID`. Confirmar no painel da Meta se há requisitos de publicação para o compartilhamento e testar com uma conta Instagram independente antes de afirmar disponibilidade para outros criadores.
    - A página de Stories lista vídeo de fundo na tabela de formatos mas só mostra código iOS para imagem; usamos a mesma chave `backgroundVideo`
      do Reels por analogia. **Confirmar em aparelho.**
 3. **YouTube**: o app do YouTube voltou a ter extensão de compartilhamento de vídeo na versão 19.47.7 (relatado pela imprensa, **não** pela
    documentação do Google). Confirmar em aparelho; se não aparecer na folha, o destino precisa virar "salvar e abrir".
 4. **LinkedIn**: nenhuma integração pública aceita um vídeo de outro app; o vídeo é só salvo em Fotos e o Cue recomenda postar pelo app.
-5. Sem o SDK, o Info.plist não declara `LSApplicationQueriesSchemes`. O Cue não pergunta se um app está instalado: o iOS 27 depreciou `canOpenURL` ("tente abrir e trate a falha"), então o destino é tentado e, se não abre, o vídeo vai para a folha do sistema.
+5. O Info.plist declara os esquemas consultados pelo SDK do TikTok. Fora do SDK, o Cue não pergunta se um app está instalado: tenta abrir e,
+   se não abre, oferece a folha do sistema.
 
-**Validação em aparelho (pendente):** só um iPhone com TikTok, Instagram, YouTube e LinkedIn instalados e as credenciais acima mostra a
+**Validação em aparelho:** Reels abriu com o vídeo de teste no iPhone, conforme confirmação do dono em 16/11/2026. TikTok, Stories, YouTube e LinkedIn
+continuam pendentes: só um iPhone com esses apps instalados e as credenciais acima mostra a
 entrega de verdade. Os testes automáticos cobrem a contagem, as rotas, o mapeamento dos códigos do TikTok e o que o Cue escreve na área de
 transferência; **eles não provam que a plataforma recebe o vídeo** (`DemoVideoSharing`, usado por `-uiTestAppsInstalled`, só existe para ver a tela
 de envio no Simulator).

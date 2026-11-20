@@ -18,6 +18,14 @@
 				<string>cuestudio</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>sbawr7b0wiusbbhfcv</string>
+			</array>
+		</dict>
 	</array>
 	<key>CueAppStoreID</key>
 	<string>$(CUE_APP_STORE_ID)</string>
@@ -30,15 +38,21 @@
 	<key>GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED</key>
 	<false/>
 	<key>MetaAppID</key>
-	<string></string>
+	<string>1440795130983564</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>tiktoksharesdk</string>
+		<string>snssdk1180</string>
+		<string>snssdk1233</string>
+	</array>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_cue-remote._tcp</string>
 	</array>
 	<key>TikTokClientKey</key>
-	<string></string>
+	<string>$(CUE_TIKTOK_CLIENT_KEY)</string>
 	<key>TikTokShareRedirectURI</key>
-	<string></string>
+	<string>https://appoliumlabs.firebaseapp.com/cue</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

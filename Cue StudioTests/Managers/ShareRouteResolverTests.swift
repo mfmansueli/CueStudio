@@ -62,7 +62,7 @@ struct ShareRouteResolverTests {
     }
 }
 
-/// Phase A of "Share to universe": until the integrations are validated on a device, every network goes through the system share sheet.
+/// When the integration switches are off, destinations use the system share sheet; individual routes can be enabled separately.
 @Suite("ShareRouteResolver · phase A")
 struct ShareRoutePhaseATests {
     private let off = ShareIntegrationConfiguration(
@@ -78,5 +78,37 @@ struct ShareRoutePhaseATests {
     @Test func theShippingConfigurationHasThemOff() {
         #expect(!ShareIntegrationConfiguration.integrationsEnabled)
         #expect(!ShareIntegrationConfiguration.fromBundle().integrationsEnabled)
+    }
+
+    @Test func validatedReelsCanShipWithoutEnablingTheOtherIntegrations() {
+        let shipping = ShareIntegrationConfiguration(metaAppID: "123", integrationsEnabled: false, instagramReelsEnabled: true)
+        #expect(ShareRouteResolver.route(for: .reels, configuration: shipping, duration: 15) == .instagramHandoff(.reels))
+        #expect(ShareRouteResolver.route(for: .reels, configuration: shipping, duration: 61) == .activitySheet)
+        for destination in [ShareDestination.tiktok, .stories, .youtube, .shorts, .linkedin] {
+            #expect(ShareRouteResolver.route(for: destination, configuration: shipping, duration: 15) == .activitySheet)
+        }
+        let missingID = ShareIntegrationConfiguration(integrationsEnabled: false, instagramReelsEnabled: true)
+        #expect(ShareRouteResolver.route(for: .reels, configuration: missingID, duration: 15) == .activitySheet)
+    }
+
+    @Test func instagramDeviceTestLeavesOtherDestinationsOnTheShareSheet() {
+        let test = ShareIntegrationConfiguration(metaAppID: "123", instagramOnly: true)
+        #expect(ShareRouteResolver.route(for: .reels, configuration: test, duration: 15) == .instagramHandoff(.reels))
+        #expect(ShareRouteResolver.route(for: .stories, configuration: test, duration: 15) == .instagramHandoff(.stories))
+        for destination in [ShareDestination.tiktok, .youtube, .shorts, .linkedin] {
+            #expect(ShareRouteResolver.route(for: destination, configuration: test, duration: 15) == .activitySheet)
+        }
+    }
+
+    @Test func tikTokDeviceTestLeavesUnvalidatedDestinationsOnTheShareSheet() {
+        let test = ShareIntegrationConfiguration(
+            tikTokClientKey: "key", tikTokRedirectURI: "https://cue.example/tiktok", metaAppID: "123",
+            tikTokOnly: true, instagramReelsEnabled: true
+        )
+        #expect(ShareRouteResolver.route(for: .tiktok, configuration: test, duration: 15) == .shareKit)
+        #expect(ShareRouteResolver.route(for: .reels, configuration: test, duration: 15) == .instagramHandoff(.reels))
+        for destination in [ShareDestination.stories, .youtube, .shorts, .linkedin] {
+            #expect(ShareRouteResolver.route(for: destination, configuration: test, duration: 15) == .activitySheet)
+        }
     }
 }

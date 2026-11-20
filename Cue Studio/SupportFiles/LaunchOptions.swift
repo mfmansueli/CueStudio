@@ -48,6 +48,8 @@ import Foundation
 /// - `-uiTestCameraScene <RRGGBB>`: a scene of that colour where the camera's picture goes, to measure what is drawn over it (`CameraBackdrop`).
 /// - `-uiTestAppsInstalled`: with the above, the platforms' apps count as installed and take the video (`DemoVideoSharing`:
 ///   the send-off after "Share to").
+/// - `-testInstagramShare`: on a device, try the real Instagram hand-off while other destinations keep the share sheet.
+/// - `-testTikTokShare`: on a device, try TikTok's sandbox Share Kit; only the already validated Reels route stays active.
 /// - `-uiTestSky <off|serene|adrift|interstellar>`: with the above, the sky starts like that (off otherwise: an endless animation
 ///   keeps UI tests from finding the app idle).
 /// - `-uiTestRemoteConnects`: with the above, a remote "connects" right after pairing starts (UI

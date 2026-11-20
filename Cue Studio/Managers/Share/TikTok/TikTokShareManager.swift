@@ -12,10 +12,8 @@ import TikTokOpenShareSDK
 /// saved; TikTok's app reads the video from Photos itself, so Cue needs no more than the add-only access it already has
 /// (TikTok answers with a "no photo library permission" state when *its* access is missing).
 ///
-/// Phase B: compiled only with the `tiktok-opensdk-ios` package in the project and `TIKTOK_SHARE_KIT` among the app's compilation conditions
-/// (`Config/App.xcconfig`; a flag, not `canImport`, which a build folder that still holds the SDK's modules would answer yes). Cue launches
-/// without it (decision of the owner, 01/11/2026: an SDK nothing calls in phase A has no place in the app); `SHARING.md` ("Fase B") says how to
-/// put it back.
+/// The SDK implementation is compiled in Debug for sandbox validation. The shipping route remains off pending approval and device testing;
+/// `SHARING.md` records the remaining work. The explicit compilation condition avoids using a stale SDK module from a build folder.
 @MainActor
 final class TikTokShareManager: TikTokSharing {
     /// Share Kit calls back through a universal link; the request has to stay alive until it does.
@@ -52,14 +50,15 @@ final class TikTokShareManager: TikTokSharing {
     private nonisolated static func responseHandler(_ deliver: @escaping @MainActor @Sendable (ShareOutcome) -> Void) -> (TikTokBaseResponse) -> Void {
         { response in
             guard let response = response as? TikTokShareResponse else { return }
+            // Sandbox diagnostics: only numeric status codes, never the callback URL or creator content.
+            print("TikTok Share Kit response: errorCode=\(response.errorCode.rawValue) shareState=\(response.shareState.rawValue)")
             let outcome = TikTokShareResult.outcome(errorCode: response.errorCode.rawValue, shareState: response.shareState.rawValue)
             Task { @MainActor in deliver(outcome) }
         }
     }
 }
 #else
-/// Phase A ships without TikTok's SDK (decision of the owner, 01/11/2026; `SHARING.md`, "Fase B"): Share Kit is never sent, so TikTok takes its
-/// fallback (saved to Photos and TikTok opened, or the share sheet) and no callback is Cue's to read.
+/// Release keeps TikTok on the existing share-sheet route until the integration is validated and approved.
 @MainActor
 final class TikTokShareManager: TikTokSharing {
     func share(assetID: String, redirectURI: String, finished: @escaping @MainActor @Sendable (ShareOutcome) -> Void) -> Bool {
