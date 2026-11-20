@@ -6,7 +6,8 @@
 import UIKit
 
 /// What a TextKit 2 text view needs to show `TextChip`s: paragraphs with chips are laid out as `TextChipFragment`s (the rest as usual),
-/// and a line never breaks inside a chip, so "[look at camera]" moves to the next line whole instead of splitting after "look".
+/// and a line never breaks inside a chip, so "[look at camera]" moves to the next line whole instead of splitting after "look", nor inside
+/// one of the app's own words the system's dictionary splits (`WordSegmenter.breaksInsideWord`: « เทเลพร / อมพ์เตอร์ », 20/11).
 /// The text view keeps it (its layout manager only holds its delegate weakly).
 nonisolated final class TextChipLayoutDelegate: NSObject, NSTextLayoutManagerDelegate {
     func textLayoutManager(
@@ -24,6 +25,7 @@ nonisolated final class TextChipLayoutDelegate: NSObject, NSTextLayoutManagerDel
         guard let storage = (textLayoutManager.textContentManager as? NSTextContentStorage)?.textStorage else { return true }
         let offset = textLayoutManager.offset(from: textLayoutManager.documentRange.location, to: location)
         guard offset > 0, offset < storage.length else { return true }
+        if WordSegmenter.breaksInsideWord(storage.string as NSString, at: offset) { return false }
         let before = storage.attribute(TextChipAttribute.nsKey, at: offset - 1, effectiveRange: nil) as? TextChipBox
         let after = storage.attribute(TextChipAttribute.nsKey, at: offset, effectiveRange: nil) as? TextChipBox
         return before == nil || before !== after

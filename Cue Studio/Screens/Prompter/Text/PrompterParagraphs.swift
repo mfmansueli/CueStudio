@@ -40,10 +40,11 @@ struct PrompterParagraphs: View, Equatable {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// The paragraph as drawn: one even colour, so nothing in the text asks for the eye while it scrolls with the voice.
+    /// The paragraph as drawn: one even colour, so nothing in the text asks for the eye while it scrolls with the voice; the app's own
+    /// words never cut at a line's end (`WordSegmenter.keepingWordsWhole`).
     private func styled(_ paragraph: String) -> AttributedString {
         CueAttributedText.make(
-            paragraph,
+            WordSegmenter.keepingWordsWhole(paragraph),
             showsCues: settings.showsCues,
             // AI Coach cues stay small and quiet so the spoken words lead.
             cueFont: settings.font.font(size: fontSize * 0.42).weight(.bold),

@@ -1836,7 +1836,9 @@ nada de história, resultado, número ou tendência inventados).
   ideas…", falha com **Try again**, sem temas, sem Apple Intelligence (ideias de partida para escrever à mão). As ideias são escritas no idioma da
   interface: se o modelo não o escreve, ele nem é pedido e a nota diz "Apple Intelligence can’t suggest ideas in {idioma} yet. Here are starter ideas to
   write yourself."; com a Script Language num idioma que o modelo não escreve, as ideias vêm, a nota diz o motivo + "These ideas are yours to write." e
-  o botão é **Write it yourself** (§8).
+  o botão é **Write it yourself** (§8). Em Auto-detect (o padrão) vale o idioma da própria ideia, como no dock (`ScriptStarter.drafting(before:)`): uma
+  ideia em tailandês, hindi, árabe ou indonésio mostra **Write it yourself** ao lado de **✦ Draft with Ultra AI**, nunca um *Draft it now* que o Apple
+  Intelligence não escreveria nem um botão desligado (a nota com o motivo aparece quando o dock não está na Ultra AI).
 - **Do cartão ao roteiro:** *Start with it* põe o brief no campo em três linhas (título / "Angle: …" / "Open with: “…”", ≤ 200 caracteres, corta em fim de
   palavra), cursor no fim, mantém formato, rede e voz; se havia texto, toast com **Undo**. Enquanto o campo tem a ideia como veio (e nada do criador
   ficou atrás dela), o **↻ do dock** continua: passa a ideia e volta à sugestão seguinte; mudada uma letra, ela é do criador e o ↻ sai. Fechado, o
@@ -3765,7 +3767,11 @@ recusado).
 - **Selo "All"** (`EditorToolbarItem.ScopeBadge`, `EditorToolbarBadge`): numa barra de item, o que muda o vídeo inteiro (Captions, Remove
   pauses, Edit by text, Studio Voice, Format, Adjust, Skin, Filters, Background, Templates, Brand kit) leva o selo amarelo curto "ALL" ("TODOS" em português)
   acima do canto do ícone, sem cobri-lo (no canto espelhado da direita para a esquerda); ele só diz o alcance: a ferramenta faz exatamente o que faz na principal. Medido nos 20 idiomas
-  (`EditorToolbarBadgeTests`): nunca mais largo que a ferramenta mais estreita de cada altura, então nunca chega ao ícone nem ao selo da vizinha.
+  (`EditorToolbarBadgeTests`): nunca mais largo que a ferramenta mais estreita de cada altura, então nunca chega ao ícone nem ao selo da vizinha. A cápsula
+  mede a tinta das palavras e cresce para cima onde os sinais passam da linha da fonte (o ั้ de « ทั้งหมด », os acentos de « TẤT CẢ »): todo sinal fica 1,5 pt
+  dentro do amarelo, e as maiúsculas latinas mantêm o 1 pt de sempre (`EditorToolbarBadge.verticalPadding(of:)`). Um selo assim mais alto passa por cima
+  da borda de cima da barra, inteiro: a rolagem das ferramentas só corta nas laterais (o degradê), nunca em cima ou embaixo, e a linha de cima
+  da barra fica atrás das ferramentas (`EditorToolbar`).
   A primeira vez que uma ferramenta com selo é tocada numa barra de item (uma vez por ferramenta e tipo de item enquanto o editor está aberto,
   `scopeNoticesSaid`), o aviso "Vale para o vídeo todo, não só para o Clipe 2" ("Applies to the whole video, not only to %@.") aparece, sem
   bloquear; na principal, nada. VoiceOver lê "Captions, whole video".

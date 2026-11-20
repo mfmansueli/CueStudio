@@ -31,8 +31,20 @@ extension Locale {
     /// formats as English in Italy). Use for any `formatted(…)` shown in the interface.
     nonisolated static var interface: Locale {
         guard let language = InterfaceLocale.current?.language else { return .current }
+        return interface(writing: language, on: .current)
+    }
+
+    /// The interface's locale for `language` on an iPhone whose own locale is `system`: its region, and the digits chosen in
+    /// Settings › Language & Region › Numbers when the interface writes the iPhone's language (Western digits in Arabic,
+    /// « ar_SA@numbers=latn »: « قبل ٥ ساعات » and « ١× » beside timers reading « 00:19 », the Arabic store pictures, 20/11).
+    /// Another language keeps its own digits: Arabic-Indic chosen for Arabic never reaches an English interface.
+    nonisolated static func interface(writing language: Locale.Language, on system: Locale) -> Locale {
         var components = Locale.Components(languageCode: language.languageCode, script: language.script, languageRegion: language.region)
-        components.region = Locale.current.region
+        components.region = system.region
+        let chosen = Locale.Components(locale: system)
+        if let numbers = chosen.numberingSystem, chosen.languageComponents.languageCode == language.languageCode {
+            components.numberingSystem = numbers
+        }
         return Locale(components: components)
     }
 }

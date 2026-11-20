@@ -37,7 +37,9 @@ direction and whether it's written without spaces.
   once per launch and ignores `Bundle` overrides), SwiftUI reads `locale` and `layoutDirection` from
   `RootView`'s environment, and `RootView` rebuilds the screens (`.id`). Navigation that must survive
   lives in `PresentationService` (`settingsPath`), so the creator stays on Language & Region.
-  Numbers and dates use `Locale.interface` (interface language, iPhone region).
+  Numbers and dates use `Locale.interface` (interface language, iPhone region, and the digits chosen in Settings ›
+  Language & Region › Numbers when the interface writes the iPhone's language: Arabic with Western digits reads « قبل 5
+  ساعات » and « 1× », as the system's timers do; `InterfaceLocaleTests`).
 - **Voice Following:** `SpeechLanguageRequest` (the Voice Following language, else the script's,
   else detected from the script's text) → `SpeechLocaleResolver` → Apple's on-device
   `SpeechTranscriber` (the original engine, tried first for every language, so English and
@@ -367,8 +369,13 @@ Those term lists extend the table above. What the review taught, for every langu
 - Arabic: SwiftUI mirrors the layout from the environment (`layoutDirection`); directional SF
   Symbols (`chevron.forward`, `chevron.backward`) flip on their own, and nothing uses left/right
   where leading/trailing is meant. Media never mirrors: the Quick edit timelines, layer tracks and
-  video run left to right, as time does. The prompter follows the script's direction, not the
-  interface's.
+  video run left to right, as time does, and a clip's name starts beside its clip's start in every language
+  (`TimelineContentView`: a name in Arabic went to the clip's far end, off screen). The prompter follows the script's
+  direction, not the interface's.
+- Spelling kept one way across the app, decided by native reviewers (20/11): Hindi writes ज़ and फ़ with the nukta and क़, ख़, ग़
+  without (Central Hindi Directorate: « ज़्यादा », « फ़ोन », « खुद », « आखिर »), interface and idea library alike; Arabic writes
+  tanwīn as ًا (as iOS), none on a counted noun, one space in « الـ iPhone », and shadda only where it prevents a misreading
+  (« الملقّن », but « قص », « معدل »).
 - German, French and the other longer languages: labels wrap or shrink (`minimumScaleFactor`)
   instead of clipping; buttons keep their height and grow in width; chips flow (`FlowLayout`); fixed
   label widths are minimum widths.

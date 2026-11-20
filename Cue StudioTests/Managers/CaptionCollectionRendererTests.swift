@@ -298,4 +298,56 @@ struct CaptionCollectionRendererTests {
         }
         #expect(lines == ["यह तीन आते हैं", "जिन्होंने"])
     }
+
+    /// Vietnamese writes each syllable apart, so a short sentence isn't balanced as if each one were a word: « Có ý tưởng là tốt. »
+    /// (four words in five syllables) went on three lines and split « ý tưởng » (the Vietnamese store picture, 19/11).
+    @Test func aShortVietnameseSentenceIsNotBalancedBySyllables() throws {
+        let text = "Có ý tưởng là tốt."
+        let layout = try #require(CaptionCollectionRenderer.layout(text, settings: CaptionSettings(theme: .cue), frame: frame))
+        var count = 0
+        layout.manager.enumerateLineFragments(forGlyphRange: layout.manager.glyphRange(for: layout.container)) { _, _, _, _, _ in
+            count += 1
+        }
+        #expect(count == 1)
+        #expect(CaptionText.balanceCount(CaptionText.words(in: text), in: text) == 3)
+        // Decomposed marks count too; French, Portuguese and Romanian letters don't.
+        #expect(CaptionText.writesSyllablesApart(text.decomposedStringWithCanonicalMapping))
+        for other in ["Sua ideia merece ganhar vida.", "Être prêt à côté.", "Să vedem mâine."] {
+            #expect(!CaptionText.writesSyllablesApart(other), "\(other)")
+            #expect(CaptionText.balanceCount(CaptionText.words(in: other), in: other) == CaptionText.words(in: other).count)
+        }
+    }
+
+    /// A short sentence written without spaces is balanced on a phrase: TextKit breaks it at any character, and
+    /// « アイデアが浮かぶ / のはうれしい。 » began its second line with a particle (the Japanese store picture, 19/11).
+    @Test func aShortJapaneseSentenceBreaksBetweenPhrases() throws {
+        let text = "アイデアが浮かぶのはうれしい。"
+        #expect(CaptionText.phraseEnds(CaptionText.words(in: text), in: text) == [5, 10])
+        #expect(CaptionText.phraseEnds(CaptionText.words(in: "Sua ideia merece"), in: "Sua ideia merece").isEmpty)
+        let layout = try #require(CaptionCollectionRenderer.layout(text, settings: CaptionSettings(theme: .cue), frame: frame))
+        var lines: [String] = []
+        layout.manager.enumerateLineFragments(forGlyphRange: layout.manager.glyphRange(for: layout.container)) { _, _, _, glyphs, _ in
+            let characters = layout.manager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+            lines.append((layout.storage.string as NSString).substring(with: characters))
+        }
+        #expect(lines == ["アイデアが浮かぶのは", "うれしい。"])
+    }
+
+    /// A Chinese caption goes on a new line only between words: « 看着它变 / 成视频， » and « 对着提 / 词器读， » broke « 变成 » and
+    /// « 提词器 » (the Chinese store pictures, 20/11).
+    @Test func aChineseCaptionBreaksBetweenWords() throws {
+        for text in ["看着它变成视频，", "对着提词器读，", "冒出一个想法，很开心。", "用我的口吻说出来。", "看著提詞機唸稿，", "想到一個點子，很開心。"] {
+            let words = CaptionText.words(in: text)
+            let ends = Set(CaptionText.phraseEnds(words, in: text))
+            let layout = try #require(CaptionCollectionRenderer.layout(text, settings: CaptionSettings(theme: .cue), frame: frame))
+            var breaks: [Int] = []
+            layout.manager.enumerateLineFragments(forGlyphRange: layout.manager.glyphRange(for: layout.container)) { _, _, _, glyphs, _ in
+                let characters = layout.manager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+                breaks.append(NSMaxRange(characters))
+            }
+            for end in breaks.dropLast() {
+                #expect(ends.contains(end), "\(text) breaks at \(end), inside a word of \(words)")
+            }
+        }
+    }
 }

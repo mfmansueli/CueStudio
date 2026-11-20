@@ -249,6 +249,18 @@ struct ScriptStarterTests {
         #expect(scenario.starter.drafting(before: "Carnival in Salvador") == .unavailable(.languageNotSupported(.thai)))
     }
 
+    /// Find inspiration's "Draft it now" asks about the idea it would send, as the dock does: on Auto-detect a Thai idea is one Apple
+    /// Intelligence can't draft (the sheet offered it, 20/11), an English one is.
+    @Test func anInspirationIdeaIsToldInItsOwnLanguage() {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        scenario.writer.languagesNotWritten = ["th"]
+        let thai = ThemeIdea(title: Self.thaiIdea, kind: "Story", length: .minute1, niche: .lifestyle)
+        let english = ThemeIdea(title: "Why I quit coffee for thirty days", kind: "Story", length: .minute1, niche: .lifestyle)
+        #expect(scenario.starter.drafting(before: FindInspirationViewModel.writingText(of: thai)) == .unavailable(.languageNotSupported(.thai)))
+        #expect(scenario.starter.drafting(before: FindInspirationViewModel.writingText(of: english)).isAvailable)
+    }
+
     /// An answered comment is drafted in the comment's language, not in the English Cue wraps it in.
     @Test func anAnsweredCommentIsReadInItsOwnLanguage() {
         let scenario = makeScenario()

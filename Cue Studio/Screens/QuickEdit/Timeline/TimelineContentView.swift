@@ -775,6 +775,10 @@ final class TimelineContentView: UIView {
         text.contentsScale = scale
         text.truncationMode = .end
         text.isWrapped = false
+        // Time runs left to right in every language, and a name starts beside its clip's start: a name in Arabic or Hebrew on
+        // the clip's whole width went to its far end, off screen, by the natural alignment (« ♪ » alone, the Arabic store
+        // pictures, 20/11).
+        text.alignmentMode = .left
         let measured = attributed.size()
         text.frame = CGRect(x: 0, y: 0, width: ceil(measured.width) + 1, height: ceil(measured.height))
         return text

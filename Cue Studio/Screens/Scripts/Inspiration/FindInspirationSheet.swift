@@ -78,9 +78,21 @@ struct FindInspirationSheet: View {
     /// Apple Intelligence can write ideas now.
     private var hasAI: Bool { ideasDrafting.isAvailable }
 
-    /// "Draft it now" can draft with Apple Intelligence (a Script Language the model doesn't write can't; on Auto-detect the idea's own
-    /// language is told when it is sent). Ultra has a button of its own, never this one.
-    private var canDraft: Bool { starter.appleDrafting.isAvailable }
+    /// Whether "Draft it now" can draft `idea` with Apple Intelligence: in the Script Language when one is set, otherwise in the idea's own
+    /// language (on Auto-detect, the app's default, a Thai idea offered "Draft it now", which Apple Intelligence can't write: the owner,
+    /// 20/11/2026). What it can't draft offers "Write it yourself" beside Ultra's own button, never a switched-off one.
+    private func drafting(_ idea: ThemeIdea?) -> DraftingAvailability {
+        starter.drafting(before: idea.map(FindInspirationViewModel.writingText(of:)))
+    }
+
+    private func canDraft(_ idea: ThemeIdea?) -> Bool { drafting(idea).isAvailable }
+
+    /// Why the ideas on show can't be drafted, when it is their language (the Script Language's, or on Auto-detect the shown idea's own).
+    /// Nothing while the dock writes with Ultra AI: it writes them.
+    private var languageCause: DraftingAvailability.Cause? {
+        guard !starter.writesWithUltra, let cause = drafting(viewModel.idea).cause, cause.isLanguage else { return nil }
+        return cause
+    }
 
     var body: some View {
         ScrollView {
@@ -164,8 +176,8 @@ struct FindInspirationSheet: View {
                 CueIconView(Self.icon, size: noteIconSize).alignmentGuide(.firstTextBaseline) { $0.height * 0.92 }
             }
             .padding(.top, 14)
-        } else if let cause = starter.dockDrafting.cause, cause.isLanguage {
-            // The ideas come, but the Script Language is one Apple Intelligence can't draft in: they are to write by hand.
+        } else if let cause = languageCause {
+            // The ideas come, but in a language Apple Intelligence can't draft in: they are to write by hand.
             note(
                 text: Text(verbatim: cause.reason + " " + String(localized: "These ideas are yours to write.")),
                 identifier: "inspiration.languageNote"
@@ -468,7 +480,7 @@ struct FindInspirationSheet: View {
             if let idea { writeNow(idea) }
         } label: {
             Group {
-                if canDraft {
+                if canDraft(idea) {
                     HStack(spacing: 6) {
                         Text(verbatim: "✦").accessibilityHidden(true)
                         Text("Draft it now")
@@ -478,7 +490,7 @@ struct FindInspirationSheet: View {
                 }
             }
             .cueFont(.subheadline, weight: .semibold)
-            .foregroundStyle(canDraft ? Palette.aiText : Palette.ink)
+            .foregroundStyle(canDraft(idea) ? Palette.aiText : Palette.ink)
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, 12)
@@ -491,7 +503,7 @@ struct FindInspirationSheet: View {
             let frame = proxy.frame(in: .global)
             return CGPoint(x: frame.midX, y: frame.midY)
         } action: { writeCenter = $0 }
-        .accessibilityHint(Text(writeNowHint))
+        .accessibilityHint(Text(writeNowHint(idea)))
         .accessibilityIdentifier("inspiration.writeNow")
     }
 
@@ -546,8 +558,8 @@ struct FindInspirationSheet: View {
         writeNow(idea, engine: .ultra)
     }
 
-    private var writeNowHint: LocalizedStringKey {
-        canDraft ? "Drafts it now. Change anything after." : "Opens a blank draft with this idea as its title."
+    private func writeNowHint(_ idea: ThemeIdea?) -> LocalizedStringKey {
+        canDraft(idea) ? "Drafts it now. Change anything after." : "Opens a blank draft with this idea as its title."
     }
 
     /// The next idea: the card leaves `towards` a side (thrown there by a drag, or tapped away to the leading side), with the sparkles and
@@ -580,7 +592,7 @@ struct FindInspirationSheet: View {
     private func writeNow(_ idea: ThemeIdea, engine: ScriptEngine = .apple) {
         notifications.recordUse(.ideas)
         dismiss()
-        guard engine == .ultra || canDraft else {
+        guard engine == .ultra || canDraft(idea) else {
             viewModel.willWrite(idea)
             // Not `starter.writeByHand`, which empties the composer: the creator's own draft stays where it was.
             // The creator's own platform: the dock's choices are the dock's (A23).
