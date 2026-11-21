@@ -53,6 +53,12 @@ struct ReadyToTravelView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 10)
             }
+            // Save video with Photos refused: the way to turn it on, here where it was asked (the review under this cover has the same card).
+            if review.photosDenied {
+                PhotosDeniedCard { review.photosDenied = false }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 10)
+            }
             exportsCard(left: review.exportsLeft).padding(.horizontal, 16)
             invite
             buttons

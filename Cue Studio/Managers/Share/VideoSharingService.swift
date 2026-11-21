@@ -25,8 +25,8 @@ final class VideoSharingService: VideoSharing {
         self.configuration = configuration
     }
 
-    func route(for destination: ShareDestination, duration: TimeInterval) -> ShareRoute {
-        ShareRouteResolver.route(for: destination, configuration: configuration, duration: duration)
+    func route(for destination: ShareDestination, duration: TimeInterval, hasPostText: Bool) -> ShareRoute {
+        ShareRouteResolver.route(for: destination, configuration: configuration, duration: duration, hasPostText: hasPostText)
     }
 
     func send(

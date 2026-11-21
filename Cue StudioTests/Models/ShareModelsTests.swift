@@ -18,6 +18,39 @@ struct ShareModelsTests {
         #expect(ActivityResult(activityType: "a", completed: true, error: CocoaError(.fileReadUnknown)) == .failed)
     }
 
+    /// Cue went to the background while the sheet was up: a sheet dismissed after that is the creator coming back from an app (Instagram's
+    /// extension never finishes). A finished activity or an error still say what they are.
+    @Test func aSheetLeftForAnAppIsToldFromACancelledOne() {
+        #expect(ActivityResult(activityType: nil, completed: false, error: nil, leftCue: true) == .wentToAnotherApp)
+        let instagram = "com.burbn.instagram.shareextension"
+        #expect(ActivityResult(activityType: instagram, completed: false, error: nil, leftCue: true) == .wentToAnotherApp)
+        #expect(ActivityResult(activityType: "a", completed: true, error: nil, leftCue: true) == .completed(activityType: "a"))
+        #expect(ActivityResult(activityType: nil, completed: false, error: CocoaError(.fileReadUnknown), leftCue: true) == .failed)
+    }
+
+    /// In a queue, coming back from an app the sheet opened is a hand-off: Cue asks "Posted on …?".
+    @Test func aQueueAsksAfterAnAppTheSheetOpened() {
+        #expect(ShareHandoffResult(.wentToAnotherApp) == .handedOff)
+        #expect(ShareHandoffResult(.cancelled) == .cancelled)
+        #expect(ShareHandoffResult(.completed(activityType: "com.apple.UIKit.activity.AirDrop")) == .elsewhere)
+    }
+
+    /// Only a finished activity, or Instagram's extension (it never finishes) taking the creator into Instagram, is a delivery.
+    @Test func whatTheLedgerCountsFromASheet() {
+        #expect(ActivityResult.completed(activityType: "a").deliveryEvidence(to: .tiktok) == .activity(type: "a"))
+        #expect(ActivityResult.wentToAnotherApp.deliveryEvidence(to: .reels) == .activity(type: nil))
+        #expect(ActivityResult.wentToAnotherApp.deliveryEvidence(to: .tiktok) == nil)
+        #expect(ActivityResult.wentToAnotherApp.deliveryEvidence(to: nil) == nil)
+        #expect(ActivityResult.cancelled.deliveryEvidence(to: .reels) == nil)
+    }
+
+    @Test func onlyInstagramsExtensionStaysOpen() {
+        #expect(ShareDestination.reels.keepsItsExtensionOpen)
+        #expect(ShareDestination.stories.keepsItsExtensionOpen)
+        #expect(!ShareDestination.tiktok.keepsItsExtensionOpen)
+        #expect(!ShareDestination.linkedin.keepsItsExtensionOpen)
+    }
+
     @Test func aDestinationRecognizesItsOwnShareExtension() {
         #expect(ShareDestination.youtube.matches(activityType: "com.google.ios.youtube.ShareExtension"))
         #expect(ShareDestination.shorts.matches(activityType: "com.google.ios.youtube.ShareExtension"))

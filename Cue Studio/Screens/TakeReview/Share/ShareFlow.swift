@@ -7,8 +7,9 @@ import Foundation
 import UIKit
 
 /// "Share to universe" (8.1), from the networks to the last "Posted on {network}?": pick the networks, export once (and save to Photos when asked),
-/// then take them one at a time through the system share sheet. Cue only knows what the creator tells it: **Yes, it's live** is what makes a network
-/// posted, and what lights its planet. Phase A: the system share sheet for every network (`ShareIntegrationConfiguration.integrationsEnabled`).
+/// then take them one at a time, each by its route (`ShareRoute`): the system share sheet, or the app opened with the video (Instagram's Reels
+/// composer). Cue only knows what the creator tells it: whatever the route, it asks "Posted on {network}?" as the creator comes back, and **Yes, it's
+/// live** is what makes a network posted, and what lights its planet.
 @MainActor
 @Observable
 final class ShareFlow {
@@ -24,6 +25,9 @@ final class ShareFlow {
     var caption = ""
     /// The networks the creator said were live, in this run of the queue (the queue itself goes once all are posted).
     private(set) var live: [ShareDestination] = []
+    /// The network whose app has the video now, until the creator answers "Posted on {network}?" (or it came back unsent). Its hand-off may
+    /// take the post text along (`TakeReviewViewModel.queueCaption`), and nothing else may write the pasteboard meanwhile.
+    private(set) var handing: ShareDestination?
 
     /// The file the networks share.
     private(set) var video: ExportedVideo?
@@ -56,7 +60,8 @@ final class ShareFlow {
         // The first video ever shared isn't copied into Photos unless asked: one export, counted when the post happens, not a second copy
         // the creator didn't choose. From then on, the switch starts on as before.
         alsoSavesToPhotos = milestones.shares > 0
-        review.queueInterceptor = { [weak self] destination, result in self?.sheetEnded(for: destination, result: result) ?? false }
+        review.queueInterceptor = { [weak self] destination, result in self?.handoffEnded(for: destination, result: result) ?? false }
+        review.queueCaption = { [weak self] in self?.handing == nil ? nil : self?.caption }
         review.queueOperation = { [weak self] in self?.queue?.operationID }
         review.queueResumes = { [weak self] in await self?.start() }
     }
@@ -69,6 +74,9 @@ final class ShareFlow {
     var current: ShareQueueItem? { queue?.current }
 
     var canStart: Bool { !picked.isEmpty && !isStarting }
+
+    /// The explanation's networks: only those left to post. A network already live isn't explained again, nor started with.
+    var explainerNetworks: [ShareDestination] { queue?.items.filter { $0.state != .posted }.map(\.network) ?? [] }
 
     func isPicked(_ network: ShareDestination) -> Bool { picked.contains(network) }
 
@@ -147,24 +155,40 @@ final class ShareFlow {
         step = .step(current.network)
     }
 
-    /// "Caption copied" and "Copy again".
-    func copy() { copies(caption) }
+    /// "Caption copied" and "Copy again". A video with no post text copies nothing: the creator's pasteboard stays as it was.
+    func copy() {
+        guard !caption.isEmpty else { return }
+        copies(caption)
+    }
 
-    /// "Send to TikTok": the system share sheet with the file; the sheet closes first, and comes back when the share sheet ends.
+    /// "Send to TikTok": the share sheet with the file, or the app opened with it (`ShareRoute`); the step closes first, and the flow comes back
+    /// when the hand-off ends.
     func send(to network: ShareDestination) async {
         guard let video else { return }
         copy()
+        handing = network
         step = nil
         try? await Task.sleep(for: settle)
         await review.send(video, to: network)
     }
 
-    /// The share sheet of a queue's network ended: a finished one asks "Posted on {network}?", a cancelled one goes back to the step.
-    private func sheetEnded(for network: ShareDestination, result: ActivityResult) -> Bool {
+    /// The hand-off of a queue's network ended, whatever its route. One that left Cue asks "Posted on {network}?": the sheet is up when the
+    /// creator comes back (◀ Cue Studio) from the app. One that went to AirDrop, Files or Messages, was cancelled, or failed goes back to the step
+    /// (the review says a failure).
+    private func handoffEnded(for network: ShareDestination, result: ShareHandoffResult) -> Bool {
         guard let queue, queue.current?.network == network else { return false }
+        if result != .handedOff { handing = nil }
         Task { @MainActor in
             try? await Task.sleep(for: settle)
-            if case .completed = result { step = .confirm(network) } else { step = .step(network) }
+            switch result {
+            case .handedOff:
+                step = .confirm(network)
+            case .elsewhere:
+                step = .step(network)
+                toast.show(String(localized: "Shared · \(network.platform.label) still waits"))
+            case .cancelled, .failed:
+                step = .step(network)
+            }
         }
         return true
     }
@@ -175,24 +199,30 @@ final class ShareFlow {
         let topic = library.script(id: take.scriptID)?.topic
         // The milestone it reaches is told by the send-off (`MilestoneService.dueMilestone`), once the queue is done.
         milestones.recordShare(of: take.id, platform: network.platform, topic: topic)
+        handing = nil
         if !live.contains(network) { live.append(network) }
         queues.markPosted(takeID: take.id, network: network)
         advance()
     }
 
     /// "Not yet": back to its step, where it can be sent again or left for later.
-    func notYet(_ network: ShareDestination) { step = .step(network) }
+    func notYet(_ network: ShareDestination) {
+        handing = nil
+        step = .step(network)
+    }
 
     /// "Post later": this network waits, the next one comes up.
     func postLater(_ network: ShareDestination) {
+        handing = nil
         queues.postLater(takeID: review.takeID, network: network)
         advance()
     }
 
-    /// ✕: whatever is left goes to later, and the card brings it back.
+    /// ✕ or a swipe down: the queue pauses where it is. The current network stays next, and the Continue posting card brings it back (on the review
+    /// once "Ready to travel" closes, on Scripts and Takes, and in the notification a day later).
     func close() {
+        handing = nil
         guard queue != nil else { step = nil; return }
-        queues.moveRestToLater(takeID: review.takeID)
         step = nil
         toast.show(String(localized: "Saved · continue anytime"))
     }
@@ -202,7 +232,7 @@ final class ShareFlow {
         onEditFirst()
     }
 
-    /// The sheet went away. Only the creator's swipe down leaves the rest of the queue for later: when Cue took the sheet away itself (Send,
+    /// The sheet went away. Only the creator's swipe down pauses the queue (`close`): when Cue took the sheet away itself (Send,
     /// Edit first, the last network), the step is already gone, and the system's word of it, which an iPhone gives as the sheet finishes
     /// leaving, changes nothing.
     func sheetDismissed() {

@@ -5,13 +5,16 @@
 
 import SwiftUI
 
-/// 8.1 · Post to {network}: "1 OF 3", the bar, what to do there (the caption is copied and can be edited, the captions are in the video, the share
-/// sheet), the "◀ Cue" reminder, and **Send to {app}**, **Edit first**, **Post later**. Post later is a menu: a reminder tonight, tomorrow or at a
-/// time the creator picks, or none; every choice leaves the network for later, as before.
+/// 8.1 · Post to {network}: "1 OF 3", the bar, what to do there (the caption is copied and can be edited, the captions are in the video, and what
+/// Send does by its route: the share sheet, or the app opening), the way back to Cue as iOS draws it, and **Send to {app}**, **Edit first**,
+/// **Post later**. Post later is a menu: a reminder tonight, tomorrow or at a time the creator picks, or none; every choice leaves the network for
+/// later, as before.
 struct ShareQueueStep: View {
     @Bindable var flow: ShareFlow
     let queue: ShareQueue
     let network: ShareDestination
+    /// How Send gets the video there (`TakeReviewViewModel.route(for:)`).
+    let route: ShareRoute
     let hasCaptions: Bool
     /// Captions were asked for and the video has none: why, so the network isn't sent a video the creator thinks is captioned.
     var missingCaptions: String?
@@ -121,14 +124,17 @@ struct ShareQueueStep: View {
 
     private var checklist: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "checkmark").cueFont(15, weight: .bold).foregroundStyle(Palette.successText).frame(width: 20)
-                Text("Caption copied · paste it in \(network.platform.label)").cueFont(16).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                Button("Copy again") { flow.copy() }
-                    .cueFont(15).foregroundStyle(Palette.aiText)
-                    .accessibilityIdentifier("shareFlow.copyAgain")
+            // A video with no post text (a freestyle take) copies nothing, so it doesn't say so: the field below takes one.
+            if !flow.caption.isEmpty {
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: "checkmark").cueFont(15, weight: .bold).foregroundStyle(Palette.successText).frame(width: 20)
+                    Text("Caption copied · paste it in \(network.platform.label)").cueFont(16).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    Button("Copy again") { flow.copy() }
+                        .cueFont(15).foregroundStyle(Palette.aiText)
+                        .accessibilityIdentifier("shareFlow.copyAgain")
+                }
             }
             TextField("Post caption", text: $flow.caption, axis: .vertical)
                 .cueFont(15)
@@ -150,11 +156,36 @@ struct ShareQueueStep: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("shareFlow.missingCaptions")
             }
-            row("arrow.up.right", Palette.ink2, "In the share sheet, tap \(network.platform.label)")
+            sendRows
         }
         .padding(16)
         .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .padding(.horizontal, Metrics.gutter)
+    }
+
+    /// What Send does, as it happens on the iPhone (checked on an iPhone 15 Pro, 21/11/2026): the share sheet shows a few apps and keeps the
+    /// rest behind More, at the end of the row; Instagram opens straight into Reels, after iOS asks whether it may paste what Cue left for it.
+    @ViewBuilder
+    private var sendRows: some View {
+        let app = network.appName
+        switch route {
+        case .activitySheet:
+            row("arrow.up.right", Palette.ink2, "In the share sheet, tap \(app)")
+            hint("Don’t see \(app)? Swipe to the end, tap More")
+        case .instagramHandoff, .shareKit:
+            row("arrow.up.right", Palette.ink2, "\(app) opens with your video")
+            if case .instagramHandoff = route { hint("When \(app) asks, tap Allow Paste") }
+        case .saveAndOpen, .saveOnly:
+            row("arrow.up.right", Palette.ink2, "Saved to Photos · pick the video in \(app)")
+        }
+    }
+
+    /// A line under a row, for the detail that only matters if the iPhone does it.
+    private func hint(_ text: LocalizedStringKey) -> some View {
+        Text(text).cueFont(.subheadline).foregroundStyle(Palette.ink2)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.leading, 32)
+            .padding(.top, -6)
     }
 
     private func row(_ symbol: String, _ tint: Color, _ text: LocalizedStringKey) -> some View {
@@ -165,18 +196,16 @@ struct ShareQueueStep: View {
         }
     }
 
-    /// "After posting, tap ◀ Cue at the top left. We'll open Reels next." (the last one: "… to finish.")
+    /// "After posting, tap ◀ Cue Studio at the top left. We'll open Reels next." (the last one: "… to finish."), beside the way back as iOS
+    /// draws it in the other app: the app's name, small, under the clock, with no button around it.
     private var reminder: some View {
         HStack(spacing: 12) {
-            Text("◀ Cue")
-                .cueFont(13, weight: .bold).foregroundStyle(Palette.ink)
-                .padding(.horizontal, 10).padding(.vertical, 4).frame(minHeight: 28)
-                .background(Palette.surface3, in: Capsule())
+            backLink
             Group {
                 if let next = queue.next, next.network != network {
-                    Text("After posting, tap ◀ Cue at the top left. We'll open \(Text(next.network.platform.label).foregroundStyle(Palette.accText)) next.")
+                    Text("After posting, tap ◀ Cue Studio at the top left. Cue opens \(Text(next.network.platform.label).foregroundStyle(Palette.accText)) next.")
                 } else {
-                    Text("After posting, tap ◀ Cue at the top left. We'll come back to finish.")
+                    Text("After posting, tap ◀ Cue Studio at the top left to come back and finish.")
                 }
             }
             .cueFont(15, weight: .semibold)
@@ -188,5 +217,23 @@ struct ShareQueueStep: View {
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Palette.acc.opacity(0.45), lineWidth: 1))
         .padding(.horizontal, Metrics.gutter)
         .accessibilityElement(children: .combine)
+    }
+
+    /// The corner of the other app's screen: the clock, and under it "◀ Cue Studio" in the status bar's small type. A picture (the text beside it
+    /// says the same), so VoiceOver skips it.
+    private var backLink: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: "9:41").cueFont(14, weight: .semibold)
+            // iOS's own breadcrumb: a small triangle and the app's name, mirrored in a right-to-left language as the status bar is.
+            HStack(spacing: 2) {
+                Image(systemName: "arrowtriangle.backward.fill").cueFont(7, weight: .bold)
+                Text(verbatim: "Cue Studio").cueFont(11, weight: .medium)
+            }
+        }
+        .foregroundStyle(Palette.ink)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(Palette.surface3, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .accessibilityHidden(true)
     }
 }

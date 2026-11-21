@@ -25,10 +25,10 @@ struct VideoSharingServiceTests {
 
     @Test func theRouteFollowsWhatIsConfiguredAndTheVideo() {
         let (service, _, _, _) = makeService()
-        #expect(service.route(for: .tiktok, duration: 30) == .shareKit)
-        #expect(service.route(for: .tiktok, duration: 2) == .saveAndOpen)
+        #expect(service.route(for: .tiktok, duration: 30, hasPostText: false) == .shareKit)
+        #expect(service.route(for: .tiktok, duration: 2, hasPostText: false) == .saveAndOpen)
         let (bare, _, _, _) = makeService(configuration: ShareIntegrationConfiguration())
-        #expect(bare.route(for: .tiktok, duration: 30) == .saveAndOpen)
+        #expect(bare.route(for: .tiktok, duration: 30, hasPostText: false) == .saveAndOpen)
     }
 
     @Test func shareKitSendsTheSavedAssetAndWaitsForTheCallback() async {

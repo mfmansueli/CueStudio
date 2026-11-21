@@ -55,8 +55,10 @@ final class TakeReviewViewModel {
     private(set) var savedOperations: Set<UUID> = []
     /// Counts Save's trips to Photos that arrived, for its ✓ on the screen.
     private(set) var savesToPhotos = 0
-    /// "Share to universe" hears how a share sheet ended for a network it sent (true: handled, so no send-off is played here).
-    @ObservationIgnored var queueInterceptor: ((ShareDestination, ActivityResult) -> Bool)?
+    /// "Share to universe" hears how a network's hand-off ended, by any route (true: the queue handles it; only its "Yes, it's live" celebrates).
+    @ObservationIgnored var queueInterceptor: ((ShareDestination, ShareHandoffResult) -> Bool)?
+    /// The post text the queue's step copied (maybe edited), which the route must not wipe (`route(for:)`). Nil outside a queue.
+    @ObservationIgnored var queueCaption: () -> String? = { nil }
     /// The queue that edits are made for: re-exporting inside it costs no second export.
     @ObservationIgnored var queueOperation: () -> UUID? = { nil }
     /// "Share to universe" starts its queue again, once a purchase gave back the export it waited for.
@@ -314,34 +316,11 @@ final class TakeReviewViewModel {
 
     var isPro: Bool { tier().isPro }
 
-    /// The quality the video is made in: 4K only with Pro, on every way out (Save, Share, Try again, a queue's network, a file made again), so
-    /// a plan that ended after 4K was picked exports in 1080p. The take and its edit keep the recording's resolution: only the file is smaller.
-    var exportQuality: ExportQuality { quality == .uhd4K && !isPro ? .hd1080 : quality }
-
-    /// A 4K recording without Pro: Export options say it exports in 1080p.
-    var exportsFourKRecordingInHD: Bool { take?.resolution == .uhd4K && !isPro }
-
-    /// Only a 4K recording has a quality to choose: a 1080p or 720p one is never made larger, so Export options show its own resolution
-    /// and nothing about Pro (a "4K · Pro" there would offer something the file can't have).
-    var choosesQuality: Bool { take?.resolution == .uhd4K }
-
-    /// "1080p": what a recording that has no choice exports in.
-    var recordedResolutionLabel: String { take?.resolution.label ?? ExportQuality.hd1080.label }
-
     /// 4K keeps the recording's resolution (a 1080p take isn't upscaled); 1080p scales 4K down.
     /// About 2.2 MB a second at 1080p and 6.5 at 4K (the export's HEVC), for the space check.
     private func estimatedMegabytes(of take: Take) -> Double {
         let perSecond = exportQuality == .uhd4K && take.resolution == .uhd4K ? 6.5 : 2.2
         return max(1, ((take.edit?.editedDuration ?? take.duration) * perSecond).rounded())
-    }
-
-    /// The short side the export scales down to (a 4K recording in 1080p); nil keeps the crop's own.
-    func outputShortSide(for take: Take) -> CGFloat? {
-        take.resolution == .uhd4K && exportQuality == .hd1080 ? ExportQuality.hd1080.shortSide : nil
-    }
-
-    func outputResolutionLabel(for take: Take) -> String {
-        exportQuality == .uhd4K || take.resolution != .uhd4K ? take.resolution.label : exportQuality.label
     }
 
     /// The Quality picker. 4K without Pro isn't picked: "4K export is Cue Pro" asks first. Only the 4K file is Pro; the editor's creative tools
@@ -458,10 +437,15 @@ final class TakeReviewViewModel {
         exportFailure = ExportFailure(error: error, action: action)
     }
 
-    /// **Try again** on the export's card: the same export, from the start.
+    /// **Try again** on the export's card: the same export, from the start. A queue's failed start starts the queue again: the export alone would
+    /// save to Photos and stop, with the networks picked still waiting.
     func retryFailedExport() async {
         guard let failure = exportFailure else { return }
         exportFailure = nil
+        if case .prepare = failure.action, let queueResumes {
+            await queueResumes()
+            return
+        }
         await export(failure.action)
     }
 
@@ -710,7 +694,7 @@ final class TakeReviewViewModel {
     }
 
     private func share(_ operation: ExportOperation, of take: Take, to destination: ShareDestination) async throws {
-        var route = sharing.route(for: destination, duration: take.edit?.editedDuration ?? take.duration)
+        var route = self.route(for: destination)
         guard route != .activitySheet else {
             presentActivity(for: operation, destination: destination)
             return
@@ -749,8 +733,9 @@ final class TakeReviewViewModel {
         finishHandoff(outcome, destination: destination, route: route, operationID: operation.id)
     }
 
-    /// What the hand-off came to, now or when the platform called back. Only `.delivered` counts and celebrates; `.opened`
-    /// is told as exactly that.
+    /// What the hand-off came to, now or when the platform called back. Outside a queue only `.delivered` celebrates, and `.opened` is told as
+    /// exactly that. Inside one, every hand-off that left Cue goes to the queue, which asks "Posted on {network}?" as the creator comes back:
+    /// TikTok's "received" (or its draft) is not a post.
     private func finishHandoff(_ outcome: ShareOutcome, destination: ShareDestination, route: ShareRoute, operationID: UUID) {
         guard let take = takes.take(id: takeID), let operation = ledger.operation(id: operationID) else { return }
         let label = destination.platform.label
@@ -758,15 +743,17 @@ final class TakeReviewViewModel {
         case .delivered(let evidence):
             recordDelivery(evidence, operation: operation, take: take)
             showsShareSheet = false
+            if queueInterceptor?(destination, .handedOff) == true { return }
             celebration = .sentOff(exported(take, operation: operation), [destination])
             announce(ExportMessages.shared(with: label, left: exportsLeft, limit: freeExportLimit))
         case .pending:
             showsShareSheet = false
+            _ = queueInterceptor?(destination, .handedOff)
         case .opened:
             showsShareSheet = false
             if route.needsPhotosCopy {
-                // Saved, and the app is open for the creator to pick it.
-                celebration = .readyToTravel(exported(take, operation: operation))
+                // Saved, and the app is open for the creator to pick it. A queue is already on "Ready to travel".
+                if queueInterceptor?(destination, .handedOff) != true { celebration = .readyToTravel(exported(take, operation: operation)) }
                 announce(ExportMessages.ready(on: destination.platform.label, left: exportsLeft, limit: freeExportLimit))
             } else {
                 // Instagram: the video left Cue (on the pasteboard, with the composer open), which counts. Whether it read it, or
@@ -774,10 +761,12 @@ final class TakeReviewViewModel {
                 recordDelivery(.pasteboardHandoff, operation: operation, take: take)
                 phase = .delivering(destination)
                 toast.show(ExportMessages.opened(label, left: exportsLeft, limit: freeExportLimit))
+                _ = queueInterceptor?(destination, .handedOff)
             }
         case .cancelled:
             phase = .cancelled
-            toast.show(String(localized: "Sharing cancelled"))
+            // A queue goes back to the network's step, which says it all.
+            if queueInterceptor?(destination, .cancelled) != true { toast.show(String(localized: "Sharing cancelled")) }
         case .unavailable:
             // Not there after all (or it wouldn't open): the share sheet takes the file.
             toast.show(String(localized: "\(label) isn’t on this iPhone · Pick another app"), kind: .problem)
@@ -785,6 +774,7 @@ final class TakeReviewViewModel {
         case .failed:
             phase = .failed
             toast.show(String(localized: "\(label) didn’t take the video"), kind: .problem)
+            _ = queueInterceptor?(destination, .failed)
         }
     }
 
@@ -800,8 +790,12 @@ final class TakeReviewViewModel {
         guard handledActivities.insert(share.id).inserted,
               let operation = ledger.operation(id: share.operationID), let take = takes.take(id: operation.takeID) else { return }
         // A network of a "Share to universe" queue: a finished sheet is a delivery, and the queue asks whether it went live.
-        if case .completed(let type) = result { recordDelivery(.activity(type: type), operation: operation, take: take) }
-        if let destination = share.destination, queueInterceptor?(destination, result) == true { return }
+        if let evidence = result.deliveryEvidence(to: share.destination) { recordDelivery(evidence, operation: operation, take: take) }
+        if let destination = share.destination, queueInterceptor?(destination, ShareHandoffResult(result)) == true {
+            // The queue goes back to the network's step; a failure is said there too, with the way out (Send again).
+            if result == .failed { toast.show(String(localized: "Couldn’t share · Try again"), kind: .problem) }
+            return
+        }
         switch result {
         case .completed(let type):
             showsShareSheet = false
@@ -811,7 +805,7 @@ final class TakeReviewViewModel {
             } else {
                 announce(ExportMessages.shared(with: nil, left: exportsLeft, limit: freeExportLimit))
             }
-        case .cancelled:
+        case .cancelled, .wentToAnotherApp:
             phase = .cancelled
         case .failed:
             phase = .failed
@@ -819,13 +813,13 @@ final class TakeReviewViewModel {
         }
     }
 
-    /// The video provably left Cue: the ledger counts the operation (once), the take is "shared", and a sponsored video
-    /// puts "#ad" on the pasteboard.
+    /// The video provably left Cue: the ledger counts the operation (once), the take is "shared", and a sponsored video puts "#ad" on the
+    /// pasteboard, but not in a queue (its step copied the post text, "#ad" in it) nor over the video Instagram reads from there.
     private func recordDelivery(_ evidence: DeliveryEvidence, operation: ExportOperation, take: Take) {
         ledger.recordDelivery(evidence, for: operation.id, tier: tier())
         takes.markExported(take.id)
         phase = .delivered(evidence)
-        if isSponsored { copiesCaption(Self.adCaption) }
+        if isSponsored, queueCaption() == nil, evidence != .pasteboardHandoff { copiesCaption(Self.adCaption) }
     }
 
     private func exported(_ take: Take, operation: ExportOperation) -> ExportedVideo {
@@ -838,6 +832,13 @@ final class TakeReviewViewModel {
             hasCaptions: burnsInCaptions && captionNotice == nil, missingCaptions: burnsInCaptions ? captionNotice : nil,
             exportsLeft: quota.exportsLeft(for: currentTier), platform: take.platform, fontFallback: fontFallback
         )
+    }
+
+    /// How the video would reach `destination` now, for the step to say (post text to paste keeps it off Instagram's hand-off).
+    func route(for destination: ShareDestination) -> ShareRoute {
+        guard let take else { return .activitySheet }
+        let hasPostText = !(queueCaption() ?? postCaption).isEmpty
+        return sharing.route(for: destination, duration: take.edit?.editedDuration ?? take.duration, hasPostText: hasPostText)
     }
 
     /// "Ready to travel" → "Share to TikTok": the same exported file, so a video that was saved is not counted again.

@@ -46,6 +46,17 @@ nonisolated enum ShareDestination: String, Codable, CaseIterable, Identifiable, 
         }
     }
 
+    /// The app's name as the share sheet and the Home Screen show it (a brand, never translated): Reels and Stories are posted from Instagram,
+    /// Shorts from YouTube.
+    var appName: String {
+        switch self {
+        case .tiktok: "TikTok"
+        case .reels, .stories: "Instagram"
+        case .shorts, .youtube: "YouTube"
+        case .linkedin: "LinkedIn"
+        }
+    }
+
     /// The app's own URL scheme; it opens where the creator picks the video.
     var appURL: URL? {
         switch self {
@@ -65,6 +76,10 @@ nonisolated enum ShareDestination: String, Codable, CaseIterable, Identifiable, 
         case .linkedin: "com.linkedin"
         }
     }
+
+    /// Its app's share extension opens the app and stays open in Cue until closed, never finishing (Instagram's Reel, Post and Story: an iPhone
+    /// 15 Pro, 21/11/2026), so the share sheet closes itself when the creator comes back (`ActivityView.closesOnReturn`).
+    var keepsItsExtensionOpen: Bool { appName == "Instagram" }
 
     /// True when the share-sheet activity that finished belongs to this destination's app.
     func matches(activityType: String?) -> Bool {

@@ -1022,7 +1022,7 @@ em aparelhos baixos a tela rola.
 os ícones (§16), e só promete um ícone ainda não destravado; passado o último marco (50), não aparece. No ano novo, o cartão "FIRST STAR OF {ano}" mostra o
 ícone do próximo marco (nenhum, se não há). O ano continua sendo a retrospectiva: planetas, contagens e a Year in review.
 
-## 15. Share to universe (8.1, 8.2, 6.3) · fase A
+## 15. Share to universe (8.1, 8.2, 6.3)
 
 Na revisão, o botão amarelo **Share to universe** renderiza o arquivo (1080 × 1920, sem marca d'água; nada sai do Cue, nada é contado) e abre **Ready to
 travel** com as redes (`ShareNetworkPicker`: TikTok "· from your script", Reels, Shorts, YouTube ("POSTS AS A SHORT" até 3 min na vertical), LinkedIn, "Also
@@ -1032,19 +1032,38 @@ save to Photos" (desligado no primeiro vídeo compartilhado, ligado daí em dian
 gravação 4K); a dica 6/6 da primeira viagem só aparece aqui quando não há rede marcada pelo roteiro (marcada, o botão já é o passo). Fechado o sheet, Ready mostra **Share to
 universe · Save video · compartilhar** (folha do sistema). **Uma exportação por envio** (um arquivo para todas as redes; reexportar na fila não gasta
 outra: `ExportLedgerService.begin(inheritingCountFrom:)`).
-**A fila** (`ShareQueue`, `ShareQueueService`, `ShareFlow`): "Posting to n networks" (com 2+, nas 2 primeiras vezes); o passo de cada rede ("1 OF 3",
+**A fila** (`ShareQueue`, `ShareQueueService`, `ShareFlow`): "Posting to n networks" (com 2+, nas 2 primeiras vezes; só as redes que faltam postar;
+1 "Cue sends your video" · "Straight to the app, or through the share sheet. The post text is copied.", 3 "Tap ◀ Cue Studio to come back"); o passo de cada rede ("1 OF 3",
 segmentos, legenda copiada e editável (`PostCaption`: o gancho do roteiro que a take leu, a primeira frase falada, com a seguinte quando é curta, até
 150 caracteres; depois o título, se o gancho não o diz, e #ad num vídeo com marca), "Your captions are in the video" ou, quando pedidas e o vídeo saiu sem elas, "No captions on this video" com o
-motivo, "In the share sheet, tap {app}", "◀ Cue", **Send to {app}** · Edit first · **Post later** (`Menu`: Tonight, Tomorrow,
-Pick a date and time…, No reminder; §27; a data é um passo do próprio sheet, `ReminderSheet(onBack:)` com "‹" `reminder.back`, nunca outra folha por cima)); "Posted on {rede}?": **só "Yes, it's live" conta** e acende o planeta (`MilestoneService.recordShare`).
+motivo; a linha da legenda só existe quando há texto (um take livre sem texto não mexe na área de transferência); o caminho de verdade da rota
+(`ShareQueueStep.sendRows`, `TakeReviewViewModel.route(for:)`): folha do sistema "In the share sheet, tap {app}" + "Don’t see {app}? Swipe to the end, tap
+More" (no iOS 27 o TikTok não aparece na fileira de apps: fica em Mais › Sugestões), hand-off do Instagram "{app} opens with your video" + "When {app} asks,
+tap Allow Paste" (o iOS pergunta, com "Don't Allow Paste" em destaque; a primeira vez ainda vem "Cue Studio wants to open Instagram"), Share Kit "{app}
+opens with your video", salvar e abrir "Saved to Photos · pick the video in {app}" ("More" e "Allow Paste" com as palavras do próprio iOS em cada idioma);
+o desenho do link de volta como o iOS o mostra (`backLink`: "9:41" sobre um "◀ Cue Studio" pequeno, `ink` em `surface3`, espelhado em árabe) e "After
+posting, tap ◀ Cue Studio at the top left. Cue opens {próxima} next."; **Send to {app}** · Edit first · **Post later** (`Menu`: Tonight, Tomorrow,
+Pick a date and time…, No reminder; §27; a data é um passo do próprio sheet, `ReminderSheet(onBack:)` com "‹" `reminder.back`, nunca outra folha por cima)).
+**"Posted on {rede}?" vem na volta por qualquer rota** (`ShareHandoffResult`: a folha concluída num app que não é do iOS, o Instagram aberto, o Share Kit
+recebido, o app aberto, ou a volta de um app que a folha abriu sem concluir, como a extensão do Instagram para Reels de mais de 60 s, que a folha
+fecha sozinha na volta): **só "Yes, it's live" conta** e acende o planeta (`MilestoneService.recordShare`); o "recebido" do TikTok (ou um rascunho) não é
+postagem, e "Not yet" cobre o rascunho. AirDrop, Mensagens, Arquivos (atividades `com.apple.*`) voltam ao passo com "Shared · {rede} still waits"; cancelar
+volta ao passo; uma falha diz "Couldn’t share · Try again". O Instagram esvazia a área de transferência ao ler o vídeo do hand-off direto, e o Cue, já em
+segundo plano quando o Instagram pede "Allow Paste", não consegue escrever o texto de volta; então um vídeo com texto de post vai ao Reels pela folha ("In the
+share sheet, tap Instagram"; na extensão dele, Reel), onde o **Colar** da legenda traz o texto (medido no iPhone 15 Pro); o hand-off direto fica para o vídeo
+sem texto; o "#ad" de um vídeo com marca não é escrito por cima do texto da fila.
 Cada passo tem a altura do próprio conteúdo. Uma fila que recomeça para o mesmo vídeo (o **Edit first** de uma rede, depois Share de novo) segue
-com a nova exportação e as redes já postadas continuam postadas, nunca oferecidas de novo (`ShareQueue.keepPosted`). Fechar (✕ ou puxar para baixo) manda o resto para depois ("Saved · continue anytime"); quando é o Cue que tira o sheet (Send, Edit first, a última
-rede), o aviso do iPhone de que o sheet saiu não mexe na fila (`ShareFlow.sheetDismissed`); o card **Continue posting**
-(`ContinuePostingCard`, 60 pt, 104 pt acima do fundo) aparece em Scripts, Takes e na revisão. Falta a linha "Cover frame 0:03" (o app não escolhe capa).
+com a nova exportação e as redes já postadas continuam postadas, nunca oferecidas de novo (`ShareQueue.keepPosted`). Fechar o passo (✕ ou puxar para
+baixo) **pausa** a fila: a rede da vez continua a próxima ("Saved · continue anytime") e o card **Continue posting** (`ContinuePostingCard`, 60 pt, 104 pt
+acima do fundo, em Scripts, Takes e na revisão) a traz de volta; o ✕ do card é que manda o resto para depois. Quando é o Cue que tira o sheet (Send, Edit
+first, a última rede), o aviso do iPhone de que o sheet saiu não mexe na fila (`ShareFlow.sheetDismissed`). Retomar uma rede (o card, "POST TO {REDE}
+LATER", o lembrete) a põe na frente das que ainda esperam (`ShareQueue.resume`); "POST TO {REDE} LATER" abre essa rede, mesmo com a fila pausada em outra. Fotos negado na cópia da fila: Ready mostra o cartão do Fotos (o mesmo do
+Save). **Try again** depois de uma falha ao começar a fila recomeça a fila, não só a exportação. Falta a linha "Cover frame 0:03" (o app não escolhe capa).
 Apagar o take de vez leva a fila dele junto (sem card nem lembrete de um vídeo que não existe). Sem exportações grátis, "Share to n networks" abre "Your
 video is ready"; o Pro comprado dali segue com a fila (uma cópia em Fotos, o passo da primeira rede), nunca um salvamento solto.
-**Fase A:** todas as redes usam a folha do sistema (`ShareIntegrationConfiguration.integrationsEnabled = false`); Share Kit do TikTok e passagem do Instagram
-voltam com uma linha quando validados no aparelho (`SHARING.md`).
+**Rotas** (`SHARING.md` §3): Reels de 3 a 60 s sem texto de post pelo hand-off do Instagram (`instagramReelsEnabled`); com texto, e as outras redes, pela
+folha do sistema; o Share Kit
+do TikTok só no teste de sandbox em Debug (`integrationsEnabled = false` em produção).
 
 ## 16. Telas ligadas
 

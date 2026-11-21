@@ -102,6 +102,10 @@
         "pt": "%@ neste texto · Movimento removido, o estilo o anima",
         "pt-PT": "%@ neste texto · Movimento removido, o estilo anima-o"
       },
+      "%@ opens with your video": {
+        "pt": "O %@ abre com seu vídeo",
+        "pt-PT": "O %@ abre com o seu vídeo"
+      },
       "%@ removed · it downloads again if a video needs it": {
         "pt": "%@ removida · ela é baixada de novo se um vídeo precisar",
         "pt-PT": "%@ removido · volta a ser transferido se um vídeo precisar dele"
@@ -704,13 +708,13 @@
         "pt": "Adicionando…",
         "pt-PT": "A adicionar…"
       },
-      "After posting, tap ◀ Cue at the top left. We'll come back to finish.": {
-        "pt": "Depois de postar, toque em ◀ Cue no canto superior esquerdo. Vamos voltar para terminar.",
-        "pt-PT": "Depois de publicar, toque em ◀ Cue no canto superior esquerdo. Vamos voltar para terminar."
+      "After posting, tap ◀ Cue Studio at the top left to come back and finish.": {
+        "pt": "Depois de postar, toque em ◀ Cue Studio no canto superior esquerdo para voltar e terminar.",
+        "pt-PT": "Depois de publicar, toque em ◀ Cue Studio no canto superior esquerdo para voltar e terminar."
       },
-      "After posting, tap ◀ Cue at the top left. We'll open %@ next.": {
-        "pt": "Depois de postar, toque em ◀ Cue no canto superior esquerdo. Abriremos %@ em seguida.",
-        "pt-PT": "Depois de publicar, toque em ◀ Cue no canto superior esquerdo. Abriremos %@ em seguida."
+      "After posting, tap ◀ Cue Studio at the top left. Cue opens %@ next.": {
+        "pt": "Depois de postar, toque em ◀ Cue Studio no canto superior esquerdo. Em seguida, o Cue abre o %@.",
+        "pt-PT": "Depois de publicar, toque em ◀ Cue Studio no canto superior esquerdo. A seguir, o Cue abre o %@."
       },
       "Agri market news": {
         "pt": "Notícias do mercado agro",
@@ -1948,14 +1952,6 @@
         "pt": "O Cue só grava quando você toca em Gravar.",
         "pt-PT": "O Cue só grava quando toca em Gravar."
       },
-      "Cue opens %@ with your video and caption. You post.": {
-        "pt": "O Cue abre o %@ com o vídeo e a legenda. Você posta.",
-        "pt-PT": "O Cue abre o %@ com o vídeo e a legenda. Só tem de publicar."
-      },
-      "Cue opens the app with your video and caption. You post.": {
-        "pt": "O Cue abre o app com o vídeo e a legenda. Você posta.",
-        "pt-PT": "O Cue abre a app com o vídeo e a legenda. Só tem de publicar."
-      },
       "Cue picks from your idea": {
         "pt": "O Cue escolhe pela sua ideia",
         "pt-PT": "O Cue escolhe a partir da sua ideia"
@@ -1963,6 +1959,18 @@
       "Cue says it only where it is true of you, and never invents another.": {
         "pt": "O Cue só a menciona quando for verdadeira para você e nunca inventa outra.",
         "pt-PT": "O Cue só a menciona quando for verdade para si e nunca inventa outra."
+      },
+      "Cue sends your video": {
+        "pt": "O Cue envia seu vídeo",
+        "pt-PT": "O Cue envia o seu vídeo"
+      },
+      "Cue sends your video to %@ and copies the caption. You post.": {
+        "pt": "O Cue envia o vídeo para o %@ e copia a legenda. Você posta.",
+        "pt-PT": "O Cue envia o vídeo para o %@ e copia a legenda. Só tem de publicar."
+      },
+      "Cue sends your video to the app and copies the caption. You post.": {
+        "pt": "O Cue envia o vídeo para o app e copia a legenda. Você posta.",
+        "pt-PT": "O Cue envia o vídeo para a app e copia a legenda. Só tem de publicar."
       },
       "Cue skips the obvious and goes one level deeper.": {
         "pt": "O Cue pula o óbvio e vai um nível mais fundo.",
@@ -2169,6 +2177,10 @@
             "other": "Feito no seu iPhone. Leve o título para trás de si para o ver."
           }
         }
+      },
+      "Don’t see %@? Swipe to the end, tap More": {
+        "pt": "O %@ não aparece? Deslize até o fim e toque em Mais",
+        "pt-PT": "O %@ não aparece? Deslize até ao fim e toque em Mais"
       },
       "Don’t suggest this": {
         "pt": "Não sugerir isso",
@@ -4758,10 +4770,6 @@
         "pt": "Escolha uma prioridade, não cinco.",
         "pt-PT": "Escolhe uma prioridade, não cinco."
       },
-      "Pick the app in the share sheet": {
-        "pt": "Escolha o app na folha de compartilhamento",
-        "pt-PT": "Escolha a app na folha de partilha"
-      },
       "Pick the closest. Change it anytime.": {
         "pt": "Escolha o mais próximo. Você pode mudar quando quiser.",
         "pt-PT": "Escolha o mais próximo. Pode mudar quando quiser."
@@ -4773,6 +4781,10 @@
       "Pick the language spoken in this take to caption it.": {
         "pt": "Escolha o idioma falado neste take para legendá-lo.",
         "pt-PT": "Escolha o idioma falado neste take para o legendar."
+      },
+      "Pick the networks and post": {
+        "pt": "Escolha as plataformas e poste",
+        "pt-PT": "Escolha as plataformas e publique"
       },
       "Pick the screen's color": {
         "pt": "Escolha a cor da tela",
@@ -5478,6 +5490,10 @@
         "pt": "Salvo no Fotos · Abra o %@ para postar",
         "pt-PT": "Guardado em Fotografias · Abra o %@ para publicar"
       },
+      "Saved to Photos · pick the video in %@": {
+        "pt": "Salvo no Fotos · escolha o vídeo no %@",
+        "pt-PT": "Guardado em Fotografias · escolha o vídeo no %@"
+      },
       "Saved to your library as %@": {
         "pt": "Salvo na sua biblioteca como %@",
         "pt-PT": "Guardado na sua biblioteca como %@"
@@ -5890,6 +5906,10 @@
         "pt": "Compartilhado com o %@",
         "pt-PT": "Partilhado com o %@"
       },
+      "Shared · %@ still waits": {
+        "pt": "Compartilhado · ainda falta o %@",
+        "pt-PT": "Partilhado · ainda falta o %@"
+      },
       "Share…": {
         "pt": "Compartilhar…",
         "pt-PT": "Partilhar…"
@@ -6251,6 +6271,10 @@
       "Stories and facts": {
         "pt": "Histórias e fatos",
         "pt-PT": "Histórias e factos"
+      },
+      "Straight to the app, or through the share sheet. The post text is copied.": {
+        "pt": "Direto para o app ou pela folha de compartilhamento. O texto do post é copiado.",
+        "pt-PT": "Diretamente para a app ou pela folha de partilha. O texto da publicação é copiado."
       },
       "Stress relief": {
         "pt": "Alívio do estresse",
@@ -7522,6 +7546,10 @@
         "pt": "Qual é sua energia diante da câmera?",
         "pt-PT": "Qual é a sua energia diante da câmara?"
       },
+      "When %@ asks, tap Allow Paste": {
+        "pt": "Quando o %@ perguntar, toque em Permitir Colar",
+        "pt-PT": "Quando o %@ perguntar, toque em Permitir colar"
+      },
       "When a script or video is waiting.": {
         "pt": "Quando um roteiro ou vídeo estiver esperando.",
         "pt-PT": "Quando um guião ou vídeo estiver à espera."
@@ -8161,10 +8189,6 @@
       "Your video as you recorded it. Pick Blur, Color or Image to change what's behind you.": {
         "pt": "Seu vídeo como você gravou. Escolha Desfoque, Cor ou Imagem para mudar o que está atrás de você.",
         "pt-PT": "O seu vídeo como o gravou. Escolha Desfoque, Cor ou Imagem para mudar o que está atrás de si."
-      },
-      "Your video is already loaded and the post text is copied.": {
-        "pt": "Seu vídeo já está carregado e o texto está copiado.",
-        "pt-PT": "O seu vídeo já está carregado e o texto está copiado."
       },
       "Your video is ready": {
         "pt": "Seu vídeo está pronto",

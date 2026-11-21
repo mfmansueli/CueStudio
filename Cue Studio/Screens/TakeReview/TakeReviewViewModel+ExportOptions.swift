@@ -34,6 +34,31 @@ extension TakeReviewViewModel {
         output(for: edit).difference(from: .editorDefault(of: edit))
     }
 
+    // MARK: - Quality
+
+    /// The quality the video is made in: 4K only with Pro, on every way out (Save, Share, Try again, a queue's network, a file made again), so
+    /// a plan that ended after 4K was picked exports in 1080p. The take and its edit keep the recording's resolution: only the file is smaller.
+    var exportQuality: ExportQuality { quality == .uhd4K && !isPro ? .hd1080 : quality }
+
+    /// A 4K recording without Pro: Export options say it exports in 1080p.
+    var exportsFourKRecordingInHD: Bool { take?.resolution == .uhd4K && !isPro }
+
+    /// Only a 4K recording has a quality to choose: a 1080p or 720p one is never made larger, so Export options show its own resolution
+    /// and nothing about Pro (a "4K · Pro" there would offer something the file can't have).
+    var choosesQuality: Bool { take?.resolution == .uhd4K }
+
+    /// "1080p": what a recording that has no choice exports in.
+    var recordedResolutionLabel: String { take?.resolution.label ?? ExportQuality.hd1080.label }
+
+    /// The short side the export scales down to (a 4K recording in 1080p); nil keeps the crop's own.
+    func outputShortSide(for take: Take) -> CGFloat? {
+        take.resolution == .uhd4K && exportQuality == .hd1080 ? ExportQuality.hd1080.shortSide : nil
+    }
+
+    func outputResolutionLabel(for take: Take) -> String {
+        exportQuality == .uhd4K || take.resolution != .uhd4K ? take.resolution.label : exportQuality.label
+    }
+
     /// "1080p", "4K" or "720p": the quality the file is made in, with Pro's rule applied (a 4K recording without Pro says 1080p).
     var effectiveQualityLabel: String {
         take.map(outputResolutionLabel(for:)) ?? exportQuality.label

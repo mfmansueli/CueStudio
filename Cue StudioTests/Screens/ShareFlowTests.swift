@@ -15,6 +15,7 @@ struct ShareFlowTests {
     private struct Scenario {
         let flow: ShareFlow
         let review: TakeReviewViewModel
+        let sharing: FakeVideoSharing
         let exporter: FakeVideoExporter
         let photos: FakePhotoSaver
         let ledger: ExportLedgerService
@@ -49,9 +50,12 @@ struct ShareFlowTests {
         let photos = FakePhotoSaver()
         let ledger = ExportLedgerService(store: FakeExportLedgerStore(), quota: quota)
         let toast = ToastService()
+        // As shipped: every network by the share sheet unless a test gives it its own route.
+        let sharing = FakeVideoSharing()
+        sharing.defaultRoute = .activitySheet
         let review = TakeReviewViewModel(
             takeID: take.id, takes: takes, quota: quota, tier: tier,
-            exporter: exporter, photos: photos, sharing: FakeVideoSharing(), ledger: ledger, editing: FakeTakeEditor(), library: library,
+            exporter: exporter, photos: photos, sharing: sharing, ledger: ledger, editing: FakeTakeEditor(), library: library,
             rules: TestData.rulesService(), profile: CreatorProfileService(defaults: defaults.defaults),
             preferences: PreferencesService(defaults: defaults.defaults), drafts: FakeDraftStore(), toast: toast
         )
@@ -65,8 +69,8 @@ struct ShareFlowTests {
         let finished = Finished()
         flow.onFinished = { _, networks in finished.networks = networks }
         return Scenario(
-            flow: flow, review: review, exporter: exporter, photos: photos, ledger: ledger, quota: quota, queues: queues, milestones: milestones,
-            toast: toast, take: take, defaults: defaults, finished: finished
+            flow: flow, review: review, sharing: sharing, exporter: exporter, photos: photos, ledger: ledger, quota: quota, queues: queues,
+            milestones: milestones, toast: toast, take: take, defaults: defaults, finished: finished
         )
     }
 
@@ -202,6 +206,22 @@ struct ShareFlowTests {
         #expect(scenario.flow.step != nil && scenario.flow.step != .picker)
     }
 
+    /// Try again after the queue's start failed starts the queue, not only its export (which would save to Photos and stop, the networks waiting).
+    @Test func tryAgainAfterAFailedStartStartsTheQueue() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        scenario.flow.openPicker(with: try #require(await rendered(scenario)))
+        scenario.flow.alsoSavesToPhotos = true
+        scenario.photos.error = CocoaError(.fileWriteOutOfSpace)
+        await scenario.flow.start()
+        #expect(scenario.review.exportFailure != nil)
+        #expect(scenario.queues.queue(forTake: scenario.take.id) == nil)
+        scenario.photos.error = nil
+        await scenario.review.retryFailedExport()
+        #expect(scenario.queues.queue(forTake: scenario.take.id)?.current?.network == .tiktok)
+        #expect(scenario.flow.step != nil && scenario.flow.step != .picker)
+    }
+
     @Test func aVideoAlreadyCountedCostsNothingMoreToShare() async throws {
         let scenario = makeScenario()
         defer { scenario.defaults.tearDown() }
@@ -223,6 +243,20 @@ struct ShareFlowTests {
         scenario.flow.alsoSavesToPhotos = true
         await scenario.flow.start()
         scenario.flow.finishExplainer()
+    }
+
+    /// A video with no post text (a freestyle take) leaves the creator's pasteboard alone.
+    @Test func noPostTextCopiesNothing() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        var copied: [String] = []
+        scenario.flow.copies = { copied.append($0) }
+        try await startedWithThree(scenario)
+        copied = []
+        scenario.flow.caption = ""
+        scenario.flow.copy()
+        await scenario.flow.send(to: .tiktok)
+        #expect(copied.isEmpty)
     }
 
     @Test func theStepCopiesTheCaption() async throws {
@@ -249,6 +283,133 @@ struct ShareFlowTests {
         #expect(scenario.flow.step == .confirm(.tiktok))
         #expect(scenario.review.celebration.map { if case .sentOff = $0 { true } else { false } } != true, "no send-off yet")
         #expect(scenario.milestones.shares == 0, "a share sheet is not a post")
+    }
+
+    /// The creator went into an app from the sheet and came back: Cue asks, as for any app. For TikTok, whose extension finishes on its own,
+    /// that isn't a delivery: nothing is counted.
+    @Test func comingBackFromAnAppTheSheetOpenedAsksWhetherItWentLive() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        try await startedWithThree(scenario)
+        let operation = try #require(scenario.queues.queue(forTake: scenario.take.id)?.operationID)
+        let counted = scenario.ledger.operation(id: operation)?.deliveries.count
+        let share = ActivityShare(operationID: operation, url: URL(filePath: "/tmp/x.mov"), destination: .tiktok)
+        scenario.review.activityFinished(.wentToAnotherApp, for: share)
+        await Wait.until { scenario.flow.step == .confirm(.tiktok) }
+        #expect(scenario.flow.step == .confirm(.tiktok))
+        #expect(scenario.ledger.operation(id: operation)?.deliveries.count == counted, "opening an app isn't a delivery")
+    }
+
+    /// Reels with post text goes through the share sheet: Instagram's extension opens Instagram and never finishes, and the sheet closes as the
+    /// creator comes back. Going into Instagram from it is the delivery, as Instagram's own hand-off is.
+    @Test func comingBackFromInstagramsExtensionCountsTheExportAndAsks() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        try await startedWithThree(scenario)
+        scenario.flow.confirmLive(.tiktok)
+        #expect(scenario.flow.step == .step(.reels))
+        let operation = try #require(scenario.queues.queue(forTake: scenario.take.id)?.operationID)
+        let share = ActivityShare(operationID: operation, url: URL(filePath: "/tmp/x.mov"), destination: .reels)
+        scenario.review.activityFinished(.wentToAnotherApp, for: share)
+        await Wait.until { scenario.flow.step == .confirm(.reels) }
+        #expect(scenario.flow.step == .confirm(.reels))
+        #expect(scenario.ledger.operation(id: operation)?.deliveries.contains(.activity(type: nil)) == true)
+    }
+
+    /// AirDrop, Save to Files or Messages took the file: that isn't TikTok, so Cue doesn't ask whether TikTok is live.
+    @Test func anAppleActivityIsNotTheNetwork() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        try await startedWithThree(scenario)
+        let operation = try #require(scenario.queues.queue(forTake: scenario.take.id)?.operationID)
+        let share = ActivityShare(operationID: operation, url: URL(filePath: "/tmp/x.mov"), destination: .tiktok)
+        scenario.review.activityFinished(.completed(activityType: "com.apple.UIKit.activity.AirDrop"), for: share)
+        await Wait.until { scenario.toast.message == "Shared · TikTok still waits" }
+        #expect(scenario.flow.step == .step(.tiktok))
+        #expect(scenario.toast.message == "Shared · TikTok still waits")
+    }
+
+    /// A share sheet that failed inside the queue says so (it used to go back to the step without a word).
+    @Test func aFailedShareSheetSaysSoAndGoesBackToTheStep() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        try await startedWithThree(scenario)
+        let operation = try #require(scenario.queues.queue(forTake: scenario.take.id)?.operationID)
+        scenario.review.activityFinished(.failed, for: ActivityShare(operationID: operation, url: URL(filePath: "/tmp/x.mov"), destination: .tiktok))
+        #expect(scenario.toast.message == "Couldn’t share · Try again")
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(scenario.flow.step == .step(.tiktok))
+    }
+
+    /// Reels by Instagram's own hand-off (the app opens with the video): no share sheet ends, and Cue still asks "Posted on Reels?" as the creator
+    /// comes back.
+    @Test func instagramsHandOffAsksWhetherItWentLive() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        scenario.sharing.routes[.reels] = .instagramHandoff(.reels)
+        scenario.sharing.outcome = .opened
+        try await startedWithThree(scenario)
+        scenario.flow.confirmLive(.tiktok)
+        #expect(scenario.flow.step == .step(.reels))
+        await scenario.flow.send(to: .reels)
+        await Wait.until { scenario.flow.step == .confirm(.reels) }
+        #expect(scenario.flow.step == .confirm(.reels))
+        #expect(scenario.milestones.records.first?.platforms == [.tiktok], "Reels lights only after its yes")
+        scenario.flow.confirmLive(.reels)
+        #expect(scenario.milestones.records.first?.platforms == [.tiktok, .reels])
+    }
+
+    /// The route is picked knowing whether the creator has post text to paste: Instagram's hand-off would wipe it (`ShareRouteResolver`).
+    @Test func theRouteKnowsWhetherThereIsPostTextToKeep() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        try await startedWithThree(scenario)
+        scenario.flow.caption = "My own words"
+        await scenario.flow.send(to: .tiktok)
+        #expect(scenario.sharing.postText[.tiktok] == true)
+        scenario.flow.caption = ""
+        await scenario.flow.send(to: .tiktok)
+        #expect(scenario.sharing.postText[.tiktok] == false)
+    }
+
+    /// TikTok's Share Kit saying it has the video, or a draft, isn't a post: no send-off and no planet; the queue asks, and only a yes counts.
+    @Test func tikToksReceivedIsNotAPost() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        scenario.sharing.routes[.tiktok] = .shareKit
+        scenario.sharing.outcome = .pending
+        try await startedWithThree(scenario)
+        await scenario.flow.send(to: .tiktok)
+        await Wait.until { scenario.flow.step == .confirm(.tiktok) }
+        scenario.sharing.finish?(.delivered(.tikTokShareKit))
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(scenario.flow.step == .confirm(.tiktok))
+        #expect(scenario.review.celebration.map { if case .sentOff = $0 { true } else { false } } != true, "no send-off before the yes")
+        #expect(scenario.milestones.shares == 0)
+    }
+
+    /// TikTok calling back "cancelled" after Share Kit opened: back to the step, to send again.
+    @Test func aCancelledHandOffGoesBackToTheStep() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        scenario.sharing.routes[.tiktok] = .shareKit
+        scenario.sharing.outcome = .pending
+        try await startedWithThree(scenario)
+        await scenario.flow.send(to: .tiktok)
+        await Wait.until { scenario.flow.step == .confirm(.tiktok) }
+        scenario.sharing.finish?(.cancelled)
+        await Wait.until { scenario.flow.step == .step(.tiktok) }
+        #expect(scenario.flow.step == .step(.tiktok))
+    }
+
+    /// A network already live is neither explained again nor started with.
+    @Test func theExplanationListsOnlyWhatIsLeft() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        try await startedWithThree(scenario)
+        #expect(scenario.flow.explainerNetworks == [.tiktok, .reels, .linkedin])
+        scenario.flow.confirmLive(.tiktok)
+        #expect(scenario.flow.explainerNetworks == [.reels, .linkedin])
     }
 
     @Test func aCancelledShareSheetGoesBackToTheStep() async throws {
@@ -333,20 +494,21 @@ struct ShareFlowTests {
         #expect(scenario.milestones.shares == 0)
     }
 
-    @Test func closingLeavesTheRestForLaterAndTheCardGoes() async throws {
+    /// ✕ on a step pauses: the network stays next, so the Continue posting card (it needs one pending) brings the queue back.
+    @Test func closingPausesTheQueueAndTheCardBringsItBack() async throws {
         let scenario = makeScenario()
         defer { scenario.defaults.tearDown() }
         try await startedWithThree(scenario)
         scenario.flow.confirmLive(.tiktok)
         scenario.flow.close()
         #expect(scenario.flow.step == nil)
-        #expect(scenario.queues.pending == nil)
-        #expect(scenario.queues.later(forTake: scenario.take.id).map(\.network) == [.reels, .linkedin])
+        #expect(scenario.queues.pending?.current?.network == .reels)
+        #expect(scenario.queues.later(forTake: scenario.take.id).isEmpty)
         #expect(scenario.toast.message == "Saved · continue anytime")
     }
 
     /// An iPhone tells the sheet's binding it closed after Cue closed it (Send, Edit first): the queue stays as it was, and only a swipe down
-    /// while a step is up leaves the rest for later.
+    /// while a step is up pauses it.
     @Test func theSheetLeavingAfterSendOrEditFirstKeepsTheQueue() async throws {
         let scenario = makeScenario()
         defer { scenario.defaults.tearDown() }
@@ -369,7 +531,8 @@ struct ShareFlowTests {
 
         scenario.flow.step = .step(.reels)
         scenario.flow.sheetDismissed()
-        #expect(scenario.queues.later(forTake: scenario.take.id).map(\.network) == [.reels, .linkedin], "a swipe down leaves the rest for later")
+        #expect(scenario.flow.step == nil)
+        #expect(scenario.queues.pending?.current?.network == .reels, "a swipe down pauses on Reels")
         #expect(scenario.toast.message == "Saved · continue anytime")
     }
 

@@ -49,13 +49,29 @@ travel" › Share to / Other apps, "On its way" › Share again, e o "download" 
 rascunho), nunca exporta o vídeo como estava. `saveCoverIfChosen` salva só uma imagem e nunca conta. O compartilhamento de roteiros (texto) e do universo (imagem) não é
 exportação de vídeo.
 
-## 1.1. "Share to universe" (fase A): uma exportação por envio, uma rede por vez
+## 1.1. "Share to universe": uma exportação por envio, uma rede por vez
 
-O botão amarelo da revisão renderiza o arquivo uma vez (`ExportAction.render`: nada sai, nada conta) e a fila (`ShareQueue`) leva o **mesmo arquivo** a cada rede escolhida, pela **folha de compartilhamento do sistema**
-(`ShareRouteResolver` usa o hand-off do Instagram para Reels de 3 a 60 s e a folha de compartilhamento do sistema nas outras redes). Conta **uma** exportação: quando o arquivo sai (salvo em Fotos pela opção "Also save to Photos", ou a primeira atividade
+O botão amarelo da revisão renderiza o arquivo uma vez (`ExportAction.render`: nada sai, nada conta) e a fila (`ShareQueue`) leva o **mesmo arquivo** a cada rede escolhida, pela rota
+dela (`ShareRouteResolver`: o hand-off do Instagram para Reels de 3 a 60 s **sem texto de post**, a folha de compartilhamento do sistema nas outras redes e no
+Reels com texto). Conta **uma** exportação: quando o arquivo sai (salvo em Fotos pela opção "Also save to Photos", ou a primeira atividade
 concluída), nunca por rede; editar e reexportar dentro da fila herda a contagem (`ExportLedgerService.begin(inheritingCountFrom:)`), também com 0
-grátis sobrando (a fila já contou: não abre "Your video is ready"). Uma atividade concluída pergunta "Posted on {rede}?": só **Yes, it's live** marca a rede como postada,
-grava o `ShareRecord` (plataforma, data, tema) e acende o planeta; **Not yet** volta ao passo; cancelar a folha também. O Cue nunca afirma que algo foi publicado sem a resposta do criador.
+grátis sobrando (a fila já contou: não abre "Your video is ready"). **Toda rota pergunta "Posted on {rede}?" na volta** (`ShareHandoffResult`): a folha concluída
+num app que não é do iOS, o Instagram aberto com o vídeo, o Share Kit recebido (ou um rascunho) ou o app aberto. Só **Yes, it's live** marca a rede como postada,
+grava o `ShareRecord` (plataforma, data, tema) e acende o planeta; **Not yet** volta ao passo; cancelar também. Uma atividade do iOS (AirDrop, Mensagens, Salvar em
+Arquivos: `com.apple.*`) conta a exportação, mas não é a rede: volta ao passo com "Shared · {rede} still waits". O Cue nunca afirma que algo foi publicado sem a
+resposta do criador. O hand-off do Instagram troca o que estava copiado pelo vídeo, e o Instagram esvazia a área de transferência (todos os itens) menos de
+meio segundo depois de ler o vídeo: o texto do post que o passo disse copiado sumiria. Escrever o texto de volta só funciona com o Instagram já aberto e sem o
+pedido "Allow Paste": com o Instagram frio, o pedido aparece, e quando o criador responde o Cue já está em segundo plano, onde o iOS não deixa escrever na área
+de transferência (medido no iPhone 15 Pro, 21/11/2026: aberto, o Colar trouxe o texto; frio, com "Allow Paste" tocado 10 s depois, só AutoFill). Por isso um
+vídeo com texto de post vai ao Reels pela folha (`TakeReviewViewModel.route(for:)` passa `hasPostText`): na extensão do Instagram, Reel abre o Instagram com o
+vídeo, sem pedido de colar, e o **Colar** da legenda traz o texto (conferido com o Instagram frio). O hand-off direto fica para o vídeo sem texto. A extensão do
+Instagram nunca conclui: abre o Instagram e continua aberta no Cue. Por isso a folha da revisão observa a saída do Cue (`ActivityEnding`): se o Cue foi para o
+fundo com a folha aberta, a folha que termina sem concluir é `ActivityResult.wentToAnotherApp`, e a fila pergunta "Posted on {rede}?"
+(`ShareHandoffResult.handedOff`). Para o Instagram (`ShareDestination.keepsItsExtensionOpen`) a folha se fecha sozinha 0,6 s depois que o Cue volta para a frente,
+se a extensão não concluiu nesse meio tempo: o Cue a tira inteira (com a extensão aberta nela) e só conta o fim depois que ela saiu, como uma folha que
+conclui faz (dita enquanto a folha saía, a pergunta abria em tela cheia no iPhone 15 Pro). Ir ao Instagram por ela conta a exportação, como o hand-off direto (`ActivityResult.deliveryEvidence`); as outras
+folhas ficam abertas, porque a extensão do LinkedIn, por exemplo, escreve o post dentro da folha, e voltar de outro app por elas não conta nada.
+"Post to {rede} later" na revisão abre essa rede, mesmo com a fila pausada em outra.
 Sem exportações grátis, "Share to N networks" abre "Your video is ready"; o Pro comprado dali segue com a fila (`TakeReviewViewModel.queueResumes` chama
 `ShareFlow.start` de novo: uma cópia em Fotos, o passo da primeira rede), nunca um salvamento solto que deixaria as redes esperando.
 
@@ -73,7 +89,7 @@ envios com entrega.
 | Destino | Rota | Evidência de entrega | Sem configuração / app ausente |
 |---|---|---|---|
 | TikTok | **Share Kit** (`TikTokShareManager`, só no teste de sandbox em Debug, §4): salva em Fotos, manda o `localIdentifier` do asset | callback do Share Kit (`errorCode == 0` e `shareState` 20000/20015) | produção e testes sem a flag: folha do sistema; sem app: folha do sistema |
-| Instagram Reels | `instagram-reels://share` + vídeo na área de transferência (`com.instagram.sharedSticker.backgroundVideo`, expira em 5 min) | **nenhuma** (a Meta não dá callback). O vídeo vai para a área de transferência local e o compositor abre com ele; **não sobe para a rede** até a pessoa tocar em compartilhar lá. Conta como saída do Cue (`pasteboardHandoff`), sem celebração | sem Meta App ID, vídeo fora de 3–60 s: salvar e abrir |
+| Instagram Reels | `instagram-reels://share` + vídeo na área de transferência (`com.instagram.sharedSticker.backgroundVideo`, expira em 5 min), **só sem texto de post** (o Instagram esvazia a área de transferência; com texto, a folha do sistema › Instagram › Reel) | **nenhuma** (a Meta não dá callback). O vídeo vai para a área de transferência local e o compositor abre com ele; **não sobe para a rede** até a pessoa tocar em compartilhar lá. Conta como saída do Cue (`pasteboardHandoff`), sem celebração | sem Meta App ID, vídeo fora de 3–60 s: salvar e abrir |
 | Instagram Stories | `instagram-stories://share?source_application=<ID>` + o mesmo item | **nenhuma** (idem) | sem Meta App ID, vídeo > 20 s: salvar e abrir |
 | YouTube / Shorts | folha do sistema (a extensão de compartilhamento do app do YouTube, quando a versão instalada tem) | atividade concluída | app ausente: folha do sistema |
 | LinkedIn | **só salvar em Fotos** e avisar "Saved to Photos · Open LinkedIn to post it" (não há integração documentada que receba um vídeo; o app não é aberto) | — (a cópia em Fotos conta) | sem Fotos: folha do sistema |
@@ -132,3 +148,13 @@ de envio no Simulator).
   dispara a tela "On its way".
 - Uma nova exportação do mesmo take sem mudar nada, depois que o arquivo foi apagado (ao fechar a revisão), é uma exportação nova e desconta.
 - O callback do TikTok pode nunca chegar (o criador volta sozinho); a fase fica em `delivering` e nada trava (a UI não espera por ele).
+- **O que o aparelho mostrou (iPhone 15 Pro, iOS 27, 21/11/2026, posts reais privados):** na folha do sistema o TikTok **não aparece na fileira de apps**
+  (fica em Mais › Sugestões; o passo diz "Don’t see TikTok? Swipe to the end, tap More"); a extensão do TikTok abre o editor dele com o vídeo, e a legenda copiada
+  cola. O caminho de volta é o **"◀ Cue Studio" do iOS**, pequeno, sob o relógio no alto à esquerda (sem cápsula). No Reels direto, o iOS pergunta "Cue Studio
+  wants to open Instagram" (só na primeira vez) e depois o Instagram pede para colar ("Allow Paste", com "Don't Allow Paste" em destaque: o passo diz qual
+  tocar; num iPhone com "Paste from Other Apps" liberado para o Instagram, não pergunta); o Instagram ainda mostra uma propaganda do Edits por cima do vídeo e
+  **esvazia a área de transferência** ao ler o vídeo: na legenda dele o menu só tinha AutoFill, sem Colar (com o Instagram aberto, uma escrita de volta do Cue
+  funcionou; com ele frio, não). Pela folha, o Instagram fica em Mais › Sugestões (ou na fileira, depois de usado; como o TikTok e o YouTube); a extensão dele
+  oferece Reel, Post, Story e Message, abre o app com o vídeo sem pedir para colar, e o Colar da legenda traz o texto; ela continua aberta no Cue, e a folha se
+  fecha sozinha na volta, com "Posted on Reels?". O TikTok pede acesso ao Fotos por conta própria ao postar. Na volta, "Posted on TikTok?" e "Posted on Reels?"
+  aparecem pelos dois caminhos.

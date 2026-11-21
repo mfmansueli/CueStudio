@@ -91,6 +91,16 @@ struct ShareRoutePhaseATests {
         #expect(ShareRouteResolver.route(for: .reels, configuration: missingID, duration: 15) == .activitySheet)
     }
 
+    /// Instagram empties the pasteboard as it reads the video, and Cue can't write the text back from the background once Instagram took a
+    /// moment to ask "Allow Paste" (an iPhone 15 Pro, 21/11/2026): with post text to paste, Reels and Stories go through the share sheet, where
+    /// the copied text stays and Paste works; without, the hand-off.
+    @Test func postTextToPasteKeepsTheVideoOffInstagramsHandOff() {
+        let test = ShareIntegrationConfiguration(metaAppID: "123", instagramOnly: true)
+        #expect(ShareRouteResolver.route(for: .reels, configuration: test, duration: 15, hasPostText: true) == .activitySheet)
+        #expect(ShareRouteResolver.route(for: .stories, configuration: test, duration: 15, hasPostText: true) == .activitySheet)
+        #expect(ShareRouteResolver.route(for: .reels, configuration: test, duration: 15, hasPostText: false) == .instagramHandoff(.reels))
+    }
+
     @Test func instagramDeviceTestLeavesOtherDestinationsOnTheShareSheet() {
         let test = ShareIntegrationConfiguration(metaAppID: "123", instagramOnly: true)
         #expect(ShareRouteResolver.route(for: .reels, configuration: test, duration: 15) == .instagramHandoff(.reels))

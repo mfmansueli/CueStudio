@@ -458,7 +458,8 @@ struct TakeReviewView: View {
                 }
                 ReviewExportFooter(
                     label: viewModel.exportLabel, showsGoPro: viewModel.exportsLeft != nil,
-                    later: services.shareQueue.later(forTake: viewModel.takeID).first?.network, onLater: { continueQueue(nil) },
+                    later: services.shareQueue.later(forTake: viewModel.takeID).first?.network,
+                    onLater: { continueQueue(services.shareQueue.later(forTake: viewModel.takeID).first?.network) },
                     left: viewModel.exportsLeft, total: viewModel.freeExportLimit,
                     // The calm Pro is for when the free exports are gone; with some left it is just browsing.
                     onGoPro: { viewModel.paywall = viewModel.exportsExhausted ? .export : .profile }

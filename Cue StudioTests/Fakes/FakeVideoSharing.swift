@@ -24,8 +24,12 @@ final class FakeVideoSharing: VideoSharing {
     /// The callback of the last `send`, for a platform answering later.
     private(set) var finish: (@MainActor @Sendable (ShareOutcome) -> Void)?
 
-    func route(for destination: ShareDestination, duration: TimeInterval) -> ShareRoute {
-        routes[destination] ?? defaultRoute
+    /// Whether the screen said there was post text to paste, by destination, the last time it asked.
+    private(set) var postText: [ShareDestination: Bool] = [:]
+
+    func route(for destination: ShareDestination, duration: TimeInterval, hasPostText: Bool) -> ShareRoute {
+        postText[destination] = hasPostText
+        return routes[destination] ?? defaultRoute
     }
 
     func send(

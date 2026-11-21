@@ -6,7 +6,7 @@
 import SwiftUI
 
 /// The one sheet of "Share to universe" (8.1): its content follows `flow.step`, so going from the networks to the explanation to a network's step is a
-/// change of content, not a sheet leaving and another coming. The ✕ and a swipe down leave the rest of the queue for later.
+/// change of content, not a sheet leaving and another coming. The ✕ and a swipe down pause the queue (the Continue posting card picks it up).
 struct ShareFlowPresentations: ViewModifier {
     @Bindable var flow: ShareFlow
     @Bindable var review: TakeReviewViewModel
@@ -50,12 +50,12 @@ struct ShareFlowPresentations: ViewModifier {
             case .options?:
                 ShareExportOptions(review: review, edit: review.take?.edit, onBack: { flow.step = .picker })
             case .explainer?:
-                ShareQueueExplainer(networks: flow.queue?.items.map(\.network) ?? []) { flow.finishExplainer() }
+                ShareQueueExplainer(networks: flow.explainerNetworks) { flow.finishExplainer() }
             case .step(let network)?:
                 if let queue = flow.queue {
                     ShareQueueStep(
-                        flow: flow, queue: queue, network: network, hasCaptions: flow.video?.hasCaptions ?? false,
-                        missingCaptions: flow.video?.missingCaptions
+                        flow: flow, queue: queue, network: network, route: review.route(for: network),
+                        hasCaptions: flow.video?.hasCaptions ?? false, missingCaptions: flow.video?.missingCaptions
                     )
                 }
             case .confirm(let network)?:
