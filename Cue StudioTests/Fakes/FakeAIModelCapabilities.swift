@@ -20,7 +20,7 @@ nonisolated struct FakeAIModelCapabilities: AIModelCapabilities {
     var deviceLocales: Set<String>?
     /// Private Cloud Compute's locales by full identifier (BCP 47), checked first: when set, `cloudLanguages` isn't read.
     var cloudLocales: Set<String>?
-    /// Private Cloud Compute's lookup can't tell (offline, timed out): today's answer is a yes or a no, so it reads as not supported.
+    /// Private Cloud Compute's lookup can't tell (offline, timed out): every answer is `unknown`.
     var cloudUnknown = false
 
     var deviceStatus: AIModelStatus { device }
@@ -31,9 +31,9 @@ nonisolated struct FakeAIModelCapabilities: AIModelCapabilities {
         return deviceLanguages.contains(locale.language.languageCode?.identifier ?? "")
     }
 
-    func cloudSupports(_ locale: Locale) async -> Bool {
-        if cloudUnknown { return false }
-        if let cloudLocales { return cloudLocales.contains(locale.identifier(.bcp47)) }
-        return cloudLanguages.contains(locale.language.languageCode?.identifier ?? "")
+    func cloudSupports(_ locale: Locale) async -> AILocaleSupport {
+        if cloudUnknown { return .unknown }
+        if let cloudLocales { return cloudLocales.contains(locale.identifier(.bcp47)) ? .supported : .unsupported }
+        return cloudLanguages.contains(locale.language.languageCode?.identifier ?? "") ? .supported : .unsupported
     }
 }

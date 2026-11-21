@@ -20,9 +20,9 @@ struct AILazyFallbackTests {
         var deviceStatus: AIModelStatus { .available }
         var cloudStatus: AIModelStatus? { .available }
         func deviceSupports(_ locale: Locale) -> Bool { true }
-        func cloudSupports(_ locale: Locale) async -> Bool {
+        func cloudSupports(_ locale: Locale) async -> AILocaleSupport {
             await probe.checked()
-            return true
+            return .supported
         }
     }
 

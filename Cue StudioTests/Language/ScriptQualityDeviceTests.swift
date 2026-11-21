@@ -69,6 +69,9 @@ struct ScriptQualityDeviceTests {
         KeepScreenAwake.enable()
         // `TEST_RUNNER_CUE_QUALITY_SUBSTANCE=off`: the request as it was before the opening was held to the subject (`forbidsFillerOpening`).
         ScriptPromptBuilder.forbidsFillerOpening = ProcessInfo.processInfo.environment["CUE_QUALITY_SUBSTANCE"] != "off"
+        // `TEST_RUNNER_CUE_QUALITY_LOCALE_PHRASE=off`: a regional variant's script without Apple's locale phrase (`tellsVariantLocale`), the
+        // ablation that decides whether it stays. The twenty languages never get it either way.
+        ScriptPromptBuilder.tellsVariantLocale = ProcessInfo.processInfo.environment["CUE_QUALITY_LOCALE_PHRASE"] != "off"
         let localOnly = ProcessInfo.processInfo.environment["CUE_QUALITY_MODEL"] == "onDevice"
         let requested = ProcessInfo.processInfo.environment["CUE_QUALITY_MODEL"]
         let reasoning = ProcessInfo.processInfo.environment["CUE_QUALITY_REASONING"]

@@ -32,6 +32,8 @@ nonisolated enum DraftingAvailability: Equatable, Sendable {
             case .turnedOff: self = .turnedOff
             case .modelPreparing: self = .modelPreparing
             case .unsupportedLanguage(let language): self = .languageNotSupported(CueLanguage.matching(language: language))
+            // Not the language: an answer that didn't come, told as the request that took too long.
+            case .cloudUndetermined: self = .unavailable(reason: ScriptAIError.timedOut.errorDescription ?? "")
             }
         }
 

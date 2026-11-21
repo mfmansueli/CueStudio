@@ -20,6 +20,8 @@ struct DraftingAvailabilityTests {
             (.turnedOff, .turnedOff),
             (.modelPreparing, .modelPreparing),
             (.unsupportedLanguage(Locale.Language(identifier: "th")), .languageNotSupported(.thai)),
+            // An answer that didn't come is not the language: told as a request that took too long.
+            (.cloudUndetermined, .unavailable(reason: ScriptAIError.timedOut.localizedDescription)),
         ]
         for (failure, cause) in cases {
             #expect(DraftingAvailability(isEnabled: true, failure: failure, availability: available) == .unavailable(cause))

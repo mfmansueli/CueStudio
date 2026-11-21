@@ -16,4 +16,7 @@ nonisolated enum AIPlanFailure: Error, Equatable, Sendable {
     case modelPreparing
     /// A model is there, but not in this language (the first one the request needs that it doesn't write).
     case unsupportedLanguage(Locale.Language)
+    /// The device model doesn't write the language, and Private Cloud Compute couldn't say whether it does (offline, or its answer came too
+    /// late): not a language it is known to refuse, so the creator is told to try again in a moment (`AILocaleSupport.unknown`).
+    case cloudUndetermined
 }

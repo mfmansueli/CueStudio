@@ -24,8 +24,6 @@ nonisolated enum FeatureSupport: Hashable, Sendable {
         case deviceNotSupported
         /// Turned off in Settings (Apple Intelligence).
         case turnedOff
-        /// Cue's interface has no translation of its own for this variant; it reads in the language it falls back to.
-        case variantNotTranslated
     }
 
     /// Worth offering: it works, or it will once the model is on the device.

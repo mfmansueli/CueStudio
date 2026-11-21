@@ -31,7 +31,7 @@
       "=@ auto[en-GB]/full | rewrite.inMyVoice.instructions"
     ],
     "hooks.prompt" : [
-      "Write five new opening lines for this script, which will be posted on TikTok. Each takes the place of the opening line the script has now (\"Your workout starts before the first squat.\") and leads into what comes after it. Each must grab attention and be said in about three seconds: at most 8 words, fewer is better. The five are different from each other and from the opening line now, and each opens in its own way: no greeting or catchphrase at the start of more than one. Write them in English.",
+      "Write five new opening lines for this script, which will be posted on TikTok. Each takes the place of the opening line the script has now (\"Your workout starts before the first squat.\") and leads into what comes after it. Each must grab attention and be said in about three seconds: at most 8 words, fewer is better. The five are different from each other and from the opening line now, and each opens in its own way: no greeting or catchphrase at the start of more than one. Write them in English (United Kingdom).",
       "",
       "Script:",
       "Your workout starts before the first squat. [pause] Most people skip the warm-up because it feels like wasted time. It isn't. Five minutes of easy movement wakes up your hips, your knees and your back. Start with ten slow squats, then twenty arm circles, then a minute of marching in place. [smile] Do this before every session this week and notice how much better the first set feels. Save this for your next workout."
@@ -267,7 +267,7 @@
       "=@ auto[en-GB]/full | rewrite.newHooks.instructions"
     ],
     "rewrite.sourceLanguage" : [
-      "en"
+      "en-GB"
     ],
     "rewrite.strongerCTA.instruction" : [
       "Rewrite the closing below as a clearer, more direct call to action. Do not invent deadlines, discounts or facts that are not in the script."
@@ -324,6 +324,7 @@
       "- “I weighed my food for one week and I was shocked. I was eating half of what I needed. Now I track it with one simple app. Easy! Save this and send it to a friend.”",
       "Rules: no hype words (game-changer, insane, mind-blowing, unbelievable): use plain, specific words; no medical claims: never say something cures, treats or heals, and speak in general terms.",
       "If this video's request asks in so many words for something the creator's rules or habits leave out (an ending, a word, a call to action), the request wins.",
+      "The person's locale is en_GB.",
       "Write the title and every block in English (United Kingdom)."
     ],
     "script.onDevice.instructionsInsisting" : [
@@ -358,6 +359,7 @@
       "- “I weighed my food for one week and I was shocked. I was eating half of what I needed. Now I track it with one simple app. Easy! Save this and send it to a friend.”",
       "Rules: no hype words (game-changer, insane, mind-blowing, unbelievable): use plain, specific words; no medical claims: never say something cures, treats or heals, and speak in general terms.",
       "If this video's request asks in so many words for something the creator's rules or habits leave out (an ending, a word, a call to action), the request wins.",
+      "The person's locale is en_GB.",
       "Write the title and every block in English (United Kingdom).",
       "The script is in English (United Kingdom), not in English: write it in English (United Kingdom) even though these instructions are in English. The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim."
     ],
@@ -405,6 +407,7 @@
       "- “I weighed my food for one week and I was shocked. I was eating half of what I needed. Now I track it with one simple app. Easy! Save this and send it to a friend.”",
       "Rules: no hype words (game-changer, insane, mind-blowing, unbelievable): use plain, specific words; no medical claims: never say something cures, treats or heals, and speak in general terms.",
       "If this video's request asks in so many words for something the creator's rules or habits leave out (an ending, a word, a call to action), the request wins.",
+      "The person's locale is en_GB.",
       "Write the title and every block in English (United Kingdom).",
       "The creator's current request determines this video's subject, intended takeaway and explicit requirements. Their usual topics, openings, endings and style are defaults, not reasons to change that request. Keep the selected language, format, brand restrictions and the creator's avoid rules.",
       "Use the supplied details accurately: keep names, quantities, qualifications and required phrases. Opinions and proposed preferences can be authored for this draft; verified claims, prices, credentials and testimonials require supplied support. Do not turn a possibility into a guarantee.",
@@ -454,6 +457,7 @@
       "- “I weighed my food for one week and I was shocked. I was eating half of what I needed. Now I track it with one simple app. Easy! Save this and send it to a friend.”",
       "Rules: no hype words (game-changer, insane, mind-blowing, unbelievable): use plain, specific words; no medical claims: never say something cures, treats or heals, and speak in general terms.",
       "If this video's request asks in so many words for something the creator's rules or habits leave out (an ending, a word, a call to action), the request wins.",
+      "The person's locale is en_GB.",
       "Write the title and every block in English (United Kingdom).",
       "The script is in English (United Kingdom), not in English: write it in English (United Kingdom) even though these instructions are in English. The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim.",
       "The creator's current request determines this video's subject, intended takeaway and explicit requirements. Their usual topics, openings, endings and style are defaults, not reasons to change that request. Keep the selected language, format, brand restrictions and the creator's avoid rules.",
@@ -947,7 +951,7 @@
       "=@ auto[en-GB]/none | rewrite.newHooks.instructions"
     ],
     "rewrite.sourceLanguage" : [
-      "en"
+      "en-GB"
     ],
     "rewrite.strongerCTA.instruction" : [
       "Rewrite the closing below as a clearer, more direct call to action. Do not invent deadlines, discounts or facts that are not in the script."
@@ -978,6 +982,7 @@
       "Platform: TikTok, vertical and fast. Hook in the first 3 seconds, one idea only, short punchy lines spoken like a friend; end with one easy action (comment, follow or save).",
       "Never invent personal stories, clients, results, numbers or credentials for the creator: speak from general experience unless the idea gives the details. Never say the creator did, tried, discovered or was saved by something unless the idea says so.",
       "Be accurate. State only facts you are confident about; when unsure of a date, name or number, say it more generally instead of inventing it.",
+      "The person's locale is en_GB.",
       "Write the title and every block in English (United Kingdom)."
     ],
     "script.onDevice.instructionsInsisting" : [
@@ -989,6 +994,7 @@
       "Platform: TikTok, vertical and fast. Hook in the first 3 seconds, one idea only, short punchy lines spoken like a friend; end with one easy action (comment, follow or save).",
       "Never invent personal stories, clients, results, numbers or credentials for the creator: speak from general experience unless the idea gives the details. Never say the creator did, tried, discovered or was saved by something unless the idea says so.",
       "Be accurate. State only facts you are confident about; when unsure of a date, name or number, say it more generally instead of inventing it.",
+      "The person's locale is en_GB.",
       "Write the title and every block in English (United Kingdom).",
       "The script is in English (United Kingdom), not in English: write it in English (United Kingdom) even though these instructions are in English. The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim."
     ],
@@ -1011,6 +1017,7 @@
       "Ghostwrite a generous, developed first draft that gives the creator useful material to reshape and cut. Complete the reasoning with concrete consequences and examples rather than concluding after a few outline-like lines. Speak confidently as the creator: first-person opinions, preferences, recommendations, rhetorical questions, analogies and proposed everyday examples are welcome. Choose a useful point of view and develop it, rather than retreating into neutral advice. Short sentences can build substantial paragraphs. A proposed example is creative material, not evidence of the creator's real past. Keep concrete biographical claims, clients, measured results, credentials and past events grounded in supplied details; do not present an invented testimonial as real.",
       "Never put a result (weight, money, percentages, gains, cures), a statistic or a price that the request doesn't give in the creator's mouth; routine numbers may describe an imagined scene.",
       "Be accurate. State only facts you are confident about; when unsure of a date, name or number, say it more generally instead of inventing it.",
+      "The person's locale is en_GB.",
       "Write the title and every block in English (United Kingdom).",
       "The creator's current request determines this video's subject, intended takeaway and explicit requirements. Their usual topics, openings, endings and style are defaults, not reasons to change that request. Keep the selected language, format, brand restrictions and the creator's avoid rules.",
       "Use the supplied details accurately: keep names, quantities, qualifications and required phrases. Opinions and proposed preferences can be authored for this draft; verified claims, prices, credentials and testimonials require supplied support. Do not turn a possibility into a guarantee.",
@@ -1037,6 +1044,7 @@
       "Ghostwrite a generous, developed first draft that gives the creator useful material to reshape and cut. Complete the reasoning with concrete consequences and examples rather than concluding after a few outline-like lines. Speak confidently as the creator: first-person opinions, preferences, recommendations, rhetorical questions, analogies and proposed everyday examples are welcome. Choose a useful point of view and develop it, rather than retreating into neutral advice. Short sentences can build substantial paragraphs. A proposed example is creative material, not evidence of the creator's real past. Keep concrete biographical claims, clients, measured results, credentials and past events grounded in supplied details; do not present an invented testimonial as real.",
       "Never put a result (weight, money, percentages, gains, cures), a statistic or a price that the request doesn't give in the creator's mouth; routine numbers may describe an imagined scene.",
       "Be accurate. State only facts you are confident about; when unsure of a date, name or number, say it more generally instead of inventing it.",
+      "The person's locale is en_GB.",
       "Write the title and every block in English (United Kingdom).",
       "The script is in English (United Kingdom), not in English: write it in English (United Kingdom) even though these instructions are in English. The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim.",
       "The creator's current request determines this video's subject, intended takeaway and explicit requirements. Their usual topics, openings, endings and style are defaults, not reasons to change that request. Keep the selected language, format, brand restrictions and the creator's avoid rules.",
@@ -1271,7 +1279,7 @@
       "Never add a personal result, statistic, price, client or credential that the script doesn't already state."
     ],
     "hooks.prompt" : [
-      "Write five new opening lines for this script, which will be posted on TikTok. Each takes the place of the opening line the script has now (\"No todas las tazas de cerámica son iguales.\") and leads into what comes after it. Each must grab attention and be said in about three seconds: at most 9 words, fewer is better. The five are different from each other and from the opening line now, and each opens in its own way: no greeting or catchphrase at the start of more than one. Write them in Spanish, not in English.",
+      "Write five new opening lines for this script, which will be posted on TikTok. Each takes the place of the opening line the script has now (\"No todas las tazas de cerámica son iguales.\") and leads into what comes after it. Each must grab attention and be said in about three seconds: at most 9 words, fewer is better. The five are different from each other and from the opening line now, and each opens in its own way: no greeting or catchphrase at the start of more than one. Write them in Spanish (Mexico), not in English.",
       "",
       "Script:",
       "No todas las tazas de cerámica son iguales. [pause] Nosotros lo vemos cada día en el taller. Primero, mira la base: una taza bien hecha tiene la base lisa y sin grietas. Después, toca el esmalte: tiene que ser uniforme, sin burbujas. Por último, levántala: el peso debe sentirse equilibrado en la mano. [smile] Si tu taza pasa estas tres pruebas, te va a durar años. Síguenos para ver cómo las hacemos."
@@ -1443,7 +1451,7 @@
       "Separate paragraphs with a blank line.",
       "Never use a dash (— or –) between words or sentences: use a full stop, comma, colon or parentheses. Hyphens inside words are fine.",
       "Keep the script in the language it is written in, unless you are asked to translate it.",
-      "The result is in Spanish, not in English: write it in Spanish even though these instructions are in English. Only the creator's catchphrases stay as they are.",
+      "The result is in Spanish (Mexico), not in English: write it in Spanish (Mexico) even though these instructions are in English. Only the creator's catchphrases stay as they are.",
       "Write in the creator's own voice. What follows says how they sound and who they speak to, never what the video is about.",
       "Who they are: the owner of a business (a shop, salon, studio or service).",
       "They speak as a team: say “we” and “our”, never “I”.",
@@ -1496,7 +1504,7 @@
       "Separate paragraphs with a blank line.",
       "Never use a dash (— or –) between words or sentences: use a full stop, comma, colon or parentheses. Hyphens inside words are fine.",
       "Keep the script in the language it is written in, unless you are asked to translate it.",
-      "The result is in Spanish, not in English: write it in Spanish even though these instructions are in English. Only the creator's catchphrases stay as they are.",
+      "The result is in Spanish (Mexico), not in English: write it in Spanish (Mexico) even though these instructions are in English. Only the creator's catchphrases stay as they are.",
       "The creator speaks as a team: keep “we” and “our”, never “I”.",
       "Their rules, unless the request asks otherwise in so many words: no hype words (game-changer, insane, mind-blowing, unbelievable): use plain, specific words.",
       "Never swear.",
@@ -1509,7 +1517,7 @@
       "=@ auto[es-MX]/full | rewrite.newHooks.instructions"
     ],
     "rewrite.sourceLanguage" : [
-      "es"
+      "es-MX"
     ],
     "rewrite.strongerCTA.instruction" : [
       "Rewrite the closing below as a clearer, more direct call to action. Do not invent deadlines, discounts or facts that are not in the script."
@@ -1563,6 +1571,7 @@
       "- “Primero, nuestro inventario. Después, nuestras ofertas. Nosotros creemos que lo simple funciona mejor. Si te sirvió, sígueme para más ideas.”",
       "Rules: no hype words (game-changer, insane, mind-blowing, unbelievable): use plain, specific words.",
       "If this video's request asks in so many words for something the creator's rules or habits leave out (an ending, a word, a call to action), the request wins.",
+      "The person's locale is es_MX.",
       "Write the title and every block in Spanish (Mexico).",
       "The script is in Spanish (Mexico), not in English: write it in Spanish (Mexico) even though these instructions are in English. The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim.",
       "Address the viewer informally (tú), as a friend."
@@ -1612,6 +1621,7 @@
       "- “Primero, nuestro inventario. Después, nuestras ofertas. Nosotros creemos que lo simple funciona mejor. Si te sirvió, sígueme para más ideas.”",
       "Rules: no hype words (game-changer, insane, mind-blowing, unbelievable): use plain, specific words.",
       "If this video's request asks in so many words for something the creator's rules or habits leave out (an ending, a word, a call to action), the request wins.",
+      "The person's locale is es_MX.",
       "Write the title and every block in Spanish (Mexico).",
       "The script is in Spanish (Mexico), not in English: write it in Spanish (Mexico) even though these instructions are in English. The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim.",
       "Address the viewer informally (tú), as a friend.",
@@ -2014,19 +2024,19 @@
       ""
     ],
     "rewrite.addDisclosure.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ auto[es-MX]/none | rewrite.newHooks.instructions"
     ],
     "rewrite.fitToTime.instruction" : [
       "Edit the script so it runs between 83 and 165 spoken words, cutting or expanding while keeping every key point."
     ],
     "rewrite.fitToTime.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ auto[es-MX]/none | rewrite.newHooks.instructions"
     ],
     "rewrite.fixGrammar.instruction" : [
       "Fix grammar, spelling and punctuation only. Do not change the wording otherwise and do not add or remove anything: answer with the whole text."
     ],
     "rewrite.fixGrammar.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ auto[es-MX]/none | rewrite.newHooks.instructions"
     ],
     "rewrite.inMyVoice.instruction" : [
       "=@ auto[en-GB]/full | rewrite.inMyVoice.instruction"
@@ -2039,7 +2049,7 @@
       "Separate paragraphs with a blank line.",
       "Never use a dash (— or –) between words or sentences: use a full stop, comma, colon or parentheses. Hyphens inside words are fine.",
       "Keep the script in the language it is written in, unless you are asked to translate it.",
-      "The result is in Spanish, not in English: write it in Spanish even though these instructions are in English. Only the creator's catchphrases stay as they are.",
+      "The result is in Spanish (Mexico), not in English: write it in Spanish (Mexico) even though these instructions are in English. Only the creator's catchphrases stay as they are.",
       "Write in the creator's own voice. What follows says how they sound and who they speak to, never what the video is about.",
       "Who they are: the owner of a business (a shop, salon, studio or service).",
       "They speak as a team: say “we” and “our”, never “I”.",
@@ -2053,40 +2063,48 @@
       "Remove defensive language and excuses: delete lines like \"I didn't have a choice\" or \"it's not my fault\", and any \"but\" after an apology. Keep the substance."
     ],
     "rewrite.lessDefensive.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ auto[es-MX]/none | rewrite.newHooks.instructions"
     ],
     "rewrite.moreEnergy.instruction" : [
       "Rewrite with more energy: punchier verbs, shorter sentences, more excitement. Do not add facts."
     ],
     "rewrite.moreEnergy.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ auto[es-MX]/none | rewrite.newHooks.instructions"
     ],
     "rewrite.moreHuman.instruction" : [
       "Make it sound more human and less scripted: plain words, no corporate phrasing."
     ],
     "rewrite.moreHuman.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ auto[es-MX]/none | rewrite.newHooks.instructions"
     ],
     "rewrite.newHooks.instruction" : [
       ""
     ],
     "rewrite.newHooks.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "You edit teleprompter scripts for video creators.",
+      "Keep the creator's voice and first person. Keep the stage cues that are in square brackets where they are.",
+      "Never add stage cues, scene descriptions, sound effects or notes of your own: only the words the creator says.",
+      "Return only the full edited script: no explanations, no headings, no markdown, no quotes around it.",
+      "Separate paragraphs with a blank line.",
+      "Never use a dash (— or –) between words or sentences: use a full stop, comma, colon or parentheses. Hyphens inside words are fine.",
+      "Keep the script in the language it is written in, unless you are asked to translate it.",
+      "The result is in Spanish (Mexico), not in English: write it in Spanish (Mexico) even though these instructions are in English. Only the creator's catchphrases stay as they are.",
+      "Never add a personal result, statistic, price, client or credential that the script doesn't already state."
     ],
     "rewrite.shorterAndDirect.instruction" : [
       "Make it about a third shorter and more direct. Remove filler and repetition, and keep every key point."
     ],
     "rewrite.shorterAndDirect.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ auto[es-MX]/none | rewrite.newHooks.instructions"
     ],
     "rewrite.sourceLanguage" : [
-      "es"
+      "es-MX"
     ],
     "rewrite.strongerCTA.instruction" : [
       "Rewrite the closing below as a clearer, more direct call to action. Do not invent deadlines, discounts or facts that are not in the script."
     ],
     "rewrite.strongerCTA.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ auto[es-MX]/none | rewrite.newHooks.instructions"
     ],
     "rewrite.translate.instruction" : [
       "Translate the script into English, keeping the tone. Translate the stage cues too."
@@ -2103,6 +2121,7 @@
       "Platform: TikTok, vertical and fast. Hook in the first 3 seconds, one idea only, short punchy lines spoken like a friend; end with one easy action (comment, follow or save).",
       "Never invent personal stories, clients, results, numbers or credentials for the creator: speak from general experience unless the idea gives the details. Never say the creator did, tried, discovered or was saved by something unless the idea says so.",
       "Be accurate. State only facts you are confident about; when unsure of a date, name or number, say it more generally instead of inventing it.",
+      "The person's locale is es_MX.",
       "Write the title and every block in Spanish (Mexico).",
       "The script is in Spanish (Mexico), not in English: write it in Spanish (Mexico) even though these instructions are in English. The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim.",
       "In Spanish, the creator's gender isn't known: prefer wording about them that marks none, and never assume the masculine.",
@@ -2130,6 +2149,7 @@
       "Ghostwrite a generous, developed first draft that gives the creator useful material to reshape and cut. Complete the reasoning with concrete consequences and examples rather than concluding after a few outline-like lines. Speak confidently as the creator: first-person opinions, preferences, recommendations, rhetorical questions, analogies and proposed everyday examples are welcome. Choose a useful point of view and develop it, rather than retreating into neutral advice. Short sentences can build substantial paragraphs. A proposed example is creative material, not evidence of the creator's real past. Keep concrete biographical claims, clients, measured results, credentials and past events grounded in supplied details; do not present an invented testimonial as real.",
       "Never put a result (weight, money, percentages, gains, cures), a statistic or a price that the request doesn't give in the creator's mouth; routine numbers may describe an imagined scene.",
       "Be accurate. State only facts you are confident about; when unsure of a date, name or number, say it more generally instead of inventing it.",
+      "The person's locale is es_MX.",
       "Write the title and every block in Spanish (Mexico).",
       "The script is in Spanish (Mexico), not in English: write it in Spanish (Mexico) even though these instructions are in English. The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim.",
       "In Spanish, the creator's gender isn't known: prefer wording about them that marks none, and never assume the masculine.",
@@ -2374,7 +2394,7 @@
       "Never add a personal result, statistic, price, client or credential that the script doesn't already state."
     ],
     "hooks.prompt" : [
-      "Write five new opening lines for this script, which will be posted on TikTok. Each takes the place of the opening line the script has now (\"Dimanche soir, frigo presque vide, et pourtant on va bien manger.\") and leads into what comes after it. Each must grab attention and be said in about three seconds: at most 10 words, fewer is better. The five are different from each other and from the opening line now, and each opens in its own way: no greeting or catchphrase at the start of more than one. Write them in French, not in English.",
+      "Write five new opening lines for this script, which will be posted on TikTok. Each takes the place of the opening line the script has now (\"Dimanche soir, frigo presque vide, et pourtant on va bien manger.\") and leads into what comes after it. Each must grab attention and be said in about three seconds: at most 10 words, fewer is better. The five are different from each other and from the opening line now, and each opens in its own way: no greeting or catchphrase at the start of more than one. Write them in French (Canada), not in English.",
       "",
       "Script:",
       "Dimanche soir, frigo presque vide, et pourtant on va bien manger. [pause] Il me reste deux carottes, un oignon, trois œufs et un fond de fromage. On coupe les légumes en petits morceaux et on les fait revenir cinq minutes. On ajoute les œufs battus, on parsème le fromage et on couvre. [smile] Dix minutes plus tard, une frittata dorée et zéro gaspillage. Dites-moi en commentaire ce qui reste dans votre frigo ce soir."
@@ -2546,7 +2566,7 @@
       "Separate paragraphs with a blank line.",
       "Never use a dash (— or –) between words or sentences: use a full stop, comma, colon or parentheses. Hyphens inside words are fine.",
       "Keep the script in the language it is written in, unless you are asked to translate it.",
-      "The result is in French, not in English: write it in French even though these instructions are in English. Only the creator's catchphrases stay as they are.",
+      "The result is in French (Canada), not in English: write it in French (Canada) even though these instructions are in English. Only the creator's catchphrases stay as they are.",
       "Write in the creator's own voice. What follows says how they sound and who they speak to, never what the video is about.",
       "Who they are: a lifestyle and personal creator.",
       "They speak as one person: say “I” and “my”.",
@@ -2598,7 +2618,7 @@
       "Separate paragraphs with a blank line.",
       "Never use a dash (— or –) between words or sentences: use a full stop, comma, colon or parentheses. Hyphens inside words are fine.",
       "Keep the script in the language it is written in, unless you are asked to translate it.",
-      "The result is in French, not in English: write it in French even though these instructions are in English. Only the creator's catchphrases stay as they are.",
+      "The result is in French (Canada), not in English: write it in French (Canada) even though these instructions are in English. Only the creator's catchphrases stay as they are.",
       "The creator speaks as one person: keep “I” and “my”.",
       "Their rules, unless the request asks otherwise in so many words: no clickbait (“you won't believe…”, “what happens next”): say the real point up front.",
       "Never swear.",
@@ -2611,7 +2631,7 @@
       "=@ auto[fr-CA]/full | rewrite.newHooks.instructions"
     ],
     "rewrite.sourceLanguage" : [
-      "fr"
+      "fr-CA"
     ],
     "rewrite.strongerCTA.instruction" : [
       "Rewrite the closing below as a clearer, more direct call to action. Do not invent deadlines, discounts or facts that are not in the script."
@@ -2665,6 +2685,7 @@
       "- “Ma règle du dimanche est simple : on ouvre le frigo et on cuisine d'abord ce qui va se perdre. Hier, c'était trois tomates molles et un reste de poulet. Résultat : une sauce express.”",
       "Rules: no clickbait (“you won't believe…”, “what happens next”): say the real point up front.",
       "If this video's request asks in so many words for something the creator's rules or habits leave out (an ending, a word, a call to action), the request wins.",
+      "The person's locale is fr_CA.",
       "Write the title and every block in French (Canada).",
       "The script is in French (Canada), not in English: write it in French (Canada) even though these instructions are in English. The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim.",
       "In French, the creator's gender isn't known: prefer wording about them that marks none, and never assume the masculine.",
@@ -2715,6 +2736,7 @@
       "- “Ma règle du dimanche est simple : on ouvre le frigo et on cuisine d'abord ce qui va se perdre. Hier, c'était trois tomates molles et un reste de poulet. Résultat : une sauce express.”",
       "Rules: no clickbait (“you won't believe…”, “what happens next”): say the real point up front.",
       "If this video's request asks in so many words for something the creator's rules or habits leave out (an ending, a word, a call to action), the request wins.",
+      "The person's locale is fr_CA.",
       "Write the title and every block in French (Canada).",
       "The script is in French (Canada), not in English: write it in French (Canada) even though these instructions are in English. The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim.",
       "In French, the creator's gender isn't known: prefer wording about them that marks none, and never assume the masculine.",
@@ -3145,7 +3167,7 @@
       "Separate paragraphs with a blank line.",
       "Never use a dash (— or –) between words or sentences: use a full stop, comma, colon or parentheses. Hyphens inside words are fine.",
       "Keep the script in the language it is written in, unless you are asked to translate it.",
-      "The result is in French, not in English: write it in French even though these instructions are in English. Only the creator's catchphrases stay as they are.",
+      "The result is in French (Canada), not in English: write it in French (Canada) even though these instructions are in English. Only the creator's catchphrases stay as they are.",
       "Write in the creator's own voice. What follows says how they sound and who they speak to, never what the video is about.",
       "Who they are: a lifestyle and personal creator.",
       "They speak as one person: say “I” and “my”.",
@@ -3183,7 +3205,7 @@
       "Separate paragraphs with a blank line.",
       "Never use a dash (— or –) between words or sentences: use a full stop, comma, colon or parentheses. Hyphens inside words are fine.",
       "Keep the script in the language it is written in, unless you are asked to translate it.",
-      "The result is in French, not in English: write it in French even though these instructions are in English. Only the creator's catchphrases stay as they are.",
+      "The result is in French (Canada), not in English: write it in French (Canada) even though these instructions are in English. Only the creator's catchphrases stay as they are.",
       "Never add a personal result, statistic, price, client or credential that the script doesn't already state."
     ],
     "rewrite.shorterAndDirect.instruction" : [
@@ -3193,7 +3215,7 @@
       "=@ auto[fr-CA]/none | rewrite.newHooks.instructions"
     ],
     "rewrite.sourceLanguage" : [
-      "fr"
+      "fr-CA"
     ],
     "rewrite.strongerCTA.instruction" : [
       "Rewrite the closing below as a clearer, more direct call to action. Do not invent deadlines, discounts or facts that are not in the script."
@@ -3216,6 +3238,7 @@
       "Platform: TikTok, vertical and fast. Hook in the first 3 seconds, one idea only, short punchy lines spoken like a friend; end with one easy action (comment, follow or save).",
       "Never invent personal stories, clients, results, numbers or credentials for the creator: speak from general experience unless the idea gives the details. Never say the creator did, tried, discovered or was saved by something unless the idea says so.",
       "Be accurate. State only facts you are confident about; when unsure of a date, name or number, say it more generally instead of inventing it.",
+      "The person's locale is fr_CA.",
       "Write the title and every block in French (Canada).",
       "The script is in French (Canada), not in English: write it in French (Canada) even though these instructions are in English. The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim.",
       "In French, the creator's gender isn't known: prefer wording about them that marks none, and never assume the masculine.",
@@ -3243,6 +3266,7 @@
       "Ghostwrite a generous, developed first draft that gives the creator useful material to reshape and cut. Complete the reasoning with concrete consequences and examples rather than concluding after a few outline-like lines. Speak confidently as the creator: first-person opinions, preferences, recommendations, rhetorical questions, analogies and proposed everyday examples are welcome. Choose a useful point of view and develop it, rather than retreating into neutral advice. Short sentences can build substantial paragraphs. A proposed example is creative material, not evidence of the creator's real past. Keep concrete biographical claims, clients, measured results, credentials and past events grounded in supplied details; do not present an invented testimonial as real.",
       "Never put a result (weight, money, percentages, gains, cures), a statistic or a price that the request doesn't give in the creator's mouth; routine numbers may describe an imagined scene.",
       "Be accurate. State only facts you are confident about; when unsure of a date, name or number, say it more generally instead of inventing it.",
+      "The person's locale is fr_CA.",
       "Write the title and every block in French (Canada).",
       "The script is in French (Canada), not in English: write it in French (Canada) even though these instructions are in English. The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim.",
       "In French, the creator's gender isn't known: prefer wording about them that marks none, and never assume the masculine.",
@@ -3487,7 +3511,7 @@
       "Never add a personal result, statistic, price, client or credential that the script doesn't already state."
     ],
     "hooks.prompt" : [
-      "Write five new opening lines for this script, which will be posted on TikTok. Each takes the place of the opening line the script has now (\"Dá pra ficar pronta em cinco minutos, sério.\") and leads into what comes after it. Each must grab attention and be said in about three seconds: at most 8 words, fewer is better. The five are different from each other and from the opening line now, and each opens in its own way: no greeting or catchphrase at the start of more than one. Write them in Portuguese (Brazil), not in English.",
+      "Write five new opening lines for this script, which will be posted on TikTok. Each takes the place of the opening line the script has now (\"Dá pra ficar pronta em cinco minutos, sério.\") and leads into what comes after it. Each must grab attention and be said in about three seconds: at most 8 words, fewer is better. The five are different from each other and from the opening line now, and each opens in its own way: no greeting or catchphrase at the start of more than one. Write them in Portuguese (Portugal), not in English.",
       "",
       "Script:",
       "Dá pra ficar pronta em cinco minutos, sério. [pause] Muita gente acha que maquiagem rápida fica feia, mas o segredo é a ordem. Primeiro, hidratante com cor. Depois, corretivo só onde precisa. Em seguida, máscara de cílios e um pouco de blush cremoso nas bochechas. [smile] Por último, um batom que você pode espalhar com o dedo. Testa amanhã de manhã e me conta quanto tempo levou."
@@ -3659,7 +3683,7 @@
       "Separate paragraphs with a blank line.",
       "Never use a dash (— or –) between words or sentences: use a full stop, comma, colon or parentheses. Hyphens inside words are fine.",
       "Keep the script in the language it is written in, unless you are asked to translate it.",
-      "The result is in Portuguese, not in English: write it in Portuguese even though these instructions are in English. Only the creator's catchphrases stay as they are.",
+      "The result is in Portuguese (Portugal), not in English: write it in Portuguese (Portugal) even though these instructions are in English. Only the creator's catchphrases stay as they are.",
       "Write in the creator's own voice. What follows says how they sound and who they speak to, never what the video is about.",
       "Who they are: a lifestyle and personal creator.",
       "They speak as one person: say “I” and “my”.",
@@ -3711,7 +3735,7 @@
       "Separate paragraphs with a blank line.",
       "Never use a dash (— or –) between words or sentences: use a full stop, comma, colon or parentheses. Hyphens inside words are fine.",
       "Keep the script in the language it is written in, unless you are asked to translate it.",
-      "The result is in Portuguese, not in English: write it in Portuguese even though these instructions are in English. Only the creator's catchphrases stay as they are.",
+      "The result is in Portuguese (Portugal), not in English: write it in Portuguese (Portugal) even though these instructions are in English. Only the creator's catchphrases stay as they are.",
       "The creator speaks as one person: keep “I” and “my”.",
       "Their rules, unless the request asks otherwise in so many words: no medical claims: never say something cures, treats or heals, and speak in general terms; no clickbait (“you won't believe…”, “what happens next”): say the real point up front.",
       "Never swear.",
@@ -3724,7 +3748,7 @@
       "=@ auto[pt-PT]/full | rewrite.newHooks.instructions"
     ],
     "rewrite.sourceLanguage" : [
-      "pt"
+      "pt-PT"
     ],
     "rewrite.strongerCTA.instruction" : [
       "Rewrite the closing below as a clearer, more direct call to action. Do not invent deadlines, discounts or facts that are not in the script."
@@ -3778,6 +3802,7 @@
       "- “Pare de passar o protetor solar só no rosto! O pescoço também precisa. Tipo, é a primeira parte que envelhece. Bora cuidar? Segue pra mais dicas!”",
       "Rules: no medical claims: never say something cures, treats or heals, and speak in general terms; no clickbait (“you won't believe…”, “what happens next”): say the real point up front.",
       "If this video's request asks in so many words for something the creator's rules or habits leave out (an ending, a word, a call to action), the request wins.",
+      "The person's locale is pt_PT.",
       "Write the title and every block in Portuguese (Portugal).",
       "The script is in Portuguese (Portugal), not in English: write it in Portuguese (Portugal) even though these instructions are in English. The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim.",
       "In Portuguese, the creator's gender isn't known: prefer wording about them that marks none, and never assume the masculine.",
@@ -3828,6 +3853,7 @@
       "- “Pare de passar o protetor solar só no rosto! O pescoço também precisa. Tipo, é a primeira parte que envelhece. Bora cuidar? Segue pra mais dicas!”",
       "Rules: no medical claims: never say something cures, treats or heals, and speak in general terms; no clickbait (“you won't believe…”, “what happens next”): say the real point up front.",
       "If this video's request asks in so many words for something the creator's rules or habits leave out (an ending, a word, a call to action), the request wins.",
+      "The person's locale is pt_PT.",
       "Write the title and every block in Portuguese (Portugal).",
       "The script is in Portuguese (Portugal), not in English: write it in Portuguese (Portugal) even though these instructions are in English. The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim.",
       "In Portuguese, the creator's gender isn't known: prefer wording about them that marks none, and never assume the masculine.",
@@ -4258,7 +4284,7 @@
       "Separate paragraphs with a blank line.",
       "Never use a dash (— or –) between words or sentences: use a full stop, comma, colon or parentheses. Hyphens inside words are fine.",
       "Keep the script in the language it is written in, unless you are asked to translate it.",
-      "The result is in Portuguese, not in English: write it in Portuguese even though these instructions are in English. Only the creator's catchphrases stay as they are.",
+      "The result is in Portuguese (Portugal), not in English: write it in Portuguese (Portugal) even though these instructions are in English. Only the creator's catchphrases stay as they are.",
       "Write in the creator's own voice. What follows says how they sound and who they speak to, never what the video is about.",
       "Who they are: a lifestyle and personal creator.",
       "They speak as one person: say “I” and “my”.",
@@ -4296,7 +4322,7 @@
       "Separate paragraphs with a blank line.",
       "Never use a dash (— or –) between words or sentences: use a full stop, comma, colon or parentheses. Hyphens inside words are fine.",
       "Keep the script in the language it is written in, unless you are asked to translate it.",
-      "The result is in Portuguese, not in English: write it in Portuguese even though these instructions are in English. Only the creator's catchphrases stay as they are.",
+      "The result is in Portuguese (Portugal), not in English: write it in Portuguese (Portugal) even though these instructions are in English. Only the creator's catchphrases stay as they are.",
       "Never add a personal result, statistic, price, client or credential that the script doesn't already state."
     ],
     "rewrite.shorterAndDirect.instruction" : [
@@ -4306,7 +4332,7 @@
       "=@ auto[pt-PT]/none | rewrite.newHooks.instructions"
     ],
     "rewrite.sourceLanguage" : [
-      "pt"
+      "pt-PT"
     ],
     "rewrite.strongerCTA.instruction" : [
       "Rewrite the closing below as a clearer, more direct call to action. Do not invent deadlines, discounts or facts that are not in the script."
@@ -4329,6 +4355,7 @@
       "Platform: TikTok, vertical and fast. Hook in the first 3 seconds, one idea only, short punchy lines spoken like a friend; end with one easy action (comment, follow or save).",
       "Never invent personal stories, clients, results, numbers or credentials for the creator: speak from general experience unless the idea gives the details. Never say the creator did, tried, discovered or was saved by something unless the idea says so.",
       "Be accurate. State only facts you are confident about; when unsure of a date, name or number, say it more generally instead of inventing it.",
+      "The person's locale is pt_PT.",
       "Write the title and every block in Portuguese (Portugal).",
       "The script is in Portuguese (Portugal), not in English: write it in Portuguese (Portugal) even though these instructions are in English. The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim.",
       "In Portuguese, the creator's gender isn't known: prefer wording about them that marks none, and never assume the masculine.",
@@ -4356,6 +4383,7 @@
       "Ghostwrite a generous, developed first draft that gives the creator useful material to reshape and cut. Complete the reasoning with concrete consequences and examples rather than concluding after a few outline-like lines. Speak confidently as the creator: first-person opinions, preferences, recommendations, rhetorical questions, analogies and proposed everyday examples are welcome. Choose a useful point of view and develop it, rather than retreating into neutral advice. Short sentences can build substantial paragraphs. A proposed example is creative material, not evidence of the creator's real past. Keep concrete biographical claims, clients, measured results, credentials and past events grounded in supplied details; do not present an invented testimonial as real.",
       "Never put a result (weight, money, percentages, gains, cures), a statistic or a price that the request doesn't give in the creator's mouth; routine numbers may describe an imagined scene.",
       "Be accurate. State only facts you are confident about; when unsure of a date, name or number, say it more generally instead of inventing it.",
+      "The person's locale is pt_PT.",
       "Write the title and every block in Portuguese (Portugal).",
       "The script is in Portuguese (Portugal), not in English: write it in Portuguese (Portugal) even though these instructions are in English. The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim.",
       "In Portuguese, the creator's gender isn't known: prefer wording about them that marks none, and never assume the masculine.",
@@ -4573,7 +4601,10 @@
       "=@ auto[es-MX]/full | hooks.instructions"
     ],
     "hooks.prompt" : [
-      "=@ auto[es-MX]/full | hooks.prompt"
+      "Write five new opening lines for this script, which will be posted on TikTok. Each takes the place of the opening line the script has now (\"No todas las tazas de cerámica son iguales.\") and leads into what comes after it. Each must grab attention and be said in about three seconds: at most 9 words, fewer is better. The five are different from each other and from the opening line now, and each opens in its own way: no greeting or catchphrase at the start of more than one. Write them in Spanish (Argentina), not in English.",
+      "",
+      "Script:",
+      "No todas las tazas de cerámica son iguales. [pause] Nosotros lo vemos cada día en el taller. Primero, mira la base: una taza bien hecha tiene la base lisa y sin grietas. Después, toca el esmalte: tiene que ser uniforme, sin burbujas. Por último, levántala: el peso debe sentirse equilibrado en la mano. [smile] Si tu taza pasa estas tres pruebas, te va a durar años. Síguenos para ver cómo las hacemos."
     ],
     "ideaEdit.instructions" : [
       "=@ auto[es-MX]/full | ideaEdit.instructions"
@@ -4684,64 +4715,104 @@
       ""
     ],
     "rewrite.addDisclosure.instructions" : [
-      "=@ auto[es-MX]/full | rewrite.newHooks.instructions"
+      "=@ es-419[es-AR]/shortIdea/full | rewrite.newHooks.instructions"
     ],
     "rewrite.fitToTime.instruction" : [
       "Edit the script so it runs between 83 and 165 spoken words, cutting or expanding while keeping every key point."
     ],
     "rewrite.fitToTime.instructions" : [
-      "=@ auto[es-MX]/full | rewrite.newHooks.instructions"
+      "=@ es-419[es-AR]/shortIdea/full | rewrite.newHooks.instructions"
     ],
     "rewrite.fixGrammar.instruction" : [
       "Fix grammar, spelling and punctuation only. Do not change the wording otherwise and do not add or remove anything: answer with the whole text."
     ],
     "rewrite.fixGrammar.instructions" : [
-      "=@ auto[es-MX]/full | rewrite.newHooks.instructions"
+      "=@ es-419[es-AR]/shortIdea/full | rewrite.newHooks.instructions"
     ],
     "rewrite.inMyVoice.instruction" : [
       "=@ auto[en-GB]/full | rewrite.inMyVoice.instruction"
     ],
     "rewrite.inMyVoice.instructions" : [
-      "=@ auto[es-MX]/full | rewrite.inMyVoice.instructions"
+      "You edit teleprompter scripts for video creators.",
+      "Keep the creator's voice and first person. Keep the stage cues that are in square brackets where they are.",
+      "Never add stage cues, scene descriptions, sound effects or notes of your own: only the words the creator says.",
+      "Return only the full edited script: no explanations, no headings, no markdown, no quotes around it.",
+      "Separate paragraphs with a blank line.",
+      "Never use a dash (— or –) between words or sentences: use a full stop, comma, colon or parentheses. Hyphens inside words are fine.",
+      "Keep the script in the language it is written in, unless you are asked to translate it.",
+      "The result is in Spanish (Argentina), not in English: write it in Spanish (Argentina) even though these instructions are in English. Only the creator's catchphrases stay as they are.",
+      "Write in the creator's own voice. What follows says how they sound and who they speak to, never what the video is about.",
+      "Who they are: the owner of a business (a shop, salon, studio or service).",
+      "They speak as a team: say “we” and “our”, never “I”.",
+      "Their audience: people in the creator's local community.",
+      "They are new to the topic: explain terms and keep steps simple.",
+      "They watch to get inspired and decide what to buy.",
+      "Their videos aim to sell a product or service and build a community.",
+      "Topics: Cerámica artesanal (Tazas, Esmaltes).",
+      "They sound warm and calm and conversational.",
+      "Delivery: energy: balanced; sentences: a mix of short and longer; words: plain and everyday; humor: none, no jokes.",
+      "Never swear.",
+      "Open with the start of a short story: show it in the script, never write the style's name.",
+      "End by inviting them to follow for more.",
+      "They film mostly: storytimes, tutorials.",
+      "They often say: “Hola, familia.”. Use one once after the first sentence, never as the first words.",
+      "They post on Instagram Reels.",
+      "Here is how they write. Match the voice; never reuse these sentences, facts or stories:",
+      "- “Hola, familia. Hoy les contamos por qué nuestras tazas tardan dos semanas. Nosotros dejamos secar cada pieza despacio, porque si la apuramos, se agrieta en el horno. Síguenos para ver el proceso completo.”",
+      "- “Hola, familia. Nuestro secreto es que nosotros probamos todo antes de venderlo. Nuestra regla es simple: si no nos gusta, no sale a la tienda. Nosotros ya descartamos veinte muestras este mes.”",
+      "- “Primero, nuestro inventario. Después, nuestras ofertas. Nosotros creemos que lo simple funciona mejor. Si te sirvió, sígueme para más ideas.”",
+      "Rules: no hype words (game-changer, insane, mind-blowing, unbelievable): use plain, specific words.",
+      "Never add a personal result, statistic, price, client or credential that the script doesn't already state."
     ],
     "rewrite.lessDefensive.instruction" : [
       "Remove defensive language and excuses: delete lines like \"I didn't have a choice\" or \"it's not my fault\", and any \"but\" after an apology. Keep the substance."
     ],
     "rewrite.lessDefensive.instructions" : [
-      "=@ auto[es-MX]/full | rewrite.newHooks.instructions"
+      "=@ es-419[es-AR]/shortIdea/full | rewrite.newHooks.instructions"
     ],
     "rewrite.moreEnergy.instruction" : [
       "Rewrite with more energy: punchier verbs, shorter sentences, more excitement. Do not add facts."
     ],
     "rewrite.moreEnergy.instructions" : [
-      "=@ auto[es-MX]/full | rewrite.newHooks.instructions"
+      "=@ es-419[es-AR]/shortIdea/full | rewrite.newHooks.instructions"
     ],
     "rewrite.moreHuman.instruction" : [
       "Make it sound more human and less scripted: plain words, no corporate phrasing."
     ],
     "rewrite.moreHuman.instructions" : [
-      "=@ auto[es-MX]/full | rewrite.newHooks.instructions"
+      "=@ es-419[es-AR]/shortIdea/full | rewrite.newHooks.instructions"
     ],
     "rewrite.newHooks.instruction" : [
       ""
     ],
     "rewrite.newHooks.instructions" : [
-      "=@ auto[es-MX]/full | rewrite.newHooks.instructions"
+      "You edit teleprompter scripts for video creators.",
+      "Keep the creator's voice and first person. Keep the stage cues that are in square brackets where they are.",
+      "Never add stage cues, scene descriptions, sound effects or notes of your own: only the words the creator says.",
+      "Return only the full edited script: no explanations, no headings, no markdown, no quotes around it.",
+      "Separate paragraphs with a blank line.",
+      "Never use a dash (— or –) between words or sentences: use a full stop, comma, colon or parentheses. Hyphens inside words are fine.",
+      "Keep the script in the language it is written in, unless you are asked to translate it.",
+      "The result is in Spanish (Argentina), not in English: write it in Spanish (Argentina) even though these instructions are in English. Only the creator's catchphrases stay as they are.",
+      "The creator speaks as a team: keep “we” and “our”, never “I”.",
+      "Their rules, unless the request asks otherwise in so many words: no hype words (game-changer, insane, mind-blowing, unbelievable): use plain, specific words.",
+      "Never swear.",
+      "Never add a personal result, statistic, price, client or credential that the script doesn't already state."
     ],
     "rewrite.shorterAndDirect.instruction" : [
       "Make it about a third shorter and more direct. Remove filler and repetition, and keep every key point."
     ],
     "rewrite.shorterAndDirect.instructions" : [
-      "=@ auto[es-MX]/full | rewrite.newHooks.instructions"
+      "=@ es-419[es-AR]/shortIdea/full | rewrite.newHooks.instructions"
     ],
     "rewrite.sourceLanguage" : [
-      "es"
+      "es-AR"
     ],
     "rewrite.strongerCTA.instruction" : [
       "Rewrite the closing below as a clearer, more direct call to action. Do not invent deadlines, discounts or facts that are not in the script."
     ],
     "rewrite.strongerCTA.instructions" : [
-      "=@ auto[es-MX]/full | rewrite.newHooks.instructions"
+      "=@ es-419[es-AR]/shortIdea/full | rewrite.newHooks.instructions"
     ],
     "rewrite.translate.instruction" : [
       "Translate the script into English, keeping the tone. Translate the stage cues too."
@@ -4780,6 +4851,7 @@
       "- “Nosotros abrimos nuestra tienda hace tres años con una sola mesa. Nuestro primer cliente fue una vecina. Nosotros todavía recordamos ese día. Sígueme para ver nuestra historia completa.”",
       "Rules: no hype words (game-changer, insane, mind-blowing, unbelievable): use plain, specific words.",
       "If this video's request asks in so many words for something the creator's rules or habits leave out (an ending, a word, a call to action), the request wins.",
+      "The person's locale is es_AR.",
       "Write the title and every block in Spanish (Argentina).",
       "The script is in Spanish (Argentina), not in English: write it in Spanish (Argentina) even though these instructions are in English. The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim.",
       "Address the viewer informally (tú), as a friend."
@@ -4830,6 +4902,7 @@
       "- “Nosotros abrimos nuestra tienda hace tres años con una sola mesa. Nuestro primer cliente fue una vecina. Nosotros todavía recordamos ese día. Sígueme para ver nuestra historia completa.”",
       "Rules: no hype words (game-changer, insane, mind-blowing, unbelievable): use plain, specific words.",
       "If this video's request asks in so many words for something the creator's rules or habits leave out (an ending, a word, a call to action), the request wins.",
+      "The person's locale is es_AR.",
       "Write the title and every block in Spanish (Argentina).",
       "The script is in Spanish (Argentina), not in English: write it in Spanish (Argentina) even though these instructions are in English. The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim.",
       "Address the viewer informally (tú), as a friend.",
@@ -5084,7 +5157,7 @@
       "=@ auto[es-MX]/none | hooks.instructions"
     ],
     "hooks.prompt" : [
-      "=@ auto[es-MX]/full | hooks.prompt"
+      "=@ es-419[es-AR]/shortIdea/full | hooks.prompt"
     ],
     "ideaEdit.instructions" : [
       "=@ auto[es-MX]/full | ideaEdit.instructions"
@@ -5195,64 +5268,87 @@
       ""
     ],
     "rewrite.addDisclosure.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ es-419[es-AR]/shortIdea/none | rewrite.newHooks.instructions"
     ],
     "rewrite.fitToTime.instruction" : [
       "Edit the script so it runs between 83 and 165 spoken words, cutting or expanding while keeping every key point."
     ],
     "rewrite.fitToTime.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ es-419[es-AR]/shortIdea/none | rewrite.newHooks.instructions"
     ],
     "rewrite.fixGrammar.instruction" : [
       "Fix grammar, spelling and punctuation only. Do not change the wording otherwise and do not add or remove anything: answer with the whole text."
     ],
     "rewrite.fixGrammar.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ es-419[es-AR]/shortIdea/none | rewrite.newHooks.instructions"
     ],
     "rewrite.inMyVoice.instruction" : [
       "=@ auto[en-GB]/full | rewrite.inMyVoice.instruction"
     ],
     "rewrite.inMyVoice.instructions" : [
-      "=@ auto[es-MX]/none | rewrite.inMyVoice.instructions"
+      "You edit teleprompter scripts for video creators.",
+      "Keep the creator's voice and first person. Keep the stage cues that are in square brackets where they are.",
+      "Never add stage cues, scene descriptions, sound effects or notes of your own: only the words the creator says.",
+      "Return only the full edited script: no explanations, no headings, no markdown, no quotes around it.",
+      "Separate paragraphs with a blank line.",
+      "Never use a dash (— or –) between words or sentences: use a full stop, comma, colon or parentheses. Hyphens inside words are fine.",
+      "Keep the script in the language it is written in, unless you are asked to translate it.",
+      "The result is in Spanish (Argentina), not in English: write it in Spanish (Argentina) even though these instructions are in English. Only the creator's catchphrases stay as they are.",
+      "Write in the creator's own voice. What follows says how they sound and who they speak to, never what the video is about.",
+      "Who they are: the owner of a business (a shop, salon, studio or service).",
+      "They speak as a team: say “we” and “our”, never “I”.",
+      "Their audience is everyday people: use simple, everyday words.",
+      "Topics: Cerámica artesanal.",
+      "They sound warm and calm.",
+      "They often say: “Hola, familia.”. Use one naturally, ideally in the opening.",
+      "Never add a personal result, statistic, price, client or credential that the script doesn't already state."
     ],
     "rewrite.lessDefensive.instruction" : [
       "Remove defensive language and excuses: delete lines like \"I didn't have a choice\" or \"it's not my fault\", and any \"but\" after an apology. Keep the substance."
     ],
     "rewrite.lessDefensive.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ es-419[es-AR]/shortIdea/none | rewrite.newHooks.instructions"
     ],
     "rewrite.moreEnergy.instruction" : [
       "Rewrite with more energy: punchier verbs, shorter sentences, more excitement. Do not add facts."
     ],
     "rewrite.moreEnergy.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ es-419[es-AR]/shortIdea/none | rewrite.newHooks.instructions"
     ],
     "rewrite.moreHuman.instruction" : [
       "Make it sound more human and less scripted: plain words, no corporate phrasing."
     ],
     "rewrite.moreHuman.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ es-419[es-AR]/shortIdea/none | rewrite.newHooks.instructions"
     ],
     "rewrite.newHooks.instruction" : [
       ""
     ],
     "rewrite.newHooks.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "You edit teleprompter scripts for video creators.",
+      "Keep the creator's voice and first person. Keep the stage cues that are in square brackets where they are.",
+      "Never add stage cues, scene descriptions, sound effects or notes of your own: only the words the creator says.",
+      "Return only the full edited script: no explanations, no headings, no markdown, no quotes around it.",
+      "Separate paragraphs with a blank line.",
+      "Never use a dash (— or –) between words or sentences: use a full stop, comma, colon or parentheses. Hyphens inside words are fine.",
+      "Keep the script in the language it is written in, unless you are asked to translate it.",
+      "The result is in Spanish (Argentina), not in English: write it in Spanish (Argentina) even though these instructions are in English. Only the creator's catchphrases stay as they are.",
+      "Never add a personal result, statistic, price, client or credential that the script doesn't already state."
     ],
     "rewrite.shorterAndDirect.instruction" : [
       "Make it about a third shorter and more direct. Remove filler and repetition, and keep every key point."
     ],
     "rewrite.shorterAndDirect.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ es-419[es-AR]/shortIdea/none | rewrite.newHooks.instructions"
     ],
     "rewrite.sourceLanguage" : [
-      "es"
+      "es-AR"
     ],
     "rewrite.strongerCTA.instruction" : [
       "Rewrite the closing below as a clearer, more direct call to action. Do not invent deadlines, discounts or facts that are not in the script."
     ],
     "rewrite.strongerCTA.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ es-419[es-AR]/shortIdea/none | rewrite.newHooks.instructions"
     ],
     "rewrite.translate.instruction" : [
       "Translate the script into English, keeping the tone. Translate the stage cues too."
@@ -5269,6 +5365,7 @@
       "Platform: TikTok, vertical and fast. Hook in the first 3 seconds, one idea only, short punchy lines spoken like a friend; end with one easy action (comment, follow or save).",
       "Never invent personal stories, clients, results, numbers or credentials for the creator: speak from general experience unless the idea gives the details. Never say the creator did, tried, discovered or was saved by something unless the idea says so.",
       "Be accurate. State only facts you are confident about; when unsure of a date, name or number, say it more generally instead of inventing it.",
+      "The person's locale is es_AR.",
       "Write the title and every block in Spanish (Argentina).",
       "The script is in Spanish (Argentina), not in English: write it in Spanish (Argentina) even though these instructions are in English. The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim.",
       "In Spanish, the creator's gender isn't known: prefer wording about them that marks none, and never assume the masculine.",
@@ -5296,6 +5393,7 @@
       "Ghostwrite a generous, developed first draft that gives the creator useful material to reshape and cut. Complete the reasoning with concrete consequences and examples rather than concluding after a few outline-like lines. Speak confidently as the creator: first-person opinions, preferences, recommendations, rhetorical questions, analogies and proposed everyday examples are welcome. Choose a useful point of view and develop it, rather than retreating into neutral advice. Short sentences can build substantial paragraphs. A proposed example is creative material, not evidence of the creator's real past. Keep concrete biographical claims, clients, measured results, credentials and past events grounded in supplied details; do not present an invented testimonial as real.",
       "Never put a result (weight, money, percentages, gains, cures), a statistic or a price that the request doesn't give in the creator's mouth; routine numbers may describe an imagined scene.",
       "Be accurate. State only facts you are confident about; when unsure of a date, name or number, say it more generally instead of inventing it.",
+      "The person's locale is es_AR.",
       "Write the title and every block in Spanish (Argentina).",
       "The script is in Spanish (Argentina), not in English: write it in Spanish (Argentina) even though these instructions are in English. The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim.",
       "In Spanish, the creator's gender isn't known: prefer wording about them that marks none, and never assume the masculine.",
@@ -5669,7 +5767,7 @@
       "=@ auto[es-MX]/full | rewrite.newHooks.instructions"
     ],
     "rewrite.sourceLanguage" : [
-      "es"
+      "es-MX"
     ],
     "rewrite.strongerCTA.instruction" : [
       "Rewrite the closing below as a clearer, more direct call to action. Do not invent deadlines, discounts or facts that are not in the script."
@@ -5714,6 +5812,7 @@
       "- “Nosotros abrimos nuestra tienda hace tres años con una sola mesa. Nuestro primer cliente fue una vecina. Nosotros todavía recordamos ese día. Sígueme para ver nuestra historia completa.”",
       "Rules: no hype words (game-changer, insane, mind-blowing, unbelievable): use plain, specific words.",
       "If this video's request asks in so many words for something the creator's rules or habits leave out (an ending, a word, a call to action), the request wins.",
+      "The person's locale is es_MX.",
       "Write the title and every block in Spanish (Mexico).",
       "The script is in Spanish (Mexico), not in English: write it in Spanish (Mexico) even though these instructions are in English. The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim.",
       "Address the viewer informally (tú), as a friend."
@@ -5764,6 +5863,7 @@
       "- “Nosotros abrimos nuestra tienda hace tres años con una sola mesa. Nuestro primer cliente fue una vecina. Nosotros todavía recordamos ese día. Sígueme para ver nuestra historia completa.”",
       "Rules: no hype words (game-changer, insane, mind-blowing, unbelievable): use plain, specific words.",
       "If this video's request asks in so many words for something the creator's rules or habits leave out (an ending, a word, a call to action), the request wins.",
+      "The person's locale is es_MX.",
       "Write the title and every block in Spanish (Mexico).",
       "The script is in Spanish (Mexico), not in English: write it in Spanish (Mexico) even though these instructions are in English. The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim.",
       "Address the viewer informally (tú), as a friend.",
@@ -6129,19 +6229,19 @@
       ""
     ],
     "rewrite.addDisclosure.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ auto[es-MX]/none | rewrite.newHooks.instructions"
     ],
     "rewrite.fitToTime.instruction" : [
       "Edit the script so it runs between 83 and 165 spoken words, cutting or expanding while keeping every key point."
     ],
     "rewrite.fitToTime.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ auto[es-MX]/none | rewrite.newHooks.instructions"
     ],
     "rewrite.fixGrammar.instruction" : [
       "Fix grammar, spelling and punctuation only. Do not change the wording otherwise and do not add or remove anything: answer with the whole text."
     ],
     "rewrite.fixGrammar.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ auto[es-MX]/none | rewrite.newHooks.instructions"
     ],
     "rewrite.inMyVoice.instruction" : [
       "=@ auto[en-GB]/full | rewrite.inMyVoice.instruction"
@@ -6153,40 +6253,40 @@
       "Remove defensive language and excuses: delete lines like \"I didn't have a choice\" or \"it's not my fault\", and any \"but\" after an apology. Keep the substance."
     ],
     "rewrite.lessDefensive.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ auto[es-MX]/none | rewrite.newHooks.instructions"
     ],
     "rewrite.moreEnergy.instruction" : [
       "Rewrite with more energy: punchier verbs, shorter sentences, more excitement. Do not add facts."
     ],
     "rewrite.moreEnergy.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ auto[es-MX]/none | rewrite.newHooks.instructions"
     ],
     "rewrite.moreHuman.instruction" : [
       "Make it sound more human and less scripted: plain words, no corporate phrasing."
     ],
     "rewrite.moreHuman.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ auto[es-MX]/none | rewrite.newHooks.instructions"
     ],
     "rewrite.newHooks.instruction" : [
       ""
     ],
     "rewrite.newHooks.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ auto[es-MX]/none | rewrite.newHooks.instructions"
     ],
     "rewrite.shorterAndDirect.instruction" : [
       "Make it about a third shorter and more direct. Remove filler and repetition, and keep every key point."
     ],
     "rewrite.shorterAndDirect.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ auto[es-MX]/none | rewrite.newHooks.instructions"
     ],
     "rewrite.sourceLanguage" : [
-      "es"
+      "es-MX"
     ],
     "rewrite.strongerCTA.instruction" : [
       "Rewrite the closing below as a clearer, more direct call to action. Do not invent deadlines, discounts or facts that are not in the script."
     ],
     "rewrite.strongerCTA.instructions" : [
-      "=@ auto[en-GB]/none | rewrite.translate.instructions"
+      "=@ auto[es-MX]/none | rewrite.newHooks.instructions"
     ],
     "rewrite.translate.instruction" : [
       "Translate the script into English, keeping the tone. Translate the stage cues too."

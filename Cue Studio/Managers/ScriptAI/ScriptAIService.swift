@@ -128,7 +128,7 @@ final class ScriptAIService: ScriptWriting {
         // be the creator's doing, and a second run seldom does the same.
         let inputSize = ScriptPromptBuilder.instructions(for: request).count + ScriptPromptBuilder.prompt(for: request).count
         return try await withFallback(plan, retriesRunaway: inputSize < Self.smallInput, operation: "script", language: language) { model in
-            let candidate = model == .onDevice ? self.resolvingVariant(of: request) : request
+            let candidate = await self.resolvingVariant(of: request, on: model)
             let fitted = await self.fitted(candidate, on: model)
             return try await self.writeChecked(fitted, on: model, since: begin, language: language, meter: meter)
         }
@@ -228,10 +228,32 @@ final class ScriptAIService: ScriptWriting {
         return false
     }
 
-    private func resolvingVariant(of request: ScriptRequest) -> ScriptRequest {
-        guard let variant = request.languageVariant, !capabilities.deviceSupports(variant) else { return request }
+    /// The request as `model` writes it: an Auto-detected variant (en-GB, pt-PT) that model doesn't write is left out, and the script is in the
+    /// language (the device model and Private Cloud Compute each answer for themselves; a variant Private Cloud Compute couldn't answer for is
+    /// left out this time). A variant the creator picked is the request's language itself, already checked by the plan.
+    func resolvingVariant(of request: ScriptRequest, on model: AIModelRoute) async -> ScriptRequest {
+        guard let variant = request.languageVariant else { return request }
+        let writes = switch model {
+        case .onDevice: capabilities.deviceSupports(variant)
+        case .privateCloud: await planner.cloudSupport(variant) == .supported
+        }
+        guard !writes else { return request }
         var resolved = request
         resolved.languageVariant = nil
+        return resolved
+    }
+
+    /// A tool's context as `model` works on it: the variant of an Auto-detected script (`RewriteContext.sourceVariant`) only where that model
+    /// writes it, as for a script (`resolvingVariant(of:on:)`).
+    func resolvingVariant(of context: RewriteContext, on model: AIModelRoute) async -> RewriteContext {
+        guard let variant = context.sourceVariant else { return context }
+        let writes = switch model {
+        case .onDevice: capabilities.deviceSupports(variant)
+        case .privateCloud: await planner.cloudSupport(variant) == .supported
+        }
+        guard !writes else { return context }
+        var resolved = context
+        resolved.sourceVariant = nil
         return resolved
     }
 
@@ -410,12 +432,15 @@ final class ScriptAIService: ScriptWriting {
         let voice = tool == .inMyVoice ? context.voice : nil
         let ask: RewriteRunner.Ask = { [self] part, details in
             @MainActor func attempt(on model: AIModelRoute) async throws -> String {
+                // The creator's variant of an Auto-detected script where this model writes it (`RewriteContext.sourceVariant`).
+                let routed = await self.resolvingVariant(of: context, on: model)
+                let written = tool == .translate ? expected : routed.writtenLanguage
                 let instructions = ScriptPromptBuilder.rewriteInstructions(
                     voice: voice, rules: context.rules, register: PlatformRegister(context.platform),
-                    language: expected, translatingTo: tool == .translate ? context.language?.englishName : nil, brand: context.brand
+                    language: written, translatingTo: tool == .translate ? context.language?.englishName : nil, brand: context.brand
                 )
                 let session = self.session(on: model, instructions: instructions, transformsText: true)
-                let prompt = ScriptPromptBuilder.rewritePrompt(for: part, tool: tool, context: context, part: details, on: model)
+                let prompt = ScriptPromptBuilder.rewritePrompt(for: part, tool: tool, context: routed, part: details, on: model)
                 // A bound on what a part may answer: a part that goes on and on (measured on an iPhone 15 Pro, a script lengthened for YouTube) ran into the
                 // model's window and took the whole tool down with "too long". Cut at its bound it is a part that missed, and is asked again or left as it was.
                 let options = GenerationOptions(maximumResponseTokens: Self.rewriteTokens(for: part, details: details))
@@ -423,9 +448,9 @@ final class ScriptAIService: ScriptWriting {
                 let response = ScriptPromptBuilder.withoutEchoedInstructions(answer, prompt: prompt, source: part)
                 // The creator's own sentences the model kept as they were keep their dashes; what it wrote has none.
                 let preserved = ScriptPromptBuilder.preserved(inRewriteOf: part, tool: tool, voice: context.voice, brand: context.brand)
-                let rewritten = ScriptPromptBuilder.clean(response, language: expected, preserving: preserved, source: part)
+                let rewritten = ScriptPromptBuilder.clean(response, language: written, preserving: preserved, source: part)
                 guard !rewritten.isEmpty else { throw ScriptAIError.emptyResponse }
-                try Self.requireLanguage(expected, in: rewritten)
+                try Self.requireLanguage(written, in: rewritten)
                 return rewritten
             }
             return try await self.withFallback(plan, operation: operation, language: language) { model in
@@ -454,14 +479,15 @@ final class ScriptAIService: ScriptWriting {
         defer { endForeground() }
         let plan = try await plan(for: .hooks, languages: context.sourceLanguage.map { [$0] } ?? [])
         return try await withFallback(plan, operation: "hooks", language: context.sourceLanguage?.minimalIdentifier) { model in
+            let routed = await self.resolvingVariant(of: context, on: model)
             let session = self.session(on: model, instructions: ScriptPromptBuilder.rewriteInstructions(voice: context.voice))
-            let prompt = ScriptPromptBuilder.hooksPrompt(for: text, context: context)
+            let prompt = ScriptPromptBuilder.hooksPrompt(for: text, context: routed)
             let ideas = try await self.answering { try await session.respond(to: prompt, generating: HookIdeas.self).content }
             let hooks = ideas.hooks.map {
                 ScriptPromptBuilder.cleanTitle($0, language: context.sourceLanguage, preserving: context.voice?.phrases ?? [])
             }.filter { !$0.isEmpty }
             guard !hooks.isEmpty else { throw ScriptAIError.emptyResponse }
-            try Self.requireLanguage(context.sourceLanguage, in: hooks.joined(separator: " "))
+            try Self.requireLanguage(routed.writtenLanguage, in: hooks.joined(separator: " "))
             return ScriptTextEditing.hookOptions(from: hooks, rotation: 0, language: context.paceLanguage)
         }
     }
@@ -478,7 +504,7 @@ final class ScriptAIService: ScriptWriting {
     ) async throws -> IdeaIngredients {
         // Never shown: without ingredients the ideas are asked as they were.
         guard isEnabled, cloudHasRoomForIdeas else { throw ScriptAIError.modelUnavailable("") }
-        guard await capabilities.cloudSupports(language.locale) else { throw ScriptAIError.unsupportedLanguage }
+        guard await planner.cloudSupport(language.locale) == .supported else { throw ScriptAIError.unsupportedLanguage }
         let requests = IdeaIngredientKind.allCases.map { kind in
             (kind, Task { try await self.ingredientList(kind, for: topic, apartFrom: others, creator: creator, language: language) })
         }
@@ -529,7 +555,7 @@ final class ScriptAIService: ScriptWriting {
         _ answers: [IdeaBriefReader.Answer], slots: [IdeaSlot], language: CueLanguage?, creator: IdeaCreator?
     ) async -> (answers: [IdeaBriefReader.Answer], slots: [IdeaSlot]) {
         guard Self.editsIdeas, let language, language.base != .english, !answers.isEmpty, cloudHasRoomForIdeas,
-              await capabilities.cloudSupports(language.locale) else { return (answers, slots) }
+              await planner.cloudSupport(language.locale) == .supported else { return (answers, slots) }
         let session = session(on: .privateCloud, instructions: ScriptPromptBuilder.ideaEditInstructions(language: language))
         let prompt = ScriptPromptBuilder.ideaEditPrompt(answers: answers, slots: slots, language: language, creator: creator)
         let options = GenerationOptions(temperature: 0.8, maximumResponseTokens: 1_500)
@@ -840,41 +866,6 @@ final class ScriptAIService: ScriptWriting {
         lastEmptyReason = reason
         Logger(subsystem: "studio.cue", category: "ScriptAI").notice("Empty answer: \(reason, privacy: .public)")
     }
-
-    /// Tokens the answer may take: three a word of the longest script the request asks the model for (more than the platform's own, `askedWords`), and
-    /// room for the structure around it. Cut short, a script written for the doubled ask came back with its last block unfinished.
-    static func responseTokens(for request: ScriptRequest, on route: AIModelRoute = .onDevice) -> Int {
-        if route == .privateCloud, request.durationPolicy == .informative { return 4_096 }
-        let words = ScriptPromptBuilder.askedRange(for: request.targetRange, on: route, language: request.language).high
-        return min(route == .privateCloud ? AIRequestPolicy.cloudResponseTokens : 1_800, max(600, words * 3 + 350))
-    }
-
-    /// The script out of an answer that stopped before it was complete: needs at least two blocks with text and half
-    /// the words asked for (or one block with most of them), and not more than twice what was asked, so a few lines before a failure, or a block that
-    /// ran on, are never passed off as a script.
-    static func rescued(_ partial: ScriptDraft.PartiallyGenerated?, request: ScriptRequest) -> ScriptDraft? {
-        guard let partial else { return nil }
-        let blocks = (partial.blocks ?? []).compactMap { block -> ScriptDraft.Block? in
-            guard let text = block.text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
-            return ScriptDraft.Block(label: block.label ?? "", text: text)
-        }
-        let words = blocks.reduce(0) { $0 + ReadTime.wordCount(in: CueParser.stripCues($1.text)) }
-        let low = ReadTime.words(for: request.targetRange.lowerBound, language: request.language)
-        let high = ScriptPromptBuilder.askedRange(for: request.targetRange, language: request.language).high
-        guard words >= max(15, low / 2), words <= high * 2 else { return nil }
-        // One block alone is a script only when it holds most of one: measured on an iPhone 15 Pro the model sometimes put the whole script in its first
-        // block and stopped (103 to 120 words), and sometimes ran on in it without end (more than a thousand), which is not one.
-        guard blocks.count >= 2 || Double(words) >= Double(low) * 0.7 else { return nil }
-        return ScriptDraft(title: partial.title ?? "", blocks: blocks, statesFacts: partial.statesFacts ?? false)
-    }
-
-    /// The words of a draft as it arrives (blocks still being written included).
-    static func words(in partial: ScriptDraft.PartiallyGenerated) -> Int {
-        (partial.blocks ?? []).reduce(0) { $0 + ReadTime.wordCount(in: $1.text ?? "") }
-    }
-
-    /// How often the words of a draft being written are counted for the percentage.
-    static let countInterval: Duration = .milliseconds(200)
 
     /// Characters of instructions and prompt below which a request can't fill the model's context by itself.
     private static let smallInput = 3_000

@@ -14,5 +14,6 @@ nonisolated protocol AIModelCapabilities: Sendable {
     func deviceSupports(_ locale: Locale) -> Bool
     /// Private Cloud Compute's state; nil while the app doesn't offer it (no entitlement).
     var cloudStatus: AIModelStatus? { get }
-    func cloudSupports(_ locale: Locale) async -> Bool
+    /// Whether Private Cloud Compute writes in `locale`; `unknown` when its answer didn't come (`AILocaleSupport`).
+    func cloudSupports(_ locale: Locale) async -> AILocaleSupport
 }

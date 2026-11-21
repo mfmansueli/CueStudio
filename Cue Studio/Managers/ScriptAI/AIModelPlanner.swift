@@ -11,7 +11,8 @@ import Foundation
 /// source and the target.
 ///
 /// Private Cloud Compute is only a candidate when the app offers it (`AIModelCapabilities.cloudStatus`
-/// is nil without the entitlement) and its own language list covers the request.
+/// is nil without the entitlement) and its own language list covers the request. A language it couldn't answer for (`AILocaleSupport.unknown`)
+/// keeps it out of this request, never out of the next.
 nonisolated struct AIModelPlanner: Sendable {
     let capabilities: AIModelCapabilities
 
@@ -25,24 +26,34 @@ nonisolated struct AIModelPlanner: Sendable {
             return .success(AIPlan(route: .onDevice, usable: [.onDevice], deferredCloudLanguages: cloud == .available ? languages : nil))
         }
         var cloudMissing: Locale?
+        var cloudUndetermined = false
         if cloud == .available {
-            for locale in languages where !(await cloudSupports(locale)) {
-                cloudMissing = locale
-                break
+            // A language it doesn't write settles it; one it couldn't answer for (offline, too slow) leaves it out this time only.
+            for locale in languages {
+                let support = await cloudSupport(locale)
+                if support == .unsupported {
+                    cloudMissing = locale
+                    break
+                }
+                if support == .unknown { cloudUndetermined = true }
             }
         }
-        let cloudUsable = cloud == .available && cloudMissing == nil
+        let cloudUsable = cloud == .available && cloudMissing == nil && !cloudUndetermined
 
         let usable = Set([deviceUsable ? AIModelRoute.onDevice : nil, cloudUsable ? .privateCloud : nil].compactMap { $0 })
         if let route = AIModelRoute.choose(for: task, onDeviceAvailable: deviceUsable, privateCloudAvailable: cloudUsable) {
             return .success(AIPlan(route: route, usable: usable))
         }
-        return .failure(Self.failure(device: device, deviceMissing: deviceMissing, cloudMissing: cloudMissing))
+        return .failure(Self.failure(
+            device: device, deviceMissing: deviceMissing, cloudMissing: cloudMissing, cloudUndetermined: cloudMissing == nil && cloudUndetermined
+        ))
     }
 
-    private func cloudSupports(_ locale: Locale) async -> Bool {
+    /// Whether Private Cloud Compute writes `locale`, within `AIRequestPolicy.cloudLookupDeadline`: an answer that doesn't come in time is
+    /// `unknown`, as one that failed.
+    func cloudSupport(_ locale: Locale) async -> AILocaleSupport {
         let capabilities = capabilities
-        return await AIRequestDeadline.value(within: AIRequestPolicy.cloudLookupDeadline) { await capabilities.cloudSupports(locale) } ?? false
+        return await AIRequestDeadline.value(within: AIRequestPolicy.cloudLookupDeadline) { await capabilities.cloudSupports(locale) } ?? .unknown
     }
 
     /// What can be told at once, without waiting for a request: why no model can take `languages`, or
@@ -53,18 +64,21 @@ nonisolated struct AIModelPlanner: Sendable {
         let deviceMissing = languages.first { !capabilities.deviceSupports($0) }
         if device == .available, deviceMissing == nil { return nil }
         if capabilities.cloudStatus == .available { return nil }
-        return Self.failure(device: device, deviceMissing: deviceMissing, cloudMissing: nil)
+        return Self.failure(device: device, deviceMissing: deviceMissing, cloudMissing: nil, cloudUndetermined: false)
     }
 
     /// The reason to tell: a device that can't run Apple Intelligence, or has it off, says so whatever
-    /// the language; otherwise a language no available model writes; otherwise the model is getting ready.
+    /// the language; otherwise a language no available model writes; otherwise the model is getting ready. A language the device model
+    /// doesn't write, which Private Cloud Compute couldn't say whether it does (`cloudUndetermined`), is not called unsupported: it may be
+    /// written there in a moment.
     private static func failure(
-        device: AIModelStatus, deviceMissing: Locale?, cloudMissing: Locale?
+        device: AIModelStatus, deviceMissing: Locale?, cloudMissing: Locale?, cloudUndetermined: Bool
     ) -> AIPlanFailure {
         switch device {
         case .deviceNotEligible: return .deviceNotSupported
         case .turnedOff: return .turnedOff
         case .available, .preparing, .quotaReached:
+            if deviceMissing != nil, cloudUndetermined { return .cloudUndetermined }
             // Waiting won't help a language the model doesn't write.
             if let missing = deviceMissing ?? cloudMissing { return .unsupportedLanguage(missing.language) }
             return .modelPreparing

@@ -119,13 +119,14 @@ enum LocaleContractCapture {
     }
 
     /// The page's context for a script of this cell, as `ScriptDetailViewModel.rewriteContext` makes it: the script's own language when it was
-    /// picked, read from the words on Auto-detect.
+    /// picked, read from the words on Auto-detect with the iPhone's variant of it (`RewriteContext.autoVariant`).
     private static func rewriteContext(for cell: LocaleContractCell, profile: CreatorProfileService) -> RewriteContext {
         let text = script(in: cell.profile.language)
         let source = cell.scriptLanguage?.locale.language ?? LanguageDetector.dominantLanguage(in: text)
+        let variant = cell.scriptLanguage == nil ? RewriteContext.autoVariant(of: source, among: cell.preferredLanguages) : nil
         return RewriteContext(
             structure: .generic, platform: .tiktok, idealRange: idealRange, language: translationTarget(for: cell.profile.language),
-            sourceLanguage: source, voice: profile.profile.voice(inLanguage: source?.languageCode?.identifier, idea: text),
+            sourceLanguage: source, sourceVariant: variant, voice: profile.profile.voice(inLanguage: source?.languageCode?.identifier, idea: text),
             rules: profile.writesInMyVoice ? profile.profile.voice.restrictionsOnly : nil
         )
     }
@@ -143,11 +144,12 @@ enum LocaleContractCapture {
         return fields
     }
 
-    /// Every tool of the page, told as `ScriptAIService.rewriteReported` tells it: the whole voice only for "In my voice", the target for Translate.
+    /// Every tool of the page, told as `ScriptAIService.rewriteReported` tells it on a model that writes the creator's variant: the whole voice
+    /// only for "In my voice", the target for Translate.
     private static func rewriteFields(_ context: RewriteContext, script: String, target: CueLanguage) -> [Field] {
-        var fields: [Field] = [("rewrite.sourceLanguage", context.sourceLanguage?.minimalIdentifier ?? "nil")]
+        var fields: [Field] = [("rewrite.sourceLanguage", context.writtenLanguage?.minimalIdentifier ?? "nil")]
         for tool in ScriptTool.allCases {
-            let expected = tool == .translate ? target.locale.language : context.sourceLanguage
+            let expected = tool == .translate ? target.locale.language : context.writtenLanguage
             let instructions = ScriptPromptBuilder.rewriteInstructions(
                 voice: tool == .inMyVoice ? context.voice : nil, rules: context.rules, register: PlatformRegister(context.platform),
                 language: expected, translatingTo: tool == .translate ? target.englishName : nil, brand: context.brand

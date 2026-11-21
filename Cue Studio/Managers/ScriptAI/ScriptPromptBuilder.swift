@@ -47,6 +47,11 @@ nonisolated enum ScriptPromptBuilder {
             lines.append(requestWinsRule)
         }
         if let language = request.language {
+            // Apple's phrase for the person's locale, for a regional variant only (picked, or found on Auto-detect): the twenty languages as
+            // Cue writes them are told nothing new.
+            if tellsVariantLocale, let locale = regionalLocale(of: language, variant: request.languageVariant) {
+                lines.append(localePhrase(of: locale))
+            }
             lines.append(languageRule(language, variant: request.languageVariant))
             // "Not in English" is for a language other than English: never for British English.
             if insistsOnLanguage || language.base != .english { lines.append(languageInsistence(language, variant: request.languageVariant)) }
@@ -65,28 +70,6 @@ nonisolated enum ScriptPromptBuilder {
         case .mixed?: " with a mix of short and longer sentences"
         case .short?, nil: " with short sentences"
         }
-    }
-
-    /// Which language to write in, named in English so the rule reads the same whatever the
-    /// interface language is.
-    static func languageRule(_ language: CueLanguage, variant: Locale? = nil) -> String {
-        "Write the title and every block in \(languageName(language, variant: variant))."
-    }
-
-    /// For a language other than English the instructions themselves are in English, and a catchphrase in the
-    /// voice may be too: the model has answered in English (measured: a Japanese idea, an English "Hey fam").
-    static func languageInsistence(_ language: CueLanguage, variant: Locale? = nil) -> String {
-        let name = languageName(language, variant: variant)
-        return "The script is in \(name), not in English: write it in \(name) even though these instructions are in English. "
-            + "The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim."
-    }
-
-    /// "English (United Kingdom)" for the creator's own variant, "English" for the language Cue offers.
-    static func languageName(_ language: CueLanguage, variant: Locale? = nil) -> String {
-        guard let variant, let name = Locale(identifier: "en").localizedString(forIdentifier: variant.identifier) else {
-            return language.englishName
-        }
-        return name
     }
 
     /// How many times the words a short script needs the model is asked to write. Measured on an iPhone 15 Pro (iOS 27, TikTok, three ideas): asked for
@@ -477,7 +460,8 @@ nonisolated enum ScriptPromptBuilder {
         let hook = ScriptHook.text(of: text)
         let words = Int(ScriptBlocks.hookTarget * ReadTime.wordsPerMinute(speed: ReadTime.naturalSpeed, language: context.paceLanguage) / 60)
         let cue = context.sourceLanguage.flatMap(CueLanguage.matching(language:))
-        let language = cue.map { languageName($0) }
+        // Named as it is written: the creator's variant of an Auto-detected script ("English (United Kingdom)"), else the language.
+        let language = cue.map { languageName($0, variant: regionalLocale(of: $0, variant: context.sourceVariant)) }
         let replaces = hook.isEmpty ? "" : "Each takes the place of the opening line the script has now (\"\(CueParser.stripCues(hook))\") and leads "
             + "into what comes after it. "
         // English in any region is English: British English gets its name, never "not in English".
@@ -502,25 +486,6 @@ nonisolated enum ScriptPromptBuilder {
         var lines = ["You suggest video ideas for creators who film themselves talking to camera.", punctuationRule]
         if let voice { lines += voiceLines(voice, budget: voiceBudget) }
         return lines.joined(separator: "\n")
-    }
-
-    /// Apple's exact phrase for the person's locale, first in the instructions: it comes from the model's training and lowers hallucinations outside
-    /// U.S. English ("Supporting languages and locales with Foundation Models"). None for U.S. English.
-    static func localePhrase(_ language: CueLanguage) -> String? {
-        language == .english ? nil : "The person's locale is \(language.locale.identifier(.icu))."
-    }
-
-    /// The language to answer in, as Apple words it, and how: as its speakers write it, never translated from English.
-    static func nativeAnswerRule(_ language: CueLanguage) -> String {
-        let name = language.englishName
-        let culture = country(of: language).map { " and other cultural contexts of \($0)" } ?? ""
-        return "You MUST respond in \(name) and be mindful of \(name) spelling, vocabulary, entities\(culture). Write everything the way a native "
-            + "speaker would, never as a word-for-word translation of English."
-    }
-
-    /// The country of the language's region, named in English.
-    static func country(of language: CueLanguage) -> String? {
-        language.locale.region.flatMap { Locale(identifier: "en").localizedString(forRegionCode: $0.identifier) }
     }
 
     /// Ideas for what the creator makes videos about, all of it: the first flight's topics, the ones only the voice offers and the ones they typed, with
