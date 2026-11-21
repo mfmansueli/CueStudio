@@ -47,4 +47,20 @@ struct ScriptQualityPromptTests {
             to: folder.appendingPathComponent("quality-prompts-\(profile.language.rawValue).txt"), atomically: true, encoding: .utf8
         )
     }
+
+    /// A regional variant's creator, on Auto-detect with the iPhone in the variant: written in the language with the variant, told its locale, and
+    /// the voice reaches the model as for the others.
+    @Test(arguments: QualityProfiles.variants)
+    func aVariantsCreatorIsWrittenInTheirVariant(_ profile: QualityProfile) {
+        for condition in [QualityProfile.Condition.full, .none] {
+            for entry in profile.cases {
+                let request = ScriptQualityDeviceTests.request(for: entry.idea, brief: entry.brief, profile: profile, condition: condition)
+                let instructions = ScriptPromptBuilder.instructions(for: request)
+                #expect(request.language == profile.language.base, "\(entry.idea)")
+                #expect(request.languageVariant?.identifier(.bcp47) == profile.language.rawValue, "\(entry.idea)")
+                #expect(instructions.contains("The person's locale is \(profile.language.locale.identifier(.icu))."))
+                #expect(instructions.contains(profile.full.phrases[0]) == (condition == .full))
+            }
+        }
+    }
 }

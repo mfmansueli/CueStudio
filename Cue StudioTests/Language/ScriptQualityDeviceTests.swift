@@ -40,7 +40,9 @@ struct ScriptQualityDeviceTests {
         let environment = ProcessInfo.processInfo.environment
         let languages = environment["CUE_QUALITY_LANGUAGES"].map { Set($0.split(separator: ",").map(String.init)) }
         let conditions = environment["CUE_QUALITY_CONDITIONS"].map { Set($0.split(separator: ",").map(String.init)) }
-        return QualityProfiles.all.flatMap { profile in
+        // Every run writes French too; a regional variant only when it is named in `CUE_QUALITY_LANGUAGES`.
+        let profiles = languages == nil ? QualityProfiles.all + [QualityProfiles.french] : QualityProfiles.measured
+        return profiles.flatMap { profile in
             QualityProfile.Condition.allCases.map { Case(profile: profile, condition: $0) }
         }.filter { item in
             (languages?.contains(item.profile.language.rawValue) ?? true) && (conditions?.contains(item.condition.rawValue) ?? true)
@@ -181,8 +183,8 @@ struct ScriptQualityDeviceTests {
         #expect(ReadTime.wordCount(in: result.text) >= 203, "A length pass does not approve semantic quality or the four-call cost")
     }
 
-    /// The owner's TikTok regression: enough spoken material near the 90-second ceiling, without
-    /// changing the normal request factory or treating a length pass as semantic approval.
+    /// The owner's TikTok regression: enough spoken material at the top of what Apple Intelligence writes on Auto (`AppleScriptLength.window`
+    /// within `ScriptRequestFactory.writingRange`), without changing the normal request factory or treating a length pass as semantic approval.
     @Test(.enabled(if: ProcessInfo.processInfo.environment["CUE_QUALITY_MODEL"] == "privateCloud"))
     func writesTikTokNearTheChosenUpperDuration() async throws {
         let defaults = TestDefaults()
@@ -195,7 +197,8 @@ struct ScriptQualityDeviceTests {
             profile: creator, scriptLanguage: .portugueseBrazil, interfaceLanguage: .portugueseBrazil
         )
         let request = factory.request(idea: idea, platform: .tiktok, format: nil, formatChoice: .auto)
-        #expect(request.targetRange == 60...90, "This regression must exercise the actual TikTok ideal")
+        let auto = AppleScriptLength.window(within: ScriptRequestFactory.writingRange)
+        #expect(request.targetRange == auto, "This regression must exercise the range Apple Intelligence writes on Auto")
         var sample = await Self.script(
             request, idea: idea, language: .portugueseBrazil, condition: "tiktok-duration", index: 0, service: try ready()
         )

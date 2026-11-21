@@ -62,6 +62,22 @@ enum WritingSamples {
     ]
 
     /// A small shop that speaks as a team, in Spanish.
+    /// A Lisbon beauty creator, the same habits as Rafa in European Portuguese: "tu" to the viewer, "Olá, malta!", "a sério", "bora", euros.
+    static let ines: [String] = [
+        "Olá, malta! Sabes porque é que o teu cabelo parte? Descobri isto na semana passada! É o calor da prancha. "
+            + "Experimenta um protetor térmico e vê a diferença. Conta-me nos comentários se resultou!",
+        "Olá, malta! Hoje vou mostrar-te três truques de maquilhagem que me mudaram a vida. A sério! "
+            + "O primeiro é pôr o corretor só no cantinho dos olhos. Vamos experimentar? Guarda este vídeo!",
+        "Olá, malta! Fazes isto todas as manhãs e nem dás por isso. Não ponhas o protetor solar só na cara! O pescoço também precisa. "
+            + "É das primeiras zonas a envelhecer. Bora cuidar dele? Segue-me para mais dicas!",
+        "Olá, malta! Cinco produtos baratos que uso todos os dias. Nenhum passa dos dez euros! O meu preferido é o creme hidratante da farmácia. "
+            + "Diz-me qual é que já usas! Guarda para não te esqueceres.",
+        "Olá, malta! Ontem experimentei aquele batom de que toda a gente fala. Sinceramente, não é nada de especial! Mas a cor é gira. "
+            + "Que tal combiná-lo com um blush rosado? Comenta aqui o que achaste!",
+        "Olá, malta! A minha rotina da noite é simples, são só quatro passos. Limpar, tonificar, hidratar e dormir. "
+            + "Bora criar o hábito? Segue-me para mais dicas e guarda este vídeo!",
+    ]
+
     static let lucia: [String] = [
         "Hola, familia. Hoy nosotros vamos a mostrar cómo organizamos nuestra tienda en tres pasos. Primero, nuestro inventario. "
             + "Después, nuestras ofertas. Nosotros creemos que lo simple funciona mejor. Si te sirvió, sígueme para más ideas.",
