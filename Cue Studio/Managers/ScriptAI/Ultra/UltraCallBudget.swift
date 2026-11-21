@@ -13,11 +13,16 @@ import Foundation
 @Observable
 final class UltraCallBudget {
     static let key = "ultraLab.sdkCalls.v1"
+    #if DEBUG
     /// Authorized by the owner on 29/10/2026: 10 in the first checkpoint, then 30, then 80 for the quality comparison with Apple Intelligence,
     /// then "test and improve it as much as it takes" (the lab's Cloud credits are for that): 300; on 31/10/2026, for measuring what scripts
     /// cost in every language and making them cheaper without losing quality, "eu autorizo mais limite" (about USD 258 of credits left): 1,000,
     /// at most about USD 23 at 2.3 cents a call. A guard against a runaway loop.
     static let labLimit = 1_000
+    #else
+    /// The App Store build has no lab cap: the server holds each creator's real allowance (DESIGN_PROJECT §57).
+    static let labLimit = Int.max
+    #endif
 
     let limit: Int
     private(set) var used: Int
