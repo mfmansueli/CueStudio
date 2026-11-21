@@ -301,6 +301,37 @@ struct UltraScriptServiceTests {
         #expect(youTube.script.text == "The fitted script." && scenario.budget.used == 8)
     }
 
+    /// A script in a regional variant keeps it through every call: the draft and the polish name it, the polish says its "you", and the fit
+    /// that follows a polish past its range names it first (it named no language before); pt-BR's fit goes as it went.
+    @Test func aVariantGoesThroughEveryCallToTheFit() async throws {
+        let long = (1...40).map { "Light from window number \($0) shapes the face and the eyes." }.joined(separator: " ")
+        let reply = try JSONSerialization.data(withJSONObject: ["title": "Long", "script": long, "changes": [String]()])
+        for (language, variant, name) in [
+            (CueLanguage.portuguesePortugal, nil, "Portuguese (Portugal)"), (.spanishMexico, nil, "Spanish (Mexico)"),
+            (.english, "en_GB", "English (United Kingdom)"), (.portugueseBrazil, nil, nil),
+        ] as [(CueLanguage, String?, String?)] {
+            let scenario = makeScenario()
+            defer { scenario.defaults.tearDown() }
+            scenario.client.review = .success(UltraModelReply(text: try #require(String(bytes: reply, encoding: .utf8)), finishedNormally: true))
+            var asked = request
+            asked.language = language
+            asked.languageVariant = variant.map { Locale(identifier: $0) }
+            asked.durationPolicy = .informative
+            let run = try await scenario.service.run(asked)
+            #expect(run.script.text == "The fitted script.")
+            let sent = scenario.client.requests
+            #expect(sent.map(\.stage) == [.draft, .review, .fit])
+            let written = "Write the script in \(name ?? language.englishName)."
+            #expect(sent[0].prompt.hasPrefix(written) && sent[1].prompt.hasPrefix(written), "\(language)")
+            #expect(sent[1].instructions.contains(language == .spanishMexico ? "never vosotros" : "tú or vosotros, never both"), "\(language)")
+            if let name {
+                #expect(sent[2].prompt.hasPrefix("Language: \(name); keep its spelling, vocabulary and form of address.\n"), "\(language)")
+            } else {
+                #expect(sent[2].prompt.hasPrefix("Platform: TikTok."), "\(language)")
+            }
+        }
+    }
+
     @Test func aScriptAlreadyInTheRangeCostsNoCall() async throws {
         let scenario = makeScenario()
         defer { scenario.defaults.tearDown() }

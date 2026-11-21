@@ -24,8 +24,7 @@ struct UltraPayloadView: View {
                 title: "3 · Fit to time",
                 detail: "Only when the script from step 2 runs well past the platform’s length: that script, the length and how you speak.",
                 request: UltraFitRequest(
-                    script: String(localized: "[the script polished in step 2]"), platform: payload.request.platform,
-                    range: payload.request.targetRange, voice: payload.request.voice, brand: payload.request.brand,
+                    fitting: String(localized: "[the script polished in step 2]"), of: payload.request, range: payload.request.targetRange,
                     countShown: String(localized: "[its word count]")
                 ).stage,
                 identifier: "ultra.payload.fit"

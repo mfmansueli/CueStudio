@@ -177,10 +177,7 @@ enum LocaleContractCapture {
             fields.append(("ultra.\(name).prompt", stage.prompt))
         }
         guard case .ideal(let range) = payload.length else { return fields + [("ultra.fit", "none: the length is \(payload.length)")] }
-        let fit = UltraFitRequest(
-            script: script, platform: request.platform, range: range, voice: request.voice ?? request.rules,
-            language: request.language?.locale.language, brand: request.brand
-        ).stage
+        let fit = UltraFitRequest(fitting: script, of: request, range: range).stage
         fields.append(("ultra.fit.stage", fit.stage.rawValue))
         fields.append(("ultra.fit.instructions", fit.instructions))
         fields.append(("ultra.fit.prompt", fit.prompt))

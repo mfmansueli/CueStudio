@@ -177,6 +177,89 @@ struct UltraPayloadTests {
 
     @Test func noHabitualCallToActionIsAsked() {
         #expect(UltraInstructions.writer.contains("comment, like or follow out of habit"))
-        #expect(UltraInstructions.editor.contains("add a call to action only when the request asks for one"))
+        #expect(UltraInstructions.editor(addressing: nil).contains("add a call to action only when the request asks for one"))
+    }
+
+    // MARK: - Regional variants
+
+    private static let spainAddress = "(in Spanish, tú or vosotros, never both)"
+    private static let latinAddress =
+        "(in Latin American Spanish: one singular form, tú, vos or usted, never mixed; ustedes for the group is fine; never vosotros)"
+    private static let keepLine = "; keep its spelling, vocabulary and form of address."
+
+    private func request(in language: CueLanguage?, variant: String? = nil) -> ScriptRequest {
+        var asked = request("Why I stopped buying bottled water")
+        asked.language = language
+        asked.languageVariant = variant.map { Locale(identifier: $0) }
+        asked.durationPolicy = .informative
+        return asked
+    }
+
+    /// The four variants picked: every stage names the variant, the polish says the variant's "you", and the fit (which said no language at
+    /// all) names it first.
+    @Test(arguments: [CueLanguage.englishUK, .spanishMexico, .portuguesePortugal, .frenchCanada])
+    func aPickedVariantIsNamedInEveryStage(language: CueLanguage) throws {
+        let asked = request(in: language)
+        let payload = UltraPayload(asked)
+        let named = "Write the script in \(language.englishName)."
+        for prompt in [payload.draft.prompt, payload.check(of: "Draft.").prompt, payload.review(of: "Draft.").prompt] {
+            #expect(prompt.hasPrefix(named))
+        }
+        let review = payload.review(of: "Draft.").instructions
+        #expect(review.contains(language == .spanishMexico ? Self.latinAddress : Self.spainAddress))
+        guard case .ideal(let range) = payload.length else { Issue.record("no fit for \(language)"); return }
+        let fit = UltraFitRequest(fitting: "A long script.", of: asked, range: range)
+        #expect(fit.language == language.locale.language)
+        #expect(fit.stage.prompt.hasPrefix("Language: \(language.englishName)\(Self.keepLine)\nPlatform: TikTok."))
+    }
+
+    /// On Auto-detect the iPhone's own variant is what the draft is written in, and the fit names it too.
+    @Test func anAutoDetectedVariantIsNamedInTheFit() throws {
+        for (base, variant, name) in [
+            (CueLanguage.portugueseBrazil, "pt_PT", "Portuguese (Portugal)"), (.english, "en_GB", "English (United Kingdom)"),
+            (.spanish, "es_MX", "Spanish (Mexico)"), (.french, "fr_CA", "French (Canada)"), (.spanish, "es_AR", "Spanish (Argentina)"),
+        ] {
+            let asked = request(in: base, variant: variant)
+            #expect(UltraPayload(asked).draft.prompt.hasPrefix("Write the script in \(name)."))
+            let fit = UltraFitRequest(fitting: "A long script.", of: asked, range: 60...90)
+            #expect(fit.language == Locale(identifier: variant).language)
+            #expect(fit.stage.prompt.hasPrefix("Language: \(name)\(Self.keepLine)"), "\(variant)")
+        }
+    }
+
+    /// pt-BR, es-ES, en-US and fr-FR, picked or on Auto-detect in their own locale, and a request with no language: the fit goes as it always
+    /// went (the request it was built from by hand before variants), and the polish keeps Spain's line.
+    @Test func theDefaultsFitAndPolishAsTheyDid() {
+        let cases: [(CueLanguage?, String?)] = [
+            (.portugueseBrazil, nil), (.spanish, nil), (.english, nil), (.french, nil), (.portugueseBrazil, "pt_BR"), (.spanish, "es_ES"),
+            (.english, "en_US"), (.french, "fr_FR"), (nil, nil), (.german, nil), (.japanese, "ja_JP"),
+        ]
+        for (language, variant) in cases {
+            let asked = request(in: language, variant: variant)
+            let before = UltraFitRequest(
+                script: "A long script.", platform: asked.platform, range: 60...90, voice: asked.voice ?? asked.rules,
+                language: asked.language?.locale.language, brand: asked.brand
+            )
+            let fit = UltraFitRequest(fitting: "A long script.", of: asked, range: 60...90)
+            #expect(fit.languageName == nil && fit.stage == before.stage, "\(String(describing: language)) \(variant ?? "-")")
+            #expect(UltraPayload(asked).review(of: "Draft.").instructions == UltraInstructions.editor(addressing: nil))
+        }
+        #expect(UltraInstructions.editor(addressing: nil).contains(Self.spainAddress))
+    }
+
+    /// Only a Spanish heard outside Spain trades Spain's "tú or vosotros" for Latin America's, and nothing else in the polish moves.
+    @Test func onlyLatinAmericanSpanishChangesThePolishsAddress() {
+        let spain = UltraInstructions.editor(addressing: nil)
+        for code in ["es-ES", "es", "pt-PT", "pt-BR", "en-GB", "fr-CA", "de-DE"] {
+            #expect(UltraInstructions.editor(addressing: code) == spain, "\(code)")
+        }
+        for code in ["es-MX", "es-419", "es-AR", "es-US", "es_CO"] {
+            let latin = UltraInstructions.editor(addressing: code)
+            #expect(latin.contains(Self.latinAddress) && !latin.contains(Self.spainAddress), "\(code)")
+            #expect(latin.replacingOccurrences(of: Self.latinAddress, with: Self.spainAddress) == spain, "\(code)")
+        }
+        // On Auto-detect the iPhone's variant decides, as it does the agreement lines (`AgreementGuide.code(of:)`).
+        let argentina = request(in: .spanish, variant: "es_AR")
+        #expect(UltraPayload(argentina).review(of: "Draft.").instructions.contains(Self.latinAddress))
     }
 }

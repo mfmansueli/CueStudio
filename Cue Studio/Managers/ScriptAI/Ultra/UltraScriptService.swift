@@ -189,10 +189,7 @@ final class UltraScriptService: UltraScriptWriting {
         // A script that came back past its range (a little over a short one, never past the top of 2:30) is fitted into it, one more call. A
         // fit that fails or may not go out leaves the polished script.
         if case .ideal(let range) = payload.length, let limit = payload.length.overflowWords(in: request.language), ReadTime.wordCount(in: script.text) > limit,
-           let shorter = try? await fitted(UltraFitRequest(
-               script: script.text, platform: request.platform, range: range, voice: request.voice ?? request.rules,
-               language: request.language?.locale.language, brand: request.brand
-           ), cost: &cost), !shorter.isEmpty {
+           let shorter = try? await fitted(UltraFitRequest(fitting: script.text, of: request, range: range), cost: &cost), !shorter.isEmpty {
             script.text = shorter
         }
         done = true

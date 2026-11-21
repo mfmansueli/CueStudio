@@ -36,7 +36,10 @@ nonisolated struct UltraPayload: Hashable, Sendable {
         var sections = sections(includingDelivery: true)
         if let corrections { sections.append(UltraInstructions.checkedClaims(corrections)) }
         sections.append("Draft to polish:\n\"\"\"\n\(draftText)\n\"\"\"")
-        return UltraStageRequest(stage: .review, instructions: UltraInstructions.editor, prompt: sections.joined(separator: "\n\n"))
+        return UltraStageRequest(
+            stage: .review, instructions: UltraInstructions.editor(addressing: AgreementGuide.code(of: request)),
+            prompt: sections.joined(separator: "\n\n")
+        )
     }
 
     // MARK: - Sections
