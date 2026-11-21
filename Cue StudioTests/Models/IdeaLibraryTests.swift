@@ -80,6 +80,17 @@ struct IdeaLibraryTests {
         #expect(IdeaLibrary.load("ru-RU") == nil)
     }
 
+    /// A regional variant's own pack writes its briefs in that variant (es-419's for es-MX, the variant Cue offers for Latin America); another
+    /// pack, or a variant read through its language's, in the pack's language.
+    @Test func aVariantsOwnPackWritesItsBriefsInTheVariant() throws {
+        let cases = [("es-419", "es-MX"), ("pt-PT", "pt-PT"), ("en-GB", "en-GB"), ("fr-CA", "fr-CA"), ("es", "es"), ("pt", "pt"), ("de-AT", "de")]
+        for (localization, expected) in cases {
+            let pack = try #require(IdeaLibrary.load(localization))
+            let briefs = Niche.allCases.flatMap { IdeaLibrary.ideas(for: $0, in: pack) }.compactMap(\.brief?.language)
+            #expect(!briefs.isEmpty && briefs.allSatisfy { $0 == expected }, "\(localization)")
+        }
+    }
+
     @Test func aPacksIdeasAreStartersWithWholeBriefs() throws {
         let pack = IdeaLibraryPack(language: "pt", ideas: [
             .init(topic: "beauty", angle: "myth", title: "Protetor com cor substitui a base?", pointOfView: "Compare cobertura e proteção.",

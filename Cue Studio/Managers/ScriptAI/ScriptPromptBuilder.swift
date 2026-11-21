@@ -498,8 +498,11 @@ nonisolated enum ScriptPromptBuilder {
     /// topics are not listed together, each slot names its own, and what the creator wrote lately feeds only an idea of its topic; two slots of
     /// six join two topics (`IdeaSlot.bridging`).
     /// - Parameter creator: who they are and what their videos are for (`IdeaCreator`): a lawyer who wants clients gets ideas that bring them.
+    /// - Parameter locale: where the ideas are for, when it isn't the language's own (`IdeaLocale`): the language is named with it, as Auto-detect
+    ///   names a script's ("Spanish (Argentina)").
     static func themesPrompt(
-        slots: [IdeaSlot], language: CueLanguage? = nil, inspiration: [String] = [], asBriefs: Bool = false, creator: IdeaCreator? = nil
+        slots: [IdeaSlot], language: CueLanguage? = nil, locale: Locale? = nil, inspiration: [String] = [], asBriefs: Bool = false,
+        creator: IdeaCreator? = nil
     ) -> String {
         var prompt = "Suggest \(slots.count) fresh talking-head video ideas for a creator, each about its own topic unless joined with another. "
         if let line = creator?.promptLine { prompt += line + " " }
@@ -531,7 +534,7 @@ nonisolated enum ScriptPromptBuilder {
             prompt += " " + openingHonestyRule
         }
         if let language {
-            prompt += " Write the ideas in \(language.englishName)."
+            prompt += " Write the ideas in \(ideasLanguageName(language, locale: locale))."
         }
         return prompt
     }
@@ -541,14 +544,14 @@ nonisolated enum ScriptPromptBuilder {
     static let openingHonestyRule = "Opening lines must be true for anyone to say: no personal story, result, number or credential of the creator's, "
         + "and no statistic, study, news or trend."
 
-    static func themesPrompt(for niches: [Niche], voice: CreatorVoice? = nil, language: CueLanguage? = nil) -> String {
+    static func themesPrompt(for niches: [Niche], voice: CreatorVoice? = nil, language: CueLanguage? = nil, locale: Locale? = nil) -> String {
         let names = (niches.isEmpty ? [Niche.lifestyle] : niches).map(\.label).joined(separator: ", ")
         var prompt = "Suggest six fresh talking-head video ideas for a creator whose niche is: \(names). Mix the niches and the kinds of video. Use each niche name exactly as written."
         if let voice, !voice.topics.isEmpty {
             prompt += " Ideas may also be about their other topics, in the detail you were given."
         }
         if let language {
-            prompt += " Write the ideas in \(language.englishName)."
+            prompt += " Write the ideas in \(ideasLanguageName(language, locale: locale))."
         }
         return prompt
     }

@@ -10,11 +10,12 @@ import Foundation
 nonisolated extension ScriptPromptBuilder {
     /// What makes the concrete subjects of a topic's videos (`IdeaIngredients`, written by Private Cloud Compute), in `language` as its speakers
     /// write it: Apple's locale phrase first, and the country they live in, so the subjects are of their daily life.
-    static func ingredientsInstructions(language: CueLanguage) -> String {
+    /// - Parameter locale: where the ideas are for, when it isn't the language's own (`IdeaLocale`; nil for the twenty languages as they are).
+    static func ingredientsInstructions(language: CueLanguage, locale: Locale? = nil) -> String {
         var lines: [String] = []
-        if let locale = localePhrase(language) { lines.append(locale) }
+        if let phrase = localePhrase(language, locale: locale) { lines.append(phrase) }
         lines.append("You know what people who watch short talking-head videos care about, in their own country and daily life.")
-        if language != .english { lines.append(nativeAnswerRule(language)) }
+        if asksNativeAnswer(language, locale: locale) { lines.append(nativeAnswerRule(language, locale: locale)) }
         return lines.joined(separator: "\n")
     }
 
@@ -25,12 +26,13 @@ nonisolated extension ScriptPromptBuilder {
     ///   and its ideas turned into recipes for a creator who also makes cooking videos).
     /// - Parameter creator: who they are and what their videos are for: a nutritionist's food is not a food reviewer's.
     static func ingredientsPrompt(
-        _ kind: IdeaIngredientKind, topic: IdeaTopic, others: [IdeaTopic] = [], creator: IdeaCreator? = nil, language: CueLanguage
+        _ kind: IdeaIngredientKind, topic: IdeaTopic, others: [IdeaTopic] = [], creator: IdeaCreator? = nil, language: CueLanguage,
+        locale: Locale? = nil
     ) -> String {
         let name = topic.subtopics.isEmpty ? topic.name : "\(topic.name) (\(topic.subtopics.joined(separator: ", ")))"
         let apart = others.isEmpty ? "" : " Keep to \(topic.name) itself: nothing that belongs more to \(others.map(\.name).joined(separator: " or "))."
         let forWhom = creator?.line(serving: "the subjects").map { " " + $0 } ?? ""
-        let people = country(of: language).map { "people in \($0)" } ?? "people"
+        let people = country(of: language, locale: locale).map { "people in \($0)" } ?? "people"
         let what = switch kind {
         case .belief: "beliefs about \(name) that many \(people) hold and that are wrong or only half true"
         case .mistake: "mistakes \(people) commonly make with \(name), each said as the thing they do"
@@ -39,30 +41,31 @@ nonisolated extension ScriptPromptBuilder {
         }
         return "List 8 \(what), for a creator who makes short videos about \(name). Write each the way \(people) would say it to a friend: a "
             + "short phrase of two to seven words, never a title or a whole sentence, and never starting with the words myth, mistake, belief or "
-            + "error." + apart + forWhom + " No brands, statistics, studies or numbers. Write them in \(language.englishName)."
+            + "error." + apart + forWhom + " No brands, statistics, studies or numbers. Write them in \(ideasLanguageName(language, locale: locale))."
     }
 
     /// Who edits the iPhone model's ideas outside English (`IdeaEdits`), on Private Cloud Compute: a native speaker of the creator's country,
     /// told what the small model gets wrong.
-    static func ideaEditInstructions(language: CueLanguage) -> String {
+    static func ideaEditInstructions(language: CueLanguage, locale: Locale? = nil) -> String {
         var lines: [String] = []
-        if let locale = localePhrase(language) { lines.append(locale) }
-        let creator = country(of: language).map { "a creator in \($0)" } ?? "a creator"
+        if let phrase = localePhrase(language, locale: locale) { lines.append(phrase) }
+        let creator = country(of: language, locale: locale).map { "a creator in \($0)" } ?? "a creator"
         lines.append("You edit the video ideas of \(creator) who films themselves talking to camera. A small model drafted them; it often "
             + "translates English word for word, writes odd phrases, and gives titles that only name the kind of video.")
         lines.append(punctuationRule)
-        lines.append(nativeAnswerRule(language))
+        lines.append(nativeAnswerRule(language, locale: locale))
         return lines.joined(separator: "\n")
     }
 
     /// The batch to edit, each idea with what it was asked for (its kind, topic and subject), so its idea is kept while its words change.
     static func ideaEditPrompt(
-        answers: [IdeaBriefReader.Answer], slots: [IdeaSlot], language: CueLanguage, creator: IdeaCreator? = nil
+        answers: [IdeaBriefReader.Answer], slots: [IdeaSlot], language: CueLanguage, locale: Locale? = nil, creator: IdeaCreator? = nil
     ) -> String {
-        let native = country(of: language).map { "a creator from \($0)" } ?? "a native creator"
+        let native = country(of: language, locale: locale).map { "a creator from \($0)" } ?? "a native creator"
+        let name = ideasLanguageName(language, locale: locale)
         var prompt = "Edit these \(answers.count) ideas, in the same order. For each, first decide whether to keep it: drop it only when it can't "
             + "be saved, is not about its topic, or nobody would want to watch it. Then write its title, angle and opening line again in natural "
-            + "\(language.englishName), as \(native) would post and say them. Keep its kind and its subject; when the draft is vague, confused "
+            + "\(name), as \(native) would post and say them. Keep its kind and its subject; when the draft is vague, confused "
             + "or forgets its subject, write the idea it should have been, around that subject; an idea without a subject may stay broad. The "
             + "title has at most eight words and makes someone want to watch: with a promise, a surprise or a question, the way its kind asks (a "
             + "question asks, a prediction "

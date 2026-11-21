@@ -500,13 +500,16 @@ final class ScriptAIService: ScriptWriting {
     /// were no better (`IdeaLanguageDeviceTests`, 03/11/2026). Without it, or in a language it doesn't write, there are none. A kind at a time,
     /// all at once (`IdeaIngredientList`): a kind the guardrails refuse is only that kind gone.
     func ideaIngredients(
-        for topic: IdeaTopic, apartFrom others: [IdeaTopic], creator: IdeaCreator?, language: CueLanguage
+        for topic: IdeaTopic, apartFrom others: [IdeaTopic], creator: IdeaCreator?, language: CueLanguage, locale: Locale?
     ) async throws -> IdeaIngredients {
         // Never shown: without ingredients the ideas are asked as they were.
         guard isEnabled, cloudHasRoomForIdeas else { throw ScriptAIError.modelUnavailable("") }
         guard await planner.cloudSupport(language.locale) == .supported else { throw ScriptAIError.unsupportedLanguage }
+        let locale = await ideaLocale(locale, language: language, on: .privateCloud)
         let requests = IdeaIngredientKind.allCases.map { kind in
-            (kind, Task { try await self.ingredientList(kind, for: topic, apartFrom: others, creator: creator, language: language) })
+            (kind, Task {
+                try await self.ingredientList(kind, for: topic, apartFrom: others, creator: creator, language: language, locale: locale)
+            })
         }
         var ingredients = IdeaIngredients()
         var failure: (any Error)?
@@ -527,14 +530,15 @@ final class ScriptAIService: ScriptWriting {
         return cleaned
     }
 
-    private func ingredientList(
-        _ kind: IdeaIngredientKind, for topic: IdeaTopic, apartFrom others: [IdeaTopic], creator: IdeaCreator?, language: CueLanguage
-    ) async throws -> [String] {
-        let session = session(on: .privateCloud, instructions: ScriptPromptBuilder.ingredientsInstructions(language: language))
-        let prompt = ScriptPromptBuilder.ingredientsPrompt(kind, topic: topic, others: others, creator: creator, language: language)
-        // Lower than the ideas': the subjects must read as people say them, and at 0.9 some came out odd ("Briga no carrinho da lancheira").
-        let options = GenerationOptions(temperature: 0.7, maximumResponseTokens: 300)
-        return try await answering { try await session.respond(to: prompt, generating: IdeaIngredientList.self, options: options).content.items }
+    /// Where ideas for `locale` are asked on `model` (`ScriptPromptBuilder.ideasRegion`): the creator's country where that model writes its
+    /// variant, else the language alone (`IdeaLocale.languageOnly`), never the base's country. Nil for the language's own, as it always was.
+    func ideaLocale(_ locale: Locale?, language: CueLanguage?, on model: AIModelRoute) async -> Locale? {
+        guard let language, let regional = ScriptPromptBuilder.ideasRegion(language, locale) else { return nil }
+        let writes = switch model {
+        case .onDevice: capabilities.deviceSupports(regional)
+        case .privateCloud: await planner.cloudSupport(regional) == .supported
+        }
+        return writes ? regional : IdeaLocale.languageOnly(regional)
     }
 
     /// Whether the iPhone model's ideas outside English are edited by Private Cloud Compute (`IdeaEdits`); the device measurement
@@ -552,12 +556,13 @@ final class ScriptAIService: ScriptWriting {
     /// The batch as Private Cloud Compute edits it in `language` (`IdeaEdits`), or as it was when it can't: English (the iPhone's model writes
     /// it well), no room on Private Cloud Compute (`cloudHasRoomForIdeas`), a language it doesn't write, a refusal or a failure.
     private func edited(
-        _ answers: [IdeaBriefReader.Answer], slots: [IdeaSlot], language: CueLanguage?, creator: IdeaCreator?
+        _ answers: [IdeaBriefReader.Answer], slots: [IdeaSlot], language: CueLanguage?, locale: Locale?, creator: IdeaCreator?
     ) async -> (answers: [IdeaBriefReader.Answer], slots: [IdeaSlot]) {
         guard Self.editsIdeas, let language, language.base != .english, !answers.isEmpty, cloudHasRoomForIdeas,
               await planner.cloudSupport(language.locale) == .supported else { return (answers, slots) }
-        let session = session(on: .privateCloud, instructions: ScriptPromptBuilder.ideaEditInstructions(language: language))
-        let prompt = ScriptPromptBuilder.ideaEditPrompt(answers: answers, slots: slots, language: language, creator: creator)
+        let locale = await ideaLocale(locale, language: language, on: .privateCloud)
+        let session = session(on: .privateCloud, instructions: ScriptPromptBuilder.ideaEditInstructions(language: language, locale: locale))
+        let prompt = ScriptPromptBuilder.ideaEditPrompt(answers: answers, slots: slots, language: language, locale: locale, creator: creator)
         let options = GenerationOptions(temperature: 0.8, maximumResponseTokens: 1_500)
         do {
             let edits = try await answering { try await session.respond(to: prompt, generating: IdeaEdits.self, options: options).content }
@@ -579,7 +584,8 @@ final class ScriptAIService: ScriptWriting {
     /// the script is never written behind them. Asked while Find inspiration has nothing to show (`waiting`) they count as the creator's request:
     /// filing scripts under topics stands aside for them.
     func suggestIdeas(
-        slots: [IdeaSlot], language: CueLanguage?, voice: CreatorVoice?, creator: IdeaCreator?, inspiration: [String], priority: IdeaRequestPriority
+        slots: [IdeaSlot], language: CueLanguage?, locale: Locale?, voice: CreatorVoice?, creator: IdeaCreator?, inspiration: [String],
+        priority: IdeaRequestPriority
     ) async throws -> [ThemeIdea] {
         guard !slots.isEmpty else { return try await themeIdeas(for: [], language: language, voice: voice) }
         if priority == .prefetch, isBusyForeground { throw CancellationError() }
@@ -590,7 +596,7 @@ final class ScriptAIService: ScriptWriting {
         defer { if priority == .waiting { endForeground() } }
         let id = UUID()
         let work = Task {
-            try await self.writeIdeas(slots: slots, language: language, voice: voice, creator: creator, inspiration: inspiration)
+            try await self.writeIdeas(slots: slots, language: language, locale: locale, voice: voice, creator: creator, inspiration: inspiration)
         }
         ideaWork[id] = work
         defer { ideaWork[id] = nil }
@@ -598,7 +604,7 @@ final class ScriptAIService: ScriptWriting {
     }
 
     private func writeIdeas(
-        slots: [IdeaSlot], language: CueLanguage?, voice: CreatorVoice?, creator: IdeaCreator?, inspiration: [String]
+        slots: [IdeaSlot], language: CueLanguage?, locale: Locale?, voice: CreatorVoice?, creator: IdeaCreator?, inspiration: [String]
     ) async throws -> [ThemeIdea] {
         let plan = try await plan(for: .themes, languages: language.map { [$0.locale.language] } ?? [])
         let asBriefs = Self.writesIdeaBriefs
@@ -608,8 +614,9 @@ final class ScriptAIService: ScriptWriting {
                 voice: voice, voiceBudget: model == .privateCloud ? AIRequestPolicy.cloudVoiceBudget : nil
             )
             let session = self.session(on: model, instructions: instructions)
+            let asked = await self.ideaLocale(locale, language: language, on: model)
             let prompt = ScriptPromptBuilder.themesPrompt(
-                slots: slots, language: language, inspiration: inspiration, asBriefs: asBriefs, creator: creator
+                slots: slots, language: language, locale: asked, inspiration: inspiration, asBriefs: asBriefs, creator: creator
             )
             // A creative task: the idea is the point, not the one answer the model is surest of.
             let options = GenerationOptions(temperature: 1.0, maximumResponseTokens: 1_800)
@@ -623,7 +630,7 @@ final class ScriptAIService: ScriptWriting {
                 self.lastIdeaDrafts = written
                 // What the larger model writes in its own words is not edited again.
                 let (answers, kept) = model == .onDevice
-                    ? await self.edited(written, slots: slots, language: language, creator: creator) : (written, slots)
+                    ? await self.edited(written, slots: slots, language: language, locale: locale, creator: creator) : (written, slots)
                 ideas = IdeaBriefReader.ideas(from: answers, slots: kept, language: languageCode, phrases: voice?.phrases ?? [])
             } else {
                 let suggestions = try await self.answering {

@@ -26,4 +26,10 @@ nonisolated struct IdeaLibraryPack: Codable, Hashable, Sendable {
     /// The localization it is written for (`pt`, `zh-Hans`…).
     var language: String
     var ideas: [Idea]
+    /// The bundle's file it was read from (`es-419` for Latin America's, `pt-PT` for Portugal's), set by `IdeaLibrary.load`; not in the file.
+    var localization: String?
+
+    private enum CodingKeys: String, CodingKey {
+        case version, language, ideas
+    }
 }

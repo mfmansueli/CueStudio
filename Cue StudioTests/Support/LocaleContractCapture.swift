@@ -104,14 +104,16 @@ enum LocaleContractCapture {
         let context = rewriteContext(for: cell, profile: profile)
         let text = script(in: cell.profile.language)
         let target = translationTarget(for: cell.profile.language)
-        // Ideas are in the interface's language as `IdeaSuggestionService` is given it (`LanguageService.ideasLanguage`).
+        // Ideas are in the interface's language as `IdeaSuggestionService` is given it (`LanguageService.ideasLanguage`), for the country
+        // `IdeaLocale` finds (`ideasLocale`), as the models that write it are asked.
         let interface = languages.ideasLanguage
+        let ideaLocale = ScriptPromptBuilder.ideasRegion(interface, languages.ideasLocale)
 
         var fields: [Field] = [("interface", "\(languages.interfaceLanguage.rawValue) (\(languages.interfaceLocalization))")]
         fields += scriptFields(request)
         fields += ultraFields(ultra, script: text)
         fields += rewriteFields(context, script: text, target: target)
-        fields += ideaFields(cell, profile: profile, interface: interface)
+        fields += ideaFields(cell, profile: profile, interface: interface, locale: ideaLocale)
         fields += await plannerFields(request, context: context, interface: interface, target: target)
         fields += await speechFields(cell, languages: languages)
         fields += agreementFields(request)
@@ -189,7 +191,9 @@ enum LocaleContractCapture {
 
     /// Ideas in the interface's language, as `IdeaSuggestionService` asks for them: six fixed slots (no `IdeaTaste` turn), the creator's notes as
     /// inspiration, the voice only while "Write in my voice" is on; the ingredients and the edit Private Cloud Compute is asked for around them.
-    private static func ideaFields(_ cell: LocaleContractCell, profile: CreatorProfileService, interface: CueLanguage) -> [Field] {
+    private static func ideaFields(
+        _ cell: LocaleContractCell, profile: CreatorProfileService, interface: CueLanguage, locale: Locale?
+    ) -> [Field] {
         let code = interface.locale.language.languageCode?.identifier
         let voice = profile.writesInMyVoice ? profile.profile.voice(inLanguage: code) : nil
         let creator = profile.profile.ideaCreator
@@ -203,7 +207,8 @@ enum LocaleContractCapture {
             IdeaSlot(angle: .comparison, topic: other ?? first),
             IdeaSlot(angle: .lesson, topic: first),
         ]
-        var fields: [Field] = [("ideas.language", interface.rawValue)]
+        let region = locale.map { " for \($0.identifier(.bcp47))" } ?? ""
+        var fields: [Field] = [("ideas.language", interface.rawValue + region)]
         for route in [AIModelRoute.onDevice, .privateCloud] {
             let budget = route == .privateCloud ? AIRequestPolicy.cloudVoiceBudget : nil
             fields.append(("ideas.\(route.rawValue).instructions", ScriptPromptBuilder.themesInstructions(voice: voice, voiceBudget: budget)))
@@ -211,21 +216,28 @@ enum LocaleContractCapture {
         let notes = cell.profile.notes
         fields.append((
             "ideas.briefsPrompt",
-            ScriptPromptBuilder.themesPrompt(slots: slots, language: interface, inspiration: notes, asBriefs: true, creator: creator)
+            ScriptPromptBuilder.themesPrompt(
+                slots: slots, language: interface, locale: locale, inspiration: notes, asBriefs: true, creator: creator
+            )
         ))
-        fields.append(("ideas.titlesPrompt", ScriptPromptBuilder.themesPrompt(slots: slots, language: interface, inspiration: notes, creator: creator)))
-        fields.append(("ideas.nichesPrompt", ScriptPromptBuilder.themesPrompt(for: profile.profile.niches, voice: voice, language: interface)))
-        fields.append(("ingredients.instructions", ScriptPromptBuilder.ingredientsInstructions(language: interface)))
+        let titles = ScriptPromptBuilder.themesPrompt(slots: slots, language: interface, locale: locale, inspiration: notes, creator: creator)
+        fields.append(("ideas.titlesPrompt", titles))
+        let niches = ScriptPromptBuilder.themesPrompt(for: profile.profile.niches, voice: voice, language: interface, locale: locale)
+        fields.append(("ideas.nichesPrompt", niches))
+        fields.append(("ingredients.instructions", ScriptPromptBuilder.ingredientsInstructions(language: interface, locale: locale)))
         for kind in IdeaIngredientKind.allCases {
-            let prompt = ScriptPromptBuilder.ingredientsPrompt(kind, topic: first, others: Array(topics.dropFirst()), creator: creator, language: interface)
+            let prompt = ScriptPromptBuilder.ingredientsPrompt(
+                kind, topic: first, others: Array(topics.dropFirst()), creator: creator, language: interface, locale: locale
+            )
             fields.append(("ingredients.\(kind.rawValue).prompt", prompt))
         }
         let brief = cell.profile.brief
         let answers = slots.indices.map {
             IdeaBriefReader.Answer(title: "\(brief.subject) \($0 + 1)", angle: brief.angle, openingLine: brief.openingLine)
         }
-        fields.append(("ideaEdit.instructions", ScriptPromptBuilder.ideaEditInstructions(language: interface)))
-        fields.append(("ideaEdit.prompt", ScriptPromptBuilder.ideaEditPrompt(answers: answers, slots: slots, language: interface, creator: creator)))
+        fields.append(("ideaEdit.instructions", ScriptPromptBuilder.ideaEditInstructions(language: interface, locale: locale)))
+        let edit = ScriptPromptBuilder.ideaEditPrompt(answers: answers, slots: slots, language: interface, locale: locale, creator: creator)
+        fields.append(("ideaEdit.prompt", edit))
         return fields
     }
 

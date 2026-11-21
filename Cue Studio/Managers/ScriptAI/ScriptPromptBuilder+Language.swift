@@ -55,15 +55,43 @@ nonisolated extension ScriptPromptBuilder {
     }
 
     /// The language to answer in, as Apple words it, and how: as its speakers write it, never translated from English.
-    static func nativeAnswerRule(_ language: CueLanguage) -> String {
-        let name = language.englishName
-        let culture = country(of: language).map { " and other cultural contexts of \($0)" } ?? ""
+    /// - Parameter locale: where the ideas are for, when it isn't the language's own (`ideasRegion`).
+    static func nativeAnswerRule(_ language: CueLanguage, locale: Locale? = nil) -> String {
+        let name = ideasLanguageName(language, locale: locale)
+        let culture = country(of: language, locale: locale).map { " and other cultural contexts of \($0)" } ?? ""
         return "You MUST respond in \(name) and be mindful of \(name) spelling, vocabulary, entities\(culture). Write everything the way a native "
             + "speaker would, never as a word-for-word translation of English."
     }
 
-    /// The country of the language's region, named in English.
-    static func country(of language: CueLanguage) -> String? {
-        language.locale.region.flatMap { Locale(identifier: "en").localizedString(forRegionCode: $0.identifier) }
+    /// The country of the language's region, named in English: `locale`'s when ideas are for another one (none for the language alone).
+    static func country(of language: CueLanguage, locale: Locale? = nil) -> String? {
+        let region = ideasRegion(language, locale).map(\.language.region) ?? language.locale.region
+        return region.flatMap { Locale(identifier: "en").localizedString(forRegionCode: $0.identifier) }
+    }
+
+    // MARK: - Where ideas are for
+
+    /// The locale ideas are for (`IdeaLocale`), when it isn't `language`'s own: a regional interface's (es-AR, es-MX, en-GB), or the language
+    /// alone ("es") where the model doesn't write the creator's. Nil reads as the language's own: the twenty languages are told what they always were.
+    static func ideasRegion(_ language: CueLanguage, _ locale: Locale?) -> Locale? {
+        guard let locale, locale.identifier(.bcp47) != language.locale.identifier(.bcp47) else { return nil }
+        return locale
+    }
+
+    /// Apple's locale phrase for ideas for `locale`: none for the language alone, the language's own otherwise (`localePhrase(_:)`).
+    static func localePhrase(_ language: CueLanguage, locale: Locale?) -> String? {
+        guard let other = ideasRegion(language, locale) else { return localePhrase(language) }
+        return other.language.region == nil ? nil : localePhrase(of: other)
+    }
+
+    /// The language as ideas for `locale` are written in it: "Spanish (Argentina)", or "Spanish" for the language alone or its own locale.
+    static func ideasLanguageName(_ language: CueLanguage, locale: Locale?) -> String {
+        guard let other = ideasRegion(language, locale), other.language.region != nil else { return language.englishName }
+        return languageName(language, variant: other)
+    }
+
+    /// Whether ideas for `locale` are told how to answer (`nativeAnswerRule`): every language but U.S. English, and English for another country.
+    static func asksNativeAnswer(_ language: CueLanguage, locale: Locale?) -> Bool {
+        language != .english || ideasRegion(language, locale)?.language.region != nil
     }
 }

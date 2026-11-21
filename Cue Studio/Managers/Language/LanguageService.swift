@@ -64,6 +64,10 @@ final class LanguageService {
     /// language's, as before it had a variant of its own).
     var ideasLanguage: CueLanguage { interfaceLanguage.base }
 
+    /// Where those ideas are for (`IdeaLocale`): a regional interface's own variant in the iPhone's list (es-AR on an es-419 interface), else
+    /// the interface's locale.
+    var ideasLocale: Locale { IdeaLocale.resolve(interface: interfaceLanguage, systemLanguages: store.systemLanguages) }
+
     /// The interface's language as Settings names it, in itself: the running `.lproj`'s name, so an es-419 interface is
     /// "Español (Latinoamérica)" (what iOS Settings shows) for every iPhone that runs it, never one country's.
     var interfaceDisplayName: String {

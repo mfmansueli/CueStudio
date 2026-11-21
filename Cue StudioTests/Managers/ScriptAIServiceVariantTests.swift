@@ -122,4 +122,20 @@ struct ScriptAIServiceVariantTests {
     @Test func noLanguageReadHasNoVariant() {
         #expect(RewriteContext.autoVariant(of: nil, among: ["en-GB"]) == nil)
     }
+
+    // MARK: - Ideas for a country other than the language's own
+
+    /// An es-419 interface on an Argentinian iPhone (`IdeaLocale`): Argentina's ideas from the model that writes es-AR, the language alone (no
+    /// country, never Spain) from one that doesn't or couldn't say (D9), and the language's own country as it always was.
+    @Test func ideasForTheCreatorsCountryAreAskedOnlyWhereTheModelWritesIt() async {
+        let argentina = Locale(identifier: "es-AR")
+        let onlyCloud = service(FakeAIModelCapabilities(cloud: .available, deviceLocales: ["es-ES"], cloudLocales: ["es-ES", "es-AR"]))
+        #expect(await onlyCloud.ideaLocale(argentina, language: .spanish, on: .privateCloud)?.identifier(.bcp47) == "es-AR")
+        #expect(await onlyCloud.ideaLocale(argentina, language: .spanish, on: .onDevice)?.identifier(.bcp47) == "es")
+        let unanswered = service(FakeAIModelCapabilities(cloud: .available, cloudLanguages: ["es"], cloudUnknown: true))
+        #expect(await unanswered.ideaLocale(argentina, language: .spanish, on: .privateCloud)?.identifier(.bcp47) == "es")
+        #expect(await onlyCloud.ideaLocale(Locale(identifier: "es-ES"), language: .spanish, on: .onDevice) == nil)
+        #expect(await onlyCloud.ideaLocale(nil, language: .spanish, on: .privateCloud) == nil)
+        #expect(await onlyCloud.ideaLocale(argentina, language: nil, on: .onDevice) == nil)
+    }
 }

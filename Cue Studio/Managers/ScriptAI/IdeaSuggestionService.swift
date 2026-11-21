@@ -93,6 +93,7 @@ final class IdeaSuggestionService {
     private let writer: ScriptWriting
     private let profile: CreatorProfileService
     private let interfaceLanguage: () -> CueLanguage?
+    private let ideaLocale: () -> Locale?
     private let inspiration: () -> [String]
     private let notes: () -> [LogbookEntry]
     private let signals: () -> IdeaSignals
@@ -110,8 +111,10 @@ final class IdeaSuggestionService {
     ///   - notes: the ideas waiting in their Logbook, which come up among the model's.
     ///   - signals: the videos they shared and the comments their scripts answered, which some ideas follow up (`IdeaSignals`).
     ///   - region: where they live, for the occasions coming up (`IdeaCalendar`).
+    ///   - ideaLocale: where the ideas are for (`IdeaLocale`): a regional interface's country, the language's own otherwise.
     init(
         writer: ScriptWriting, profile: CreatorProfileService, interfaceLanguage: @escaping () -> CueLanguage?,
+        ideaLocale: @escaping () -> Locale? = { nil },
         inspiration: @escaping () -> [String] = { [] }, notes: @escaping () -> [LogbookEntry] = { [] },
         signals: @escaping () -> IdeaSignals = { IdeaSignals() }, region: @escaping () -> String? = { Locale.current.region?.identifier },
         now: @escaping () -> Date = { .now }, defaults: UserDefaults = .standard
@@ -119,6 +122,7 @@ final class IdeaSuggestionService {
         self.writer = writer
         self.profile = profile
         self.interfaceLanguage = interfaceLanguage
+        self.ideaLocale = ideaLocale
         self.inspiration = inspiration
         self.notes = notes
         self.signals = signals
@@ -540,6 +544,7 @@ final class IdeaSuggestionService {
         defer { isRefilling = false }
         let asked = signature
         let language = interfaceLanguage()
+        let locale = askedLocale(in: language)
         let voice = profile.writesInMyVoice ? profile.profile.voice(inLanguage: language?.locale.language.languageCode?.identifier) : nil
         // Who they are and what for goes with the topics, the voice on or off: it says what the ideas are for, not how they sound.
         let creator = profile.profile.ideaCreator
@@ -559,13 +564,14 @@ final class IdeaSuggestionService {
             let turn = round
             round += 1
             let shaped = IdeaSlot.opening(IdeaSlot.bridging(tied, among: mine, round: turn), round: turn)
-            let slots = IdeaSlot.focusing(await seasoned(shaped, in: language, among: mine, for: creator), round: turn)
+            let slots = IdeaSlot.focusing(await seasoned(shaped, in: language, locale: locale, among: mine, for: creator), round: turn)
             guard !Task.isCancelled else { return asked == signature ? .cancelled : .stale }
             guard asked == signature else { return .stale }
             let fresh: [ThemeIdea]
             do {
                 fresh = try await writer.suggestIdeas(
-                    slots: slots, language: language, voice: voice, creator: creator, inspiration: inspiration(), priority: priority
+                    slots: slots, language: language, locale: locale, voice: voice, creator: creator, inspiration: inspiration(),
+                    priority: priority
                 )
             } catch is CancellationError {
                 return asked == signature ? .cancelled : .stale
@@ -606,29 +612,36 @@ final class IdeaSuggestionService {
     /// first, all at once (about two seconds), once a week, clear of the creator's other topics (`mine`). Where they can't be written, the slots
     /// go as they were.
     private func seasoned(
-        _ slots: [IdeaSlot], in language: CueLanguage?, among mine: [IdeaTopic], for creator: IdeaCreator?
+        _ slots: [IdeaSlot], in language: CueLanguage?, locale: Locale?, among mine: [IdeaTopic], for creator: IdeaCreator?
     ) async -> [IdeaSlot] {
         guard let language else { return slots }
-        let due = ingredients.due(slots.filter { $0.tie == nil }.map(\.topic), in: language, for: creator)
+        let due = ingredients.due(slots.filter { $0.tie == nil }.map(\.topic), in: language, for: creator, locale: locale)
         let writer = writer
         let requests = due.map { topic in
             (topic, Task {
-                try await writer.ideaIngredients(for: topic, apartFrom: mine.filter { $0 != topic }, creator: creator, language: language)
+                try await writer.ideaIngredients(
+                    for: topic, apartFrom: mine.filter { $0 != topic }, creator: creator, language: language, locale: locale
+                )
             })
         }
         await withTaskCancellationHandler {
             for (topic, request) in requests {
                 if let found = try? await request.value {
-                    ingredients.keep(found, for: topic, in: language, creator: creator)
+                    ingredients.keep(found, for: topic, in: language, creator: creator, locale: locale)
                 } else if !Task.isCancelled {
                     // A refill stood aside for a script: that is no answer, and the topic is asked again next time.
-                    ingredients.noteFailure(for: topic, in: language, creator: creator)
+                    ingredients.noteFailure(for: topic, in: language, creator: creator, locale: locale)
                 }
             }
         } onCancel: {
             for (_, request) in requests { request.cancel() }
         }
-        return ingredients.seasoned(slots, in: language, for: creator)
+        return ingredients.seasoned(slots, in: language, for: creator, locale: locale)
+    }
+
+    /// Where the ideas in `language` are for when it isn't the language's own (`IdeaLocale`; es-AR for an es-419 interface), nil otherwise.
+    private func askedLocale(in language: CueLanguage?) -> Locale? {
+        language.flatMap { ScriptPromptBuilder.ideasRegion($0, ideaLocale()) }
     }
 
     // MARK: - Topics changed
@@ -643,7 +656,9 @@ final class IdeaSuggestionService {
         let voice = profile.writesInMyVoice ? digest : "plain"
         // Who they are and what for, when they said: a new kind of creator makes the ideas before about someone else.
         let creator = [profile.profile.ideaCreator?.promptLine].compactMap { $0 }
-        return ([topics, interfaceLanguage()?.rawValue ?? "", voice] + creator).joined(separator: "|")
+        // The country they are for when it isn't the language's own: es-AR's ideas aren't es-MX's.
+        let locale = [askedLocale(in: interfaceLanguage())?.identifier(.bcp47)].compactMap { $0 }
+        return ([topics, interfaceLanguage()?.rawValue ?? "", voice] + creator + locale).joined(separator: "|")
     }
 
     /// Other topics, language or voice make the ideas written before about something else: they go, what was being asked for is cancelled, and

@@ -40,6 +40,8 @@ final class FakeScriptWriter: ScriptWriting {
     /// What `suggestIdeas` answers, one batch for each request (the last one again when they run out); empty: the fake `ideas`.
     var suggestionBatches: [[ThemeIdea]] = []
     private(set) var suggestionRequests: [(slots: [IdeaSlot], inspiration: [String])] = []
+    /// The locale each batch was asked for (`IdeaLocale`; nil: the language's own).
+    private(set) var suggestionLocales: [Locale?] = []
     /// Who each batch of ideas was asked for (`IdeaCreator`).
     private(set) var suggestionCreators: [IdeaCreator?] = []
     /// How each request for ideas was asked (a prefetch, or the creator waiting).
@@ -52,6 +54,8 @@ final class FakeScriptWriter: ScriptWriting {
     var ingredients: IdeaIngredients?
     /// The topics (by the name the model reads), the creator's other topics and the languages ingredients were asked for, in order.
     private(set) var ingredientRequests: [(topic: String, others: [String], language: CueLanguage)] = []
+    /// The locale each ingredient request was for (`IdeaLocale`; nil: the language's own).
+    private(set) var ingredientLocales: [Locale?] = []
     /// Who each request for ingredients was for.
     private(set) var ingredientCreators: [IdeaCreator?] = []
     private var interruptsSuggestions = false
@@ -125,10 +129,12 @@ final class FakeScriptWriter: ScriptWriting {
 
     /// As the real writer: a prefetch is refused while the creator waits for something else.
     func suggestIdeas(
-        slots: [IdeaSlot], language: CueLanguage?, voice: CreatorVoice?, creator: IdeaCreator?, inspiration: [String], priority: IdeaRequestPriority
+        slots: [IdeaSlot], language: CueLanguage?, locale: Locale?, voice: CreatorVoice?, creator: IdeaCreator?, inspiration: [String],
+        priority: IdeaRequestPriority
     ) async throws -> [ThemeIdea] {
         if priority == .prefetch, isBusyForeground { throw CancellationError() }
         suggestionRequests.append((slots, inspiration))
+        suggestionLocales.append(locale)
         suggestionCreators.append(creator)
         suggestionPriorities.append(priority)
         do {
@@ -147,9 +153,10 @@ final class FakeScriptWriter: ScriptWriting {
     }
 
     func ideaIngredients(
-        for topic: IdeaTopic, apartFrom others: [IdeaTopic], creator: IdeaCreator?, language: CueLanguage
+        for topic: IdeaTopic, apartFrom others: [IdeaTopic], creator: IdeaCreator?, language: CueLanguage, locale: Locale?
     ) async throws -> IdeaIngredients {
         ingredientRequests.append((topic.name, others.map(\.name), language))
+        ingredientLocales.append(locale)
         ingredientCreators.append(creator)
         guard let ingredients else { throw ScriptAIError.modelUnavailable("") }
         return ingredients

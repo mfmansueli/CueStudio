@@ -42,11 +42,11 @@ final class IdeaIngredientStore {
 
     /// Among `topics`, the ones whose ingredients in `language` (for `creator`) are missing or a week old, and weren't asked for in the last hour
     /// without an answer.
-    func due(_ topics: [IdeaTopic], in language: CueLanguage, for creator: IdeaCreator? = nil) -> [IdeaTopic] {
+    func due(_ topics: [IdeaTopic], in language: CueLanguage, for creator: IdeaCreator? = nil, locale: Locale? = nil) -> [IdeaTopic] {
         let date = now()
         var due: [IdeaTopic] = []
         for topic in topics where !due.contains(topic) {
-            let key = Self.key(for: topic, in: language, creator: creator)
+            let key = Self.key(for: topic, in: language, creator: creator, locale: locale)
             if let failed = failures[key], date.timeIntervalSince(failed) < Self.retryAfter { continue }
             guard let entry = entries.first(where: { $0.key == key }) else {
                 due.append(topic)
@@ -58,10 +58,12 @@ final class IdeaIngredientStore {
     }
 
     /// What Private Cloud Compute wrote for `topic` in `language`, in place of what was kept; nothing usable counts as no answer.
-    func keep(_ ingredients: IdeaIngredients, for topic: IdeaTopic, in language: CueLanguage, creator: IdeaCreator? = nil) {
-        let key = Self.key(for: topic, in: language, creator: creator)
+    func keep(
+        _ ingredients: IdeaIngredients, for topic: IdeaTopic, in language: CueLanguage, creator: IdeaCreator? = nil, locale: Locale? = nil
+    ) {
+        let key = Self.key(for: topic, in: language, creator: creator, locale: locale)
         guard !ingredients.isEmpty else {
-            noteFailure(for: topic, in: language, creator: creator)
+            noteFailure(for: topic, in: language, creator: creator, locale: locale)
             return
         }
         failures[key] = nil
@@ -71,19 +73,19 @@ final class IdeaIngredientStore {
         persist()
     }
 
-    func noteFailure(for topic: IdeaTopic, in language: CueLanguage, creator: IdeaCreator? = nil) {
-        failures[Self.key(for: topic, in: language, creator: creator)] = now()
+    func noteFailure(for topic: IdeaTopic, in language: CueLanguage, creator: IdeaCreator? = nil, locale: Locale? = nil) {
+        failures[Self.key(for: topic, in: language, creator: creator, locale: locale)] = now()
     }
 
     /// `slots` with a subject each from its topic's ingredients of the kind its angle takes (`IdeaIngredientKind`), the next one of that kind in
     /// turn. A slot tied to something else (an occasion, a video, a comment: `IdeaSlot.tie`) is about that, one joining two topics is about the
     /// two (`IdeaSlot.bridge`), one left open finds its own way (`IdeaSlot.isOpen`), and a topic without ingredients stays as it was: the old
     /// ones are still used while new ones are asked for.
-    func seasoned(_ slots: [IdeaSlot], in language: CueLanguage, for creator: IdeaCreator? = nil) -> [IdeaSlot] {
+    func seasoned(_ slots: [IdeaSlot], in language: CueLanguage, for creator: IdeaCreator? = nil, locale: Locale? = nil) -> [IdeaSlot] {
         var changed = false
         let seasoned = slots.map { slot -> IdeaSlot in
             guard slot.tie == nil, slot.bridge == nil, !slot.isOpen, slot.subject == nil,
-                  let index = entries.firstIndex(where: { $0.key == Self.key(for: slot.topic, in: language, creator: creator) })
+                  let index = entries.firstIndex(where: { $0.key == Self.key(for: slot.topic, in: language, creator: creator, locale: locale) })
             else { return slot }
             let kind = IdeaIngredientKind(angle: slot.angle)
             let subjects = entries[index].ingredients.subjects(kind)
@@ -101,8 +103,10 @@ final class IdeaIngredientStore {
 
     /// The topic as the model reads it, with what the creator covers inside it (other subtopics are another topic's ingredients) and who they are
     /// and what for, when they said (a lawyer's ingredients are not a student's).
-    private static func key(for topic: IdeaTopic, in language: CueLanguage, creator: IdeaCreator?) -> String {
-        ([language.rawValue, topic.name] + topic.subtopics + [creator?.promptLine].compactMap { $0 }).joined(separator: "|")
+    /// A `locale` other than the language's own (`IdeaLocale`: an es-419 interface's es-AR) keeps its own: Argentina's subjects aren't Spain's.
+    private static func key(for topic: IdeaTopic, in language: CueLanguage, creator: IdeaCreator?, locale: Locale?) -> String {
+        let language = [language.rawValue] + [locale.map { $0.identifier(.bcp47) }].compactMap { $0 }
+        return (language + [topic.name] + topic.subtopics + [creator?.promptLine].compactMap { $0 }).joined(separator: "|")
     }
 
     private func persist() {

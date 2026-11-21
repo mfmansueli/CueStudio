@@ -138,7 +138,7 @@ final class StubScriptWriter: ScriptWriting {
 
     /// No ingredients: the stub's ideas are numbered, not made around a subject.
     func ideaIngredients(
-        for topic: IdeaTopic, apartFrom others: [IdeaTopic], creator: IdeaCreator?, language: CueLanguage
+        for topic: IdeaTopic, apartFrom others: [IdeaTopic], creator: IdeaCreator?, language: CueLanguage, locale: Locale?
     ) async throws -> IdeaIngredients {
         throw ScriptAIError.modelUnavailable("")
     }
