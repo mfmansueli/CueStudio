@@ -10,7 +10,7 @@ import Foundation
 /// Simulator that has none of them. A stand-in for UI tests only: it proves nothing about a real delivery (that needs the
 /// apps on an iPhone, see `SHARING.md`).
 final class DemoVideoSharing: VideoSharing {
-    func route(for destination: ShareDestination, duration: TimeInterval) -> ShareRoute {
+    func route(for destination: ShareDestination, duration: TimeInterval, hasPostText: Bool) -> ShareRoute {
         .saveAndOpen
     }
 

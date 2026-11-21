@@ -63,6 +63,16 @@ struct ShareQueueTests {
         #expect(queue.current?.network == .linkedin && queue.later.isEmpty)
     }
 
+    /// A paused queue keeps its networks pending: the one asked for (a reminder, the review's footer) comes first, the others wait after it.
+    @Test func aResumedNetworkGoesAheadOfTheOnesStillPending() {
+        var queue = queue()
+        queue.postLater(.linkedin)
+        queue.resume(.linkedin)
+        #expect(queue.current?.network == .linkedin)
+        #expect(queue.items.map(\.network) == [.linkedin, .tiktok, .reels])
+        #expect(queue.items.allSatisfy { $0.state == .pending })
+    }
+
     @Test func theQueueRoundTripsThroughJSON() throws {
         var original = queue()
         original.markPosted(.tiktok)

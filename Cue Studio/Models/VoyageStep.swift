@@ -67,8 +67,8 @@ nonisolated enum VoyageStep: Int, Codable, CaseIterable, Identifiable, Sendable 
         case .pick: return String(localized: "Mark the one you'll post with a star")
         case .polish: return String(localized: "Cue drafts captions from your voice. Fix any word.")
         case .share:
-            guard let network else { return String(localized: "Cue opens the app with your video and caption. You post.") }
-            return String(localized: "Cue opens \(network) with your video and caption. You post.")
+            guard let network else { return String(localized: "Cue sends your video to the app and copies the caption. You post.") }
+            return String(localized: "Cue sends your video to \(network) and copies the caption. You post.")
         }
     }
 

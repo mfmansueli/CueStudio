@@ -149,6 +149,27 @@ final class ShareToUITests: XCTestCase {
         XCTAssertEqual(app.buttons["review.postLater"].label, "POST TO TIKTOK LATER")
     }
 
+    /// TikTok left for later, the queue paused on Reels with ✕: "POST TO TIKTOK LATER" on the review opens TikTok, not the paused Reels (an
+    /// iPhone 15 Pro, 21/11/2026).
+    func testPostToANetworkLaterOpensThatNetworkNotThePausedOne() {
+        let app = openShare()
+        element(app, "shareFlow.network.reels").tap()
+        app.buttons["shareFlow.start"].tap()
+        XCTAssertTrue(waitAllowingPhotos(for: app.buttons["shareFlow.explainerStart"]))
+        app.buttons["shareFlow.explainerStart"].tap()
+        XCTAssertTrue(app.buttons["shareFlow.postLater"].exists(within: 5))
+        app.buttons["shareFlow.postLater"].tap()
+        XCTAssertTrue(app.buttons["shareFlow.noReminder"].exists(within: 5))
+        app.buttons["shareFlow.noReminder"].tap()
+        XCTAssertTrue(app.staticTexts["Post to Reels"].exists(within: 5))
+        app.buttons["sheet.closeButton"].tap()
+        XCTAssertTrue(app.staticTexts["Saved · continue anytime"].exists(within: 5))
+        app.buttons["ready.closeButton"].tap()
+        XCTAssertTrue(app.buttons["review.postLater"].exists(within: 5))
+        app.buttons["review.postLater"].tap()
+        XCTAssertTrue(app.staticTexts["Post to TikTok"].exists(within: 10))
+    }
+
     func testPostLaterCanRemindTheCreatorTomorrow() {
         let app = openShare()
         app.buttons["shareFlow.start"].tap()
@@ -203,6 +224,17 @@ final class ShareToUITests: XCTestCase {
         app.buttons["debug.share.cancel"].tap()
         XCTAssertTrue(app.buttons["shareFlow.send"].exists(within: 20), "Cancelling didn't come back to the step")
         XCTAssertFalse(app.staticTexts["Posted on TikTok?"].exists)
+    }
+
+    /// Instagram's extension opens Instagram and never finishes: as the creator comes back, the sheet closes itself and Cue asks.
+    func testComingBackFromAnAppTheSheetOpenedAsksWhetherItWentLive() {
+        let app = openShare(animations: true)
+        app.buttons["shareFlow.start"].tap()
+        XCTAssertTrue(waitAllowingPhotos(for: app.buttons["shareFlow.send"]), "No Send after the export")
+        app.buttons["shareFlow.send"].tap()
+        XCTAssertTrue(app.buttons["debug.share.wentToApp"].exists(within: 20), "The share sheet didn't open")
+        app.buttons["debug.share.wentToApp"].tap()
+        XCTAssertTrue(app.staticTexts["Posted on TikTok?"].exists(within: 20))
     }
 
     // MARK: - Continue posting

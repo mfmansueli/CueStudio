@@ -8,8 +8,9 @@ import Foundation
 /// Hands an exported video to a destination and reports what is actually known. Swappable so tests never leave Cue, and so
 /// no screen imports a platform SDK.
 protocol VideoSharing: AnyObject {
-    /// How the destination's tile takes the video, from what is installed, configured and allowed right now.
-    func route(for destination: ShareDestination, duration: TimeInterval) -> ShareRoute
+    /// How the destination's tile takes the video, from what is installed, configured and allowed right now. `hasPostText`: the creator has
+    /// post text to paste there, which Instagram's hand-off would wipe (`ShareRouteResolver`).
+    func route(for destination: ShareDestination, duration: TimeInterval, hasPostText: Bool) -> ShareRoute
 
     /// Sends the video along `route` (never `.activitySheet`: the share sheet is the screen's to present). The result is
     /// what is known when the hand-off ends; `.pending` means the platform will answer later through `finished`.

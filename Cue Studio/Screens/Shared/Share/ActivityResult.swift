@@ -12,16 +12,30 @@ nonisolated enum ActivityResult: Equatable, Sendable {
     case completed(activityType: String?)
     /// The sheet was dismissed without an activity finishing.
     case cancelled
+    /// No activity finished, but the creator went into another app from the sheet: an extension that opens its app (Instagram's Reel) never
+    /// finishes, and stays open in Cue until it is closed. Nothing proves the video arrived; only the creator knows what happened there.
+    case wentToAnotherApp
     case failed
 
-    /// `completionWithItemsHandler`'s three arguments, told apart: an error is a failure even if the flag is set.
-    init(activityType: String?, completed: Bool, error: Error?) {
+    /// `completionWithItemsHandler`'s three arguments, told apart: an error is a failure even if the flag is set. `leftCue`: Cue went to the
+    /// background while the sheet was up.
+    init(activityType: String?, completed: Bool, error: Error?, leftCue: Bool = false) {
         if error != nil {
             self = .failed
         } else if completed {
             self = .completed(activityType: activityType)
         } else {
-            self = .cancelled
+            self = leftCue ? .wentToAnotherApp : .cancelled
+        }
+    }
+
+    /// What the export ledger counts (`ExportLedgerService`): a finished activity; and for Instagram, whose extension never finishes, the creator
+    /// going into Instagram from it, the same proof as Instagram's own hand-off (the app opened with the video). Nil when nothing surely left Cue.
+    func deliveryEvidence(to destination: ShareDestination?) -> DeliveryEvidence? {
+        switch self {
+        case .completed(let type): .activity(type: type)
+        case .wentToAnotherApp where destination?.keepsItsExtensionOpen == true: .activity(type: nil)
+        case .wentToAnotherApp, .cancelled, .failed: nil
         }
     }
 }

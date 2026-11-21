@@ -56,7 +56,7 @@ nonisolated struct ShareQueue: Codable, Hashable, Identifiable, Sendable {
 
     mutating func postLater(_ network: ShareDestination) { set(network, to: .later) }
 
-    /// ✕ on the card or on the step: everything still pending is left for later.
+    /// ✕ on the Continue posting card: everything still pending is left for later.
     mutating func moveRestToLater() {
         for index in items.indices where items[index].state == .pending { items[index].state = .later }
     }
@@ -66,8 +66,14 @@ nonisolated struct ShareQueue: Codable, Hashable, Identifiable, Sendable {
         for index in items.indices where left.posted.contains(items[index].network) { items[index].state = .posted }
     }
 
-    /// "POST TO LINKEDIN LATER": a network left for later is the one being posted now.
-    mutating func resume(_ network: ShareDestination) { set(network, to: .pending) }
+    /// "POST TO LINKEDIN LATER", or its reminder: that network is the one being posted now, ahead of any other still pending (a paused queue
+    /// keeps its networks pending), so the step and the queue agree on which one it is.
+    mutating func resume(_ network: ShareDestination) {
+        guard let index = items.firstIndex(where: { $0.network == network }) else { return }
+        var item = items.remove(at: index)
+        item.state = .pending
+        items.insert(item, at: items.firstIndex { $0.state == .pending } ?? items.endIndex)
+    }
 
     private mutating func set(_ network: ShareDestination, to state: ShareQueueItem.State) {
         guard let index = items.firstIndex(where: { $0.network == network }) else { return }

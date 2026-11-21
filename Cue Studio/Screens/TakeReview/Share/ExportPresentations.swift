@@ -65,12 +65,18 @@ struct ExportPresentations: ViewModifier {
         if fakesShareSheet {
             DebugShareSheet { viewModel.activityFinished($0, for: share) }
         } else {
-            ActivityView(items: [share.url]) { viewModel.activityFinished($0, for: share) }
-                .presentationDetents([.medium, .large])
+            systemShareSheet(for: share)
         }
         #else
-        ActivityView(items: [share.url]) { viewModel.activityFinished($0, for: share) }
-            .presentationDetents([.medium, .large])
+        systemShareSheet(for: share)
         #endif
+    }
+
+    /// Instagram's extension stays open in Cue once it has opened Instagram: the sheet closes itself as the creator comes back.
+    private func systemShareSheet(for share: ActivityShare) -> some View {
+        ActivityView(items: [share.url], closesOnReturn: share.destination?.keepsItsExtensionOpen == true) {
+            viewModel.activityFinished($0, for: share)
+        }
+        .presentationDetents([.medium, .large])
     }
 }

@@ -4658,6 +4658,143 @@
         }
       }
     },
+    "%@ opens with your video" : {
+      "comment" : "Share queue step: the network's app opens with the video already in it. %@ = app name (Instagram, TikTok).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُفتح %@ ومعه الفيديو"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ åbner med din video"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ öffnet sich mit deinem Video"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ se abre con tu vídeo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ se abre con tu video"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ s’ouvre avec votre vidéo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ s’ouvre avec votre vidéo"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ आपके वीडियो के साथ खुलेगा"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ terbuka, videomu sudah siap"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ si apre con il tuo video"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "動画が入った状態で%@が開きます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "영상이 담긴 채로 %@이(가) 열려요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ åpnes med videoen din"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ opent met je video"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O %@ abre com seu vídeo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O %@ abre com o seu vídeo"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ öppnas med din video"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ จะเปิดพร้อมวิดีโอของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ videonla açılır"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mở sẵn video của bạn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 会直接打开你的视频"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 會直接開啟你的影片"
+          }
+        }
+      }
+    },
     "%@ put back · +%@" : {
       "comment" : "Toast: a removed filler word (the first %@, like “um”) came back; the time it adds",
       "localizations" : {
@@ -19784,6 +19921,280 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "大人的日常"
+          }
+        }
+      }
+    },
+    "After posting, tap ◀ Cue Studio at the top left to come back and finish." : {
+      "comment" : "Share queue step, last network. ◀ Cue Studio is iOS's back link under the clock.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بعد النشر، اضغط Cue Studio في أعلى الشاشة للعودة وإنهاء المشاركة."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når du har slået den op, så tryk på ◀ Cue Studio øverst til venstre for at gøre det færdigt."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe nach dem Posten oben links auf ◀ Cue Studio. Danach geht es hier weiter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de publicar, toca ◀ Cue Studio arriba a la izquierda para volver y terminar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de publicar, toca ◀ Cue Studio arriba a la izquierda para volver y terminar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après la publication, touchez ◀ Cue Studio en haut à gauche pour revenir et terminer."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après la publication, touchez ◀ Cue Studio en haut à gauche pour revenir et terminer."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पोस्ट करने के बाद ऊपर बाईं ओर ◀ Cue Studio पर टैप करें। फिर यहीं से पूरा करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setelah memposting, ketuk ◀ Cue Studio di kiri atas untuk kembali dan menyelesaikannya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo aver pubblicato, tocca ◀ Cue Studio in alto a sinistra per tornare e finire."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投稿したら、左上の◀ Cue Studioをタップしてください。最後にここへ戻ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게시한 후 왼쪽 위의 ◀ Cue Studio를 탭하세요. 돌아와서 마무리하면 돼요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når du har postet, trykker du på ◀ Cue Studio øverst til venstre for å fullføre."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tik na het posten linksboven op ◀ Cue Studio om terug te gaan en af te ronden."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois de postar, toque em ◀ Cue Studio no canto superior esquerdo para voltar e terminar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois de publicar, toque em ◀ Cue Studio no canto superior esquerdo para voltar e terminar."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När du har postat trycker du på ◀ Cue Studio högst upp till vänster för att slutföra."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หลังโพสต์ ให้แตะ ◀ Cue Studio ที่มุมซ้ายบน เพื่อกลับมาทำต่อให้เสร็จ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaştıktan sonra sol üstteki ◀ Cue Studio’ya dokun. Bitirmek için buraya dönersin."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sau khi đăng, chạm ◀ Cue Studio ở góc trên bên trái. Cue sẽ đưa bạn quay lại để hoàn tất."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发布后，轻点左上角的 ◀ Cue Studio，回来完成剩下的步骤。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "發布後，輕點左上角的 ◀ Cue Studio，回來完成剩下的步驟。"
+          }
+        }
+      }
+    },
+    "After posting, tap ◀ Cue Studio at the top left. Cue opens %@ next." : {
+      "comment" : "Share queue step. ◀ Cue Studio is iOS's back link under the clock. %@ = the next network.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بعد النشر، اضغط Cue Studio في أعلى الشاشة، وسيُفتح %@ بعد ذلك."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når du har slået den op, så tryk på ◀ Cue Studio øverst til venstre. Derefter åbnes %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe nach dem Posten oben links auf ◀ Cue Studio. Als Nächstes öffnet sich %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de publicar, toca ◀ Cue Studio arriba a la izquierda. Luego, Cue abre %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de publicar, toca ◀ Cue Studio arriba a la izquierda. Luego, Cue abre %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après la publication, touchez ◀ Cue Studio en haut à gauche : %@ s’ouvrira ensuite."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après la publication, touchez ◀ Cue Studio en haut à gauche : %@ s’ouvrira ensuite."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पोस्ट करने के बाद ऊपर बाईं ओर ◀ Cue Studio पर टैप करें। इसके बाद %@ खुलेगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setelah memposting, ketuk ◀ Cue Studio di kiri atas. Berikutnya %@ akan dibuka."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo aver pubblicato, tocca ◀ Cue Studio in alto a sinistra. Poi Cue apre %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投稿したら、左上の◀ Cue Studioをタップしてください。次は%@を開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게시한 후 왼쪽 위의 ◀ Cue Studio를 탭하세요. 다음으로 %@이(가) 열려요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når du har postet, trykker du på ◀ Cue Studio øverst til venstre. Deretter åpnes %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tik na het posten linksboven op ◀ Cue Studio. Daarna opent Cue %@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois de postar, toque em ◀ Cue Studio no canto superior esquerdo. Em seguida, o Cue abre o %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois de publicar, toque em ◀ Cue Studio no canto superior esquerdo. A seguir, o Cue abre o %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När du har postat trycker du på ◀ Cue Studio högst upp till vänster. Sedan öppnas %@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หลังโพสต์ ให้แตะ ◀ Cue Studio ที่มุมซ้ายบน แล้ว Cue จะเปิด %@ ต่อ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaştıktan sonra sol üstteki ◀ Cue Studio’ya dokun. Sıradaki: %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sau khi đăng, chạm ◀ Cue Studio ở góc trên bên trái. Tiếp theo Cue sẽ mở %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发布后，轻点左上角的 ◀ Cue Studio，接下来会打开 %@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "發布後，輕點左上角的 ◀ Cue Studio，接著會開啟 %@。"
           }
         }
       }
@@ -48949,6 +49360,417 @@
         }
       }
     },
+    "Cue sends your video" : {
+      "comment" : "Title of point 1 in 'Posting to N networks'.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرسل Cue الفيديو"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue sender din video"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue schickt dein Video"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue envía tu vídeo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue envía tu video"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue envoie votre vidéo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue envoie votre vidéo"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue आपका वीडियो भेजता है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue mengirim videomu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue invia il tuo video"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cueが動画を送ります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue가 영상을 보내요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue sender videoen din"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue stuurt je video"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Cue envia seu vídeo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Cue envia o seu vídeo"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue skickar din video"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue ส่งวิดีโอของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue videonu gönderir"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue gửi video của bạn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue 帮你发送视频"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue 幫你傳送影片"
+          }
+        }
+      }
+    },
+    "Cue sends your video to %@ and copies the caption. You post." : {
+      "comment" : "First-trip tip on Ready to travel's Share button. %@ = a network (TikTok, Reels…). Caption = the post text.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرسل Cue الفيديو إلى %@ وينسخ الوصف. أنت تنشر."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue sender din video til %@ og kopierer opslagsteksten. Du slår den op."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue schickt dein Video an %@ und kopiert den Beitragstext. Du postest selbst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue envía tu vídeo a %@ y copia la descripción. Tú publicas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue envía tu video a %@ y copia la descripción. Tú publicas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue envoie votre vidéo à %@ et copie la légende. Vous publiez."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue envoie votre vidéo à %@ et copie la légende. Vous publiez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue आपका वीडियो %@ पर भेजता है और कैप्शन कॉपी करता है। पोस्ट आप करते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue mengirim videomu ke %@ dan menyalin keterangannya. Kamu yang memposting."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue invia il video a %@ e copia la didascalia. Pubblichi tu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cueが動画を%@に送り、キャプションをコピーします。投稿するのはあなたです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue가 영상을 %@(으)로 보내고 캡션을 복사해요. 게시는 직접 하세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue sender videoen din til %@ og kopierer innleggsteksten. Du legger ut."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue stuurt je video naar %@ en kopieert het bijschrift. Jij post hem."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Cue envia o vídeo para o %@ e copia a legenda. Você posta."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Cue envia o vídeo para o %@ e copia a legenda. Só tem de publicar."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue skickar din video till %@ och kopierar inläggstexten. Du publicerar."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue ส่งวิดีโอไปยัง %@ และคัดลอกแคปชันให้ คุณโพสต์เอง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue videonu %@ uygulamasına gönderir ve açıklamayı kopyalar. Paylaşan sensin."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue gửi video đến %@ và sao chép chú thích. Bạn tự đăng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue 会把视频发送到 %@，并拷贝文案。由你发布。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue 會將影片傳送到 %@，並拷貝說明文字，由你發布。"
+          }
+        }
+      }
+    },
+    "Cue sends your video to the app and copies the caption. You post." : {
+      "comment" : "First-trip tip on Ready to travel's Share button: how posting works (no network known). Caption = the post text.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرسل Cue الفيديو إلى التطبيق وينسخ الوصف. أنت تنشر."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue sender din video til appen og kopierer opslagsteksten. Du slår den op."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue schickt dein Video an die App und kopiert den Beitragstext. Du postest selbst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue envía tu vídeo a la app y copia la descripción. Tú publicas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue envía tu video a la app y copia la descripción. Tú publicas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue envoie votre vidéo à l’app et copie la légende. Vous publiez."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue envoie votre vidéo à l’app et copie la légende. Vous publiez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue आपका वीडियो ऐप में भेजता है और कैप्शन कॉपी करता है। पोस्ट आप करते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue mengirim videomu ke app dan menyalin keterangannya. Kamu yang memposting."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue invia il video all’app e copia la didascalia. Pubblichi tu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cueが動画をアプリに送り、キャプションをコピーします。投稿するのはあなたです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue가 영상을 앱으로 보내고 캡션을 복사해요. 게시는 직접 하세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue sender videoen din til appen og kopierer innleggsteksten. Du legger ut."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue stuurt je video naar de app en kopieert het bijschrift. Jij post hem."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Cue envia o vídeo para o app e copia a legenda. Você posta."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Cue envia o vídeo para a app e copia a legenda. Só tem de publicar."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue skickar din video till appen och kopierar inläggstexten. Du publicerar."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue ส่งวิดีโอไปยังแอปและคัดลอกแคปชันให้ คุณโพสต์เอง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue videonu uygulamaya gönderir ve açıklamayı kopyalar. Paylaşan sensin."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue gửi video đến ứng dụng và sao chép chú thích. Bạn tự đăng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue 会把视频发送到 App，并拷贝文案。由你发布。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue 會將影片傳送到 App，並拷貝說明文字，由你發布。"
+          }
+        }
+      }
+    },
     "Cue video" : {
       "comment" : "File name of an exported video whose script has no title",
       "localizations" : {
@@ -54939,6 +55761,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "狗狗訓練師"
+          }
+        }
+      }
+    },
+    "Don’t see %@? Swipe to the end, tap More" : {
+      "comment" : "Hint under 'In the share sheet, tap TikTok': the app may not be in the share sheet's app row. %@ = that app. 'More' must be iOS's own word for the More button at the end of that row.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تجد %@؟ اسحب الصف حتى آخره واضغط «المزيد»"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan du ikke se %@? Stryg til enden, og tryk på Mere"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nicht dabei? Wische ans Ende und tippe auf „Mehr“"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿No ves %@? Desliza hasta el final y toca Más"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿No ves %@? Desliza hasta el final y toca Más"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous ne voyez pas %@ ? Balayez jusqu’au bout et touchez Plus"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous ne voyez pas %@? Balayez jusqu’au bout et touchez Plus"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ नहीं दिख रहा? लाइन में आखिर तक स्वाइप करें और “अधिक” पर टैप करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tidak ada? Geser baris sampai ujung, lalu ketuk Lainnya"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non vedi %@? Scorri fino in fondo e tocca Altro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@が見当たらない場合は、列の最後までスワイプして「その他」をタップ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@이(가) 안 보이나요? 끝까지 쓸어넘긴 뒤 '더 보기'를 탭하세요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ser du ikke %@? Sveip til slutten og trykk på Mer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zie je %@ niet? Veeg naar het eind en tik op Meer"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O %@ não aparece? Deslize até o fim e toque em Mais"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O %@ não aparece? Deslize até ao fim e toque em Mais"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ser du inte %@? Svep till slutet och tryck på Mer"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่เจอ %@? ปัดไปจนสุดแถวแล้วแตะ “เพิ่มเติม”"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ görünmüyor mu? Sonuna kadar kaydır ve Daha Fazla’ya dokun"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thấy %@? Vuốt đến cuối hàng rồi chạm “Thêm”"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没看到 %@？滑到这一排最后，轻点“更多”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒看到 %@ 嗎？滑到這一排最後，輕點「更多」"
           }
         }
       }
@@ -121789,6 +122748,143 @@
         }
       }
     },
+    "Pick the networks and post" : {
+      "comment" : "Editor's Done sheet: detail under 'Yes, share to social media'.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر المنصات وانشر"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg platforme, og slå op"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plattformen wählen und posten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige las plataformas y publica"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige las plataformas y publica"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez les plateformes et publiez"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez les plateformes et publiez"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्लेटफ़ॉर्म चुनें और पोस्ट करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilih platform lalu posting"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli le piattaforme e pubblica"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SNSを選んで投稿"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플랫폼을 고르고 게시하세요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velg plattformene og post"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies de platforms en post"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha as plataformas e poste"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha as plataformas e publique"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj plattformar och posta"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เลือกแพลตฟอร์มแล้วโพสต์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platformları seç ve paylaş"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn nền tảng và đăng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择平台并发布"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇平台並發布"
+          }
+        }
+      }
+    },
     "Pick up where that video stopped: the next step or the question it left open." : {
       "comment" : "Find inspiration: the angle of a starter that follows up a video the creator shared (an instruction to the creator)",
       "localizations" : {
@@ -136581,6 +137677,143 @@
         }
       }
     },
+    "Saved to Photos · pick the video in %@" : {
+      "comment" : "Share queue step: the video is in Photos and the app opens; the creator picks the video there. %@ = app name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم الحفظ في الصور · اختر الفيديو في %@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemt i Fotos · vælg videoen i %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Fotos gesichert · wähle das Video in %@ aus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado en Fotos · elige el vídeo en %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado en Fotos · elige el video en %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrée dans Photos · choisissez la vidéo dans %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrée dans Photos · choisissez la vidéo dans %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तस्वीरें ऐप में सेव हुआ · वीडियो %@ में चुनें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disimpan ke Foto · pilih videonya di %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvato in Foto · scegli il video in %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真に保存しました · %@で動画を選んでください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진에 저장됨 · %@에서 영상을 선택하세요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagret i Bilder · velg videoen i %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaard in Foto’s · kies de video in %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvo no Fotos · escolha o vídeo no %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado em Fotografias · escolha o vídeo no %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparad i Bilder · välj videon i %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกลงในรูปภาพแล้ว · เลือกวิดีโอใน %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraflar’a kaydedildi · videoyu %@ uygulamasında seç"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã lưu vào Ảnh · chọn video trong %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已存储到“照片” · 到 %@ 里选择视频"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已儲存到「照片」 · 到 %@ 裡選擇影片"
+          }
+        }
+      }
+    },
     "Saving…" : {
       "comment" : "Editor top bar chip, short form (mono caps): a change isn't written yet",
       "localizations" : {
@@ -140574,6 +141807,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "分享你的邀請碼"
+          }
+        }
+      }
+    },
+    "Shared · %@ still waits" : {
+      "comment" : "Toast: the iOS share sheet sent the video to something that is not the network (AirDrop, Messages, Files). %@ = the network, not posted yet.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت المشاركة · لم يُنشر على %@ بعد"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delt · %@ mangler stadig"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geteilt · %@ wartet noch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartido · %@ sigue pendiente"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartido · %@ sigue pendiente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partagé · %@ attend toujours"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partagé · %@ attend toujours"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर हुआ · %@ अभी बाकी है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibagikan · %@ belum diposting"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condiviso · manca ancora %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有しました · %@への投稿はまだです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유됨 · %@은(는) 아직 남아 있어요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delt · %@ gjenstår"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gedeeld · %@ wacht nog"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhado · ainda falta o %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partilhado · ainda falta o %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delat · %@ återstår"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แชร์แล้ว · ยังไม่ได้โพสต์ลง %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşıldı · %@ hâlâ bekliyor"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã chia sẻ · chưa đăng lên %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已分享 · 还没发布到 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已分享 · 尚未發布到 %@"
           }
         }
       }
@@ -148691,6 +150061,143 @@
         }
       }
     },
+    "Straight to the app, or through the share sheet. The post text is copied." : {
+      "comment" : "Detail of point 1 in 'Posting to N networks': how the video reaches each app.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مباشرةً إلى التطبيق، أو عبر ورقة المشاركة. يُنسخ نص المنشور."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direkte til appen eller via delingsarket. Opslagsteksten bliver kopieret."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direkt an die App oder über das Teilen-Menü. Der Beitragstext wird kopiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Directo a la app o desde la hoja de compartir. El texto de la publicación se copia."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Directo a la app o desde la hoja de compartir. El texto de la publicación se copia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Directement dans l’app, ou via la feuille de partage. Le texte de la publication est copié."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Directement dans l’app, ou via la feuille de partage. Le texte de la publication est copié."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सीधे ऐप में, या शेयर शीट से। पोस्ट का टेक्स्ट कॉपी हो जाता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langsung ke app, atau lewat lembar bagikan. Teks postingan juga disalin."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direttamente all’app o dal foglio di condivisione. Il testo del post viene copiato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリへ直接、または共有シートから送ります。キャプションもコピーされます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱으로 바로, 또는 공유 시트로 보내요. 게시 텍스트는 복사돼요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rett til appen eller via delingsarket. Innleggsteksten kopieres."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechtstreeks naar de app of via het deelmenu. De posttekst wordt gekopieerd."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direto para o app ou pela folha de compartilhamento. O texto do post é copiado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diretamente para a app ou pela folha de partilha. O texto da publicação é copiado."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direkt till appen eller via delningsbladet. Inläggstexten kopieras."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ส่งตรงไปยังแอป หรือผ่านหน้าต่างแชร์ พร้อมคัดลอกข้อความโพสต์ไว้ให้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doğrudan uygulamaya ya da paylaşım sayfasından. Gönderi metni kopyalanır."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gửi thẳng đến ứng dụng hoặc qua bảng chia sẻ. Nội dung bài đăng cũng được sao chép sẵn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直接发送到 App，或经由分享面板。文案也会一并拷贝。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直接傳送到 App，或透過分享表單。貼文說明也會一併拷貝。"
+          }
+        }
+      }
+    },
     "Streetwear" : {
       "comment" : "My Cue Voice: a more specific topic inside the theme “fashion and style” (a short chip)",
       "localizations" : {
@@ -151445,6 +152952,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 的拍攝 · 清除篩選"
+          }
+        }
+      }
+    },
+    "Tap ◀ Cue Studio to come back" : {
+      "comment" : "Title of point 3 in 'Posting to N networks'. ◀ Cue Studio is iOS's back link under the clock.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط Cue Studio للعودة"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryk på ◀ Cue Studio for at vende tilbage"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf ◀ Cue Studio, um zurückzukommen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca ◀ Cue Studio para volver"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca ◀ Cue Studio para volver"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez ◀ Cue Studio pour revenir"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez ◀ Cue Studio pour revenir"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वापस आने के लिए ◀ Cue Studio पर टैप करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ketuk ◀ Cue Studio untuk kembali"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca ◀ Cue Studio per tornare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "◀ Cue Studioをタップして戻る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "◀ Cue Studio를 탭해 돌아오세요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trykk på ◀ Cue Studio for å komme tilbake"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tik op ◀ Cue Studio om terug te keren"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque em ◀ Cue Studio para voltar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque em ◀ Cue Studio para voltar"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryck på ◀ Cue Studio för att komma tillbaka"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แตะ ◀ Cue Studio เพื่อกลับมา"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geri dönmek için ◀ Cue Studio’ya dokun"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạm ◀ Cue Studio để quay lại"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点 ◀ Cue Studio 返回"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輕點 ◀ Cue Studio 返回"
           }
         }
       }
@@ -177350,6 +178994,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "關於你的事實"
+          }
+        }
+      }
+    },
+    "When %@ asks, tap Allow Paste" : {
+      "comment" : "Hint for Instagram: iOS asks whether Instagram may paste from Cue Studio. 'Allow Paste' must be iOS's own button text. %@ = Instagram.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عندما يسأل %@، اضغط «السماح باللصق»"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når %@ spørger, så tryk på Tillad Sæt ind"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn %@ fragt, tippe auf „Einsetzen erlauben“"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando %@ pregunte, toca Permitir pegar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando %@ pregunte, toca Permitir pegar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand %@ le demande, touchez Autoriser le collage"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand %@ le demande, touchez Autoriser l’action Coller"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब %@ पूछे, तो “पेस्ट करने की अनुमति दें” पर टैप करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat %@ bertanya, ketuk Izinkan Tempel"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando %@ lo chiede, tocca Consenti Incolla"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@で確認が表示されたら「ペーストを許可」をタップ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@이(가) 물으면 '붙여넣기 허용'을 탭하세요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når %@ spør, trykker du på Tillat innliming"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tik op ‘Sta plakken toe’ als %@ het vraagt"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando o %@ perguntar, toque em Permitir Colar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando o %@ perguntar, toque em Permitir colar"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När %@ frågar trycker du på Tillåt Klistra in"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เมื่อ %@ ถาม ให้แตะ “อนุญาตให้วาง”"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sorduğunda Yapıştırmaya İzin Ver’e dokun"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi %@ hỏi, chạm “Cho phép dán”"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 询问时，轻点“允许粘贴”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 詢問時，輕點「允許貼上」"
           }
         }
       }
@@ -225209,142 +226990,6 @@
         }
       }
     },
-    "◀ Cue" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue"
-          }
-        }
-      }
-    },
     "◆ SEALED · DEC 31, %@" : {
       "localizations" : {
         "ar" : {
@@ -246169,278 +247814,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "之後"
-          }
-        }
-      }
-    },
-    "After posting, tap ◀ Cue at the top left. We'll come back to finish." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "بعد النشر، اضغط ◀ Cue في أعلى الشاشة للعودة وإنهاء المشاركة."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Når du har slået den op, så tryk på ◀ Cue øverst til venstre for at gøre det færdigt."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe nach dem Posten oben links auf ◀ Cue. Danach geht es hier weiter."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Después de publicar, toca ◀ Cue arriba a la izquierda. Volveremos para terminar."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Después de publicar, toca ◀ Cue arriba a la izquierda. Volveremos para terminar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Après la publication, touchez ◀ Cue en haut à gauche pour revenir et terminer."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Après la publication, touchez ◀ Cue en haut à gauche pour revenir et terminer."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "पोस्ट करने के बाद ऊपर बाईं ओर ◀ Cue पर टैप करें। फिर यहीं से पूरा करें।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Setelah memposting, ketuk ◀ Cue di kiri atas untuk kembali dan menyelesaikannya."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dopo aver pubblicato, tocca ◀ Cue in alto a sinistra per tornare e finire."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "投稿したら、左上の◀ Cueをタップしてください。最後にここへ戻ります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "게시한 후 왼쪽 위의 ◀ Cue를 탭하세요. 돌아와서 마무리하면 돼요."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Når du har postet, trykker du på ◀ Cue øverst til venstre for å fullføre."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tik na het posten linksboven op ◀ Cue. We komen terug om af te ronden."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Depois de postar, toque em ◀ Cue no canto superior esquerdo. Vamos voltar para terminar."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Depois de publicar, toque em ◀ Cue no canto superior esquerdo. Vamos voltar para terminar."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "När du har postat trycker du på ◀ Cue högst upp till vänster för att slutföra."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "หลังโพสต์ ให้แตะ ◀ Cue ที่มุมซ้ายบน เพื่อกลับมาทำต่อให้เสร็จ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paylaştıktan sonra sol üstteki ◀ Cue’ya dokun. Bitirmek için buraya dönersin."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sau khi đăng, chạm ◀ Cue ở góc trên bên trái. Cue sẽ đưa bạn quay lại để hoàn tất."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "发布后，轻点左上角的 ◀ Cue，回来完成剩下的步骤。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "發布後，輕點左上角的 ◀ Cue，回來完成剩下的步驟。"
-          }
-        }
-      }
-    },
-    "After posting, tap ◀ Cue at the top left. We'll open %@ next." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "بعد النشر، اضغط ◀ Cue في أعلى الشاشة، وسيُفتح %@ بعد ذلك."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Når du har slået den op, så tryk på ◀ Cue øverst til venstre. Derefter åbnes %@."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe nach dem Posten oben links auf ◀ Cue. Als Nächstes öffnet sich %@."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Después de publicar, toca ◀ Cue arriba a la izquierda. Abriremos %@ a continuación."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Después de publicar, toca ◀ Cue arriba a la izquierda. Abriremos %@ a continuación."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Après la publication, touchez ◀ Cue en haut à gauche : %@ s’ouvrira ensuite."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Après la publication, touchez ◀ Cue en haut à gauche : %@ s’ouvrira ensuite."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "पोस्ट करने के बाद ऊपर बाईं ओर ◀ Cue पर टैप करें। इसके बाद %@ खुलेगा।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Setelah memposting, ketuk ◀ Cue di kiri atas. Berikutnya %@ akan dibuka."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dopo aver pubblicato, tocca ◀ Cue in alto a sinistra. Poi Cue apre %@."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "投稿したら、左上の◀ Cueをタップしてください。次は%@を開きます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "게시한 후 왼쪽 위의 ◀ Cue를 탭하세요. 다음으로 %@이(가) 열려요."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Når du har postet, trykker du på ◀ Cue øverst til venstre. Deretter åpnes %@."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tik na het posten linksboven op ◀ Cue. Daarna openen we %@."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Depois de postar, toque em ◀ Cue no canto superior esquerdo. Abriremos %@ em seguida."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Depois de publicar, toque em ◀ Cue no canto superior esquerdo. Abriremos %@ em seguida."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "När du har postat trycker du på ◀ Cue högst upp till vänster. Sedan öppnas %@."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "หลังโพสต์ ให้แตะ ◀ Cue ที่มุมซ้ายบน แล้ว Cue จะเปิด %@ ต่อ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paylaştıktan sonra sol üstteki ◀ Cue’ya dokun. Sıradaki: %@."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sau khi đăng, chạm ◀ Cue ở góc trên bên trái. Tiếp theo Cue sẽ mở %@."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "发布后，轻点左上角的 ◀ Cue，接下来会打开 %@。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "發布後，輕點左上角的 ◀ Cue，接著會開啟 %@。"
           }
         }
       }
@@ -325298,416 +326671,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "只有在你點按「錄影」時，Cue 才會錄影。"
-          }
-        }
-      }
-    },
-    "Cue opens %@ with your video and caption. You post." : {
-      "comment" : "First voyage share tip line. %@ is a platform (TikTok, Reels…)",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يفتح Cue ‏%@ مع الفيديو والوصف. أنت تنشر."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue åbner %@ med din video og opslagstekst. Du slår den op."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue öffnet %@ mit Video und Beitragstext. Du postest selbst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue abre %@ con tu vídeo y tu descripción. Tú publicas."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue abre %@ con tu video y tu descripción. Tú publicas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue ouvre %@ avec votre vidéo et sa légende. Vous publiez."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue ouvre %@ avec votre vidéo et sa légende. Vous publiez."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue आपके वीडियो और कैप्शन के साथ %@ खोलता है। पोस्ट आप करते हैं।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue membuka %@ dengan video dan keteranganmu. Kamu yang memposting."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue apre %@ con il video e la didascalia. Pubblichi tu."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "動画とキャプションを入れて%@を開きます。投稿するのはあなたです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue가 영상과 캡션을 담아 %@을(를) 열어요. 게시는 직접 하세요."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue åpner %@ med videoen og teksten din. Du legger ut."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue opent %@ met je video en bijschrift. Jij post hem."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Cue abre o %@ com o vídeo e a legenda. Você posta."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Cue abre o %@ com o vídeo e a legenda. Só tem de publicar."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue öppnar %@ med din video och inläggstext. Du publicerar."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue เปิด %@ พร้อมวิดีโอและแคปชัน คุณโพสต์เอง"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue, %@ uygulamasını videon ve açıklamanla açar. Paylaşan sensin."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue mở %@ kèm video và chú thích. Bạn tự đăng."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue 会带着视频和文案打开 %@。由你发布。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue 會帶著影片和說明文字開啟 %@，由你發布。"
-          }
-        }
-      }
-    },
-    "Cue opens each app" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يفتح Cue كل تطبيق"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue åbner hver app"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue öffnet jede App"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue abre cada app"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue abre cada app"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue ouvre chaque app"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue ouvre chaque app"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue हर ऐप खोलता है"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue membuka tiap app"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue apre ogni app"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cueが各アプリを開きます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue가 각 앱을 열어요"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue åpner hver app"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue opent elke app"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Cue abre cada app"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Cue abre cada app"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue öppnar varje app"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue เปิดแต่ละแอป"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue her uygulamayı açar"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue mở từng ứng dụng"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue 会依次打开每个 App"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue 會依序開啟每個 App"
-          }
-        }
-      }
-    },
-    "Cue opens the app with your video and caption. You post." : {
-      "comment" : "First voyage share tip line when the platform isn't known",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يفتح Cue التطبيق مع الفيديو والوصف. أنت تنشر."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue åbner appen med din video og opslagstekst. Du slår den op."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue öffnet die App mit Video und Beitragstext. Du postest selbst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue abre la app con tu vídeo y tu descripción. Tú publicas."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue abre la app con tu video y tu descripción. Tú publicas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue ouvre l’app avec votre vidéo et sa légende. Vous publiez."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue ouvre l’app avec votre vidéo et sa légende. Vous publiez."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue आपके वीडियो और कैप्शन के साथ ऐप खोलता है। पोस्ट आप करते हैं।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue membuka app dengan video dan keteranganmu. Kamu yang memposting."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue apre l’app con il video e la didascalia. Pubblichi tu."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "動画とキャプションを入れてアプリを開きます。投稿するのはあなたです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue가 영상과 캡션을 담아 앱을 열어요. 게시는 직접 하세요."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue åpner appen med videoen og teksten din. Du legger ut."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue opent de app met je video en bijschrift. Jij post hem."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Cue abre o app com o vídeo e a legenda. Você posta."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Cue abre a app com o vídeo e a legenda. Só tem de publicar."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue öppnar appen med din video och inläggstext. Du publicerar."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue เปิดแอปพร้อมวิดีโอและแคปชัน คุณโพสต์เอง"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue uygulamayı videon ve açıklamanla açar. Paylaşan sensin."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue mở ứng dụng kèm video và chú thích. Bạn tự đăng."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue 会带着视频和文案打开 App。由你发布。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue 會帶著影片和說明文字開啟 App，由你發布。"
           }
         }
       }
@@ -520926,142 +521889,6 @@
         }
       }
     },
-    "Pick the app in the share sheet" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اختر التطبيق من ورقة المشاركة"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vælg appen i delingsarket"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle die App im Teilen-Menü"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige la app en la hoja de compartir"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige la app en la hoja de compartir"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez l’app dans la feuille de partage"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez l’app dans la feuille de partage"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "शेयर शीट में ऐप चुनें"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pilih app-nya di lembar bagikan"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scegli l’app nel foglio di condivisione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "共有シートでアプリを選びます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "공유 시트에서 앱을 고르세요"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Velg appen i delingsarket"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kies de app in het deelmenu"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escolha o app na folha de compartilhamento"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escolha a app na folha de partilha"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Välj appen i delningsbladet"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "เลือกแอปในหน้าต่างแชร์"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uygulamayı paylaşım sayfasında seç"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chọn ứng dụng trong bảng chia sẻ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在分享面板里选择 App"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在分享表單中選擇 App"
-          }
-        }
-      }
-    },
     "Pick the best take" : {
       "localizations" : {
         "ar" : {
@@ -635012,142 +635839,6 @@
         }
       }
     },
-    "Tap ◀ Cue to come back" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اضغط ◀ Cue للعودة"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tryk på ◀ Cue for at vende tilbage"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe auf ◀ Cue, um zurückzukommen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca ◀ Cue para volver"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca ◀ Cue para volver"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touchez ◀ Cue pour revenir"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touchez ◀ Cue pour revenir"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "वापस आने के लिए ◀ Cue पर टैप करें"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ketuk ◀ Cue untuk kembali"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tocca ◀ Cue per tornare"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cueをタップして戻る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "◀ Cue를 탭해 돌아오세요"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trykk på ◀ Cue for å komme tilbake"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tik op ◀ Cue om terug te keren"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toque em ◀ Cue para voltar"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toque em ◀ Cue para voltar"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tryck på ◀ Cue för att komma tillbaka"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "แตะ ◀ Cue เพื่อกลับมา"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geri dönmek için ◀ Cue’ya dokun"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chạm ◀ Cue để quay lại"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "轻点 ◀ Cue 返回"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "輕點 ◀ Cue 返回"
-          }
-        }
-      }
-    },
     "Tap a choice to preview it on the current line." : {
       "comment" : "Note in Caption style › Animation.",
       "localizations" : {
@@ -732192,142 +732883,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這是你錄製時的原始影片。選擇「模糊」「顏色」或「圖片」來更換身後的背景。"
-          }
-        }
-      }
-    },
-    "Your video is already loaded and the post text is copied." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الفيديو محمّل بالفعل والنص منسوخ."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Din video er allerede indlæst, og opslagsteksten er kopieret."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Video ist schon geladen und der Beitragstext ist kopiert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu vídeo ya está cargado y el texto de la publicación está copiado."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu video ya está cargado y el texto de la publicación está copiado."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre vidéo est déjà chargée et le texte est copié."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre vidéo est déjà chargée et le texte est copié."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आपका वीडियो पहले से लोड है और पोस्ट का टेक्स्ट कॉपी हो चुका है।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Videomu sudah dimuat dan teks postingan sudah disalin."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo video è già caricato e il testo del post è copiato."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "動画は読み込み済みで、キャプションもコピー済みです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "영상은 이미 불러와졌고 게시 텍스트도 복사됐어요."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Videoen din er allerede lastet inn, og innleggsteksten er kopiert."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je video is al geladen en de tekst is gekopieerd."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu vídeo já está carregado e o texto está copiado."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O seu vídeo já está carregado e o texto está copiado."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Din video är redan inläst och inläggstexten är kopierad."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "วิดีโอโหลดไว้แล้วและคัดลอกข้อความโพสต์แล้ว"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Videon zaten yüklendi ve gönderi metni kopyalandı."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Video của bạn đã được tải sẵn và nội dung bài đăng đã được sao chép."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "视频已载入，文案也已拷贝。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "影片已載入，貼文說明也已拷貝。"
           }
         }
       }

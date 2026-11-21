@@ -9,7 +9,10 @@ import Foundation
 ///
 /// - With the general integration switch off, validated Reels can be enabled independently; other destinations use the system share sheet.
 /// - TikTok: Share Kit, when the client key and redirect URI are set and the video fits (3 s to 10 min); else save and open.
-/// - Reels and Stories: Instagram's hand-off, when the Meta app ID is set and the video fits that surface; else save and open.
+/// - Reels and Stories: Instagram's hand-off, when the Meta app ID is set and the video fits that surface; else save and open. Instagram empties
+///   the pasteboard as it reads the video, so the post text the creator was told is copied would be gone at Paste, and Cue, in the background by
+///   the time Instagram has asked "Allow Paste", can't write it back (an iPhone 15 Pro, 21/11/2026): with post text to paste, the video goes
+///   through the system share sheet instead (Instagram › Reel), where the copied text stays and Paste works.
 /// - YouTube and Shorts: the system share sheet (YouTube's share extension, when the installed version has one).
 /// - LinkedIn: LinkedIn documents no way to take a video from another app, so the video is saved to Photos and Cue recommends
 ///   posting it from the app.
@@ -20,6 +23,14 @@ nonisolated enum ShareRouteResolver {
     static let tikTokDurationRange: ClosedRange<TimeInterval> = 3...600
 
     static func route(
+        for destination: ShareDestination, configuration: ShareIntegrationConfiguration, duration: TimeInterval, hasPostText: Bool = false
+    ) -> ShareRoute {
+        let route = integrationRoute(for: destination, configuration: configuration, duration: duration)
+        if case .instagramHandoff = route, hasPostText { return .activitySheet }
+        return route
+    }
+
+    private static func integrationRoute(
         for destination: ShareDestination, configuration: ShareIntegrationConfiguration, duration: TimeInterval
     ) -> ShareRoute {
         // Reels is validated independently; every other destination stays on the system sheet until its own test.

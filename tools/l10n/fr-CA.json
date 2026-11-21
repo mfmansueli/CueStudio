@@ -170,6 +170,10 @@
         "fr": "Vous en faites plusieurs ? Choisissez celui que vous filmez le plus.",
         "fr-CA": "Vous en faites plusieurs? Choisissez celui que vous filmez le plus."
       },
+      "Don’t see %@? Swipe to the end, tap More": {
+        "fr": "Vous ne voyez pas %@ ? Balayez jusqu’au bout et touchez Plus",
+        "fr-CA": "Vous ne voyez pas %@? Balayez jusqu’au bout et touchez Plus"
+      },
       "Drag the mask on the video to show another part; pinch to resize it, turn with two fingers.": {
         "fr": "Faites glisser le masque sur la vidéo pour montrer une autre partie ; pincez pour le redimensionner et tournez avec deux doigts.",
         "fr-CA": "Faites glisser le masque sur la vidéo pour montrer une autre partie; pincez pour le redimensionner et tournez avec deux doigts."
@@ -649,6 +653,10 @@
       "What’s your energy on camera?": {
         "fr": "Quelle énergie avez-vous face caméra ?",
         "fr-CA": "Quelle énergie avez-vous face caméra?"
+      },
+      "When %@ asks, tap Allow Paste": {
+        "fr": "Quand %@ le demande, touchez Autoriser le collage",
+        "fr-CA": "Quand %@ le demande, touchez Autoriser l’action Coller"
       },
       "Where do you post most?": {
         "fr": "Où publiez-vous le plus ?",

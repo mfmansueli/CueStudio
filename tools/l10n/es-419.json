@@ -91,6 +91,10 @@
         "es": "%@ en este vídeo · %@",
         "es-419": "%@ en este video · %@"
       },
+      "%@ opens with your video": {
+        "es": "%@ se abre con tu vídeo",
+        "es-419": "%@ se abre con tu video"
+      },
       "%@ removed · it downloads again if a video needs it": {
         "es": "%@ quitada · se vuelve a descargar si un vídeo la necesita",
         "es-419": "%@ quitada · se vuelve a descargar si un video la necesita"
@@ -1123,13 +1127,17 @@
           "other": "Cue te perdió en %lld momentos"
         }
       },
-      "Cue opens %@ with your video and caption. You post.": {
-        "es": "Cue abre %@ con tu vídeo y tu descripción. Tú publicas.",
-        "es-419": "Cue abre %@ con tu video y tu descripción. Tú publicas."
+      "Cue sends your video": {
+        "es": "Cue envía tu vídeo",
+        "es-419": "Cue envía tu video"
       },
-      "Cue opens the app with your video and caption. You post.": {
-        "es": "Cue abre la app con tu vídeo y tu descripción. Tú publicas.",
-        "es-419": "Cue abre la app con tu video y tu descripción. Tú publicas."
+      "Cue sends your video to %@ and copies the caption. You post.": {
+        "es": "Cue envía tu vídeo a %@ y copia la descripción. Tú publicas.",
+        "es-419": "Cue envía tu video a %@ y copia la descripción. Tú publicas."
+      },
+      "Cue sends your video to the app and copies the caption. You post.": {
+        "es": "Cue envía tu vídeo a la app y copia la descripción. Tú publicas.",
+        "es-419": "Cue envía tu video a la app y copia la descripción. Tú publicas."
       },
       "Cue video": {
         "es": "Vídeo de Cue",
@@ -2041,6 +2049,10 @@
         "es": "Guardar vídeo",
         "es-419": "Guardar video"
       },
+      "Saved to Photos · pick the video in %@": {
+        "es": "Guardado en Fotos · elige el vídeo en %@",
+        "es-419": "Guardado en Fotos · elige el video en %@"
+      },
       "Scan the code with the Camera app, or enter the letters under it.": {
         "es": "Escanea el código con la app Cámara o escribe las letras de debajo.",
         "es-419": "Escanea el código con la app Cámara o escribe las letras de abajo."
@@ -2868,10 +2880,6 @@
       "Your video as you recorded it. Pick Blur, Color or Image to change what's behind you.": {
         "es": "Tu vídeo tal como lo has grabado. Elige Desenfoque, Color o Imagen para cambiar lo que hay detrás de ti.",
         "es-419": "Tu video tal como lo grabaste. Elige Desenfoque, Color o Imagen para cambiar lo que hay detrás de ti."
-      },
-      "Your video is already loaded and the post text is copied.": {
-        "es": "Tu vídeo ya está cargado y el texto de la publicación está copiado.",
-        "es-419": "Tu video ya está cargado y el texto de la publicación está copiado."
       },
       "Your video is ready": {
         "es": "Tu vídeo está listo",

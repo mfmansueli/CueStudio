@@ -5,8 +5,8 @@
 
 import SwiftUI
 
-/// 8.1 · Posting to {n} networks: the three things that happen, the order of the networks, and **Start with {network}**. Shown the first two times a
-/// queue has two or more networks.
+/// 8.1 · Posting to {n} networks: the three things that happen, the order of the networks still to post, and **Start with {network}**. Shown the
+/// first two times a queue has two or more networks.
 struct ShareQueueExplainer: View {
     let networks: [ShareDestination]
     let onStart: () -> Void
@@ -14,9 +14,9 @@ struct ShareQueueExplainer: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             Text("Posting to \(networks.count) networks").cueFont(.headline, weight: .semibold).frame(maxWidth: .infinity)
-            point(1, title: "Cue opens each app", detail: "Your video is already loaded and the post text is copied.")
+            point(1, title: "Cue sends your video", detail: "Straight to the app, or through the share sheet. The post text is copied.")
             point(2, title: "You post there", detail: "Paste the text, pick the cover, tap Post.")
-            point(3, title: "Tap ◀ Cue to come back", detail: "Top left of the screen. Cue takes you to the next network.")
+            point(3, title: "Tap ◀ Cue Studio to come back", detail: "Top left of the screen. Cue takes you to the next network.")
             HStack(spacing: 8) {
                 ForEach(Array(networks.enumerated()), id: \.element) { index, network in
                     if index > 0 { Image(systemName: "chevron.forward").cueFont(.caption2, weight: .bold).foregroundStyle(Palette.ink3) }
