@@ -668,4 +668,51 @@ the shipping settings, word to text.
 - Apple Intelligence on other iPhones and OS versions, and Private Cloud Compute (off: no entitlement).
 - The interface translations are still by the model that built them, awaiting native review (28 App Shortcuts phrases
   are flagged `needs_review`).
+- The four regional variants (pt-PT, en-GB, fr-CA, es-419) were reviewed by an AI reviewer per variant, **no native person**:
+  the interface, the idea packs and the scripts below.
+
+### The regional variants (iPhone 15 Pro, iOS 27.2.1, 21 Nov 2026)
+
+The same suites on the four variants, on the build that made them languages of their own (§1), against a run of the same cases
+before it (`quality-run-variants-baseline-*`).
+
+- **Apple Intelligence** (`LanguageModelDeviceTests`, 8 of 8): the model lists en-GB, fr-CA, pt-PT and es-419 among its 24
+  locales, and both routes, the iPhone's and Private Cloud Compute, say they write pt-PT, en-GB, fr-CA, es-MX, es-419, es-US,
+  es-AR, en-AU, pt-AO and fr-BE. A free prompt came back in each variant's language.
+- **Scripts** (`ScriptQualityDeviceTests`, runs `variants-after-onDevice` and `-privateCloud`: three ideas a language, with all of
+  My Cue Voice and with none, 48 scripts a route, all written): each variant is written as its region speaks, from the ideas of its
+  own pack. pt-PT says *tu* with « estás a… », « a tua », « a sério » on both routes; on the iPhone's model 2 of its 6 scripts
+  still let a Brazilian word through (« câmera » in a stage direction 4 times, « maquiagem », « ruins »), none on Private Cloud
+  Compute. en-GB, fr-CA and es-MX: no word of the other region found (a list of each region's giveaways, and read by hand; one fr-CA
+  script on the iPhone mixes *tu* and *vous*, the model's French, not the region's). The
+  base languages kept their length (mean words, before → after: iPhone 49–57 → 54–63, Private Cloud Compute 133–168 → 129–164,
+  three scripts each).
+- **The region's sentence in the prompt** (`TEST_RUNNER_CUE_QUALITY_LOCALE_PHRASE=off`, runs `variants-nolocale-*`): pt-PT on
+  the iPhone let a Brazilian word into 4 scripts of 6 without it, 2 with it; Private Cloud Compute none either way; en-GB, fr-CA
+  and es-MX alike. These ideas already carry their region's words, so the sample is small and leans one way; the sentence stays,
+  the only thing that says the region when an idea doesn't (a short or translated one).
+- **Found, not caused here**: on Private Cloud Compute a pt-BR TikTok idea on Auto came back with 149 and 147 words where 237 to
+  277 are asked (0.9 to 1.05 of the window's 1:45, `ScriptPromptBuilder.askedRange`), and no script of either run reached 237
+  (74 to 232 words). The test that says so (`writesTikTokNearTheChosenUpperDuration`) is kept failing until the length is decided.
+- **Speech** (`TEST_RUNNER_CUE_SPEECH_VOICE=both`): the system voice and four people a variant: en-GB from OpenSLR 83 (Google's
+  crowdsourced UK and Ireland English, CC BY-SA 4.0: Demirsahin et al., 2020; two Southern and two Northern England speakers), pt-PT and fr-CA from
+  Mozilla Common Voice 27.0 (CC0; only the clip, its sentence and its accent kept, no speaker identifier), es-MX from es-ES's
+  FLEURS readings (Latin American speakers).
+
+| Language | Captions heard: system · people (worst) | Voice Following reached: system · people (worst) | Latency p50 / p95: system · people | Language spoken found: system · people |
+|---|---|---|---|---|
+| en-GB | 100% · 97% (≥ 89%) | 100% · 100% (≥ 100%) | 468 / 758 ms · 405 / 786 ms | 1 of 1 · 4 of 4 |
+| es-MX | 100% · 97% (≥ 95%) | 100% · 100% (≥ 100%) | 397 / 696 ms · 384 / 697 ms | 1 of 1 · 4 of 4 |
+| fr-CA | 100% · 92% (≥ 78%) | 100% · 100% (≥ 100%) | 480 / 811 ms · 208 / 708 ms | 1 of 1 · 4 of 4 |
+| pt-PT | 100% · 92% (≥ 78%) | 100% · 100% (≥ 100%) | 380 / 600 ms · 390 / 744 ms | 1 of 1 · 4 of 4 |
+
+- **The language spoken** compares one candidate a language, the iPhone's own variant of it (`LanguageService.likelySpokenLanguages`
+  always did): en-GB, pt-PT, fr-CA and es-MX were found in all 20 readings, in 0.4–1.3 s. Compared against their base as well
+  (en-US with en-GB), 13 of 15 were taken for the base: the recognizers' confidence can't tell two accents of one language apart,
+  so a take on an iPhone in Portugal is heard by pt-PT's recognizer because the iPhone says so, never because the voice did.
+- **What the creator sees** (`CaptionReplayTests`, `heard-captions.json`): the 16 new readings (es-MX's people are es-ES's,
+  replayed there) are rebuilt with their scripts too: the share of the script's words wrong, as heard → on screen: en-GB
+  system 3% → 0%, people 3% → 1%; pt-PT people 7% → 7% (one reading 21%); fr-CA people
+  7% → 5%; es-MX's system voice 0% → 0%. All people's readings, 92 now: 8.6% → 6.2%. Against 11,992 scripts with a phrase
+  swapped (from 10,700), no more than the 22 show a word that wasn't said.
 

@@ -53,8 +53,9 @@ struct CaptionReplayTests {
     private static func replays() throws -> (heardOn: String, replays: [Replay]) {
         let url = try #require(Bundle(for: BundleToken.self).url(forResource: "heard-captions", withExtension: "json"))
         let stored = try JSONDecoder().decode(Heard.self, from: Data(contentsOf: url))
-        // `heard-captions.json` was heard before the regional variants: their system voices join it with the next device run.
-        let samples = try CueLanguage.bases.map(SpeechSample.synthetic(of:)) + SpeechSample.human()
+        // The regional variants were heard on 21/11/2026 (iOS 27.2.1), the rest on 24/10 (iOS 27.0). es-MX's four people are es-ES's
+        // (`SpeechSample`), already replayed there: only its system voice is its own.
+        let samples = try CueLanguage.allCases.map(SpeechSample.synthetic(of:)) + SpeechSample.human()
         let replays = try stored.readings.map { reading in
             let sample = try #require(samples.first { $0.name == reading.name }, "\(reading.name) isn't a recording the suites play")
             let words = reading.words.compactMap { values -> TimedWord? in
@@ -78,7 +79,8 @@ struct CaptionReplayTests {
 
     @Test func theScriptOnlyEverHelps() throws {
         let (heardOn, replays) = try Self.replays()
-        #expect(replays.count == CueLanguage.bases.count * 5)
+        let variants = CueLanguage.allCases.filter(\.isRegionalVariant)
+        #expect(replays.count == CueLanguage.bases.count * 5 + variants.count * 5 - 4)
         var rows: [CueLanguage: [(raw: Double, shown: Double, isPerson: Bool)]] = [:]
         var lines: [String] = []
         for replay in replays {
@@ -91,7 +93,7 @@ struct CaptionReplayTests {
             #expect(shown <= raw + 0.0001, "\(sample.label): \(Int(raw * 100))% wrong as heard, \(Int(shown * 100))% on screen")
         }
         var report = ["CAPTION REPLAY of what \(heardOn) heard (wrong words, letters for ja/zh/th/ko): heard → on screen"]
-        for language in CueLanguage.bases {
+        for language in CueLanguage.allCases {
             let all = rows[language] ?? []
             let system = all.filter { !$0.isPerson }
             let people = all.filter(\.isPerson)
@@ -119,9 +121,10 @@ struct CaptionReplayTests {
 
     /// The creator said the sentence as it is, but the script has another phrase there: the lines keep what was said. Every
     /// reading against scripts with one to four of its words swapped, every third word along, for a phrase as long from each
-    /// other reading in its language (10,700 scripts). 22 still show a word that wasn't said, all from the near-miss rule: a
-    /// word one or two letters from what was heard ("المحطة" for "المحيط", "Winken" for "denken"), which fixes far more
-    /// mishearings than it costs. A change may only lower the count.
+    /// other reading in its language (11,992 scripts; 10,700 before the regional variants' 16 readings joined, 21/11/2026).
+    /// 22 still show a word that wasn't said, all from the near-miss rule: a word one or two letters from what was heard
+    /// ("المحطة" for "المحيط", "Winken" for "denken"), which fixes far more mishearings than it costs. A change may only lower
+    /// the count.
     @Test func aPhraseTheVoiceDidntSayNeverAppears() throws {
         let (_, replays) = try Self.replays()
         var scripts = 0
@@ -151,7 +154,7 @@ struct CaptionReplayTests {
                 }
             }
         }
-        #expect(scripts == 10_700)
+        #expect(scripts == 11_992)
         #expect(shownUnsaid.count <= 22, "\(shownUnsaid.count) scripts show words the voice didn't say: \(shownUnsaid.joined(separator: "; "))")
     }
 }

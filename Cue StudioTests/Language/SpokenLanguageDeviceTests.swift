@@ -43,10 +43,13 @@ struct SpokenLanguageDeviceTests {
             try Test.cancel("\(language.rawValue) not validated: only dictation hears it on this device, and dictation doesn't rate its words")
         }
         // Start from a language that isn't the one spoken, as a take without a script on an iPhone in another language would.
-        let first: CueLanguage = language == .portugueseBrazil ? .english : .portugueseBrazil
-        var candidates = [first, .portugueseBrazil, .english, .spanish, language]
+        let first: CueLanguage = language.base == .portugueseBrazil ? .english : .portugueseBrazil
+        // One candidate a language, in the iPhone's own variant of it, as `LanguageService.likelySpokenLanguages` lists them: an
+        // iPhone set to en-GB compares English as en-GB, never en-US against en-GB (two readings of one language, an accent apart,
+        // that the recognizers' confidence can't tell; measured 21/11: pt-PT's readings tied with pt-BR's and the first one kept them).
+        var candidates = [first, .portugueseBrazil, .english, .spanish, language].map { $0.base == language.base ? language : $0 }
         var seen = Set<CueLanguage>()
-        candidates = candidates.filter { seen.insert($0).inserted }
+        candidates = candidates.filter { seen.insert($0.base).inserted }
         // The language spoken is on this device, as on an iPhone set to it (its place taken as the identifier takes the
         // candidates', so taking it never releases one of them).
         let modules: [any SpeechModule] = [SpeechTranscriber(locale: route.locale, preset: .transcription)]
