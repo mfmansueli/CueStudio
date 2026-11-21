@@ -29,7 +29,7 @@ nonisolated enum LanguageSweepCases {
         ),
         LanguageSweepCase(
             language: .spanishMexico, idea: "4 errores que cometes cuando empiezas a ir al gym",
-            subject: "Rutina de 20 minutos en casa", angle: "Enseña una rutina corta que se pueda hacer en casa sin aparatos.",
+            subject: "Rutina de 20 minutos en casa", angle: "Enseña una rutina corta que se pueda hacer en casa sin equipo.",
             openingLine: "No necesitas pagar gimnasio para empezar a moverte.", angleKind: .tutorial, topic: .fitness
         ),
         LanguageSweepCase(
@@ -50,7 +50,7 @@ nonisolated enum LanguageSweepCases {
         LanguageSweepCase(
             language: .frenchCanada, idea: "3 erreurs qui font exploser ta facture d'épicerie",
             subject: "Préparer ses lunchs pour la semaine", angle: "Montre comment préparer cinq lunchs le dimanche en une heure.",
-            openingLine: "Une heure le dimanche, et tes lunchs de la semaine sont prêts.", angleKind: .tutorial, topic: .finance
+            openingLine: "Une heure le dimanche, et tes lunchs de la semaine sont prêts.", angleKind: .tutorial, topic: .food
         ),
         LanguageSweepCase(
             language: .german, idea: "5 Fehler, die deinen Muskelaufbau ausbremsen",
