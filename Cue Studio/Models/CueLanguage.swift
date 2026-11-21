@@ -116,16 +116,17 @@ nonisolated enum CueLanguage: String, CaseIterable, Identifiable, Codable, Hasha
     // MARK: - Names
 
     /// The language's name in itself, as language pickers show it ("Português (Brasil)").
-    /// Never translated.
+    /// Never translated. A language with a regional variant names its region, so the two read apart in a list ("English (United
+    /// States)" above "English (United Kingdom)"); the AI's names (`englishName`) keep the language alone.
     var nativeName: String {
         switch self {
-        case .english: "English"
+        case .english: "English (United States)"
         case .englishUK: "English (United Kingdom)"
-        case .spanish: "Español"
+        case .spanish: "Español (España)"
         case .spanishMexico: "Español (México)"
         case .portugueseBrazil: "Português (Brasil)"
         case .portuguesePortugal: "Português (Portugal)"
-        case .french: "Français"
+        case .french: "Français (France)"
         case .frenchCanada: "Français (Canada)"
         case .german: "Deutsch"
         case .italian: "Italiano"

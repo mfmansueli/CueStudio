@@ -151,8 +151,16 @@ struct CueLanguageTests {
         #expect(CueLanguage.english.englishName == "English")
         #expect(CueLanguage.spanish.englishName == "Spanish")
         #expect(CueLanguage.french.englishName == "French")
-        #expect(CueLanguage.portuguesePortugal.nativeName == "Português (Portugal)")
-        #expect(CueLanguage.spanishMexico.nativeName == "Español (México)")
+    }
+
+    /// In a picker each variant sits right below its language, and both name their region; the other languages keep their name alone.
+    @Test func aLanguageWithAVariantNamesItsRegionInPickers() {
+        let named = CueLanguage.allCases.prefix(8).map(\.nativeName)
+        #expect(named == [
+            "English (United States)", "English (United Kingdom)", "Español (España)", "Español (México)",
+            "Português (Brasil)", "Português (Portugal)", "Français (France)", "Français (Canada)",
+        ])
+        #expect(CueLanguage.allCases.dropFirst(8).allSatisfy { !$0.nativeName.contains("(") })
     }
 
     @Test func codableAsItsLocale() throws {

@@ -10,6 +10,11 @@ import XCTest
 @MainActor
 final class LanguageRegionUITests: XCTestCase {
     private static let sampleTitle = "3 morning habits that changed my life"
+    /// Each language with a regional variant and the variant, as the menus name them.
+    private static let variantPairs = [
+        ("English (United States)", "English (United Kingdom)"), ("Español (España)", "Español (México)"),
+        ("Português (Brasil)", "Português (Portugal)"), ("Français (France)", "Français (Canada)"),
+    ]
 
     override func setUp() {
         continueAfterFailure = false
@@ -50,6 +55,81 @@ final class LanguageRegionUITests: XCTestCase {
         XCTAssertTrue(row(app, "settings.appLanguage").label.contains("Italiano"))
         XCTAssertTrue(row(app, "settings.scriptLanguage").label.contains("Português (Brasil)"))
         XCTAssertTrue(row(app, "settings.voiceFollowingLanguage").label.contains("Português (Brasil)"))
+    }
+
+    // MARK: - Regional variants
+
+    /// The script and Voice Following menus list each regional variant right below its language, both named with their region.
+    func testTheMenusListEachVariantBelowItsLanguage() {
+        let app = CueApp.launch(seeded: true)
+        openLanguageRegion(app)
+        for rowID in ["settings.scriptLanguage", "settings.voiceFollowingLanguage"] {
+            row(app, rowID).tap()
+            let options = Self.variantPairs.flatMap { [$0.0, $0.1] }.map { name in
+                app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+            }
+            XCTAssertTrue(options[0].exists(within: 5), rowID)
+            for (index, option) in options.enumerated() {
+                XCTAssertTrue(option.exists, "\(rowID): \(option)")
+                if index > 0 { XCTAssertGreaterThan(option.frame.minY, options[index - 1].frame.minY, "\(rowID): \(option.label)") }
+            }
+            // English (United States), at the top of the languages, closes the menu.
+            options[0].tap()
+            XCTAssertTrue(row(app, rowID).exists(within: 5))
+        }
+        XCTAssertTrue(row(app, "settings.scriptLanguage").label.contains("English (United States)"))
+        XCTAssertTrue(row(app, "settings.voiceFollowingLanguage").label.contains("English (United States)"))
+    }
+
+    /// A variant picked for new scripts and one for Voice Following are the ones Cue opens with next time.
+    func testAVariantPickedForScriptsAndVoiceFollowingSurvivesARelaunch() {
+        let app = CueApp.launch(seeded: true)
+        openLanguageRegion(app)
+        pick("Français (Canada)", from: "settings.scriptLanguage", in: app)
+        pick("English (United Kingdom)", from: "settings.voiceFollowingLanguage", in: app)
+        XCTAssertTrue(row(app, "settings.scriptLanguage").label.contains("Français (Canada)"))
+        app.terminate()
+
+        let relaunched = CueApp.launch(seeded: true, extraArguments: ["-uiTestKeepsDefaults"])
+        openLanguageRegion(relaunched)
+        XCTAssertTrue(row(relaunched, "settings.scriptLanguage").label.contains("Français (Canada)"))
+        XCTAssertTrue(row(relaunched, "settings.voiceFollowingLanguage").label.contains("English (United Kingdom)"))
+        XCTAssertTrue(row(relaunched, "settings.appLanguage").label.contains("iPhone Language"))
+    }
+
+    /// The owner's case: an iPhone in Italian runs Cue in Portuguese (Brazil), new scripts are Mexico's Spanish and Voice Following listens
+    /// for British English. Each row keeps its own, and the interface stays Brazil's.
+    func testEachLanguageKeepsItsRoleWithRegionalVariants() {
+        let app = CueApp.launch(seeded: true, appLanguage: "pt", systemLanguage: "it")
+        openLanguageRegion(app)
+        XCTAssertTrue(app.navigationBars["Idioma e região"].exists(within: 5))
+        pick("Español (México)", from: "settings.scriptLanguage", in: app)
+        pick("English (United Kingdom)", from: "settings.voiceFollowingLanguage", in: app)
+
+        XCTAssertTrue(app.navigationBars["Idioma e região"].exists(within: 5))
+        XCTAssertTrue(row(app, "settings.appLanguage").label.contains("Português (Brasil)"))
+        XCTAssertTrue(row(app, "settings.scriptLanguage").label.contains("Español (México)"))
+        XCTAssertTrue(row(app, "settings.voiceFollowingLanguage").label.contains("English (United Kingdom)"))
+        XCTAssertTrue(app.cueTabBar.buttons["Roteiros"].exists)
+        XCTAssertTrue(app.cueTabBar.buttons["Ajustes"].exists)
+    }
+
+    /// Portugal's and Britain's interfaces speak their own words from the first screen: "Guiões" and "Definições", "Personalise".
+    func testRegionalInterfacesUseTheirOwnWords() {
+        let portugal = CueApp.launch(seeded: true, appLanguage: "pt-PT")
+        XCTAssertTrue(portugal.cueTabBar.buttons["Guiões"].exists(within: 15))
+        XCTAssertTrue(portugal.cueTabBar.buttons["Definições"].exists)
+        openLanguageRegion(portugal)
+        XCTAssertTrue(row(portugal, "settings.appLanguage").label.contains("Português (Portugal)"))
+        portugal.terminate()
+
+        let britain = CueApp.launch(seeded: true, appLanguage: "en-GB")
+        let settings = britain.cueTabBar.buttons["Settings"]
+        XCTAssertTrue(settings.exists(within: 15))
+        settings.tap()
+        let personalize = row(britain, "settings.personalize")
+        XCTAssertTrue(personalize.exists(within: 5))
+        XCTAssertTrue(personalize.label.contains("Personalise"), personalize.label)
     }
 
     /// Cue in Japanese with English scripts: the scripts stay in English.

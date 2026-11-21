@@ -141,8 +141,24 @@ struct LanguageServiceTests {
         #expect(LanguageService.displayName(of: .portuguesePortugal, localization: "pt-PT") == "Português (Portugal)")
         #expect(LanguageService.displayName(of: .englishUK, localization: "en-GB") == "English (United Kingdom)")
         #expect(LanguageService.displayName(of: .frenchCanada, localization: "fr-CA") == "Français (Canada)")
-        #expect(LanguageService.displayName(of: .spanish, localization: "es") == "Español")
         #expect(LanguageService.displayName(of: .portugueseBrazil, localization: "pt") == "Português (Brasil)")
+    }
+
+    /// The plain `en`, `es` and `fr` interfaces also run where Cue has no variant (Ireland, Switzerland, Belgium): the App language row
+    /// names the language alone, though the pickers name it with its region; a language without a variant keeps the pickers' name.
+    @Test func aPlainInterfaceIsNamedForItsLanguage() {
+        #expect(LanguageService.displayName(of: .english, localization: "en") == "English")
+        #expect(LanguageService.displayName(of: .spanish, localization: "es") == "Español")
+        #expect(LanguageService.displayName(of: .french, localization: "fr") == "Français")
+        #expect(CueLanguage.english.nativeName == "English (United States)")
+        for language in CueLanguage.bases where ![.english, .spanish, .french].contains(language) {
+            #expect(LanguageService.displayName(of: language, localization: language.interfaceLocalization) == language.nativeName)
+        }
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let service = makeService(defaults: defaults, store: InMemoryAppLanguageStore(systemLocalization: "fr", systemLanguages: ["fr-CH"]))
+        #expect(service.interfaceLanguage == .french)
+        #expect(service.interfaceDisplayName == "Français")
     }
 
     /// A regional variant picked for Voice Following or new scripts is kept as itself after a relaunch.

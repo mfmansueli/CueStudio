@@ -75,9 +75,13 @@ final class LanguageService {
     }
 
     /// `interfaceDisplayName` for `language` running in `localization`: its own name, unless the `.lproj` stands for more than
-    /// the language's region (Latin America's `es-419` for es-MX).
+    /// the language's region: Latin America's `es-419` for es-MX, and plain `en`, `es` and `fr`, which every English, Spanish or
+    /// French iPhone without a variant of its own runs ("English", not "English (United States)", for an iPhone in Ireland).
+    /// Brazil's `pt` stays "Português (Brasil)", as it always read.
     static func displayName(of language: CueLanguage, localization: String) -> String {
-        guard language.isRegionalVariant, localization.caseInsensitiveCompare(language.localeIdentifier) != .orderedSame else {
+        let hasVariant = language.isRegionalVariant || CueLanguage.allCases.contains { $0.isRegionalVariant && $0.base == language }
+        guard hasVariant, language != .portugueseBrazil,
+              localization.caseInsensitiveCompare(language.localeIdentifier) != .orderedSame else {
             return language.nativeName
         }
         let locale = Locale(identifier: localization)

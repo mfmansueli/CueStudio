@@ -47,6 +47,7 @@
         "InviteFriendsUITests/testProfileOpensTheCodeAndWhatFriendsEarnedWhichTheFreeExportsCount()",
         "SettingsUITests/testFontLicensesRemainReachableFromSettings()",
         "LanguageRegionUITests/testJapaneseInterfaceKeepsEnglishScripts()",
+        "LanguageRegionUITests/testRegionalInterfacesUseTheirOwnWords()",
         "SettingsUITests/testChoicesMadeInRecordingShowOnTheirRow()",
         "ScreenCaptureUITests/testOnTheFreePlanCaptureSignsTheReviewAndItKeepsPlaying()",
         "NotificationsUITests/testAReminderFromAScriptIsSetAndListed()"
