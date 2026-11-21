@@ -3958,7 +3958,7 @@ dono, 29/10/2026). As telas de privacidade dizem que o pedido vai à **Anthropic
 **Quem escreve: o Claude, pelo servidor do Cue** (dono, 03/11/2026: o Claude no app, já no TestFlight). O app nunca tem chave: cada chamada vai à função
 `ultra` (`server/functions`, Cloud Functions 2ª geração no projeto Firebase `cuestudio-app`, `us-central1`;
 `https://us-central1-cuestudio-app.cloudfunctions.net/ultra`), que confere o **App Check** (App Attest num iPhone de verdade; o token de depuração
-registrado num build Debug), lê a chave da Anthropic no Secret Manager (`ANTHROPIC_API_KEY`), escolhe o modelo e o esforço (`server/functions/.env`:
+registrado num build Debug; sem App Attest, como no app de iPad num Mac, a Ultra AI e os convites não aparecem: `UltraAppCheck.isReady`), lê a chave da Anthropic no Secret Manager (`ANTHROPIC_API_KEY`), escolhe o modelo e o esforço (`server/functions/.env`:
 `ULTRA_MODEL` `claude-opus-5-5` e `ULTRA_EFFORT` `low`, escolhidos pelo estudo às cegas de 04/11/2026; trocar é publicar de novo, sem build novo)
 e devolve os eventos do Claude enquanto chegam (`CueServerUltraClient`, `ClaudeStreamReader`). O app manda só a etapa, as instruções e o pedido como o
 *What Cue sends* mostra, o formato JSON da etapa (`ClaudeStageShape`) e um esforço menor quando o fluxo pede (`UltraThinking`). O servidor recusa o que o
@@ -4057,7 +4057,7 @@ idioma (pt-PT, en-GB, es-AR; nunca pt-BR, es-ES, en-US, fr-FR); o espanhol fora 
 singular, tú, vos ou usted, sem misturar; ustedes para o grupo; nunca vosotros; revisão de um agente da Cidade do México). O servidor não mudou.
 
 
-**Limite do laboratório:** 1.000 chamadas neste iPhone (autorizadas pelo dono: 30, 80 e 300 em 29/10/2026 para medir e melhorar a qualidade; 1.000 em 31/10 para medir o custo em todos os idiomas e baratear sem perder qualidade, cerca de USD 23 no máximo),
+**Limite do laboratório (só no build de teste; o da App Store não tem, o servidor guarda o limite de cada criador):** 1.000 chamadas neste iPhone (autorizadas pelo dono: 30, 80 e 300 em 29/10/2026 para medir e melhorar a qualidade; 1.000 em 31/10 para medir o custo em todos os idiomas e baratear sem perder qualidade, cerca de USD 23 no máximo),
 contadas antes de sair, falhas incluídas (`UltraCallBudget`, nos defaults padrão do app). É uma trava do experimento, **não** um sistema de créditos: o de produção tem de ser do servidor (compras verificadas,
 saldo e operações idempotentes lá; uma falha sem roteiro não debita). Plano em `reports/ULTRA_AI_NATIVE_2026-10-29.md`.
 

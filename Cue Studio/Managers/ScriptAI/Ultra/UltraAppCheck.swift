@@ -3,6 +3,7 @@
 //  Cue Studio
 //
 
+import DeviceCheck
 import FirebaseAppCheck
 import FirebaseCore
 import Foundation
@@ -25,8 +26,17 @@ nonisolated enum UltraAppCheck {
         AppCheck.appCheck(app: app)?.isTokenAutoRefreshEnabled = false
     }
 
-    /// Firebase runs in this launch (never in tests or previews, `TelemetryPolicy`).
-    static var isReady: Bool { FirebaseApp.app() != nil }
+    /// Firebase runs in this launch (never in tests or previews, `TelemetryPolicy`), and this device can prove itself to the server. App Attest
+    /// doesn't exist for an iPad app on a Mac, where every call would fail: there Ultra AI and the invites don't show.
+    static var isReady: Bool { FirebaseApp.app() != nil && canAttest }
+
+    private static var canAttest: Bool {
+        #if DEBUG
+        true // the lab's debug provider (`CueAppCheckProviderFactory`)
+        #else
+        DCAppAttestService.shared.isSupported && !ProcessInfo.processInfo.isiOSAppOnMac
+        #endif
+    }
 
     /// A token for the next call (cached by the SDK while it is valid, an hour).
     static func token() async throws -> String {
