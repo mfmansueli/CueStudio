@@ -200,20 +200,62 @@ The interface keeps the variant (`LanguageService.interfaceLocalization`), and s
 while the interface is in it (`InterfaceLocale.locale(writing:)`) and the idea library, which reads a variant's own
 pack when the bundle has one (`IdeaLibrary-es-419.json`, `-pt-PT`, `-en-GB`, `-fr-CA`, each in its region's words;
 the pack's `"language"` is the base).
-A language the creator picked (Script Language, Voice Following Language) is used as picked, in Cue's
-variant (pt-BR, zh-CN…). A language *read from the text* (Auto-detect) keeps the variant of the creator's own
-language list (en-GB, pt-PT, es-MX: `CueLanguage.variant(among:)`) for dictation, Voice Following, captions
-and the language AI writes in (`ScriptRequest.languageVariant`, asked of the model only when it writes that
-variant); the device's country never decides. Chinese is two writing systems: detection, recognition, captions,
-translation and the check of AI output all keep Simplified (`zh-Hans`) and Traditional (`zh-Hant`) apart, and a
-Traditional script is never heard as Simplified.
+**The four variants are languages of their own** (`CueLanguage.englishUK`, `.spanishMexico`, `.portuguesePortugal`, `.frenchCanada`,
+each right after its base; `base`, `isRegionalVariant`). A language the creator picks (Script Language, Voice Following Language, a
+script's own, a caption language) is used as picked, and a variant strictly: pt-PT is never written, heard or captioned as pt-BR
+(`CueLanguage.accepts`), and a route that doesn't have it says so with the messages every language has ("Apple Intelligence can't
+draft in Português (Portugal) yet.", "…isn't available on this iPhone"), never another variant in its place. The twenty languages send
+exactly what they sent: `LocaleContractGoldenTests` keeps every prompt, payload, plan and speech request of pt-BR, es-ES, en-US and
+fr-FR (`golden-defaults.json`), and what Auto and a regional interface send (`golden-auto-variants.json`, re-recorded and read line by
+line whenever a change means to move it).
+
+A language *read from the text* (Auto-detect) keeps the variant of the creator's own language list (en-GB, pt-PT, es-AR:
+`CueLanguage.variant(among:)`), else, when the interface is a variant of that language, the interface's (Cue › Language in pt-PT on an
+iPhone in English); the device's country never decides. A regional interface stands in for the language the same way (es-419 is
+Mexico's Spanish for the `.lproj`, Spanish with the iPhone's own variant for what is written and heard). Route by route:
+
+- **Apple Intelligence**, on the device and in Private Cloud Compute: a picked variant is planned in its own locale; on Auto the
+  variant rides on the base (`ScriptRequest.languageVariant`, and `RewriteContext.sourceVariant` for the page's tools) and is kept on
+  a route only where its model writes it (`supportsLocale`). The cloud's answer is cached like the device's (`AILocaleSupport`); a
+  cloud lookup that doesn't answer is *unknown*, so that route isn't used this time, and when the device can't take the language
+  either the creator reads "taking too long" (`AIPlanFailure.cloudUndetermined`), never "can't draft in this language". The
+  instructions name the variant ("Portuguese (Portugal)") and, for a variant only, add "The person's locale is pt_PT."
+  (`ScriptPromptBuilder.tellsVariantLocale`; the device run measures it with `TEST_RUNNER_CUE_QUALITY_LOCALE_PHRASE=off`). British
+  English is English: never told "not in English", paced as English (`ReadTime` reads the base).
+- **Ultra AI**: draft, check and review name the variant as they name a language. The fit says "Language: Portuguese (Portugal);
+  keep its spelling, vocabulary and form of address." only when the locale's region isn't the language's own (`UltraFitRequest`).
+  Spanish outside Spain gets its own address line in the review: one singular form, tú, vos or usted, never mixed; ustedes for the
+  group; never vosotros (`UltraInstructions.editor(addressing:)`). The server is unchanged.
+- **Ideas**: on a regional interface they are for the creator's own country, the iPhone list's own entry of the language (es-AR:
+  Argentina), else the interface's (es-419: Mexico) (`IdeaLocale`); a route that doesn't write that locale gets the language with no
+  country, so an es-419 interface never reads "Spain". A brief from a variant's pack carries the variant.
+- **Speech**: Voice Following, dictation and captions ask a picked variant's own locale (en-GB accepts only GB; both recognizers are
+  tried). On Auto (`.detect`) the iPhone's variant is heard first and the base after, so a take never loses its captions because one
+  variant's model is missing. A transcript keeps the region it was heard in (`pt-PT`, as `zh-Hant`), so captions in pt-BR never reuse
+  one heard in pt-PT; Clean up's fillers and caption translation read the language alone. es-ES and es-MX are two of the system's
+  five places (`SpeechLocaleReservation`).
+- **Translate**: a script may be translated into a variant (pt-BR → pt-PT asks the model for both); caption translation keeps the
+  bases, because Apple Translation has no reliable variant pairs.
+- **Names** (`CueLanguage.nativeName`): each variant sits right under its language and both name their region (English (United
+  States) / English (United Kingdom), Español (España) / Español (México), Português (Brasil) / Português (Portugal), Français (France)
+  / Français (Canada)); `englishName`, which prompts use, is unchanged. The App language row names the running `.lproj`
+  (`LanguageService.interfaceDisplayName`): "Español (Latinoamérica)" for es-419, and "English", "Español", "Français" for the plain
+  interfaces, which serve every region without its own.
+
+Chinese is two writing systems: detection, recognition, captions, translation and the check of AI output all keep Simplified
+(`zh-Hans`) and Traditional (`zh-Hant`) apart, and a Traditional script is never heard as Simplified.
 
 **Listening** (`SpeechLocaleReservation`): the system lets an app hold five speech languages at once. Every way
 of listening reserves the language it needs, and the oldest other one makes room (captions in a sixth language
 used to fail after Voice Following had been used in five).
 
-**To add a language:** add a `CueLanguage` case, add the language to the three String Catalogs and
-to `knownRegions` in the project. Nothing else is structural.
+**To add a language:** a `CueLanguage` case, the language in the three String Catalogs (`scripts/strings.py`) and in
+`knownRegions`, its idea pack (`IdeaLibrary-<code>.json`), a sweep case (`LanguageSweepCases`), and a Voice Following script with its
+system-voice recording (`tools/speech/`). **To add a variant:** a `CueLanguage` case right after its base (`base`,
+`interfaceLocalization`, its native name), `tools/l10n/<variant>.json` (`words`, `keep`, and `requires` when no word list can catch
+it), the variant in `VARIANTS` of `scripts/strings.py` and `strings.py variants`, `knownRegions`, `IdeaLibrary-<variant>.json`, a sweep
+case, a quality profile (`QualityProfiles`), a Voice Following script and recording, and 4 people's readings when a free set has them
+(`human-speech.json`); then re-record `golden-auto-variants.json` and read the diff.
 
 ## 2. Terminology
 
