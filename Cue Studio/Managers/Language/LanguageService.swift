@@ -117,16 +117,21 @@ final class LanguageService {
 
     /// The languages a take without a script is most likely spoken in, for captions to hear its first seconds in each
     /// (`SpokenLanguageIdentifier`): the one `captionRequest(for: nil)` hears first, the iPhone's languages, the interface's and
-    /// English, four at most, each language once and as the language, never a regional variant of it (an iPhone in en-GB
-    /// doesn't spend two of the four on English). None for a take with a script: it was read in the script's language.
+    /// English, four at most, each language once (an iPhone in en-GB and en-US doesn't spend two of the four on English), in
+    /// the creator's own variant of it when their iPhone lists one Cue has (pt-PT, en-GB, es-MX, fr-CA: the take is then heard
+    /// in it, `TakeEditService`), else as the language. The interface's language counts as the language: an es-419 interface
+    /// says the creator reads Spanish, not Mexico's. None for a take with a script: it was read in the script's language.
     func likelySpokenLanguages(for script: Script?) -> [CueLanguage] {
         guard script == nil else { return [] }
+        let listed = store.systemLanguages.compactMap(CueLanguage.matching(languageCode:))
         var languages: [CueLanguage] = []
-        if let first = SpeechLocaleResolver.target(for: captionRequest(for: nil))?.language { languages.append(first) }
-        languages += store.systemLanguages.compactMap(CueLanguage.matching(languageCode:))
-        languages += [interfaceLanguage, .english]
+        if let target = SpeechLocaleResolver.target(for: captionRequest(for: nil)), let first = target.language {
+            // Auto-detect names the language; the iPhone's own entry of it says which.
+            languages.append(target.isDetected ? listed.first { $0.base == first } ?? first : first)
+        }
+        languages += listed + [interfaceLanguage.base, .english]
         var seen = Set<CueLanguage>()
-        return Array(languages.map(\.base).filter { seen.insert($0).inserted }.prefix(Self.likelySpokenLanguageLimit))
+        return Array(languages.filter { seen.insert($0.base).inserted }.prefix(Self.likelySpokenLanguageLimit))
     }
 
     /// Each language costs a fraction of a second to hear (`TranscriberLanguageListener`).

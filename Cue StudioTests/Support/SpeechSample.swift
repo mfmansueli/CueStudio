@@ -9,12 +9,13 @@ import Testing
 
 /// A recording the device speech suites play and the script it reads. Two kinds of voice: Apple's system voice reading the
 /// language's own script (`Fixtures/Speech/speech-<language>.m4a`, `VoiceFollowingSpeechTests.scripts`), and people reading a
-/// sentence from Google's FLEURS (`Fixtures/Speech/Human`, listed in `human-speech.json` with the dataset's credit: four a
-/// language, two women and two men, CC BY 4.0). `TEST_RUNNER_CUE_SPEECH_VOICE` picks what a run plays: `synthetic` (the
-/// default), `human` or `both`.
+/// sentence (`Fixtures/Speech/Human`, listed in `human-speech.json` with each set's credit: four a language, two women and two
+/// men): Google's FLEURS (CC BY 4.0) for the twenty languages and es-MX, Google's OpenSLR 83 (UK English accents, CC BY-SA 4.0)
+/// for en-GB, Mozilla Common Voice 27.0 (CC0, speakers whose own accent is Portugal's or Canada's) for pt-PT and fr-CA.
+/// `TEST_RUNNER_CUE_SPEECH_VOICE` picks what a run plays: `synthetic` (the default), `human` or `both`.
 ///
-/// The system voices say the recognizers and timings work; people say how well they hear real voices, accents and pace. FLEURS
-/// is read speech, so it still isn't a creator talking freely, with music or in the street.
+/// The system voices say the recognizers and timings work; people say how well they hear real voices, accents and pace. All
+/// three sets are read speech, so they still aren't a creator talking freely, with music or in the street.
 struct SpeechSample: Sendable, CustomTestStringConvertible {
     enum Voice: String, Sendable {
         case synthetic, human
@@ -27,7 +28,8 @@ struct SpeechSample: Sendable, CustomTestStringConvertible {
     let voice: Voice
     /// Who reads it, for a person ("female", "male").
     let speaker: String?
-    /// What isn't an exact match for the language (FLEURS has Latin American Spanish for es-ES, …).
+    /// Where the reading comes from when it isn't FLEURS, and what isn't an exact match for the language (FLEURS has Latin
+    /// American Spanish for es-ES, …).
     let note: String?
     let url: URL
 
@@ -74,15 +76,12 @@ struct SpeechSample: Sendable, CustomTestStringConvertible {
         return SpeechSample(language: language, name: name, script: script, voice: .synthetic, speaker: nil, note: nil, url: url)
     }
 
-    /// The languages no free set of people reads yet, and why: FLEURS has one accent a language (en_us, fr_fr, pt_br, es_419; es-MX
-    /// reads es_419's four people, as es-ES does). Their system voice still plays (`synthetic(of:)`).
-    static let humanless: [CueLanguage: String] = [
-        .englishUK: "FLEURS has US English only; OpenSLR 83 (UK and Ireland English) is the free set to add",
-        .frenchCanada: "FLEURS has France's French only; no free Canadian set without Common Voice's terms",
-        .portuguesePortugal: "FLEURS has Brazilian Portuguese only; no free European set without Common Voice's terms",
-    ]
+    /// The languages no free set of people reads yet, and why (their system voice still plays, `synthetic(of:)`). None today: FLEURS
+    /// has one accent a language (en_us, fr_fr, pt_br, es_419; es-MX reads es_419's four people, as es-ES does), and the variants it
+    /// lacks come from OpenSLR 83 (en-GB) and Common Voice (pt-PT, fr-CA).
+    static let humanless: [CueLanguage: String] = [:]
 
-    /// Every FLEURS reading, in the manifest's order.
+    /// Every person's reading, in the manifest's order.
     static func human() throws -> [SpeechSample] {
         let listed = try #require(bundle.url(forResource: "human-speech", withExtension: "json"), "the human speech manifest is missing")
         let manifest = try JSONDecoder().decode(Manifest.self, from: Data(contentsOf: listed))

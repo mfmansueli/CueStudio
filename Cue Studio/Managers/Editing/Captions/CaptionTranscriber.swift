@@ -74,10 +74,15 @@ nonisolated enum CaptionTranscriber {
 
     /// The code a transcript is kept under: the language's ("pt"), except Chinese, which carries its
     /// writing system ("zh-Hant") because the code alone would read Traditional characters as Simplified
-    /// when the captions are built, reused or translated.
-    private static func transcriptCode(for route: SpeechRoute, code: String) -> String {
-        guard code == "zh" else { return code }
-        return CueLanguage.matching(language: route.locale.language)?.chineseScriptIdentifier ?? code
+    /// when the captions are built, reused or translated, and a regional variant Cue has, heard in its own
+    /// locale, which carries its region ("pt-PT", "en-GB", "es-MX", "fr-CA"), so a take heard in European
+    /// Portuguese is never reused for Brazilian captions, nor one heard in Brazil for European ones. Any
+    /// other region is the language ("en-AU" is "en"), and a transcript saved as "pt" reads as Cue's pt-BR.
+    static func transcriptCode(for route: SpeechRoute, code: String) -> String {
+        let heard = CueLanguage.matching(language: route.locale.language)
+        if code == "zh" { return heard?.chineseScriptIdentifier ?? code }
+        guard let heard, heard.isRegionalVariant else { return code }
+        return heard.rawValue
     }
 
     /// The take heard in one language.

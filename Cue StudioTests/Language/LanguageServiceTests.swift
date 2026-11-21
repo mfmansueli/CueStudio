@@ -212,7 +212,7 @@ struct LanguageServiceTests {
             defaults: defaults, store: InMemoryAppLanguageStore(systemLocalization: "pt-BR", systemLanguages: ["pt-BR", "en-GB", "es-ES"])
         )
         traveller.scriptLanguage = .french
-        #expect(traveller.likelySpokenLanguages(for: nil) == [.french, .portugueseBrazil, .english, .spanish])
+        #expect(traveller.likelySpokenLanguages(for: nil) == [.french, .portugueseBrazil, .englishUK, .spanish])
         #expect(traveller.likelySpokenLanguages(for: TestData.script(text: "Oi, gente!")).isEmpty)
     }
 
@@ -251,13 +251,25 @@ struct LanguageServiceTests {
         #expect(service.languageConflict(for: mexico) == SpeechLanguageConflict(voiceFollowing: .spanish, captions: .spanishMexico))
     }
 
-    /// An iPhone in en-GB and fr-CA doesn't spend the four languages a take is heard in on two Englishes or two Frenches.
+    /// An iPhone in en-GB and fr-CA doesn't spend the four languages a take is heard in on two Englishes or two Frenches, and each
+    /// is the creator's own variant, first in their list: the take is heard in it. A region Cue has no variant for is the language.
     @Test func aTakesLikelyLanguagesAreEachLanguageOnce() {
         let defaults = TestDefaults()
         defer { defaults.tearDown() }
         let store = InMemoryAppLanguageStore(systemLocalization: "en", systemLanguages: ["en-GB", "fr-CA", "fr-FR"])
         let service = makeService(defaults: defaults, store: store)
-        #expect(service.likelySpokenLanguages(for: nil) == [.english, .french])
+        #expect(service.likelySpokenLanguages(for: nil) == [.englishUK, .frenchCanada])
+        func phone(_ localization: String, _ languages: [String]) -> LanguageService {
+            makeService(defaults: defaults, store: InMemoryAppLanguageStore(systemLocalization: localization, systemLanguages: languages))
+        }
+        #expect(phone("pt-PT", ["pt-PT", "pt-BR", "en-AU"]).likelySpokenLanguages(for: nil) == [.portuguesePortugal, .english])
+        #expect(phone("pt-BR", ["pt-BR", "pt-PT"]).likelySpokenLanguages(for: nil) == [.portugueseBrazil, .english])
+        // The interface's language counts as the language (an es-419 interface doesn't say Mexico).
+        #expect(phone("es-419", ["it-IT"]).likelySpokenLanguages(for: nil) == [.italian, .spanish, .english])
+        // A picked Script Language is the first, as picked.
+        let portugal = phone("pt-PT", ["pt-PT", "en-GB"])
+        portugal.scriptLanguage = .portugueseBrazil
+        #expect(portugal.likelySpokenLanguages(for: nil) == [.portugueseBrazil, .englishUK])
     }
 
     // MARK: - Dictation

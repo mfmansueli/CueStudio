@@ -14,7 +14,10 @@ extension CaptionsViewModel {
     /// them, or what their text reads as.
     var captionSourceLanguage: Locale.Language? {
         if let code = edit.captionTranscript?.languageCode {
-            let heard = Locale.Language(identifier: code)
+            var heard = Locale.Language(identifier: code)
+            // One heard in a regional variant ("pt-PT") is translated from its language, as every transcript was before the
+            // variants: Apple's Translation translates between languages.
+            if heard.region != nil, let language = heard.languageCode { heard = Locale.Language(languageCode: language) }
             // A transcript saved before Chinese kept its writing system says only "zh": the lines show which one.
             guard code == "zh" else { return heard }
             return LanguageDetector.dominantLanguage(in: edit.captions.map(\.text).joined(separator: " "))

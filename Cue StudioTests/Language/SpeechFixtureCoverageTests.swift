@@ -10,8 +10,8 @@ import Testing
 
 /// The speech tests that run on a device (`VoiceFollowingSpeechTests`, `CaptionSpeechTests`) go through
 /// every language Cue offers. This one runs everywhere and keeps them honest: each of the 24 has a
-/// script and a recording in the system voice and, but for the variants no free set of people reads
-/// (`SpeechSample.humanless`), four people's readings (two women, two men; `SpeechSample`), every script is
+/// script, a recording in the system voice and four people's readings (two women, two men; `SpeechSample`:
+/// FLEURS, OpenSLR 83 for en-GB, Common Voice for pt-PT and fr-CA), every script is
 /// in the language it claims, and every recording is long enough to hold it. A language added to Cue without
 /// them fails here, before a device is needed.
 @MainActor
@@ -62,7 +62,7 @@ struct SpeechFixtureCoverageTests {
         #expect(tracker.position >= words.count - 1, "\(language.rawValue): \(tracker.position)/\(words.count)")
     }
 
-    // MARK: - People's readings (FLEURS)
+    // MARK: - People's readings (FLEURS, OpenSLR 83, Common Voice)
 
     @Test(arguments: CueLanguage.allCases)
     func everyLanguageHasTwoWomenAndTwoMenReading(language: CueLanguage) throws {
@@ -93,6 +93,28 @@ struct SpeechFixtureCoverageTests {
             let detected = LanguageDetector.language(in: reading.script)
             #expect(detected == language.base, "\(reading.name) detected as \(detected?.rawValue ?? "nothing"): \(reading.script)")
         }
+    }
+
+    /// Each reading says where it comes from, and a set other than FLEURS is credited by name with its licence; Common Voice's keep
+    /// the clip and the accent it was picked by, never a speaker's number or id (its terms).
+    @Test func everyReadingIsCredited() throws {
+        let url = try #require(Bundle(for: BundleToken.self).url(forResource: "human-speech", withExtension: "json"))
+        let manifest = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        let samples = try #require(manifest["samples"] as? [[String: Any]])
+        let others = try #require(manifest["otherSources"] as? [[String: Any]])
+        #expect(others.allSatisfy { $0["source"] is String && $0["license"] is String && $0["changes"] is String })
+        let credited = others.flatMap { $0["files"] as? [String] ?? [] }
+        #expect(Set(credited).count == credited.count)
+        for sample in samples {
+            let file = try #require(sample["file"] as? String)
+            let origins = ["fleurs", "openslr", "commonVoice"].filter { sample[$0] != nil }
+            #expect(origins.count == 1, "\(file): \(origins)")
+            #expect(origins == ["fleurs"] || credited.contains(file), "\(file) isn't credited")
+            if let voice = sample["commonVoice"] as? [String: Any] {
+                #expect(Set(voice.keys) == ["locale", "split", "file", "accent"], "\(file): \(voice.keys.sorted())")
+            }
+        }
+        #expect(Set(samples.compactMap { $0["file"] as? String }).isSuperset(of: credited))
     }
 
     /// Read word by word without error, the tracker reaches the end of each sentence (names, numbers and all).

@@ -53,6 +53,12 @@ def main(raw_dir, fixtures_dir):
                            "sentence": pick["sentence"]},
                 "note": entry["note"],
             })
+    # What build.py doesn't make stays as it is: es-MX's entries (es_419's readings again), en-GB's (OpenSLR 83) and pt-PT's and
+    # fr-CA's (Common Voice), with their credits in `otherSources`.
+    path = os.path.join(fixtures_dir, "human-speech.json")
+    kept = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
+    built = {entry["language"] for entry in languages}
+    samples += [sample for sample in kept.get("samples", []) if sample["language"] not in built]
     manifest = {
         "source": "FLEURS, Google (https://huggingface.co/datasets/google/fleurs)",
         "citation": "Conneau et al., FLEURS: Few-shot Learning Evaluation of Universal Representations of Speech, 2022",
@@ -60,9 +66,10 @@ def main(raw_dir, fixtures_dir):
         "changes": "Four clips per language (two women, two men), from the test split, or the train split where the test "
                    "split has a single voice; loudness-normalized to -16 LUFS and encoded as AAC 16 kHz mono; outer CSV "
                    "quotes removed from transcripts; zh-TW transcripts converted to Traditional characters (ICU Hans-Hant).",
+        "otherSources": kept.get("otherSources", []),
         "samples": samples,
     }
-    with open(os.path.join(fixtures_dir, "human-speech.json"), "w", encoding="utf-8") as file:
+    with open(path, "w", encoding="utf-8") as file:
         json.dump(manifest, file, ensure_ascii=False, indent=1)
         file.write("\n")
     print(len(samples), "samples")

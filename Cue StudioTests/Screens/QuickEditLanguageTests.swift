@@ -52,6 +52,45 @@ struct QuickEditLanguageTests {
 
     // MARK: - The language spoken
 
+    /// A take heard in European Portuguese is never reused for Brazilian captions, nor one heard as "pt" (Brazil's, and every
+    /// transcript saved before the variants) for European ones; each is reused for its own. The same for British and US English,
+    /// Spain's and Mexico's Spanish. On Auto the chip names the language alone.
+    @Test func aTranscriptIsReusedOnlyForItsOwnVariant() async {
+        let cases: [(heard: String, own: CueLanguage, other: CueLanguage)] = [
+            ("pt-PT", .portuguesePortugal, .portugueseBrazil), ("pt", .portugueseBrazil, .portuguesePortugal),
+            ("en-GB", .englishUK, .english), ("es", .spanish, .spanishMexico),
+        ]
+        for (heard, own, other) in cases {
+            let words = [CaptionWord(text: "Okay,", start: 0, end: 0.4), CaptionWord(text: "real", start: 0.4, end: 0.7)]
+            let editor = FakeTakeEditor()
+            editor.captionOutcome = .captions([CaptionCue(words: words)], transcript: CaptionTranscript(words: words, languageCode: heard))
+            let scenario = await makeScenario(editor: editor)
+            let captions = scenario.viewModel.captions
+            #expect(editor.captionRequests == 1)
+            if heard == "pt-PT" { #expect(captions.captionLanguageLabel == "Auto · Português") }
+            captions.setCaptionLanguage(own)
+            captions.makeCaptions(replacingRevised: true)
+            await scenario.viewModel.jobs.finished(.captions)
+            #expect(editor.captionRequests == 1, "\(heard) is reused for \(own.rawValue)")
+            captions.setCaptionLanguage(other)
+            captions.makeCaptions(replacingRevised: true)
+            await scenario.viewModel.jobs.finished(.captions)
+            #expect(editor.captionRequests == 2, "\(heard) is heard again for \(other.rawValue)")
+            #expect(editor.captionLanguage == .language(other))
+        }
+    }
+
+    /// Captions heard in a regional variant translate from its language, as they did before the variants ("pt", not "pt-PT"),
+    /// and are never offered their own language as a target.
+    @Test func captionsHeardInAVariantTranslateFromTheirLanguage() async {
+        let words = [CaptionWord(text: "Olá,", start: 0, end: 0.4), CaptionWord(text: "malta", start: 0.4, end: 0.7)]
+        let editor = FakeTakeEditor()
+        editor.captionOutcome = .captions([CaptionCue(words: words)], transcript: CaptionTranscript(words: words, languageCode: "pt-PT"))
+        let captions = await makeScenario(editor: editor).viewModel.captions
+        #expect(captions.captionSourceLanguage == Locale.Language(languageCode: "pt"))
+        #expect(!captions.translationTargets.contains { $0.languageCode == "pt" })
+    }
+
     /// A language picked unlike the script's was most likely a slip: the first seconds are heard in both, and the picker then says
     /// the one the captions were heard in.
     @Test func aLanguagePickedUnlikeTheScriptsIsCheckedAgainstIt() async {

@@ -61,6 +61,21 @@ struct SpokenLanguageIdentifierTests {
         #expect(SpokenLanguageIdentifier.pick(spanish, first: .portugueseBrazil) == .spanish)
     }
 
+    /// The creator's own variant among the candidates: its recognizer writes the language (Natural Language never names a region),
+    /// and that is its own writing, so European Portuguese can win.
+    @Test func aVariantWritingItsLanguageIsItsOwnWriting() {
+        let scores = [
+            CueLanguage.english: SpokenLanguageScore(confidence: 0.5, words: 12, writtenIn: .english),
+            .portuguesePortugal: SpokenLanguageScore(confidence: 0.93, words: 20, writtenIn: .portugueseBrazil),
+        ]
+        #expect(SpokenLanguageIdentifier.pick(scores, first: .english) == .portuguesePortugal)
+        let british = [
+            CueLanguage.englishUK: SpokenLanguageScore(confidence: 0.9, words: 20, writtenIn: .english),
+            .portugueseBrazil: SpokenLanguageScore(confidence: 0.88, words: 18, writtenIn: .english),
+        ]
+        #expect(SpokenLanguageIdentifier.pick(british, first: .portugueseBrazil) == .englishUK)
+    }
+
     /// A Hindi reading: English's recognizer wrote what Natural Language reads as German, Hindi's can't be read (Latin letters),
     /// and Hindi is still found.
     @Test func aRecognizerWhoseWritingCantBeReadStays() {

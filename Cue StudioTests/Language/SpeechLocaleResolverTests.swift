@@ -114,6 +114,21 @@ struct SpeechLocaleResolverTests {
         #expect(await route(.language(.englishUK), on: bases) == .failure(.unsupported(.englishUK)))
     }
 
+    /// A recognizer that answers a variant with its language's other one (as dictation answers "pt" with pt-PT) never turns a picked
+    /// variant into another: European Portuguese picked is never heard in Brazil's, nor Mexico's Spanish in Spain's.
+    @Test func aPickedVariantIsNeverAnsweredWithItsLanguagesOtherVariant() async {
+        let stand = FakeSpeechLocaleCatalog(
+            transcriber: ["pt-BR", "es-ES", "en-US", "fr-FR"], dictation: ["pt-BR", "es-ES", "en-US", "fr-FR"],
+            defaults: ["pt-PT": "pt-BR", "es-MX": "es-ES", "en-GB": "en-US", "fr-CA": "fr-FR"]
+        )
+        for language in [CueLanguage.portuguesePortugal, .spanishMexico, .englishUK, .frenchCanada] {
+            #expect(await route(.language(language), on: stand) == .failure(.unsupported(language)), "\(language)")
+        }
+        // While Auto-detect, which names the language, takes the default Cue has for it.
+        let detected = await route(.detect(text: "", systemLanguages: ["pt-PT"]), on: stand)
+        #expect(detected == .success(SpeechRoute(engine: .transcriber, locale: Locale(identifier: "pt-BR"), language: .portugueseBrazil)))
+    }
+
     /// An empty text on Auto-detect reads the iPhone's first language as the language, with its variant first and Cue's default after it.
     @Test func anEmptyTextOnAutoDetectIsTheLanguageWithTheIPhonesVariantFirst() {
         let target = SpeechLocaleResolver.target(for: .detect(text: "", systemLanguages: ["pt-PT", "en-PT"]))

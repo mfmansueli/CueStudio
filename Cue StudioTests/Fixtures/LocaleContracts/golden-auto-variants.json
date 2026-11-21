@@ -529,7 +529,7 @@
       "detect(text: 39 characters, systemLanguages: [en-GB])"
     ],
     "speech.likelySpokenLanguages" : [
-      "en-US"
+      "en-GB"
     ],
     "speech.voiceFollowing.picked.basesOnly" : [
       "transcriber en-US language=en-US"
@@ -1115,7 +1115,7 @@
       "detect(text: 39 characters, systemLanguages: [en-GB])"
     ],
     "speech.likelySpokenLanguages" : [
-      "en-US"
+      "en-GB"
     ],
     "speech.voiceFollowing.picked.basesOnly" : [
       "transcriber en-US language=en-US"
@@ -1699,7 +1699,7 @@
       "detect(text: 40 characters, systemLanguages: [es-MX])"
     ],
     "speech.likelySpokenLanguages" : [
-      "es-ES,en-US"
+      "es-MX,en-US"
     ],
     "speech.voiceFollowing.picked.basesOnly" : [
       "transcriber es-ES language=es-ES"
@@ -2241,7 +2241,7 @@
       "detect(text: 40 characters, systemLanguages: [es-MX])"
     ],
     "speech.likelySpokenLanguages" : [
-      "es-ES,en-US"
+      "es-MX,en-US"
     ],
     "speech.voiceFollowing.picked.basesOnly" : [
       "transcriber es-ES language=es-ES"
@@ -2831,7 +2831,7 @@
       "detect(text: 39 characters, systemLanguages: [fr-CA])"
     ],
     "speech.likelySpokenLanguages" : [
-      "fr-FR,en-US"
+      "fr-CA,en-US"
     ],
     "speech.voiceFollowing.picked.basesOnly" : [
       "transcriber fr-FR language=fr-FR"
@@ -3360,7 +3360,7 @@
       "detect(text: 39 characters, systemLanguages: [fr-CA])"
     ],
     "speech.likelySpokenLanguages" : [
-      "fr-FR,en-US"
+      "fr-CA,en-US"
     ],
     "speech.voiceFollowing.picked.basesOnly" : [
       "transcriber fr-FR language=fr-FR"
@@ -3950,7 +3950,7 @@
       "detect(text: 38 characters, systemLanguages: [pt-PT])"
     ],
     "speech.likelySpokenLanguages" : [
-      "pt-BR,en-US"
+      "pt-PT,en-US"
     ],
     "speech.voiceFollowing.picked.basesOnly" : [
       "transcriber pt-BR language=pt-BR"
@@ -4479,7 +4479,7 @@
       "detect(text: 38 characters, systemLanguages: [pt-PT])"
     ],
     "speech.likelySpokenLanguages" : [
-      "pt-BR,en-US"
+      "pt-PT,en-US"
     ],
     "speech.voiceFollowing.picked.basesOnly" : [
       "transcriber pt-BR language=pt-BR"
@@ -6006,7 +6006,7 @@
       "detect(text: empty, systemLanguages: [es-MX])"
     ],
     "speech.likelySpokenLanguages" : [
-      "es-ES,en-US"
+      "es-MX,en-US"
     ],
     "speech.voiceFollowing.picked.basesOnly" : [
       "transcriber es-ES language=es-ES"
@@ -6434,7 +6434,7 @@
       "detect(text: empty, systemLanguages: [es-MX])"
     ],
     "speech.likelySpokenLanguages" : [
-      "es-ES,en-US"
+      "es-MX,en-US"
     ],
     "speech.voiceFollowing.picked.basesOnly" : [
       "transcriber es-ES language=es-ES"
