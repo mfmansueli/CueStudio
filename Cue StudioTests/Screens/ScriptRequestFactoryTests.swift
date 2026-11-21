@@ -179,6 +179,20 @@ struct ScriptRequestFactoryTests {
         #expect(request.languageVariant?.identifier(.bcp47) == variant)
     }
 
+    /// Cue › Language set to pt-PT on an iPhone in English: Portuguese read from the idea (a pt-PT library idea, or typed) is drafted
+    /// in pt-PT; the iPhone's own Portuguese still wins when it lists one, and another language read from the idea takes nothing.
+    @Test(arguments: [(["en-US"], "pt-PT"), (["en-US", "pt-BR"], "pt-BR"), (["pt"], "pt-PT")])
+    func textInTheRegionalInterfacesLanguageTakesItsVariant(preferred: [String], variant: String) {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let factory = makeFactory(interface: .portuguesePortugal, preferred: preferred, defaults: defaults)
+        let request = factory.request(idea: "Três erros que te fazem gastar demasiado no supermercado", platform: nil, format: nil)
+        #expect(request.language == .portugueseBrazil)
+        #expect(request.languageVariant?.identifier(.bcp47) == variant)
+        let english = factory.request(idea: "Why I quit coffee for thirty days", platform: nil, format: nil)
+        #expect(english.language == .english && english.languageVariant?.identifier(.bcp47) == (preferred.contains("en-US") ? "en-US" : nil))
+    }
+
     /// A variant picked in Language & Region is its own language: named in the instructions, with no variant on top, and the
     /// creator's voice is their Portuguese one (My Cue Voice is per language).
     @Test func aPickedVariantIsItsOwnLanguage() {

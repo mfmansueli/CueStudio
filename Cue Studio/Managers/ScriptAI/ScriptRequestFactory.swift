@@ -109,11 +109,15 @@ struct ScriptRequestFactory {
     /// The creator's regional variant of the language, for a language Cue had to work out itself.
     /// Nil when the creator chose the language (their choice stands as picked; a variant picked is its
     /// own language) or has no variant. A regional interface always has one: the iPhone's own variant of
-    /// its language (es-AR on an es-419 interface), else the interface's (es-MX).
+    /// its language (es-AR on an es-419 interface), else the interface's (es-MX). Text read as the regional interface's language
+    /// takes the interface's variant when the iPhone lists none of that language (Cue › Language set to pt-PT on an iPhone in
+    /// English: a pt-PT library idea, or Portuguese typed, is drafted in pt-PT, not Brazil's).
     func writingVariant(for typed: String) -> Locale? {
         guard scriptLanguage == nil else { return nil }
         if let detected = detectedLanguage(in: typed) {
-            return detected.variant(among: preferredLanguages, acceptingAnyVariant: true)
+            if let own = detected.variant(among: preferredLanguages, acceptingAnyVariant: true) { return own }
+            guard let interfaceLanguage, interfaceLanguage.isRegionalVariant, interfaceLanguage.base == detected.base else { return nil }
+            return interfaceLanguage.locale
         }
         guard let interfaceLanguage else { return nil }
         guard interfaceLanguage.isRegionalVariant else { return interfaceLanguage.variant(among: preferredLanguages) }
