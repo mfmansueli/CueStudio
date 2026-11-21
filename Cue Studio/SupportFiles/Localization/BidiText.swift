@@ -22,10 +22,13 @@ nonisolated enum BidiText {
         (InterfaceLocale.current?.language ?? Locale.current.language).characterDirection == .rightToLeft
     }
 
-    /// `parts` joined by `separator`, each one isolated, in the interface's direction: "1080P · 9:16" in English, the same
-    /// pieces from the right in Arabic, whether the line starts with a Latin piece or sits in an Arabic sentence.
+    /// `parts` joined by `separator` in the interface's direction: "1080P · 9:16" in English, the same pieces from the right in
+    /// Arabic, each one isolated, whether the line starts with a Latin piece or sits in an Arabic sentence. Read left to right the
+    /// line is the words alone, with no mark: the isolates change nothing there, and what VoiceOver and a search read stays the
+    /// text ("4:5 · 1080p30" in Script details, 21/11).
     static func list(_ parts: [String], separator: String = " · ", rightToLeft: Bool = interfaceReadsRightToLeft) -> String {
-        reading(parts.map { isolate.open + $0 + isolate.close }.joined(separator: separator), rightToLeft: rightToLeft)
+        guard rightToLeft else { return parts.joined(separator: separator) }
+        return reading(parts.map { isolate.open + $0 + isolate.close }.joined(separator: separator), rightToLeft: true)
     }
 
     /// `text` without a letter of its own ("×3 ›") read in the layout's direction: right to left it reads « ‹ 3× », the

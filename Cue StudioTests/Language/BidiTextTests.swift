@@ -35,16 +35,21 @@ struct BidiTextTests {
     }
 
     @Test func anArabicLineMeetsTheResolutionBeforeTheRatio() {
-        for rightToLeft in [true, false] {
-            let format = BidiText.list(["1080P", "9:16"], rightToLeft: rightToLeft)
-            let arabic = offsets(of: ["1080P", "9:16"], in: "تم التصدير · \(format)")
-            #expect(arabic[0] > arabic[1], "read from the right: 1080P, then 9:16 (\(arabic))")
-        }
+        let format = BidiText.list(["1080P", "9:16"], rightToLeft: true)
+        let arabic = offsets(of: ["1080P", "9:16"], in: "تم التصدير · \(format)")
+        #expect(arabic[0] > arabic[1], "read from the right: 1080P, then 9:16 (\(arabic))")
         // Without the isolates, the two pieces were one run read from the left: the reverse of English.
         let glued = offsets(of: ["1080P", "9:16"], in: "تم التصدير · 1080P · 9:16")
         #expect(glued[0] < glued[1])
         let english = offsets(of: ["1080P", "9:16"], in: "EXPORTED · \(BidiText.list(["1080P", "9:16"], rightToLeft: false))")
         #expect(english[0] < english[1], "English is as it was: 1080P, then 9:16")
+    }
+
+    /// Read left to right, the line is the words alone: no invisible mark in what VoiceOver reads or a test looks for (Script
+    /// details' "4:5 · 1080p30" carried four, 21/11).
+    @Test func aLineReadLeftToRightIsTheWordsAlone() {
+        #expect(BidiText.list(["4:5", "1080p30"], rightToLeft: false) == "4:5 · 1080p30")
+        #expect(BidiText.list(["4:5", "1080p30"], rightToLeft: true).unicodeScalars.contains("\u{2068}"))
     }
 
     /// A line that starts with a Latin piece ("1080p · captions on") took the direction of its first letter: left to right,

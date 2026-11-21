@@ -42,6 +42,14 @@ final class TextPresetsUITests: XCTestCase {
         CGPoint(x: frame.midX, y: frame.midY)
     }
 
+    /// Where `element`'s middle is in the video, from its top left (0, 0) to its bottom right (1, 1).
+    private func spot(of element: XCUIElement, in preview: XCUIElement) -> CGPoint {
+        let frame = preview.frame
+        guard frame.width > 0, frame.height > 0 else { return .zero }
+        let point = middle(element.frame)
+        return CGPoint(x: (point.x - frame.minX) / frame.width, y: (point.y - frame.minY) / frame.height)
+    }
+
     /// `element`'s frame once it stays put: the video grows back as a panel goes (0.3 s), and a text over it with it.
     private func settledFrame(of element: XCUIElement) -> CGRect {
         var frame = element.frame
@@ -59,7 +67,8 @@ final class TextPresetsUITests: XCTestCase {
         addTitle(app)
         let handle = app.descendants(matching: .any)["edit.textHandle"].firstMatch
         XCTAssertTrue(handle.exists(within: 5))
-        let place = middle(handle.frame)
+        let preview = app.descendants(matching: .any)["edit.preview"].firstMatch
+        let place = spot(of: handle, in: preview)
         let field = app.textFields["edit.textField"]
         let words = field.value as? String
         // The six effects, ahead of the styles.
@@ -74,7 +83,15 @@ final class TextPresetsUITests: XCTestCase {
         XCTAssertFalse(EditorApp.toastSays(app, "Gold metal", timeout: 1))
         // The words and the place stay the creator's.
         XCTAssertEqual(field.value as? String, words)
-        XCTAssertTrue(waitFor { hypot(self.middle(handle.frame).x - place.x, self.middle(handle.frame).y - place.y) < 3 }, "\(handle.frame)")
+        // In the video: picking a look brings Reset and ▶ PREVIEW into the header, whose title goes under them, and the video gives that
+        // row (owner, 17/11/2026), so on the screen the text moves with the video, never in it.
+        XCTAssertTrue(
+            waitFor {
+                let now = self.spot(of: handle, in: preview)
+                return hypot(now.x - place.x, now.y - place.y) < 0.02
+            },
+            "\(handle.frame) in \(preview.frame)"
+        )
         XCTAssertTrue(app.buttons["edit.style.gold"].isSelected)
         EditorApp.capture(app, "text-effect-gold")
         // Its settings, then still: the finish stays and Duration goes.
