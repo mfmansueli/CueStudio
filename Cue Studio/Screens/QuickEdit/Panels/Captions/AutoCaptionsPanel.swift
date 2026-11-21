@@ -55,10 +55,12 @@ struct AutoCaptionsPanel: View {
             HStack(spacing: 8) {
                 Text("Spoken language").font(.system(.subheadline, weight: .semibold))
                 Spacer(minLength: 8)
+                // A language with its region ("English (United Kingdom)") reads whole on a small iPhone: on two lines, not cut.
                 Text(verbatim: viewModel.edit.captionLanguage?.nativeName ?? String(localized: "Automatic"))
                     .font(.system(.subheadline))
                     .foregroundStyle(Palette.ink2)
-                    .lineLimit(1)
+                    .multilineTextAlignment(.trailing)
+                    .lineLimit(2)
                 Image(systemName: "chevron.down")
                     .font(.editorGlyph(EditorGlyph.chip, weight: .bold))
                     .foregroundStyle(Palette.ink2)

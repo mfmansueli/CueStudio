@@ -42,6 +42,15 @@ struct ScriptTests {
         #expect(decoded.text == "Oi, gente!")
     }
 
+    /// A regional variant is saved as its own ID and read back as itself (an older build reads it as Auto-detect, the test below).
+    @Test func aRegionalVariantIsSavedWithTheScript() throws {
+        for language in [CueLanguage.frenchCanada, .portuguesePortugal, .englishUK, .spanishMexico] {
+            let data = try JSONEncoder.library.encode(TestData.script(text: "Bonjour", language: language))
+            #expect(String(bytes: data, encoding: .utf8)?.contains(#""language":"\#(language.rawValue)""#) == true)
+            #expect(try JSONDecoder.library.decode(Script.self, from: data).language == language)
+        }
+    }
+
     @Test func aLanguageFromANewerBuildReadsAsAutoDetect() throws {
         let saved = #"{"id":"00000000-0000-0000-0000-000000000009","title":"Nuevo","text":"Hola.","platform":"tiktok","language":"xx-XX"}"#
         let script = try JSONDecoder.library.decode(Script.self, from: Data(saved.utf8))

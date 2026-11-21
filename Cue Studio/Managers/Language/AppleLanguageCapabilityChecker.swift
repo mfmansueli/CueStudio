@@ -46,11 +46,11 @@ nonisolated struct AppleLanguageCapabilityChecker: LanguageCapabilityChecking {
 
     // MARK: - Features
 
-    /// Cue's interface has a translation for the language as Cue writes it. Another variant of it
-    /// (pt-PT) reads in the language it falls back to and is never claimed as translated.
+    /// Cue's interface has a translation for the language as Cue writes it (each regional variant its own `.lproj`: es-419, pt-PT, en-GB,
+    /// fr-CA), never claimed for one the bundle doesn't hold.
     private func interface(_ language: CueLanguage) -> FeatureSupport {
         localizations.contains { $0.caseInsensitiveCompare(language.interfaceLocalization) == .orderedSame }
-            ? .supported : .unavailable(.variantNotTranslated)
+            ? .supported : .unavailable(.languageNotSupported)
     }
 
     private func aiWriting(_ language: CueLanguage) async -> FeatureSupport {
@@ -69,9 +69,10 @@ nonisolated struct AppleLanguageCapabilityChecker: LanguageCapabilityChecking {
         }
     }
 
-    /// Private Cloud Compute, only where the app offers it.
+    /// Private Cloud Compute, only where the app offers it. A lookup that failed (offline) is not a language it refuses: the item isn't shown
+    /// as one Apple Intelligence can't draft in.
     private func cloudWrites(_ locale: Locale) async -> Bool {
         guard ai.cloudStatus == .available else { return false }
-        return await ai.cloudSupports(locale)
+        return await ai.cloudSupports(locale) != .unsupported
     }
 }

@@ -69,9 +69,10 @@ nonisolated struct SpokenLanguageIdentifier: Sendable {
     /// A recognizer writes what it hears in the language it hears it in: on an English reading, Spanish's and Portuguese's wrote
     /// English, and Spanish scored 0.92 against English's 0.91 (people's voices on an iPhone). So one that wrote in another
     /// language drops out; one whose writing can't be read (Hindi's, in Latin letters) stays. When every one wrote in another,
-    /// the language spoken isn't among them: nothing changes.
+    /// the language spoken isn't among them: nothing changes. Writing says the language, never its region: European Portuguese
+    /// written by pt-PT's recognizer reads as Portuguese, and is pt-PT's.
     static func pick(_ scores: [CueLanguage: SpokenLanguageScore], first: CueLanguage) -> CueLanguage? {
-        let heard = scores.filter { $0.value.words >= minimumWords && ($0.value.writtenIn == nil || $0.value.writtenIn == $0.key) }
+        let heard = scores.filter { $0.value.words >= minimumWords && ($0.value.writtenIn == nil || $0.value.writtenIn?.base == $0.key.base) }
         guard let best = heard.max(by: { $0.value.confidence < $1.value.confidence }) else { return nil }
         if let kept = heard[first], kept.confidence + tieMargin >= best.value.confidence { return first }
         let runnerUp = heard.filter { $0.key != best.key }.map(\.value.confidence).max() ?? 0

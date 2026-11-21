@@ -162,39 +162,100 @@ notes are the creator's and stay.
 
 **Regional variants.** The 20 languages above have a translated interface, each localization the language alone
 (`es`, `fr`, `pt`…) except the two Chinese scripts: iOS prefers English over a localization whose region doesn't
-match, so with `pt-BR` an iPhone in pt-PT with English second opened Cue in English. With `pt`, fr-CA, de-AT,
+match, so with `pt-BR` an iPhone in pt-PT with English second opened Cue in English. With the language alone, de-AT,
 zh-HK, nn-NO, ar-EG and the rest reach their language (`LocalizationCatalogTests.aRegionalVariantGetsItsLanguage`);
-Malay and other languages Cue doesn't have fall back to English. The Portuguese text is Brazilian, and the App
-Store has its own pt-PT page.
+Malay and other languages Cue doesn't have fall back to English.
 
-One variant has words of its own: **Latin American Spanish (`es-419`)**, for an iPhone in Spanish from Mexico,
-Argentina, the US and the rest of the Americas; Spain keeps `es` (`spanishFollowsTheIPhonesRegion`), which is
-written as Spain writes it (« vídeo », « coche », « cuenta atrás »; a Madrid localizer's sweep, 19/11). The variant is the
-Spanish except the strings Latin America says differently (Agregar for Añadir, Configuración for Ajustes, video
-for vídeo, the preterite where Spain says the present perfect: « No se pudo » for « No se ha podido »…), which
-`tools/l10n/es-419.json` keeps with the Spanish each was written against. iOS doesn't look a string missing from
-`es-419` up in `es` (it shows the English), so `scripts/strings.py variants` writes the variant complete into
-every catalog it changes a string of, `add` fills it the same way (a JSON gives `es-419` only for a string Latin
-America says differently, and must for one with a word of the file's `words`), and `scripts/check-project.sh`
-fails when it is out of step (a Spanish string changed without its variant). A catalog the variant changes
-nothing in has no `es-419`: iOS reads its `es` table. The interface keeps the variant
-(`LanguageService.interfaceLocalization`), and so do text written in Spanish while the interface is in it
-(`InterfaceLocale.locale(writing:)`) and the idea library, which has a pack of its own for each (`IdeaLibrary-es.json` in Spain's words,
-`IdeaLibrary-es-419.json` in Latin America's, split and reviewed by a Madrid and a Mexico City reviewer, 19/11).
-A language the creator picked (Script Language, Voice Following Language) is used as picked, in Cue's
-variant (pt-BR, zh-CN…). A language *read from the text* (Auto-detect) keeps the variant of the creator's own
-language list (en-GB, pt-PT, es-MX: `CueLanguage.variant(among:)`) for dictation, Voice Following, captions
-and the language AI writes in (`ScriptRequest.languageVariant`, asked of the model only when it writes that
-variant); the device's country never decides. Chinese is two writing systems: detection, recognition, captions,
-translation and the check of AI output all keep Simplified (`zh-Hans`) and Traditional (`zh-Hant`) apart, and a
-Traditional script is never heard as Simplified.
+Four variants have words of their own, each the base language's text except the strings the region says
+differently, which `tools/l10n/<variant>.json` keeps with the base text each was written against:
+
+| Variant | Base | For an iPhone in | Its own strings | Written and reviewed |
+|---|---|---|---|---|
+| **Latin American Spanish (`es-419`)** | `es` (Spain's: « vídeo », « coche », « cuenta atrás ») | es-MX, es-AR, es-US and the rest of the Americas | Agregar for Añadir, Configuración for Ajustes, video, the preterite (« No se pudo ») | Madrid sweep and Mexico City review, 19/11 |
+| **European Portuguese (`pt-PT`)** | `pt` (Brazil's) | pt-PT, and pt-AO, pt-MZ… | about 1,930: formal like iOS in Portugal (imperatives, « o seu », never « você »), guião, guardar, partilhar, ecrã, câmara, Definições; lines said to camera in « tu » | Lisbon writer and reviewer, 20/11 |
+| **British English (`en-GB`)** | `en`, the catalogs' source language | en-GB, en-AU, en-IN, en-IE, en-NZ (en-CA gets `en`: `aRegionalInterfaceOpensInItsVariant`) | 127: colour, favourite, -ise, trainers, Mum, pounds | London writer and reviewer, 20/11 |
+| **Canadian French (`fr-CA`)** | `fr` | fr-CA | 170: courriel, commandité, magasinage, balado, déjeuner/dîner/souper, Soccer, no space before ? ! ; | Montréal writer and reviewer, 20/11 |
+
+Spain keeps `es`, Brazil `pt`, the US `en`, France, Belgium and Switzerland `fr`. iOS doesn't look a string missing
+from a variant up in its base (it shows the English), so `scripts/strings.py variants` writes each variant complete
+into every catalog it changes a string of (a copy of the base, or its own string), and `scripts/check-project.sh`
+fails when one is out of step (a base string changed without its variant). A catalog a variant changes nothing in
+has no localization for it, and iOS reads the base's table (fr-CA in InfoPlist, AppShortcuts and the Watch's; en-GB
+in AppShortcuts and the Watch's). Each variant is also in `knownRegions` (the project file), so Settings › Cue ›
+Language lists it.
+
+**en-GB's base is the source language.** Most entries have no `en`: their English is the key, and an `en-GB` table
+without the string returns the key, which is the English. So en-GB holds only its own strings and a copy of every
+entry with an explicit `en` (plurals and keys that aren't their English, which would otherwise show the raw key);
+for `strings.py` the base text of a key-only entry is the key.
+
+**A new string** (`scripts/strings.py add`) gives the 20 languages **and `pt-PT` always** (it may be the `pt` text:
+then it is a copy, not an own string), because European Portuguese differs in more than a third of the strings and
+no word list catches that: `tools/l10n/pt-PT.json` says `"requires": true`, and `add` refuses a key without it. The
+other three are given only when the region says the string differently, and must be when the base text has one of
+their file's `words` (es-419: Añadir, Ajustes, vídeo…; en-GB: color, favorite, center, -ize…; fr-CA: e-mail, podcast,
+shopping, a space before ? ! ;…), unless the key is listed in the file's `keep`.
+
+The interface keeps the variant (`LanguageService.interfaceLocalization`), and so do text written in its language
+while the interface is in it (`InterfaceLocale.locale(writing:)`) and the idea library, which reads a variant's own
+pack when the bundle has one (`IdeaLibrary-es-419.json`, `-pt-PT`, `-en-GB`, `-fr-CA`, each in its region's words;
+the pack's `"language"` is the base).
+**The four variants are languages of their own** (`CueLanguage.englishUK`, `.spanishMexico`, `.portuguesePortugal`, `.frenchCanada`,
+each right after its base; `base`, `isRegionalVariant`). A language the creator picks (Script Language, Voice Following Language, a
+script's own, a caption language) is used as picked, and a variant strictly: pt-PT is never written, heard or captioned as pt-BR
+(`CueLanguage.accepts`), and a route that doesn't have it says so with the messages every language has ("Apple Intelligence can't
+draft in Português (Portugal) yet.", "…isn't available on this iPhone"), never another variant in its place. The twenty languages send
+exactly what they sent: `LocaleContractGoldenTests` keeps every prompt, payload, plan and speech request of pt-BR, es-ES, en-US and
+fr-FR (`golden-defaults.json`), and what Auto and a regional interface send (`golden-auto-variants.json`, re-recorded and read line by
+line whenever a change means to move it).
+
+A language *read from the text* (Auto-detect) keeps the variant of the creator's own language list (en-GB, pt-PT, es-AR:
+`CueLanguage.variant(among:)`), else, when the interface is a variant of that language, the interface's (Cue › Language in pt-PT on an
+iPhone in English); the device's country never decides. A regional interface stands in for the language the same way (es-419 is
+Mexico's Spanish for the `.lproj`, Spanish with the iPhone's own variant for what is written and heard). Route by route:
+
+- **Apple Intelligence**, on the device and in Private Cloud Compute: a picked variant is planned in its own locale; on Auto the
+  variant rides on the base (`ScriptRequest.languageVariant`, and `RewriteContext.sourceVariant` for the page's tools) and is kept on
+  a route only where its model writes it (`supportsLocale`). The cloud's answer is cached like the device's (`AILocaleSupport`); a
+  cloud lookup that doesn't answer is *unknown*, so that route isn't used this time, and when the device can't take the language
+  either the creator reads "taking too long" (`AIPlanFailure.cloudUndetermined`), never "can't draft in this language". The
+  instructions name the variant ("Portuguese (Portugal)") and, for a variant only, add "The person's locale is pt_PT."
+  (`ScriptPromptBuilder.tellsVariantLocale`; the device run measures it with `TEST_RUNNER_CUE_QUALITY_LOCALE_PHRASE=off`). British
+  English is English: never told "not in English", paced as English (`ReadTime` reads the base).
+- **Ultra AI**: draft, check and review name the variant as they name a language. The fit says "Language: Portuguese (Portugal);
+  keep its spelling, vocabulary and form of address." only when the locale's region isn't the language's own (`UltraFitRequest`).
+  Spanish outside Spain gets its own address line in the review: one singular form, tú, vos or usted, never mixed; ustedes for the
+  group; never vosotros (`UltraInstructions.editor(addressing:)`). The server is unchanged.
+- **Ideas**: on a regional interface they are for the creator's own country, the iPhone list's own entry of the language (es-AR:
+  Argentina), else the interface's (es-419: Mexico) (`IdeaLocale`); a route that doesn't write that locale gets the language with no
+  country, so an es-419 interface never reads "Spain". A brief from a variant's pack carries the variant.
+- **Speech**: Voice Following, dictation and captions ask a picked variant's own locale (en-GB accepts only GB; both recognizers are
+  tried). On Auto (`.detect`) the iPhone's variant is heard first and the base after, so a take never loses its captions because one
+  variant's model is missing. A transcript keeps the region it was heard in (`pt-PT`, as `zh-Hant`), so captions in pt-BR never reuse
+  one heard in pt-PT; Clean up's fillers and caption translation read the language alone. es-ES and es-MX are two of the system's
+  five places (`SpeechLocaleReservation`).
+- **Translate**: a script may be translated into a variant (pt-BR → pt-PT asks the model for both); caption translation keeps the
+  bases, because Apple Translation has no reliable variant pairs.
+- **Names** (`CueLanguage.nativeName`): each variant sits right under its language and both name their region (English (United
+  States) / English (United Kingdom), Español (España) / Español (México), Português (Brasil) / Português (Portugal), Français (France)
+  / Français (Canada)); `englishName`, which prompts use, is unchanged. The App language row names the running `.lproj`
+  (`LanguageService.interfaceDisplayName`): "Español (Latinoamérica)" for es-419, and "English", "Español", "Français" for the plain
+  interfaces, which serve every region without its own.
+
+Chinese is two writing systems: detection, recognition, captions, translation and the check of AI output all keep Simplified
+(`zh-Hans`) and Traditional (`zh-Hant`) apart, and a Traditional script is never heard as Simplified.
 
 **Listening** (`SpeechLocaleReservation`): the system lets an app hold five speech languages at once. Every way
 of listening reserves the language it needs, and the oldest other one makes room (captions in a sixth language
 used to fail after Voice Following had been used in five).
 
-**To add a language:** add a `CueLanguage` case, add the language to the three String Catalogs and
-to `knownRegions` in the project. Nothing else is structural.
+**To add a language:** a `CueLanguage` case, the language in the three String Catalogs (`scripts/strings.py`) and in
+`knownRegions`, its idea pack (`IdeaLibrary-<code>.json`), a sweep case (`LanguageSweepCases`), and a Voice Following script with its
+system-voice recording (`tools/speech/`). **To add a variant:** a `CueLanguage` case right after its base (`base`,
+`interfaceLocalization`, its native name), `tools/l10n/<variant>.json` (`words`, `keep`, and `requires` when no word list can catch
+it), the variant in `VARIANTS` of `scripts/strings.py` and `strings.py variants`, `knownRegions`, `IdeaLibrary-<variant>.json`, a sweep
+case, a quality profile (`QualityProfiles`), a Voice Following script and recording, and 4 people's readings when a free set has them
+(`human-speech.json`); then re-record `golden-auto-variants.json` and read the diff.
 
 ## 2. Terminology
 
@@ -607,4 +668,51 @@ the shipping settings, word to text.
 - Apple Intelligence on other iPhones and OS versions, and Private Cloud Compute (off: no entitlement).
 - The interface translations are still by the model that built them, awaiting native review (28 App Shortcuts phrases
   are flagged `needs_review`).
+- The four regional variants (pt-PT, en-GB, fr-CA, es-419) were reviewed by an AI reviewer per variant, **no native person**:
+  the interface, the idea packs and the scripts below.
+
+### The regional variants (iPhone 15 Pro, iOS 27.2.1, 21 Nov 2026)
+
+The same suites on the four variants, on the build that made them languages of their own (§1), against a run of the same cases
+before it (`quality-run-variants-baseline-*`).
+
+- **Apple Intelligence** (`LanguageModelDeviceTests`, 8 of 8): the model lists en-GB, fr-CA, pt-PT and es-419 among its 24
+  locales, and both routes, the iPhone's and Private Cloud Compute, say they write pt-PT, en-GB, fr-CA, es-MX, es-419, es-US,
+  es-AR, en-AU, pt-AO and fr-BE. A free prompt came back in each variant's language.
+- **Scripts** (`ScriptQualityDeviceTests`, runs `variants-after-onDevice` and `-privateCloud`: three ideas a language, with all of
+  My Cue Voice and with none, 48 scripts a route, all written): each variant is written as its region speaks, from the ideas of its
+  own pack. pt-PT says *tu* with « estás a… », « a tua », « a sério » on both routes; on the iPhone's model 2 of its 6 scripts
+  still let a Brazilian word through (« câmera » in a stage direction 4 times, « maquiagem », « ruins »), none on Private Cloud
+  Compute. en-GB, fr-CA and es-MX: no word of the other region found (a list of each region's giveaways, and read by hand; one fr-CA
+  script on the iPhone mixes *tu* and *vous*, the model's French, not the region's). The
+  base languages kept their length (mean words, before → after: iPhone 49–57 → 54–63, Private Cloud Compute 133–168 → 129–164,
+  three scripts each).
+- **The region's sentence in the prompt** (`TEST_RUNNER_CUE_QUALITY_LOCALE_PHRASE=off`, runs `variants-nolocale-*`): pt-PT on
+  the iPhone let a Brazilian word into 4 scripts of 6 without it, 2 with it; Private Cloud Compute none either way; en-GB, fr-CA
+  and es-MX alike. These ideas already carry their region's words, so the sample is small and leans one way; the sentence stays,
+  the only thing that says the region when an idea doesn't (a short or translated one).
+- **Found, not caused here**: on Private Cloud Compute a pt-BR TikTok idea on Auto came back with 149 and 147 words where 237 to
+  277 are asked (0.9 to 1.05 of the window's 1:45, `ScriptPromptBuilder.askedRange`), and no script of either run reached 237
+  (74 to 232 words). The test that says so (`writesTikTokNearTheChosenUpperDuration`) is kept failing until the length is decided.
+- **Speech** (`TEST_RUNNER_CUE_SPEECH_VOICE=both`): the system voice and four people a variant: en-GB from OpenSLR 83 (Google's
+  crowdsourced UK and Ireland English, CC BY-SA 4.0: Demirsahin et al., 2020; two Southern and two Northern England speakers), pt-PT and fr-CA from
+  Mozilla Common Voice 27.0 (CC0; only the clip, its sentence and its accent kept, no speaker identifier), es-MX from es-ES's
+  FLEURS readings (Latin American speakers).
+
+| Language | Captions heard: system · people (worst) | Voice Following reached: system · people (worst) | Latency p50 / p95: system · people | Language spoken found: system · people |
+|---|---|---|---|---|
+| en-GB | 100% · 97% (≥ 89%) | 100% · 100% (≥ 100%) | 468 / 758 ms · 405 / 786 ms | 1 of 1 · 4 of 4 |
+| es-MX | 100% · 97% (≥ 95%) | 100% · 100% (≥ 100%) | 397 / 696 ms · 384 / 697 ms | 1 of 1 · 4 of 4 |
+| fr-CA | 100% · 92% (≥ 78%) | 100% · 100% (≥ 100%) | 480 / 811 ms · 208 / 708 ms | 1 of 1 · 4 of 4 |
+| pt-PT | 100% · 92% (≥ 78%) | 100% · 100% (≥ 100%) | 380 / 600 ms · 390 / 744 ms | 1 of 1 · 4 of 4 |
+
+- **The language spoken** compares one candidate a language, the iPhone's own variant of it (`LanguageService.likelySpokenLanguages`
+  always did): en-GB, pt-PT, fr-CA and es-MX were found in all 20 readings, in 0.4–1.3 s. Compared against their base as well
+  (en-US with en-GB), 13 of 15 were taken for the base: the recognizers' confidence can't tell two accents of one language apart,
+  so a take on an iPhone in Portugal is heard by pt-PT's recognizer because the iPhone says so, never because the voice did.
+- **What the creator sees** (`CaptionReplayTests`, `heard-captions.json`): the 16 new readings (es-MX's people are es-ES's,
+  replayed there) are rebuilt with their scripts too: the share of the script's words wrong, as heard → on screen: en-GB
+  system 3% → 0%, people 3% → 1%; pt-PT people 7% → 7% (one reading 21%); fr-CA people
+  7% → 5%; es-MX's system voice 0% → 0%. All people's readings, 92 now: 8.6% → 6.2%. Against 11,992 scripts with a phrase
+  swapped (from 10,700), no more than the 22 show a word that wasn't said.
 

@@ -46,6 +46,11 @@ struct VoiceFollowingSpeechTests {
         .danish: "Det er tre vaner, der har ændret mine morgener. Først drikker jeg et glas vand, før jeg rører min telefon. Bagefter skriver jeg én ting ned, som jeg vil have færdig i dag.",
         .norwegian: "Dette er tre vaner som har endret morgenene mine. Først drikker jeg et glass vann før jeg tar på telefonen. Deretter skriver jeg ned én ting som jeg vil bli ferdig med i dag.",
         .chineseTraditional: "這是改變我早晨的三個習慣。第一，我在看手機之前先喝一杯水。第二，我寫下今天想完成的一件事。",
+        // The regional variants say it their way (mobile, celular, telemóvel, cellulaire), read by the macOS voice of the region.
+        .englishUK: "Here are three habits that changed my mornings. First, I drink a glass of water before I pick up my mobile. Second, I write down one thing I want to finish today.",
+        .spanishMexico: "Estos son tres hábitos que cambiaron mis mañanas. Primero, me tomo un vaso de agua antes de agarrar el celular. Segundo, escribo una cosa que quiero terminar hoy.",
+        .portuguesePortugal: "Estes são três hábitos que mudaram as minhas manhãs. Primeiro, bebo um copo de água antes de pegar no telemóvel. Segundo, escrevo uma coisa que quero acabar hoje.",
+        .frenchCanada: "Voici trois habitudes qui ont changé mes matins. D'abord, je bois un verre d'eau avant de toucher à mon cellulaire. Ensuite, j'écris une chose que je veux finir aujourd'hui.",
     ]
 
     /// Share of the script's words the reading has to reach.

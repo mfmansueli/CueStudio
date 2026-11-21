@@ -27,16 +27,20 @@ nonisolated enum IdeaLibrary {
 
     private static func pack(named localization: String, bundle: Bundle) -> IdeaLibraryPack? {
         guard let url = bundle.url(forResource: resourceName(for: localization), withExtension: "json"),
-              let data = try? Data(contentsOf: url) else { return nil }
-        return try? JSONDecoder().decode(IdeaLibraryPack.self, from: data)
+              let data = try? Data(contentsOf: url),
+              var pack = try? JSONDecoder().decode(IdeaLibraryPack.self, from: data) else { return nil }
+        pack.localization = localization
+        return pack
     }
 
     /// The pack's ideas about `niche`, in the pack's order (its angles in turn), as starters: whole briefs without the model's angle mark, so the
     /// card treats them as starters (shown once each). Like the model's ideas, a brief that runs past the card's limit is cut there
     /// (`IdeaBriefReader.cardLimit`), and the field fits its own 200 (`IdeaBrief.composerText`); the writer gets the brief the card shows.
+    /// A regional variant's own pack writes its briefs in that variant (`pt-PT`, `es-MX` for `es-419`'s), the others in the pack's language.
     static func ideas(for niche: Niche, in pack: IdeaLibraryPack? = current) -> [ThemeIdea] {
         guard let pack else { return [] }
-        let language = Locale.Language(identifier: pack.language).minimalIdentifier
+        let variant = CueLanguage.allCases.first { $0.isRegionalVariant && $0.interfaceLocalization == pack.localization }
+        let language = (variant?.locale.language ?? Locale.Language(identifier: pack.language)).minimalIdentifier
         return pack.ideas.compactMap { entry -> ThemeIdea? in
             guard entry.topic == niche.rawValue, let angle = IdeaAngle(rawValue: entry.angle) else { return nil }
             let length: ScriptLength = [.story, .dayInLife, .comparison].contains(angle) ? .minutes2 : .minute1

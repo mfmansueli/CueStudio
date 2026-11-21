@@ -102,6 +102,40 @@ struct SpeechLocaleResolverTests {
         #expect(result == .failure(.unsupported(.thai)))
     }
 
+    /// A regional variant picked is heard in it alone: missing, it is unavailable, never its language's other variant.
+    @Test func aPickedRegionalVariantIsHeardInItOrNotAtAll() async throws {
+        let regional = FakeSpeechLocaleCatalog(transcriber: ["en-US", "en-GB", "fr-FR", "fr-CA", "es-ES", "es-MX"], dictation: ["pt-BR", "pt-PT"])
+        for language in [CueLanguage.englishUK, .frenchCanada, .spanishMexico, .portuguesePortugal] {
+            let route = try await route(.language(language), on: regional).get()
+            #expect(route.locale == language.speechLocale && route.language == language, "\(language)")
+        }
+        let bases = FakeSpeechLocaleCatalog(transcriber: ["en-US", "pt-BR"], dictation: ["en-US", "pt-BR"], defaults: ["pt": "pt-BR", "en": "en-US"])
+        #expect(await route(.language(.portuguesePortugal), on: bases) == .failure(.unsupported(.portuguesePortugal)))
+        #expect(await route(.language(.englishUK), on: bases) == .failure(.unsupported(.englishUK)))
+    }
+
+    /// A recognizer that answers a variant with its language's other one (as dictation answers "pt" with pt-PT) never turns a picked
+    /// variant into another: European Portuguese picked is never heard in Brazil's, nor Mexico's Spanish in Spain's.
+    @Test func aPickedVariantIsNeverAnsweredWithItsLanguagesOtherVariant() async {
+        let stand = FakeSpeechLocaleCatalog(
+            transcriber: ["pt-BR", "es-ES", "en-US", "fr-FR"], dictation: ["pt-BR", "es-ES", "en-US", "fr-FR"],
+            defaults: ["pt-PT": "pt-BR", "es-MX": "es-ES", "en-GB": "en-US", "fr-CA": "fr-FR"]
+        )
+        for language in [CueLanguage.portuguesePortugal, .spanishMexico, .englishUK, .frenchCanada] {
+            #expect(await route(.language(language), on: stand) == .failure(.unsupported(language)), "\(language)")
+        }
+        // While Auto-detect, which names the language, takes the default Cue has for it.
+        let detected = await route(.detect(text: "", systemLanguages: ["pt-PT"]), on: stand)
+        #expect(detected == .success(SpeechRoute(engine: .transcriber, locale: Locale(identifier: "pt-BR"), language: .portugueseBrazil)))
+    }
+
+    /// An empty text on Auto-detect reads the iPhone's first language as the language, with its variant first and Cue's default after it.
+    @Test func anEmptyTextOnAutoDetectIsTheLanguageWithTheIPhonesVariantFirst() {
+        let target = SpeechLocaleResolver.target(for: .detect(text: "", systemLanguages: ["pt-PT", "en-PT"]))
+        #expect(target?.language == .portugueseBrazil)
+        #expect(target?.candidates.map { $0.identifier(.bcp47) } == ["pt-PT", "pt-BR", "pt"])
+    }
+
     @Test func brazilianPortugueseIsNeverHeardAsEuropeanPortuguese() async {
         let european = FakeSpeechLocaleCatalog(dictation: ["pt-PT"], defaults: ["pt-BR": "pt-PT"])
         let result = await route(.language(.portugueseBrazil), on: european)

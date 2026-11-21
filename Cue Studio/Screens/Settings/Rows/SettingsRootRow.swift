@@ -45,7 +45,7 @@ struct SettingsRootRow: View {
             // NEW until Personalize is opened once.
             link(.personalize, .personalize, badge: personalizeSeen ? nil : String(localized: "NEW"))
         case .languageRegion:
-            link(.languageRegion, .language, value: languages.interfaceLanguage.nativeName)
+            link(.languageRegion, .language, value: languages.interfaceDisplayName)
         case .notifications:
             link(.notifications, .notifications, value: notificationsValue)
         case .privacy:

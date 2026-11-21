@@ -24,9 +24,13 @@ import Testing
 struct LanguageModelDeviceTests {
     private static let ideas: [CueLanguage: String] = [
         .english: "Why I stopped drinking coffee for thirty days",
+        .englishUK: "Why I gave up coffee for a month and what my mates said",
         .spanish: "Por qué dejé de tomar café durante treinta días",
+        .spanishMexico: "Por qué dejé de tomar café durante un mes y qué pasó",
         .portugueseBrazil: "Por que eu parei de tomar café por trinta dias",
+        .portuguesePortugal: "Porque é que deixei de beber café durante trinta dias",
         .french: "Pourquoi j'ai arrêté le café pendant trente jours",
+        .frenchCanada: "Pourquoi j'ai arrêté le café pendant un mois au complet",
         .german: "Warum ich dreißig Tage lang keinen Kaffee getrunken habe",
         .italian: "Perché ho smesso di bere caffè per trenta giorni",
         .japanese: "三十日間コーヒーをやめて分かったこと",
@@ -56,20 +60,41 @@ struct LanguageModelDeviceTests {
         return service
     }
 
-    /// Which languages this device's model offers, and what the app's own check says for each.
+    /// Which languages this device's model and Private Cloud Compute offer, the regional variants (en-GB, es-MX, pt-PT, fr-CA) each asked as
+    /// itself, and what the app's own check says for each: a language either model writes is offered (a Private Cloud Compute lookup that
+    /// doesn't answer isn't a refusal).
     @Test func whatTheModelOffersForEachLanguage() async throws {
         _ = try service(.english)
         let model = SystemLanguageModel.default
         let supported = model.supportedLanguages.map(\.maximalIdentifier).sorted().joined(separator: " ")
         let checker = AppleLanguageCapabilityChecker()
+        let capabilities = AppleAIModelCapabilities(usesPrivateCloudCompute: ScriptAIService.hasPrivateCloudComputeEntitlement)
+        let cloudOn = capabilities.cloudStatus == .available
         var lines: [String] = []
         for language in CueLanguage.allCases {
             let direct = model.supportsLocale(language.locale)
+            let cloud: AILocaleSupport = cloudOn ? await capabilities.cloudSupports(language.locale) : .unsupported
             let app = await checker.support(.aiWriting, for: language)
-            lines.append("\(language.rawValue): model \(direct) · app \(app)")
-            #expect((app == .supported) == direct, "\(language.rawValue): the app's answer disagrees with the model's")
+            lines.append("\(language.rawValue): model \(direct) · pcc \(cloud) · app \(app)")
+            #expect((app == .supported) == (direct || cloud != .unsupported), "\(language.rawValue): the app's answer disagrees with the models'")
         }
-        print("AI SUPPORT (\(model.supportedLanguages.count) locales: \(supported)) · \(lines.joined(separator: " · "))")
+        print("AI SUPPORT (\(model.supportedLanguages.count) locales: \(supported)) · pcc \(cloudOn) · \(lines.joined(separator: " · "))")
+    }
+
+    /// What each model says of the regions Cue sends as a variant (Auto-detect keeps the iPhone's own: es-AR, en-AU), beyond the four it
+    /// offers: kept where the model writes it, the language alone where it doesn't. Printed for `LOCALIZATION.md`, never failed on.
+    @Test func whatEachModelSaysOfTheRegions() async throws {
+        _ = try service(.english)
+        let model = SystemLanguageModel.default
+        let capabilities = AppleAIModelCapabilities(usesPrivateCloudCompute: ScriptAIService.hasPrivateCloudComputeEntitlement)
+        let cloudOn = capabilities.cloudStatus == .available
+        var lines: [String] = []
+        for identifier in ["en-GB", "en-AU", "es-MX", "es-419", "es-US", "es-AR", "pt-PT", "pt-AO", "fr-CA", "fr-BE"] {
+            let locale = Locale(identifier: identifier)
+            let cloud = cloudOn ? "\(await capabilities.cloudSupports(locale))" : "off"
+            lines.append("\(identifier): device \(model.supportsLocale(locale)) · pcc \(cloud)")
+        }
+        print("AI REGIONS · \(lines.joined(separator: " · "))")
     }
 
     @Test(arguments: CueLanguage.allCases)

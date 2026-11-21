@@ -30,7 +30,8 @@ struct PersonPlaceLayer: View {
                     .contentShape(Rectangle())
                     .gesture(placeGesture)
                     .accessibilityElement()
-                    .accessibilityLabel(Text("You"))
+                    // Its own key: "You" is the Edit Profile header, which some languages word differently (pt-PT «Sobre si»).
+                    .accessibilityLabel(Text(String(inInterfaceLanguage: LocalizedStringResource("personPlace.you", defaultValue: "You"))))
                     .accessibilityValue(Text("Size \(Int((placement.scale * 100).rounded()))%"))
                     .accessibilityHint(Text("Drag to move, pinch to resize, or use the actions"))
                     .accessibilityActions { actions(placement) }

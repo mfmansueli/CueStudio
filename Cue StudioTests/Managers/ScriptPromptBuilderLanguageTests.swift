@@ -36,6 +36,57 @@ struct ScriptPromptBuilderLanguageTests {
         #expect(instructions.contains("Portuguese (Portugal)"))
     }
 
+    /// New hooks for a British script are asked in British English, never "not in English"; other languages as before.
+    @Test func hooksForBritishEnglishAreAskedInIt() {
+        func hooks(_ language: CueLanguage) -> String {
+            let context = RewriteContext(structure: .generic, platform: .tiktok, idealRange: 30...60, sourceLanguage: language.locale.language)
+            return ScriptPromptBuilder.hooksPrompt(for: "Here is my morning routine. [pause] It starts with water.", context: context)
+        }
+        #expect(hooks(.englishUK).contains("Write them in English (United Kingdom)."))
+        #expect(!hooks(.englishUK).contains("not in English"))
+        #expect(hooks(.english).contains("Write them in English."))
+        #expect(hooks(.portuguesePortugal).contains("Write them in Portuguese (Portugal), not in English."))
+        #expect(hooks(.spanish).contains("Write them in Spanish, not in English."))
+    }
+
+    /// On Auto-detect the hooks are asked in the creator's variant of the language read from the script, as it was written: never for
+    /// the language as Cue writes it (pt-BR, es-ES, en-US), which keeps its name.
+    @Test func hooksOfAnAutoDetectedScriptAreAskedInTheCreatorsVariant() {
+        func hooks(_ detected: String, _ variant: String?) -> String {
+            let context = RewriteContext(
+                structure: .generic, platform: .tiktok, idealRange: 30...60, sourceLanguage: Locale.Language(identifier: detected),
+                sourceVariant: variant.map(Locale.init(identifier:))
+            )
+            return ScriptPromptBuilder.hooksPrompt(for: "Here is my morning routine. [pause] It starts with water.", context: context)
+        }
+        #expect(hooks("en", "en-GB").contains("Write them in English (United Kingdom)."))
+        #expect(hooks("pt", "pt-PT").contains("Write them in Portuguese (Portugal), not in English."))
+        #expect(hooks("es", "es-AR").contains("Write them in Spanish (Argentina), not in English."))
+        #expect(hooks("pt", nil).contains("Write them in Portuguese (Brazil), not in English."))
+        #expect(hooks("es", "es-ES").contains("Write them in Spanish, not in English."))
+        #expect(hooks("en", "en-US").contains("Write them in English."))
+    }
+
+    /// Apple's locale phrase goes to a regional variant only, picked or found on Auto-detect, right before the language rule; the twenty
+    /// languages as Cue writes them are told what they always were.
+    @Test func onlyARegionalVariantIsToldThePersonsLocale() {
+        func instructions(_ language: CueLanguage, _ variant: String? = nil) -> String {
+            ScriptPromptBuilder.instructions(for: request(language, variant: variant.map(Locale.init(identifier:))))
+        }
+        let picked = instructions(.portuguesePortugal)
+        #expect(picked.contains("The person's locale is pt_PT.\nWrite the title and every block in Portuguese (Portugal)."))
+        #expect(instructions(.englishUK).contains("The person's locale is en_GB."))
+        #expect(instructions(.english, "en-GB").contains("The person's locale is en_GB."))
+        #expect(instructions(.spanish, "es-AR").contains("The person's locale is es_AR."))
+        let defaults: [(CueLanguage, String?)] = [
+            (.portugueseBrazil, nil), (.portugueseBrazil, "pt-BR"), (.english, nil), (.english, "en-US"), (.spanish, "es-ES"), (.french, nil),
+            (.german, nil),
+        ]
+        for (language, variant) in defaults {
+            #expect(!instructions(language, variant).contains("The person's locale"), "\(language.rawValue) \(variant ?? "nil")")
+        }
+    }
+
     @Test func theLengthIsAMinimumAndNotJustARange() {
         let prompt = ScriptPromptBuilder.prompt(for: request(.english))
         let asked = ScriptPromptBuilder.askedRange(for: 60...90)

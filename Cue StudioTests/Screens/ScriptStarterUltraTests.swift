@@ -106,6 +106,29 @@ struct ScriptStarterUltraTests {
         #expect(scenario.ideaDraft.engine == .apple)
     }
 
+    /// A Script Language variant goes to Ultra as it was picked and is the script's language once saved, read back from disk; on Auto-detect
+    /// Ultra gets the iPhone's variant and the script keeps no language (each tool works the variant out again).
+    @Test func aPickedVariantIsTheUltraScriptsLanguageAfterItIsSaved() throws {
+        for picked in [CueLanguage.portuguesePortugal, .frenchCanada, nil] {
+            let scenario = makeScenario()
+            defer { scenario.defaults.tearDown() }
+            let languages = TestData.languages(defaults: scenario.defaults.defaults, systemLanguages: ["pt-PT"])
+            languages.scriptLanguage = picked
+            let starter = ScriptStarter(
+                library: scenario.library, profile: CreatorProfileService(defaults: scenario.defaults.defaults), languages: languages,
+                presentation: scenario.presentation, ideaDraft: scenario.ideaDraft, transition: scenario.transition, writer: scenario.writer,
+                ultra: scenario.ultra, toast: scenario.toast
+            )
+            let id = try #require(starter.write(idea: "Porque deixei de comprar água engarrafada", engine: .ultra))
+            let asked = try #require(scenario.presentation.scriptsPath.first?.writing)
+            #expect(asked.engine == .ultra && asked.language == picked ?? .portugueseBrazil, "\(String(describing: picked))")
+            #expect(asked.languageVariant?.region?.identifier == (picked == nil ? "PT" : nil), "\(String(describing: picked))")
+            let script = try #require(scenario.library.scripts.first { $0.id == id })
+            let reopened = try JSONDecoder().decode(Script.self, from: JSONEncoder().encode(script))
+            #expect(reopened.language == picked, "\(String(describing: picked))")
+        }
+    }
+
     @Test func draftItNowStaysWithAppleIntelligenceWhateverTheDockPicked() throws {
         let scenario = makeScenario()
         defer { scenario.defaults.tearDown() }

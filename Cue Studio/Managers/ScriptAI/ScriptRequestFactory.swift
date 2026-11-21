@@ -13,7 +13,7 @@ struct ScriptRequestFactory {
     let profile: CreatorProfileService
     /// Language & Region's script language; nil is Auto-detect.
     let scriptLanguage: CueLanguage?
-    /// What the interface is in: an idea with nothing else to go by is written in it.
+    /// What the interface is in: an idea with nothing else to go by is written in it, as on Auto-detect (`writingVariant`).
     let interfaceLanguage: CueLanguage?
     /// The iPhone's own languages (never the interface's): their regional variants refine a language
     /// that was read from the idea, and settle a text that could be either of two languages.
@@ -93,9 +93,11 @@ struct ScriptRequestFactory {
     }
 
     /// The script language when one is set; otherwise the language the creator typed in; otherwise
-    /// the interface's.
+    /// the interface's, as a language: a regional interface (es-419, Mexico's) says the creator reads
+    /// Spanish, not which Spanish their audience speaks, so it is written in Spanish with the iPhone's
+    /// own variant of it (`writingVariant`), as on Auto-detect.
     func writingLanguage(for typed: String) -> CueLanguage? {
-        knownLanguage(for: typed) ?? interfaceLanguage
+        knownLanguage(for: typed) ?? interfaceLanguage?.base
     }
 
     /// The language the text would be drafted in when that is known before it is sent: the script language, or the one the text is
@@ -105,13 +107,21 @@ struct ScriptRequestFactory {
     }
 
     /// The creator's regional variant of the language, for a language Cue had to work out itself.
-    /// Nil when the creator chose the language (their choice stands as picked) or has no variant.
+    /// Nil when the creator chose the language (their choice stands as picked; a variant picked is its
+    /// own language) or has no variant. A regional interface always has one: the iPhone's own variant of
+    /// its language (es-AR on an es-419 interface), else the interface's (es-MX). Text read as the regional interface's language
+    /// takes the interface's variant when the iPhone lists none of that language (Cue › Language set to pt-PT on an iPhone in
+    /// English: a pt-PT library idea, or Portuguese typed, is drafted in pt-PT, not Brazil's).
     func writingVariant(for typed: String) -> Locale? {
         guard scriptLanguage == nil else { return nil }
         if let detected = detectedLanguage(in: typed) {
-            return detected.variant(among: preferredLanguages, acceptingAnyVariant: true)
+            if let own = detected.variant(among: preferredLanguages, acceptingAnyVariant: true) { return own }
+            guard let interfaceLanguage, interfaceLanguage.isRegionalVariant, interfaceLanguage.base == detected.base else { return nil }
+            return interfaceLanguage.locale
         }
-        return interfaceLanguage?.variant(among: preferredLanguages)
+        guard let interfaceLanguage else { return nil }
+        guard interfaceLanguage.isRegionalVariant else { return interfaceLanguage.variant(among: preferredLanguages) }
+        return interfaceLanguage.variant(among: preferredLanguages, acceptingAnyVariant: true) ?? interfaceLanguage.locale
     }
 
     /// What the idea is written in, when it says enough (three words, or a script without spaces).

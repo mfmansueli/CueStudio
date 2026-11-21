@@ -12,7 +12,8 @@ import FoundationModels
 nonisolated struct AppleAIModelCapabilities: AIModelCapabilities {
     /// Nil while Private Cloud Compute is off.
     let privateCloud: PrivateCloudComputeLanguageModel?
-    /// The answers, kept for a second (`AIModelAnswers`): asked often, they cost milliseconds each time.
+    /// The answers, kept for a second (`AIModelAnswers`): asked often, they cost milliseconds each time. Private Cloud Compute's languages,
+    /// asked over the network, are kept longer.
     private let answers = AIModelAnswers()
 
     init(usesPrivateCloudCompute: Bool) {
@@ -47,9 +48,15 @@ nonisolated struct AppleAIModelCapabilities: AIModelCapabilities {
         }
     }
 
-    func cloudSupports(_ locale: Locale) async -> Bool {
-        guard let privateCloud else { return false }
-        // The answer can fail (offline): that is "not known to support it", and no request is sent.
-        return (try? await privateCloud.supportsLocale(locale)) ?? false
+    func cloudSupports(_ locale: Locale) async -> AILocaleSupport {
+        guard let privateCloud else { return .unsupported }
+        // The answer can fail (offline): that is not known this time, never a no, and no request is sent on it.
+        return await answers.cloudSupport(locale) {
+            do {
+                return try await privateCloud.supportsLocale(locale) ? .supported : .unsupported
+            } catch {
+                return .unknown
+            }
+        }
     }
 }

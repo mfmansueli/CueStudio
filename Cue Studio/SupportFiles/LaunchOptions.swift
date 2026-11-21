@@ -9,6 +9,8 @@ import Foundation
 /// launch arguments so UI tests start from a known state:
 /// - `-uiTestInMemory`: in-memory scripts, takes and export count, and a throwaway UserDefaults
 ///   suite.
+/// - `-uiTestKeepsDefaults`: with `-uiTestInMemory`, the throwaway suite keeps what the previous launch left in it (a choice made
+///   in Settings, read again after a relaunch); without it every launch starts it empty.
 /// - `-uiTestSeedSamples`: with the above, starts with the sample scripts and takes.
 /// - `-uiTestAIDraft`: with `-uiTestInMemory`, the library also has a long script as Ultra AI writes one (`SampleAIDraft`: 800 words in
 ///   Portuguese, language on Auto-detect, fact check waiting), first in the list.
@@ -428,7 +430,7 @@ struct LaunchOptions {
                 SampleVideo.remove(for: habits, in: repository)
             }
             let suite = "studio.cue.uitests"
-            UserDefaults().removePersistentDomain(forName: suite)
+            if !arguments.contains("-uiTestKeepsDefaults") { UserDefaults().removePersistentDomain(forName: suite) }
             options.defaults = UserDefaults(suiteName: suite) ?? .standard
             // "3 morning habits" Take 3 was exporting when Cue last stopped (its review shows the stopped notice).
             if arguments.contains("-uiTestStoppedExport"), let take = takes.first(where: {

@@ -18,10 +18,16 @@ nonisolated enum InterfaceLocale {
         set { storage.withLock { $0 = newValue } }
     }
 
-    /// The locale text written in `language` is looked up in: the interface's when the interface is in that language, so a
-    /// regional variant (es-419) stays, else the language's own `.lproj`.
+    /// The locale text written in `language` is looked up in: the interface's when the interface is that language as Cue has
+    /// it (an es-MX script on an es-419 interface), else the language's own `.lproj`. A script in another variant of the
+    /// interface's language reads its own (an es-ES script on an es-419 interface reads `es`, a pt-BR one on pt-PT reads `pt`).
     static func locale(writing language: CueLanguage) -> Locale {
-        if let current, CueLanguage.matching(language: current.language) == language { return current }
+        locale(writing: language, interface: current)
+    }
+
+    /// `locale(writing:)` for an interface in `interface` (nil before `LanguageService` sets one).
+    static func locale(writing language: CueLanguage, interface: Locale?) -> Locale {
+        if let interface, CueLanguage.matching(interfaceLocalization: interface.identifier(.bcp47)) == language { return interface }
         return Locale(identifier: language.interfaceLocalization)
     }
 }

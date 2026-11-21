@@ -113,7 +113,7 @@ final class FakeTakeEditor: TakeEditing {
         guard let detection = pauseDetections[url] else {
             return CleanUpFindings(
                 suggestions: CleanUpAnalyzer.suggestions(silences: silences, transcript: transcript, script: script),
-                hearing: CleanUpHearing(wordsLanguage: transcript?.languageCode)
+                hearing: CleanUpHearing(wordsLanguage: transcript?.spokenLanguage)
             )
         }
         return CleanUpAnalyzer.findings(pauses: detection, transcript: transcript, script: script)

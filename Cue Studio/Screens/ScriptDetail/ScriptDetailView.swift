@@ -32,7 +32,8 @@ struct ScriptDetailView: View {
             voiceQuestions: services.voiceQuestions,
             transition: services.ideaTransition,
             draftLearning: services.draftLearning,
-            sharedTakeIDs: { [milestones = services.milestones] in milestones.sharedTakeIDs }
+            sharedTakeIDs: { [milestones = services.milestones] in milestones.sharedTakeIDs },
+            systemLanguages: { [languages = services.languages] in languages.systemLanguages }
         ))
     }
 

@@ -32,4 +32,19 @@ struct SpeechLocaleReservationTests {
         #expect(SpeechLocaleReservation.toRelease(from: reserved, making: "zh-TW", usedInOrder: order) == "hi-IN")
         #expect(SpeechLocaleReservation.toRelease(from: ["zh-CN"], making: "zh-TW", usedInOrder: order) == "zh-CN")
     }
+
+    /// Spain's and Mexico's Spanish are two places: switching between them makes room with the oldest other language first, and
+    /// releases another Spanish only when every place is Spanish. The same for Portugal's and Brazil's Portuguese.
+    @Test func switchingBetweenTwoVariantsReleasesAnotherLanguageFirst() {
+        let order = ["es-ES", "de-DE", "en-US", "fr-FR", "pt-BR", "es-MX"]
+        let reserved = ["es-ES", "de-DE", "en-US", "fr-FR", "pt-BR"]
+        #expect(SpeechLocaleReservation.toRelease(from: reserved, making: "es-MX", usedInOrder: order) == "de-DE")
+        let back = ["es-MX", "de-DE", "en-US", "fr-FR", "pt-BR", "es-ES"]
+        #expect(SpeechLocaleReservation.toRelease(from: ["es-MX", "de-DE", "en-US", "fr-FR", "pt-BR"], making: "es-ES", usedInOrder: back) == "de-DE")
+        // Only Spanish reserved: one not used since launch goes first, else the one used longest ago.
+        #expect(SpeechLocaleReservation.toRelease(from: ["es-ES", "es-US"], making: "es-MX", usedInOrder: order) == "es-US")
+        #expect(SpeechLocaleReservation.toRelease(from: ["es-ES", "es-MX"], making: "es-ES", usedInOrder: order) == "es-MX")
+        let portuguese = ["pt-BR", "ja-JP", "pt-PT"]
+        #expect(SpeechLocaleReservation.toRelease(from: ["pt-BR", "ja-JP", "ko-KR", "it-IT", "nl-NL"], making: "pt-PT", usedInOrder: portuguese) == "ko-KR")
+    }
 }

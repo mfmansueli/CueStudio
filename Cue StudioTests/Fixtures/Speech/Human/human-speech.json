@@ -3,6 +3,37 @@
  "citation": "Conneau et al., FLEURS: Few-shot Learning Evaluation of Universal Representations of Speech, 2022",
  "license": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
  "changes": "Four clips per language (two women, two men), from the test split, or the train split where the test split has a single voice; loudness-normalized to -16 LUFS and encoded as AAC 16 kHz mono; outer CSV quotes removed from transcripts; zh-TW transcripts converted to Traditional characters (ICU Hans-Hant).",
+ "otherSources": [
+  {
+   "source": "OpenSLR SLR83, Crowdsourced high-quality UK and Ireland English Dialect speech data set, Google (https://www.openslr.org/83/)",
+   "copyright": "Copyright 2018, 2019 Google, Inc.",
+   "citation": "Demirsahin, Kjartansson, Gutkin and Rivera, Open-source Multi-speaker Corpora of the English Accents in the British Isles, LREC 2020 (https://www.aclweb.org/anthology/2020.lrec-1.804)",
+   "license": "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); provided as-is, without warranties (section 5 of the licence); the four adapted recordings are shared under the same licence",
+   "files": [
+    "human-en-GB-1",
+    "human-en-GB-2",
+    "human-en-GB-3",
+    "human-en-GB-4"
+   ],
+   "changes": "Four readings (two women, two men, Southern and Northern England); loudness-normalized to -16 LUFS (two-pass loudnorm) and re-encoded from 48 kHz WAV to AAC 16 kHz mono; transcripts given sentence punctuation (commas, a full stop, Low Countries capitalized), words unchanged."
+  },
+  {
+   "source": "Mozilla Common Voice Scripted Speech 27.0 (cv-corpus-27.0-2026-09-11, Mozilla Data Collective)",
+   "citation": "Ardila et al., Common Voice: A Massively-Multilingual Speech Corpus, LREC 2020",
+   "license": "CC0-1.0 (https://creativecommons.org/publicdomain/zero/1.0/)",
+   "files": [
+    "human-pt-PT-1",
+    "human-pt-PT-2",
+    "human-pt-PT-3",
+    "human-pt-PT-4",
+    "human-fr-CA-1",
+    "human-fr-CA-2",
+    "human-fr-CA-3",
+    "human-fr-CA-4"
+   ],
+   "changes": "Four validated clips per regional variant (at least 2 up votes, no down votes; two women, two men, one clip a person) from speakers whose own accent names Portugal or Canada; leading and trailing silence trimmed to about 0.25 s, loudness-normalized to -16 LUFS and encoded as AAC 16 kHz mono; transcripts as in the dataset. The speakers are not identified (no Common Voice ids kept); only these eight clips are used, as private test fixtures."
+  }
+ ],
  "samples": [
   {
    "language": "en-US",
@@ -61,6 +92,66 @@
    "note": null
   },
   {
+   "language": "en-GB",
+   "file": "human-en-GB-1",
+   "script": "The geographical location of the upper region changed over time tremendously, depending on the location of the economic and military power governing the Low Countries.",
+   "voice": "male",
+   "seconds": 11.26,
+   "openslr": {
+    "resource": "SLR83",
+    "archive": "southern_english_male.zip",
+    "file": "som_04310_00755528490.wav",
+    "line": "EN0891",
+    "transcript": "The geographical location of the upper region changed over time tremendously depending on the location of the economic and military power governing the low countries"
+   },
+   "note": "Southern England accent, from OpenSLR SLR83 (CC BY-SA 4.0); FLEURS has no British English"
+  },
+  {
+   "language": "en-GB",
+   "file": "human-en-GB-2",
+   "script": "The powers of the appointed chair are limited so that the chair cannot adjourn a meeting at any point without the majority vote.",
+   "voice": "male",
+   "seconds": 9.56,
+   "openslr": {
+    "resource": "SLR83",
+    "archive": "northern_english_male.zip",
+    "file": "nom_00610_01163672352.wav",
+    "line": "EN0049",
+    "transcript": "The powers of the appointed chair are limited so that the chair cannot adjourn a meeting at any point without the majority vote"
+   },
+   "note": "Northern England accent, from OpenSLR SLR83 (CC BY-SA 4.0); FLEURS has no British English"
+  },
+  {
+   "language": "en-GB",
+   "file": "human-en-GB-3",
+   "script": "When a man looks for something beyond his reach, his friends say he is looking for the pot of gold at the end of the rainbow.",
+   "voice": "female",
+   "seconds": 8.87,
+   "openslr": {
+    "resource": "SLR83",
+    "archive": "southern_english_female.zip",
+    "file": "sof_00610_00208641105.wav",
+    "line": "EN0006",
+    "transcript": "When a man looks for something beyond his reach his friends say he is looking for the pot of gold at the end of the rainbow"
+   },
+   "note": "Southern England accent, from OpenSLR SLR83 (CC BY-SA 4.0); FLEURS has no British English"
+  },
+  {
+   "language": "en-GB",
+   "file": "human-en-GB-4",
+   "script": "Since then, physicists have found that it is not reflection but refraction by the raindrops which causes the rainbows.",
+   "voice": "female",
+   "seconds": 11.35,
+   "openslr": {
+    "resource": "SLR83",
+    "archive": "northern_english_female.zip",
+    "file": "nof_06136_01237874696.wav",
+    "line": "EN0014",
+    "transcript": "Since then physicists have found that it is not reflection but refraction by the raindrops which causes the rainbows"
+   },
+   "note": "Northern England accent, from OpenSLR SLR83 (CC BY-SA 4.0); FLEURS has no British English"
+  },
+  {
    "language": "es-ES",
    "file": "human-es-ES-1",
    "script": "Se recomienda enfáticamente a los viajeros que se informen sobre cualquier riesgo de clima extremo en el área que visitan, dado que ello puede afectar sus planes de viaje.",
@@ -115,6 +206,62 @@
     "sentence": 1794
    },
    "note": "Latin American Spanish (FLEURS has no Spain Spanish)"
+  },
+  {
+   "language": "es-MX",
+   "file": "human-es-ES-1",
+   "script": "Se recomienda enfáticamente a los viajeros que se informen sobre cualquier riesgo de clima extremo en el área que visitan, dado que ello puede afectar sus planes de viaje.",
+   "voice": "male",
+   "seconds": 12.84,
+   "fleurs": {
+    "config": "es_419",
+    "split": "test",
+    "file": "1001146817223348054.wav",
+    "sentence": 2001
+   },
+   "note": "The same FLEURS es_419 reading as es-ES (Latin American Spanish; FLEURS has no Mexico-only set)"
+  },
+  {
+   "language": "es-MX",
+   "file": "human-es-ES-2",
+   "script": "Fue tanta la cantidad de gente que se concentró, que no todos pudieron acceder al funeral en la Plaza de San Pedro.",
+   "voice": "male",
+   "seconds": 9.72,
+   "fleurs": {
+    "config": "es_419",
+    "split": "test",
+    "file": "1008205615316519958.wav",
+    "sentence": 1764
+   },
+   "note": "The same FLEURS es_419 reading as es-ES (Latin American Spanish; FLEURS has no Mexico-only set)"
+  },
+  {
+   "language": "es-MX",
+   "file": "human-es-ES-3",
+   "script": "Duvall, que está casado y tiene dos hijos adultos, no causó una buena impresión a Miller, que fue a quien le relató la historia.",
+   "voice": "female",
+   "seconds": 10.26,
+   "fleurs": {
+    "config": "es_419",
+    "split": "test",
+    "file": "10150624747569080019.wav",
+    "sentence": 1816
+   },
+   "note": "The same FLEURS es_419 reading as es-ES (Latin American Spanish; FLEURS has no Mexico-only set)"
+  },
+  {
+   "language": "es-MX",
+   "file": "human-es-ES-4",
+   "script": "Se puede definir a una civilización como una cultura específica de la que forma parte un extenso grupo de personas que viven y trabajan en conjunto; es decir, una sociedad.",
+   "voice": "female",
+   "seconds": 12.12,
+   "fleurs": {
+    "config": "es_419",
+    "split": "test",
+    "file": "10192388533260519980.wav",
+    "sentence": 1794
+   },
+   "note": "The same FLEURS es_419 reading as es-ES (Latin American Spanish; FLEURS has no Mexico-only set)"
   },
   {
    "language": "pt-BR",
@@ -173,6 +320,62 @@
    "note": null
   },
   {
+   "language": "pt-PT",
+   "file": "human-pt-PT-1",
+   "script": "Agora muita ordem e muita economia, e assim você pode ir puxando.",
+   "voice": "female",
+   "seconds": 5.9,
+   "commonVoice": {
+    "locale": "pt",
+    "split": "validated",
+    "file": "common_voice_pt_32800832.mp3",
+    "accent": "Portuguese (Portugal)"
+   },
+   "note": "A speaker whose own accent is Portugal's, from Mozilla Common Voice 27.0 (CC0); FLEURS has Brazilian Portuguese only"
+  },
+  {
+   "language": "pt-PT",
+   "file": "human-pt-PT-2",
+   "script": "O critério da avaliação é manter as condições iniciais, pois não há incidentes.",
+   "voice": "male",
+   "seconds": 6.2,
+   "commonVoice": {
+    "locale": "pt",
+    "split": "validated",
+    "file": "common_voice_pt_27590751.mp3",
+    "accent": "Portuguese (Portugal)"
+   },
+   "note": "A speaker whose own accent is Portugal's, from Mozilla Common Voice 27.0 (CC0); FLEURS has Brazilian Portuguese only"
+  },
+  {
+   "language": "pt-PT",
+   "file": "human-pt-PT-3",
+   "script": "Não há sossego - e, ai de mim!, nem sequer há desejo de o ter.",
+   "voice": "female",
+   "seconds": 7.1,
+   "commonVoice": {
+    "locale": "pt",
+    "split": "validated",
+    "file": "common_voice_pt_33822931.mp3",
+    "accent": "Portuguese (Portugal)"
+   },
+   "note": "A speaker whose own accent is Portugal's, from Mozilla Common Voice 27.0 (CC0); FLEURS has Brazilian Portuguese only"
+  },
+  {
+   "language": "pt-PT",
+   "file": "human-pt-PT-4",
+   "script": "cuidar da saúde e assistência pública, da proteção e garantia das pessoas com deficiência",
+   "voice": "male",
+   "seconds": 7.1,
+   "commonVoice": {
+    "locale": "pt",
+    "split": "validated",
+    "file": "common_voice_pt_33485030.mp3",
+    "accent": "Lisboeta | Portuguese (Portugal)"
+   },
+   "note": "A speaker whose own accent is Portugal's, from Mozilla Common Voice 27.0 (CC0); FLEURS has Brazilian Portuguese only"
+  },
+  {
    "language": "fr-FR",
    "file": "human-fr-FR-1",
    "script": "L’accident a eu lieu en terrain montagneux, et il semblerait que cela ait été causé par un incendie malveillant.",
@@ -227,6 +430,62 @@
     "sentence": 1853
    },
    "note": null
+  },
+  {
+   "language": "fr-CA",
+   "file": "human-fr-CA-1",
+   "script": "Le rendement est considéré comme excellent, mais sa très grande rigidité détériore le confort.",
+   "voice": "female",
+   "seconds": 7.4,
+   "commonVoice": {
+    "locale": "fr",
+    "split": "validated",
+    "file": "common_voice_fr_19159360.mp3",
+    "accent": "Français du Canada | Français d'Amérique du Nord"
+   },
+   "note": "A speaker whose own accent is Canada's, from Mozilla Common Voice 27.0 (CC0); FLEURS has France's French only"
+  },
+  {
+   "language": "fr-CA",
+   "file": "human-fr-CA-2",
+   "script": "Le breton est vivant dans ces structures, on l’y entend et des actions de formation y ont été proposées.",
+   "voice": "male",
+   "seconds": 9.4,
+   "commonVoice": {
+    "locale": "fr",
+    "split": "validated",
+    "file": "common_voice_fr_18839512.mp3",
+    "accent": "Français du Canada | Français d'Amérique du Nord"
+   },
+   "note": "A speaker whose own accent is Canada's, from Mozilla Common Voice 27.0 (CC0); FLEURS has France's French only"
+  },
+  {
+   "language": "fr-CA",
+   "file": "human-fr-CA-3",
+   "script": "Ce dispositif part d’une bonne intention, mais tout cela serait extrêmement compliqué.",
+   "voice": "female",
+   "seconds": 5.8,
+   "commonVoice": {
+    "locale": "fr",
+    "split": "validated",
+    "file": "common_voice_fr_18713461.mp3",
+    "accent": "Français du Canada | Français d'Amérique du Nord"
+   },
+   "note": "A speaker whose own accent is Canada's, from Mozilla Common Voice 27.0 (CC0); FLEURS has France's French only"
+  },
+  {
+   "language": "fr-CA",
+   "file": "human-fr-CA-4",
+   "script": "Il s'agit d'une discipline transversale, touchant à l'ensemble de l'organisme en tant qu'entité.",
+   "voice": "male",
+   "seconds": 7.0,
+   "commonVoice": {
+    "locale": "fr",
+    "split": "validated",
+    "file": "common_voice_fr_19149875.mp3",
+    "accent": "Français du Canada | Français d'Amérique du Nord"
+   },
+   "note": "A speaker whose own accent is Canada's, from Mozilla Common Voice 27.0 (CC0); FLEURS has France's French only"
   },
   {
    "language": "de-DE",

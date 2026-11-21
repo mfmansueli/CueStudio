@@ -55,9 +55,9 @@ nonisolated enum CleanUpAnalyzer {
             let measured = transcript.words.split(whereSeparator: \.isEstimated).map(Array.init)
             let tries = measured.flatMap { ScriptRetakeDetector.suggestions(in: $0, script: script) }
             // A false start the script's tries already hold is one of those tries.
-            let retakes = measured.flatMap { RetakeDetector.suggestions(in: $0, languageCode: transcript.languageCode) }
+            let retakes = measured.flatMap { RetakeDetector.suggestions(in: $0, languageCode: transcript.spokenLanguage) }
                 .filter { retake in !tries.contains { $0.span.overlaps(retake.span) } }
-            let fillers = measured.flatMap { FillerWordDetector.suggestions(in: $0, languageCode: transcript.languageCode) }
+            let fillers = measured.flatMap { FillerWordDetector.suggestions(in: $0, languageCode: transcript.spokenLanguage) }
             // Removing a retake takes the pauses and fillers inside it too. A try at a script line may be the one kept, so what
             // is inside it stays listed on its own.
             found = (found + fillers).filter { suggestion in
@@ -66,7 +66,7 @@ nonisolated enum CleanUpAnalyzer {
         }
         return CleanUpFindings(
             suggestions: found.sorted { $0.span.start < $1.span.start }, pauseHearing: detection.hearing,
-            hearing: CleanUpHearing(wordsLanguage: transcript?.languageCode)
+            hearing: CleanUpHearing(wordsLanguage: transcript?.spokenLanguage)
         )
     }
 

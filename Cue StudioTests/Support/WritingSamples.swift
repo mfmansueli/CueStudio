@@ -62,6 +62,22 @@ enum WritingSamples {
     ]
 
     /// A small shop that speaks as a team, in Spanish.
+    /// A Lisbon beauty creator, the same habits as Rafa in European Portuguese: "tu" to the viewer, "Olá, malta!", "a sério", "bora", euros.
+    static let ines: [String] = [
+        "Olá, malta! Sabes porque é que o teu cabelo parte? Descobri isto na semana passada! É o calor da prancha. "
+            + "Experimenta um protetor térmico e vê a diferença. Conta-me nos comentários se resultou!",
+        "Olá, malta! Hoje vou mostrar-te três truques de maquilhagem que me mudaram a vida. A sério! "
+            + "O primeiro é pôr o corretor só no cantinho dos olhos. Vamos experimentar? Guarda este vídeo!",
+        "Olá, malta! Fazes isto todas as manhãs e nem dás por isso. Não ponhas o protetor solar só na cara! O pescoço também precisa. "
+            + "É das primeiras zonas a envelhecer. Bora cuidar dele? Segue-me para mais dicas!",
+        "Olá, malta! Cinco produtos baratos que uso todos os dias. Nenhum passa dos dez euros! O meu preferido é o creme hidratante da farmácia. "
+            + "Diz-me qual é que já usas! Guarda para não te esqueceres.",
+        "Olá, malta! Ontem experimentei aquele batom de que toda a gente fala. Sinceramente, não é nada de especial! Mas a cor é gira. "
+            + "Que tal combiná-lo com um blush rosado? Comenta aqui o que achaste!",
+        "Olá, malta! A minha rotina da noite é simples, são só quatro passos. Limpar, tonificar, hidratar e dormir. "
+            + "Bora criar o hábito? Segue-me para mais dicas e guarda este vídeo!",
+    ]
+
     static let lucia: [String] = [
         "Hola, familia. Hoy nosotros vamos a mostrar cómo organizamos nuestra tienda en tres pasos. Primero, nuestro inventario. "
             + "Después, nuestras ofertas. Nosotros creemos que lo simple funciona mejor. Si te sirvió, sígueme para más ideas.",
@@ -71,6 +87,16 @@ enum WritingSamples {
             + "Nosotros ya descartamos veinte muestras este mes. Guarda este vídeo para tu próxima compra.",
         "Hola, familia. Nosotros abrimos nuestra tienda hace tres años con una sola mesa. Nuestro primer cliente fue una vecina. "
             + "Nosotros todavía recordamos ese día. Sígueme para ver nuestra historia completa.",
+    ]
+
+    /// A home cook against food waste, in French: short sentences, "on" for the steps, a question to open, a comment to close.
+    static let camille: [String] = [
+        "Salut tout le monde ! Vous avez du riz d'hier ? On en fait des galettes. On mélange le riz avec un œuf et un peu de fromage, "
+            + "on forme des petits ronds et on les dore à la poêle. Dites-moi en commentaire ce que vous faites de vos restes.",
+        "Salut tout le monde ! Les fanes de carottes, on ne les jette pas. On les lave, on les mixe avec de l'ail et de l'huile d'olive, "
+            + "et ça donne un pesto parfait pour les pâtes. Essayez cette semaine et racontez-moi.",
+        "Salut tout le monde ! Ma règle du dimanche est simple : on ouvre le frigo et on cuisine d'abord ce qui va se perdre. "
+            + "Hier, c'était trois tomates molles et un reste de poulet. Résultat : une sauce express. Abonnez-vous pour la suite.",
     ]
 
     /// A paste as it comes out of a notes app: separators, bullets, a title, links, hashtags, a phone number, time stamps and stage cues.

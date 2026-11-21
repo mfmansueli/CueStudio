@@ -1,0 +1,562 @@
+{
+  "about": "British English (en-GB): the English except the strings the UK writes differently (spelling: colour, favourite, -ise; words: trainers, wardrobe, CV, Mum; subjects: pounds), each with the English it was written against. Written and reviewed by a London writer and a separate London reviewer, 20/11.",
+  "base": "en",
+  "words": [
+    "\\b[Cc]olor",
+    "\\b[Ff]avorite",
+    "\\b[Cc]enter\\b",
+    "[Ee]mphasiz",
+    "[Ss]tabiliz",
+    "[Oo]rganiz",
+    "[Pp]ersonaliz",
+    "[Mm]onetiz",
+    "[Aa]nalyz",
+    "[Rr]ecogniz",
+    "\\b[Hh]umor\\b",
+    "\\b[Tt]oward\\b",
+    "[Tt]raveling",
+    "\\b[Gg]ray\\b",
+    "\\b[Cc]ozy\\b",
+    "[Jj]ewelry",
+    "[Tt]heater",
+    "\\banytime\\b",
+    "\\b[Mm]om\\b",
+    "[Ss]neakers",
+    "\\b[Mm]ath\\b"
+  ],
+  "keep": {},
+  "strings": {
+    "Localizable": {
+      "%lld clips closer · toward your face when it’s clear": {
+        "en": {
+          "one": "%lld clip closer · toward your face when it’s clear",
+          "other": "%lld clips closer · toward your face when it’s clear"
+        },
+        "en-GB": {
+          "one": "%lld clip closer · towards your face when it’s clear",
+          "other": "%lld clips closer · towards your face when it’s clear"
+        }
+      },
+      "%lld colors first in this video’s color pickers": {
+        "en": {
+          "one": "%lld color first in this video’s color pickers",
+          "other": "%lld colors first in this video’s color pickers"
+        },
+        "en-GB": {
+          "one": "%lld colour first in this video’s colour pickers",
+          "other": "%lld colours first in this video’s colour pickers"
+        }
+      },
+      "A brand kit keeps your colors, fonts, logo and styles together, to put on any video in one step.": {
+        "en": "A brand kit keeps your colors, fonts, logo and styles together, to put on any video in one step.",
+        "en-GB": "A brand kit keeps your colours, fonts, logo and styles together, to put on any video in one step."
+      },
+      "Accessories & jewelry": {
+        "en": "Accessories & jewelry",
+        "en-GB": "Accessories & jewellery"
+      },
+      "Add a color": {
+        "en": "Add a color",
+        "en-GB": "Add a colour"
+      },
+      "Add to favorites": {
+        "en": "Add to favorites",
+        "en-GB": "Add to favourites"
+      },
+      "Analyzing motion": {
+        "en": "Analyzing motion",
+        "en-GB": "Analysing motion"
+      },
+      "Background color": {
+        "en": "Background color",
+        "en-GB": "Background colour"
+      },
+      "Band color": {
+        "en": "Band color",
+        "en-GB": "Band colour"
+      },
+      "Before you add these to your cart, hear me out.": {
+        "en": "Before you add these to your cart, hear me out.",
+        "en-GB": "Before you add these to your basket, hear me out."
+      },
+      "Center": {
+        "en": "Center",
+        "en-GB": "Centre"
+      },
+      "Center and fill": {
+        "en": "Center and fill",
+        "en-GB": "Centre and fill"
+      },
+      "Change it anytime in Profile › My Cue Voice.": {
+        "en": "Change it anytime in Profile › My Cue Voice.",
+        "en-GB": "Change it any time in Profile › My Cue Voice."
+      },
+      "Choose words to emphasize": {
+        "en": "Choose words to emphasize",
+        "en-GB": "Choose words to emphasise"
+      },
+      "Cleaning or organizing pro": {
+        "en": "Cleaning or organizing pro",
+        "en-GB": "Cleaning or organising pro"
+      },
+      "Clothing store owner": {
+        "en": "Clothing store owner",
+        "en-GB": "Clothes shop owner"
+      },
+      "Color": {
+        "en": "Color",
+        "en-GB": "Colour"
+      },
+      "Color %@": {
+        "en": "Color %@",
+        "en-GB": "Colour %@"
+      },
+      "Color behind you": {
+        "en": "Color behind you",
+        "en-GB": "Colour behind you"
+      },
+      "Color key": {
+        "en": "Color key",
+        "en-GB": "Colour key"
+      },
+      "Color on the green or blue screen": {
+        "en": "Color on the green or blue screen",
+        "en-GB": "Colour on the green or blue screen"
+      },
+      "Colorful": {
+        "en": "Colorful",
+        "en-GB": "Colourful"
+      },
+      "Colors": {
+        "en": "Colors",
+        "en-GB": "Colours"
+      },
+      "Commercial real estate": {
+        "en": "Commercial real estate",
+        "en-GB": "Commercial property"
+      },
+      "Cozy living": {
+        "en": "Cozy living",
+        "en-GB": "Cosy living"
+      },
+      "Cue sets the frame, safe zones, teleprompter position and length goals. Fine-tune anytime.": {
+        "en": "Cue sets the frame, safe zones, teleprompter position and length goals. Fine-tune anytime.",
+        "en-GB": "Cue sets the frame, safe zones, teleprompter position and length goals. Fine-tune any time."
+      },
+      "Custom color": {
+        "en": "Custom color",
+        "en-GB": "Custom colour"
+      },
+      "Dark gray": {
+        "en": "Dark gray",
+        "en-GB": "Dark grey"
+      },
+      "Depth color": {
+        "en": "Depth color",
+        "en-GB": "Depth colour"
+      },
+      "Driver or trucker": {
+        "en": "Driver or trucker",
+        "en-GB": "Taxi, van or lorry driver"
+      },
+      "Editing runs at 60 frames per second and exports take longer. Turn it off in Control Center for smoother editing.": {
+        "en": "Editing runs at 60 frames per second and exports take longer. Turn it off in Control Center for smoother editing.",
+        "en-GB": "Editing runs at 60 frames per second and exports take longer. Turn it off in Control Centre for smoother editing."
+      },
+      "Emphasis color": {
+        "en": "Emphasis color",
+        "en-GB": "Emphasis colour"
+      },
+      "Emphasize line": {
+        "en": "Emphasize line",
+        "en-GB": "Emphasise line"
+      },
+      "Emphasized": {
+        "en": "Emphasized",
+        "en-GB": "Emphasised"
+      },
+      "Esthetician": {
+        "en": "Esthetician",
+        "en-GB": "Beauty therapist"
+      },
+      "Every word of the line in the emphasis color and size": {
+        "en": "Every word of the line in the emphasis color and size",
+        "en-GB": "Every word of the line in the emphasis colour and size"
+      },
+      "Everything I use is under 10 dollars.": {
+        "en": "Everything I use is under 10 dollars.",
+        "en-GB": "Everything I use is under £10."
+      },
+      "Exam or test prep tutor": {
+        "en": "Exam or test prep tutor",
+        "en-GB": "Exam or revision tutor"
+      },
+      "Faith, nonprofit, activism, politics": {
+        "en": "Faith, nonprofit, activism, politics",
+        "en-GB": "Faith, charity, activism, politics"
+      },
+      "Farmer or rancher": {
+        "en": "Farmer or rancher",
+        "en-GB": "Farmer or smallholder"
+      },
+      "Favorite": {
+        "en": "Favorite",
+        "en-GB": "Favourite"
+      },
+      "Favorites": {
+        "en": "Favorites",
+        "en-GB": "Favourites"
+      },
+      "Financial advisor or planner": {
+        "en": "Financial advisor or planner",
+        "en-GB": "Financial adviser or planner"
+      },
+      "Flip anytime while recording.": {
+        "en": "Flip anytime while recording.",
+        "en-GB": "Flip any time while recording."
+      },
+      "Football": {
+        "en": "Soccer",
+        "en-GB": "Football"
+      },
+      "For a video recorded in front of a green or blue screen: only the screen's color is replaced.": {
+        "en": "For a video recorded in front of a green or blue screen: only the screen's color is replaced.",
+        "en-GB": "For a video recorded in front of a green or blue screen: only the screen's colour is replaced."
+      },
+      "Free to use in the videos you make, monetized ones included.": {
+        "en": "Free to use in the videos you make, monetized ones included.",
+        "en-GB": "Free to use in the videos you make, monetised ones included."
+      },
+      "Freestyle · Add a script anytime": {
+        "en": "Freestyle · Add a script anytime",
+        "en-GB": "Freestyle · Add a script any time"
+      },
+      "Hairstylist": {
+        "en": "Hairstylist",
+        "en-GB": "Hairdresser"
+      },
+      "Healthy aging": {
+        "en": "Healthy aging",
+        "en-GB": "Healthy ageing"
+      },
+      "Heating & cooling": {
+        "en": "Heating & cooling",
+        "en-GB": "Heating & air con"
+      },
+      "Highlight color": {
+        "en": "Highlight color",
+        "en-GB": "Highlight colour"
+      },
+      "Holiday swing": {
+        "en": "Holiday swing",
+        "en-GB": "Festive swing"
+      },
+      "Holidays, gifts, recipes": {
+        "en": "Holidays, gifts, recipes",
+        "en-GB": "Christmas, gifts, recipes"
+      },
+      "House painting": {
+        "en": "House painting",
+        "en-GB": "Painting & decorating"
+      },
+      "How much humor in your videos?": {
+        "en": "How much humor in your videos?",
+        "en-GB": "How much humour in your videos?"
+      },
+      "Humor": {
+        "en": "Humor",
+        "en-GB": "Humour"
+      },
+      "If your closet is full and you have nothing to wear, start here.": {
+        "en": "If your closet is full and you have nothing to wear, start here.",
+        "en-GB": "If your wardrobe is full and you have nothing to wear, start here."
+      },
+      "Insurance agent": {
+        "en": "Insurance agent",
+        "en-GB": "Insurance broker"
+      },
+      "Length goals of earning programs: TikTok 1:00+, YouTube 8:00+": {
+        "en": "Length goals of earning programs: TikTok 1:00+, YouTube 8:00+",
+        "en-GB": "Length goals of earning programmes: TikTok 1:00+, YouTube 8:00+"
+      },
+      "Life on the job site": {
+        "en": "Life on the job site",
+        "en-GB": "Life on site"
+      },
+      "Lines with their own look: %lld · emphasized or bigger": {
+        "en": "Lines with their own look: %lld · emphasized or bigger",
+        "en-GB": "Lines with their own look: %lld · emphasised or bigger"
+      },
+      "Math": {
+        "en": "Math",
+        "en-GB": "Maths"
+      },
+      "Measure fixes light and color · Your edits stay on top": {
+        "en": "Measure fixes light and color · Your edits stay on top",
+        "en-GB": "Measure fixes light and colour · Your edits stay on top"
+      },
+      "Mom or dad creator": {
+        "en": "Mom or dad creator",
+        "en-GB": "Mum or dad creator"
+      },
+      "Monetization goals": {
+        "en": "Monetization goals",
+        "en-GB": "Monetisation goals"
+      },
+      "More removes shades of the screen that are further from its color.": {
+        "en": "More removes shades of the screen that are further from its color.",
+        "en-GB": "More removes shades of the screen that are further from its colour."
+      },
+      "Movie reviews": {
+        "en": "Movie reviews",
+        "en-GB": "Film reviews"
+      },
+      "No favorites yet. Tap ••• on a style to add it.": {
+        "en": "No favorites yet. Tap ••• on a style to add it.",
+        "en-GB": "No favourites yet. Tap ••• on a style to add it."
+      },
+      "No line has a clear word to emphasize": {
+        "en": "No line has a clear word to emphasize",
+        "en-GB": "No line has a clear word to emphasise"
+      },
+      "No problem, you can still practice. The text will scroll at a steady pace. Turn on the microphone in Settings to follow your voice.": {
+        "en": "No problem, you can still practice. The text will scroll at a steady pace. Turn on the microphone in Settings to follow your voice.",
+        "en-GB": "No problem, you can still practise. The text will scroll at a steady pace. Turn on the microphone in Settings to follow your voice."
+      },
+      "No problem, you can still practice. The text will scroll at a steady pace. Turn them on in Settings to follow your voice and record.": {
+        "en": "No problem, you can still practice. The text will scroll at a steady pace. Turn them on in Settings to follow your voice and record.",
+        "en-GB": "No problem, you can still practise. The text will scroll at a steady pace. Turn them on in Settings to follow your voice and record."
+      },
+      "No problem, you can still practice. Turn on the camera in Settings when you want to record.": {
+        "en": "No problem, you can still practice. Turn on the camera in Settings when you want to record.",
+        "en-GB": "No problem, you can still practise. Turn on the camera in Settings when you want to record."
+      },
+      "Nonprofit or NGO": {
+        "en": "Nonprofit or NGO",
+        "en-GB": "Charity or NGO"
+      },
+      "Nonprofits": {
+        "en": "Nonprofits",
+        "en-GB": "Charities"
+      },
+      "Online store owner": {
+        "en": "Online store owner",
+        "en-GB": "Online shop owner"
+      },
+      "Open houses": {
+        "en": "Open houses",
+        "en-GB": "Viewings"
+      },
+      "Organizing": {
+        "en": "Organizing",
+        "en-GB": "Organising"
+      },
+      "Outline color": {
+        "en": "Outline color",
+        "en-GB": "Outline colour"
+      },
+      "Pantry staples worth always having": {
+        "en": "Pantry staples worth always having",
+        "en-GB": "Storecupboard staples worth always having"
+      },
+      "Pediatrics": {
+        "en": "Pediatrics",
+        "en-GB": "Paediatrics"
+      },
+      "Personalize": {
+        "en": "Personalize",
+        "en-GB": "Personalise"
+      },
+      "Physical therapist": {
+        "en": "Physical therapist",
+        "en-GB": "Physiotherapist"
+      },
+      "Physical therapy": {
+        "en": "Physical therapy",
+        "en-GB": "Physiotherapy"
+      },
+      "Pick the closest. Change it anytime.": {
+        "en": "Pick the closest. Change it anytime.",
+        "en-GB": "Pick the closest. Change it any time."
+      },
+      "Pick the screen's color": {
+        "en": "Pick the screen's color",
+        "en-GB": "Pick the screen's colour"
+      },
+      "Practice with the teleprompter": {
+        "en": "Practice with the teleprompter",
+        "en-GB": "Practise with the teleprompter"
+      },
+      "Real estate": {
+        "en": "Real estate",
+        "en-GB": "Property"
+      },
+      "Real estate agent": {
+        "en": "Real estate agent",
+        "en-GB": "Estate agent"
+      },
+      "Relatable humor": {
+        "en": "Relatable humor",
+        "en-GB": "Relatable humour"
+      },
+      "Remove from favorites": {
+        "en": "Remove from favorites",
+        "en-GB": "Remove from favourites"
+      },
+      "Renews monthly at %@. Cancel anytime in Settings.": {
+        "en": "Renews monthly at %@. Cancel anytime in Settings.",
+        "en-GB": "Renews monthly at %@. Cancel any time in Settings."
+      },
+      "Renews yearly at %@. Cancel anytime in Settings.": {
+        "en": "Renews yearly at %@. Cancel anytime in Settings.",
+        "en-GB": "Renews yearly at %@. Cancel any time in Settings."
+      },
+      "Report, analyze, review, react": {
+        "en": "Report, analyze, review, react",
+        "en-GB": "Report, analyse, review, react"
+      },
+      "Resume & LinkedIn": {
+        "en": "Resume & LinkedIn",
+        "en-GB": "CV & LinkedIn"
+      },
+      "Saved in Takes · export with Pro anytime": {
+        "en": "Saved in Takes · export with Pro anytime",
+        "en-GB": "Saved in Takes · export with Pro any time"
+      },
+      "Saved · continue anytime": {
+        "en": "Saved · continue anytime",
+        "en-GB": "Saved · continue any time"
+      },
+      "Saved · counts toward your voice": {
+        "en": "Saved · counts toward your voice",
+        "en-GB": "Saved · counts towards your voice"
+      },
+      "Screen color": {
+        "en": "Screen color",
+        "en-GB": "Screen colour"
+      },
+      "Share simple ways to eat well on a budget while traveling.": {
+        "en": "Share simple ways to eat well on a budget while traveling.",
+        "en-GB": "Share simple ways to eat well on a budget while travelling."
+      },
+      "Short-term rentals": {
+        "en": "Short-term rentals",
+        "en-GB": "Short-term lets"
+      },
+      "Sneakers": {
+        "en": "Sneakers",
+        "en-GB": "Trainers"
+      },
+      "Stabilization": {
+        "en": "Stabilization",
+        "en-GB": "Stabilisation"
+      },
+      "Stabilize": {
+        "en": "Stabilize",
+        "en-GB": "Stabilise"
+      },
+      "Stabilize on all %lld clips": {
+        "en": "Stabilize on all %lld clips",
+        "en-GB": "Stabilise on all %lld clips"
+      },
+      "Stabilized": {
+        "en": "Stabilized",
+        "en-GB": "Stabilised"
+      },
+      "Style's color": {
+        "en": "Style's color",
+        "en-GB": "Style's colour"
+      },
+      "Takes the shine off the skin, keeping its color.": {
+        "en": "Takes the shine off the skin, keeping its color.",
+        "en-GB": "Takes the shine off the skin, keeping its colour."
+      },
+      "Tap a color to set it exactly (a brand’s own)": {
+        "en": "Tap a color to set it exactly (a brand’s own)",
+        "en-GB": "Tap a colour to set it exactly (a brand’s own)"
+      },
+      "Text color": {
+        "en": "Text color",
+        "en-GB": "Text colour"
+      },
+      "The highlight color changes so the word being said stands out: %@.": {
+        "en": "The highlight color changes so the word being said stands out: %@.",
+        "en-GB": "The highlight colour changes so the word being said stands out: %@."
+      },
+      "The word being said is the same color as the others: change Highlight color in Custom.": {
+        "en": "The word being said is the same color as the others: change Highlight color in Custom.",
+        "en-GB": "The word being said is the same colour as the others: change Highlight colour in Custom."
+      },
+      "The word being said is the same color as the others: pick another highlight color.": {
+        "en": "The word being said is the same color as the others: pick another highlight color.",
+        "en-GB": "The word being said is the same colour as the others: pick another highlight colour."
+      },
+      "Theater": {
+        "en": "Theater",
+        "en-GB": "Theatre"
+      },
+      "This text’s font, colors, background, shadow and glow replace your captions’ current style.": {
+        "en": "This text’s font, colors, background, shadow and glow replace your captions’ current style.",
+        "en-GB": "This text’s font, colours, background, shadow and glow replace your captions’ current style."
+      },
+      "Titles changed by hand: %lld · font, color, size": {
+        "en": "Titles changed by hand: %lld · font, color, size",
+        "en-GB": "Titles changed by hand: %lld · font, colour, size"
+      },
+      "Trucks & off-road": {
+        "en": "Trucks & off-road",
+        "en-GB": "4x4s & off-road"
+      },
+      "Uses notifications · change it anytime in Settings": {
+        "en": "Uses notifications · change it anytime in Settings",
+        "en-GB": "Uses notifications · change it any time in Settings"
+      },
+      "Veterinarian": {
+        "en": "Veterinarian",
+        "en-GB": "Vet"
+      },
+      "With these few things in your pantry, dinner is always possible.": {
+        "en": "With these few things in your pantry, dinner is always possible.",
+        "en-GB": "With these few things in the cupboard, dinner is always possible."
+      },
+      "Workplace humor": {
+        "en": "Workplace humor",
+        "en-GB": "Workplace humour"
+      },
+      "You can bring it back in Settings › Personalize.": {
+        "en": "You can bring it back in Settings › Personalize.",
+        "en-GB": "You can bring it back in Settings › Personalise."
+      },
+      "Your captions use the %@ preset. This text’s font, colors, background, shadow and glow replace it.": {
+        "en": "Your captions use the %@ preset. This text’s font, colors, background, shadow and glow replace it.",
+        "en-GB": "Your captions use the %@ preset. This text’s font, colours, background, shadow and glow replace it."
+      },
+      "Your fonts, colors and logo": {
+        "en": "Your fonts, colors and logo",
+        "en-GB": "Your fonts, colours and logo"
+      },
+      "Your own color": {
+        "en": "Your own color",
+        "en-GB": "Your own colour"
+      },
+      "Your video as you recorded it. Pick Blur, Color or Image to change what's behind you.": {
+        "en": "Your video as you recorded it. Pick Blur, Color or Image to change what's behind you.",
+        "en-GB": "Your video as you recorded it. Pick Blur, Colour or Image to change what's behind you."
+      },
+      "keeps %@'s fonts and colors": {
+        "en": "keeps %@'s fonts and colors",
+        "en-GB": "keeps %@'s fonts and colours"
+      },
+      "your Custom colors change too": {
+        "en": "your Custom colors change too",
+        "en-GB": "your Custom colours change too"
+      }
+    },
+    "InfoPlist": {
+      "NSSpeechRecognitionUsageDescription": {
+        "en": "Cue recognizes your speech on this iPhone to keep the script on the line you're reading and to turn an idea you dictate into text. Nothing leaves the device.",
+        "en-GB": "Cue recognises your speech on this iPhone to keep the script on the line you're reading and to turn an idea you dictate into text. Nothing leaves the device."
+      }
+    }
+  }
+}

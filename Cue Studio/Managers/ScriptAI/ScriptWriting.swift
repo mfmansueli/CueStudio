@@ -41,15 +41,18 @@ protocol ScriptWriting: AnyObject {
     func suggestIdeas(slots: [IdeaSlot], language: CueLanguage?, voice: CreatorVoice?, inspiration: [String]) async throws -> [ThemeIdea]
 
     /// `suggestIdeas` as whole briefs (`ThemeIdea.brief`), asked `priority` (`IdeaRequestPriority`): a prefetch never makes a script wait. They are
-    /// for `creator` (who they are, what their videos are for), when the creator said.
+    /// for `creator` (who they are, what their videos are for), when the creator said, and for `locale` (`IdeaLocale`: a regional interface's
+    /// country), nil for the language's own.
     func suggestIdeas(
-        slots: [IdeaSlot], language: CueLanguage?, voice: CreatorVoice?, creator: IdeaCreator?, inspiration: [String], priority: IdeaRequestPriority
+        slots: [IdeaSlot], language: CueLanguage?, locale: Locale?, voice: CreatorVoice?, creator: IdeaCreator?, inspiration: [String],
+        priority: IdeaRequestPriority
     ) async throws -> [ThemeIdea]
 
-    /// The concrete things `topic`'s videos can be about in `language`, for `creator`'s viewers and clear of the creator's `others` topics, for its
-    /// ideas to be made around (`IdeaIngredients`). Throws when they can't be written now; the ideas are then asked without them.
+    /// The concrete things `topic`'s videos can be about in `language` for `locale`'s people (nil: the language's own), for `creator`'s viewers and
+    /// clear of the creator's `others` topics, for its ideas to be made around (`IdeaIngredients`). Throws when they can't be written now; the ideas
+    /// are then asked without them.
     func ideaIngredients(
-        for topic: IdeaTopic, apartFrom others: [IdeaTopic], creator: IdeaCreator?, language: CueLanguage
+        for topic: IdeaTopic, apartFrom others: [IdeaTopic], creator: IdeaCreator?, language: CueLanguage, locale: Locale?
     ) async throws -> IdeaIngredients
 
     /// Why Apple Intelligence can't write in `languages` right now (a translation lists both), told before
@@ -76,9 +79,26 @@ extension ScriptWriting {
 
     /// A writer with no queue of its own (tests, the structured draft) answers every request the same way.
     func suggestIdeas(
-        slots: [IdeaSlot], language: CueLanguage?, voice: CreatorVoice?, creator: IdeaCreator?, inspiration: [String], priority: IdeaRequestPriority
+        slots: [IdeaSlot], language: CueLanguage?, locale: Locale?, voice: CreatorVoice?, creator: IdeaCreator?, inspiration: [String],
+        priority: IdeaRequestPriority
     ) async throws -> [ThemeIdea] {
         try await suggestIdeas(slots: slots, language: language, voice: voice, inspiration: inspiration)
+    }
+
+    /// For the language's own locale.
+    func suggestIdeas(
+        slots: [IdeaSlot], language: CueLanguage?, voice: CreatorVoice?, creator: IdeaCreator?, inspiration: [String], priority: IdeaRequestPriority
+    ) async throws -> [ThemeIdea] {
+        try await suggestIdeas(
+            slots: slots, language: language, locale: nil, voice: voice, creator: creator, inspiration: inspiration, priority: priority
+        )
+    }
+
+    /// For the language's own locale.
+    func ideaIngredients(
+        for topic: IdeaTopic, apartFrom others: [IdeaTopic], creator: IdeaCreator?, language: CueLanguage
+    ) async throws -> IdeaIngredients {
+        try await ideaIngredients(for: topic, apartFrom: others, creator: creator, language: language, locale: nil)
     }
 
     /// For no one in particular (the device measurements).

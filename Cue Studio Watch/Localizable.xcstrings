@@ -88,6 +88,12 @@
             "value" : "contagem regressiva"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "contagem decrescente"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -211,6 +217,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volte à tela de gravação no iPhone."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volte ao ecrã de gravação no iPhone."
           }
         },
         "sv" : {
@@ -338,6 +350,12 @@
             "value" : "Confira no iPhone se o take foi salvo."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifique no iPhone se o take foi guardado."
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -463,6 +481,12 @@
             "value" : "Confira a câmera no iPhone."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifique a câmara no iPhone."
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -583,6 +607,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não começou a gravar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não começou a gravar"
@@ -713,6 +743,12 @@
             "value" : "Confira no iPhone se o comando foi feito."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifique no iPhone se o comando foi feito."
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -833,6 +869,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluir"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Concluir"
@@ -963,6 +1005,12 @@
             "value" : "Coroa ajustando velocidade %@. Toque para soltar."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coroa a ajustar a velocidade %@. Toque para soltar."
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1083,6 +1131,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais rápido"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mais rápido"
@@ -1213,6 +1267,12 @@
             "value" : "coroa"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "coroa"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1333,6 +1393,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluir ensaio"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Concluir ensaio"
@@ -1463,6 +1529,12 @@
             "value" : "Voltar 3 linhas"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltar 3 linhas"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1583,6 +1655,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voltar"
@@ -1713,6 +1791,12 @@
             "value" : "Encerra o take no iPhone"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerra o take no iPhone"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1833,6 +1917,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerrar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encerrar"
@@ -1963,6 +2053,12 @@
             "value" : "Gravação livre"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gravação livre"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2083,6 +2179,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancelar"
@@ -2213,6 +2315,12 @@
             "value" : "Encerrando no iPhone"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A encerrar no iPhone"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2336,6 +2444,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pedindo ao iPhone"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pedir ao iPhone"
           }
         },
         "sv" : {
@@ -2463,6 +2577,12 @@
             "value" : "Verificando o iPhone"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A verificar o iPhone"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2588,6 +2708,12 @@
             "value" : "PREPARANDO"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A PREPARAR"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2708,6 +2834,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "● REC"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "● REC"
@@ -2838,6 +2970,12 @@
             "value" : "Conectando"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ligar"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2958,6 +3096,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone"
@@ -3088,6 +3232,12 @@
             "value" : "sem gravar"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sem gravar"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3208,6 +3358,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pronto"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "pronto"
@@ -3338,6 +3494,12 @@
             "value" : "ensaiando"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a ensaiar"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3461,6 +3623,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "take %lld salvo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "take %lld guardado"
           }
         },
         "sv" : {
@@ -3588,6 +3756,12 @@
             "value" : "salvando"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a guardar"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3713,6 +3887,12 @@
             "value" : "gravando, %@"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a gravar, %@"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3833,6 +4013,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último estado às %@: %@"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Último estado às %@: %@"
@@ -3963,6 +4149,12 @@
             "value" : "iPhone conectado"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone ligado"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4083,6 +4275,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indisponível agora"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indisponível agora"
@@ -4213,6 +4411,12 @@
             "value" : "OK"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4338,6 +4542,12 @@
             "value" : "Salvamento não confirmado"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take por confirmar"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4458,6 +4668,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualizar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atualizar"
@@ -4588,6 +4804,12 @@
             "value" : "Tentar de novo"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tentar de novo"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4711,6 +4933,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A gravação pode continuar no iPhone. Confira por lá."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gravação pode continuar no iPhone. Verifique por lá."
           }
         },
         "sv" : {
@@ -4838,6 +5066,12 @@
             "value" : "Abra o Cue no iPhone e escolha um roteiro ou a gravação livre."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra o Cue no iPhone e escolha um guião ou a gravação livre."
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4958,6 +5192,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepare no iPhone"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prepare no iPhone"
@@ -5088,6 +5328,12 @@
             "value" : "Gravar outro"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gravar outro"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5208,6 +5454,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take %lld · %@"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Take %lld · %@"
@@ -5338,6 +5590,12 @@
             "value" : "Take salvo"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take guardado"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5458,6 +5716,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidade %@. Toque para usar a coroa."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Velocidade %@. Toque para usar a coroa."
@@ -5588,6 +5852,12 @@
             "value" : "Mais devagar"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais devagar"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5708,6 +5978,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "velocidade"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "velocidade"
@@ -5838,6 +6114,12 @@
             "value" : "A câmera continua gravando."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A câmara continua a gravar."
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5963,6 +6245,12 @@
             "value" : "A velocidade segue sua voz."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A velocidade segue a sua voz."
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6083,6 +6371,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ler"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ler"
@@ -6213,6 +6507,12 @@
             "value" : "Pausar"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6333,6 +6633,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retomar texto"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retomar texto"
@@ -6463,6 +6769,12 @@
             "value" : "Pausar texto"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar texto"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6583,6 +6895,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leitura manual"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leitura manual"
@@ -6713,6 +7031,12 @@
             "value" : "Toque duas vezes para encerrar o take"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque duas vezes para encerrar o take"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6833,6 +7157,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque de novo para encerrar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toque de novo para encerrar"
@@ -6963,6 +7293,12 @@
             "value" : "Gravando"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gravar"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7083,6 +7419,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O iPhone começa a gravar no zero."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O iPhone começa a gravar no zero."
@@ -7213,6 +7555,12 @@
             "value" : "Ainda sem gravar"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda sem gravar"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7338,6 +7686,12 @@
             "value" : "Gravando em %lld"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gravar em %lld"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7458,6 +7812,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensaiar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ensaiar"
@@ -7588,6 +7948,12 @@
             "value" : "Gravar"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gravar"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7708,6 +8074,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manual · %@"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manual · %@"
@@ -7838,6 +8210,12 @@
             "value" : "Seguir voz"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir voz"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7961,6 +8339,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem roteiro na tela"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem guião no ecrã"
           }
         },
         "sv" : {
@@ -8088,6 +8472,12 @@
             "value" : "ROTEIRO"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GUIÃO"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8211,6 +8601,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enviando ao iPhone"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A enviar ao iPhone"
           }
         },
         "sv" : {
@@ -8338,6 +8734,12 @@
             "value" : "Salvando no iPhone"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A guardar no iPhone"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8458,6 +8860,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aguarde a confirmação."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aguarde a confirmação."
@@ -8588,6 +8996,12 @@
             "value" : "Ainda não está gravando."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não está a gravar."
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8708,6 +9122,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O estado aparece quando o iPhone responder."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O estado aparece quando o iPhone responder."
@@ -8838,6 +9258,12 @@
             "value" : "ENSAIO"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ENSAIO"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8958,6 +9384,12 @@
           }
         },
         "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem resposta"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem resposta"
@@ -9086,6 +9518,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem conexão"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem ligação"
           }
         },
         "sv" : {

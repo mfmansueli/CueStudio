@@ -89,6 +89,9 @@ final class ScriptDetailViewModel {
     let draftLearning: DraftLearningService?
     /// The takes whose post the creator confirmed (`MilestoneService`): a video posted for one network stays there when the script moves.
     let sharedTakeIDs: () -> Set<UUID>
+    /// The iPhone's own languages (`LanguageService.systemLanguages`): a script on Auto-detect is touched up in the creator's variant of its
+    /// language, as it was written (`RewriteContext.sourceVariant`).
+    let systemLanguages: () -> [String]
 
     init(
         scriptID: UUID,
@@ -106,9 +109,11 @@ final class ScriptDetailViewModel {
         voiceQuestions: VoiceQuestionScheduler? = nil,
         transition: IdeaTransitionService? = nil,
         draftLearning: DraftLearningService? = nil,
-        sharedTakeIDs: @escaping () -> Set<UUID> = { [] }
+        sharedTakeIDs: @escaping () -> Set<UUID> = { [] },
+        systemLanguages: @escaping () -> [String] = { [] }
     ) {
         self.sharedTakeIDs = sharedTakeIDs
+        self.systemLanguages = systemLanguages
         self.voiceQuestions = voiceQuestions
         self.draftLearning = draftLearning
         self.transition = transition
@@ -241,6 +246,7 @@ final class ScriptDetailViewModel {
             platform: script?.platform ?? .tiktok,
             idealRange: preset.idealRange,
             sourceLanguage: textLanguage,
+            sourceVariant: script?.language == nil ? RewriteContext.autoVariant(of: textLanguage, among: systemLanguages()) : nil,
             voice: profile.profile.voice(inLanguage: textLanguage?.languageCode?.identifier, idea: workingText),
             // What every tool keeps, as the draft did: only while "Write in my voice" is on, as for a draft (§11, A2).
             rules: profile.writesInMyVoice ? profile.profile.voice.restrictionsOnly : nil,

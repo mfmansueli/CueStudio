@@ -114,6 +114,8 @@ struct CaptionSpeechTests {
         // Chinese keeps its writing system all the way: Traditional characters never come back as Simplified.
         if language == .chineseTraditional { #expect(transcript.languageCode == "zh-Hant") }
         if language == .chineseSimplified { #expect(transcript.languageCode == "zh-Hans") }
+        // A regional variant is kept as heard: captions in the other variant of its language never reuse it.
+        if language.isRegionalVariant { #expect(transcript.languageCode == language.rawValue, "\(sample.label): \(transcript.languageCode)") }
     }
 
     /// How much of `script` the `heard` words hold, in order: by words, and for the languages written without spaces (where

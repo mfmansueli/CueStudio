@@ -148,6 +148,7 @@ nonisolated struct AIFailureReport: Equatable, Sendable {
         case .turnedOff: "turnedOff"
         case .modelPreparing: "modelPreparing"
         case .unsupportedLanguage(let language): "unsupportedLanguage(\(language.maximalIdentifier))"
+        case .cloudUndetermined: "cloudUndetermined"
         }
     }
 

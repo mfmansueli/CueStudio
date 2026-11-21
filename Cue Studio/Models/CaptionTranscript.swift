@@ -9,7 +9,8 @@ import Foundation
 /// creator's corrections never overwrite it, so a line can always be compared with what was said.
 nonisolated struct CaptionTranscript: Codable, Hashable, Sendable {
     var words: [CaptionWord]
-    /// The language it was heard in ("pt", "ja"…).
+    /// The language it was heard in ("pt", "ja"…), with its region for a regional variant heard in it ("pt-PT", "en-GB"), and
+    /// Chinese with its writing system ("zh-Hant"): `CaptionTranscriber.transcriptCode(for:code:)`.
     var languageCode: String
     /// The recording it was heard in: nil for the take itself, else a montage's other recording.
     var sourceID: UUID?

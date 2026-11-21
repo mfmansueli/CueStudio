@@ -43,6 +43,17 @@ struct CleanUpAnalyzerTests {
         #expect(!found[2].isSure)
     }
 
+    /// A take heard in a regional variant ("pt-PT", "en-GB") has its language's hesitations and restarts, and Clean up says it heard
+    /// the language.
+    @Test func aTakeHeardInARegionalVariantFindsItsLanguagesFillers() {
+        for (code, filler, word) in [("pt-PT", "hum,", "hoje"), ("en-GB", "um,", "today"), ("es-MX", "eh,", "hoy"), ("pt", "hum,", "hoje")] {
+            let transcript = TakeTranscript(words: said([("Então", 0), (filler, 0.25), (word, 0.5)]), languageCode: code)
+            let findings = CleanUpAnalyzer.findings(pauses: PauseDetection(hearing: .clear, pauses: []), transcript: transcript)
+            #expect(findings.suggestions.map(\.kind).contains(.filler), "\(code)")
+            #expect(findings.hearing == CleanUpHearing(wordsLanguage: String(code.prefix(2))), "\(code)")
+        }
+    }
+
     @Test func aNewAnalysisKeepsTheCreatorsDecisions() {
         var kept = CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 1, end: 2), confidence: 0.95)
         kept.status = .kept

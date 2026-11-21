@@ -722,6 +722,9 @@ ajuda um idioma, então o idioma vem antes). Escrever à mão, importar, telepro
   (`LanguageCapabilityService`). **Script Language:** "Apple Intelligence can’t draft in it yet" embaixo de cada idioma que o modelo não escreve (só
   esse motivo; sem IA nenhum idioma é marcado), e o rodapé da seção acrescenta "Apple Intelligence can’t draft in {idioma} yet." quando o escolhido é um
   deles. Teste de UI: `-uiTestAIUnavailable <language|device|off|preparing|cue>` (+ `-uiTestScriptLanguage th-TH`).
+- **Variantes regionais** (pt-PT, es-MX, en-GB, fr-CA; 21/11/2026): as mesmas mensagens, com o nome da variante ("Apple Intelligence can’t draft in
+  Português (Portugal) yet."); nunca pt-BR no lugar de pt-PT. Uma consulta ao Private Cloud Compute que não responde não vira "não escreve neste
+  idioma": a rota não é usada desta vez e, se o aparelho também não escreve, a mensagem é a de demora ("…taking too long. Try again in a moment.").
 
 ## 9. Compartilhar: o que cada estado afirma
 
@@ -754,7 +757,7 @@ contorno de 1,7 e um detalhe sólido do app: o ponto de gravação, a linha de l
 o pincel do Personalize, o cadeado da política…), em azulejo de 32 pt raio 9 com degradê e um fio de luz no topo, em três famílias: **amarelo** para o
 que grava (Recording, Prompter, Remote), **violeta** para a IA (My Cue Voice, Personalize), **cinza** para o resto, e Cue Pro em azulejo amarelo cheio
 (`Palette.Settings`, medidos em `PaletteContrastTests`). Páginas: Recording, Prompter, Remote, Personalize (céu §5, Getting started §32; os 5 ícones e as regras de marco do
-app, não as do protótipo; **Hidden suggestions**, só enquanto há uma: as ferramentas de "Don’t suggest this", cada uma com **Show again**, §27), Language & Region (idioma do app abre os Ajustes; Voice following e Script language são menus), Notifications (§27), Privacy &
+app, não as do protótipo; **Hidden suggestions**, só enquanto há uma: as ferramentas de "Don’t suggest this", cada uma com **Show again**, §27), Language & Region (idioma do app abre os Ajustes; Voice following e Script language são menus; abaixo), Notifications (§27), Privacy &
 AI data (**Apple Intelligence** é a chave de todos os recursos de IA: `PrivacyPreferencesService` → `ScriptWriting.isEnabled`; **Help improve Cue**
 ("Usage data and crash reports, never videos or scripts") é o único controle do Analytics e do Crashlytics (decisão do dono, 09/11/2026): começa
 desligado, o Info.plist deixa as duas coletas desligadas desde o primeiro lançamento (`FIREBASE_ANALYTICS_COLLECTION_ENABLED`,
@@ -859,6 +862,17 @@ do mundo ao tocar; o chip escolhido ganha o tom e a borda dessa cor e um oval de
 (`StarRibbon`) e pousa na órbita com um anel (sem linha, faíscas nem cruzes); o núcleo pulsa, o planeta aparece (×1,9 → 1), a órbita desenha
 (1,4–2,7 s), o nome chega (`TopicBirth`, `TopicBirthPainter`). Hápticos: `HapticPatterns.topicFlight`. As cores seguem a ordem de escolha (1ª quente,
 2ª menta, 3ª rosa; dono, 02/11/2026), não o assunto. Detalhes do capítulo em §18.
+
+**Language & Region** (variantes regionais, 21/11/2026; `LOCALIZATION.md` §1): a linha **App language** diz o nome da interface que está
+rodando: "Português (Brasil)", "Português (Portugal)", "English (United Kingdom)", "Français (Canada)", "Español (Latinoamérica)" (o es-419, como
+os Ajustes do iOS), e "English", "Español", "Français" para as interfaces sem região (servem Irlanda, Canadá, Suíça…); "iPhone Language" enquanto o
+Cue segue o iPhone; o toque abre os Ajustes do iPhone. **Voice Following** e **Script Language** seguem no `Menu` nativo: "Same as script" /
+"Auto-detect" e os 24 idiomas pelo próprio nome, cada variante logo abaixo do seu idioma e as duas com a região: English (United States) / English
+(United Kingdom), Español (España) / Español (México), Português (Brasil) / Português (Portugal), Français (France) / Français (Canada); os outros 16
+só com o nome, com as notas de sempre embaixo. Nomes longos quebram linha, nunca são cortados (a linha "Spoken language" das legendas automáticas
+aceita 2 linhas). Uma variante escolhida continua escolhida depois de reabrir. Os mesmos nomes nas listas de idioma das legendas e no Script Language
+do roteiro; a tradução das legendas lista só os idiomas base. Testes: `LanguageRegionUITests` (a ordem nos menus, persistência, cada linha no seu
+papel, as palavras de Portugal e da Grã-Bretanha; um caso no `UISmoke`).
 
 ## 11. Exportações grátis acabando (`09` "Free exports running out")
 
@@ -1864,7 +1878,9 @@ nada de história, resultado, número ou tendência inventados).
   nos dois roteiristas). **Para quem** (`IdeaCreator`, dono 03/11/2026): o tipo de criador e o que os vídeos buscam vão em todo pedido de ideias, com
   a voz ligada ou não ("The creator is a lawyer who… Their videos aim to win new clients…, and the ideas serve that."), nos ingredientes e na
   edição. **Ingredientes** (`IdeaIngredients`, `IdeaIngredientStore`): o Private Cloud Compute lista uma vez por semana, por tema, idioma e para quem,
-  crenças, erros, momentos e coisas do dia a dia do país do criador, longe dos outros temas dele; cada vaga sem ligação ganha um assunto deles, em
+  crenças, erros, momentos e coisas do dia a dia do país do criador (numa interface regional, o da variante que o iPhone lista, es-AR: Argentina,
+senão o da interface, es-419: México; uma rota que não escreve esse locale recebe o idioma sem país, nunca "Espanha" para o es-419: `IdeaLocale`),
+longe dos outros temas dele; cada vaga sem ligação ganha um assunto deles, em
   rodízio. **Mistura** (`IdeaSlot`, dono 03/11/2026: "uns 4 de 12"): em cada lote de 6, 2 vagas juntam dois temas do criador (os pares se revezam,
   nos ângulos em que eles se encontram melhor), 1 fica aberta, sem assunto, e as que ficam sem assunto passam pelos subtemas escolhidos, um por
   vez (`IdeaSlot.focusing`); fora disso cada ideia fica no próprio tema (antes, 4 em 48 misturavam sem querer; com os ingredientes longe dos outros
@@ -1874,7 +1890,8 @@ nada de história, resultado, número ou tendência inventados).
   antes a 7 depois; sem região, nenhuma), uma vaga a cada dois lotes é sobre ela; nos outros, uma continua um dos 3 vídeos compartilhados mais novos; a
   cada três, uma responde a próxima pergunta depois de um comentário já respondido. Nunca o lote inteiro. **Ideias de partida:** primeiro as ligadas (a
   data chegando, os 2 vídeos mais novos), depois 6 escritas por tema nos 10 temas antigos e a **biblioteca** (`IdeaLibrary`, ~40 por tema nos 34 temas e nos 20
-  idiomas, o espanhol em dois pacotes: `es` nas palavras da Espanha e `es-419` nas da América Latina; 28.415 ideias e 10,0 MB dentro do app, escritas uma vez pela Ultra AI nativamente em cada idioma: os 10 temas antigos em 01/11/2026,
+  idiomas, o espanhol em dois pacotes, `es` nas palavras da Espanha e `es-419` nas da América Latina, e pacotes próprios de `pt-PT`, `en-GB` e `fr-CA` nas
+palavras da região, cujas ideias levam a variante ao rascunho; 28.415 ideias e 10,0 MB dentro do app, escritas uma vez pela Ultra AI nativamente em cada idioma: os 10 temas antigos em 01/11/2026,
   ~US$ 17 em 100 chamadas do iPhone; os 24 novos em 03/11/2026, ~US$ 41 em 240 chamadas do Mac, `tools/ideas/write_library.py`, a mesma chamada
   sem ocupar o iPhone; tudo dos créditos do Google; filtradas por idioma, ideia fraca, repetida e porcentagem: `IdeaLibraryDeviceTests`, `tools/ideas/collect_library.py`,
   `IdeaLibraryBuildTests`; como nos roteiros, é um rascunho: cena imaginada em primeira pessoa pode, número, estudo, credencial ou resultado inventado
@@ -2742,6 +2759,11 @@ Prévia e exportação passam pelo mesmo compositor (`CueVideoCompositor`), ent�
   `QuickEditLanguageTests/aLanguagePickedUnlikeTheScriptsIsCheckedAgainstIt`, `CaptionBuilderTests/wordsSpreadOverTheSpeechMakeWholeLines`;
   aparelho `SpokenLanguageDeviceTests` e `CaptionSpeechTests`, com a voz do sistema ou de pessoas (`TEST_RUNNER_CUE_SPEECH_VOICE`);
   `CaptionSpeechTests` também grava o que ouviu para o replay (`tools/speech/heard_fixture.py`).
+- **Variantes regionais** (21/11/2026): uma variante escolhida (pt-PT, es-MX, en-GB, fr-CA) é ouvida só nela, nunca na outra do idioma; em Auto, a
+  variante que o iPhone lista é ouvida primeiro e a base depois, então um vídeo nunca fica sem legenda porque falta o modelo de uma variante. A
+  transcrição guarda a região em que foi ouvida (`pt-PT`, como `zh-Hant`): legendas em pt-BR nunca reaproveitam uma ouvida em pt-PT, e vice-versa;
+  Clean up e a tradução das legendas leem o idioma sozinho. Testes: `QuickEditLanguageTests`, `SpeechLanguageRequestTests`, `SpeechLocaleResolverTests`;
+  leituras de pessoas em en-GB (OpenSLR 83), pt-PT e fr-CA (Common Voice 27.0) em `Fixtures/Speech/Human`.
 
 ## 42. Desempenho medido no iPhone (22 de outubro de 2026)
 
@@ -4009,7 +4031,11 @@ A chamada de encaixe (`UltraScriptService.fit`, `UltraFitRequest`, `UltraInstruc
 da faixa: o roteiro polido, a rede, a faixa ideal em palavras e o jeito de falar; volta só o texto (JSON `{"script"}`), mantém as ressalvas que o
 polimento pôs, a primeira frase, quem fala e o fim, e corrige as contagens ("cinco passos") do que saiu. Medido no iPhone (29/10/2026, 13 roteiros de
 300–480 palavras, TikTok 60–90 s): pôs os 13 entre 72 e 89 s (juiz: 8 para gravar como estão, 5 com ajustes pequenos, 0 para refazer;
-`research_notes/Ultra AI/fit-q1*.json`). "What Ultra AI sends" mostra essa chamada como o passo 4.
+`research_notes/Ultra AI/fit-q1*.json`). "What Ultra AI sends" mostra essa chamada como o passo 4, com o idioma e as regras do pedido.
+**Variantes regionais** (21/11/2026): rascunho, conferência e polimento nomeiam a variante como nomeiam um idioma ("Portuguese (Portugal)"); o encaixe
+ganha a linha "Language: Portuguese (Portugal); keep its spelling, vocabulary and form of address." só quando a região do locale não é a do próprio
+idioma (pt-PT, en-GB, es-AR; nunca pt-BR, es-ES, en-US, fr-FR); o espanhol fora da Espanha tem a sua linha de tratamento no polimento (uma forma no
+singular, tú, vos ou usted, sem misturar; ustedes para o grupo; nunca vosotros; revisão de um agente da Cidade do México). O servidor não mudou.
 
 
 **Limite do laboratório:** 1.000 chamadas neste iPhone (autorizadas pelo dono: 30, 80 e 300 em 29/10/2026 para medir e melhorar a qualidade; 1.000 em 31/10 para medir o custo em todos os idiomas e baratear sem perder qualidade, cerca de USD 23 no máximo),

@@ -103,7 +103,7 @@ final class TakeEditService: TakeEditing {
         var request = language
         if candidates.count > 1 {
             progress(.findingLanguage)
-            if let spoken = try await spokenLanguage(in: audio, among: candidates) { request = .language(spoken) }
+            if let spoken = try await spokenLanguage(in: audio, among: candidates) { request = language.hearing(spoken) }
         }
         let heard: TakeTranscript
         do {

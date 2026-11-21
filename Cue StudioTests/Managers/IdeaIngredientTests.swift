@@ -222,13 +222,16 @@ struct IdeaIngredientTests {
 
     // MARK: - The ideas
 
-    private func service(writer: FakeScriptWriter, defaults: TestDefaults, clock: Clock) -> IdeaSuggestionService {
+    private func service(
+        writer: FakeScriptWriter, defaults: TestDefaults, clock: Clock, language: CueLanguage = .portugueseBrazil, ideaLocale: Locale? = nil
+    ) -> IdeaSuggestionService {
         let profile = CreatorProfileService(defaults: defaults.defaults)
         var created = profile.profile
         created.niches = [.finance]
         profile.profile = created
         return IdeaSuggestionService(
-            writer: writer, profile: profile, interfaceLanguage: { .portugueseBrazil }, now: { clock.date }, defaults: defaults.defaults
+            writer: writer, profile: profile, interfaceLanguage: { language }, ideaLocale: { ideaLocale }, now: { clock.date },
+            defaults: defaults.defaults
         )
     }
 
@@ -243,10 +246,28 @@ struct IdeaIngredientTests {
         #expect(writer.ingredientRequests.map(\.topic) == [Niche.finance.promptName])
         #expect(writer.ingredientRequests.first?.language == .portugueseBrazil)
         #expect(writer.ingredientRequests.first?.others.isEmpty == true, "one topic: nothing to keep clear of")
+        #expect(writer.ingredientLocales == [nil] && writer.suggestionLocales.allSatisfy { $0 == nil }, "the language's own, as always")
         let slots = writer.suggestionRequests.first?.slots ?? []
         #expect(slots.filter { $0.subject != nil }.count == slots.count - IdeaSlot.openPerBatch, "one is left open, one topic joins none")
         await service.refill()
         #expect(writer.ingredientRequests.count == 1, "kept for the week")
+    }
+
+    /// An es-419 interface on an Argentinian iPhone: the ingredients and the ideas are asked for Argentina, and kept apart from Spain's.
+    @Test func aRegionalInterfacesIdeasAreAskedForTheCreatorsCountry() async {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let clock = Clock()
+        let writer = FakeScriptWriter()
+        writer.ingredients = Self.sample
+        let service = service(writer: writer, defaults: defaults, clock: clock, language: .spanish, ideaLocale: Locale(identifier: "es-AR"))
+        await service.refill()
+        #expect(writer.ingredientLocales.map { $0?.identifier(.bcp47) } == ["es-AR"])
+        #expect(writer.suggestionLocales.first??.identifier(.bcp47) == "es-AR")
+        // Spain's interface on the same iPhone has its own ingredients: Argentina's aren't reused for it.
+        let spain = self.service(writer: writer, defaults: defaults, clock: clock, language: .spanish, ideaLocale: Locale(identifier: "es-ES"))
+        await spain.refill()
+        #expect(writer.ingredientLocales.map { $0?.identifier(.bcp47) } == ["es-AR", nil])
     }
 
     @Test func withoutPrivateCloudComputeTheIdeasAreAskedAsBeforeAndTheTopicIsNotAskedAgainAtOnce() async {

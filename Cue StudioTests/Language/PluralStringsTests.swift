@@ -66,7 +66,7 @@ struct PluralStringsTests {
                 #expect(!text.contains("%"), "\(language) left a placeholder: \(text)")
             }
         }
-        if language != .english {
+        if language.base != .english {
             #expect(Self.counts(2, in: language) != Self.counts(2, in: .english), "\(language) reads as English")
         }
     }

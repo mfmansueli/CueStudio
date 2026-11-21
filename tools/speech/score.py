@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[2]
 FIX = ROOT / "Cue StudioTests/Fixtures/Speech"
 HANS = Path(__file__).with_name("hans.swift")
 CHARS = {"ja-JP", "zh-CN", "zh-TW", "th-TH", "ko-KR"}
-CASES = {"english": "en-US", "spanish": "es-ES", "portugueseBrazil": "pt-BR", "french": "fr-FR", "german": "de-DE",
+CASES = {"english": "en-US", "englishUK": "en-GB", "spanish": "es-ES", "spanishMexico": "es-MX", "portugueseBrazil": "pt-BR",
+         "portuguesePortugal": "pt-PT", "french": "fr-FR", "frenchCanada": "fr-CA", "german": "de-DE",
          "italian": "it-IT", "japanese": "ja-JP", "korean": "ko-KR", "chineseSimplified": "zh-CN", "hindi": "hi-IN",
          "indonesian": "id-ID", "arabic": "ar-SA", "turkish": "tr-TR", "thai": "th-TH", "vietnamese": "vi-VN",
          "chineseTraditional": "zh-TW", "dutch": "nl-NL", "swedish": "sv-SE", "danish": "da-DK", "norwegian": "nb-NO"}

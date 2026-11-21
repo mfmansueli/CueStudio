@@ -13,8 +13,11 @@ nonisolated struct UltraFitRequest: Hashable, Sendable {
     let platform: Platform
     let range: ClosedRange<TimeInterval>
     var voice: CreatorVoice?
-    /// The script's language, for cleaning the answer.
+    /// The script's language, for cleaning the answer and the pace of its words: its variant when it has one ("pt-PT", "en-AU").
     var language: Locale.Language?
+    /// The language named to the model ("Portuguese (Portugal)"), only for a variant that isn't its language's own (`init(fitting:of:range:)`):
+    /// the draft and the polish were told it, and a cut that slips into the base's spelling would undo them. Nil keeps the fit as it was.
+    var languageName: String?
     /// The brief of a sponsored ad being fitted: the cut keeps the disclosure, the brand's line, the link and the code (`brandKeepLines`).
     var brand: BrandBrief?
     /// What "What Cue sends" shows for the script's word count (its preview has a placeholder for a script); nil counts the script.
@@ -32,7 +35,8 @@ nonisolated struct UltraFitRequest: Hashable, Sendable {
     }
 
     private var sections: [String] {
-        var setting = ["Platform: \(platform.promptName)."]
+        var setting = languageName.map { ["Language: \($0); keep its spelling, vocabulary and form of address."] } ?? []
+        setting.append("Platform: \(platform.promptName).")
         if PlatformRegister(platform) == .professional { setting.append("Register: professional (no slang, no swearing, no emojis).") }
         let now = ReadTime.wordCount(in: script)
         setting.append(
@@ -50,5 +54,21 @@ nonisolated struct UltraFitRequest: Hashable, Sendable {
         if let brand { sections.append(ScriptPromptBuilder.brandKeepLines(brand).joined(separator: "\n")) }
         sections.append("Script to fit:\n\"\"\"\n\(script)\n\"\"\"")
         return sections
+    }
+}
+
+extension UltraFitRequest {
+    /// The fit of `script`, written for `request`, into `range`: its platform, voice (or rules), brand and language as the draft and the polish
+    /// had them. A request in a variant (a picked one, like Português (Portugal), or the iPhone's own on Auto-detect, like en-AU) names it;
+    /// one in its language's own locale (pt-BR, es-ES, en-US, fr-FR, or no variant) sends what it always sent.
+    init(fitting script: String, of request: ScriptRequest, range: ClosedRange<TimeInterval>, countShown: String? = nil) {
+        let variant = request.languageVariant ?? request.language?.locale
+        self.init(
+            script: script, platform: request.platform, range: range, voice: request.voice ?? request.rules,
+            language: variant?.language, brand: request.brand, countShown: countShown
+        )
+        if let language = request.language, let region = variant?.region, region != language.base.locale.region {
+            languageName = ScriptPromptBuilder.languageName(language, variant: request.languageVariant)
+        }
     }
 }

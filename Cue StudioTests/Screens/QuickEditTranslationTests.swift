@@ -154,5 +154,7 @@ struct QuickEditTranslationTests {
         // The fake heard English.
         #expect(!scenario.viewModel.captions.translationTargets.contains(.english))
         #expect(scenario.viewModel.captions.translationTargets.contains(.japanese))
+        // Captions are translated into languages, never into a regional variant of one.
+        #expect(!scenario.viewModel.captions.translationTargets.contains { $0.isRegionalVariant })
     }
 }
