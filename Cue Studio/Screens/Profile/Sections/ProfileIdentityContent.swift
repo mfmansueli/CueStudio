@@ -6,7 +6,7 @@
 import SwiftUI
 
 /// The Profile's first card (9.1; owner's redesign, 21/10/2026, kept short: "too much written"), on the solid surface of the others: the
-/// photo in a ring of their universe's light, breathing; the name; "@handle · what you make", or, when there is neither, one yellow
+/// photo in a spaceship's window framed by their universe's light, breathing; the name; "@handle · what you make", or, when there is neither, one yellow
 /// invitation ("+ Add a username"), and a chevron at its end, as Your universe's below: the whole card opens Edit Profile (the owner took the
 /// Edit button off, 30/10/2026). An empty profile (no name, username, photo or type) is the photo, "Your name" and "Set up your profile". The
 /// long-press menu shows the same card.
@@ -91,14 +91,19 @@ struct ProfileIdentityContent: View {
 
     // MARK: - Parts
 
-    /// The photo in a ring of their universe's light, breathing slowly.
+    /// The window's frame, 3 pt outside the glass and with its corners: the ring of their universe's light.
+    private var ring: RoundedRectangle {
+        RoundedRectangle(cornerRadius: ProfileAvatar.cornerRadius(for: Self.avatar) + 3, style: .continuous)
+    }
+
+    /// The photo in a window framed by their universe's light, breathing slowly.
     private var avatar: some View {
         let glow = Color(hex: personalization.coreColor.glow.hex)
         return AmbientTimeline { ambient in
             let breath = reduceMotion ? 0.5 : (1 + sin(ambient.seconds / 3.6 * 2 * .pi)) / 2
             ProfileAvatar(profile: profile, size: Self.avatar)
                 .padding(3)
-                .overlay(Circle().strokeBorder(isEmpty ? Palette.separator : glow, lineWidth: 2))
+                .overlay(ring.strokeBorder(isEmpty ? Palette.separator : glow, lineWidth: 2))
                 .shadow(color: isEmpty ? .clear : glow.opacity(0.25 + 0.25 * breath), radius: 10 + 8 * breath)
         }
         .frame(width: Self.avatar + 6, height: Self.avatar + 6)

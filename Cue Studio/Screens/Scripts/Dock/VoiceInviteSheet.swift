@@ -25,7 +25,7 @@ struct VoiceInviteSheet: View {
             ScrollView {
                 VStack(spacing: 22) {
                     header
-                    VoiceMeter(strength: profile.profile.voiceStrength, level: profile.profile.voiceLevel)
+                    VoiceMeter(strength: profile.profile.voiceStrength)
                         .padding(.horizontal, 4)
                     VStack(spacing: 10) {
                         benefit("Your style: how you talk, your energy, your words", systemImage: "waveform", order: 0)

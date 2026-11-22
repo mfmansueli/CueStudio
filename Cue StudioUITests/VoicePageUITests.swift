@@ -13,10 +13,11 @@ final class VoicePageUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    func testTheProfileCardShowsTheMeterTheSentenceAndTheNextQuestion() {
+    /// The meter and the next question, with no list of the answers (the owner, 22/11/2026: they live on the page).
+    func testTheProfileCardShowsTheMeterAndTheNextQuestion() {
         let app = setUpVoice()
         XCTAssertTrue(app.element("voice.meter").exists)
-        XCTAssertTrue(app.element("profile.voiceSentence").exists)
+        XCTAssertFalse(app.element("profile.voiceSentence").exists)
         XCTAssertTrue(app.element("profile.voiceNext").exists)
         capture(app, "9.1_profile_voice")
     }
@@ -37,11 +38,15 @@ final class VoicePageUITests: XCTestCase {
         app.scroll(to: preview)
         XCTAssertTrue(preview.exists)
         XCTAssertTrue(app.element("voicePage.sends").exists)
-        // Under them, "Clear my answers" (the owner, 03/11/2026).
+        // Under them, "Clear my answers" (the owner, 03/11/2026), confirmed like Settings' Reset my setup (the owner, 22/11/2026).
         let clear = app.element("voicePage.clear")
         app.scroll(to: clear)
         XCTAssertTrue(clear.exists)
         capture(app, "9.3_my_cue_voice")
+        clear.tap()
+        XCTAssertTrue(app.buttons["voicePage.confirmClear"].exists(within: 3))
+        app.buttons["actionSheet.cancel"].tap()
+        XCTAssertTrue(app.buttons["voicePage.confirmClear"].waitForNonExistence(timeout: 3))
     }
 
     /// "Also true about me" (the owner's item 7): a note added here shows on the page, and a tap on its ✕ takes it away.
@@ -290,7 +295,7 @@ final class VoicePageUITests: XCTestCase {
         app.buttons["voiceSetup.saveButton"].tap()
         app.buttons["voiceSetup.tone.casual"].tap()
         app.buttons["voiceSetup.saveButton"].tap()
-        XCTAssertTrue(app.element("profile.voiceSentence").exists(within: 5))
+        XCTAssertTrue(app.buttons["profile.editVoice"].exists(within: 5))
         return app
     }
 

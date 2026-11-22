@@ -127,6 +127,8 @@ nonisolated enum DefaultsKey {
     static let queueExplainerShown = "queueExplainerShown"
     /// How many videos each planet had when "Your universe" was last open (`[String: Int]`, "2026.tiktok"): the planets grow from there.
     static let seenPlanetCounts = "seenPlanetCounts"
+    /// The networks whose planet the Profile's small universe has already shown (`[String]`, "2026.tiktok"): a new one is born on the card.
+    static let profileSeenNetworks = "profileSeenNetworks"
     static let celebratedMilestones = "celebratedMilestones"
     /// "Your stars" (up to 50, and how many were ever added), which earlier versions kept: only "Delete my Cue data" still removes them.
     static let skyMemory = "skyMemory"

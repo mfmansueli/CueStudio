@@ -5,8 +5,10 @@
 
 import SwiftUI
 
-/// A small astronaut for what has no name or photo yet (the empty profile): a pale helmet with a dark visor, a glint on the glass, a collar and a
-/// suit, an antenna with a yellow light, and two stars beside it, in the colours of the universe. Drawn in a 100 × 100 space, so it scales to any size.
+/// The astronaut seen through the avatar's window while the profile has no name or photo (owner's pick A, 22/11/2026): deep space lit from the
+/// top left with four specks of starlight, and the astronaut whole down to the shoulders, which run off the foot of the window: a suit with two
+/// seams and a chest panel with two lights, a collar, a pale helmet with ear pods, a dark visor with a glint and a gold star on its glass, an
+/// antenna with a yellow light. Drawn in a 100 × 100 space that it fills, so it scales to any window.
 struct AstronautMark: View {
     var body: some View {
         Canvas { context, size in
@@ -20,56 +22,93 @@ struct AstronautMark: View {
     }
 
     private static func draw(in layer: inout GraphicsContext) {
-        let suit = Gradient(colors: [Palette.Flight.coreMid, Palette.Flight.coreEdge])
-        // Two stars beside it.
-        for (point, radius) in [(CGPoint(x: 16, y: 26), 1.6), (CGPoint(x: 86, y: 52), 1.3)] {
-            let star = CGRect(x: point.x - radius, y: point.y - radius, width: radius * 2, height: radius * 2)
-            layer.fill(Path(ellipseIn: star), with: .color(Palette.Universe.starCream.opacity(0.9)))
-        }
-        // The antenna and its light.
-        var antenna = Path()
-        antenna.move(to: CGPoint(x: 66, y: 19))
-        antenna.addLine(to: CGPoint(x: 73, y: 8))
-        layer.stroke(antenna, with: .color(Palette.Flight.lilac), style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
-        layer.drawLayer { glow in
-            glow.addFilter(.shadow(color: Palette.acc.opacity(0.9), radius: 3))
-            glow.fill(Path(ellipseIn: CGRect(x: 69.8, y: 4.8, width: 6.4, height: 6.4)), with: .color(Palette.acc))
-        }
-        // The suit, behind the helmet: shoulders, a chest panel with two lights.
-        let shoulders = Path(roundedRect: CGRect(x: 22, y: 70, width: 56, height: 40), cornerRadius: 18)
-        layer.fill(shoulders, with: .linearGradient(suit, startPoint: CGPoint(x: 50, y: 70), endPoint: CGPoint(x: 50, y: 110)))
-        layer.fill(Path(roundedRect: CGRect(x: 39, y: 82, width: 22, height: 11), cornerRadius: 4), with: .color(Palette.Flight.lensRingDark.opacity(0.6)))
-        layer.fill(Path(ellipseIn: CGRect(x: 44, y: 85.5, width: 4, height: 4)), with: .color(Palette.acc))
-        layer.fill(Path(ellipseIn: CGRect(x: 52, y: 85.5, width: 4, height: 4)), with: .color(Palette.Flight.lilac))
-        // The collar.
-        layer.stroke(
-            Path(ellipseIn: CGRect(x: 33, y: 63, width: 34, height: 12)), with: .color(Palette.Flight.lilac.opacity(0.8)), lineWidth: 2.4
-        )
-        // The helmet, lit from the top left.
-        let helmet = Path(ellipseIn: CGRect(x: 19, y: 14, width: 62, height: 62))
+        drawSpace(in: &layer)
+        drawSuit(in: &layer)
+        drawHelmet(in: &layer)
+    }
+
+    /// The space behind the astronaut and its specks of light.
+    private static func drawSpace(in layer: inout GraphicsContext) {
+        let space = Gradient(stops: [
+            .init(color: Palette.Universe.windowSpaceLight, location: 0),
+            .init(color: Palette.Universe.windowSpaceMid, location: 0.45),
+            .init(color: Palette.Universe.windowSpaceDeep, location: 1),
+        ])
         layer.fill(
-            helmet,
-            with: .radialGradient(
-                Gradient(colors: [.white, Palette.Flight.coreMid, Palette.Flight.coreEdge]), center: CGPoint(x: 38, y: 32), startRadius: 0, endRadius: 56
-            )
+            Path(CGRect(x: 0, y: 0, width: 100, height: 100)),
+            with: .radialGradient(space, center: CGPoint(x: 30, y: 22), startRadius: 0, endRadius: 90)
         )
-        layer.stroke(helmet, with: .color(Palette.Flight.lilac.opacity(0.7)), lineWidth: 1.6)
-        // The visor and the light on its glass.
-        let visor = Path(roundedRect: CGRect(x: 29, y: 33, width: 42, height: 29), cornerRadius: 14)
+        let specks: [(CGPoint, CGFloat, Double)] = [
+            (CGPoint(x: 13, y: 17), 1.3, 1), (CGPoint(x: 86, y: 28), 1, 1), (CGPoint(x: 90, y: 60), 0.8, 0.7), (CGPoint(x: 9, y: 55), 0.8, 0.6),
+        ]
+        for (point, radius, opacity) in specks {
+            layer.fill(disc(point, radius), with: .color(Palette.Universe.starCream.opacity(opacity)))
+        }
+    }
+
+    /// The shoulders to the foot of the window, the seams, the chest panel and the collar.
+    private static func drawSuit(in layer: inout GraphicsContext) {
+        var suit = Path()
+        suit.move(to: CGPoint(x: 12, y: 100))
+        suit.addLine(to: CGPoint(x: 12, y: 90))
+        suit.addCurve(to: CGPoint(x: 36, y: 69), control1: CGPoint(x: 12, y: 76), control2: CGPoint(x: 22, y: 70))
+        suit.addLine(to: CGPoint(x: 64, y: 69))
+        suit.addCurve(to: CGPoint(x: 88, y: 90), control1: CGPoint(x: 78, y: 70), control2: CGPoint(x: 88, y: 76))
+        suit.addLine(to: CGPoint(x: 88, y: 100))
+        suit.closeSubpath()
+        let cloth = Gradient(colors: [Palette.Flight.coreMid, Palette.Universe.suitShade])
+        layer.fill(suit, with: .linearGradient(cloth, startPoint: CGPoint(x: 50, y: 69), endPoint: CGPoint(x: 50, y: 100)))
+        var seams = Path()
+        seams.move(to: CGPoint(x: 27, y: 77))
+        seams.addCurve(to: CGPoint(x: 26, y: 100), control1: CGPoint(x: 25, y: 85), control2: CGPoint(x: 25, y: 93))
+        seams.move(to: CGPoint(x: 73, y: 77))
+        seams.addCurve(to: CGPoint(x: 74, y: 100), control1: CGPoint(x: 75, y: 85), control2: CGPoint(x: 75, y: 93))
+        layer.stroke(seams, with: .color(Palette.Flight.lilac.opacity(0.55)), lineWidth: 1.4)
+        layer.fill(Path(roundedRect: CGRect(x: 40, y: 80, width: 20, height: 12), cornerRadius: 4), with: .color(Palette.Flight.lensRingDark.opacity(0.55)))
+        layer.fill(disc(CGPoint(x: 45.5, y: 86), 2), with: .color(Palette.acc))
+        layer.fill(disc(CGPoint(x: 54.5, y: 86), 2), with: .color(Palette.Flight.lilac))
+        let collar = Path(ellipseIn: CGRect(x: 33, y: 63, width: 34, height: 11))
+        layer.fill(collar, with: .color(Palette.Universe.suitCollar))
+        layer.stroke(collar, with: .color(Palette.Flight.lilac), lineWidth: 1.4)
+    }
+
+    /// The antenna and its light, the ear pods, the helmet lit from the top left, and the visor with its glint and star.
+    private static func drawHelmet(in layer: inout GraphicsContext) {
+        var antenna = Path()
+        antenna.move(to: CGPoint(x: 64, y: 20.5))
+        antenna.addLine(to: CGPoint(x: 70, y: 9))
+        layer.stroke(antenna, with: .color(Palette.Flight.lilac), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+        layer.fill(disc(CGPoint(x: 70.5, y: 8), 6), with: .color(Palette.acc.opacity(0.28)))
+        layer.fill(disc(CGPoint(x: 70.5, y: 8), 3), with: .color(Palette.acc))
+        for x in [21.0, 73.0] {
+            layer.fill(Path(roundedRect: CGRect(x: x, y: 35, width: 6, height: 14), cornerRadius: 3), with: .color(Palette.Flight.coreEdge))
+        }
+        let helmet = disc(CGPoint(x: 50, y: 42), 26)
+        let shell = Gradient(stops: [
+            .init(color: .white, location: 0), .init(color: Palette.Flight.coreMid, location: 0.55), .init(color: Palette.Flight.coreEdge, location: 1),
+        ])
+        layer.fill(helmet, with: .radialGradient(shell, center: CGPoint(x: 43.8, y: 30.6), startRadius: 0, endRadius: 39))
+        layer.stroke(helmet, with: .color(Palette.Flight.lilac.opacity(0.7)), lineWidth: 1.4)
+        let visor = Path(roundedRect: CGRect(x: 32, y: 31, width: 36, height: 26), cornerRadius: 13)
         let glass = Gradient(colors: [Palette.Flight.lensGlassLight, Palette.Flight.lensRingDark])
-        layer.fill(visor, with: .linearGradient(glass, startPoint: CGPoint(x: 38, y: 33), endPoint: CGPoint(x: 62, y: 62)))
+        layer.fill(visor, with: .linearGradient(glass, startPoint: CGPoint(x: 32, y: 31), endPoint: CGPoint(x: 68, y: 57)))
         layer.stroke(visor, with: .color(.white.opacity(0.35)), lineWidth: 1)
         var glare = Path()
-        glare.addArc(center: CGPoint(x: 50, y: 50), radius: 17, startAngle: .degrees(200), endAngle: .degrees(255), clockwise: false)
-        layer.stroke(glare, with: .color(.white.opacity(0.4)), style: StrokeStyle(lineWidth: 2.6, lineCap: .round))
-        var glint = Path()
-        let star = CGPoint(x: 61, y: 42)
-        glint.move(to: CGPoint(x: star.x, y: star.y - 4.5))
-        glint.addQuadCurve(to: CGPoint(x: star.x + 4.5, y: star.y), control: CGPoint(x: star.x + 0.6, y: star.y - 0.6))
-        glint.addQuadCurve(to: CGPoint(x: star.x, y: star.y + 4.5), control: CGPoint(x: star.x + 0.6, y: star.y + 0.6))
-        glint.addQuadCurve(to: CGPoint(x: star.x - 4.5, y: star.y), control: CGPoint(x: star.x - 0.6, y: star.y + 0.6))
-        glint.addQuadCurve(to: CGPoint(x: star.x, y: star.y - 4.5), control: CGPoint(x: star.x - 0.6, y: star.y - 0.6))
-        layer.fill(glint, with: .color(Palette.Universe.starGold))
+        glare.move(to: CGPoint(x: 37, y: 41))
+        glare.addQuadCurve(to: CGPoint(x: 46, y: 33.5), control: CGPoint(x: 39.9, y: 35.3))
+        layer.stroke(glare, with: .color(.white.opacity(0.45)), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
+        var star = Path()
+        star.move(to: CGPoint(x: 61, y: 37))
+        star.addQuadCurve(to: CGPoint(x: 65, y: 41), control: CGPoint(x: 61.6, y: 40.4))
+        star.addQuadCurve(to: CGPoint(x: 61, y: 45), control: CGPoint(x: 61.6, y: 41.6))
+        star.addQuadCurve(to: CGPoint(x: 57, y: 41), control: CGPoint(x: 60.4, y: 41.6))
+        star.addQuadCurve(to: CGPoint(x: 61, y: 37), control: CGPoint(x: 60.4, y: 40.4))
+        star.closeSubpath()
+        layer.fill(star, with: .color(Palette.Universe.starGold))
+    }
+
+    private static func disc(_ center: CGPoint, _ radius: CGFloat) -> Path {
+        Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
     }
 }
 

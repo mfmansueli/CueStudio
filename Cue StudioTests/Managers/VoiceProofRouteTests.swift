@@ -137,7 +137,10 @@ struct VoiceProofRouteTests {
 
     @Test func theMeterIsWhatCueKnows() {
         #expect(VoiceMeter.title == "What Cue knows")
-        #expect(VoiceMeter.caption(72) == "WHAT CUE KNOWS 72%")
+        #expect(VoiceMeter.percent(72, locale: Locale(identifier: "en_US")) == "72%")
+        // French puts a space before the sign: the number is written the way the language writes a percentage.
+        let french = VoiceMeter.percent(72, locale: Locale(identifier: "fr_FR"))
+        #expect(french.hasPrefix("72") && french.hasSuffix("%") && french.count == 4)
     }
 
     /// The meter counts the proof, and the proof reaches both routes it counts for: one number, no second one for Private Cloud Compute.

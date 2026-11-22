@@ -86,6 +86,19 @@ final class MilestoneService {
         defaults.set(stored, forKey: DefaultsKey.seenPlanetCounts)
     }
 
+    /// The networks whose planet the Profile's small universe of `year` has already shown; a network not in it is born on the card the next
+    /// time the Profile shows it (`ProfileUniverseRow`).
+    func networksSeenOnProfile(year: Int) -> Set<Platform> {
+        let stored = Set(defaults.stringArray(forKey: DefaultsKey.profileSeenNetworks) ?? [])
+        return Set(Platform.allCases.filter { stored.contains("\(year).\($0.rawValue)") })
+    }
+
+    func markNetworksSeenOnProfile(_ networks: [Platform], year: Int) {
+        var stored = Set(defaults.stringArray(forKey: DefaultsKey.profileSeenNetworks) ?? [])
+        stored.formUnion(networks.map { "\(year).\($0.rawValue)" })
+        defaults.set(stored.sorted(), forKey: DefaultsKey.profileSeenNetworks)
+    }
+
     /// `milestone` was told (in a send-off): it and every one before it, so an older milestone never pops up after a newer one.
     func markCelebrated(_ milestone: Int) {
         celebrated.formUnion(Self.steps.filter { $0 <= milestone })

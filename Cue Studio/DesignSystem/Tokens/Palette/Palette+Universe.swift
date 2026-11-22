@@ -37,6 +37,16 @@ extension Palette {
         /// The avatar of the creator (9.1): a violet that goes to indigo, with a faint diagonal sheen.
         static let avatarLight = Color(hex: 0x9D8CFF)
         static let avatarDeep = Color(hex: 0x5E4EE0)
+        /// The avatar is a spaceship's window (owner's pick A, 22/11/2026): the space seen through it with no name or photo yet, lit from the
+        /// top left (light, mid, deep), the sheen across its glass and the thin edge inside its frame.
+        static let windowSpaceLight = Color(hex: 0x7C6EF2)
+        static let windowSpaceMid = Color(hex: 0x4B3EC6)
+        static let windowSpaceDeep = Color(hex: 0x1D1766)
+        static let windowSheen = Color(hex: 0xFFFFFF, opacity: 0.22)
+        static let windowEdge = Color(hex: 0xFFFFFF, opacity: 0.16)
+        /// The astronaut in the window: the shade at the foot of the suit and the collar.
+        static let suitShade = Color(hex: 0xB9AEF5)
+        static let suitCollar = Color(hex: 0xDCD5FF)
         /// The planet that is you on the Pro screen: gold lit from the top left (light, mid, shade, dark).
         static let proPlanetLight = Color(hex: 0xFFF6DC)
         static let proPlanetMid = Color(hex: 0xFFD98A)

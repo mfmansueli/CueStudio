@@ -110,7 +110,7 @@ final class ScriptsScreenshotTests: XCTestCase {
         app.buttons["voiceSetup.saveButton"].tap()
         app.buttons["voiceSetup.tone.confident"].tap()
         app.buttons["voiceSetup.saveButton"].tap()
-        XCTAssertTrue(app.descendants(matching: .any)["profile.voiceSentence"].firstMatch.exists(within: 5))
+        XCTAssertTrue(app.buttons["profile.editVoice"].exists(within: 5))
         try capture("22-profile-voice")
         app.cueTabBar.buttons["Scripts"].tap()
         XCTAssertTrue(app.buttons["ideaCard.voiceChip"].exists(within: 5))
