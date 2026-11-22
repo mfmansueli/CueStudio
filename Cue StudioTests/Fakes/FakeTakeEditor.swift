@@ -95,8 +95,6 @@ final class FakeTakeEditor: TakeEditing {
     /// A recording Clean Up can't listen to.
     var cleanUpFailsFor: URL?
 
-    /// The script Clean Up was given to find the lines said more than once.
-    private(set) var cleanUpGivenScript: String?
     /// The script and language each recording was heard with, by its file.
     private(set) var cleanUpScripts: [URL: String] = [:]
     private(set) var cleanUpLanguages: [URL: SpeechLanguageRequest] = [:]
@@ -107,7 +105,6 @@ final class FakeTakeEditor: TakeEditing {
         guard !cleanUpFails, url != cleanUpFailsFor else { throw EditSourceError.noDuration }
         cleanUpVideos.append(url)
         cleanUpLanguage = language
-        cleanUpGivenScript = script
         cleanUpScripts[url] = script
         cleanUpLanguages[url] = language
         guard let detection = pauseDetections[url] else {

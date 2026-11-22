@@ -41,12 +41,6 @@ extension CaptionsViewModel {
         return true
     }
 
-    func deleteMyWord(_ word: String) {
-        var list = myWordsStore.words
-        list.remove(word)
-        keepMyWords(list)
-    }
-
     func deleteMyWords(atOffsets offsets: IndexSet) {
         var list = myWords
         list.remove(atOffsets: offsets)

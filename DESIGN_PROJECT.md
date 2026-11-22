@@ -806,7 +806,7 @@ continua grátis.
 (`PersonalizeHero`): o céu escolhido (`SkyMiniature`: o mesmo `BgWash` + `StarfieldView` da navegação, estrelas no brilho dos quadros), a luz
 do universo respirando na cor escolhida (`CoreColor.glow`) e o ícone escolhido flutuando (`AppIconArt`; o padrão desenhado das camadas de
 `AppIcon.icon`), com a legenda "Default · Serene sky · Gold light"; trocar o céu esmaece, a luz muda de cor devagar, o ícone entra numa mola.
-**App icon** (`AppIconPicker`, a página própria saiu): os cinco ícones lado a lado como coleção, o escolhido com o anel amarelo e o ✓ no canto
+**App icon** (`AppIconPicker`): os cinco ícones lado a lado como coleção, o escolhido com o anel amarelo e o ✓ no canto
 (`SelectionRing`, desenhado uma vez por cima da fileira e levado até o escolhido numa mola firme, 0,4 s, quique 0,12: desenhado em cada ícone,
 passava por baixo dos seguintes), bloqueados apagados com cadeado que balança ao toque (e o aviso de quantos vídeos faltam), "10 · Pro"; Pro sem plano abre os planos.
 **Starry sky** (`SkyPicker`): quatro cartões 2×2, cada um com o próprio céu ao vivo, nome e o que tem; o escolhido com o mesmo anel e ✓
@@ -1532,19 +1532,19 @@ microfone lê em Steady, como uma sessão nova.
 (`DestinationSheet`) e muda só a rede **desta sessão** (`PrompterViewModel.platform`: a escolhida no chip, senão a com que o gravador foi aberto, como
 um Retake de um vídeo de Reels, senão a do roteiro, senão a do perfil no Freestyle); **nunca muda a rede do roteiro** (`Script.platform`). Cada take nova
 é guardada com essa rede (`Take.platform`, `TakeLibraryService.addTake(platform:)`) e entra no vídeo dela (`recordingVideo`, a última take e o seu número
-seguem). O chip que trocava o quadro no Freestyle saiu; o quadro está no Camera.
+seguem). No Freestyle, o quadro se troca no Camera.
 **O cartão da recomendação** (`SetupRecommendationCard`, perto do painel de baixo, do tamanho do que tem; os controles de leitura recolhem enquanto
 ele está à vista, para não cobrir a janela do texto): "✦ Recommended for TikTok" e uma linha por mudança **contra o que está na tela**
 (`SetupChangeList`: "Frame 4:5 → 9:16", "Quality 4K → 1080p", "Safe zone Custom → TikTok"), com a etiqueta **This take** (ponto azul) no que o criador
 escolheu para esta take. **Keep as is** não muda nada; **Use Recommended** aplica exatamente as linhas listadas, a zona segura incluída (só nesta
 sessão; a Custom salva continua) e diz "Using TikTok setup". Some quando nada mudaria (a recomendação se resolve sozinha como Keep as is) e, no
 Freestyle, só aparece quando o criador troca a rede. A janela de texto e a legenda da zona segura terminam acima de tudo o que fica sobre os controles enquanto aparece (o cartão, a linha de espaço, os avisos; `SelfieScreenMetrics.cardTop`): numa tela baixa (SE) nada cobre as palavras, e a janela volta à altura toda quando eles saem. A zona segura nunca diz outra rede que não a do vídeo (`SafeZoneChoice.resolve`): YouTube em 9:16 é um Short (a zona do Shorts), 1:1 fica Custom, e uma rede sem zona medida nesse quadro (TikTok em 4:5) não mostra nenhuma. Num quadro que deixa parte da câmera de fora (16:9, 1:1, 4:5), a primeira linha sobre os controles diz "16:9 · ONLY THE FRAME IS RECORDED" (`FrameMaskCaption`, branco `Palette.Camera.frameCaption`, medido sobre a máscara na imagem mais clara): ali ela sempre tem lugar, acima da linha de espaço e dos avisos, e a janela termina acima dela. A borda do quadro tem 1 pt. Gravar sem responder é Keep as is. A folha **This take** (`RecordingSetupSheet`, aberta pela
-pílula "1080P · 9:16 ›"; saiu do •••) mostra a mesma recomendação com as mesmas linhas e os mesmos dois nomes (Keep as is, Use Recommended).
+pílula "1080P · 9:16 ›") mostra a mesma recomendação com as mesmas linhas e os mesmos dois nomes (Keep as is, Use Recommended).
 **Aa** (`AaSettingsSheet`): no topo um `Picker` `.segmented` do sistema com as abas e o ✕ de vidro; Selfie **Reading | Text | Window | Camera**
 (Reading: Voice Following, velocidade, AI coach; Text: tamanho, fonte, espaçamento, alinhamento, cor; Window: caixa do texto, linha de leitura, rigs e
 a **Safe zone** da rede ou **Custom** com as quatro margens, `AaSafeZoneSection`; Camera: fundo e desfoque sobre a câmera), Studio **Reading | Text |
-Studio** (Studio: linha de leitura e posição, fundo, margens, contagem, rigs). A contagem saiu do Aa do Selfie (está no Camera e no •••). A folha do
-Studio para acima da linha de leitura (`textWindowBottom`); a do Selfie, abaixo da janela do texto. O Display Basic/Advanced saiu. O que muda no Aa
+Studio** (Studio: linha de leitura e posição, fundo, margens, contagem, rigs). No Selfie, a contagem fica no Camera e no •••, não no Aa. A folha do
+Studio para acima da linha de leitura (`textWindowBottom`); a do Selfie, abaixo da janela do texto. O que muda no Aa
 fica como em Settings (§5.4).
 **Microfone:** uma lista só (`MicrophoneList`: Automatic, o escolhido quando não está ligado agora, e os conectados), na folha da pílula do microfone e
 no Camera › Recording, que diz embaixo "Changes apply to this take only." A chave do Camera chama **Safe zone**, o mesmo nome de Settings e do editor.
@@ -2073,9 +2073,8 @@ completa e o roteiro estão em `ONBOARDING_COPY_MEMORY.md`), e a prática passou
   tamanho, fora do relógio da cena (não mede de novo a cada quadro nem muda enquanto as palavras chegam), e o maior que cabe acima do botão vence. Assim
   título, cartão, cápsula, nota e **Try the teleprompter** ficam numa tela **sem rolar em todo iPhone menos o SE** (regra do dono, 30/10/2026), também em
   alemão; só quando nem 13 pt cabe (SE, tamanhos de acessibilidade) a coluna rola, em 13 pt, com o botão fixo embaixo; japonês, chinês e tailandês chegam por
-  palavra do dicionário (`OnboardingWords`, que também quebra o título da 1.1 nessas línguas, antes uma linha só que saía da tela). A duração é medida
-  (`readingSeconds`, 150 palavras por minuto): **24 s** em inglês. O cartão não mostra mais o tema (o roteiro não é sobre ele). `OnboardingWritingNotice`,
-  `MessageSkeleton`, o botão "Use a ready-made message" e o roteiro embutido por tema saíram.
+  palavra do dicionário (`OnboardingWords`, que também quebra o título da 1.1 nessas línguas). A duração é medida
+  (`readingSeconds`, 150 palavras por minuto): **24 s** em inglês. O cartão não mostra o tema (o roteiro não é sobre ele).
 - **Voice Following na prática** (`PrompterViewModel+Practice`): ao abrir, com o microfone liberado a sessão passa para **Voice Following**; sem ele, Steady.
   O reconhecimento começa a se preparar ali mesmo, durante a apresentação, antes do toque no play. O modo é **só desta sessão**: `sessionChoseScrollMode`
   faz `rememberReadingLayout(includingScrollMode: false)`, então a preferência salva do criador não muda; se ele escolher um modo depois (no gravador),
@@ -2185,8 +2184,8 @@ auditoria: `reports/editor-award-checklist.md`.
 - **Estilo salvo** (`CoverStyle`, `DefaultsKey.myCoverStudioStyle`; o antigo `myCoverLook` é convertido): modelo, como o título é composto, efeito
   e força, gráficos (lugar, tamanho, giro, cor); nunca palavras, destaques, foto, enquadramento, texto do kicker ou de uma tag.
 - **Capas antigas** desenham como antes até serem abertas no estúdio; aí viram o modelo mais próximo (`CoverComposition(legacy:)`). Cancel não muda nada.
-- **Exportação:** é a da revisão da take (Done › **Download video**, Save, Share), descrita em §38; o editor não tem folha de exportação própria
-  (a `QuickEditExportSheet`, que nada abria, saiu). A capa escolhida vai ao Fotos depois do vídeo (`saveCoverIfChosen`).
+- **Exportação:** é a da revisão da take (Done › **Download video**, Save, Share), descrita em §38; o editor não tem folha de exportação própria.
+  A capa escolhida vai ao Fotos depois do vídeo (`saveCoverIfChosen`).
 - **Studio Voice na montagem** (`StudioVoiceReach`, `TakeEdit+Voice`, `RecordingSounds`, `RecordingSoundCache`): trata o take e as outras gravações
   (cada uma pode ficar de fora em "Applies to"; o take sempre). **Even out volume between clips** leva a fala de cada gravação ao nível do take (até
   +9 / −12 dB, nunca acima de −1 dBFS: uma gravação com pico alto sobe só o que cabe, `AudioCeiling.leveled`). Música, voice-over e som de fotos/vídeos

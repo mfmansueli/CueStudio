@@ -33,7 +33,7 @@ struct TakesImportTests {
         let presentation = PresentationService()
         let toast = ToastService()
         let viewModel = TakesViewModel(
-            takes: takes, library: ScriptLibraryService(repository: FakeScriptRepository(scripts: [])), drafts: FakeDraftStore(),
+            takes: takes, drafts: FakeDraftStore(),
             presentation: presentation, toast: toast, importer: importer
         )
         return (viewModel, takes, presentation, toast)

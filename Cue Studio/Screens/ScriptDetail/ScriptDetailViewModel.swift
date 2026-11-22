@@ -212,8 +212,6 @@ final class ScriptDetailViewModel {
     /// Written by AI about a factual topic and not checked yet.
     var needsFactCheck: Bool { script?.factCheck ?? false }
 
-    var isLanguageModelAvailable: Bool { writer.isLanguageModelAvailable }
-
     /// Whether Apple Intelligence can draft in this script's language, with why not: the tools that need the model say so before anything is
     /// sent (Improve's rows, the selection bar, Shorter, a version for another platform).
     var drafting: DraftingAvailability { writer.drafting(in: textLanguage.map { [$0] } ?? []) }

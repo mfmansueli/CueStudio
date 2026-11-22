@@ -88,8 +88,6 @@ nonisolated struct FilterFanPlan: Equatable {
         widths.isEmpty ? 0 : widths.reduce(0, +) + spacing * CGFloat(widths.count - 1)
     }
 
-    var peekCount: Int { isOpen ? 0 : min(Self.peekLimit, max(0, widths.count - 1)) }
-
     /// The hidden options the dots stand for, in order.
     var peekIndices: [Int] {
         Array(widths.indices.filter { $0 != selected }.prefix(Self.peekLimit))

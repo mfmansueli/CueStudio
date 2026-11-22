@@ -18,7 +18,6 @@ struct FilterFanPlanTests {
         #expect(plan.openWidth == 447)
         #expect(widths.indices.allSatisfy { plan.placement(at: $0).isShown && plan.placement(at: $0).opacity == 1 })
         #expect(plan.placement(at: 2).x == 166, "The chosen chip keeps its place: the order never changes")
-        #expect(plan.peekCount == 0, "No dots on an open row")
     }
 
     @Test func foldedOnlyTheChosenChipShowsAtTheStartAndTheOthersWaitBehindIt() {
@@ -37,7 +36,6 @@ struct FilterFanPlanTests {
 
     @Test func theDotsStandForUpToFourHiddenOptionsJustAfterTheChosenChip() {
         let plan = FilterFanPlan(widths: widths + [70, 70], selected: 1, isOpen: false)
-        #expect(plan.peekCount == 4)
         #expect(plan.peekIndices == [0, 2, 3, 4], "In order, the chosen one left out")
         #expect(plan.peekX == widths[1] + FilterFanPlan.peekGap)
         #expect(FilterFanPlan.peekWidth(count: 4) == 4 * FilterFanPlan.peekDot + 3 * FilterFanPlan.peekSpacing)

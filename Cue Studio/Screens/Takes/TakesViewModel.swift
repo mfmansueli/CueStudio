@@ -22,7 +22,6 @@ final class TakesViewModel {
     @ObservationIgnored private var scopeTakeIDs: Set<UUID> = []
 
     private let takes: TakeLibraryService
-    private let library: ScriptLibraryService
     private let drafts: QuickEditDraftStoring
     private let presentation: PresentationService
     private let toast: ToastService
@@ -36,12 +35,11 @@ final class TakesViewModel {
     private let guidance: GuidanceGate?
 
     init(
-        takes: TakeLibraryService, library: ScriptLibraryService, drafts: QuickEditDraftStoring,
+        takes: TakeLibraryService, drafts: QuickEditDraftStoring,
         presentation: PresentationService, toast: ToastService, importer: TakeVideoImporting? = nil,
         onboarding: OnboardingService? = nil, guidance: GuidanceGate? = nil, now: @escaping () -> Date = Date.init
     ) {
         self.takes = takes
-        self.library = library
         self.drafts = drafts
         self.presentation = presentation
         self.toast = toast

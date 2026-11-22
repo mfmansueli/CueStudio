@@ -55,18 +55,6 @@ nonisolated struct ScriptShape: Equatable, Sendable {
         sections = built
     }
 
-    // MARK: - Sentences
-
-    static func sentences(in paragraph: String) -> [String] {
-        var result: [String] = []
-        paragraph.enumerateSubstrings(in: paragraph.startIndex..., options: .bySentences) { sentence, _, _, _ in
-            if let sentence = sentence?.trimmingCharacters(in: .whitespacesAndNewlines), !sentence.isEmpty {
-                result.append(sentence)
-            }
-        }
-        return result
-    }
-
     static func soundsLikeACTA(_ paragraph: String) -> Bool {
         ctaWords.contains { paragraph.localizedCaseInsensitiveContains($0) }
     }

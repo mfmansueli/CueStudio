@@ -30,7 +30,7 @@ struct InspirationFilterBar: View {
             peekColor: { option in option.worldIndex.map(OnboardingTopic.color(at:)) ?? Palette.ink },
             identifier: { "inspiration.filter.\($0.id)" }, label: label(of:), selectedFill: Palette.Scripts.inspirationChipOn,
             trailingInset: reserved,
-            chip: { option, isSelected in chip(option, isSelected: isSelected) }
+            chip: { option, _ in chip(option) }
         )
         .mask {
             HStack(spacing: 0) {
@@ -64,7 +64,7 @@ struct InspirationFilterBar: View {
     }
 
     /// The world's bar and the name, 14 semibold as Scripts' chips; white on the violet when chosen.
-    private func chip(_ option: InspirationFilterOption, isSelected: Bool) -> some View {
+    private func chip(_ option: InspirationFilterOption) -> some View {
         HStack(spacing: 7) {
             if let index = option.worldIndex {
                 ThemeRail(color: OnboardingTopic.color(at: index), size: .chip)

@@ -14,7 +14,7 @@ import Testing
 struct CaptionOwnPlaceTests {
     private let frame = CGSize(width: 1080, height: 1920)
 
-    private func centerY(of id: UUID, at time: TimeInterval, in edit: TakeEdit, second: Bool = false) -> CGFloat? {
+    private func centerY(at time: TimeInterval, in edit: TakeEdit, second: Bool = false) -> CGFloat? {
         let overlays = EditedComposition.captionOverlays(for: edit, frame: frame).filter { $0.span?.contains(time) ?? false }
         let sorted = overlays.sorted { $0.origin.y > $1.origin.y }
         guard let overlay = second ? sorted.dropFirst().first ?? sorted.first : sorted.first else { return nil }
@@ -32,12 +32,12 @@ struct CaptionOwnPlaceTests {
         var mine = CaptionCue(text: "up here", start: 1, end: 2)
         let other = CaptionCue(text: "with the rest", start: 3, end: 4)
         var edit = edit([mine, other])
-        let before = try #require(centerY(of: other.id, at: 3.5, in: edit))
+        let before = try #require(centerY(at: 3.5, in: edit))
         mine.lineStyle = CaptionLineStyle(y: CaptionPosition.top.verticalFraction)
         edit.captions[0] = mine
-        let placed = try #require(centerY(of: mine.id, at: 1.5, in: edit))
+        let placed = try #require(centerY(at: 1.5, in: edit))
         #expect(abs(placed - 0.16 * 1920) < 4)
-        #expect(centerY(of: other.id, at: 3.5, in: edit) == before)
+        #expect(centerY(at: 3.5, in: edit) == before)
     }
 
     @Test func itsOwnPlaceBeatsTheSeam() throws {
@@ -51,8 +51,8 @@ struct CaptionOwnPlaceTests {
         own.lineStyle = CaptionLineStyle(y: CaptionPosition.bottom.verticalFraction)
         let seamLine = CaptionCue(text: "on the seam", start: 6.5, end: 7.5)
         edit.captions = [own, seamLine]
-        let ownY = try #require(centerY(of: own.id, at: 5.5, in: edit))
-        let seamY = try #require(centerY(of: seamLine.id, at: 7, in: edit))
+        let ownY = try #require(centerY(at: 5.5, in: edit))
+        let seamY = try #require(centerY(at: 7, in: edit))
         #expect(abs(ownY - 0.76 * 1920) < 40, "Its own place, not the seam")
         #expect(abs(seamY - 0.4 * 1920) < 2)
     }
@@ -64,7 +64,7 @@ struct CaptionOwnPlaceTests {
         let line = TranslatedCaptionLine(cueIDs: [own.id], sourceText: own.text, text: "hello everyone", start: 1, end: 2)
         edit.captionTranslations = [CaptionTranslation(language: .english, lines: [line])]
         edit.captionDisplay = .translation(.english)
-        let translated = try #require(centerY(of: own.id, at: 1.5, in: edit))
+        let translated = try #require(centerY(at: 1.5, in: edit))
         #expect(abs(translated - 0.16 * 1920) < 4, "Translated alone: where the original is")
 
         edit.captionDisplay = .bilingual(.english)

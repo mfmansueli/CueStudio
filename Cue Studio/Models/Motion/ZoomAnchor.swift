@@ -29,9 +29,6 @@ nonisolated struct ZoomAnchor: Hashable, Sendable {
     /// The closest the recording's pixels allow.
     var resolutionLimit: Double = .infinity
 
-    /// Grows toward a face.
-    var followsFace: Bool { head != nil }
-
     /// The closest the zooms Cue makes can go here: what the pixels allow, and what keeps the head inside the frame around `pivot`.
     func limit(around pivot: OverlayPoint) -> Double {
         max(1, min(resolutionLimit, headLimit(around: pivot)))

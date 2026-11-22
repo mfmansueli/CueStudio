@@ -19,7 +19,7 @@ falta", comentário sobre aparência ou promessa de views e seguidores.
 | Sistema: `NotificationCenterClient` → `SystemNotificationCenter`; `NotificationCenterDelegate`; `NotificationRouter` | `Managers/Notifications/Center/` |
 | Textos: `NotificationCopy`, `FeatureID+Copy`, `FeatureIntro.Note.text` | idem |
 | Navegação: `NotificationNavigator`; gatilhos: `NotificationTriggers` | `Screens/Main/Support/` |
-| Telas: Settings › Notifications (com `NotificationPermissionSection`), `ReminderSheet`, `FeatureIntroSheet`, `NotificationInviteSheet`, menu "Post later" | `Screens/Settings/Notifications/`, `Screens/Shared/{Reminders,Discovery,Notifications}/`, `ShareQueueStep` |
+| Telas: Settings › Notifications (com `NotificationPermissionRow`), `ReminderSheet`, `FeatureIntroSheet`, `NotificationInviteSheet`, menu "Post later" | `Screens/Settings/Notifications/`, `Screens/Shared/{Reminders,Discovery,Notifications}/`, `ShareQueueStep` |
 
 O serviço é criado em `AppServices.makeNotifications` e injetado no ambiente; o delegate do sistema é registrado em `CueStudioApp.init`, antes do
 fim do lançamento, para um toque que abriu o app chegar.

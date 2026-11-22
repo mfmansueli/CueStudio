@@ -62,7 +62,7 @@ struct InspirationStarBurst: View {
             let sideways = Double.random(in: -8...8, using: &generator)
             let radius = Double.random(in: 0.7...1.7, using: &generator)
             let phase = Double.random(in: 0...(2 * .pi), using: &generator)
-            let color = Self.color(index, generator: &generator)
+            let color = Self.color(generator: &generator)
             let local = (elapsed - delay) / life
             guard local > 0, local < 1 else { continue }
             let travel = 1 - pow(1 - local, 2.4)
@@ -105,7 +105,7 @@ struct InspirationStarBurst: View {
             let life = Double.random(in: 0.45...0.6, using: &generator)
             let inward = Double.random(in: 5...14, using: &generator)
             let radius = Double.random(in: 0.9...1.5, using: &generator)
-            let color = Self.color(index + 1, generator: &generator)
+            let color = Self.color(generator: &generator)
             let local = (elapsed - delay) / life
             guard local > 0, local < 1 else { continue }
             let settle = 1 - pow(1 - local, 3)
@@ -129,7 +129,7 @@ struct InspirationStarBurst: View {
     }
 
     /// Mostly violet and white, one in eight the app's yellow.
-    private static func color(_ index: Int, generator: inout SeededGenerator) -> Color {
+    private static func color(generator: inout SeededGenerator) -> Color {
         let pick = Double.random(in: 0...1, using: &generator)
         if pick < 0.125 { return Palette.acc }
         return pick < 0.56 ? Palette.Scripts.tipGlyph : Palette.aiTextStrong

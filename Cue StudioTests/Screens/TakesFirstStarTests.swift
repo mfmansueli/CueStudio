@@ -27,7 +27,7 @@ struct TakesFirstStarTests {
         let onboarding = OnboardingService(defaults: defaults.defaults, isEnabled: false)
         let guidance = GuidanceGate()
         let viewModel = TakesViewModel(
-            takes: takes, library: ScriptLibraryService(repository: FakeScriptRepository(scripts: [])), drafts: FakeDraftStore(),
+            takes: takes, drafts: FakeDraftStore(),
             presentation: PresentationService(), toast: ToastService(), onboarding: onboarding, guidance: guidance, now: { TestData.now }
         )
         return Scenario(viewModel: viewModel, takes: takes, onboarding: onboarding, guidance: guidance, defaults: defaults)

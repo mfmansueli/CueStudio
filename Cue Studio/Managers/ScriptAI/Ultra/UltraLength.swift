@@ -36,11 +36,8 @@ nonisolated enum UltraLength: Hashable, Sendable {
         return ReadTime.words(for: min(top * 1.15, max(top, ScriptRequestFactory.autoCeiling)), language: language)
     }
 
-    /// The line the prompt carries, with the words a natural pace gives (150 a minute in English, `ReadTime.pace(for:)` in other languages) so
-    /// the model needn't convert.
-    var promptLine: String { promptLine(in: nil) }
-
-    /// `promptLine` with the words at the pace of `language`.
+    /// The line the prompt carries, with the words a natural pace gives for `language` (150 a minute in English, `ReadTime.pace(for:)` in
+    /// other languages) so the model needn't convert.
     func promptLine(in language: CueLanguage?) -> String {
         func words(_ seconds: TimeInterval) -> Int { ReadTime.words(for: seconds, language: language) }
         switch self {
