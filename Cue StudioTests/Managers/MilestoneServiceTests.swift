@@ -110,6 +110,16 @@ struct MilestoneServiceTests {
         #expect(service.seenPlanetCounts(year: 2025).isEmpty, "each year has its own")
     }
 
+    @Test func theProfileRemembersWhichPlanetsItHasShownSoEachIsBornOnce() {
+        let (service, defaults) = make()
+        defer { defaults.tearDown() }
+        #expect(service.networksSeenOnProfile(year: 2026).isEmpty)
+        service.markNetworksSeenOnProfile([.tiktok], year: 2026)
+        service.markNetworksSeenOnProfile([.reels, .tiktok], year: 2026)
+        #expect(service.networksSeenOnProfile(year: 2026) == [.tiktok, .reels])
+        #expect(service.networksSeenOnProfile(year: 2027).isEmpty, "a new year's planets are born again")
+    }
+
     @Test func aVideoSharedToAnotherNetworkCountsOnceButAddsTheNetwork() {
         let (service, defaults) = make()
         defer { defaults.tearDown() }

@@ -6,8 +6,9 @@
 import SwiftUI
 
 /// 9.1 · My Cue Voice. Not set up: "Make scripts sound like you." and one yellow button that opens the four questions. Set up:
-/// the meter ("VOICE 65% · GOOD START"), one sentence of what Cue knows, the next question (answer it here), and two buttons —
-/// **Edit voice** (the full page, 9.3) and **✦ Preview** (a sample in the creator's voice).
+/// the meter ("WHAT CUE KNOWS" and "65%"), the next question (answer it here), and two buttons — **Edit voice** (the full page,
+/// 9.3, where every answer is) and **✦ Preview** (a sample in the creator's voice). No list of the answers here (the owner, 22/11/2026:
+/// cleaner; the creator type is already on the identity card above).
 struct MyCueVoiceCard: View {
     /// The sheet over this card, if one is up: the question to open on, or none for the first.
     @Binding var setup: ProfileVoiceSetup?
@@ -53,12 +54,7 @@ struct MyCueVoiceCard: View {
 
     private var setUpCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            VoiceMeter(strength: profile.profile.voiceStrength, level: profile.profile.voiceLevel)
-            Text(profile.profile.voiceSentence)
-                .cueFont(15)
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("profile.voiceSentence")
+            VoiceMeter(strength: profile.profile.voiceStrength)
             if aiStatus.isAvailable, let next = scheduler.remaining.first {
                 nextQuestion(next)
             }

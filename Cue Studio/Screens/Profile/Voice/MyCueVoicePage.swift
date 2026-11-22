@@ -45,10 +45,6 @@ struct MyCueVoicePage: View {
                     UltraInviteCard(placement: .voice) { asksUltra = true } onClose: { ultra.invite?.close() }
                         .transition(.ultraFold)
                 }
-                Text("What Cue sends")
-                    .cueFont(.footnote)
-                    .foregroundStyle(Palette.ink2)
-                    .padding(.horizontal, 16)
                 buttons
                 clearButton
             }
@@ -120,7 +116,7 @@ struct MyCueVoicePage: View {
                     .accessibilityLabel(Text("Use my voice in drafts"))
                     .accessibilityIdentifier("voicePage.toggle")
             }
-            VoiceMeter(strength: shownStrength, level: VoiceStrengthLevel(strength: shownStrength), style: .tank)
+            VoiceMeter(strength: shownStrength, style: .tank)
         }
         .padding(14)
         .background(Palette.surface2, in: RoundedRectangle(cornerRadius: Metrics.profileBlockRadius - 8, style: .continuous))
@@ -193,27 +189,29 @@ struct MyCueVoicePage: View {
 
     // MARK: - Clearing
 
-    /// "Clear my answers" (the owner, 03/11/2026: to start the voice over and test it): after a question, every answer, example and what Cue
-    /// learned goes, and the tips and the invitation start over; the themes stay.
+    /// "Clear my answers" (the owner, 03/11/2026: to start the voice over and test it), in the pattern of Settings' **Reset my setup** (the owner,
+    /// 22/11/2026): the tinted red button, one line under it saying what goes and what stays, and the same line in the confirmation
+    /// (`CueActionSheet`). Every answer, example and what Cue learned goes, and the tips and the invitation start over; the themes stay.
     private var clearButton: some View {
-        Button { confirmsClear = true } label: {
-            Text("Clear my answers")
-                .cueFont(.subheadline, weight: .semibold)
-                .foregroundStyle(Palette.dangerText)
-                .frame(maxWidth: .infinity, minHeight: Metrics.hitTarget)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("voicePage.clear")
-        .alert("Clear My Cue Voice?", isPresented: $confirmsClear) {
-            Button("Clear", role: .destructive) {
-                profile.clearVoice()
-                scheduler.reset()
-                toast.show(String(localized: "My Cue Voice cleared. Your themes stay."))
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
+        VStack(alignment: .leading, spacing: 8) {
+            Button("Clear my answers") { confirmsClear = true }
+                .buttonStyle(.cueDestructiveTinted())
+                .accessibilityIdentifier("voicePage.clear")
             Text("Every answer, example and what Cue learned is deleted. Your themes stay.")
+                .cueFont(.footnote)
+                .foregroundStyle(Palette.ink2)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 16)
+        }
+        .padding(.top, 8)
+        .cueActionSheet(
+            isPresented: $confirmsClear,
+            message: "Every answer, example and what Cue learned is deleted. Your themes stay.",
+            actionTitle: "Clear my answers", actionIdentifier: "voicePage.confirmClear"
+        ) {
+            profile.clearVoice()
+            scheduler.reset()
+            toast.show(String(localized: "My Cue Voice cleared. Your themes stay."))
         }
     }
 

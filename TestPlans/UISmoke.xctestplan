@@ -45,7 +45,7 @@
         "FreePlanUITests/testSuggestBestPicksATake()",
         "ProfileUITests/testEditProfileHasNoAccountAndTheNameIsTheCreatorsToEdit()",
         "YourUniverseUITests/testTheLiveYearShowsItsCountAndPlanets()",
-        "VoicePageUITests/testTheProfileCardShowsTheMeterTheSentenceAndTheNextQuestion()",
+        "VoicePageUITests/testTheProfileCardShowsTheMeterAndTheNextQuestion()",
         "WritingImportUITests/testBringingTextsReadingAndKeepingWhatCueHeard()",
         "VoiceTipUITests/testTheTipAsksOneQuestionAndOffersOneMore()",
         "ProfileUITests/testUpgradeOpensAndClosesThePaywall()",

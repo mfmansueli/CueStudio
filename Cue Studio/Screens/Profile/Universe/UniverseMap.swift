@@ -6,17 +6,20 @@
 import SwiftUI
 
 /// The creator's universe in one picture (v30 · 9.2), drawn on a 358 × 320 grid and scaled to fit, seen from above at a slant: "YOU" is a lit gold
-/// sphere lifted over the middle of the disc (`UniverseSphere`), a violet haze under it, two elliptical orbits (70 × 43 and a dashed 122 × 80,
-/// radii), one round dot for every video shared, coloured by its topic, on the disc that turns around the sphere once in 140 s (the far half dimmer
-/// and smaller, the near half brighter), the platforms as planets at the edges (their size grows with the videos, `PlanetSize`) joined to the sphere
-/// by dashed curves, and the newest video as a yellow star that pulses (2.6 s). Refined for depth (the owner, 04/11/2026): the dots grow and brighten
-/// as they come round to the front and fade and shrink behind, the disc is a faint plane whose near edge catches the light, the routes arc up out of
-/// the plane from YOU's edge to each planet, the planets are lit by YOU (a day side, a night side, a line of air, a surface that turns), "YOU" sits
-/// on a small plate under the sphere and the newest star sends out a ring and says which network it went to. On Your universe the whole map answers
-/// the iPhone's tilt, each layer by its depth (`UniverseParallax`, `UniverseTilt`). On top of the board (the owner's pass, the Pro planet's
-/// language): on Your universe the map builds itself as it opens (`UniverseOpening`), and YOU is a real body (soft bands, storms turning slowly with
-/// it, the limb, a line of air); the dots are crisp, with no halo (the owner's call: clean and sharp, few motions). Everything stops with Reduce
-/// Motion. A sealed year (`isSealed`) is dimmer and still. Planets, dots and the core are buttons when `onOpen…` is given.
+/// sphere lifted over the middle of the disc (`UniverseSphere`), a violet haze under it, two elliptical orbits (70 × 43 and 122 × 80, radii), one
+/// round dot for every video shared, coloured by its topic, on the disc that turns around the sphere once in 140 s (the far half dimmer and smaller,
+/// the near half brighter), the platforms as planets at the edges (their size grows with the videos, `PlanetSize`) joined to the sphere by curves,
+/// and the newest video as a yellow star that pulses (2.6 s). Lines of light (the owner, 22/11/2026): the orbits and the routes are continuous lines,
+/// each route going from YOU's colour to its platform's; on the live map a soft light runs round each orbit (the inner one in 13 s, the outer one the
+/// other way in 20 s) and, now and then, a light runs along each route from YOU to its planet. Refined for depth (the owner, 04/11/2026): the dots
+/// grow and brighten as they come round to the front and fade and shrink behind, the disc is a faint plane whose near edge catches the light, the
+/// routes arc up out of the plane from YOU's edge to each planet, the planets are lit by YOU (a day side, a night side, a line of air, a surface that
+/// turns), "YOU" sits on a small plate under the sphere and the newest star sends out a ring and says which network it went to. On Your universe the
+/// whole map answers the iPhone's tilt, each layer by its depth (`UniverseParallax`, `UniverseTilt`). On top of the board (the owner's pass, the Pro
+/// planet's language): on Your universe the map builds itself as it opens (`UniverseOpening`), and YOU is a real body (soft bands, storms turning
+/// slowly with it, the limb, a line of air); the dots are crisp, with no halo (the owner's call: clean and sharp, few motions). Everything stops with
+/// Reduce Motion: the lines stay, their lights don't run. A sealed year (`isSealed`) is dimmer and still. Planets, dots and the core are buttons when
+/// `onOpen…` is given.
 struct UniverseMap: View {
     let snapshot: UniverseSnapshot
     var animates = true
@@ -137,6 +140,13 @@ struct UniverseMap: View {
 
     /// Seconds into the opening; past its end when there is none.
     private func openingAge(now: Date) -> Double { opens ? now.timeIntervalSince(appearedAt) : UniverseOpening.duration + 1 }
+
+    /// The clock the lines' lights run on (the orbits' sheens, the routes' pulses): the opening's second when it plays, so a sheen leaves from
+    /// where its orbit finished drawing and the first pulse leaves YOU only after it; the time otherwise; nil on a still map, where they don't run.
+    private func lightClock(time: TimeInterval, age: Double) -> Double? {
+        guard !isStill else { return nil }
+        return opens ? age : time
+    }
 
     private func openingHaptics() async {
         guard opens, snapshot.total > 0 else { return }
@@ -264,7 +274,8 @@ struct UniverseMap: View {
         let space = Space(disc: disc, core: core, parallax: parallax)
         drawHaze(in: &canvas, at: parallax.moved(Self.center, .haze), flatten: parallax.flatten)
         drawPlane(in: &canvas, space: space, opacity: hasVideos ? 1 : 0.6)
-        drawOrbits(in: &canvas, space: space, opacity: !hasVideos && ghost == nil ? 0.55 : 1, age: age)
+        let clock = lightClock(time: time, age: age)
+        drawOrbits(in: &canvas, space: space, opacity: !hasVideos && ghost == nil ? 0.55 : 1, age: age, clock: clock)
         if let ghost {
             // Last year, very faint behind this one: its routes and planets, with no labels and no dots (they clouded the disc).
             for item in ghost.platforms { drawRoute(to: item.platform, space: space, opacity: 0.35, in: &canvas) }
@@ -278,6 +289,7 @@ struct UniverseMap: View {
             for (index, item) in snapshot.platforms.enumerated() where build >= 0.15 {
                 drawRoute(to: item.platform, space: space, opacity: 1, drawn: UniverseOpening.routeLight(index: index, at: age), in: &canvas)
             }
+            drawRoutePulses(clock: clock, age: age, space: space, in: &canvas)
             drawVideos(of: snapshot, visible: visible, motion: motion, front: false, space: space, in: &canvas)
         } else if ghost == nil {
             // Nothing shared yet: the routes to where the first star will go, very faint.
@@ -384,9 +396,10 @@ struct UniverseMap: View {
         ), lineWidth: 0.8)
     }
 
-    /// Two elliptical orbits: 70 × 43 (solid) and 122 × 80 (dashed 2·4), each fainter at its far side and brighter toward the viewer; `opacity`
-    /// dims them (a new account: 55%). On the opening they draw round YOU, the inner one first.
-    private func drawOrbits(in canvas: inout GraphicsContext, space: Space, opacity: Double, age: Double) {
+    /// Two elliptical orbits, 70 × 43 and 122 × 80, both continuous lines of light (the owner, 22/11/2026), each fainter at its far side and
+    /// brighter toward the viewer; `opacity` dims them (a new account: 55%). On the opening they draw round YOU, the inner one first; once an orbit
+    /// is drawn, on the live map (`clock`), a soft light runs round it: the inner one in 13 s, the outer one the other way in 20 s.
+    private func drawOrbits(in canvas: inout GraphicsContext, space: Space, opacity: Double, age: Double, clock: Double?) {
         let c = space.disc
         let flatten = space.parallax.flatten
         func ellipse(_ size: CGSize) -> Path {
@@ -400,12 +413,60 @@ struct UniverseMap: View {
                 startPoint: CGPoint(x: c.x, y: c.y - size.height * flatten), endPoint: CGPoint(x: c.x, y: c.y + size.height * flatten)
             )
         }
+        let innerPath = ellipse(Self.innerOrbit)
+        let outerPath = ellipse(Self.outerOrbit)
         let inner = UniverseOpening.innerOrbit.pose(at: age).scale
         let outer = UniverseOpening.outerOrbit.pose(at: age).scale
-        canvas.stroke(ellipse(Self.innerOrbit).trimmedPath(from: 0, to: inner), with: shade(Self.innerOrbit, 0.22), lineWidth: 0.8)
-        canvas.stroke(
-            ellipse(Self.outerOrbit).trimmedPath(from: 0, to: outer), with: shade(Self.outerOrbit, 0.16), style: StrokeStyle(lineWidth: 0.8, dash: [2, 4])
-        )
+        canvas.stroke(innerPath.trimmedPath(from: 0, to: inner), with: shade(Self.innerOrbit, 0.22), lineWidth: 0.8)
+        canvas.stroke(outerPath.trimmedPath(from: 0, to: outer), with: shade(Self.outerOrbit, 0.2), lineWidth: 0.8)
+        guard let clock else { return }
+        if inner >= 1 {
+            let sheen = OrbitSheen(drawnBy: UniverseOpening.innerOrbit, lap: 13, peak: 0.45 * opacity, isReversed: true)
+            drawSheen(sheen, round: innerPath, clock: clock, in: &canvas)
+        }
+        if outer >= 1 {
+            let sheen = OrbitSheen(drawnBy: UniverseOpening.outerOrbit, lap: 20, peak: 0.5 * opacity, isReversed: false)
+            drawSheen(sheen, round: outerPath, clock: clock, in: &canvas)
+        }
+    }
+
+    /// The light that runs round an orbit: the track that draws the orbit in (its sheen leaves from where the drawing ended), the seconds a lap
+    /// takes, how bright its head is and which way it runs.
+    private struct OrbitSheen {
+        var drawnBy: PoseTrack
+        var lap: Double
+        var peak: Double
+        var isReversed: Bool
+    }
+
+    /// The sheen as three pieces of the orbit ending at its head, longer and fainter behind it, so its tail fades; it fades in over 0.8 s once
+    /// the orbit is drawn.
+    private func drawSheen(_ sheen: OrbitSheen, round orbit: Path, clock: Double, in canvas: inout GraphicsContext) {
+        let since = clock - (sheen.drawnBy.keyframes.last?.time ?? 0)
+        guard since > 0 else { return }
+        let fade = min(1, since / 0.8)
+        let lap = (since / sheen.lap).truncatingRemainder(dividingBy: 1)
+        let head = sheen.isReversed ? 1 - lap : lap
+        // Three overlapping pieces add up to `peak` at the head: about 0.53, 0.40 and 0.27 of it each.
+        for (length, share) in [(0.14, 0.27), (0.08, 0.4), (0.035, 0.53)] {
+            let piece = sheen.isReversed
+                ? Self.loopPiece(of: orbit, from: head, to: head + length) : Self.loopPiece(of: orbit, from: head - length, to: head)
+            canvas.stroke(
+                piece, with: .color(Palette.Universe.starLilac.opacity(share * sheen.peak * fade)), style: StrokeStyle(lineWidth: 1.1, lineCap: .round)
+            )
+        }
+    }
+
+    /// The piece of a closed path between two fractions of its length (less than one lap apart) that may cross its seam, below 0 or past 1: both
+    /// sides of the seam as one path, so where they meet is stroked once.
+    private static func loopPiece(of path: Path, from start: Double, to end: Double) -> Path {
+        let shift = start.rounded(.down)
+        let from = start - shift
+        let to = end - shift
+        guard to > 1 else { return path.trimmedPath(from: from, to: to) }
+        var piece = path.trimmedPath(from: from, to: 1)
+        piece.addPath(path.trimmedPath(from: 0, to: to - 1))
+        return piece
     }
 
     /// A route from YOU to a platform's planet: it leaves from the sphere's edge toward the planet, arcs up out of the plane of the disc and comes
@@ -423,16 +484,48 @@ struct UniverseMap: View {
         )
     }
 
-    /// The route as a dashed (2·4) line in the platform's colour at 35%, drawn as far as `drawn` (the opening's light draws it).
+    /// The route as a path, from YOU's edge to the planet.
+    private static func routePath(to platform: Platform, space: Space) -> Path {
+        let curve = route(to: platform, space: space)
+        var path = Path()
+        path.move(to: curve.start)
+        path.addCurve(to: curve.end, control1: curve.control1, control2: curve.control2)
+        return path
+    }
+
+    /// The route as a continuous line of light (the owner, 22/11/2026) that goes from YOU's colour (35%) where it leaves to the platform's
+    /// (50%) at the planet, drawn as far as `drawn` (the opening's light draws it).
     private func drawRoute(to platform: Platform, space: Space, opacity: Double, drawn: Double = 1, in canvas: inout GraphicsContext) {
         guard drawn > 0.001 else { return }
         let curve = Self.route(to: platform, space: space)
-        var route = Path()
-        route.move(to: curve.start)
-        route.addCurve(to: curve.end, control1: curve.control1, control2: curve.control2)
+        let light = Gradient(colors: [Color(hex: coreColor.glow.hex).opacity(0.35 * opacity), platform.tint.opacity(0.5 * opacity)])
         canvas.stroke(
-            route.trimmedPath(from: 0, to: drawn), with: .color(platform.tint.opacity(0.35 * opacity)), style: StrokeStyle(lineWidth: 1, dash: [2, 4])
+            Self.routePath(to: platform, space: space).trimmedPath(from: 0, to: drawn),
+            with: .linearGradient(light, startPoint: curve.start, endPoint: curve.end), style: StrokeStyle(lineWidth: 1, lineCap: .round)
         )
+    }
+
+    /// The routes' pulses (the owner, 22/11/2026): on the live map (`clock`), once the opening is over, now and then a light runs along each
+    /// route from YOU to its planet, every 6 s, each route 1.6 s after the one before; the run takes 2.4 s, easing in and out, and is a short
+    /// piece of the route (8% of it) in a star's cream with a soft glow, fading in as it leaves YOU and out as it reaches the planet.
+    private func drawRoutePulses(clock: Double?, age: Double, space: Space, in canvas: inout GraphicsContext) {
+        guard let clock, age >= UniverseOpening.duration else { return }
+        let since = opens ? clock - UniverseOpening.duration : clock
+        let length = 0.08
+        for (index, item) in snapshot.platforms.enumerated() {
+            let wait = since - 1.6 * Double(index)
+            guard wait >= 0 else { continue }
+            let run = wait.truncatingRemainder(dividingBy: 6) / 2.4
+            guard run < 1 else { continue }
+            // The piece's head runs from YOU to just past the planet, so the piece grows out of YOU and slips into the planet.
+            let head = UnitCurve.easeInOut.value(at: run) * (1 + length)
+            let piece = Self.routePath(to: item.platform, space: space).trimmedPath(from: max(0, head - length), to: min(1, head))
+            let fade = sin(.pi * run)
+            canvas.drawLayer { glow in
+                glow.addFilter(.shadow(color: Palette.Universe.starCream.opacity(0.8 * fade), radius: 2))
+                glow.stroke(piece, with: .color(Palette.Universe.starCream.opacity(fade)), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            }
+        }
     }
 
     /// The point `t` (0...1) of the way along the route to a platform.

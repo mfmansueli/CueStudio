@@ -227,7 +227,7 @@ não mostra número. Teste: `-uiTestWriterStalls`.
 - **Nenhum resultado inventado** (`AttributedResultDetector`, pt/en/es/fr/it): uma cena imaginada pode ter número de rotina ("três vezes por
   semana"), nunca quilos, dinheiro, porcentagem ou seguidores na boca do criador que o pedido não deu; se ficar depois da segunda tentativa, o roteiro
   pede conferência (`needsFactCheck`).
-- **What Cue knows** (`voiceStrength`, `VoiceMeter`: "WHAT CUE KNOWS nn%" e o nível; nunca "qualidade"): Essentials 40 · Personality 40 · Proof 20,
+- **What Cue knows** (`voiceStrength`, `VoiceMeter`: "WHAT CUE KNOWS" e o número na outra ponta, "nn%" no jeito do idioma, uma vez só, sem palavra de nível (dono, 22/11/2026); nunca "qualidade"): Essentials 40 · Personality 40 · Proof 20,
   pesos por campo em `VoiceField`; duas aprovações = um exemplo; 4/8/12 trechos importados = 1/2/3 exemplos. Conta só o que chega ao modelo: o
   aparelho e o PCC recebem tudo, a prova também (D1), e o número é um só; a Ultra AI recebe tudo menos a prova, e o texto diz isso numa linha (a nota
   de PROOF, What Cue sends), sem segundo número.
@@ -319,8 +319,9 @@ não mostra número. Teste: `-uiTestWriterStalls`.
   com "ADJUST · <motivo> · data", e os roteiros aprovados ou gravados ("SOUNDS LIKE ME" / "YOUR EDITS"), do mais novo ao mais velho; o ✕ desfaz
   (cada valor volta ao que era, a não ser que o criador o tenha mudado depois) e os próximos roteiros não o usam; vazio, a linha diz "Nothing yet".
   A seção de exemplos tem a nota "Apple Intelligence writes like these, ideas included, on this iPhone or in Private Cloud Compute. Ultra AI never
-  gets them." (`AIDisclosure.proof`). Embaixo de tudo, **Clear my answers** em vermelho (dono, 03/11/2026, para recomeçar e testar): pede
-  confirmação ("Clear My Cue Voice?") e apaga todas as respostas, subtemas, exemplos, amostras e o que o Cue aprendeu, e as dicas e o convite
+  gets them." (`AIDisclosure.proof`). Embaixo de tudo, **Clear my answers** (dono, 03/11/2026, para recomeçar e testar), no padrão do **Reset my setup** de Settings
+  (dono, 22/11/2026): o botão vermelho claro (`cueDestructiveTinted`) com uma linha embaixo, "Every answer, example and what Cue learned is
+  deleted. Your themes stay.", e a mesma linha na confirmação (`CueActionSheet`, §17, ação **Clear my answers**); confirmado, apaga todas as respostas, subtemas, exemplos, amostras e o que o Cue aprendeu, e as dicas e o convite
   recomeçam (`CreatorProfile.clearingVoice`, `VoiceQuestionScheduler.reset`); ficam os temas, o nome, o @ e a foto. Rodapé: **Preview** (`VoicePreviewSheet`: "✦ LIVE
   PREVIEW", My voice | Without, "Sounds like me", interruptor "Write in my voice") e **What Cue sends** (`VoiceSendsSheet`, mostra o custo do prompt;
   a voz como o pedido de um roteiro a lê, sem a duração habitual, no aparelho e no Private Cloud Compute, os dois com os exemplos; na Ultra AI,
@@ -566,8 +567,12 @@ Só no Adrift: um astronauta flutuando e batendo de leve nas bordas.
 `Screens/Profile/Universe`. O núcleo é `UniverseSphere`: esfera de 38 pt na cor do núcleo (`CoreColor`: Gold, Amber, Sunrise, Rose; gradiente
 `#FFFBEA → #FFE680 → #FFD60A → #B88A00`), 26 pt acima do meio do disco, respira 1 → 1,04 em 6 s com brilho de 58 pt, e dois anéis finos (−14° e 16°) com
 uma bolinha cada (rosa 40 s, menta 31 s), a metade de trás atrás da bola. O mapa (`UniverseMap`, grade 358 × 320, visto em ângulo): brilho violeta,
-elipses 70 × 43 e 122 × 80 (tracejada), **um ponto por vídeo** (1,9–2,9 pt, cor do tema, nítido e sem halo) no disco que gira em 140 s, rotas curvas
-tracejadas até os planetas e a estrela **NEW** (pulsa em 2,6 s). Limpo e nítido, com poucos movimentos (pedido do dono, §36). **Refino (dono, 04/11/2026):** profundidade no disco (cada ponto cresce e
+elipses 70 × 43 e 122 × 80, **um ponto por vídeo** (1,9–2,9 pt, cor do tema, nítido e sem halo) no disco que gira em 140 s, rotas curvas
+até os planetas e a estrela **NEW** (pulsa em 2,6 s). **Linhas de luz (dono, 22/11/2026):** as duas órbitas e as rotas são linhas contínuas;
+cada rota vai da cor do núcleo (35%) à da rede no planeta (50%), e a órbita de fora ficou um pouco mais clara (0,2). No mapa vivo, depois que
+cada órbita se desenha na abertura, um brilho lilás com cauda dá a volta nela (a de dentro em 13 s, a de fora em 20 s, em sentidos opostos);
+passada a abertura, uma luz creme corre por cada rota do VOCÊ até o planeta (a cada 6 s, 1,6 s entre uma rota e a seguinte, 2,4 s de
+percurso). Com Reduzir Movimento, num ano encerrado e nas imagens do mapa, as linhas ficam e nada corre. Limpo e nítido, com poucos movimentos (pedido do dono, §36). **Refino (dono, 04/11/2026):** profundidade no disco (cada ponto cresce e
 acende ao vir para a frente e encolhe e apaga atrás, `0,72–1,22×` e `42–100%`), o disco como um plano tênue (violeta na frente, a borda de perto com
 luz), as órbitas mais fracas atrás e mais fortes na frente, rotas cúbicas que saem da borda do YOU, sobem para fora do plano e descem no planeta,
 planetas iluminados pelo YOU (lado dia, terminador suave, lado noite, uma linha de ar na borda acesa, faixas e duas tempestades girando em 48 s,
@@ -978,19 +983,25 @@ Rolagem de blocos sólidos sobre o céu (`profileBlock()`; redesenho do dono 21/
 exportações em cinza ("2 OF 3 EXPORTS LEFT", amarela na última, laranja sem nenhuma; só no grátis) e, onde a Ultra AI é oferecida, os roteiros dela
 em violeta ("ULTRA AI · 2 OF 3 FREE LEFT", laranja quando acabam), cada uma com o rótulo mono em cima. Nenhum botão Edit: **o cartão Você inteiro
 abre o Edit Profile**, com uma seta › no fim como a do Your universe (`ink3`, decorativa; nos tamanhos de acessibilidade, no canto de cima).
-**Você** (`ProfileIdentityContent`): avatar de 72 pt (foto, inicial ou o astronauta) num anel da luz do universo que respira; nome; "@usuário ·
+**Você** (`ProfileIdentityContent`): avatar de 72 pt numa janela de nave (escolha A do dono, 22/11/2026: quadrado de cantos contínuos, 21 pt, com um brilho na diagonal do vidro e uma borda fina por dentro; a foto já entra quadrada, então corta menos que o círculo), com a moldura da luz do universo que respira 3 pt por fora; dentro, a foto, a inicial ou, sem nome, o astronauta (`AstronautMark`): o espaço violeta e, inteiro até os ombros, que saem pela base da janela; nome; "@usuário ·
 tipo" (o próprio, `customRole`, ou o da lista), ou, sem nenhum dos dois,
 "+ Add a username" em amarelo (sem números: o dono os tirou). Perfil vazio: o astronauta, "Your name" apagado e **Set up your profile** (sem a seta). **Your universe**
-(`ProfileUniverseRow`): o universo em miniatura ao vivo (`ProfileMiniUniverse`, 104 pt com folga da borda: o núcleo na cor escolhida respirando, três órbitas e **um planeta por
-rede** compartilhada no ano, na cor da rede, a mais usada mais perto, com uma lua), o título e uma linha ("2026 · 1 video", singular/plural no
-catálogo); conta nova: "Your universe is waiting", órbitas pontilhadas girando e um planeta tracejado esperando. Os marcos e ícones não aparecem
-no Profile (saíram a pedido do dono). **Invite friends** (`ProfileInviteRow`, §60), por último, enquanto os convites são oferecidos: presente
+(`ProfileUniverseRow`): o universo em miniatura ao vivo (`ProfileMiniUniverse`, 104 pt com folga da borda: o núcleo na cor escolhida respirando, três órbitas em **linhas de luz**
+(escolha do dono, 22/11/2026: linhas contínuas que somem para trás e giram devagar, 14/22/34 s) e **um planeta por
+rede** compartilhada no ano, na cor da rede, a mais usada mais perto, com uma lua e a luz da sua órbita juntada logo atrás dele, na cor dele),
+o título e uma linha ("2026 · 1 video", singular/plural no catálogo); conta nova: "Your universe is waiting" e um planeta fantasma claro na
+primeira órbita, soltando um anel fino a cada 2,8 s. Uma rede nova no ano **nasce no cartão** na próxima vez que o Profile aparece, uma vez só
+(`MilestoneService.networksSeenOnProfile`): um clarão branco com faíscas e um toque leve, que esfria na cor da rede enquanto a luz chega
+(1,4 s); com Reduzir Movimento ou nos testes, o planeta já aparece pronto. Os marcos e ícones não aparecem
+no Profile (saíram a pedido do dono). **My Cue Voice** (`MyCueVoiceCard`): sem voz, "Make scripts sound like you." e **Set up My Cue
+Voice**; com voz, o medidor ("WHAT CUE KNOWS" em `ink2` e "nn%" em `ink` na outra ponta), a próxima pergunta com **Answer** (com Apple Intelligence) e **Edit voice** ·
+**✦ Preview**, sem a lista das respostas (dono, 22/11/2026: elas ficam na página, §4, e o tipo de criador já está no cartão Você). **Invite friends** (`ProfileInviteRow`, §60), por último, enquanto os convites são oferecidos: presente
 amarelo, o título e uma linha mono ("+3 exports for each friend"; com amigos, "2 of 5 friends · +6 exports" em amarelo); abre os convites. Toque longo na identidade: Copy @handle · Share profile link · Edit profile. As animações ambientes (`AmbientTimeline`) já andam ao
 abrir a tela: o primeiro aviso de visibilidade do scroll, que chega antes do layout dizendo "invisível", não as para mais.
 **`EditProfileSheet`** (`.large`, Cancel / Done; redesenho do dono 21/10/2026). **Tudo é opcional:** `ProfileDraft` aceita nome e usuário
 vazios (digitados, nome até 40, usuário 2–24 de a–z 0–9 . _, minúsculas, com o erro embaixo) e **Done só desliga com algo digitado fora do
 formato** (antes exigia os dois preenchidos, e um perfil vazio não salvava mais nada: bug do dono). No topo, **"How you appear"**
-(`EditProfilePhoto`): o cartão do universo compartilhado ao vivo (o céu do criador, ou Serene se desligado; a foto flutuando com um selo de
+(`EditProfilePhoto`): o cartão do universo compartilhado ao vivo (o céu do criador, ou Serene se desligado; a foto na mesma janela de nave do Profile, 92 pt, com um selo de
 câmera amarelo, que abre Choose Photo / Remove Photo; nome, @usuário e o tipo de criador, com o texto de exemplo até ser preenchido). **You:** Name
 e Username alinhados igual, contador do nome perto do limite, ✓ verde quando o usuário serve. **What you make** (`CreatorTypePicker`): os tipos
 como etiquetas (um por vez, tocar de novo tira) e **"+ Add your own"**, que vira um campo na própria etiqueta e guarda um tipo próprio
@@ -1103,7 +1114,7 @@ do TikTok só no teste de sandbox em Debug (`integrationsEnabled = false` em pro
 negrito. Custom porque o `confirmationDialog` do iOS 27 abre como balão, sem Cancel. Usado em **Delete my Cue data** (Settings › Privacy & AI data: "Deletes your scripts, takes, edits and My Cue Voice from this iPhone. This can't be undone." / **Delete my Cue data**; onde a Ultra AI
 é oferecida, uma linha menor embaixo separa o que não volta: "Already sent can’t be called back: Anthropic doesn’t train on Ultra AI requests and deletes
 them within 30 days, or keeps one flagged for breaking its usage policy up to 2 years. Cue’s server keeps only counts, under a random ID.", o `note` do
-`CueActionSheet`), **Reset my setup**. Confirmação só para o que não tem volta: o resto tem Undo no toast.
+`CueActionSheet`), **Reset my setup** e **Clear my answers** (My Cue Voice, §4). Confirmação só para o que não tem volta: o resto tem Undo no toast.
 
 ## 18. Movimento vindo dos dados do quadro (handoff-telas)
 
@@ -4256,8 +4267,7 @@ A metade reativa da revisão de comunicação (`reports/comunicacao-revisao-2026
 - **Textos honestos** (decisão 8): no gravador "Length goal met · 1:00" (nunca "Monetizable"), "12s to the length goal", "1:00 · Creator Rewards" no medidor,
   o aviso de parar cedo "Creator Rewards only counts videos over one minute, and TikTok has other rules too.", o interruptor "Length goals of earning programs:
   TikTok 1:00+, YouTube 8:00+" e "Script lengths aim at TikTok’s length goal for earning"; "Within the target length · 1:00 to 1:30", "Within TikTok’s target
-  length", "9:16 · 0:52 · TARGET LENGTH", "Already within the target length · …" (nunca "Fits"); o medidor da voz diz "Profile 85% filled" de 85 a 99% e "Profile
-  complete" só em 100% (nunca "Sounds like you"); a espera da Ultra AI diz "Reviewing the draft" no passo do meio (nunca "Checking the facts": é o modelo relendo,
+  length", "9:16 · 0:52 · TARGET LENGTH", "Already within the target length · …" (nunca "Fits"); o medidor da voz diz "WHAT CUE KNOWS" e o número (nunca "Sounds like you", nem palavras de nível ao lado: o dono as tirou em 22/11/2026); a espera da Ultra AI diz "Reviewing the draft" no passo do meio (nunca "Checking the facts": é o modelo relendo,
   sem busca) e "Polishing in your voice" no último só quando o roteiro sai na voz do criador (senão, "Polishing the draft"); o tracking de Blur area para com **Stop** ("Keeps what was tracked").
 - **Checked** (decisão 9): o botão do lembrete de fatos diz "I checked" (VoiceOver: "I reviewed the claims") e grava a revisão daquela versão com a data
   (`FactReview`: um resumo do texto, a versão, a data); o toast é "Claims reviewed for this version". Uma reescrita da IA que muda as palavras traz o lembrete

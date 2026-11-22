@@ -162,8 +162,8 @@ final class WritingImportUITests: XCTestCase {
         app.buttons["voiceSetup.saveButton"].tap()
         app.buttons["voiceSetup.tone.casual"].tap()
         app.buttons["voiceSetup.saveButton"].tap()
-        XCTAssertTrue(app.element("profile.voiceSentence").exists(within: 5))
         let edit = app.buttons["profile.editVoice"]
+        XCTAssertTrue(edit.exists(within: 5))
         app.scroll(to: edit)
         edit.tap()
         let row = app.element("voicePage.row.examples")
