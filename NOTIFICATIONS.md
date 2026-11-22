@@ -30,20 +30,20 @@ Prioridade 1 é a primeira. "Automática" = o Cue decide a hora, sob os limites 
 
 | Campanha (`NotificationCampaign`) | Categoria | Prior. | Elegibilidade (estado real) | Espera | Destino | Texto (chaves) |
 |---|---|---|---|---|---|---|
-| `reminder` | My reminders | 1 | O criador escolheu Tonight / Tomorrow / data e hora (script, take, ou rede deixada para depois) | a hora escolhida | script → página; take → revisão; rede → passo da fila daquela rede | "Your script is waiting" / "%@ is waiting", "Your recording is waiting", "Ready to post on %@" + corpo |
-| `exportReady` | Continue my projects | 2 | Uma exportação terminou com o app fora da tela | imediata (1 s) | revisão da take | "Your video is ready" / "It’s saved to Photos. Open Cue to share it." |
-| `incompleteSharing` | Continue my projects | 3 | Uma `ShareQueue` com redes `pending` ou `later` | 24 h desde `ShareQueue.updatedAt` | próximo passo da fila (`.continueQueue` / `.postLater(rede)`) | "Next stop: %@" / "Continue sharing your video on the networks you selected." |
-| `firstRecording` | Continue my projects | 4 | O primeiro script pronto (READY) e nenhuma take no app | 48 h | página do script (botão Record; nada liga a câmera) | "Your first script is ready" / "Try recording it with the teleprompter. Your first star is one take away." |
-| `readyToRecord` | Continue my projects | 4 | Script READY sem take (o criador já gravou antes) | 48 h | página do script | "Turn your script into a video" / "Your next recording is one tap away." |
-| `unfinishedScript` | Continue my projects | 4 | Rascunho com ≥ 8 palavras (`meaningfulWords`) | 72 h desde `updatedAt` | página do script, editando | "Your idea has already started" / "Continue where you left off." |
-| `recordingToFinish` | Continue my projects | 4 | Take(s) com trabalho restante (estágio ≠ shared) e nada exportado | 48 h desde a gravação | estágio edit → Quick edit; senão revisão | "Your recording is saved" / "Continue editing whenever you’re ready." |
-| `savedIdea` | Continue my projects | 4 | A nota mais antiga do Logbook ainda esperando | 7 dias | Logbook, com a nota em destaque | "An idea is waiting in your Logbook" / "One of your ideas is waiting to become a video. Want to develop it?" |
-| `returnAfterInactivity` | Continue my projects | 4 | Sempre planejada: 7 e 21 dias após a última atividade, sobre o melhor projeto real (ou "+") | 7 d e 21 d | o do projeto, ou "+" | os do projeto, ou "Ready for your next video?" |
-| `routine` | My creation routine | 5 | O criador escolheu dias e hora | semanal, repetida | o próximo passo decidido no toque (`.nextAction`) | "Your creation time" / "Your next video starts here. Cue opens on the step that’s next." |
+| `reminder` | My reminders | 1 | O criador escolheu Tonight / Tomorrow / data e hora (script, take, ou rede deixada para depois) | a hora escolhida | script → página; take → revisão; rede → passo da fila daquela rede | "Back to your script" / "Back to %@", "Back to your take", "Time for %@" + corpo |
+| `exportReady` | Continue my projects | 2 | Uma exportação terminou com o app fora da tela | imediata (1 s) | revisão da take | "Your video is ready" / "Saved to Photos. Share it from Cue and light up a new star." |
+| `incompleteSharing` | Continue my projects | 3 | Uma `ShareQueue` com redes `pending` ou `later` | 24 h desde `ShareQueue.updatedAt` | próximo passo da fila (`.continueQueue` / `.postLater(rede)`) | "Next stop: %@" / "Your video is ready for the platforms you picked. Tap for the next one." |
+| `firstRecording` | Continue my projects | 4 | O primeiro script pronto (READY) e nenhuma take no app | 48 h | página do script (botão Record; nada liga a câmera) | "Your first script is ready to read" / "Read it on the teleprompter and record. Your first star is one take away." |
+| `readyToRecord` | Continue my projects | 4 | Script READY sem take (o criador já gravou antes) | 48 h | página do script | "Ready to say out loud" / "Your script is written. All it needs now is your voice." |
+| `unfinishedScript` | Continue my projects | 4 | Rascunho com ≥ 8 palavras (`meaningfulWords`) | 72 h desde `updatedAt` | página do script, editando | "Your script has a beginning" / "The first lines are written. Open it and see where they go next." |
+| `recordingToFinish` | Continue my projects | 4 | Take(s) com trabalho restante (estágio ≠ shared) e nada exportado | 48 h desde a gravação | estágio edit → Quick edit; senão revisão | "Your take is safe in Takes" / "Add captions or a trim, or share it just as it is." |
+| `savedIdea` | Continue my projects | 4 | A nota mais antiga do Logbook ainda esperando | 7 dias | Logbook, com a nota em destaque | "An idea from your Logbook" / "You caught it for later. See if it’s ready to become a script." |
+| `returnAfterInactivity` | Continue my projects | 4 | Sempre planejada: 7 e 21 dias após a última atividade, sobre o melhor projeto real (ou "+") | 7 d e 21 d | o do projeto, ou "+" | os do projeto, ou "Room for one more star" |
+| `routine` | My creation routine | 5 | O criador escolheu dias e hora | semanal, repetida | o próximo passo decidido no toque (`.nextAction`) | "It’s your creation time" / "You set this time to create. Cue opens on your next step." |
 | `feature` | Discover tools and ideas | 6 | `FeatureCatalog` (§4) | 24 h após a última atividade | a introdução da ferramenta, depois a ferramenta | `FeatureID.notificationTitle` / `.notificationBody` |
-| `availableIdea` | Discover tools and ideas | 6 | Uma ideia do modelo guardada e ainda não vista (`IdeaSuggestionService.unseenModelIdeas`) | 24 h | a ideia no campo do dock (`IdeaKey`), nada é escrito | "An idea for your next video" / "Explore an idea for your next video about %@." (tema só com títulos permitidos e só nome do Cue) |
-| `yearInReview` | What’s new in Cue | 7 | O Year in Review está pronto (regras do universo: 3+ vídeos, a partir de 1º de dezembro), uma vez por ano | imediata | Your universe com a história aberta | "Your year in review is ready" / "See the videos that shaped your universe this year." |
-| `whatsNew` | What’s new in Cue | 7 | Uma entrada de `WhatsNewCatalog` da versão instalada, só para quem **atualizou** | 24 h | o destino da entrada | "New in Cue" / … |
+| `availableIdea` | Discover tools and ideas | 6 | Uma ideia do modelo guardada e ainda não vista (`IdeaSuggestionService.unseenModelIdeas`) | 24 h | a ideia no campo do dock (`IdeaKey`), nada é escrito | "A fresh idea for your next video" / "Cue has an idea about %@ for you. Nothing is written until you pick it." (tema só com títulos permitidos e só nome do Cue) |
+| `yearInReview` | What’s new in Cue | 7 | O Year in Review está pronto (regras do universo: 3+ vídeos, a partir de 1º de dezembro), uma vez por ano | imediata | Your universe com a história aberta | "Your year in review is here" / "Every star you lit this year, in one story to watch and share." |
+| `whatsNew` | What’s new in Cue | 7 | Uma entrada de `WhatsNewCatalog` da versão instalada, só para quem **atualizou** | 24 h | o destino da entrada | "Something new in Cue" / … |
 
 **Um passo por projeto:** um script e suas takes são um projeto (`ProjectKey`); vale o passo mais adiantado (fila > takes > pronto > rascunho).
 **Registros de demonstração:** em produção não existem; os de exemplo só existem com `-uiTestSeedSamples` (Debug).
@@ -88,7 +88,7 @@ antes de "Try it". O cooldown e o limite são os de `NotificationPolicy`; "Not n
 
 | Ferramenta | Requisitos | Alvo → destino | Uso de verdade (para de oferecer) |
 |---|---|---|---|
-| My Cue Voice | Apple Intelligence, ≥ 2 scripts, voz ainda sem o mínimo | as 4 perguntas (`VoiceSetupSheet`) | `hasMinimumVoice` |
+| My Cue Voice | Apple Intelligence, ≥ 2 scripts, voz ainda sem o mínimo | as perguntas que faltam (`VoiceSetupSheet`) | `hasMinimumVoice` |
 | Import my writing | Apple Intelligence, voz configurada, nada importado | `WritingImportSheet` | trechos ou fingerprint salvos |
 | Ideas | Apple Intelligence, temas | "Need an idea?" | uma ideia sugerida enviada ou usada (evento) |
 | Logbook | ≥ 1 script | Logbook | qualquer nota já anotada |

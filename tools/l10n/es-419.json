@@ -407,6 +407,10 @@
           }
         }
       },
+      "A fresh idea for your next video": {
+        "es": "Una idea nueva para tu próximo vídeo",
+        "es-419": "Una idea nueva para tu próximo video"
+      },
       "A friend you invited exported their first video · +%lld Ultra AI scripts": {
         "es": "Un amigo que has invitado ha exportado su primer vídeo · +%lld guiones de Ultra AI",
         "es-419": "Un amigo que invitaste exportó su primer video · +%lld guiones de Ultra AI"
@@ -414,10 +418,6 @@
       "A friend you invited exported their first video · +%lld exports": {
         "es": "Un amigo que has invitado ha exportado su primer vídeo · +%lld exportaciones",
         "es-419": "Un amigo que invitaste exportó su primer video · +%lld exportaciones"
-      },
-      "A new tool arrived with this version. Open Cue to see it.": {
-        "es": "Con esta versión ha llegado una herramienta nueva. Abre Cue para verla.",
-        "es-419": "Con esta versión llegó una herramienta nueva. Abre Cue para verla."
       },
       "A smaller wardrobe can make getting dressed so much easier.": {
         "es": "Un armario más pequeño puede hacer que vestirte sea mucho más fácil.",
@@ -467,10 +467,6 @@
         "es": "Añade un ejemplo de tu voz",
         "es-419": "Agrega un ejemplo de tu voz"
       },
-      "Add a voice-over": {
-        "es": "Añade una voz en off",
-        "es-419": "Agrega una voz en off"
-      },
       "Add a word or two.": {
         "es": "Añade una o dos palabras.",
         "es-419": "Agrega una o dos palabras."
@@ -495,6 +491,10 @@
         "es": "Añadir subtítulos",
         "es-419": "Agregar subtítulos"
       },
+      "Add captions or a trim, or share it just as it is.": {
+        "es": "Añádele subtítulos, recórtala o compártela tal cual.",
+        "es-419": "Agrégale subtítulos, recórtala o compártela tal como está."
+      },
       "Add disclosure": {
         "es": "Añadir aviso",
         "es-419": "Agregar aviso"
@@ -510,10 +510,6 @@
       "Add from the palette": {
         "es": "Añadir de la paleta",
         "es-419": "Agregar de la paleta"
-      },
-      "Add images to your video while you talk about them.": {
-        "es": "Añade imágenes a tu vídeo mientras hablas de ellas.",
-        "es-419": "Agrega imágenes a tu video mientras hablas de ellas."
       },
       "Add keyframe": {
         "es": "Añadir fotograma clave",
@@ -630,10 +626,6 @@
       "Already shared on the networks you chose": {
         "es": "Ya se ha compartido en las plataformas que has elegido",
         "es-419": "Ya se compartió en las plataformas que elegiste"
-      },
-      "An idea for your next video": {
-        "es": "Una idea para tu próximo vídeo",
-        "es-419": "Una idea para tu próximo video"
       },
       "An idea is good. Seeing it become a video is even better.": {
         "es": "Una idea está bien. Verla convertirse en un vídeo es todavía mejor.",
@@ -795,10 +787,6 @@
         "es": "Revísalo en el vídeo. Cada paso se puede desactivar por separado.",
         "es-419": "Revísalo en el video. Cada paso se puede desactivar por separado."
       },
-      "Choose the first image of your video": {
-        "es": "Elige la primera imagen de tu vídeo",
-        "es-419": "Elige la primera imagen de tu video"
-      },
       "Choose the first image that introduces your video.": {
         "es": "Elige la primera imagen que presenta tu vídeo.",
         "es-419": "Elige la primera imagen que presenta tu video."
@@ -838,14 +826,6 @@
       "Consider limiting phone use, drinking water and setting goals for the day.": {
         "es": "Prueba a limitar el uso del teléfono, beber agua y ponerte metas para el día.",
         "es-419": "Intenta limitar el uso del teléfono, beber agua y ponerte metas para el día."
-      },
-      "Continue sharing your video": {
-        "es": "Sigue compartiendo tu vídeo",
-        "es-419": "Sigue compartiendo tu video"
-      },
-      "Continue sharing your video on the networks you selected.": {
-        "es": "Sigue compartiendo tu vídeo en las plataformas que has elegido.",
-        "es-419": "Sigue compartiendo tu video en las plataformas que elegiste."
       },
       "Couldn't draw the cover": {
         "es": "No se ha podido dibujar la portada",
@@ -1273,13 +1253,17 @@
         "es": "Todas las pantallas divididas de este vídeo usan este diseño.",
         "es-419": "Todas las pantallas divididas de este video usan este diseño."
       },
+      "Every star you lit this year, in one story to watch and share.": {
+        "es": "Todas las estrellas que has encendido este año, en una historia para ver y compartir.",
+        "es-419": "Todas las estrellas que encendiste este año, en una historia para ver y compartir."
+      },
       "Every video has a best take.": {
         "es": "Cada vídeo tiene su mejor toma.",
         "es-419": "Cada video tiene su mejor toma."
       },
-      "Every video you share becomes a star in it.": {
-        "es": "Cada vídeo que compartes se convierte en una estrella.",
-        "es-419": "Cada video que compartes se convierte en una estrella."
+      "Every video you share becomes a star there. See how yours light up.": {
+        "es": "Cada vídeo que compartes se convierte allí en una estrella. Mira cómo brillan las tuyas.",
+        "es-419": "Cada video que compartes se convierte ahí en una estrella. Mira cómo brillan las tuyas."
       },
       "Everywhere else, where you put them": {
         "es": "En el resto, donde los has puesto",
@@ -1292,10 +1276,6 @@
       "Explain how to start a capsule wardrobe, step by step.": {
         "es": "Explica cómo empezar un armario cápsula, paso a paso.",
         "es-419": "Explica cómo empezar un clóset cápsula, paso a paso."
-      },
-      "Explore an idea for your next video about %@.": {
-        "es": "Explora una idea para tu próximo vídeo sobre %@.",
-        "es-419": "Explora una idea para tu próximo video sobre %@."
       },
       "Export more videos": {
         "es": "Exporta más vídeos",
@@ -1411,9 +1391,9 @@
         "es": "De todo el vídeo",
         "es-419": "De todo el video"
       },
-      "Give your audience a way to follow your video without sound.": {
-        "es": "Dale a tu público una forma de seguir tu vídeo sin sonido.",
-        "es-419": "Dale a tu público una forma de seguir tu video sin sonido."
+      "Give your video a cover": {
+        "es": "Ponle portada a tu vídeo",
+        "es-419": "Ponle portada a tu video"
       },
       "Hairstylist": {
         "es": "Peluquero",
@@ -1422,6 +1402,14 @@
       "Hard to read on bright scenes. Add a background, a thick outline or a halo.": {
         "es": "Cuesta leerlo en escenas claras. Añade un fondo, un contorno grueso o un halo.",
         "es-419": "Cuesta leerlo en escenas claras. Agrega un fondo, un contorno grueso o un halo."
+      },
+      "Here’s the reminder you set. Your script is ready to edit or record.": {
+        "es": "Aquí tienes el recordatorio que has puesto. Tu guion está listo para editar o grabar.",
+        "es-419": "Aquí está el recordatorio que pusiste. Tu guion está listo para editar o grabar."
+      },
+      "Here’s the reminder you set. Your take is ready to edit or share.": {
+        "es": "Aquí tienes el recordatorio que has puesto. Tu toma está lista para editar o compartir.",
+        "es-419": "Aquí está el recordatorio que pusiste. Tu toma está lista para editar o compartir."
       },
       "Here’s what Cue heard": {
         "es": "Esto es lo que Cue ha escuchado",
@@ -1521,6 +1509,10 @@
         "es": "Vídeo importado",
         "es-419": "Video importado"
       },
+      "In Cover, pick a frame, add a title and save it to Photos with your video.": {
+        "es": "En Portada, elige un fotograma, añade un título y guárdala en Fotos con tu vídeo.",
+        "es-419": "En Portada, elige un cuadro, agrega un título y guárdala en Fotos con tu video."
+      },
       "In a window over your video, to move and resize.": {
         "es": "En una ventana sobre tu vídeo, para mover y cambiar de tamaño.",
         "es-419": "En una ventana sobre tu video, para mover y cambiar de tamaño."
@@ -1613,6 +1605,10 @@
         "es": "Vídeo principal · su grabación",
         "es-419": "Video principal · su grabación"
       },
+      "Make Cue’s drafts sound like you": {
+        "es": "Que los borradores de Cue suenen a ti",
+        "es-419": "Que los borradores de Cue suenen como tú"
+      },
       "Manage ›": {
         "es": "Gestionar ›",
         "es-419": "Administrar ›"
@@ -1664,6 +1660,10 @@
       "NO VIDEOS SHARED YET": {
         "es": "AÚN NO HAS COMPARTIDO VÍDEOS",
         "es-419": "AÚN NO HAS COMPARTIDO VIDEOS"
+      },
+      "Narrate over your edit with Voice-over. It records only when you tap.": {
+        "es": "Narra tu montaje con Voz en off. Solo graba cuando tocas.",
+        "es-419": "Narra tu edición con Voz en off. Solo graba cuando tocas."
       },
       "Needs a cut in the video": {
         "es": "Necesita un corte en el vídeo",
@@ -1800,10 +1800,6 @@
       "One idea per video": {
         "es": "Una idea por vídeo",
         "es-419": "Una idea por video"
-      },
-      "One of your ideas is waiting to become a video. Want to develop it?": {
-        "es": "Una de tus ideas espera convertirse en vídeo. ¿Quieres desarrollarla?",
-        "es-419": "Una de tus ideas espera convertirse en video. ¿Quieres desarrollarla?"
       },
       "One pair of jeans, three completely different looks.": {
         "es": "Un solo par de vaqueros, tres looks completamente distintos.",
@@ -1949,10 +1945,6 @@
         "es": "Elige otra etapa u otra plataforma, o muestra todos los vídeos.",
         "es-419": "Elige otra etapa u otra plataforma, o muestra todos los videos."
       },
-      "Pick the cover that introduces your video.": {
-        "es": "Elige la portada que presenta tu vídeo.",
-        "es-419": "Elige la portada que presenta tu video."
-      },
       "Pick up where that video stopped: the next step or the question it left open.": {
         "es": "Retoma donde se quedó ese vídeo: el siguiente paso o la pregunta que dejó abierta.",
         "es-419": "Retoma donde se quedó ese video: el siguiente paso o la pregunta que dejó abierta."
@@ -1980,10 +1972,6 @@
       "Quick one: three habits that changed everything!": {
         "es": "¡Rapidito! Tres hábitos que lo han cambiado todo.",
         "es-419": "¡Rapidito! Tres hábitos que lo cambiaron todo."
-      },
-      "Ready for your next video?": {
-        "es": "¿Listo para tu próximo vídeo?",
-        "es-419": "¿Listo para tu próximo video?"
       },
       "Ready to put your ideas into orbit? 🚀 I make my videos with Cue Studio: from the first idea to the script, from recording to editing. And the teleprompter follows my voice while I record.": {
         "es": "¿Te animas a poner tus ideas en órbita? 🚀 Creo mis vídeos con Cue Studio: de la primera idea al guion, de la grabación a la edición. Y el teleprompter sigue mi voz mientras grabo.",
@@ -2041,6 +2029,14 @@
         "es": "Requiere Apple Intelligence. Actívalo en Ajustes para usar las herramientas de IA.",
         "es-419": "Requiere Apple Intelligence. Actívalo en Configuración para usar las herramientas de IA."
       },
+      "Run the teleprompter from another iPhone or iPad with Remote Control.": {
+        "es": "Maneja el teleprompter desde otro iPhone o iPad con Control remoto.",
+        "es-419": "Controla el teleprompter desde otro iPhone o iPad con Control remoto."
+      },
+      "Safe zone shows where TikTok, Reels and Shorts cover your video as you record.": {
+        "es": "Con Zona segura ves qué partes de tu vídeo tapan TikTok, Reels y Shorts mientras grabas.",
+        "es-419": "Con Zona segura ves qué partes de tu video cubren TikTok, Reels y Shorts mientras grabas."
+      },
       "Save the look on screen to use it in your next videos.": {
         "es": "Guarda el estilo en pantalla para usarlo en tus próximos vídeos.",
         "es-419": "Guarda el estilo en pantalla para usarlo en tus próximos videos."
@@ -2061,17 +2057,13 @@
         "es": "Guion añadido",
         "es-419": "Guion agregado"
       },
+      "Scripts that sound more like you. A few questions, and you can change any answer.": {
+        "es": "Guiones que suenan más a ti. Son pocas preguntas y puedes cambiar cualquier respuesta.",
+        "es-419": "Guiones que suenan más como tú. Son pocas preguntas y puedes cambiar cualquier respuesta."
+      },
       "See how the videos you share are shaping your universe.": {
         "es": "Mira cómo los vídeos que compartes dan forma a tu universo.",
         "es-419": "Mira cómo los videos que compartes dan forma a tu universo."
-      },
-      "See how your videos are shaping your universe": {
-        "es": "Mira cómo tus vídeos dan forma a tu universo",
-        "es-419": "Mira cómo tus videos dan forma a tu universo"
-      },
-      "See the videos that shaped your universe this year.": {
-        "es": "Mira los vídeos que han dado forma a tu universo este año.",
-        "es-419": "Mira los videos que dieron forma a tu universo este año."
       },
       "Selling cars": {
         "es": "Venta de coches",
@@ -2106,6 +2098,10 @@
       "Share your first video and its planet appears here.": {
         "es": "Comparte tu primer vídeo y su planeta aparecerá aquí.",
         "es-419": "Comparte tu primer video y su planeta aparecerá aquí."
+      },
+      "Show Cue how you write": {
+        "es": "Enséñale a Cue cómo escribes",
+        "es-419": "Muéstrale a Cue cómo escribes"
       },
       "Show every video": {
         "es": "Mostrar todos los vídeos",
@@ -2211,6 +2207,10 @@
         "es": "Empezar un vídeo",
         "es-419": "Empezar un video"
       },
+      "Start your next video from an idea, a format or a blank page.": {
+        "es": "Empieza tu próximo vídeo con una idea, un formato o una página en blanco.",
+        "es-419": "Empieza tu próximo video con una idea, un formato o una página en blanco."
+      },
       "Starts at %@ · a photo stays %lld s, a video plays its length": {
         "es": "Empieza en %@ · una foto dura %lld s; un vídeo, toda su duración",
         "es-419": "Empieza en %@ · una foto dura %lld s; un video, toda su duración"
@@ -2282,6 +2282,10 @@
       "Tap video to play · tap outside to exit": {
         "es": "Toca el vídeo para reproducir · toca fuera para salir",
         "es-419": "Toca el video para reproducir · toca fuera para salir"
+      },
+      "Tell the story over your edit": {
+        "es": "Ponle tu voz a tu montaje",
+        "es-419": "Ponle tu voz a tu edición"
       },
       "Texts and captions on the video": {
         "es": "Textos y subtítulos en el vídeo",
@@ -2439,6 +2443,10 @@
         "es": "Esta toma se ha eliminado",
         "es-419": "Esta toma se eliminó"
       },
+      "This update brings a new tool. Tap to see what it can do for your videos.": {
+        "es": "Esta versión trae una herramienta nueva. Toca y descubre qué puede hacer por tus vídeos.",
+        "es-419": "Esta versión trae una herramienta nueva. Toca y descubre qué puede hacer por tus videos."
+      },
       "This video": {
         "es": "Este vídeo",
         "es-419": "Este video"
@@ -2491,6 +2499,10 @@
         "es": "Tres: apunto lo único que importa hoy.",
         "es-419": "Tres: anoto lo único que importa hoy."
       },
+      "To set one, tap Remind me… in a script’s ••• menu or hold a video in Takes, or choose Post later while sharing.": {
+        "es": "Para crear uno, toca Recuérdamelo… en el menú ••• de un guion, mantén pulsado un vídeo en Tomas o elige Publicar después al compartir.",
+        "es-419": "Para crear uno, toca Recuérdamelo… en el menú ••• de un guion, mantén presionado un video en Tomas o elige Publicar después al compartir."
+      },
       "Too loud together · the preview may distort, the video won’t": {
         "es": "Demasiado alto junto · la vista previa puede distorsionar, el vídeo no",
         "es-419": "Demasiado alto junto · la vista previa puede distorsionar, el video no"
@@ -2507,14 +2519,6 @@
         "es": "Pick-ups y todoterrenos",
         "es-419": "Camionetas y todoterreno"
       },
-      "Try presenting your video with captions in another language.": {
-        "es": "Prueba a presentar tu vídeo con subtítulos en otro idioma.",
-        "es-419": "Intenta presentar tu video con subtítulos en otro idioma."
-      },
-      "Try recording it with the teleprompter. Your first star is one take away.": {
-        "es": "Prueba a grabarlo con el teleprompter. Tu primera estrella está a una toma.",
-        "es-419": "Intenta grabarlo con el teleprompter. Tu primera estrella está a una toma."
-      },
       "Turn Ultra AI off in Privacy & AI data and nothing more goes to Anthropic. Scripts it already wrote stay on this iPhone. Apple Intelligence doesn’t change.": {
         "es": {
           "__device__": {
@@ -2528,10 +2532,6 @@
             "other": "Desactiva Ultra AI en Privacidad y datos de IA y no se enviará nada más a Anthropic. Los guiones que ya escribió se quedan en este iPhone. Apple Intelligence no cambia."
           }
         }
-      },
-      "Turn your script into a video": {
-        "es": "Convierte tu guion en un vídeo",
-        "es-419": "Convierte tu guion en un video"
       },
       "Turned off in Settings › Privacy & AI data.": {
         "es": "Desactivada en Ajustes › Privacidad y datos de IA.",
@@ -2759,6 +2759,10 @@
         "es": "Auriculares con cable",
         "es-419": "Audífonos con cable"
       },
+      "With Photo or video, add a photo or clip over your take as you talk.": {
+        "es": "Con Foto o vídeo, añade una foto o un clip sobre tu toma mientras hablas.",
+        "es-419": "Con Foto o video, agrega una foto o un clip sobre tu toma mientras hablas."
+      },
       "Without Pro, this video exports in 1080p. Your recording and edit stay as they are.": {
         "es": "Sin Pro, este vídeo se exporta en 1080p. Tu grabación y tu edición quedan como están.",
         "es-419": "Sin Pro, este video se exporta en 1080p. Tu grabación y tu edición quedan como están."
@@ -2791,6 +2795,18 @@
         "es": "Puedes pegar este look en clips de vídeo y fotogramas congelados.",
         "es-419": "Puedes pegar este look en clips de video y fotogramas congelados."
       },
+      "You caught it for later. See if it’s ready to become a script.": {
+        "es": "La guardaste para luego. Mira si ya puede convertirse en guion.",
+        "es-419": "La guardaste para después. Mira si ya puede convertirse en guion."
+      },
+      "You chose Post later. %@ is saved and ready for this step.": {
+        "es": "Has elegido Publicar después. El vídeo %@ está guardado y listo para seguir.",
+        "es-419": "Elegiste Publicar después. El video %@ está guardado y listo para seguir."
+      },
+      "You chose Post later. Your video is saved and ready for this step.": {
+        "es": "Has elegido Publicar después. Tu vídeo está guardado y listo para seguir.",
+        "es-419": "Elegiste Publicar después. Tu video está guardado y listo para seguir."
+      },
       "You finished your first voyage": {
         "es": "Has completado tu primer viaje",
         "es-419": "Completaste tu primer viaje"
@@ -2798,6 +2814,10 @@
       "You joined with %@. Your friend’s reward arrives when you export your first video.": {
         "es": "Te has unido con %@. La recompensa de tu amigo llega cuando exportes tu primer vídeo.",
         "es-419": "Te uniste con %@. La recompensa de tu amigo llega cuando exportes tu primer video."
+      },
+      "You set this time to create. Cue opens on your next step.": {
+        "es": "Has reservado esta hora para crear. Cue se abre en tu siguiente paso.",
+        "es-419": "Apartaste este horario para crear. Cue se abre en tu siguiente paso."
       },
       "YouTube only allows mid-roll ads on videos 8 minutes or longer.": {
         "es": "YouTube solo permite anuncios intermedios en vídeos de 8 minutos o más.",
@@ -2865,10 +2885,6 @@
         "es": "Tu siguiente paso, hasta que salga tu primer vídeo",
         "es-419": "Tu siguiente paso, hasta que salga tu primer video"
       },
-      "Your next video starts here. Cue opens on the step that’s next.": {
-        "es": "Tu próximo vídeo empieza aquí. Cue se abre en el siguiente paso.",
-        "es-419": "Tu próximo video empieza aquí. Cue se abre en el siguiente paso."
-      },
       "Your text from before is back · Cancel discards it": {
         "es": "Tu texto de antes ha vuelto · Cancelar lo descarta",
         "es-419": "Tu texto de antes volvió · Cancelar lo descarta"
@@ -2881,13 +2897,21 @@
         "es": "Tu vídeo tal como lo has grabado. Elige Desenfoque, Color o Imagen para cambiar lo que hay detrás de ti.",
         "es-419": "Tu video tal como lo grabaste. Elige Desenfoque, Color o Imagen para cambiar lo que hay detrás de ti."
       },
+      "Your video has more stops": {
+        "es": "Tu vídeo tiene más paradas",
+        "es-419": "Tu video tiene más paradas"
+      },
       "Your video is ready": {
         "es": "Tu vídeo está listo",
         "es-419": "Tu video está listo"
       },
-      "Your video is saved in Cue. Open it to continue sharing.": {
-        "es": "Tu vídeo está guardado en Cue. Ábrelo para seguir compartiendo.",
-        "es-419": "Tu video está guardado en Cue. Ábrelo para seguir compartiendo."
+      "Your video is ready for the platforms you picked. Tap for the next one.": {
+        "es": "Tu vídeo está listo para las plataformas que has elegido. Toca para ir a la siguiente.",
+        "es-419": "Tu video está listo para las plataformas que elegiste. Toca para ir a la siguiente."
+      },
+      "Your year in review is here": {
+        "es": "Ya está aquí tu resumen del año",
+        "es-419": "Ya llegó tu resumen del año"
       },
       "Zoom stops at %@ · the video has too few pixels for more": {
         "es": "El zoom llega hasta %@ · el vídeo no tiene píxeles para más",

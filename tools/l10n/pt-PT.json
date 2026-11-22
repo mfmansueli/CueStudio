@@ -54,17 +54,9 @@
         "pt": "%@ está ausente · remova da sua biblioteca",
         "pt-PT": "%@ está em falta · remova-o da sua biblioteca"
       },
-      "%@ is ready. Your next recording is one tap away.": {
-        "pt": "%@ está pronto. Sua próxima gravação está a um toque.",
-        "pt-PT": "%@ está pronto. A sua próxima gravação está a um toque."
-      },
-      "%@ is saved in Cue. Open it to continue sharing.": {
-        "pt": "%@ está salvo no Cue. Abra para continuar compartilhando.",
-        "pt-PT": "%@ está guardado no Cue. Abra-o para continuar a partilhar."
-      },
-      "%@ is waiting": {
-        "pt": "%@ está esperando",
-        "pt-PT": "%@ está a esperar"
+      "%@ is written. All it needs now is your voice.": {
+        "pt": "O roteiro %@ está pronto. Agora só falta a sua voz.",
+        "pt-PT": "O guião %@ está pronto. Agora só falta a sua voz."
       },
       "%@ isn’t on this iPhone · Pick another app": {
         "pt": {
@@ -516,6 +508,14 @@
           }
         }
       },
+      "A few questions in My Cue Voice, and drafts start from how you talk.": {
+        "pt": "Algumas perguntas no My Cue Voice e os rascunhos partem do seu jeito de falar.",
+        "pt-PT": "Algumas perguntas no My Cue Voice e os rascunhos partem da sua forma de falar."
+      },
+      "A finishing touch, only if you want it": {
+        "pt": "Um toque final, só se você quiser",
+        "pt-PT": "Um toque final, só se quiser"
+      },
       "A first pass with what you pick. Nothing else changes, and Undo takes it all back.": {
         "pt": "Uma primeira passada com o que você escolher. Nada mais muda, e Desfazer volta tudo.",
         "pt-PT": "Uma primeira passagem com o que escolher. Nada mais muda, e Desfazer anula tudo."
@@ -608,13 +608,13 @@
         "pt": "Uma área da tela dividida já tem a sua forma · Mostre como janela ou tela cheia para usar máscara",
         "pt-PT": "Uma área do ecrã dividido já tem a sua forma · Mostre-a como janela ou ecrã completo para usar máscara"
       },
-      "A starting point for your topics is waiting.": {
-        "pt": "Um ponto de partida para os seus temas está esperando.",
-        "pt-PT": "Um ponto de partida para os seus temas está a esperar."
-      },
       "A surprising fact about %@": {
         "pt": "Um fato surpreendente sobre %@",
         "pt-PT": "Um facto surpreendente sobre %@"
+      },
+      "A teleprompter that waits for you": {
+        "pt": "Um teleprompter que espera você",
+        "pt-PT": "Um teleprompter que espera por si"
       },
       "A week, one small bag, and nothing you’ll miss.": {
         "pt": "Uma semana, uma bolsa pequena e nada de que você vá sentir falta.",
@@ -663,6 +663,10 @@
       "Add at least 3 texts to find your phrases and how you open and close.": {
         "pt": "Adicione pelo menos 3 textos para achar suas frases e como você abre e fecha.",
         "pt-PT": "Adicione pelo menos 3 textos para encontrar as suas frases e a forma como abre e fecha."
+      },
+      "Add captions or a trim, or share it just as it is.": {
+        "pt": "Coloque legendas, apare o take ou compartilhe do jeito que está.",
+        "pt-PT": "Adicione legendas, apare-o ou partilhe-o tal como está."
       },
       "Add from Files": {
         "pt": "Adicionar do Arquivos",
@@ -779,10 +783,6 @@
       "An idea is good. Seeing it become a video is even better.": {
         "pt": "Uma ideia é boa. Ver essa ideia virar vídeo é ainda melhor.",
         "pt-PT": "Uma ideia é boa. Vê-la tornar-se um vídeo é ainda melhor."
-      },
-      "An idea is waiting in your Logbook": {
-        "pt": "Uma ideia está esperando no seu Diário de bordo",
-        "pt-PT": "Uma ideia está a esperar no seu Diário de bordo"
       },
       "Analyzing motion": {
         "pt": "Analisando o movimento",
@@ -918,6 +918,10 @@
         "pt": "O Aurora é liberado com seu primeiro vídeo compartilhado. Os outros, conforme você compartilha mais, com o Pro.",
         "pt-PT": "O Aurora desbloqueia-se com o seu primeiro vídeo partilhado. Os outros, à medida que partilhar mais, com o Pro."
       },
+      "Auto captions turns your voice into captions you can edit word by word.": {
+        "pt": "Com Legendas automáticas, sua voz vira legendas que você edita palavra por palavra.",
+        "pt-PT": "Com Legendas automáticas, a sua voz passa a legendas que edita palavra a palavra."
+      },
       "Auto is still measuring the picture · Wait a moment": {
         "pt": "O Auto ainda está medindo a imagem · Aguarde um momento",
         "pt-PT": "O Auto ainda está a medir a imagem · Aguarde um momento"
@@ -934,6 +938,10 @@
         "pt": "De volta ao estilo %@ inteiro: visual, tamanho e posição",
         "pt-PT": "De volta ao estilo %@ inteiro: aspeto, tamanho e posição"
       },
+      "Back to your script": {
+        "pt": "De volta ao seu roteiro",
+        "pt-PT": "De volta ao seu guião"
+      },
       "Back · Ultra Wide": {
         "pt": "Traseira · Ultra-angular",
         "pt-PT": "Traseira · Ultra grande angular"
@@ -941,6 +949,10 @@
       "Back · Wide": {
         "pt": "Traseira · Grande-angular",
         "pt-PT": "Traseira · Grande angular"
+      },
+      "Background can blur or swap the scene behind you, right in the editor.": {
+        "pt": "Com Fundo, desfoque ou troque o cenário atrás de você, direto no editor.",
+        "pt-PT": "Com Fundo, desfoque ou mude o cenário atrás de si, diretamente no editor."
       },
       "Baker or confectioner": {
         "pt": "Padeiro ou confeiteiro",
@@ -1025,6 +1037,10 @@
       "Blur or change the background behind you.": {
         "pt": "Desfoque ou troque o fundo atrás de você.",
         "pt-PT": "Desfoque ou mude o fundo atrás de si."
+      },
+      "Blur or change what’s behind you": {
+        "pt": "Desfoque ou troque o cenário",
+        "pt-PT": "Desfoque ou mude o cenário"
       },
       "Bold letters with depth that pop in": {
         "pt": "Letras grossas com volume que surgem num pulo",
@@ -1286,14 +1302,6 @@
         "pt": "Fonte das legendas",
         "pt-PT": "Tipo de letra das legendas"
       },
-      "Captions for watching without sound": {
-        "pt": "Legendas para assistir sem som",
-        "pt-PT": "Legendas para ver sem som"
-      },
-      "Captions in another language": {
-        "pt": "Legendas em outro idioma",
-        "pt-PT": "Legendas noutro idioma"
-      },
       "Captions in this export only · your edit stays as it is": {
         "pt": "Legendas só nesta exportação · sua edição continua como está",
         "pt-PT": "Legendas só nesta exportação · a sua edição continua como está"
@@ -1330,6 +1338,10 @@
         "pt": "Caixa registradora",
         "pt-PT": "Caixa registadora"
       },
+      "Catch an idea before it’s gone": {
+        "pt": "Anote a ideia antes que ela fuja",
+        "pt-PT": "Anote a ideia antes que lhe fuja"
+      },
       "Center and fill": {
         "pt": "Centralizar e preencher",
         "pt-PT": "Centrar e preencher"
@@ -1357,10 +1369,6 @@
       "Check it on the video. Each step can be turned off on its own.": {
         "pt": "Confira no vídeo. Cada etapa pode ser desligada sozinha.",
         "pt-PT": "Verifique no vídeo. Cada etapa pode ser desligada à parte."
-      },
-      "Check that your captions stay clear of the network’s buttons.": {
-        "pt": "Confira se suas legendas ficam longe dos botões da plataforma.",
-        "pt-PT": "Verifique se as suas legendas ficam longe dos botões da plataforma."
       },
       "Check the comment before Cue writes.": {
         "pt": "Confira o comentário antes de o Cue escrever.",
@@ -1605,22 +1613,6 @@
       "Continue anyway": {
         "pt": "Continuar assim mesmo",
         "pt-PT": "Continuar mesmo assim"
-      },
-      "Continue editing whenever you’re ready.": {
-        "pt": "Continue editando quando quiser.",
-        "pt-PT": "Continue a editar quando quiser."
-      },
-      "Continue sharing your video": {
-        "pt": "Continue compartilhando seu vídeo",
-        "pt-PT": "Continue a partilhar o seu vídeo"
-      },
-      "Continue sharing your video on the networks you selected.": {
-        "pt": "Continue compartilhando seu vídeo nas plataformas que você escolheu.",
-        "pt-PT": "Continue a partilhar o seu vídeo nas plataformas que escolheu."
-      },
-      "Control the teleprompter from your other iPhone or iPad.": {
-        "pt": "Controle o teleprompter pelo seu outro iPhone ou iPad.",
-        "pt-PT": "Controle o teleprompter a partir do seu outro iPhone ou iPad."
       },
       "Control your teleprompter from another device.": {
         "pt": "Controle seu teleprompter de outro aparelho.",
@@ -1915,6 +1907,14 @@
       "Cue followed your idea over “%@” in Avoid": {
         "pt": "O Cue seguiu sua ideia acima de “%@” em Evitar",
         "pt-PT": "O Cue seguiu a sua ideia acima de “%@” em Evitar"
+      },
+      "Cue has an idea about %@ for you. Nothing is written until you pick it.": {
+        "pt": "O Cue separou uma ideia sobre %@ para você. Nada vira rascunho até você escolher.",
+        "pt-PT": "O Cue tem uma ideia sobre %@ para si. Nada passa a rascunho antes de a escolher."
+      },
+      "Cue has an idea for one of your topics. Nothing is written until you pick it.": {
+        "pt": "O Cue separou uma ideia para um dos seus temas. Nada vira rascunho até você escolher.",
+        "pt-PT": "O Cue tem uma ideia para um dos seus temas. Nada passa a rascunho antes de a escolher."
       },
       "Cue learns from what you keep in Adjust and from scripts you approve.": {
         "pt": "O Cue aprende com o que você guarda em Ajustar e com os roteiros que aprova.",
@@ -2474,13 +2474,17 @@
         "pt": "Todas as telas divididas deste vídeo usam este layout.",
         "pt-PT": "Todos os ecrãs divididos deste vídeo usam este esquema."
       },
+      "Every star you lit this year, in one story to watch and share.": {
+        "pt": "Todas as estrelas que você acendeu este ano, numa história para ver e compartilhar.",
+        "pt-PT": "Todas as estrelas que acendeu este ano, numa história para ver e partilhar."
+      },
       "Every video has a best take.": {
         "pt": "Todo vídeo tem um melhor take.",
         "pt-PT": "Todos os vídeos têm um melhor take."
       },
-      "Every video you share becomes a star in it.": {
-        "pt": "Cada vídeo que você compartilha vira uma estrela nele.",
-        "pt-PT": "Cada vídeo que partilha torna-se uma estrela nele."
+      "Every video you share becomes a star there. See how yours light up.": {
+        "pt": "Cada vídeo que você compartilha vira uma estrela nele. Veja como as suas brilham.",
+        "pt-PT": "Lá, cada vídeo que partilha torna-se uma estrela. Veja como as suas brilham."
       },
       "Everyone repeats this myth. Here's the truth.": {
         "pt": "Todo mundo repete esse mito. Aqui está a verdade.",
@@ -2690,10 +2694,6 @@
         "pt": "Cinco minutos, poucos produtos e já dá para sair.",
         "pt-PT": "Cinco minutos, poucos produtos e já podes sair."
       },
-      "Five quick questions. Cue's drafts start closer to you.": {
-        "pt": "Cinco perguntas rápidas. Os rascunhos do Cue começam mais perto de você.",
-        "pt-PT": "Cinco perguntas rápidas. Os rascunhos do Cue começam mais perto de si."
-      },
       "Focus on you": {
         "pt": "Foco em você",
         "pt-PT": "Foco em si"
@@ -2773,6 +2773,10 @@
       "For the texts you add": {
         "pt": "Para os textos que você adicionar",
         "pt-PT": "Para os textos que adicionar"
+      },
+      "For viewers with the sound off": {
+        "pt": "Para quem assiste sem som",
+        "pt-PT": "Para quem vê sem som"
       },
       "Forget the viral gadgets. These kitchen tricks just work.": {
         "pt": "Esqueça os gadgets virais. Esses truques de cozinha simplesmente funcionam.",
@@ -2962,10 +2966,6 @@
         "pt": "Dê a quem assiste um teste rápido para usar antes de comprar algo.",
         "pt-PT": "Dê a quem vê um teste rápido para usar antes de comprar algo."
       },
-      "Give your audience a way to follow your video without sound.": {
-        "pt": "Dê ao seu público um jeito de acompanhar o vídeo sem som.",
-        "pt-PT": "Dê ao seu público uma forma de acompanhar o vídeo sem som."
-      },
       "Gives the controls more room": {
         "pt": "Dá mais espaço aos controles",
         "pt-PT": "Dá mais espaço aos controlos"
@@ -3065,6 +3065,14 @@
       "Here’s something about %@ most people don’t know.": {
         "pt": "Tem uma coisa sobre %@ que quase ninguém sabe.",
         "pt-PT": "Há uma coisa sobre %@ que quase ninguém sabe."
+      },
+      "Here’s the reminder you set. Your script is ready to edit or record.": {
+        "pt": "Você pediu este lembrete. Seu roteiro está pronto para editar ou gravar.",
+        "pt-PT": "Aqui tem o lembrete que definiu. O seu guião está pronto para editar ou gravar."
+      },
+      "Here’s the reminder you set. Your take is ready to edit or share.": {
+        "pt": "Você pediu este lembrete. Seu take está pronto para editar ou compartilhar.",
+        "pt-PT": "Aqui tem o lembrete que definiu. O seu take está pronto para editar ou partilhar."
       },
       "Here’s what nobody tells you when you start with %@.": {
         "pt": "Isto é o que ninguém te conta quando você começa com %@.",
@@ -3310,6 +3318,10 @@
         "pt": "Ideias para os temas dos seus vídeos. Nada é escrito até você escolher uma.",
         "pt-PT": "Ideias para os temas dos seus vídeos. Nada é escrito até escolher uma."
       },
+      "Ideas for your topics suggests angles. Nothing is written until you pick one.": {
+        "pt": "Em Ideias para os seus temas, o Cue sugere ângulos. Nada vira rascunho até você escolher.",
+        "pt-PT": "Em Ideias para os seus temas, o Cue sugere ângulos. Nada passa a rascunho antes de escolher um."
+      },
       "If a task takes less than two minutes, there’s a simple rule for it.": {
         "pt": "Se uma tarefa leva menos de dois minutos, existe uma regra simples para ela.",
         "pt-PT": "Se uma tarefa demora menos de dois minutos, há uma regra simples para ela."
@@ -3386,6 +3398,10 @@
         "pt": "Importar meus textos",
         "pt-PT": "Importar os meus textos"
       },
+      "Import my writing: paste texts you wrote, and drafts pick up your phrasing.": {
+        "pt": "Importar meus textos: cole o que você escreveu e os rascunhos pegam o seu jeito.",
+        "pt-PT": "Importar os meus textos: cole o que escreveu e os rascunhos aproximam-se do seu estilo."
+      },
       "Import only fonts you’re allowed to use in videos. They stay on this iPhone, for Cue alone.": {
         "pt": {
           "__device__": {
@@ -3411,6 +3427,10 @@
       "Improve script": {
         "pt": "Melhorar roteiro",
         "pt-PT": "Melhorar guião"
+      },
+      "In Cover, pick a frame, add a title and save it to Photos with your video.": {
+        "pt": "Em Capa, escolha um quadro, adicione um título e salve em Fotos junto com o vídeo.",
+        "pt-PT": "Em Capa, escolha um fotograma, adicione um título e guarde-a em Fotografias com o vídeo."
       },
       "In Photos": {
         "pt": "Em Fotos",
@@ -3476,6 +3496,10 @@
         "pt": "Passa pelo servidor do Cue, que não guarda nada. Pelos termos comerciais dela, a Anthropic não usa isso para treinar os modelos dela e apaga em até 30 dias, ou guarda por até 2 anos se os sistemas de segurança dela sinalizarem que viola a política de uso.",
         "pt-PT": "Passa pelo servidor do Cue, que não guarda nada. Pelos seus termos comerciais, a Anthropic não usa isto para treinar os seus modelos e apaga-o no prazo de 30 dias, ou guarda-o durante até 2 anos se os seus sistemas de segurança sinalizarem que viola a política de utilização."
       },
+      "It marks pauses and repeats in your take. You choose what goes.": {
+        "pt": "Ele marca pausas e repetições no seu take. Você escolhe o que sai.",
+        "pt-PT": "Assinala pausas e repetições no seu take. Escolha o que sai."
+      },
       "It moves by keyframes: a change to the mask is kept on the keyframe at the playhead, so the mask can change over time.": {
         "pt": "Ela se move por keyframes: uma mudança na máscara fica no keyframe do cursor, para a máscara mudar ao longo do vídeo.",
         "pt-PT": "Move-se por fotogramas-chave: uma mudança na máscara fica no fotograma-chave do cursor, para a máscara mudar ao longo do vídeo."
@@ -3491,10 +3515,6 @@
       "It’s one of the most common gym questions. Let’s settle it.": {
         "pt": "É uma das perguntas mais comuns da academia. Vamos resolver.",
         "pt-PT": "É uma das perguntas mais comuns do ginásio. Vamos resolver isto."
-      },
-      "It’s saved to Photos. Open Cue to share it.": {
-        "pt": "Está salvo em Fotos. Abra o Cue para compartilhar.",
-        "pt-PT": "Está guardado em Fotografias. Abra o Cue para o partilhar."
       },
       "Japanese fonts": {
         "pt": "Fontes em japonês",
@@ -3560,10 +3580,6 @@
         "pt": "Guarde aqui seu logo, fotos e vídeos para usar em qualquer vídeo. Os vídeos que você faz guardam a própria cópia.",
         "pt-PT": "Guarde aqui o seu logótipo, fotos e vídeos para os usar em qualquer vídeo. Os vídeos que faz guardam a sua própria cópia."
       },
-      "Keep your words clear of the buttons": {
-        "pt": "Mantenha suas palavras longe dos botões",
-        "pt-PT": "Mantenha as suas palavras longe dos botões"
-      },
       "Keeps your edit as a draft": {
         "pt": "Guarda sua edição como rascunho",
         "pt-PT": "Guarda a sua edição como rascunho"
@@ -3611,6 +3627,10 @@
       "Lashes & brows": {
         "pt": "Cílios e sobrancelhas",
         "pt-PT": "Pestanas e sobrancelhas"
+      },
+      "Let Clean up find the pauses": {
+        "pt": "Deixe o Limpar fala achar as pausas",
+        "pt-PT": "Deixe o Limpar fala encontrar as pausas"
       },
       "Let me tell you a quick story about %@.": {
         "pt": "Deixa eu te contar uma história rápida sobre %@.",
@@ -3781,6 +3801,10 @@
       "MY %@ UNIVERSE": {
         "pt": "MEU UNIVERSO DE %@",
         "pt-PT": "O MEU UNIVERSO DE %@"
+      },
+      "Make Cue’s drafts sound like you": {
+        "pt": "Deixe os rascunhos do Cue do seu jeito",
+        "pt-PT": "Rascunhos do Cue à sua maneira"
       },
       "Make it real, one take": {
         "pt": "Do jeito real, num take só",
@@ -4088,9 +4112,9 @@
         "pt": "Manicure",
         "pt-PT": "Manicura"
       },
-      "Narrate over your edit. Cue explains it before you record.": {
-        "pt": "Narre por cima da sua edição. O Cue explica antes de você gravar.",
-        "pt-PT": "Narre por cima da sua edição. O Cue explica antes de gravar."
+      "Narrate over your edit with Voice-over. It records only when you tap.": {
+        "pt": "Fale por cima da edição com a Narração. Ela só grava quando você toca.",
+        "pt-PT": "Fale por cima da edição com a Narração. Só grava quando tocar."
       },
       "Near camera": {
         "pt": "Perto da câmera",
@@ -4247,10 +4271,6 @@
       "No problem, you can still practice. Turn on the camera in Settings when you want to record.": {
         "pt": "Sem problema, você ainda pode praticar. Ative a câmera nos Ajustes quando quiser gravar.",
         "pt-PT": "Sem problema, pode praticar na mesma. Ative a câmara nas Definições quando quiser gravar."
-      },
-      "No reminders. Set one from a script, a recording, or Post later.": {
-        "pt": "Nenhum lembrete. Crie um a partir de um roteiro, uma gravação ou Postar depois.",
-        "pt-PT": "Nenhum lembrete. Crie um a partir de um guião, uma gravação ou Publicar depois."
       },
       "No remote connected": {
         "pt": "Nenhum controle conectado",
@@ -4420,10 +4440,6 @@
         "pt": "Uma notificação quando algo estiver esperando, no máximo uma por dia.",
         "pt-PT": "Uma notificação quando algo estiver à espera, no máximo uma por dia."
       },
-      "One of your ideas is waiting to become a video. Want to develop it?": {
-        "pt": "Uma das suas ideias está esperando para virar vídeo. Quer desenvolvê-la?",
-        "pt-PT": "Uma das suas ideias está à espera de se tornar um vídeo. Quer desenvolvê-la?"
-      },
       "One pair of jeans, three completely different looks.": {
         "pt": "Uma calça jeans, três looks completamente diferentes.",
         "pt-PT": "Umas calças de ganga, três looks completamente diferentes."
@@ -4482,10 +4498,6 @@
         "pt": "Só enquanto este apoio aparece. Fora dele, o vídeo principal toca como está.",
         "pt-PT": "Só enquanto este apoio aparece. Fora dele, o vídeo principal é reproduzido como está."
       },
-      "Open Cue to share it.": {
-        "pt": "Abra o Cue para compartilhar.",
-        "pt-PT": "Abra o Cue para o partilhar."
-      },
       "Open Settings": {
         "pt": "Abrir Ajustes",
         "pt-PT": "Abrir Definições"
@@ -4507,10 +4519,6 @@
             "other": "Abrir as Definições do iPhone"
           }
         }
-      },
-      "Open it to keep going. Record it when you’re ready.": {
-        "pt": "Abra para continuar. Grave quando estiver pronto.",
-        "pt-PT": "Abra-o para continuar. Grave quando estiver pronto."
       },
       "Open remote": {
         "pt": "Abrir controle remoto",
@@ -4782,10 +4790,6 @@
         "pt": "Escolha a cor da tela",
         "pt-PT": "Escolha a cor do ecrã"
       },
-      "Pick up the edit, or share it when you’re ready.": {
-        "pt": "Retome a edição ou compartilhe quando estiver pronto.",
-        "pt-PT": "Retome a edição ou partilhe quando estiver pronto."
-      },
       "Pick what you talk about inside each theme.": {
         "pt": "Escolha do que você fala dentro de cada tema.",
         "pt-PT": "Escolha do que fala dentro de cada tema."
@@ -5012,10 +5016,6 @@
         "pt": "Criador de react",
         "pt-PT": "Criador de reações"
       },
-      "Read at your own pace": {
-        "pt": "Leia no seu ritmo",
-        "pt-PT": "Leia ao seu ritmo"
-      },
       "Read at your own pace: the text moves when you speak and waits when you pause.": {
         "pt": "Leia no seu ritmo: o texto anda quando você fala e espera quando você pausa.",
         "pt-PT": "Leia ao seu ritmo: o texto avança quando fala e espera quando faz uma pausa."
@@ -5023,6 +5023,10 @@
       "Read from a script": {
         "pt": "Ler de um roteiro",
         "pt-PT": "Ler de um guião"
+      },
+      "Read it on the teleprompter and record. Your first star is one take away.": {
+        "pt": "Leia no teleprompter e grave. Falta só um take para a sua primeira estrela.",
+        "pt-PT": "Leia-o no teleprompter e grave. Falta só um take para a sua primeira estrela."
       },
       "Read my writing": {
         "pt": "Ler meus textos",
@@ -5075,10 +5079,6 @@
       "Record a script. Every take lands here.": {
         "pt": "Grave um roteiro. Cada take chega aqui.",
         "pt-PT": "Grave um guião. Cada take chega aqui."
-      },
-      "Record from a distance": {
-        "pt": "Grave a distância",
-        "pt-PT": "Grave à distância"
       },
       "Record my first video": {
         "pt": "Gravar meu primeiro vídeo",
@@ -5135,10 +5135,6 @@
       "Referee whistle": {
         "pt": "Apito do juiz",
         "pt-PT": "Apito do árbitro"
-      },
-      "Refine your writing style from texts you wrote.": {
-        "pt": "Refine seu estilo de escrita a partir de textos seus.",
-        "pt-PT": "Refine o seu estilo de escrita a partir de textos seus."
       },
       "Relationship or couple creator": {
         "pt": "Criador de relacionamento ou casal",
@@ -5296,10 +5292,6 @@
         "pt": "Invertendo…",
         "pt-PT": "A inverter…"
       },
-      "Review pauses and repetitions": {
-        "pt": "Revise pausas e repetições",
-        "pt-PT": "Reveja pausas e repetições"
-      },
       "Review products that didn’t live up to the hype, and say why.": {
         "pt": "Avalie produtos que não fizeram jus ao hype e diga por quê.",
         "pt-PT": "Avalie produtos que não fizeram jus ao hype e diga porquê."
@@ -5336,6 +5328,10 @@
         "pt": "Rodar de novo",
         "pt-PT": "Executar de novo"
       },
+      "Run the teleprompter from another iPhone or iPad with Remote Control.": {
+        "pt": "Comande o teleprompter de outro iPhone ou iPad com o Controle remoto.",
+        "pt-PT": "Controle o teleprompter a partir de outro iPhone ou iPad com o Comando."
+      },
       "Running off": {
         "pt": "Saindo correndo",
         "pt-PT": "A sair a correr"
@@ -5358,6 +5354,10 @@
           "other": "PARTILHADO EM %lld PLATAFORMAS"
         }
       },
+      "Safe zone shows where TikTok, Reels and Shorts cover your video as you record.": {
+        "pt": "A Zona segura mostra onde TikTok, Reels e Shorts cobrem o vídeo enquanto você grava.",
+        "pt-PT": "A Zona segura mostra onde o TikTok, os Reels e os Shorts tapam o vídeo enquanto grava."
+      },
       "Same as script": {
         "pt": "Igual ao roteiro",
         "pt-PT": "Igual ao guião"
@@ -5373,10 +5373,6 @@
       "Save a copy as mine": {
         "pt": "Salvar uma cópia como minha",
         "pt-PT": "Guardar uma cópia como a minha"
-      },
-      "Save an idea before it disappears": {
-        "pt": "Salve uma ideia antes que ela escape",
-        "pt-PT": "Guarde uma ideia antes que ela escape"
       },
       "Save an idea before it disappears, and develop it later.": {
         "pt": "Salve uma ideia antes que ela escape e desenvolva depois.",
@@ -5485,6 +5481,10 @@
       "Saved to Photos · pick the video in %@": {
         "pt": "Salvo no Fotos · escolha o vídeo no %@",
         "pt-PT": "Guardado em Fotografias · escolha o vídeo no %@"
+      },
+      "Saved to Photos. Share it from Cue and light up a new star.": {
+        "pt": "Salvo em Fotos. Compartilhe pelo Cue e acenda uma nova estrela.",
+        "pt-PT": "Guardado em Fotografias. Partilhe-o a partir do Cue e acenda uma nova estrela."
       },
       "Saved to your library as %@": {
         "pt": "Salvo na sua biblioteca como %@",
@@ -5658,9 +5658,9 @@
         "pt": "Os roteiros dizem",
         "pt-PT": "Os guiões dizem"
       },
-      "Scripts that sound more like you. Four questions, and you can change any answer.": {
-        "pt": "Roteiros com mais a sua cara. Quatro perguntas, e você pode mudar qualquer resposta.",
-        "pt-PT": "Guiões mais parecidos consigo. Quatro perguntas, e pode mudar qualquer resposta."
+      "Scripts that sound more like you. A few questions, and you can change any answer.": {
+        "pt": "Roteiros mais do seu jeito. São poucas perguntas, e dá para mudar qualquer resposta.",
+        "pt-PT": "Guiões mais à sua maneira. São poucas perguntas, e pode mudar qualquer resposta."
       },
       "Scroll speed": {
         "pt": "Velocidade de rolagem",
@@ -5705,10 +5705,6 @@
       "See how the videos you share are shaping your universe.": {
         "pt": "Veja como os vídeos que você compartilha estão formando o seu universo.",
         "pt-PT": "Veja como os vídeos que partilha estão a formar o seu universo."
-      },
-      "See how your videos are shaping your universe": {
-        "pt": "Veja como seus vídeos estão formando o seu universo",
-        "pt-PT": "Veja como os seus vídeos estão a formar o seu universo"
       },
       "See where TikTok, Reels and Shorts put their buttons while you record.": {
         "pt": "Veja onde TikTok, Reels e Shorts colocam os botões enquanto você grava.",
@@ -5799,6 +5795,10 @@
       "Share invite": {
         "pt": "Compartilhar convite",
         "pt-PT": "Partilhar convite"
+      },
+      "Share it from Cue and light up a new star.": {
+        "pt": "Compartilhe pelo Cue e acenda uma nova estrela.",
+        "pt-PT": "Partilhe-o a partir do Cue e acenda uma nova estrela."
       },
       "Share kitchen tricks that save time without special tools.": {
         "pt": "Compartilhe truques de cozinha que poupam tempo sem utensílios especiais.",
@@ -5918,9 +5918,9 @@
         "pt": "Mostrar @usuário",
         "pt-PT": "Mostrar @utilizador"
       },
-      "Show Cue something you wrote": {
-        "pt": "Mostre ao Cue algo que você escreveu",
-        "pt-PT": "Mostre ao Cue algo que escreveu"
+      "Show Cue how you write": {
+        "pt": "Mostre ao Cue como você escreve",
+        "pt-PT": "Mostre ao Cue como escreve"
       },
       "Show Cue something you wrote, and it learns how you put things.": {
         "pt": "Mostre ao Cue algo que você escreveu, e ele aprende o seu jeito de dizer as coisas.",
@@ -5997,6 +5997,10 @@
       "Sketches": {
         "pt": "Esquetes",
         "pt-PT": "Sketches"
+      },
+      "Skin has Smooth, Face light and Anti-shine. Each one starts at zero.": {
+        "pt": "Em Pele, você encontra Suavização, Luz do rosto e Antibrilho. Todos começam no zero.",
+        "pt-PT": "Em Pele, há Suavização, Luz do rosto e Antibrilho. Cada um começa em zero."
       },
       "Skincare myths I believed for years": {
         "pt": "Mitos de skincare em que acreditei por anos",
@@ -6114,6 +6118,10 @@
         "pt": "Já há outra coisa atrás de você nesse trecho · uma por vez",
         "pt-PT": "Já há outra coisa atrás de si nesse trecho · uma de cada vez"
       },
+      "Something new in Cue": {
+        "pt": "Tem novidade no Cue",
+        "pt-PT": "Há novidades no Cue"
+      },
       "Something went wrong with the camera.": {
         "pt": "Algo deu errado com a câmera.",
         "pt-PT": "Algo correu mal com a câmara."
@@ -6169,10 +6177,6 @@
       "Start a new script whichever way suits you.": {
         "pt": "Comece um novo roteiro do jeito que preferir.",
         "pt-PT": "Comece um novo guião da forma que preferir."
-      },
-      "Start from an idea, a format or a blank page. Your universe has room for one more star.": {
-        "pt": "Comece com uma ideia, um formato ou uma página em branco. Seu universo tem espaço para mais uma estrela.",
-        "pt-PT": "Comece com uma ideia, um formato ou uma página em branco. O seu universo tem espaço para mais uma estrela."
       },
       "Start scrolling with recording": {
         "pt": "Começar a rolar junto com a gravação",
@@ -6276,9 +6280,9 @@
         "pt": "A Voz de estúdio continua agindo por baixo.",
         "pt-PT": "A Voz de estúdio continua a agir por baixo."
       },
-      "Studio Voice works on your recording. You hear it before you keep it.": {
-        "pt": "A Voz de estúdio trabalha na sua gravação. Você ouve antes de manter.",
-        "pt-PT": "A Voz de estúdio trabalha na sua gravação. Ouve-a antes de a manter."
+      "Studio Voice treats your take’s sound. Listen first, then choose a level.": {
+        "pt": "A Voz de estúdio trata o som do seu take. Ouça primeiro, depois escolha um nível.",
+        "pt-PT": "A Voz de estúdio trata o som do seu take. Ouça primeiro e depois escolha um nível."
       },
       "Studio uses these too. The screen stays on while the prompter is open.": {
         "pt": "O Studio também usa essas opções. A tela fica acesa enquanto o prompter estiver aberto.",
@@ -6563,6 +6567,10 @@
       "The emergency fund, explained": {
         "pt": "A reserva de emergência, explicada",
         "pt-PT": "O fundo de emergência, explicado"
+      },
+      "The first lines are written. Open it and see where they go next.": {
+        "pt": "As primeiras linhas já estão lá. Abra e veja aonde elas levam.",
+        "pt-PT": "As primeiras linhas já lá estão. Abra-o e veja para onde seguem."
       },
       "The frame keeps your face in view as you move": {
         "pt": "O enquadramento mantém seu rosto à vista enquanto você se move",
@@ -6870,6 +6878,10 @@
         "pt": "A fonte, as cores, o fundo, a sombra e o brilho deste texto substituem o estilo atual das suas legendas.",
         "pt-PT": "O tipo de letra, as cores, o fundo, a sombra e o brilho deste texto substituem o estilo atual das suas legendas."
       },
+      "This update brings a new tool. Tap to see what it can do for your videos.": {
+        "pt": "Esta versão traz uma ferramenta nova. Toque e veja o que ela faz pelos seus vídeos.",
+        "pt-PT": "Esta versão traz uma ferramenta nova. Toque e veja o que pode fazer pelos seus vídeos."
+      },
       "This video can't be opened": {
         "pt": "Não dá para abrir este vídeo",
         "pt-PT": "Não é possível abrir este vídeo"
@@ -6917,6 +6929,10 @@
       "To move it your own way": {
         "pt": "Para mover do seu jeito",
         "pt-PT": "Para mover à sua maneira"
+      },
+      "To set one, tap Remind me… in a script’s ••• menu or hold a video in Takes, or choose Post later while sharing.": {
+        "pt": "Para criar um, toque em Lembrar depois… no menu ••• de um roteiro, toque e segure um vídeo em Takes ou escolha Postar depois ao compartilhar.",
+        "pt-PT": "Para definir um, toque em Lembrar depois… no menu ••• de um guião, mantenha premido um vídeo em Takes ou escolha Publicar depois ao partilhar."
       },
       "Too long for Apple Intelligence on this iPhone. Try a shorter script, or one part at a time.": {
         "pt": {
@@ -7028,10 +7044,6 @@
         "pt": "Testar o Ultra AI grátis",
         "pt-PT": "Experimentar o Ultra AI grátis"
       },
-      "Try a subtle finish": {
-        "pt": "Experimente um acabamento sutil",
-        "pt-PT": "Experimente um acabamento subtil"
-      },
       "Try another topic, or type your own idea in the composer.": {
         "pt": "Tente outro tema ou digite sua própria ideia no campo de ideia.",
         "pt-PT": "Tente outro tema ou escreva a sua própria ideia no campo de ideia."
@@ -7047,14 +7059,6 @@
       "Try one tomorrow and tell me how it felt.": {
         "pt": "Teste uma amanhã e me conte como foi.",
         "pt-PT": "Experimenta uma amanhã e conta-me como foi."
-      },
-      "Try presenting your video with captions in another language.": {
-        "pt": "Experimente apresentar seu vídeo com legendas em outro idioma.",
-        "pt-PT": "Experimente apresentar o seu vídeo com legendas noutro idioma."
-      },
-      "Try recording it with the teleprompter. Your first star is one take away.": {
-        "pt": "Experimente gravar com o teleprompter. Sua primeira estrela está a um take.",
-        "pt-PT": "Experimente gravar com o teleprompter. A sua primeira estrela está a um take."
       },
       "Try the teleprompter": {
         "pt": "Testar o teleprompter",
@@ -7097,10 +7101,6 @@
       "Turn right": {
         "pt": "Girar para a direita",
         "pt-PT": "Rodar para a direita"
-      },
-      "Turn your script into a video": {
-        "pt": "Transforme seu roteiro em vídeo",
-        "pt-PT": "Transforme o seu guião em vídeo"
       },
       "Turned %lld°": {
         "pt": "Girado %lld°",
@@ -7432,10 +7432,6 @@
         "pt": "Quer um lembrete para gravar este roteiro?",
         "pt-PT": "Quer um lembrete para gravar este guião?"
       },
-      "Want scripts that sound more like you?": {
-        "pt": "Quer roteiros com mais a sua cara?",
-        "pt-PT": "Quer guiões mais parecidos consigo?"
-      },
       "Warmer, less scripted": {
         "pt": "Mais caloroso, menos roteirizado",
         "pt-PT": "Mais caloroso, menos ensaiado"
@@ -7690,9 +7686,17 @@
         "pt": "Fone com fio",
         "pt-PT": "Auscultadores com fio"
       },
+      "With Photo or video, add a photo or clip over your take as you talk.": {
+        "pt": "Com Foto ou vídeo, coloque uma foto ou um clipe sobre o take enquanto fala.",
+        "pt-PT": "Com Foto ou vídeo, ponha uma foto ou um clipe por cima do take enquanto fala."
+      },
       "With Reduce Motion on, the sky and the celebrations rest.": {
         "pt": "Com Reduzir Movimento ativado, o céu e as celebrações descansam.",
         "pt-PT": "Com Reduzir movimento ativado, o céu e as celebrações descansam."
+      },
+      "With Voice Following, the text moves when you speak and waits when you pause.": {
+        "pt": "Com Seguir voz, o texto anda quando você fala e espera quando você para.",
+        "pt-PT": "Com Seguir voz, o texto avança quando fala e espera quando faz uma pausa."
       },
       "With these few things in your pantry, dinner is always possible.": {
         "pt": "Com essas poucas coisas na despensa, o jantar sempre sai.",
@@ -7705,10 +7709,6 @@
       "Without a banner or a sound.": {
         "pt": "Sem banner nem som.",
         "pt-PT": "Sem faixa nem som."
-      },
-      "Without finding every section by hand. You choose what stays.": {
-        "pt": "Sem caçar cada trecho na mão. Você escolhe o que fica.",
-        "pt-PT": "Sem procurar cada trecho à mão. Escolha o que fica."
       },
       "Words typed": {
         "pt": "Palavras digitadas",
@@ -7810,6 +7810,18 @@
         "pt": "Você pode colar este visual em clipes de vídeo e quadros congelados.",
         "pt-PT": "Pode colar este aspeto em clipes de vídeo e fotogramas congelados."
       },
+      "You caught it for later. See if it’s ready to become a script.": {
+        "pt": "Você guardou essa ideia para depois. Veja se ela já pode virar roteiro.",
+        "pt-PT": "Anotou-a para depois. Veja se já está pronta para passar a guião."
+      },
+      "You chose Post later. %@ is saved and ready for this step.": {
+        "pt": "Você escolheu Postar depois. O vídeo %@ está salvo e pronto para seguir.",
+        "pt-PT": "Escolheu Publicar depois. O vídeo %@ está guardado e pronto para continuar."
+      },
+      "You chose Post later. Your video is saved and ready for this step.": {
+        "pt": "Você escolheu Postar depois. Seu vídeo está salvo e pronto para seguir.",
+        "pt-PT": "Escolheu Publicar depois. O seu vídeo está guardado e pronto para continuar."
+      },
       "You don’t always need the expensive version. Let’s compare.": {
         "pt": "Nem sempre você precisa da versão cara. Vamos comparar.",
         "pt-PT": "Nem sempre precisas da versão cara. Vamos comparar."
@@ -7833,6 +7845,10 @@
       "You probably say it every day. Do you know where it comes from?": {
         "pt": "Você provavelmente fala isso todo dia. Sabe de onde vem?",
         "pt-PT": "Provavelmente dizes isto todos os dias. Sabes de onde vem?"
+      },
+      "You set this time to create. Cue opens on your next step.": {
+        "pt": "Você reservou este horário para criar. O Cue abre no seu próximo passo.",
+        "pt-PT": "Reservou esta hora para criar. O Cue abre no seu próximo passo."
       },
       "You're doing this wrong. Here's the fix. [pause]": {
         "pt": "Você está fazendo isso errado. Olha a solução. [pausa]",
@@ -7902,6 +7918,10 @@
         "pt": "Suas legendas usam a predefinição %@. A fonte, as cores, o fundo, a sombra e o brilho deste texto a substituem.",
         "pt-PT": "As suas legendas usam a predefinição %@. O tipo de letra, as cores, o fundo, a sombra e o brilho deste texto a substituem."
       },
+      "Your captions, in another language": {
+        "pt": "Suas legendas, em outro idioma",
+        "pt-PT": "As suas legendas, noutro idioma"
+      },
       "Your changes from before are back · Cancel discards them": {
         "pt": "Suas alterações de antes voltaram · Cancelar descarta",
         "pt-PT": "As suas alterações de antes voltaram · Cancelar descarta"
@@ -7909,10 +7929,6 @@
       "Your core": {
         "pt": "Seu núcleo",
         "pt-PT": "O seu núcleo"
-      },
-      "Your creation time": {
-        "pt": "Sua hora de criar",
-        "pt-PT": "A sua hora de criar"
       },
       "Your credential": {
         "pt": "Sua credencial",
@@ -7940,9 +7956,9 @@
           "other": "Os seus primeiros %lld guiões são grátis."
         }
       },
-      "Your first script is ready": {
-        "pt": "Seu primeiro roteiro está pronto",
-        "pt-PT": "O seu primeiro guião está pronto"
+      "Your first script is ready to read": {
+        "pt": "Seu primeiro roteiro, pronto para ler",
+        "pt-PT": "O seu primeiro guião, pronto a ler"
       },
       "Your first script. Ready to read.": {
         "pt": "Seu primeiro roteiro. Pronto para ler.",
@@ -7994,10 +8010,6 @@
         "pt": "Sua ideia",
         "pt-PT": "A sua ideia"
       },
-      "Your idea has already started": {
-        "pt": "Sua ideia já começou",
-        "pt-PT": "A sua ideia já começou"
-      },
       "Your idea · drafted in your voice": {
         "pt": "Sua ideia · rascunhada na sua voz",
         "pt-PT": "A sua ideia · rascunhada na sua voz"
@@ -8042,17 +8054,9 @@
         "pt": "Sua próxima ideia pode começar um.",
         "pt-PT": "A sua próxima ideia pode começar um."
       },
-      "Your next recording is one tap away.": {
-        "pt": "Sua próxima gravação está a um toque.",
-        "pt-PT": "A sua próxima gravação está a um toque."
-      },
       "Your next step, until your first video is out": {
         "pt": "Seu próximo passo, até o primeiro vídeo sair",
         "pt-PT": "O seu próximo passo, até ao primeiro vídeo sair"
-      },
-      "Your next video starts here. Cue opens on the step that’s next.": {
-        "pt": "Seu próximo vídeo começa aqui. O Cue abre no próximo passo.",
-        "pt-PT": "O seu próximo vídeo começa aqui. O Cue abre no próximo passo."
       },
       "Your own": {
         "pt": "Seu tema",
@@ -8078,14 +8082,6 @@
         "pt": "Sua compra está aguardando aprovação.",
         "pt-PT": "A sua compra está a aguardar aprovação."
       },
-      "Your recording is saved": {
-        "pt": "Sua gravação está salva",
-        "pt-PT": "A sua gravação está guardada"
-      },
-      "Your recording is waiting": {
-        "pt": "Sua gravação está esperando",
-        "pt-PT": "A sua gravação está à espera"
-      },
       "Your reminders": {
         "pt": "Seus lembretes",
         "pt-PT": "Os seus lembretes"
@@ -8094,9 +8090,13 @@
         "pt": "Seu pedido e quem você é, para um rascunho bem desenvolvido.",
         "pt-PT": "O seu pedido e quem é, para um rascunho bem desenvolvido."
       },
-      "Your script is waiting": {
-        "pt": "Seu roteiro está esperando",
-        "pt-PT": "O seu guião está à espera"
+      "Your script has a beginning": {
+        "pt": "Seu roteiro já tem um começo",
+        "pt-PT": "O seu guião já tem um começo"
+      },
+      "Your script is written. All it needs now is your voice.": {
+        "pt": "Seu roteiro está pronto. Agora só falta a sua voz.",
+        "pt-PT": "O seu guião está pronto. Agora só falta a sua voz."
       },
       "Your setup": {
         "pt": "Sua configuração",
@@ -8138,6 +8138,10 @@
         "pt": "Seu take é lido e colocado na linha do tempo em instantes.",
         "pt-PT": "O seu take é lido e colocado na linha do tempo em instantes."
       },
+      "Your take is safe in Takes": {
+        "pt": "Seu take está a salvo em Takes",
+        "pt-PT": "O seu take está a salvo em Takes"
+      },
       "Your takes": {
         "pt": "Seus takes",
         "pt-PT": "Os seus takes"
@@ -8145,6 +8149,10 @@
       "Your teleprompter practice.": {
         "pt": "Sua prática no teleprompter.",
         "pt-PT": "A sua prática no teleprompter."
+      },
+      "Your teleprompter, from across the room": {
+        "pt": "Seu teleprompter, do outro lado da sala",
+        "pt-PT": "O teleprompter, do outro lado da sala"
       },
       "Your text from before is back · Cancel discards it": {
         "pt": "Seu texto de antes voltou · Cancelar descarta",
@@ -8170,6 +8178,10 @@
         "pt": "Seu universo",
         "pt-PT": "O seu universo"
       },
+      "Your universe is taking shape": {
+        "pt": "Seu universo está tomando forma",
+        "pt-PT": "O seu universo está a ganhar forma"
+      },
       "Your universe is waiting": {
         "pt": "Seu universo está esperando",
         "pt-PT": "O seu universo está à espera"
@@ -8182,13 +8194,17 @@
         "pt": "Seu vídeo como você gravou. Escolha Desfoque, Cor ou Imagem para mudar o que está atrás de você.",
         "pt-PT": "O seu vídeo como o gravou. Escolha Desfoque, Cor ou Imagem para mudar o que está atrás de si."
       },
+      "Your video has more stops": {
+        "pt": "Seu vídeo tem mais paradas",
+        "pt-PT": "O seu vídeo tem mais paragens"
+      },
       "Your video is ready": {
         "pt": "Seu vídeo está pronto",
         "pt-PT": "O seu vídeo está pronto"
       },
-      "Your video is saved in Cue. Open it to continue sharing.": {
-        "pt": "Seu vídeo está salvo no Cue. Abra para continuar compartilhando.",
-        "pt-PT": "O seu vídeo está guardado no Cue. Abra-o para continuar a partilhar."
+      "Your video is ready for the platforms you picked. Tap for the next one.": {
+        "pt": "Seu vídeo está pronto para as plataformas que você escolheu. Toque para ir à próxima.",
+        "pt-PT": "O seu vídeo está pronto para as plataformas que escolheu. Toque para avançar para a próxima."
       },
       "Your voice": {
         "pt": "Sua voz",
@@ -8218,9 +8234,9 @@
         "pt": "Sua retrospectiva do ano",
         "pt-PT": "A sua retrospetiva do ano"
       },
-      "Your year in review is ready": {
-        "pt": "Sua retrospectiva do ano está pronta",
-        "pt-PT": "A sua retrospetiva do ano está pronta"
+      "Your year in review is here": {
+        "pt": "Sua retrospectiva do ano chegou",
+        "pt-PT": "Chegou a sua retrospetiva do ano"
       },
       "Youth sports": {
         "pt": "Esporte de base",
