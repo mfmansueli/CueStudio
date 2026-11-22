@@ -4,6 +4,7 @@
 //
 
 import AVFAudio
+import UIKit
 
 /// The microphone: which inputs are connected, which one records (the pill on the recording
 /// screen), and the live input for Voice follow in Studio mode, where the camera (and its own
@@ -27,6 +28,10 @@ final class AudioInputManager: AudioLevelMetering, MicrophoneListing {
     private var engine: AVAudioEngine?
     private let tap = AudioBufferTap()
     @ObservationIgnored private var routeObserver: (any NSObjectProtocol)?
+    /// While Studio listens: an interruption, the engine's configuration changing, Cue in front again (`observeStops`).
+    @ObservationIgnored private var engineObservers: [any NSObjectProtocol] = []
+    /// Metering was asked for and Cue hasn't stopped it: an engine iOS stopped starts again.
+    @ObservationIgnored private var wantsMetering = false
 
     // MARK: - Inputs
 
@@ -76,10 +81,16 @@ final class AudioInputManager: AudioLevelMetering, MicrophoneListing {
     // MARK: - Metering
 
     func startMetering() async -> Bool {
-        guard engine == nil else { return true }
+        wantsMetering = true
+        observeStops()
+        if let engine {
+            if engine.isRunning { return true }
+            // Stopped by iOS (an interruption, a route change): a new one, since a stopped engine never hears again.
+            tearDownEngine()
+        }
         guard await AVAudioApplication.requestRecordPermission() else { return false }
         // Switching to Selfie mode while the permission prompt was up: the camera owns the mic now.
-        guard !Task.isCancelled, engine == nil else { return engine != nil }
+        guard !Task.isCancelled, wantsMetering, engine == nil else { return engine != nil }
         let session = AVAudioSession.sharedInstance()
         do {
             try session.setCategory(.playAndRecord, mode: .default, options: [.allowBluetoothHFP, .defaultToSpeaker, .mixWithOthers])
@@ -91,7 +102,7 @@ final class AudioInputManager: AudioLevelMetering, MicrophoneListing {
             return false
         }
         // Same as above, while the session was starting.
-        guard !Task.isCancelled, engine == nil else { return engine != nil }
+        guard !Task.isCancelled, wantsMetering, engine == nil else { return engine != nil }
         let engine = AVAudioEngine()
         do {
             let input = engine.inputNode
@@ -108,9 +119,38 @@ final class AudioInputManager: AudioLevelMetering, MicrophoneListing {
     }
 
     func stopMetering() {
+        wantsMetering = false
+        for observer in engineObservers { NotificationCenter.default.removeObserver(observer) }
+        engineObservers = []
+        tearDownEngine()
+    }
+
+    private func tearDownEngine() {
         engine?.inputNode.removeTap(onBus: 0)
         engine?.stop()
         engine = nil
+    }
+
+    /// iOS stops the engine on an interruption (a call, Siri, an alarm) and on a configuration change (AirPods picked, a mic plugged in)
+    /// and never starts it again: while Studio listens, each of those, and Cue in front again, starts it anew, so Voice Following keeps
+    /// hearing the creator. During a call the session can't start yet; the next one (Cue in front after the call) does.
+    private func observeStops() {
+        guard engineObservers.isEmpty else { return }
+        let center = NotificationCenter.default
+        let restart: @Sendable (Notification) -> Void = { [weak self] _ in
+            Task { @MainActor [weak self] in await self?.restartIfStopped() }
+        }
+        engineObservers = [
+            center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: nil, using: restart),
+            center.addObserver(forName: .AVAudioEngineConfigurationChange, object: nil, queue: nil, using: restart),
+            center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: nil, using: restart),
+        ]
+    }
+
+    /// Metering that iOS stopped starts again; one still running, or stopped by Cue, stays as it is.
+    func restartIfStopped() async {
+        guard wantsMetering, engine?.isRunning != true else { return }
+        _ = await startMetering()
     }
 
     func setAudioHandler(_ handler: (@Sendable (AVAudioPCMBuffer) -> Void)?) {

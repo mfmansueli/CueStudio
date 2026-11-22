@@ -10,4 +10,10 @@ import Foundation
 protocol ExportLedgerStoring: AnyObject {
     func load() -> [ExportOperation]
     func save(_ operations: [ExportOperation])
+    /// What `load` couldn't read (the iPhone not unlocked since it started), read now; nil when there is nothing to read again.
+    func reloadIfUnread() -> [ExportOperation]?
+}
+
+extension ExportLedgerStoring {
+    func reloadIfUnread() -> [ExportOperation]? { nil }
 }

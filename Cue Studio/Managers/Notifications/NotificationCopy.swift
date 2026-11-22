@@ -17,31 +17,31 @@ nonisolated enum NotificationCopy {
             return project(campaign, title: showsTitles ? quoted(title) : nil, network: network)
         case .entryPoint:
             return NotificationContent(
-                title: String(localized: "Ready for your next video?"),
-                body: String(localized: "Start from an idea, a format or a blank page. Your universe has room for one more star.")
+                title: String(localized: "Room for one more star"),
+                body: String(localized: "Start your next video from an idea, a format or a blank page.")
             )
         case .idea(let topic):
             if showsTitles, let topic {
                 return NotificationContent(
-                    title: String(localized: "An idea for your next video"),
-                    body: String(localized: "Explore an idea for your next video about \(topic).")
+                    title: String(localized: "A fresh idea for your next video"),
+                    body: String(localized: "Cue has an idea about \(topic) for you. Nothing is written until you pick it.")
                 )
             }
             return NotificationContent(
-                title: String(localized: "An idea for your next video"),
-                body: String(localized: "A starting point for your topics is waiting.")
+                title: String(localized: "A fresh idea for your next video"),
+                body: String(localized: "Cue has an idea for one of your topics. Nothing is written until you pick it.")
             )
         case .feature(let feature):
             return NotificationContent(title: feature.notificationTitle, body: feature.notificationBody)
         case .yearReview:
             return NotificationContent(
-                title: String(localized: "Your year in review is ready"),
-                body: String(localized: "See the videos that shaped your universe this year.")
+                title: String(localized: "Your year in review is here"),
+                body: String(localized: "Every star you lit this year, in one story to watch and share.")
             )
         case .whatsNew:
             return NotificationContent(
-                title: String(localized: "New in Cue"),
-                body: String(localized: "A new tool arrived with this version. Open Cue to see it.")
+                title: String(localized: "Something new in Cue"),
+                body: String(localized: "This update brings a new tool. Tap to see what it can do for your videos.")
             )
         }
     }
@@ -50,34 +50,34 @@ nonisolated enum NotificationCopy {
         switch campaign {
         case .firstRecording:
             NotificationContent(
-                title: String(localized: "Your first script is ready"),
-                body: String(localized: "Try recording it with the teleprompter. Your first star is one take away.")
+                title: String(localized: "Your first script is ready to read"),
+                body: String(localized: "Read it on the teleprompter and record. Your first star is one take away.")
             )
         case .unfinishedScript:
             NotificationContent(
-                title: title.map { String(localized: "\($0) has already started") } ?? String(localized: "Your idea has already started"),
-                body: String(localized: "Continue where you left off.")
+                title: title.map { String(localized: "\($0) has a beginning") } ?? String(localized: "Your script has a beginning"),
+                body: String(localized: "The first lines are written. Open it and see where they go next.")
             )
         case .readyToRecord:
             NotificationContent(
-                title: String(localized: "Turn your script into a video"),
-                body: title.map { String(localized: "\($0) is ready. Your next recording is one tap away.") }
-                    ?? String(localized: "Your next recording is one tap away.")
+                title: String(localized: "Ready to say out loud"),
+                body: title.map { String(localized: "\($0) is written. All it needs now is your voice.") }
+                    ?? String(localized: "Your script is written. All it needs now is your voice.")
             )
         case .recordingToFinish:
             NotificationContent(
-                title: String(localized: "Your recording is saved"),
-                body: String(localized: "Continue editing whenever you’re ready.")
+                title: String(localized: "Your take is safe in Takes"),
+                body: String(localized: "Add captions or a trim, or share it just as it is.")
             )
         case .incompleteSharing:
             NotificationContent(
-                title: network.map { String(localized: "Next stop: \($0.platform.label)") } ?? String(localized: "Continue sharing your video"),
-                body: String(localized: "Continue sharing your video on the networks you selected.")
+                title: network.map { String(localized: "Next stop: \($0.platform.label)") } ?? String(localized: "Your video has more stops"),
+                body: String(localized: "Your video is ready for the platforms you picked. Tap for the next one.")
             )
         case .savedIdea:
             NotificationContent(
-                title: String(localized: "An idea is waiting in your Logbook"),
-                body: String(localized: "One of your ideas is waiting to become a video. Want to develop it?")
+                title: String(localized: "An idea from your Logbook"),
+                body: String(localized: "You caught it for later. See if it’s ready to become a script.")
             )
         default:
             content(for: .entryPoint, showsTitles: false)
@@ -91,27 +91,27 @@ nonisolated enum NotificationCopy {
         switch subject {
         case .script:
             return NotificationContent(
-                title: named.map { String(localized: "\($0) is waiting") } ?? String(localized: "Your script is waiting"),
-                body: String(localized: "Open it to keep going. Record it when you’re ready.")
+                title: named.map { String(localized: "Back to \($0)") } ?? String(localized: "Back to your script"),
+                body: String(localized: "Here’s the reminder you set. Your script is ready to edit or record.")
             )
         case .take:
             return NotificationContent(
-                title: named.map { String(localized: "\($0) is waiting") } ?? String(localized: "Your recording is waiting"),
-                body: String(localized: "Pick up the edit, or share it when you’re ready.")
+                title: named.map { String(localized: "Back to \($0)") } ?? String(localized: "Back to your take"),
+                body: String(localized: "Here’s the reminder you set. Your take is ready to edit or share.")
             )
         case .share(_, let network):
             return NotificationContent(
-                title: String(localized: "Ready to post on \(network.platform.label)"),
-                body: named.map { String(localized: "\($0) is saved in Cue. Open it to continue sharing.") }
-                    ?? String(localized: "Your video is saved in Cue. Open it to continue sharing.")
+                title: String(localized: "Time for \(network.platform.label)"),
+                body: named.map { String(localized: "You chose Post later. \($0) is saved and ready for this step.") }
+                    ?? String(localized: "You chose Post later. Your video is saved and ready for this step.")
             )
         }
     }
 
     static var routine: NotificationContent {
         NotificationContent(
-            title: String(localized: "Your creation time"),
-            body: String(localized: "Your next video starts here. Cue opens on the step that’s next.")
+            title: String(localized: "It’s your creation time"),
+            body: String(localized: "You set this time to create. Cue opens on your next step.")
         )
     }
 
@@ -119,8 +119,8 @@ nonisolated enum NotificationCopy {
         NotificationContent(
             title: String(localized: "Your video is ready"),
             body: savedToPhotos
-                ? String(localized: "It’s saved to Photos. Open Cue to share it.")
-                : String(localized: "Open Cue to share it.")
+                ? String(localized: "Saved to Photos. Share it from Cue and light up a new star.")
+                : String(localized: "Share it from Cue and light up a new star.")
         )
     }
 

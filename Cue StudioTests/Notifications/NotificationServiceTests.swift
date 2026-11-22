@@ -52,7 +52,7 @@ struct NotificationServiceTests {
         let request = reminder.flatMap { harness.center.requests[$0.requestID] }
         #expect(request?.trigger == .at(harness.tomorrowAtTen()))
         #expect(request?.payload.destination == .script(script))
-        #expect(request?.content.title == "Your script is waiting", "No title in previews unless the creator allowed it")
+        #expect(request?.content.title == "Back to your script", "No title in previews unless the creator allowed it")
     }
 
     @Test func withNotificationsOffAReminderIsKeptInCueAndNotCalledSet() async {

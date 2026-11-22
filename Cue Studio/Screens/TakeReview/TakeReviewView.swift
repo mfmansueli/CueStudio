@@ -26,6 +26,9 @@ struct TakeReviewView: View {
     var onLaunchActionDone: () -> Void = {}
     /// Reached by a swipe from another take of the video: "Take 2 of 3" shows for a moment.
     var arrivedFromNeighbor = false
+    /// True while the review holds work that leaving would drop (an export, the share sheet, the editor): the prompter refuses a take
+    /// asked for from the Apple Watch or Remote meanwhile.
+    var onBusyChange: (Bool) -> Void = { _ in }
 
     @State private var flow: ShareFlow
     @State private var playback = ReviewPlayback()
@@ -77,7 +80,8 @@ struct TakeReviewView: View {
         onRetake: @escaping () -> Void, onBack: @escaping () -> Void,
         onSelect: @escaping (Take) -> Void, onDeleted: @escaping (Take?) -> Void,
         onOpenScript: @escaping (UUID) -> Void = { _ in },
-        launchAction: ReviewLaunchAction? = nil, onLaunchActionDone: @escaping () -> Void = {}, arrivedFromNeighbor: Bool = false
+        launchAction: ReviewLaunchAction? = nil, onLaunchActionDone: @escaping () -> Void = {}, arrivedFromNeighbor: Bool = false,
+        onBusyChange: @escaping (Bool) -> Void = { _ in }
     ) {
         let store = services.store
         let languages = services.languages
@@ -117,6 +121,13 @@ struct TakeReviewView: View {
         self.launchAction = launchAction
         self.onLaunchActionDone = onLaunchActionDone
         self.arrivedFromNeighbor = arrivedFromNeighbor
+        self.onBusyChange = onBusyChange
+    }
+
+    /// An export running, its share sheet or celebration, the editor, the share flow or "Pick your best take" up.
+    private var holdsWork: Bool {
+        viewModel.runningAction != nil || viewModel.activity != nil || viewModel.celebration != nil || viewModel.showsShareSheet
+            || editingTake != nil || proposal != nil || showsExportOptions
     }
 
     var body: some View {
@@ -285,7 +296,9 @@ struct TakeReviewView: View {
         .onChange(of: viewModel.exportFailure != nil) { _, failed in
             if failed { services.reviewPrompt.failed() }
         }
+        .onChange(of: holdsWork, initial: true) { _, busy in onBusyChange(busy) }
         .onDisappear {
+            onBusyChange(false)
             playback.pause()
             keepFirstStarForTakes()
             viewModel.leave()

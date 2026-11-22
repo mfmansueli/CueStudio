@@ -14,11 +14,24 @@ final class ShareQueueService {
 
     private let defaults: UserDefaults
     private let now: () -> Date
+    /// The creator changed a queue in this launch: from then on the queues in memory are the ones to keep.
+    private var changed = false
 
     init(defaults: UserDefaults = .standard, now: @escaping () -> Date = { .now }) {
         self.defaults = defaults
         self.now = now
-        queues = defaults.data(forKey: DefaultsKey.shareQueues).flatMap { try? JSONDecoder().decode([ShareQueue].self, from: $0) } ?? []
+        queues = Self.read(from: defaults)
+    }
+
+    /// Cue in front again: the queues are read once more until the creator changes one, since a launch while the iPhone was still locked
+    /// read none, and its first change would have written over the stored ones.
+    func reloadIfUnchanged() {
+        guard !changed else { return }
+        queues = Self.read(from: defaults)
+    }
+
+    private static func read(from defaults: UserDefaults) -> [ShareQueue] {
+        defaults.data(forKey: DefaultsKey.shareQueues).flatMap { try? JSONDecoder().decode([ShareQueue].self, from: $0) } ?? []
     }
 
     // MARK: - Reading
@@ -60,6 +73,7 @@ final class ShareQueueService {
 
     /// "Delete my Cue data".
     func discardAll() {
+        changed = true
         queues = []
         defaults.removeObject(forKey: DefaultsKey.shareQueues)
     }
@@ -73,6 +87,7 @@ final class ShareQueueService {
     }
 
     private func save() {
+        changed = true
         defaults.set(try? JSONEncoder().encode(queues), forKey: DefaultsKey.shareQueues)
     }
 }

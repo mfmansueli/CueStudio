@@ -48,10 +48,3 @@ final class ShareReturnUITests: XCTestCase {
         XCTAssertTrue(app.buttons["shareFlow.send"].waitForHittable(timeout: 10))
     }
 }
-
-private extension XCUIElement {
-    /// Waits for the element to exist and be hittable (so a frozen app fails here instead of passing).
-    func waitForHittable(timeout: TimeInterval) -> Bool {
-        return matches(NSPredicate(format: "exists == true AND hittable == true"), within: timeout)
-    }
-}

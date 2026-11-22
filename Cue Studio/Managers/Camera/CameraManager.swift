@@ -30,6 +30,9 @@ final class CameraManager: CameraControlling {
     private(set) var interruption: CameraInterruption?
     /// The session's interruption and error notices; the manager lives as long as the app.
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
+    /// A stop still finishing (a prompter closing): a start waits for it, or the closing one's stop would end the session the next prompter
+    /// just started (a queued "Record" shortcut opens one as the last one leaves).
+    @ObservationIgnored private var stopping: Task<Void, Never>?
 
     private let engine = CaptureEngine()
 
@@ -74,6 +77,7 @@ final class CameraManager: CameraControlling {
     // MARK: - Session
 
     func start(with settings: CameraSettings) async {
+        if let stopping { await stopping.value }
         switch status {
         case .running:
             await apply(settings)
@@ -139,6 +143,17 @@ final class CameraManager: CameraControlling {
     }
 
     func stop() async {
+        if let stopping {
+            await stopping.value
+            return
+        }
+        let task = Task { await stopNow() }
+        stopping = task
+        await task.value
+        stopping = nil
+    }
+
+    private func stopNow() async {
         if isRecording { _ = await stopRecording() }
         _ = await engine.setBackgroundPreview(nil, mirrored: false, handler: nil)
         backgroundFrame = nil

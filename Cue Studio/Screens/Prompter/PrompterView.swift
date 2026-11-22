@@ -75,7 +75,8 @@ struct PrompterView: View {
                     },
                     launchAction: launchActionTaken ? nil : (viewModel.reviewStartsWithPick ? .pickBest : presentation.prompter?.reviewAction),
                     onLaunchActionDone: { launchActionTaken = true },
-                    arrivedFromNeighbor: arrivedFromNeighbor
+                    arrivedFromNeighbor: arrivedFromNeighbor,
+                    onBusyChange: { viewModel.reviewHoldsWork = $0 }
                 )
                 .id(take.id)
                 .transition(.opacity)

@@ -231,7 +231,7 @@ não mostra número. Teste: `-uiTestWriterStalls`.
   pesos por campo em `VoiceField`; duas aprovações = um exemplo; 4/8/12 trechos importados = 1/2/3 exemplos. Conta só o que chega ao modelo: o
   aparelho e o PCC recebem tudo, a prova também (D1), e o número é um só; a Ultra AI recebe tudo menos a prova, e o texto diz isso numa linha (a nota
   de PROOF, What Cue sends), sem segundo número.
-- **Um editor só** (`VoiceEditorSheet` + `Screens/Profile/Voice/Editor/*`): a página, as 4 perguntas, a dica do dock e Settings abrem o mesmo campo; toda
+- **Um editor só** (`VoiceEditorSheet` + `Screens/Profile/Voice/Editor/*`): a página, as 5 perguntas, a dica do dock e Settings abrem o mesmo campo; toda
   escrita passa por `CreatorProfileService+VoiceAnswers/+VoiceDetails/+Personality`. 34 temas, 13 a 15 subtemas sugeridos por tema
   (`VoiceSubtopicCatalog`: públicos diferentes dentro do tema, do amador ao profissional, do barato ao luxo, review e como fazer), 11 formatos, 7 aberturas,
   6 fechos (nota: "nunca pedir nada" é o "Calls to action" do Avoid), 10 itens de Avoid (com "Calls to action"). Um formato digitado fica só em
@@ -345,7 +345,7 @@ não mostra número. Teste: `-uiTestWriterStalls`.
   colado ou importado, ou uma resposta escolhida, é resposta; abrir "+ Something else" sem Add, ou marcar e desmarcar, não é nem uma coisa nem outra. `VoiceQuestionSheet`:
   lista agrupada, "+ Something else", "None of these", "Saved · voice nn%", "One more question" (no máximo 3 seguidas). "Who's watching?" oferece os 8
   grupos do editor. Com "Help improve Cue" ligado, uma resposta digitada manda só a pergunta e se bateu com uma opção (`cue_voice_typed`), nunca o texto.
-- **Setup de 4 perguntas** (2.1–2.4): a audiência pergunta também o nível; o último passo tem "Add a voice example". "Talking head" é guardado como tag;
+- **Setup de 5 perguntas** (2.1–2.4 e "How should scripts talk about you?"): a audiência pergunta também o nível; o último passo tem "Add a voice example". "Talking head" é guardado como tag;
   "Reaction" é o formato Hot take / reply.
 
 ### 4.1 My Cue Voice → Apple Intelligence
@@ -656,7 +656,8 @@ uma versão anterior a 31/10/2026 abre uma vez em Voice Following (dono, 31/10/2
 gravadas de novo, levam a revisão de hoje, então um Steady escolhido depois disso fica. Quando a voz não pode
 ser seguida, a sessão lê **Steady só para ela** e a preferência não muda (`readSteadyForThisSession`, `sessionChoseScrollMode`): sem microfone (o cartão
 do microfone do gravador, e no Studio o mesmo cartão, dizem por quê e abrem os Ajustes) ou quando o reconhecimento não roda para o idioma do roteiro
-(o toast diz "Can't follow {idioma} · Scrolling", a cada vez que cai). Nada finge seguir a voz. A prática tem a regra dela (§35). Nos testes de UI o
+(o toast diz "Can't follow {idioma} · Scrolling", a cada vez que cai). Nada finge seguir a voz. No Studio, o microfone que o iOS para (uma ligação, a
+Siri, um alarme, AirPods escolhidos no meio) volta sozinho ao fim da interrupção ou com o Cue de novo na frente (`AudioInputManager.restartIfStopped`). A prática tem a regra dela (§35). Nos testes de UI o
 gravador abre em Steady, a menos que o teste roteirize o reconhecimento (`-uiTestVoiceFollowing`; o Simulator não reconhece fala).
 
 **Selfie:** a caixa abre no lugar recomendado (a linha 118 pt sob a lente; uma linha antiga abaixo de ~1/3 da tela foi apagada uma vez, `readingLineResetV30`).
@@ -790,7 +791,7 @@ volta, os dois se inclinam um para o outro, a ligação se desenha em verde do c
 e luzes correm pela ligação (os comandos); o brilho de fundo passa de amarelo a verde; CONNECTED, o nome do aparelho, "Press play on …" e
 Disconnect; os ícones de "From the remote you can" acendem verdes em sequência. Desconectar recolhe a ligação para o controle. **Sem controle:**
 "No remote yet", Connect a device amarelo grande, os cartões Enter a code / Scan the code (`RemoteJoinCards`, mesmo fluxo da busca:
-`RemoteJoinFlow`), o que o controle faz (`RemoteCapabilities`) e Keyboards and foot pedals (as teclas que já funcionam: um teclado, um pedal Bluetooth ou um passador de slides mandam ao gravador os mesmos comandos do controle, `PrompterKeyCommands`: espaço toca ou pausa, ↓/Page Down e ↑/Page Up andam três linhas, → e ← mudam a velocidade, Home volta ao topo; gravar fica no botão vermelho). Vibrações (Core Haptics, `HapticPatterns`): Connect = toque firme
+`RemoteJoinFlow`; com a câmera negada, Scan the code diz "Camera access is off" com Open Settings, `QRScannerSheet`), o que o controle faz (`RemoteCapabilities`) e Keyboards and foot pedals (as teclas que já funcionam: um teclado, um pedal Bluetooth ou um passador de slides mandam ao gravador os mesmos comandos do controle, `PrompterKeyCommands`: espaço toca ou pausa, ↓/Page Down e ↑/Page Up andam três linhas, → e ← mudam a velocidade, Home volta ao topo; gravar fica no botão vermelho). Vibrações (Core Haptics, `HapticPatterns`): Connect = toque firme
 e um brilho quando o primeiro anel sai; dois tiques quase imperceptíveis nos anéis seguintes; ao conectar, tique + clique + assentar junto com o
 ✓; Disconnect = queda surda. O texto não promete mais Apple Watch (o app não tem). Reduzir Movimento: mesmas posições, nada se move, estados
 trocam na hora. Cores em `Palette.Remote`. Enquanto este aparelho é o teleprompter (esperando o controle ou conectado), a tela não apaga
@@ -800,7 +801,8 @@ fechar uma gravação; o próprio código deste aparelho, quando é ele o telepr
 ou iPad; dono, 09/11/2026): o cartão do roteiro, um **Record grande** (o mesmo botão do gravador) que vira **Stop** enquanto a take grava (ou cancela a
 contagem), com "TAKE 3" embaixo e, gravando, "TAKE 3 · 0:42", e os controles do texto abaixo. Grava e para pelo mesmo caminho do Apple Watch
 (`RemoteCommand.record`/`.stop` → `recordFromAnotherDevice`/`stopFromAnotherDevice`): só no Selfie ou na revisão de uma take, com o microfone
-permitido (`RemoteStatus.canRecord`); o teleprompter manda o número da take e quanto já gravou, e o controle conta o tempo a partir daí. O Remote
+permitido (`RemoteStatus.canRecord`); com a revisão exportando, no compartilhar ou no editor (`TakeReviewView.onBusyChange`), a take não começa e o
+relógio ou o controle ouvem que não deu, para nunca fechar a revisão no meio de uma exportação; o teleprompter manda o número da take e quanto já gravou, e o controle conta o tempo a partir daí. O Remote
 continua grátis.
 **Personalize** (`PersonalizeView`, redesenho do dono 21/10/2026, "vitrine"; a linha em Settings leva o selo NEW até a primeira visita, `DefaultsKey.personalizeSeen`): `ScrollView` sobre o céu. No topo, "seu Cue" ao vivo
 (`PersonalizeHero`): o céu escolhido (`SkyMiniature`: o mesmo `BgWash` + `StarfieldView` da navegação, estrelas no brilho dos quadros), a luz
@@ -928,7 +930,9 @@ acima). Tudo cabe sem rolar do SE ao Pro Max (a rolagem só existe para o Dynami
   em Settings › Pro, ao lado de Restore purchases, com o ícone `SettingsIcons/redeem`; um código que libera o Pro volta pelas atualizações da loja). Sem internet os preços não vêm: no lugar da letra miúda, "Couldn't reach the App Store. Check your
   connection and try again." sublinhado pede de novo (`StoreManager.productsFailed`; uma abertura offline nunca deixa um alerta esperando). Restore
   diz uma coisa só, num toast (`RestoreOutcome`): "Purchases restored", "No purchases to restore" quando a App Store respondeu, ou o motivo
-  ("Can't reach the App Store") quando não deu para perguntar; o mesmo em Settings. Settings › Cue Pro abre o gerenciamento da assinatura da Apple
+  ("Can't reach the App Store") quando não deu para perguntar; o mesmo em Settings. No paywall o toast aparece sobre ele (`toastHost(inSheet:)`), o botão
+  espera a resposta, e um Restore que devolve o Pro fecha o paywall sem a boas-vindas da compra; vindo de "Ready to travel" (nada exporta depois), a
+  boas-vindas é "Welcome to Cue Pro", sem "video exported". Settings › Cue Pro abre o gerenciamento da assinatura da Apple
   para quem já assina, como o Manage › do Profile.
 - **Assinando** (também quando o Pro chega com o paywall aberto, um Ask to Buy aprovado ou uma compra feita fora: em todo contexto, para o vídeo
   que espera seguir): os nós correm para o núcleo, um clarão e uma onda dourada no plano da galáxia (0,9 s, `HapticPatterns.proWelcome`), e o Pro sai com o
@@ -1180,7 +1184,7 @@ mínima (9.2).
 
 - **Pôsteres** (`PosterImage`): a imagem vai em `.overlay` de um fundo flexível; com `scaledToFill()` + `.clipped()` num `ZStack` um vídeo horizontal
   alargava a folha "Ready to travel" e o retorno da folha de compartilhamento travava e dava zoom. Testes: `PosterLayoutTests`, `ShareReturnUITests`.
-- **My Cue Voice** (4 perguntas e folha de perguntas): fundo da noite, título 22 bold, chips brancos quando escolhidos, a nota "Common for …" desce para
+- **My Cue Voice** (5 perguntas e folha de perguntas): fundo da noite, título 22 bold, chips brancos quando escolhidos, a nota "Common for …" desce para
   baixo do nome quando não cabe. SF em todo o app (sem serifa).
 - **Import (+ › Import):** campo em cartão `Palette.surface` com borda; "Use this script" desabilitado pelo estado do botão.
 - **Um prompter só:** todo caminho que grava (botão da câmera, Record da página, da linha, Retake, Siri) chama `PresentationService.openPrompter(mode:
@@ -1716,7 +1720,7 @@ Sistema completo em `NOTIFICATIONS.md`. Na interface:
   one a day, never at night. Your reminders always arrive." **Creation routine**: **Remind me to create** é uma escolha explícita: desligado, a linha
   embaixo diz os dias e a hora com que começa ("Mon, Wed, and Fri · 6:00 PM", `RoutineSummary`, no idioma da interface); ligado, abre os dias (chips `acc`/`accInk` e
   `surface3`/`ink`, chegando em cascata; tique e mola a cada toque; o último dia não sai) e **Time**. **Your reminders** (toque edita, deslizar remove com o
-  toast "Reminder removed" e **Undo**, que o devolve como era, `restoreReminder`; o VoiceOver ouve o toast; Set, Kept in Cue, Due). Sem ícones nas linhas. Não são mais escolhas: os lembretes do criador (sempre chegam), quiet hours (21h–9h fixas), pausa e títulos nas
+  toast "Reminder removed" e **Undo**, que o devolve como era, `restoreReminder`; o VoiceOver ouve o toast; Set, Kept in Cue, Due). Vazia, ensina onde criar um: "To set one, tap Remind me… in a script’s ••• menu or hold a video in Takes, or choose Post later while sharing." Sem ícones nas linhas. Não são mais escolhas: os lembretes do criador (sempre chegam), quiet hours (21h–9h fixas), pausa e títulos nas
   notificações (nunca: "your script"). Em Debug, uma seção DEBUG.
 - **Remind me…** (••• da página e menu de um vídeo): `ReminderSheet` (`fittedSheet`): Tonight (até 19:30), Tomorrow, **Pick a date and time** (`DatePicker` +
   **Set reminder**), nota de quiet hours, lembretes marcados com ✕. Toast "Reminder set · Tomorrow 10:00 AM" só quando o sistema aceitou.

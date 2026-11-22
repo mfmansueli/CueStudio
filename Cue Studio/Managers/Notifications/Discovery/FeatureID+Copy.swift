@@ -11,49 +11,49 @@ import Foundation
 nonisolated extension FeatureID {
     var notificationTitle: String {
         switch self {
-        case .myCueVoice: String(localized: "Want scripts that sound more like you?")
-        case .importWriting: String(localized: "Show Cue something you wrote")
+        case .myCueVoice: String(localized: "Make Cue’s drafts sound like you")
+        case .importWriting: String(localized: "Show Cue how you write")
         case .ideas: String(localized: "Not sure what to record?")
-        case .logbook: String(localized: "Save an idea before it disappears")
-        case .voiceFollowing: String(localized: "Read at your own pace")
-        case .cleanUp: String(localized: "Review pauses and repetitions")
-        case .autoCaptions: String(localized: "Captions for watching without sound")
-        case .captionTranslation: String(localized: "Captions in another language")
-        case .studioVoice: String(localized: "Explore a clearer sound for your voice")
-        case .skinSmoothing: String(localized: "Try a subtle finish")
-        case .backgrounds: String(localized: "Want a different setting?")
-        case .covers: String(localized: "Choose the first image of your video")
+        case .logbook: String(localized: "Catch an idea before it’s gone")
+        case .voiceFollowing: String(localized: "A teleprompter that waits for you")
+        case .cleanUp: String(localized: "Let Clean up find the pauses")
+        case .autoCaptions: String(localized: "For viewers with the sound off")
+        case .captionTranslation: String(localized: "Your captions, in another language")
+        case .studioVoice: String(localized: "A clearer sound for your voice")
+        case .skinSmoothing: String(localized: "A finishing touch, only if you want it")
+        case .backgrounds: String(localized: "Blur or change what’s behind you")
+        case .covers: String(localized: "Give your video a cover")
         case .layers: String(localized: "Show examples while you speak")
-        case .voiceOver: String(localized: "Add a voice-over")
-        case .remoteControl: String(localized: "Record from a distance")
-        case .safeZones: String(localized: "Keep your words clear of the buttons")
-        case .yourUniverse: String(localized: "See how your videos are shaping your universe")
+        case .voiceOver: String(localized: "Tell the story over your edit")
+        case .remoteControl: String(localized: "Your teleprompter, from across the room")
+        case .safeZones: String(localized: "See where each app puts its buttons")
+        case .yourUniverse: String(localized: "Your universe is taking shape")
         }
     }
 
     var notificationBody: String {
         switch self {
-        case .myCueVoice: String(localized: "Five quick questions. Cue's drafts start closer to you.")
-        case .importWriting: String(localized: "Refine your writing style from texts you wrote.")
-        case .ideas: String(localized: "Explore ideas for your topics.")
-        case .logbook: String(localized: "Catch it in the Logbook now. Develop it later.")
-        case .voiceFollowing: String(localized: "The teleprompter can follow your voice.")
-        case .cleanUp: String(localized: "Without finding every section by hand. You choose what stays.")
-        case .autoCaptions: String(localized: "Give your audience a way to follow your video without sound.")
-        case .captionTranslation: String(localized: "Try presenting your video with captions in another language.")
-        case .studioVoice: String(localized: "Studio Voice works on your recording. You hear it before you keep it.")
+        case .myCueVoice: String(localized: "A few questions in My Cue Voice, and drafts start from how you talk.")
+        case .importWriting: String(localized: "Import my writing: paste texts you wrote, and drafts pick up your phrasing.")
+        case .ideas: String(localized: "Ideas for your topics suggests angles. Nothing is written until you pick one.")
+        case .logbook: String(localized: "Catch it now in the Logbook. Write it later.")
+        case .voiceFollowing: String(localized: "With Voice Following, the text moves when you speak and waits when you pause.")
+        case .cleanUp: String(localized: "It marks pauses and repeats in your take. You choose what goes.")
+        case .autoCaptions: String(localized: "Auto captions turns your voice into captions you can edit word by word.")
+        case .captionTranslation: String(localized: "Pick a language and Translated captions adds it next to your originals.")
+        case .studioVoice: String(localized: "Studio Voice treats your take’s sound. Listen first, then choose a level.")
         case .skinSmoothing:
             String(
-                localized: "Smooth the skin, light the face or take off shine, in Skin. Each starts at zero.",
+                localized: "Skin has Smooth, Face light and Anti-shine. Each one starts at zero.",
                 comment: "Discovery notification body (Skin); never about anyone's looks"
             )
-        case .backgrounds: String(localized: "Explore your editor’s backgrounds.")
-        case .covers: String(localized: "Pick the cover that introduces your video.")
-        case .layers: String(localized: "Add images to your video while you talk about them.")
-        case .voiceOver: String(localized: "Narrate over your edit. Cue explains it before you record.")
-        case .remoteControl: String(localized: "Control the teleprompter from your other iPhone or iPad.")
-        case .safeZones: String(localized: "Check that your captions stay clear of the network’s buttons.")
-        case .yourUniverse: String(localized: "Every video you share becomes a star in it.")
+        case .backgrounds: String(localized: "Background can blur or swap the scene behind you, right in the editor.")
+        case .covers: String(localized: "In Cover, pick a frame, add a title and save it to Photos with your video.")
+        case .layers: String(localized: "With Photo or video, add a photo or clip over your take as you talk.")
+        case .voiceOver: String(localized: "Narrate over your edit with Voice-over. It records only when you tap.")
+        case .remoteControl: String(localized: "Run the teleprompter from another iPhone or iPad with Remote Control.")
+        case .safeZones: String(localized: "Safe zone shows where TikTok, Reels and Shorts cover your video as you record.")
+        case .yourUniverse: String(localized: "Every video you share becomes a star there. See how yours light up.")
         }
     }
 
@@ -83,7 +83,7 @@ nonisolated extension FeatureID {
     /// The one benefit the introduction promises.
     var benefit: String {
         switch self {
-        case .myCueVoice: String(localized: "Scripts that sound more like you. Four questions, and you can change any answer.")
+        case .myCueVoice: String(localized: "Scripts that sound more like you. A few questions, and you can change any answer.")
         case .importWriting: String(localized: "Show Cue something you wrote, and it learns how you put things.")
         case .ideas: String(localized: "Ideas for the topics you make videos about. Nothing is written until you pick one.")
         case .logbook: String(localized: "Save an idea before it disappears, and develop it later.")

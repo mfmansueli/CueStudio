@@ -27,6 +27,23 @@ struct ShareQueueServiceTests {
         #expect(again.pending?.current?.network == .reels)
     }
 
+    /// A launch while the iPhone was still locked read no queues (the stored ones written meanwhile by the last launch): Cue in front reads
+    /// them again, and once the creator changes a queue, what is in memory is what stays.
+    @Test func queuesUnreadAtLaunchAreReadOnceCueIsInFront() {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let locked = ShareQueueService(defaults: defaults.defaults)
+        let take = UUID()
+        ShareQueueService(defaults: defaults.defaults).begin(takeID: take, operationID: UUID(), title: "A", networks: [.tiktok, .reels])
+        #expect(locked.queues.isEmpty)
+        locked.reloadIfUnchanged()
+        #expect(locked.queue(forTake: take) != nil)
+        locked.markPosted(takeID: take, network: .tiktok)
+        defaults.defaults.removeObject(forKey: DefaultsKey.shareQueues)
+        locked.reloadIfUnchanged()
+        #expect(locked.queue(forTake: take)?.posted == [.tiktok], "a queue the creator changed is never read over")
+    }
+
     @Test func aQueueRemembersWhenItLastMovedForTheNotifications() {
         let defaults = TestDefaults()
         defer { defaults.tearDown() }

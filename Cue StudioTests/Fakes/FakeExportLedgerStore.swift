@@ -16,7 +16,15 @@ final class FakeExportLedgerStore: ExportLedgerStoring {
         self.operations = operations
     }
 
-    func load() -> [ExportOperation] { operations }
+    /// What a launch while the iPhone was locked couldn't read: `load` gives nothing, `reloadIfUnread` gives this once.
+    var unread: [ExportOperation]?
+
+    func load() -> [ExportOperation] { unread == nil ? operations : [] }
+
+    func reloadIfUnread() -> [ExportOperation]? {
+        defer { unread = nil }
+        return unread
+    }
 
     func save(_ operations: [ExportOperation]) {
         self.operations = operations
