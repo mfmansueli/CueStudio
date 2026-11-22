@@ -656,7 +656,8 @@ uma versão anterior a 31/10/2026 abre uma vez em Voice Following (dono, 31/10/2
 gravadas de novo, levam a revisão de hoje, então um Steady escolhido depois disso fica. Quando a voz não pode
 ser seguida, a sessão lê **Steady só para ela** e a preferência não muda (`readSteadyForThisSession`, `sessionChoseScrollMode`): sem microfone (o cartão
 do microfone do gravador, e no Studio o mesmo cartão, dizem por quê e abrem os Ajustes) ou quando o reconhecimento não roda para o idioma do roteiro
-(o toast diz "Can't follow {idioma} · Scrolling", a cada vez que cai). Nada finge seguir a voz. A prática tem a regra dela (§35). Nos testes de UI o
+(o toast diz "Can't follow {idioma} · Scrolling", a cada vez que cai). Nada finge seguir a voz. No Studio, o microfone que o iOS para (uma ligação, a
+Siri, um alarme, AirPods escolhidos no meio) volta sozinho ao fim da interrupção ou com o Cue de novo na frente (`AudioInputManager.restartIfStopped`). A prática tem a regra dela (§35). Nos testes de UI o
 gravador abre em Steady, a menos que o teste roteirize o reconhecimento (`-uiTestVoiceFollowing`; o Simulator não reconhece fala).
 
 **Selfie:** a caixa abre no lugar recomendado (a linha 118 pt sob a lente; uma linha antiga abaixo de ~1/3 da tela foi apagada uma vez, `readingLineResetV30`).
@@ -790,7 +791,7 @@ volta, os dois se inclinam um para o outro, a ligação se desenha em verde do c
 e luzes correm pela ligação (os comandos); o brilho de fundo passa de amarelo a verde; CONNECTED, o nome do aparelho, "Press play on …" e
 Disconnect; os ícones de "From the remote you can" acendem verdes em sequência. Desconectar recolhe a ligação para o controle. **Sem controle:**
 "No remote yet", Connect a device amarelo grande, os cartões Enter a code / Scan the code (`RemoteJoinCards`, mesmo fluxo da busca:
-`RemoteJoinFlow`), o que o controle faz (`RemoteCapabilities`) e Keyboards and foot pedals (as teclas que já funcionam: um teclado, um pedal Bluetooth ou um passador de slides mandam ao gravador os mesmos comandos do controle, `PrompterKeyCommands`: espaço toca ou pausa, ↓/Page Down e ↑/Page Up andam três linhas, → e ← mudam a velocidade, Home volta ao topo; gravar fica no botão vermelho). Vibrações (Core Haptics, `HapticPatterns`): Connect = toque firme
+`RemoteJoinFlow`; com a câmera negada, Scan the code diz "Camera access is off" com Open Settings, `QRScannerSheet`), o que o controle faz (`RemoteCapabilities`) e Keyboards and foot pedals (as teclas que já funcionam: um teclado, um pedal Bluetooth ou um passador de slides mandam ao gravador os mesmos comandos do controle, `PrompterKeyCommands`: espaço toca ou pausa, ↓/Page Down e ↑/Page Up andam três linhas, → e ← mudam a velocidade, Home volta ao topo; gravar fica no botão vermelho). Vibrações (Core Haptics, `HapticPatterns`): Connect = toque firme
 e um brilho quando o primeiro anel sai; dois tiques quase imperceptíveis nos anéis seguintes; ao conectar, tique + clique + assentar junto com o
 ✓; Disconnect = queda surda. O texto não promete mais Apple Watch (o app não tem). Reduzir Movimento: mesmas posições, nada se move, estados
 trocam na hora. Cores em `Palette.Remote`. Enquanto este aparelho é o teleprompter (esperando o controle ou conectado), a tela não apaga
@@ -800,7 +801,8 @@ fechar uma gravação; o próprio código deste aparelho, quando é ele o telepr
 ou iPad; dono, 09/11/2026): o cartão do roteiro, um **Record grande** (o mesmo botão do gravador) que vira **Stop** enquanto a take grava (ou cancela a
 contagem), com "TAKE 3" embaixo e, gravando, "TAKE 3 · 0:42", e os controles do texto abaixo. Grava e para pelo mesmo caminho do Apple Watch
 (`RemoteCommand.record`/`.stop` → `recordFromAnotherDevice`/`stopFromAnotherDevice`): só no Selfie ou na revisão de uma take, com o microfone
-permitido (`RemoteStatus.canRecord`); o teleprompter manda o número da take e quanto já gravou, e o controle conta o tempo a partir daí. O Remote
+permitido (`RemoteStatus.canRecord`); com a revisão exportando, no compartilhar ou no editor (`TakeReviewView.onBusyChange`), a take não começa e o
+relógio ou o controle ouvem que não deu, para nunca fechar a revisão no meio de uma exportação; o teleprompter manda o número da take e quanto já gravou, e o controle conta o tempo a partir daí. O Remote
 continua grátis.
 **Personalize** (`PersonalizeView`, redesenho do dono 21/10/2026, "vitrine"; a linha em Settings leva o selo NEW até a primeira visita, `DefaultsKey.personalizeSeen`): `ScrollView` sobre o céu. No topo, "seu Cue" ao vivo
 (`PersonalizeHero`): o céu escolhido (`SkyMiniature`: o mesmo `BgWash` + `StarfieldView` da navegação, estrelas no brilho dos quadros), a luz
@@ -928,7 +930,9 @@ acima). Tudo cabe sem rolar do SE ao Pro Max (a rolagem só existe para o Dynami
   em Settings › Pro, ao lado de Restore purchases, com o ícone `SettingsIcons/redeem`; um código que libera o Pro volta pelas atualizações da loja). Sem internet os preços não vêm: no lugar da letra miúda, "Couldn't reach the App Store. Check your
   connection and try again." sublinhado pede de novo (`StoreManager.productsFailed`; uma abertura offline nunca deixa um alerta esperando). Restore
   diz uma coisa só, num toast (`RestoreOutcome`): "Purchases restored", "No purchases to restore" quando a App Store respondeu, ou o motivo
-  ("Can't reach the App Store") quando não deu para perguntar; o mesmo em Settings. Settings › Cue Pro abre o gerenciamento da assinatura da Apple
+  ("Can't reach the App Store") quando não deu para perguntar; o mesmo em Settings. No paywall o toast aparece sobre ele (`toastHost(inSheet:)`), o botão
+  espera a resposta, e um Restore que devolve o Pro fecha o paywall sem a boas-vindas da compra; vindo de "Ready to travel" (nada exporta depois), a
+  boas-vindas é "Welcome to Cue Pro", sem "video exported". Settings › Cue Pro abre o gerenciamento da assinatura da Apple
   para quem já assina, como o Manage › do Profile.
 - **Assinando** (também quando o Pro chega com o paywall aberto, um Ask to Buy aprovado ou uma compra feita fora: em todo contexto, para o vídeo
   que espera seguir): os nós correm para o núcleo, um clarão e uma onda dourada no plano da galáxia (0,9 s, `HapticPatterns.proWelcome`), e o Pro sai com o

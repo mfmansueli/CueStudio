@@ -84,4 +84,29 @@ final class FreeExportsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Restore"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["paywall.privacyLink"].firstMatch.exists, "The paywall has no link to the privacy policy")
     }
+
+    /// Restore with nothing to restore says so over the paywall ("No purchases to restore", or the App Store's own error), never nothing:
+    /// the app's toast hosts are under the full-screen paywall.
+    func testRestoreSaysWhatHappenedOverThePaywall() {
+        let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestExportsLeft", "0"])
+        openTake(app)
+        app.buttons["review.saveButton"].tap()
+        app.buttons["exportReady.pro"].tap()
+        let restore = app.buttons["paywall.restore"]
+        XCTAssertTrue(restore.waitForHittable(timeout: 8))
+        restore.tap()
+        // The App Store asks for the Apple Account first (a system alert): cancelling it is no failure, what StoreKit has is read anyway.
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let deadline = Date().addingTimeInterval(15)
+        while Date() < deadline {
+            if let cancel = [app.alerts.buttons["Cancel"], springboard.alerts.buttons["Cancel"]].first(where: \.exists) {
+                cancel.tap()
+                break
+            }
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        let toast = app.descendants(matching: .any)["toast"].firstMatch
+        XCTAssertTrue(toast.waitForHittable(timeout: 30), "Restore showed no message over the paywall")
+        XCTAssertTrue(app.buttons["paywall.buyButton"].exists, "Nothing was restored: the paywall stays")
+    }
 }

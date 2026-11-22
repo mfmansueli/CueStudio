@@ -112,6 +112,12 @@ extension PrompterViewModel {
         watchOutcome = nil
         watchRehearsing = false
         if reviewingTake != nil {
+            // An export, the share sheet or the editor over the review: leaving it now would drop that work (a video saved and counted
+            // with nobody to see it, an app opening over the camera), so the wrist and the remote hear it couldn't start.
+            guard !reviewHoldsWork else {
+                watchOutcome = .failedStart
+                return
+            }
             await retake()
             // The camera starts again for the new take: a moment, never long.
             for _ in 0..<30 where camera.status != .running { try? await Task.sleep(for: .milliseconds(100)) }

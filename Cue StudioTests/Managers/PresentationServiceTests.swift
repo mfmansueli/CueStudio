@@ -10,6 +10,22 @@ import Testing
 @MainActor
 @Suite("PresentationService")
 struct PresentationServiceTests {
+    /// Cue Pro over the app comes up at once with nothing in front; asked for from a sheet that is closing (the Logbook's Write, the brand
+    /// brief's ad), it waits for the sheet to go, since SwiftUI never shows a full-screen cover asked for meanwhile.
+    @Test func thePaywallWaitsForALeavingSheet() async {
+        let presentation = PresentationService()
+        presentation.showPaywall(.ultra)
+        #expect(presentation.paywall == .ultra)
+        presentation.paywall = nil
+
+        presentation.sheet = .ideas
+        presentation.showPaywall(.ultra)
+        presentation.sheet = nil
+        #expect(presentation.paywall == nil, "not while the sheet is leaving")
+        await Wait.until(timeout: .seconds(5)) { presentation.paywall == .ultra }
+        #expect(presentation.paywall == .ultra)
+    }
+
     @Test(arguments: [AppTab.scripts, .takes, .profile, .settings])
     func recordTabOpensStartRecordingAndKeepsTheCurrentTab(tab: AppTab) {
         let presentation = PresentationService()

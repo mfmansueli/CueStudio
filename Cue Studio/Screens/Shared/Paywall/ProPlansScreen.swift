@@ -20,6 +20,9 @@ struct ProPlansScreen: View {
     var time = ProOpeningScript.settled
     /// How far down the screen the content starts (under the navigation bar): the galaxy and the words are placed from the top of the screen.
     var topInset: CGFloat = 0
+    /// Whoever opened it carries on after the purchase (an export waiting behind it). From "Ready to travel" nothing is exported then: the
+    /// welcome doesn't say "video exported".
+    var continuesAfterPurchase = true
     let onPurchased: () -> Void
 
     @Environment(StoreManager.self) private var store
@@ -134,6 +137,8 @@ struct ProPlansScreen: View {
             .revealed(.finePrint, at: time)
             HStack(spacing: 28) {
                 Button("Restore") { Task { await restore() } }
+                    .disabled(isRestoring)
+                    .accessibilityIdentifier("paywall.restore")
                 Button("Redeem code") { redeemsCode = true }.accessibilityIdentifier("paywall.redeemCode")
                 if let terms = AppLinks.termsOfUse { Link("Terms", destination: terms) }
                 if let privacy = AppLinks.privacyPolicy {
@@ -182,14 +187,17 @@ struct ProPlansScreen: View {
     }
 
     private func restore() async {
+        guard !isRestoring else { return }
         isRestoring = true
-        defer { isRestoring = false }
         let outcome = await store.restore()
         toast.show(outcome.message, kind: outcome.isRestored ? .done : .problem)
-        if outcome.isRestored {
-            dismiss()
-            onPurchased()
+        guard outcome.isRestored else {
+            isRestoring = false
+            return
         }
+        // Still restoring as the paywall closes: Pro arriving now is this restore, not a purchase to welcome a second time.
+        dismiss()
+        onPurchased()
     }
 
     /// The galaxy's finish (the nodes run into the core, the flash, the gold wave), then the welcome; at once under Reduce Motion.
@@ -210,7 +218,7 @@ struct ProPlansScreen: View {
 
     private func finish() {
         dismiss()
-        toast.show(PaywallCopy.welcome(for: context))
+        toast.show(PaywallCopy.welcome(for: context == .export && !continuesAfterPurchase ? .profile : context))
         onPurchased()
     }
 }

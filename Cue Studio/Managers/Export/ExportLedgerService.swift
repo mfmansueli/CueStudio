@@ -171,6 +171,15 @@ final class ExportLedgerService {
         store.save(operations)
     }
 
+    /// Cue in front again after a launch that couldn't read the ledger (it woke while the iPhone was locked): what the ledger held joins
+    /// what this launch did, so a video already counted is never counted (or exported) again.
+    func reloadIfUnread() {
+        guard let earlier = store.reloadIfUnread() else { return }
+        let known = Set(operations.map(\.id))
+        operations = earlier.filter { !known.contains($0.id) } + operations
+        removeExpired()
+    }
+
     private func removeExpired() {
         let current = now()
         var changed = false

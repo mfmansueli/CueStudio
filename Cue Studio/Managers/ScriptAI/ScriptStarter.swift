@@ -101,7 +101,7 @@ final class ScriptStarter {
         case .paid:
             toast.show(String(localized: "This month’s Ultra AI scripts are used · More next month"), kind: .problem)
         case .free, nil:
-            presentation.paywall = .ultra
+            presentation.showPaywall(.ultra)
         }
     }
 

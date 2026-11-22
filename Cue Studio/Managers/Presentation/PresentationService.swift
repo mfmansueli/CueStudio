@@ -18,7 +18,11 @@ final class PresentationService {
     var profilePath: [ProfileRoute] = []
     /// The Logbook note to bring into view when the Logbook opens (a notification about it); the Logbook clears it.
     var logbookFocus: UUID?
-    var sheet: AppSheet?
+    var sheet: AppSheet? {
+        didSet { if oldValue != nil, sheet == nil { sheetClosedAt = .now } }
+    }
+    /// When the last sheet was closed: a full-screen cover asked for while one is still leaving never shows (`showPaywall`).
+    @ObservationIgnored private var sheetClosedAt: Date?
     /// Takes opens filtered this way (from "Your universe"); Takes takes it and clears it.
     var takesRequest: TakesRequest?
     var prompter: PrompterLaunch?
@@ -40,6 +44,23 @@ final class PresentationService {
     func showTabBar() { tabBarHiders = max(0, tabBarHiders - 1) }
 
     // MARK: - Actions
+
+    /// Cue Pro over the whole app. A sheet still up or still leaving (the Logbook's Write, the brand brief's ad) goes first: SwiftUI never
+    /// shows a full-screen cover asked for meanwhile.
+    func showPaywall(_ context: PaywallContext) {
+        let sheetLeaving = sheet != nil || sheetClosedAt.map { Date.now.timeIntervalSince($0) < Self.sheetExit } == true
+        guard sheetLeaving else {
+            paywall = context
+            return
+        }
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(Self.sheetExit))
+            self?.paywall = context
+        }
+    }
+
+    /// How long a sheet takes to leave.
+    private static let sheetExit: TimeInterval = 0.6
 
     /// Opens the script's page. `animated: false` puts it there without the push: under the idea's star, where nobody sees it come.
     func openScript(_ id: UUID, editing: Bool = false, writing: ScriptRequest? = nil, animated: Bool = true) {
