@@ -10,7 +10,7 @@ import Testing
 
 /// The smoothing itself, on a drawn face rendered by the software renderer: it softens skin texture and nothing else, keeps the eyes, brows, lips,
 /// hair, beard and edges, doesn't whiten or shift color, and does less at a lower dial.
-@Suite("Skin Smoothing filter", .serialized, .timeLimit(.minutes(5)))
+@Suite("Skin Smoothing filter", .serialized)
 struct SkinSmoothingFilterTests {
     private static let context = CIContext(options: [.useSoftwareRenderer: true, .cacheIntermediates: false])
 

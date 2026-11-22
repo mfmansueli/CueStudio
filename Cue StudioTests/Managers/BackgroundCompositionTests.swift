@@ -15,7 +15,7 @@ extension RealMedia {
     /// (`BackgroundCompositingTests` covers the drawing alone). A recording half green screen, half grey. In `RealMedia`, taking turns
     /// with the other real renders: among the whole suite in parallel, one of these (1 s alone) stalled past 3 minutes (22/11/2026).
     @MainActor
-    @Suite("Background in the edited composition", .timeLimit(.minutes(3)))
+    @Suite("Background in the edited composition")
     struct BackgroundCompositionTests {
         private let size = CGSize(width: SkinTestClip.width, height: SkinTestClip.height)
 

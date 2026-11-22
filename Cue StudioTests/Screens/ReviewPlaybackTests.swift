@@ -12,7 +12,7 @@ import Testing
 /// the same frame, capture already on refuses the first play, nothing that was on its way (the audio session getting ready, the
 /// system) starts it while held, and capture ending leaves it paused where it was.
 @MainActor
-@Suite("ReviewPlayback", .serialized, .timeLimit(.minutes(2)))
+@Suite("ReviewPlayback", .serialized)
 struct ReviewPlaybackTests {
     /// One clip for the suite; every test plays its own copy.
     private static var fixture: Task<URL, Error>?

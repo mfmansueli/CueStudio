@@ -490,8 +490,11 @@ struct OwnProfileStatusServiceTests {
 - **Nenhum teste pode estourar o tempo.** Um teste que passa do limite (`.timeLimit` ou os 300 s do plano) faz o Xcode
   matar o processo inteiro: o novo processo roda só o que não tinha começado, e os testes que esperavam no antigo somem
   sem passar, falhar nem pular. O `scripts/test.sh` acusa esse relançamento como falha. Por isso: nada de laço sem fim
-  (`while !x { await Task.yield() }`); `Wait.until` em vez de um número de quadros ou de voltas; um `.timeLimit` só com folga
-  para a suíte inteira em paralelo (um teste que leva 4 s sozinho pode levar 60 s nela); e um teste que depende do ambiente
+  (`while !x { await Task.yield() }`); `Wait.until` em vez de um número de quadros ou de voltas; um `.timeLimit` só **acima**
+  dos 300 s do plano, numa suíte que precisa de mais (as exportações reais têm 10 min). Abaixo deles, o limite só faz o
+  Xcode matar o processo num dia mais lento: no Full, um teste espera na fila da thread principal 20 a 70 vezes o que leva
+  sozinho (22/11/2026: mediana de 34 s, o mais lento 83 s; `StoreManager` 1 s sozinho, 68 s no Full). Os 300 s valem
+  também para quem não tem `.timeLimit`; e um teste que depende do ambiente
   (rede local, aparelho) se cancela como não validado quando ele falta, em vez de esperar.
 - Os testes de unidade rodam dentro do app, que nesse caso abre uma janela vazia (`TestHost`): sem `AppServices`,
   TipKit nem céu. Cada teste monta o que precisa com fakes.

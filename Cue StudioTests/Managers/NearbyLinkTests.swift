@@ -11,9 +11,9 @@ import Testing
 /// Both ends of the remote link in one process, over real Bonjour on this Mac's network. A Mac whose test host can't use the
 /// local network (Local Network off for the app that runs the tests, or a sandbox around it) can't validate the link: the
 /// test is then cancelled as not validated, never failed and never left waiting. Once the two ends are connected, every
-/// step has a few seconds, so the whole test stays well under its limit (a test over it costs the run a restart of the
-/// test host).
-@Suite("NearbyLink", .serialized, .timeLimit(.minutes(1)))
+/// step has a few seconds, so the whole test stays well under the plan's 5 minutes (a test over them costs the run a restart
+/// of the test host).
+@Suite("NearbyLink", .serialized)
 struct NearbyLinkTests {
     /// What one end reported, in order.
     private typealias Events = OSAllocatedUnfairLock<[RemoteTransportEvent]>

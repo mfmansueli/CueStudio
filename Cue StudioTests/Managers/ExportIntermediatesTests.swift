@@ -13,7 +13,7 @@ extension RealExports {
     /// video plays) goes once the video is written, and a cancelled export leaves nothing behind either; the media the edit plays
     /// stays where it is.
     @MainActor
-    @Suite("Export intermediates", .serialized, .timeLimit(.minutes(3)))
+    @Suite("Export intermediates", .serialized)
     struct ExportIntermediatesTests {
         private static let prefixes = ["Cue-master-", Mixdown.filePrefix]
 

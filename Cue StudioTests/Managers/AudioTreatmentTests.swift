@@ -11,7 +11,7 @@ import Testing
 /// The take's sound treated on the device, on real files: the first treatment still renders for
 /// old edits, the levels never push a peak over the ceiling, a loud mix is brought under it, and
 /// "Compare with original" measures loudness on speech only.
-@Suite("Audio treatment", .serialized, .timeLimit(.minutes(2)))
+@Suite("Audio treatment", .serialized)
 struct AudioTreatmentTests {
     private func processing(version: Int = 2, volume: Double = 1, enhancement: AudioStrength = .off, noise: AudioStrength = .off) -> VoiceProcessing {
         VoiceProcessing(

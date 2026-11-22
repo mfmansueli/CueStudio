@@ -86,7 +86,7 @@ struct SoundEffectSynthTests {
 
 extension RealExports {
     @MainActor
-    @Suite("Sound effect export", .serialized, .timeLimit(.minutes(5)))
+    @Suite("Sound effect export", .serialized)
     struct SoundEffectExportTests {
         @Test func anEffectIsHeardWhereItWasPutOverMusic() async throws {
             let clip = try await TestClip.make(seconds: 4, loudSeconds: [])

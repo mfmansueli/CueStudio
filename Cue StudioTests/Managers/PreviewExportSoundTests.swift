@@ -12,7 +12,7 @@ import Testing
 /// no way to process the sum, so the export's peak limiter (`Mixdown`) runs only on export. Measured on the rendered files, never a
 /// screen recording: a mix that stays under the ceiling sounds the same in both; one that goes over is clipped in the preview where
 /// the file is limited, at nearly the same loudness. These are the numbers the decision rests on (matrix 10.3).
-@Suite("Preview and export sound", .serialized, .timeLimit(.minutes(2)))
+@Suite("Preview and export sound", .serialized)
 struct PreviewExportSoundTests {
     private struct Level {
         let peak: Float

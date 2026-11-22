@@ -12,7 +12,7 @@ extension RealExports {
     /// Music reaches the exported file where it's placed on the edit, and a loud mix (the take, music
     /// and a voice-over together) is brought under the ceiling instead of clipping.
     @MainActor
-    @Suite("Music export", .serialized, .timeLimit(.minutes(3)))
+    @Suite("Music export", .serialized)
     struct MusicExportTests {
         private func export(_ edit: TakeEdit, of clip: URL) async throws -> URL {
             try await VideoExportService().export(videoAt: clip, options: ExportOptions(aspect: .portrait, edit: edit))

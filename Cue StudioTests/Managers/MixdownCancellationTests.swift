@@ -10,7 +10,7 @@ import Testing
 
 /// The mix an export makes of more than the take's sound hears a cancel: rendering the mix, the limiter and bringing it under the
 /// ceiling each stop at once, and leave no half-written file in the temporary folder.
-@Suite("Mixdown cancellation", .serialized, .timeLimit(.minutes(2)))
+@Suite("Mixdown cancellation", .serialized)
 struct MixdownCancellationTests {
     /// Runs `work` in a task that is already cancelled.
     private func cancelled<Value: Sendable>(_ work: @escaping @Sendable () async throws -> Value) async -> Error? {

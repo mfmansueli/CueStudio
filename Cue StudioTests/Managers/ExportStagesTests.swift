@@ -11,7 +11,7 @@ extension RealExports {
     /// A real export tells its stages as they come: preparing, the sound (Studio Voice and the mix, without a number), then the frames
     /// from 0 to 1 as the session measures them; never an invented percentage, and never back to an earlier stage.
     @MainActor
-    @Suite("Export stages", .serialized, .timeLimit(.minutes(3)))
+    @Suite("Export stages", .serialized)
     struct ExportStagesTests {
         @Test func anEditWithMusicGoesThroughItsRealStages() async throws {
             let clip = try await TestClip.make(seconds: 3, loudSeconds: [])
