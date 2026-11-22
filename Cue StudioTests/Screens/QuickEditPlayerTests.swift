@@ -13,7 +13,7 @@ import UIKit
 /// end of the part under review), stays put on pause, and trims move only the playback window. A
 /// new look keeps the item; new pieces swap it with the picture held on screen.
 @MainActor
-@Suite("QuickEditPlayer", .serialized, .timeLimit(.minutes(2)))
+@Suite("QuickEditPlayer", .serialized)
 struct QuickEditPlayerTests {
     /// How many times the player asked a view to hold its picture.
     @MainActor

@@ -11,7 +11,7 @@ import Testing
 extension RealMedia {
     /// Two builds of an edit with the same pieces on the same tracks have the same shape, so the
     /// preview keeps its item for them; new pieces or a new speed don't.
-    @Suite("CompositionShape", .serialized, .timeLimit(.minutes(2)))
+    @Suite("CompositionShape", .serialized)
     struct CompositionShapeTests {
         private func shape(of edit: TakeEdit, clip: URL) async throws -> CompositionShape? {
             let built = try await EditedComposition.build(

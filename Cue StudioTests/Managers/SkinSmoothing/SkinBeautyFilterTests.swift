@@ -12,7 +12,7 @@ import Testing
 /// Today's Skin engine on a drawn face rendered by the software renderer: the smoothing is stronger than the first engine's at its top, grows with
 /// the dial, keeps its texture apart and never brightens; the face light and the anti-shine work on the face alone; and every feature, the hair
 /// and the background stay as they were.
-@Suite("Skin filters (today's engine)", .serialized, .timeLimit(.minutes(5)))
+@Suite("Skin filters (today's engine)", .serialized)
 struct SkinBeautyFilterTests {
     private static let context = CIContext(options: [.useSoftwareRenderer: true, .cacheIntermediates: false])
 

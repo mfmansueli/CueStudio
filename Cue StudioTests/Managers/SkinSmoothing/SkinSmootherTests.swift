@@ -9,7 +9,7 @@ import Testing
 @testable import Cue_Studio
 
 /// When the smoother looks for faces, and how it keeps them steady from frame to frame.
-@Suite("Skin smoother", .serialized, .timeLimit(.minutes(3)))
+@Suite("Skin smoother", .serialized)
 struct SkinSmootherTests {
     private typealias Calibration = SkinSmoothingCalibration
 

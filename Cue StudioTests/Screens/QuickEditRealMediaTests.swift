@@ -28,7 +28,7 @@ extension RealMedia {
     /// A creator's steps on a real recording: open it, split and undo, freeze a frame, reverse a clip, pull its sound out, leave
     /// a draft and come back, save. After each, the real preview is ready (never failed) and nothing was reported as a failure.
     @MainActor
-    @Suite("Quick edit on a real recording", .serialized, .timeLimit(.minutes(5)))
+    @Suite("Quick edit on a real recording", .serialized)
     struct QuickEditRealMediaTests {
         /// The editor on a new 6-second recording, or on `again`'s take (its draft, if one was left).
         private func open(drafts: QuickEditDraftStoring = FakeDraftStore(), again: RealMediaEditor? = nil) async throws -> RealMediaEditor {

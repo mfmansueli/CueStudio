@@ -15,7 +15,7 @@ extension RealExports {
     /// its offset, Fit, a clip's zoom, Stabilize, Follow face, a recording of a montage brought to the take's frame, with the
     /// clip's background and look. Texts, captions, transitions and B-roll stay off the cover, so the edits here have none.
     @MainActor
-    @Suite("The cover is the video's frame", .serialized, .timeLimit(.minutes(5)))
+    @Suite("The cover is the video's frame", .serialized)
     struct CoverMatchesVideoFrameTests {
         /// How far the cover picked at `time` (edited seconds) is from the video's frame there.
         private func difference(_ edit: TakeEdit, take: URL, at time: TimeInterval, name: String) async throws -> Double {

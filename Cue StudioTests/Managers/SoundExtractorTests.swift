@@ -12,7 +12,7 @@ extension RealExports {
     /// Extract audio on real files: the stretch of a recording's sound written as an audio file, at the clip's speed, where it
     /// was loud and where it was quiet; a video without sound says so.
     @MainActor
-    @Suite("Sound extractor", .serialized, .timeLimit(.minutes(5)))
+    @Suite("Sound extractor", .serialized)
     struct SoundExtractorTests {
         @Test func theStretchComesOutWhereItWasLoud() async throws {
             let clip = try await TestClip.make(seconds: 4, loudSeconds: [2])

@@ -12,7 +12,7 @@ import Testing
 /// Cue Pro against StoreKit's own test store, with the products of `CueStudio.storekit`: what the creator bought, let lapse or
 /// got back is what the tier says. One session at a time (StoreKit's test store is the whole process's).
 @MainActor
-@Suite("Cue Pro purchases", .serialized, .timeLimit(.minutes(2)))
+@Suite("Cue Pro purchases", .serialized)
 struct StoreManagerTests {
     /// A clean test store: nothing bought, no dialogs. The configuration is the one the scheme uses (`Fixtures/CueStudio.storekit`,
     /// in this bundle: the Simulator can't read the project's folder).

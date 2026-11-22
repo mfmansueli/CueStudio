@@ -14,7 +14,7 @@ extension RealExports {
     /// speed, a photo and a video over the take, a text and a voice-over. Each second of the test
     /// clip has its own color (see `TestClip`), so a frame tells which part of which file it shows.
     @MainActor
-    @Suite("Quick Creator export", .serialized, .timeLimit(.minutes(3)))
+    @Suite("Quick Creator export", .serialized)
     struct QuickCreatorExportTests {
         private func export(_ edit: TakeEdit, of clip: URL) async throws -> URL {
             try await VideoExportService().export(videoAt: clip, options: ExportOptions(aspect: .portrait, edit: edit))

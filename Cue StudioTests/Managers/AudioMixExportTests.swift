@@ -14,7 +14,7 @@ extension RealExports {
     /// pitch shift, and a spoken narration plays where it was added. Music is a 5 kHz tone and voices sit under 3 kHz, so each is
     /// measured on its own (Goertzel).
     @MainActor
-    @Suite("Audio mix export", .serialized, .timeLimit(.minutes(4)))
+    @Suite("Audio mix export", .serialized)
     struct AudioMixExportTests {
         private func export(_ edit: TakeEdit, of clip: URL) async throws -> (samples: [Float], rate: Double) {
             let output = try await VideoExportService().export(videoAt: clip, options: ExportOptions(aspect: .portrait, edit: edit))

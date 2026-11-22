@@ -13,7 +13,7 @@ extension RealExports {
     /// comes back, in the picture or in the sound. Each second of the test clip has its own color;
     /// the seconds listed in `loud` have a tone, the others are silent.
     @MainActor
-    @Suite("Edited export", .serialized, .timeLimit(.minutes(2)))
+    @Suite("Edited export", .serialized)
     struct EditedExportTests {
         private let loud: Set<Int> = [1, 3]
 

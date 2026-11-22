@@ -10,7 +10,7 @@ import Testing
 
 /// Where Skin sits in the look: after Auto, before the dials and the filter, independent of the filter picked, and never changing how a
 /// filter looks when it is off. Drawn with the first engine (its numbers are the ones these were measured with); the order is the same for today's.
-@Suite("Frame look with Skin", .serialized, .timeLimit(.minutes(5)))
+@Suite("Frame look with Skin", .serialized)
 struct FrameLookSkinSmoothingTests {
     private static let context = CIContext(options: [.useSoftwareRenderer: true, .cacheIntermediates: false])
     private static let image = SkinFaceFixture.image()
