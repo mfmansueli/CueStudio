@@ -42,16 +42,6 @@ struct VoyageRoute {
         )
     }
 
-    /// The point `parameter` (0...1) of the way along the curve's own parameter (not its length); the glints sit at fixed parameters.
-    func point(at parameter: Double) -> CGPoint {
-        let c1 = control(Self.controls.first), c2 = control(Self.controls.second)
-        let u = min(1, max(0, parameter)), v = 1 - u
-        return CGPoint(
-            x: v * v * v * from.x + 3 * v * v * u * c1.x + 3 * v * u * u * c2.x + u * u * u * to.x,
-            y: v * v * v * from.y + 3 * v * v * u * c1.y + 3 * v * u * u * c2.y + u * u * u * to.y
-        )
-    }
-
     /// The point `fraction` (0...1) of the way along the curve's length (what the board's `offset-distance` is).
     func point(atLength fraction: Double) -> CGPoint {
         path.trimmedPath(from: 0, to: min(max(fraction, 0.0001), 1)).currentPoint ?? from

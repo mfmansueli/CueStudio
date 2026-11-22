@@ -25,8 +25,6 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
     /// The take marked best, if any.
     var starred: Take? { takes.first(where: \.isBest) }
 
-    var hasMarkedBest: Bool { takes.contains(where: \.isBest) }
-
     /// The most recent recording decides where the video sits (Today, Yesterday, Earlier).
     var latest: Take? { takes.max { $0.recordedAt < $1.recordedAt } }
 

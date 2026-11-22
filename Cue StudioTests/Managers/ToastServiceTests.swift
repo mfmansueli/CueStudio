@@ -149,11 +149,11 @@ struct ToastServiceTests {
         toast.show("Script deleted", action: ToastAction(title: "Undo") { undone = true })
         toast.showResult("Spanish version saved", kind: .cue)
         toast.showResult("Reels version saved", kind: .cue)
-        #expect(toast.message == "Script deleted" && toast.waitingResult == "Reels version saved")
+        #expect(toast.message == "Script deleted")
         toast.action?.perform()
         #expect(undone)
         toast.dismiss()
-        #expect(toast.message == "Reels version saved" && toast.kind == .cue && toast.waitingResult == nil)
+        #expect(toast.message == "Reels version saved" && toast.kind == .cue)
         // Without a button up, a result comes in at once.
         toast.showResult("Saved")
         #expect(toast.message == "Saved")

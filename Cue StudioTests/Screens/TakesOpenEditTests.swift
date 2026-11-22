@@ -73,7 +73,7 @@ struct TakesOpenEditTests {
         drafts.drafts[first.id] = draft(for: first)
         let presentation = PresentationService()
         let viewModel = TakesViewModel(
-            takes: takes, library: ScriptLibraryService(repository: FakeScriptRepository(scripts: [])), drafts: drafts,
+            takes: takes, drafts: drafts,
             presentation: presentation, toast: ToastService()
         )
         let video = try #require(viewModel.allVideos.first)

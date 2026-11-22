@@ -136,7 +136,7 @@ struct MilestoneServiceTests {
         (0..<5).forEach { _ in if let step = service.recordShare(of: UUID(), at: lastYear) { reached.append(step) } }
         (0..<5).forEach { _ in if let step = service.recordShare(of: UUID()) { reached.append(step) } }
         #expect(reached == [1, 10], "5 last year and 5 this year reach 10, with its story")
-        #expect(service.shares == 10 && service.yearShares == 5, "the year stays as the universe's look back")
+        #expect(service.shares == 10 && service.shares(in: UniverseYears.current()) == 5, "the year stays as the universe's look back")
         #expect(service.nextMilestone == 25)
         #expect(service.isUnlocked(.firstLight))
     }

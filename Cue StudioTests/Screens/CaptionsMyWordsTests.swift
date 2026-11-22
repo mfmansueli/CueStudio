@@ -55,7 +55,7 @@ struct CaptionsMyWordsTests {
         #expect(store.words.words == ["iPhone", "CapCut"])
         part.deleteMyWords(atOffsets: IndexSet(integer: 1))
         #expect(store.words.words == ["iPhone"])
-        part.deleteMyWord("iPhone")
+        part.deleteMyWords(atOffsets: IndexSet(integer: 0))
         #expect(store.words.isEmpty)
     }
 

@@ -28,19 +28,6 @@ extension BrandViewModel {
         return words.joined(separator: " ")
     }
 
-    func packs(for script: WritingScript) -> [FontPack] {
-        fontPacks.manifest.packs(for: script)
-    }
-
-    func packState(_ pack: FontPack, weight: TextOverlayWeight) -> FontPackStore.State {
-        fontPacks.state(of: pack, weight: weight)
-    }
-
-    /// Downloads `pack` at `weight` now (a chip tapped, or tapped again after a failure).
-    func fetch(_ pack: FontPack, weight: TextOverlayWeight) {
-        fontPacks.request(pack, weight: weight)
-    }
-
     /// Downloads what the video's words need that isn't here yet.
     func requestFontPacks() {
         fontPacks.request(FontPackNeeds.needs(in: edit, han: FontPackRegistry.shared.hanReading))

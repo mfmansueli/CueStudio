@@ -25,7 +25,7 @@ struct TakesNetworkVideosTests {
         takes.load()
         let toast = ToastService()
         let viewModel = TakesViewModel(
-            takes: takes, library: ScriptLibraryService(repository: FakeScriptRepository(scripts: [])), drafts: FakeDraftStore(),
+            takes: takes, drafts: FakeDraftStore(),
             presentation: PresentationService(), toast: toast, now: { TestData.now }
         )
         return (viewModel, takes, toast)

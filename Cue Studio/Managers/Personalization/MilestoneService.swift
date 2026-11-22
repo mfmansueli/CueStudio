@@ -39,9 +39,6 @@ final class MilestoneService {
     /// Videos shared, ever. Icons stay unlocked once this reaches their step.
     var shares: Int { records.count }
 
-    /// Videos shared in the live year, for the universe's look back at it (never a milestone).
-    var yearShares: Int { shares(in: UniverseYears.current()) }
-
     func shares(in year: Int, calendar: Calendar = .current) -> Int {
         records.filter { calendar.component(.year, from: $0.date ?? firstShareDate ?? .now) == year }.count
     }

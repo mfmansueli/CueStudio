@@ -296,7 +296,7 @@ extension ScriptDetailViewModel {
         guard let selected = selectedText, let range = page.selection, !page.isRewriting else { return }
         keepPassage()
         guard let tool = action.tool else {
-            cut(selected, range: range)
+            cut(range)
             return
         }
         if let reason = drafting.reason {
@@ -356,7 +356,7 @@ extension ScriptDetailViewModel {
 
     /// Cut, like a deletion on the page: a cue it cuts into goes whole (`ScriptCueDeletion`), and the words around it keep one space between
     /// them. Undo puts the page back as it was.
-    private func cut(_ selected: String, range: Range<Int>) {
+    private func cut(_ range: Range<Int>) {
         let before = page.text
         page.text = Self.cutting(range, from: before)
         page.selection = nil

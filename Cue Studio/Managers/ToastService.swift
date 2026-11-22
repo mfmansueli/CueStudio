@@ -59,9 +59,6 @@ final class ToastService {
         let action: ToastAction?
     }
 
-    /// The words of the result waiting for a toast with a button to go.
-    var waitingResult: String? { waiting?.message }
-
     /// A toast with a button is up: what it offers (Undo, Try again, Settings) is still within reach.
     var holdsAButton: Bool { message != nil && action != nil }
 

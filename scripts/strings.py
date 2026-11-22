@@ -439,8 +439,13 @@ def app_text():
             if file.endswith((".swift", ".json", ".plist")):
                 with open(os.path.join(folder, file), encoding="utf-8", errors="ignore") as handle:
                     text = handle.read()
-                texts.append(strip_comments(text) if file.endswith(".swift") else text)
+                texts.append(swift_unicode(strip_comments(text)) if file.endswith(".swift") else text)
     return "\n".join(texts)
+
+
+def swift_unicode(text):
+    """Swift's `\\u{201C}` escapes as the characters they stand for, the way the catalog's keys spell them."""
+    return re.sub(r"\\u\{([0-9A-Fa-f]{1,8})\}", lambda match: chr(int(match.group(1), 16)), text)
 
 
 def used(key, text):
