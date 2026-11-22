@@ -17,7 +17,7 @@ final class ShareReturnUITests: XCTestCase {
         app.descendants(matching: .any)[id].firstMatch
     }
 
-    func testTheSystemShareSheetEndsAndPostedAsksWithoutFreezingTheApp() {
+    func testTheSystemShareSheetEndsAndTheStepComesBackWithoutFreezingTheApp() {
         // The networks' sheet comes back once the share sheet has animated away: without animations SwiftUI never presents it again.
         let app = CueApp.launch(seeded: true, sampleVideo: true, animations: true)
         let tab = app.cueTabBar.buttons["Takes"]
@@ -36,18 +36,16 @@ final class ShareReturnUITests: XCTestCase {
         XCTAssertTrue(waitAllowingPhotos(for: app.buttons["shareFlow.send"]))
         app.buttons["shareFlow.send"].tap()
 
-        // The system share sheet: end it with a finished activity.
+        // The system share sheet: end it with a finished activity. Copy is iOS's own: the export counts, but it isn't TikTok, so the queue
+        // goes back to TikTok's step ("Shared · TikTok still waits", `ShareHandoffResult.elsewhere`) instead of asking "Posted on TikTok?".
         let copy = app.cells["Copy"].firstMatch
         XCTAssertTrue(copy.exists(within: 30), "the system share sheet has Copy")
         copy.tap()
 
-        XCTAssertTrue(element(app, "shareFlow.confirm").exists(within: 15), "Posted on TikTok? comes up")
+        XCTAssertTrue(element(app, "shareFlow.step").exists(within: 15), "TikTok's step comes back")
         // The screen behind is the same size it was, and the app answers.
         XCTAssertEqual(ready.frame.width, before.width, accuracy: 1)
-        let notYet = app.buttons["shareFlow.notYet"]
-        XCTAssertTrue(notYet.waitForHittable(timeout: 10))
-        notYet.tap()
-        XCTAssertTrue(element(app, "shareFlow.step").exists(within: 10))
+        XCTAssertTrue(app.buttons["shareFlow.send"].waitForHittable(timeout: 10))
     }
 }
 
