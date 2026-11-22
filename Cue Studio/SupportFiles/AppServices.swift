@@ -315,6 +315,8 @@ struct AppServices {
         migrateTakeNetworks()
         brands.reloadIfUnread()
         quota.reloadIfUnread()
+        ledger.reloadIfUnread()
+        shareQueue.reloadIfUnchanged()
         fonts.reloadIfUnread()
         mediaLibrary.reloadIfUnread()
         brandKits.reloadIfUnread()

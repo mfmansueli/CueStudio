@@ -100,6 +100,28 @@ struct ExportLedgerServiceTests {
         #expect(restored.reusableOperation(fingerprint: "f")?.id == operation.id)
     }
 
+    /// A launch while the iPhone was still locked read no ledger; once Cue is in front it reads it, so a video counted yesterday isn't
+    /// counted again today, and what this launch did stays.
+    @Test func aLedgerUnreadAtLaunchIsReadOnceCueIsInFront() throws {
+        let earlier = makeSetup()
+        defer { earlier.defaults.tearDown() }
+        let counted = earlier.ledger.begin(takeID: UUID(), fingerprint: "f", file: try write("a.mov", in: earlier))
+        earlier.ledger.recordDelivery(.photoLibrary(assetID: "x"), for: counted.id, tier: .free)
+        let store = FakeExportLedgerStore()
+        store.unread = earlier.store.operations
+        let setup = makeSetup(used: 1, store: store)
+        defer { setup.defaults.tearDown() }
+        #expect(!setup.ledger.isCounted(fingerprint: "f"), "nothing could be read at launch")
+        let fresh = setup.ledger.begin(takeID: UUID(), fingerprint: "g", file: try write("b.mov", in: setup))
+
+        setup.ledger.reloadIfUnread()
+        #expect(setup.ledger.isCounted(fingerprint: "f"))
+        #expect(setup.ledger.operation(id: fresh.id) != nil, "this launch's own operation stays")
+        let again = setup.ledger.begin(takeID: UUID(), fingerprint: "f", file: try write("c.mov", in: setup))
+        setup.ledger.recordDelivery(.activity(type: "a"), for: again.id, tier: .free)
+        #expect(setup.quota.exportsUsed == 1, "the video counted yesterday costs nothing again")
+    }
+
     @Test func theLedgerIsWrittenBeforeTheQuotaSoACrashNeverCountsTwice() throws {
         let setup = makeSetup()
         defer { setup.defaults.tearDown() }

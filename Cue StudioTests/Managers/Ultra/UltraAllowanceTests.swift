@@ -38,6 +38,22 @@ struct UltraAllowanceTests {
         #expect(used.spending() == used)
     }
 
+    /// The server counted a free plan with none left; the creator buys Pro: Pro's scripts show at once, not the free plan's "none left",
+    /// and the server is asked again before the next script.
+    @Test func aServerCountForTheFreePlanGivesWayOnceTheCreatorBuysPro() {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let plan = Plan()
+        let service = UltraAllowanceService(defaults: defaults.defaults, membership: { plan.membership }, now: { plan.now })
+        service.server = UltraAllowance(membership: .free, freeUsed: 3, monthUsed: 0)
+        #expect(service.left == 0 && !service.serverIsStale)
+        plan.membership = .paid
+        #expect(service.serverIsStale)
+        #expect(service.left == 33, "this iPhone's count for Pro until the server answers again")
+        service.server = UltraAllowance(membership: .paid, freeUsed: 3, monthUsed: 0)
+        #expect(service.left == 30 && !service.serverIsStale)
+    }
+
     @Test func theMembershipFollowsTheStore() {
         #expect(UltraAllowance.Membership(tier: .free) == .free)
         #expect(UltraAllowance.Membership(tier: .subscriber) == .paid)

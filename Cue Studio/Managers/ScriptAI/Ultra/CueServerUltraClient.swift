@@ -48,11 +48,8 @@ final class CueServerUltraClient: UltraModelClient, UltraAllowanceReporting {
         let token: String
         do {
             token = try await appCheckToken()
-        } catch let error as URLError {
-            throw ClaudeStreamReader.mapped(error)
         } catch {
-            // No App Check token (Firebase isn't running, or the iPhone couldn't prove it is Cue): the server would refuse the call anyway.
-            throw UltraClientError(failure: .rejected)
+            throw Self.appCheckFailure(error)
         }
         do {
             var call = URLRequest(url: endpoint)
@@ -79,6 +76,20 @@ final class CueServerUltraClient: UltraModelClient, UltraAllowanceReporting {
         }
     }
 
+    /// No App Check token. Offline, App Check's own error carries the network's underneath it: that is "Ultra AI needs the internet" (with
+    /// Try again), not a refusal. Anything else (Firebase isn't running, the iPhone couldn't prove it is Cue) the server would refuse anyway.
+    nonisolated static func appCheckFailure(_ error: any Error) -> any Error {
+        var current: (any Error)? = error
+        for _ in 0..<4 {
+            guard let found = current else { break }
+            if let network = found as? URLError { return ClaudeStreamReader.mapped(network) }
+            let wrapped = found as NSError
+            if wrapped.domain == NSURLErrorDomain { return ClaudeStreamReader.mapped(URLError(URLError.Code(rawValue: wrapped.code))) }
+            current = wrapped.userInfo[NSUnderlyingErrorKey] as? NSError
+        }
+        return UltraClientError(failure: .rejected)
+    }
+
     /// What the creator has left, as the server counts it.
     func allowance(for caller: UltraCaller) async throws -> UltraServerAllowance {
         guard let endpoint else { throw UltraClientError(failure: .rejected) }
@@ -86,7 +97,7 @@ final class CueServerUltraClient: UltraModelClient, UltraAllowanceReporting {
         do {
             token = try await appCheckToken()
         } catch {
-            throw UltraClientError(failure: .rejected)
+            throw Self.appCheckFailure(error)
         }
         var call = URLRequest(url: endpoint)
         call.httpMethod = "POST"

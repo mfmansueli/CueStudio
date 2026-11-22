@@ -28,11 +28,15 @@ struct PaywallView: View {
                 switch context {
                 case .profile:
                     ProOpening(plays: true, coreY: layout.galaxyY) { time in
-                        ProPlansScreen(context: context, layout: layout, time: time, topInset: topInset) { onPurchased?() }
+                        ProPlansScreen(
+                            context: context, layout: layout, time: time, topInset: topInset, continuesAfterPurchase: onPurchased != nil
+                        ) { onPurchased?() }
                     }
                 case .export, .ultra:
                     ProOpening(plays: false, coreY: layout.galaxyY) { _ in
-                        ProPlansScreen(context: context, layout: layout, topInset: topInset) { onPurchased?() }
+                        ProPlansScreen(
+                            context: context, layout: layout, topInset: topInset, continuesAfterPurchase: onPurchased != nil
+                        ) { onPurchased?() }
                     }
                 }
             }
@@ -49,6 +53,8 @@ struct PaywallView: View {
             }
         }
         .foregroundStyle(Palette.ink)
+        // Restore's word ("No purchases to restore", the App Store's error) shows over the paywall: the app's hosts are under it.
+        .toastHost(inSheet: true)
     }
 
     private var layout: ProLayout { ProLayout(screen: screen, calm: context != .profile) }

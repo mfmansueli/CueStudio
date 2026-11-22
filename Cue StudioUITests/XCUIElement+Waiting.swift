@@ -31,6 +31,11 @@ extension XCUIElement {
         predicate.evaluate(with: self) || poll(timeout, until: { predicate.evaluate(with: self) })
     }
 
+    /// Exists and takes a tap (so a frozen app, or an element under a cover, fails here instead of passing).
+    func waitForHittable(timeout: TimeInterval) -> Bool {
+        matches(NSPredicate(format: "exists == true AND hittable == true"), within: timeout)
+    }
+
     /// Until the element is in the same place twice in a row, 0.1 s apart (at most a second): a sheet sliding up, a tip
     /// growing in, a list still gliding after a swipe.
     func waitUntilStill() {

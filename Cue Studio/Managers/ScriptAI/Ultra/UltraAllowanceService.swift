@@ -38,7 +38,17 @@ final class UltraAllowanceService {
         month = defaults.string(forKey: Self.monthKey) ?? ""
     }
 
-    var allowance: UltraAllowance { server ?? local }
+    /// The server's count while it is for the plan the creator has now; after a purchase (or an expiry) this iPhone's, until the server is
+    /// asked again: a free plan's "none left" never stays on a creator who just bought Pro.
+    var allowance: UltraAllowance {
+        guard let server, !serverIsStale else { return local }
+        return server
+    }
+
+    /// The server last counted for another plan than the creator's now.
+    var serverIsStale: Bool {
+        server.map { $0.membership != membership() } ?? false
+    }
 
     private var local: UltraAllowance {
         UltraAllowance(

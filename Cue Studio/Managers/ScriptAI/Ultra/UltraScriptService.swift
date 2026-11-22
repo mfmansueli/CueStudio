@@ -91,7 +91,7 @@ final class UltraScriptService: UltraScriptWriting {
     /// A script for the creator: counted against their scripts once it is written, never when it failed or was stopped. Where Cue's server
     /// enforces the count, it is asked first in each launch, and again after each script (its answer is what the creator sees).
     func generate(_ request: ScriptRequest, reporting meter: WritingProgressMeter?) async throws -> GeneratedScript {
-        if allowance != nil, !askedServer { await refreshAllowance() }
+        if let allowance, !askedServer || allowance.serverIsStale { await refreshAllowance() }
         if let allowance, allowance.left == 0 { throw UltraError.noScriptsLeft }
         do {
             let script = try await run(request, reporting: meter).script

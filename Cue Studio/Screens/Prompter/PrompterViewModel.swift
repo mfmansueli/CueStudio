@@ -69,6 +69,9 @@ final class PrompterViewModel {
     /// doesn't move the sheet under the finger.
     private(set) var sheetCeiling: CGFloat?
     var reviewingTake: Take?
+    /// The take's review holds work that leaving it would drop (an export, the share sheet, the editor): a take asked for from the Apple
+    /// Watch or Remote waits for it (`recordFromAnotherDevice`).
+    var reviewHoldsWork = false
     /// True when the prompter opened straight on a take (from the Takes tab).
     private(set) var openedOnReview: Bool
     /// The first flight's practice run: nothing is recorded (it ends in `leavePractice()`, in `PrompterViewModel+Practice`).

@@ -107,6 +107,21 @@ struct CueServerUltraClientTests {
         }
     }
 
+    /// Offline on the first call: App Check fails with its own error, the network's underneath. The creator hears "needs the internet"
+    /// (with Try again), never "couldn't draft it".
+    @MainActor
+    @Test func offlineAppCheckSaysTheInternetIsMissing() async {
+        let offline = NSError(
+            domain: "com.firebase.appCheck", code: 0, userInfo: [NSUnderlyingErrorKey: URLError(.notConnectedToInternet) as NSError]
+        )
+        let client = CueServerUltraClient(appCheckToken: { throw offline })
+        await #expect(throws: UltraClientError(failure: .unreachable)) {
+            _ = try await client.generate(request(.draft)) { _ in }
+        }
+        #expect(CueServerUltraClient.appCheckFailure(URLError(.timedOut)) as? UltraClientError == UltraClientError(failure: .timedOut))
+        #expect(CueServerUltraClient.appCheckFailure(UltraAppCheck.Unavailable()) as? UltraClientError == UltraClientError(failure: .rejected))
+    }
+
     // MARK: - Claude's events
 
     @Test func theWordsCountsAndModelComeFromTheStream() throws {
