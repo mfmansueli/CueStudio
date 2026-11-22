@@ -51,7 +51,7 @@ final class EditorFluidityDeviceUITests: XCTestCase {
     /// The timeline dragged back and forth with the finger held, flung both ways, then pinched in and out.
     func testTimelineScrubbingFlingAndZoom() {
         let app = openEditor()
-        let timeline = element(app, "edit.timeline")
+        let timeline = app.element("edit.timeline")
         XCTAssertTrue(timeline.exists(within: 5), "No timeline")
         go()
         let right = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.3))
@@ -79,7 +79,7 @@ final class EditorFluidityDeviceUITests: XCTestCase {
     /// The first clip picked and let go three times (its bar coming and going), then, further on, the two clips picked in turn.
     func testClipSelection() {
         let app = openEditor()
-        let timeline = element(app, "edit.timeline")
+        let timeline = app.element("edit.timeline")
         XCTAssertTrue(timeline.exists(within: 5), "No timeline")
         let empty = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.97))
         go()
@@ -178,7 +178,7 @@ final class EditorFluidityDeviceUITests: XCTestCase {
             tap(app.buttons["edit.panel.tab.\(tab)"], "tab \(tab)")
             rest(0.7)
         }
-        let styles = element(app, "edit.panel.textStyle")
+        let styles = app.element("edit.panel.textStyle")
         if styles.exists {
             drag(styles, from: 0.8, to: 0.35, velocity: 600)
             drag(styles, from: 0.35, to: 0.8, velocity: 600)
@@ -196,7 +196,7 @@ final class EditorFluidityDeviceUITests: XCTestCase {
         let app = openEditor()
         addTitle(app)
         app.buttons["edit.panel.apply"].tap()
-        let handle = element(app, "edit.textHandle")
+        let handle = app.element("edit.textHandle")
         XCTAssertTrue(handle.exists(within: 5), "No text on the preview")
         handle.waitUntilStill()
         go()
@@ -226,8 +226,8 @@ final class EditorFluidityDeviceUITests: XCTestCase {
     func testCaptionLinesAndEditing() {
         let app = openEditor()
         EditorApp.tapTool(app, "captions")
-        XCTAssertTrue(element(app, "edit.captionLine.0").exists(within: 5), "No caption lines")
-        let panel = element(app, "edit.panel.captions")
+        XCTAssertTrue(app.element("edit.captionLine.0").exists(within: 5), "No caption lines")
+        let panel = app.element("edit.panel.captions")
         go()
         if panel.exists {
             for _ in 0..<2 {
@@ -238,10 +238,10 @@ final class EditorFluidityDeviceUITests: XCTestCase {
             print("SKIP the captions panel")
         }
         for index in [1, 3, 0, 2] {
-            tap(element(app, "edit.captionLine.\(index)"), "caption line \(index)")
+            tap(app.element("edit.captionLine.\(index)"), "caption line \(index)")
             rest(0.7)
         }
-        let field = element(app, "edit.captionField")
+        let field = app.element("edit.captionField")
         if field.exists, field.isHittable {
             field.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
             if app.keyboards.firstMatch.exists(within: 3) {
@@ -263,7 +263,7 @@ final class EditorFluidityDeviceUITests: XCTestCase {
         XCTAssertTrue(style.exists(within: 5), "No Style in Captions")
         style.tap()
         XCTAssertTrue(app.buttons["edit.panel.tab.styles"].exists(within: 5), "No Styles tab")
-        let panel = element(app, "edit.panel.captionStyle")
+        let panel = app.element("edit.panel.captionStyle")
         go()
         if panel.exists {
             drag(panel, from: 0.85, to: 0.3, velocity: 600)
@@ -295,7 +295,7 @@ final class EditorFluidityDeviceUITests: XCTestCase {
         tapTrack(app, 3, secondsAfterPlayhead: 1.5)
         XCTAssertTrue(app.buttons["edit.toolbar.beats"].exists(within: 5), "The music isn't picked")
         EditorApp.tapTool(app, "volume")
-        let depth = element(app, "edit.musicDuckDepth")
+        let depth = app.element("edit.musicDuckDepth")
         XCTAssertTrue(depth.exists(within: 5), "No ducking depth")
         reveal(app, depth, in: "volume")
         go()
@@ -334,7 +334,7 @@ final class EditorFluidityDeviceUITests: XCTestCase {
             tap(app.buttons["edit.voiceEffect.\(effect)"], "voice effect \(effect)")
             rest(0.7)
         }
-        let amount = element(app, "edit.voiceEffectAmount")
+        let amount = app.element("edit.voiceEffectAmount")
         if amount.exists { slide(amount, times: 2) } else { print("SKIP Amount") }
         tap(app.buttons["edit.voiceEffect.none"], "no voice effect")
         rest(0.6)
@@ -361,12 +361,12 @@ final class EditorFluidityDeviceUITests: XCTestCase {
             tap(app.buttons["edit.filter.\(filter)"], "filter \(filter)")
             rest(0.6)
         }
-        let intensity = element(app, "edit.filter.intensity")
+        let intensity = app.element("edit.filter.intensity")
         if intensity.exists { slide(intensity, times: 2) } else { print("SKIP Intensity") }
         tap(app.buttons["edit.panel.apply"], "✓ on Filters")
         rest(0.6)
         guard tool(app, "adjustVideo") else { return }
-        let ruler = element(app, "edit.adjust.ruler")
+        let ruler = app.element("edit.adjust.ruler")
         for setting in ["exposure", "warmth", "contrast"] {
             tap(app.buttons["edit.adjust.\(setting)"], "Adjust \(setting)")
             rest(0.4)
@@ -387,13 +387,13 @@ final class EditorFluidityDeviceUITests: XCTestCase {
             rest(0.7)
         }
         tap(app.buttons["edit.skin.smoothing"], "Smooth")
-        let ruler = element(app, "edit.skin.ruler")
+        let ruler = app.element("edit.skin.ruler")
         if ruler.exists(within: 2) { slide(ruler, times: 2, at: 0.5) } else { print("SKIP the Skin ruler") }
         tap(app.buttons["edit.panel.apply"], "✓ on Skin")
         rest(0.6)
         guard tool(app, "backgroundVideo") else { return }
         if tap(app.buttons["edit.background.blur"], "Background blur") {
-            let strength = element(app, "edit.backgroundBlur")
+            let strength = app.element("edit.backgroundBlur")
             if strength.exists(within: 3) { slide(strength, times: 2) } else { print("SKIP Blur strength") }
         }
         if tap(app.buttons["edit.background.color"], "Background color") {
@@ -449,7 +449,7 @@ final class EditorFluidityDeviceUITests: XCTestCase {
         XCTAssertTrue(app.buttons["edit.toolbar.split"].exists(within: 5), "The clip isn't picked")
         go()
         if tool(app, "clipCrop") {
-            let box = element(app, "edit.clipCrop.box")
+            let box = app.element("edit.clipCrop.box")
             if box.exists(within: 3) {
                 let corner = box.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.95))
                 corner.press(forDuration: 0.1, thenDragTo: corner.withOffset(CGVector(dx: -60, dy: -80)), withVelocity: 300, thenHoldForDuration: 0.2)
@@ -514,7 +514,7 @@ final class EditorFluidityDeviceUITests: XCTestCase {
         let draw = app.buttons["edit.blur.draw"]
         XCTAssertTrue(draw.exists(within: 10), "No way to draw an area")
         draw.tap()
-        let area = element(app, "edit.blur.handle")
+        let area = app.element("edit.blur.handle")
         XCTAssertTrue(area.exists(within: 5), "No area on the preview")
         area.waitUntilStill()
         go()
@@ -555,7 +555,7 @@ final class EditorFluidityDeviceUITests: XCTestCase {
             tap(app.buttons["edit.maskShape.\(shape)"], "mask \(shape)")
             rest(0.7)
         }
-        let mask = element(app, "edit.mask.area")
+        let mask = app.element("edit.mask.area")
         if mask.exists {
             let from = mask.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
             from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 30, dy: 50)), withVelocity: 250, thenHoldForDuration: 0.2)
@@ -580,7 +580,7 @@ final class EditorFluidityDeviceUITests: XCTestCase {
         rest(3)
         play.tap()
         rest(0.5)
-        let support = element(app, "edit.splitArea.support")
+        let support = app.element("edit.splitArea.support")
         guard support.exists else { return print("SKIP the support on the preview") }
         support.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.85)).tap()
         guard app.buttons["edit.toolbar.layout"].exists(within: 3) else { return print("SKIP the support's bar") }
@@ -603,7 +603,7 @@ final class EditorFluidityDeviceUITests: XCTestCase {
     /// The tool bar flung sideways both ways, then Edit, Text, Audio, Captions, ✦ Smart and Filters opened in turn and backed out.
     func testToolbarScrollingAndTools() {
         let app = openEditor()
-        let bar = element(app, "edit.toolbar")
+        let bar = app.element("edit.toolbar")
         XCTAssertTrue(bar.exists(within: 5), "No toolbar")
         go()
         let right = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
@@ -625,7 +625,7 @@ final class EditorFluidityDeviceUITests: XCTestCase {
     /// The timeline dragged up (every track out) and down (away) three times, then ▾ and a track's icon opening its bar.
     func testTracksDraggedOutAndAway() {
         let app = openEditor()
-        let timeline = element(app, "edit.timeline")
+        let timeline = app.element("edit.timeline")
         XCTAssertTrue(timeline.exists(within: 5), "No timeline")
         go()
         for _ in 0..<3 {
@@ -688,10 +688,6 @@ final class EditorFluidityDeviceUITests: XCTestCase {
 
     private func rest(_ seconds: TimeInterval) {
         Thread.sleep(forTimeInterval: seconds)
-    }
-
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
     }
 
     /// Taps `element` when it is on screen; otherwise says what was skipped.
@@ -771,7 +767,7 @@ final class EditorFluidityDeviceUITests: XCTestCase {
 
     /// Every track out (media, texts, captions, music, voice-over) and track `index` tapped `seconds` after the playhead.
     private func tapTrack(_ app: XCUIApplication, _ index: Int, secondsAfterPlayhead seconds: CGFloat) {
-        let timeline = element(app, "edit.timeline")
+        let timeline = app.element("edit.timeline")
         EditorApp.showEveryTrack(app)
         timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0))
             .withOffset(CGVector(dx: seconds * 44, dy: EditorApp.trackMiddle(index, of: 5, in: timeline)))

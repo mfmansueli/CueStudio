@@ -30,6 +30,12 @@ final class PreferencesService {
         didSet { defaults.set(showsCuesOnPage, forKey: DefaultsKey.showsCuesOnPage) }
     }
 
+    /// The recorder has said once that Automatic records past connected AirPods (`AutomaticMicrophone`); the mic pill keeps naming the
+    /// mic in use after that.
+    var toldAutomaticMicrophone: Bool {
+        didSet { defaults.set(toldAutomaticMicrophone, forKey: DefaultsKey.toldAutomaticMicrophone) }
+    }
+
     /// The quality last picked in Export options, for the next videos (nil until one is picked; `TakeReviewViewModel.quality`).
     var exportQuality: ExportQuality? {
         didSet { defaults.set(exportQuality?.rawValue, forKey: DefaultsKey.exportQuality) }
@@ -54,6 +60,7 @@ final class PreferencesService {
         camera = Self.load(CameraSettings.self, key: DefaultsKey.cameraSettings, from: defaults) ?? CameraSettings()
         customCues = defaults.stringArray(forKey: DefaultsKey.customCues) ?? []
         showsCuesOnPage = defaults.object(forKey: DefaultsKey.showsCuesOnPage) as? Bool ?? true
+        toldAutomaticMicrophone = defaults.bool(forKey: DefaultsKey.toldAutomaticMicrophone)
         exportQuality = defaults.string(forKey: DefaultsKey.exportQuality).flatMap(ExportQuality.init(rawValue:))
         // An export still marked as running belongs to the last time Cue ran: it stopped with it.
         stoppedExports = Self.ids(DefaultsKey.stoppedExports, in: defaults).union(Self.ids(DefaultsKey.exportsInFlight, in: defaults))

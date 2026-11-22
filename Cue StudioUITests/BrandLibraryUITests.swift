@@ -14,15 +14,6 @@ final class BrandLibraryUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    /// Media › Your library: the sheet opens on it.
-    private func openLibrary(_ app: XCUIApplication) {
-        EditorApp.tapTool(app, "addMedia")
-        EditorApp.tapTool(app, "mediaLibrary")
-        let source = app.segmentedControls["edit.mediaSource"].buttons["Your library"]
-        XCTAssertTrue(source.exists(within: 5), "No Your library in Add photo or video")
-        XCTAssertTrue(source.isSelected, "Media › Your library didn't open on the library")
-    }
-
     func testALogoFromTheLibraryGoesOnTheWholeVideoWithUndo() {
         let app = EditorApp.open(demo: true, arguments: ["-uiTestSeedLibrary"])
         openLibrary(app)
@@ -85,6 +76,17 @@ final class BrandLibraryUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Kit de marca"].exists, "The panel isn't called Kit de marca")
         XCTAssertFalse(app.buttons["edit.templates.section.templates"].exists, "Templates is still a tab of the brand kits")
         EditorApp.capture(app, "brand-panel-pt-xxxl")
+    }
+
+    // MARK: - Helpers
+
+    /// Media › Your library: the sheet opens on it.
+    private func openLibrary(_ app: XCUIApplication) {
+        EditorApp.tapTool(app, "addMedia")
+        EditorApp.tapTool(app, "mediaLibrary")
+        let source = app.segmentedControls["edit.mediaSource"].buttons["Your library"]
+        XCTAssertTrue(source.exists(within: 5), "No Your library in Add photo or video")
+        XCTAssertTrue(source.isSelected, "Media › Your library didn't open on the library")
     }
 }
 

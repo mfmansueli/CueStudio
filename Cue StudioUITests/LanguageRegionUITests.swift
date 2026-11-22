@@ -165,11 +165,9 @@ final class LanguageRegionUITests: XCTestCase {
         // The tab bar folds away while a list scrolls down: bring it back.
         app.swipeDown()
         app.cueTabBar.buttons["Takes"].tap()
-        let takeRow = app.buttons.matching(
-            NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS '3 morning habits'")
-        ).firstMatch
-        XCTAssertTrue(takeRow.exists(within: 5))
-        takeRow.tap()
+        let row = app.takeRow()
+        XCTAssertTrue(row.exists(within: 5))
+        row.tap()
         let edit = app.buttons["review.editButton"]
         XCTAssertTrue(edit.exists(within: 5))
         edit.tap()

@@ -10,6 +10,7 @@ import Testing
 /// Auto edit (E5): listening changes nothing; the run is one undo step; Cancel while it runs leaves the edit as it was; each
 /// step turns off alone (its cuts come back, its captions hide, its zooms go) without touching the rest; Before | After.
 @MainActor
+@Suite("QuickEditAutoEdit")
 struct QuickEditAutoEditTests {
     private struct Scenario {
         let viewModel: QuickEditViewModel
@@ -51,10 +52,7 @@ struct QuickEditAutoEditTests {
     }
 
     private func waitForResults(_ viewModel: QuickEditViewModel) async throws {
-        for _ in 0..<300 where viewModel.autoEdit?.phase != .done {
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        #expect(viewModel.autoEdit?.phase == .done)
+        await Wait.until { viewModel.autoEdit?.phase == .done }
     }
 
     @Test func theMainBarOpensItWithSpeechAndCaptionsPicked() async {
@@ -115,10 +113,7 @@ struct QuickEditAutoEditTests {
         let steps = viewModel.document.history.past.count
         viewModel.openAutoEdit()
         viewModel.runAutoEdit()
-        for _ in 0..<200 where viewModel.autoEdit?.phase != .working(.captions) {
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        #expect(viewModel.autoEdit?.phase == .working(.captions))
+        await Wait.until { viewModel.autoEdit?.phase == .working(.captions) }
         viewModel.cancelAutoEdit()
         #expect(viewModel.autoEdit?.phase == .choosing)
         try await Task.sleep(for: .milliseconds(200))

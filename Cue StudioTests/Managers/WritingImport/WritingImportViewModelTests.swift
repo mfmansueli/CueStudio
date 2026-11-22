@@ -15,12 +15,6 @@ struct WritingImportViewModelTests {
         WritingImportViewModel(reader: reader)
     }
 
-    private func waitForReview(_ model: WritingImportViewModel) async {
-        for _ in 0..<400 where model.step != .review {
-            try? await Task.sleep(for: .milliseconds(25))
-        }
-    }
-
     @Test func pastedTextsAreAddedAndTheBoxIsEmptied() {
         let model = model()
         model.draft = WritingSamples.maya.joined(separator: "\n---\n")
@@ -73,7 +67,7 @@ struct WritingImportViewModelTests {
         model.isOwn = true
         model.read(against: CreatorProfile())
         #expect(model.step == .reading)
-        await waitForReview(model)
+        await Wait.until { model.step == .review }
         #expect(model.step == .review && model.proposal.usedAppleIntelligence)
         #expect(model.proposal.findings.contains { $0.id == .tones } && model.proposal.findings.contains { $0.id == .sentences })
         #expect(reader.reads == 1)
@@ -89,7 +83,7 @@ struct WritingImportViewModelTests {
         model.addDraft(source: "Pasted")
         model.isOwn = true
         model.read(against: CreatorProfile())
-        await waitForReview(model)
+        await Wait.until { model.step == .review }
         #expect(!model.proposal.usedAppleIntelligence && reader.reads == 0)
         #expect(!model.proposal.findings.isEmpty && !model.proposal.findings.contains { $0.id == .tones })
     }
@@ -100,7 +94,7 @@ struct WritingImportViewModelTests {
         model.addDraft(source: "Pasted")
         model.isOwn = true
         model.read(against: CreatorProfile())
-        await waitForReview(model)
+        await Wait.until { model.step == .review }
         #expect(model.step == .review && !model.proposal.usedAppleIntelligence && !model.proposal.findings.isEmpty)
     }
 
@@ -112,11 +106,9 @@ struct WritingImportViewModelTests {
         model.addDraft(source: "Pasted")
         model.isOwn = true
         model.read(against: CreatorProfile())
-        for _ in 0..<200 where model.stage != .askingModel {
-            try? await Task.sleep(for: .milliseconds(25))
-        }
-        #expect(model.stage == .askingModel)
+        await Wait.until { model.stage == .askingModel }
         model.cancelReading()
+        // Time for a reading that ignored the cancel to land on the review: it never does.
         try? await Task.sleep(for: .milliseconds(200))
         #expect(model.step == .collect && model.pieces.count == WritingSamples.maya.count)
     }
@@ -127,7 +119,7 @@ struct WritingImportViewModelTests {
         model.addDraft(source: "Pasted")
         model.isOwn = true
         model.read(against: CreatorProfile())
-        await waitForReview(model)
+        await Wait.until { model.step == .review }
         model.toggle(.energy)
         #expect(model.proposal.findings.first { $0.id == .energy }?.isOn == false)
         model.backToTexts()

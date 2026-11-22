@@ -9,6 +9,7 @@ import Testing
 
 /// A real Debug launch gives back the space UI tests took (`UITestLeftovers.removeAll`): the sample videos, the demo edit's media,
 /// the asset folders; never a take, an export, a sound of the cache or an edit's own media.
+@Suite("UITestLeftovers")
 struct UITestLeftoversTests {
     @Test func aRealLaunchRemovesOnlyWhatUITestsLeft() async throws {
         let root = URL.temporaryDirectory.appending(path: "leftovers-\(UUID().uuidString)", directoryHint: .isDirectory)

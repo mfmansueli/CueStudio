@@ -10,6 +10,7 @@ import Testing
 
 /// How the zooms Cue makes grow (`ZoomAnchor`, `FaceZoomFocus`, `ZoomMoment`): toward one face it can trust, never switching person,
 /// never cutting the head, never past what the recording's pixels allow; the creator's own zoom from the middle, as it was.
+@Suite("ZoomAnchor")
 struct ZoomAnchorTests {
     /// Ten seconds of a recording, ten moments a second, with `faces` at each moment (by its index).
     private func analysis(_ faces: (Int) -> [NormalizedBox]) -> MotionAnalysis {

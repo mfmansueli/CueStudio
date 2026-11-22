@@ -17,54 +17,20 @@ import Testing
 /// something else than the script, the lines show what was said: a phrase of the script swapped for another never appears.
 @Suite("Captions rebuilt from what an iPhone heard")
 struct CaptionReplayTests {
-    private struct Heard: Decodable {
-        let heardOn: String
-        let readings: [Reading]
-    }
-
-    private struct Reading: Decodable {
-        let name: String
-        let words: [[HeardValue]]
-    }
-
-    /// A word as stored: text, start, end, estimated.
-    private enum HeardValue: Decodable {
-        case text(String), time(Double), flag(Bool)
-
-        init(from decoder: Decoder) throws {
-            let value = try decoder.singleValueContainer()
-            if let flag = try? value.decode(Bool.self) {
-                self = .flag(flag)
-            } else if let time = try? value.decode(Double.self) {
-                self = .time(time)
-            } else {
-                self = .text(try value.decode(String.self))
-            }
-        }
-    }
-
     private struct Replay {
         let sample: SpeechSample
         let heard: [CaptionWord]
     }
 
-    private final class BundleToken {}
-
     private static func replays() throws -> (heardOn: String, replays: [Replay]) {
-        let url = try #require(Bundle(for: BundleToken.self).url(forResource: "heard-captions", withExtension: "json"))
-        let stored = try JSONDecoder().decode(Heard.self, from: Data(contentsOf: url))
+        let stored = try HeardCaptions.load()
         // The regional variants were heard on 21/11/2026 (iOS 27.2.1), the rest on 24/10 (iOS 27.0). es-MX's four people are es-ES's
         // (`SpeechSample`), already replayed there: only its system voice is its own.
         let samples = try CueLanguage.allCases.map(SpeechSample.synthetic(of:)) + SpeechSample.human()
         let replays = try stored.readings.map { reading in
             let sample = try #require(samples.first { $0.name == reading.name }, "\(reading.name) isn't a recording the suites play")
-            let words = reading.words.compactMap { values -> TimedWord? in
-                guard values.count == 4, case .text(let text) = values[0], case .time(let start) = values[1],
-                      case .time(let end) = values[2], case .flag(let estimated) = values[3] else { return nil }
-                return TimedWord(text: text, start: start, end: end, isEstimated: estimated)
-            }
             // Each reading was one result, heard before `SettledLastWord` made a last word heard twice one.
-            let heard = SettledLastWord.applied(to: words).map {
+            let heard = SettledLastWord.applied(to: reading.words).map {
                 CaptionWord(text: $0.text, start: $0.start, end: $0.end, isEstimated: $0.isEstimated)
             }
             return Replay(sample: sample, heard: heard)

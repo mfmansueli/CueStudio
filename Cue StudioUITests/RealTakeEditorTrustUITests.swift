@@ -203,7 +203,7 @@ final class RealTakeEditorTrustUITests: XCTestCase {
         XCTAssertFalse(on.exists, "Undo left Punch in on cuts on: \(on.label)")
     }
 
-    // MARK: - Private
+    // MARK: - Helpers
 
     private func openTake() throws -> XCUIApplication {
         guard let take = ProcessInfo.processInfo.environment["CUE_REAL_TAKE"] else {

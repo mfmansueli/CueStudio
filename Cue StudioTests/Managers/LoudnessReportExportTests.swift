@@ -8,9 +8,6 @@ import Foundation
 import Testing
 @testable import Cue_Studio
 
-/// The test bundle, where the FLEURS readings are.
-private final class LoudnessBundleToken {}
-
 extension RealExports {
     /// The sound of real exports, kept for measuring (E4 audio: "medir loudness e true peak no arquivo antes de aprovar
     /// normalização"). Four FLEURS readings (two Brazilian Portuguese, two American English: real people) as a narration over a
@@ -30,7 +27,6 @@ extension RealExports {
         func exportsForMeasuring(reading: String) async throws {
             let folder = URL(fileURLWithPath: try #require(ProcessInfo.processInfo.environment["CUE_LOUDNESS_DIR"]))
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            let bundle = Bundle(for: LoudnessBundleToken.self)
             let track = try #require(CueTrack.allCases.first?.bundledFile, "no library track in the app")
             let trackName = try Self.stored(track)
             defer { EditMediaFiles.remove([trackName]) }
@@ -39,7 +35,7 @@ extension RealExports {
                 Issue.record("library track \(track.lastPathComponent): \(error)")
                 throw error
             }
-            let voice = try #require(bundle.url(forResource: reading, withExtension: "m4a"), "\(reading) is missing")
+            let voice = try TestBundle.url(reading, "m4a")
             let seconds = try await AVURLAsset(url: voice).load(.duration).seconds
             let voiceName = try Self.stored(voice)
             let take = try await TestClip.make(seconds: Int(seconds.rounded(.up)) + 1, loudSeconds: [])

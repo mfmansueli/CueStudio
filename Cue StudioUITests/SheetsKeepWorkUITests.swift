@@ -19,22 +19,6 @@ final class SheetsKeepWorkUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func source(_ name: String) -> XCUIElement { app.segmentedControls["edit.mediaSource"].buttons[name] }
-
-    /// Media › Window › Your library › the three seeded photos, in order.
-    private func pickThreeFromTheLibrary() {
-        EditorApp.tapTool(app, "addMedia")
-        EditorApp.tapTool(app, "mediaWindow")
-        XCTAssertTrue(app.buttons["edit.mediaMode.window"].exists(within: 8), "Add photo or video didn't open on Window")
-        source("Your library").tap()
-        for name in ["Studio wall", "Desk", "Street"] {
-            let tile = app.buttons["edit.library.asset.\(name)"]
-            XCTAssertTrue(tile.exists(within: 8), "\(name) isn't in the library")
-            tile.tap()
-        }
-        XCTAssertTrue(app.buttons["edit.mediaContinue"].label.contains("3"), "Continue doesn't count 3")
-    }
-
     func testThreePickedOneTakenOutTwoGoIn() {
         app = EditorApp.open(demo: true, arguments: ["-uiTestSeedLibrary"])
         pickThreeFromTheLibrary()
@@ -123,6 +107,24 @@ final class SheetsKeepWorkUITests: XCTestCase {
         XCTAssertLessThan(search.frame.maxY, files.frame.minY)
         XCTAssertLessThan(files.frame.maxY, app.buttons["edit.library.play.morningNotes"].frame.minY, "Browse Files isn't before Cue's tracks")
         EditorApp.capture(app, "music-files-first")
+    }
+
+    // MARK: - Helpers
+
+    private func source(_ name: String) -> XCUIElement { app.segmentedControls["edit.mediaSource"].buttons[name] }
+
+    /// Media › Window › Your library › the three seeded photos, in order.
+    private func pickThreeFromTheLibrary() {
+        EditorApp.tapTool(app, "addMedia")
+        EditorApp.tapTool(app, "mediaWindow")
+        XCTAssertTrue(app.buttons["edit.mediaMode.window"].exists(within: 8), "Add photo or video didn't open on Window")
+        source("Your library").tap()
+        for name in ["Studio wall", "Desk", "Street"] {
+            let tile = app.buttons["edit.library.asset.\(name)"]
+            XCTAssertTrue(tile.exists(within: 8), "\(name) isn't in the library")
+            tile.tap()
+        }
+        XCTAssertTrue(app.buttons["edit.mediaContinue"].label.contains("3"), "Continue doesn't count 3")
     }
 
     /// Audio › Text to speech; the bar stays on Audio after the sheet closes.

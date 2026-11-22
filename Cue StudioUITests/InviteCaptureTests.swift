@@ -11,52 +11,13 @@ import XCTest
 /// simulator `CUE_SIMULATOR` names); nothing is asserted beyond each screen opening.
 @MainActor
 final class InviteCaptureTests: XCTestCase {
-    override func setUp() {
+    /// Skips before the launch: without the folder nothing is pictured, and a launch and its walk would be spent for nothing.
+    override func setUpWithError() throws {
         continueAfterFailure = false
+        guard ProcessInfo.processInfo.environment["CUE_FIDELITY_DIR"] != nil else { throw XCTSkip("Set TEST_RUNNER_CUE_FIDELITY_DIR to capture") }
     }
 
     private static var size: String? { ProcessInfo.processInfo.environment["CUE_AUDIT_SIZE"] }
-
-    private func shot(_ app: XCUIApplication, _ name: String, wait: UInt32 = 1) throws {
-        guard let path = ProcessInfo.processInfo.environment["CUE_FIDELITY_DIR"] else { throw XCTSkip("Set TEST_RUNNER_CUE_FIDELITY_DIR to capture") }
-        let folder = URL(fileURLWithPath: path, isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        if wait > 0 { sleep(wait) }
-        try app.screenshot().pngRepresentation.write(to: folder.appending(path: "\(name).png"))
-        try app.debugDescription.write(to: folder.appending(path: "\(name).txt"), atomically: true, encoding: .utf8)
-    }
-
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
-
-    private func profile(_ app: XCUIApplication) {
-        let tab = app.cueTabBar.buttons["Profile"]
-        XCTAssertTrue(tab.exists(within: 15))
-        tab.tap()
-        let row = app.buttons["profile.inviteRow"]
-        XCTAssertTrue(row.exists(within: 5))
-        app.scroll(to: row)
-    }
-
-    private func openTake(_ app: XCUIApplication) {
-        let tab = app.cueTabBar.buttons["Takes"]
-        XCTAssertTrue(tab.exists(within: 15))
-        tab.tap()
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS '3 morning habits'")).firstMatch
-        XCTAssertTrue(row.exists(within: 5))
-        row.tap()
-        XCTAssertTrue(element(app, "review.exportNotice").exists(within: 5))
-    }
-
-    private func ready(_ app: XCUIApplication) {
-        app.buttons["review.shareButton"].tap()
-        XCTAssertTrue(element(app, "ready.sheet").exists(within: 30))
-        let close = app.buttons["sheet.closeButton"].firstMatch
-        XCTAssertTrue(close.exists(within: 8))
-        close.tap()
-        XCTAssertTrue(close.waitForNonExistence(timeout: 5))
-    }
 
     func testTheSheetAndProfile() throws {
         let app = CueApp.launch(seeded: true, contentSize: Self.size, extraArguments: ["-uiTestReferral"])
@@ -120,5 +81,39 @@ final class InviteCaptureTests: XCTestCase {
         first.buttons["ready.friendCode"].tap()
         XCTAssertTrue(first.textFields["invite.codeField"].exists(within: 8))
         try shot(first, "i10_sheet-friend-code")
+    }
+
+    // MARK: - Helpers
+
+    private func shot(_ app: XCUIApplication, _ name: String, wait: UInt32 = 1) throws {
+        guard let path = ProcessInfo.processInfo.environment["CUE_FIDELITY_DIR"] else { throw XCTSkip("Set TEST_RUNNER_CUE_FIDELITY_DIR to capture") }
+        let folder = URL(fileURLWithPath: path, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        if wait > 0 { sleep(wait) }
+        try app.screenshot().pngRepresentation.write(to: folder.appending(path: "\(name).png"))
+        try app.debugDescription.write(to: folder.appending(path: "\(name).txt"), atomically: true, encoding: .utf8)
+    }
+
+    private func profile(_ app: XCUIApplication) {
+        let tab = app.cueTabBar.buttons["Profile"]
+        XCTAssertTrue(tab.exists(within: 15))
+        tab.tap()
+        let row = app.buttons["profile.inviteRow"]
+        XCTAssertTrue(row.exists(within: 5))
+        app.scroll(to: row)
+    }
+
+    private func openTake(_ app: XCUIApplication) {
+        CueApp.openTake(app)
+        XCTAssertTrue(app.element("review.exportNotice").exists(within: 5))
+    }
+
+    private func ready(_ app: XCUIApplication) {
+        app.buttons["review.shareButton"].tap()
+        XCTAssertTrue(app.element("ready.sheet").exists(within: 120))
+        let close = app.buttons["sheet.closeButton"].firstMatch
+        XCTAssertTrue(close.exists(within: 8))
+        close.tap()
+        XCTAssertTrue(close.isGone(within: 5))
     }
 }

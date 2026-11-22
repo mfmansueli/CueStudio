@@ -13,14 +13,6 @@ final class CleanUpUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id]
-    }
-
-    private func undoOnToast(_ app: XCUIApplication) -> XCUIElement? {
-        app.buttons.matching(identifier: "toast.action").allElementsBoundByIndex.first { $0.isHittable }
-    }
-
     func testCleanUpOpensOnPausesAndSwitchesTabsInPlace() {
         let app = EditorApp.open(demo: true, arguments: ["-uiTestDemoTranscript"])
         EditorApp.tapTool(app, "pauses")
@@ -64,12 +56,12 @@ final class CleanUpUITests: XCTestCase {
         let apply = app.buttons["edit.pauses.apply"]
         let before = apply.label
         tapTimeline(app, at: start + length / 2)
-        XCTAssertTrue(waitFor { card.isSelected }, "The card isn't lit")
+        XCTAssertTrue(waitUntil { card.isSelected }, "The card isn't lit")
         XCTAssertEqual(apply.label, before, "The first tap changed what goes")
         XCTAssertEqual(card.value as? String, "Remove")
         EditorApp.capture(app, "cleanup-mark-to-card")
         tapTimeline(app, at: start + length / 2)
-        XCTAssertTrue(waitFor { (card.value as? String) == "Keep" }, "The second tap didn't switch it")
+        XCTAssertTrue(waitUntil { (card.value as? String) == "Keep" }, "The second tap didn't switch it")
         XCTAssertNotEqual(apply.label, before)
 
         // Text: how to pick words, with the other pauses still marked.
@@ -77,36 +69,6 @@ final class CleanUpUITests: XCTestCase {
         XCTAssertTrue(element(app, "edit.transcript.howToPick").exists(within: 5), "How to pick words is hidden")
         XCTAssertTrue(apply.exists, "Remove isn't at the bottom")
         EditorApp.capture(app, "cleanup-text-how-to-pick")
-    }
-
-    /// A card's start and length, from what it says ("1.2s, 00:04.1").
-    private func pause(_ card: XCUIElement) -> (start: Double, length: Double) {
-        let parts = card.label.components(separatedBy: ", ")
-        // "1,2s" or "1.2s", as the language writes it.
-        let length = Double(parts.first?.replacingOccurrences(of: ",", with: ".").filter { $0.isNumber || $0 == "." } ?? "") ?? 0
-        return (clock(parts.last ?? ""), length)
-    }
-
-    /// "00:04.1" in seconds.
-    private func clock(_ text: String) -> Double {
-        let parts = text.split(separator: ":")
-        guard parts.count == 2, let minutes = Double(parts[0]), let seconds = Double(parts[1]) else { return 0 }
-        return minutes * 60 + seconds
-    }
-
-    /// Taps the video track at `time` (44 points a second, the playhead in the middle at the time the player bar shows).
-    private func tapTimeline(_ app: XCUIApplication, at time: Double) {
-        let shown = clock((app.staticTexts["edit.timeLabel"].value as? String ?? "").components(separatedBy: " / ").first ?? "")
-        EditorApp.mainTrack(app, at: 0.5).withOffset(CGVector(dx: (time - shown) * 44, dy: 0)).tap()
-    }
-
-    private func waitFor(_ condition: @escaping () -> Bool, timeout: TimeInterval = 5) -> Bool {
-        let deadline = Date().addingTimeInterval(timeout)
-        while Date() < deadline {
-            if condition() { return true }
-            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
-        }
-        return condition()
     }
 
     func testEditByTextOpensCleanUpOnText() {
@@ -140,5 +102,36 @@ final class CleanUpUITests: XCTestCase {
         putBack.tap()
         XCTAssertTrue(EditorApp.toastSays(app, "Pause put back"))
         XCTAssertEqual(EditorApp.length(app), "00:18.5")
+    }
+
+    // MARK: - Helpers
+
+    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
+        app.descendants(matching: .any)[id]
+    }
+
+    private func undoOnToast(_ app: XCUIApplication) -> XCUIElement? {
+        app.buttons.matching(identifier: "toast.action").allElementsBoundByIndex.first { $0.isHittable }
+    }
+
+    /// A card's start and length, from what it says ("1.2s, 00:04.1").
+    private func pause(_ card: XCUIElement) -> (start: Double, length: Double) {
+        let parts = card.label.components(separatedBy: ", ")
+        // "1,2s" or "1.2s", as the language writes it.
+        let length = Double(parts.first?.replacingOccurrences(of: ",", with: ".").filter { $0.isNumber || $0 == "." } ?? "") ?? 0
+        return (clock(parts.last ?? ""), length)
+    }
+
+    /// "00:04.1" in seconds.
+    private func clock(_ text: String) -> Double {
+        let parts = text.split(separator: ":")
+        guard parts.count == 2, let minutes = Double(parts[0]), let seconds = Double(parts[1]) else { return 0 }
+        return minutes * 60 + seconds
+    }
+
+    /// Taps the video track at `time` (44 points a second, the playhead in the middle at the time the player bar shows).
+    private func tapTimeline(_ app: XCUIApplication, at time: Double) {
+        let shown = clock((app.staticTexts["edit.timeLabel"].value as? String ?? "").components(separatedBy: " / ").first ?? "")
+        EditorApp.mainTrack(app, at: 0.5).withOffset(CGVector(dx: (time - shown) * 44, dy: 0)).tap()
     }
 }

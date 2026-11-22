@@ -13,30 +13,26 @@ final class ShareToUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
-
     // MARK: - Ready to travel and the networks
 
     func testShareToUniverseOpensReadyAndTheNetworksWithTheScriptsOneTicked() {
         let app = openShare()
-        XCTAssertTrue(element(app, "ready.sheet").exists)
+        XCTAssertTrue(app.element("ready.sheet").exists)
         for network in ["tiktok", "reels", "shorts", "youtube", "linkedin"] {
-            XCTAssertTrue(element(app, "shareFlow.network.\(network)").exists, network)
+            XCTAssertTrue(app.element("shareFlow.network.\(network)").exists, network)
         }
-        XCTAssertTrue(element(app, "shareFlow.network.tiktok").isSelected)
-        XCTAssertFalse(element(app, "shareFlow.network.reels").isSelected)
+        XCTAssertTrue(app.element("shareFlow.network.tiktok").isSelected)
+        XCTAssertFalse(app.element("shareFlow.network.reels").isSelected)
         XCTAssertTrue(app.buttons["shareFlow.start"].label.contains("Share to TikTok"))
         XCTAssertTrue(app.switches["shareFlow.saveToPhotos"].exists)
     }
 
     func testPickingNetworksChangesTheButtonAndNothingPickedAsksToPick() {
         let app = openShare()
-        element(app, "shareFlow.network.reels").tap()
-        element(app, "shareFlow.network.linkedin").tap()
+        app.element("shareFlow.network.reels").tap()
+        app.element("shareFlow.network.linkedin").tap()
         XCTAssertTrue(app.buttons["shareFlow.start"].label.contains("Share to 3 networks"))
-        for network in ["reels", "linkedin", "tiktok"] { element(app, "shareFlow.network.\(network)").tap() }
+        for network in ["reels", "linkedin", "tiktok"] { app.element("shareFlow.network.\(network)").tap() }
         XCTAssertTrue(app.buttons["shareFlow.start"].label.contains("Pick a network"))
         XCTAssertFalse(app.buttons["shareFlow.start"].isEnabled)
     }
@@ -100,11 +96,11 @@ final class ShareToUITests: XCTestCase {
         line.tap()
         let captions = app.switches["share.captionsToggle"]
         XCTAssertTrue(captions.exists(within: 5))
-        XCTAssertTrue(element(app, "share.qualityRecorded").exists)
+        XCTAssertTrue(app.element("share.qualityRecorded").exists)
         // Captions the editor doesn't show: for this export only, and said.
         if (captions.value as? String) == "0" {
             captions.switches.firstMatch.tap()
-            XCTAssertTrue(element(app, "share.outputDifference").exists(within: 5))
+            XCTAssertTrue(app.element("share.outputDifference").exists(within: 5))
         }
     }
 
@@ -120,19 +116,19 @@ final class ShareToUITests: XCTestCase {
 
     func testTwoNetworksShowTheExplanationThenEachNetworksStep() {
         let app = openShare()
-        element(app, "shareFlow.network.reels").tap()
+        app.element("shareFlow.network.reels").tap()
         app.buttons["shareFlow.start"].tap()
         XCTAssertTrue(waitAllowingPhotos(for: app.staticTexts["Posting to 2 networks"]))
         app.buttons["shareFlow.explainerStart"].tap()
         XCTAssertTrue(app.staticTexts["Post to TikTok"].exists(within: 5))
-        XCTAssertEqual(element(app, "shareFlow.position").label, "1 OF 2")
+        XCTAssertEqual(app.element("shareFlow.position").label, "1 OF 2")
         XCTAssertTrue(app.buttons["shareFlow.send"].exists && app.buttons["shareFlow.editFirst"].exists && app.buttons["shareFlow.postLater"].exists)
         app.buttons["shareFlow.postLater"].tap()
         // Post later is a menu (a reminder or none): "No reminder" leaves the network for later, as the button did.
         XCTAssertTrue(app.buttons["shareFlow.noReminder"].exists(within: 5))
         app.buttons["shareFlow.noReminder"].tap()
         XCTAssertTrue(app.staticTexts["Post to Reels"].exists(within: 5))
-        XCTAssertEqual(element(app, "shareFlow.position").label, "2 OF 2")
+        XCTAssertEqual(app.element("shareFlow.position").label, "2 OF 2")
     }
 
     func testPostingLaterOnEveryNetworkSavesAndTheReviewOffersToPostLater() {
@@ -153,7 +149,7 @@ final class ShareToUITests: XCTestCase {
     /// iPhone 15 Pro, 21/11/2026).
     func testPostToANetworkLaterOpensThatNetworkNotThePausedOne() {
         let app = openShare()
-        element(app, "shareFlow.network.reels").tap()
+        app.element("shareFlow.network.reels").tap()
         app.buttons["shareFlow.start"].tap()
         XCTAssertTrue(waitAllowingPhotos(for: app.buttons["shareFlow.explainerStart"]))
         app.buttons["shareFlow.explainerStart"].tap()
@@ -210,8 +206,8 @@ final class ShareToUITests: XCTestCase {
         app.buttons["debug.share.complete"].tap()
         XCTAssertTrue(app.buttons["shareFlow.live"].exists(within: 10))
         app.buttons["shareFlow.live"].tap()
-        XCTAssertTrue(element(app, "sendoff.sheet").exists(within: 20))
-        XCTAssertEqual(element(app, "sendoff.headline").label, "SHARED TO TIKTOK")
+        XCTAssertTrue(app.element("sendoff.sheet").exists(within: 20))
+        XCTAssertEqual(app.element("sendoff.headline").label, "SHARED TO TIKTOK")
     }
 
     func testACancelledShareSheetGoesBackToTheStep() {
@@ -241,22 +237,22 @@ final class ShareToUITests: XCTestCase {
 
     func testALeftQueueShowsTheCardOnScriptsAndTakesAndTheCrossLeavesItForLater() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestShareQueue"])
-        let card = element(app, "continuePosting.card")
+        let card = app.element("continuePosting.card")
         XCTAssertTrue(card.exists(within: 15))
         XCTAssertTrue(app.staticTexts["CONTINUE POSTING · 1 OF 2"].exists)
         app.cueTabBar.buttons["Takes"].tap()
-        XCTAssertTrue(element(app, "continuePosting.card").exists(within: 5))
-        element(app, "continuePosting.close").tap()
+        XCTAssertTrue(app.element("continuePosting.card").exists(within: 5))
+        app.element("continuePosting.close").tap()
         XCTAssertTrue(app.staticTexts["Saved · post when you’re ready"].exists(within: 5))
-        XCTAssertFalse(element(app, "continuePosting.card").exists)
+        XCTAssertFalse(app.element("continuePosting.card").exists)
     }
 
     func testContinueOpensTheReviewAtTheNetworksStep() {
         let app = CueApp.launch(seeded: true, sampleVideo: true, extraArguments: ["-uiTestShareQueue"])
-        XCTAssertTrue(element(app, "continuePosting.card").exists(within: 15))
-        element(app, "continuePosting.continue").tap()
+        XCTAssertTrue(app.element("continuePosting.card").exists(within: 15))
+        app.element("continuePosting.continue").tap()
         XCTAssertTrue(app.staticTexts["Post to TikTok"].exists(within: 60))
-        XCTAssertEqual(element(app, "shareFlow.position").label, "1 OF 2")
+        XCTAssertEqual(app.element("shareFlow.position").label, "1 OF 2")
     }
 
     // MARK: - Helpers
@@ -269,16 +265,11 @@ final class ShareToUITests: XCTestCase {
             seeded: true, pro: pro, sampleVideo: true, animations: animations,
             extraArguments: ["-uiTestFakeShareSheet"] + (fourK ? ["-uiTestFourKTakes"] : [])
         )
-        let tab = app.cueTabBar.buttons["Takes"]
-        XCTAssertTrue(tab.exists(within: 15))
-        tab.tap()
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS '3 morning habits'")).firstMatch
-        XCTAssertTrue(row.exists(within: 5))
-        row.tap()
+        CueApp.openTake(app)
         let share = app.buttons["review.shareButton"]
         XCTAssertTrue(share.exists(within: 10))
         share.tap()
-        let start = element(app, "shareFlow.start")
+        let start = app.element("shareFlow.start")
         XCTAssertTrue(start.exists(within: 120))
         // With real animations the button exists while its sheet is still moving into place.
         start.waitUntilStill()

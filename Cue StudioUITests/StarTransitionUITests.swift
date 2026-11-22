@@ -14,31 +14,6 @@ final class StarTransitionUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launch() -> XCUIApplication {
-        CueApp.launch(seeded: true, extraArguments: ["-uiTestStarTransition"])
-    }
-
-    /// Until `element` stops moving (two looks 0.2 s apart agree), at most `timeout` seconds: its frame is then the one it keeps.
-    private func waitUntilSettled(_ element: XCUIElement, timeout: TimeInterval = 3) {
-        var last = element.frame
-        let deadline = Date().addingTimeInterval(timeout)
-        while Date() < deadline {
-            Thread.sleep(forTimeInterval: 0.2)
-            let now = element.frame
-            if now == last { return }
-            last = now
-        }
-    }
-
-    private func capture(_ app: XCUIApplication, _ name: String) throws {
-        guard let folder = ProcessInfo.processInfo.environment["CUE_SCREENSHOT_DIR"] else { return }
-        // Pictures only: a moment for the screen to settle.
-        sleep(1)
-        let directory = URL(fileURLWithPath: folder, isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try app.screenshot().pngRepresentation.write(to: directory.appending(path: "\(name).png"))
-    }
-
     /// A typed idea is sent with the keyboard up: it goes down as the star rises, and the page opened under the star doesn't bring it back
     /// on its empty title (the AI writes it).
     func testTheKeyboardIsAwayWhileTheStarFliesAndWhenThePageOpens() {
@@ -105,12 +80,6 @@ final class StarTransitionUITests: XCTestCase {
         XCTAssertTrue(progress.matches(NSPredicate(format: "exists == false"), within: 10))
     }
 
-    /// The number in "42%"; -1 when the element says something else.
-    private func percent(_ element: XCUIElement) -> Int {
-        let digits = (element.value as? String ?? "").filter(\.isNumber)
-        return Int(digits) ?? -1
-    }
-
     /// Cancel brings Scripts back still: the dock and the tab bar come back once and stay, they don't bounce up and down (the owner saw
     /// them jump after a Cancel, 20/10/2026).
     func testAfterCancelTheDockAndTheTabBarStayStill() {
@@ -137,6 +106,34 @@ final class StarTransitionUITests: XCTestCase {
         let settled = samples.dropFirst(12)
         XCTAssertEqual(Set(settled.map(\.dock)).count, 1, "The dock kept moving after Cancel: \(trace)")
         XCTAssertEqual(Set(settled.map(\.tabs)).count, 1, "The tab bar kept moving after Cancel: \(trace)")
+    }
+
+    // MARK: - Helpers
+
+    private func launch() -> XCUIApplication {
+        CueApp.launch(seeded: true, extraArguments: ["-uiTestStarTransition"])
+    }
+
+    /// Until `element` stops moving (two looks 0.2 s apart agree), at most `timeout` seconds: its frame is then the one it keeps.
+    private func waitUntilSettled(_ element: XCUIElement, timeout: TimeInterval = 3) {
+        var last = element.frame
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            Thread.sleep(forTimeInterval: 0.2)
+            let now = element.frame
+            if now == last { return }
+            last = now
+        }
+    }
+
+    private func capture(_ app: XCUIApplication, _ name: String) throws {
+        try ScreenFolder.save(app, name)
+    }
+
+    /// The number in "42%"; -1 when the element says something else.
+    private func percent(_ element: XCUIElement) -> Int {
+        let digits = (element.value as? String ?? "").filter(\.isNumber)
+        return Int(digits) ?? -1
     }
 
     /// How many times a series of positions changes direction (a move up then down is one turn).

@@ -13,13 +13,6 @@ final class TrackBarsUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    /// The demo's five tracks out (Photos and videos, Texts, Captions, Music, Voice-over) and the one at `index` tapped by its icon.
-    private func openTrack(_ index: Int, in app: XCUIApplication) {
-        let timeline = app.descendants(matching: .any)["edit.timeline"]
-        EditorApp.showEveryTrack(app)
-        timeline.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 20, dy: EditorApp.trackMiddle(index, of: 5, in: timeline))).tap()
-    }
-
     /// The captions track opens the Captions panel, the one the main bar's Captions opens (owner, 07/11/2026): its switch hides
     /// every line and shows them again.
     func testTheCaptionsTrackOpensThePanelWhoseSwitchHidesEveryLine() {
@@ -44,11 +37,6 @@ final class TrackBarsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["edit.captionsTranslateButton"].exists)
     }
 
-    /// A switch's value as XCUITest reads it: "On" (its VoiceOver value) or "1".
-    private func isOn(_ element: XCUIElement) -> Bool {
-        ["On", "1"].contains(element.value as? String)
-    }
-
     func testTheAudioBarsSoundEffectsOpensTheEffectsAlone() {
         let app = EditorApp.open(demo: true)
         openTrack(3, in: app)
@@ -58,5 +46,19 @@ final class TrackBarsUITests: XCTestCase {
         XCTAssertFalse(app.buttons["edit.addMusicButton"].exists, "Sound effects shows the music from Files too")
         effect.tap()
         XCTAssertTrue(effect.isGone(within: 5), "Adding an effect didn't close the sheet")
+    }
+
+    // MARK: - Helpers
+
+    /// The demo's five tracks out (Photos and videos, Texts, Captions, Music, Voice-over) and the one at `index` tapped by its icon.
+    private func openTrack(_ index: Int, in app: XCUIApplication) {
+        let timeline = app.descendants(matching: .any)["edit.timeline"]
+        EditorApp.showEveryTrack(app)
+        timeline.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 20, dy: EditorApp.trackMiddle(index, of: 5, in: timeline))).tap()
+    }
+
+    /// A switch's value as XCUITest reads it: "On" (its VoiceOver value) or "1".
+    private func isOn(_ element: XCUIElement) -> Bool {
+        ["On", "1"].contains(element.value as? String)
     }
 }

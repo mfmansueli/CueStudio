@@ -14,54 +14,6 @@ final class TextPresetsUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    /// Text › Title at the playhead, its words typed ("ola tudo bem", as a creator wrote them), the keyboard put away by the
-    /// Presets tab: Text style open on the new text.
-    private func addTitle(_ app: XCUIApplication) {
-        EditorApp.tapTool(app, "text")
-        EditorApp.tapTool(app, "title")
-        let field = app.textFields["edit.textField"]
-        XCTAssertTrue(field.exists(within: 5))
-        if let current = field.value as? String, !current.isEmpty, current != field.placeholderValue {
-            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
-        }
-        field.typeText("ola tudo bem")
-        EditorApp.showTextTab(app, "animated")
-        XCTAssertTrue(app.keyboards.firstMatch.isGone(within: 3))
-    }
-
-    private func waitFor(_ condition: @escaping () -> Bool, timeout: TimeInterval = 5) -> Bool {
-        let deadline = Date().addingTimeInterval(timeout)
-        while Date() < deadline {
-            if condition() { return true }
-            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
-        }
-        return condition()
-    }
-
-    private func middle(_ frame: CGRect) -> CGPoint {
-        CGPoint(x: frame.midX, y: frame.midY)
-    }
-
-    /// Where `element`'s middle is in the video, from its top left (0, 0) to its bottom right (1, 1).
-    private func spot(of element: XCUIElement, in preview: XCUIElement) -> CGPoint {
-        let frame = preview.frame
-        guard frame.width > 0, frame.height > 0 else { return .zero }
-        let point = middle(element.frame)
-        return CGPoint(x: (point.x - frame.minX) / frame.width, y: (point.y - frame.minY) / frame.height)
-    }
-
-    /// `element`'s frame once it stays put: the video grows back as a panel goes (0.3 s), and a text over it with it.
-    private func settledFrame(of element: XCUIElement) -> CGRect {
-        var frame = element.frame
-        for _ in 0..<20 {
-            RunLoop.current.run(until: Date().addingTimeInterval(0.15))
-            let next = element.frame
-            if next == frame { break }
-            frame = next
-        }
-        return frame
-    }
-
     func testAnEffectGoesOnTheCreatorsWordsWhereTheTextIs() {
         let app = EditorApp.open(demo: true)
         addTitle(app)
@@ -86,7 +38,7 @@ final class TextPresetsUITests: XCTestCase {
         // In the video: picking a look brings Reset and ▶ PREVIEW into the header, whose title goes under them, and the video gives that
         // row (owner, 17/11/2026), so on the screen the text moves with the video, never in it.
         XCTAssertTrue(
-            waitFor {
+            waitUntil {
                 let now = self.spot(of: handle, in: preview)
                 return hypot(now.x - place.x, now.y - place.y) < 0.02
             },
@@ -132,7 +84,7 @@ final class TextPresetsUITests: XCTestCase {
         XCTAssertTrue(own.isSelected)
         // A Motion instead: the effect stays, still, and says so.
         app.buttons["edit.motion.preset.fade"].tap()
-        XCTAssertTrue(waitFor { app.buttons["edit.motion.preset.fade"].isSelected && !own.isSelected })
+        XCTAssertTrue(waitUntil { app.buttons["edit.motion.preset.fade"].isSelected && !own.isSelected })
         XCTAssertTrue(app.descendants(matching: .any)["edit.motion.effectNote"].exists(within: 3))
         XCTAssertTrue(app.buttons["edit.panel.preview"].exists)
         EditorApp.capture(app, "text-custom-motion")
@@ -158,19 +110,19 @@ final class TextPresetsUITests: XCTestCase {
         XCTAssertTrue(handle.exists(within: 5))
         let start = settledFrame(of: handle)
         handle.pinch(withScale: 1.7, velocity: 1.5)
-        XCTAssertTrue(waitFor { handle.frame.width > start.width * 1.3 }, "\(handle.frame) vs \(start)")
+        XCTAssertTrue(waitUntil { handle.frame.width > start.width * 1.3 }, "\(handle.frame) vs \(start)")
         let grown = handle.frame
         // Bigger by a pinch, and its middle where it was (give or take the fingers' drift).
         XCTAssertLessThan(hypot(middle(grown).x - middle(start).x, middle(grown).y - middle(start).y), 24)
         handle.rotate(.pi / 4, withVelocity: 1.5)
         // Turned, its box stands taller on the screen than it was.
-        XCTAssertTrue(waitFor { handle.frame.height > grown.height * 1.3 }, "\(handle.frame) vs \(grown)")
+        XCTAssertTrue(waitUntil { handle.frame.height > grown.height * 1.3 }, "\(handle.frame) vs \(grown)")
         EditorApp.capture(app, "text-turned")
         let undo = app.buttons["edit.undoButton"]
         undo.tap()
-        XCTAssertTrue(waitFor { abs(handle.frame.height - grown.height) < 3 }, "Undo takes the turn alone: \(handle.frame) vs \(grown)")
+        XCTAssertTrue(waitUntil { abs(handle.frame.height - grown.height) < 3 }, "Undo takes the turn alone: \(handle.frame) vs \(grown)")
         undo.tap()
-        XCTAssertTrue(waitFor { abs(handle.frame.width - start.width) < 3 }, "Undo takes the pinch alone: \(handle.frame) vs \(start)")
+        XCTAssertTrue(waitUntil { abs(handle.frame.width - start.width) < 3 }, "Undo takes the pinch alone: \(handle.frame) vs \(start)")
     }
 
     /// Lock holds on the preview: a locked text dragged stays where it is, the toast says so with Unlock, and unlocked it moves.
@@ -197,7 +149,7 @@ final class TextPresetsUITests: XCTestCase {
         unlock?.tap()
         XCTAssertTrue(EditorApp.toastSays(app, "Unlocked"))
         from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 90)), withVelocity: 300, thenHoldForDuration: 0.2)
-        XCTAssertTrue(waitFor { abs(self.middle(handle.frame).y - self.middle(start).y - 90) < 12 }, "\(handle.frame) vs \(start)")
+        XCTAssertTrue(waitUntil { abs(self.middle(handle.frame).y - self.middle(start).y - 90) < 12 }, "\(handle.frame) vs \(start)")
     }
 
     func testOneFingerMovesATextAndTheCornerTurnsIt() {
@@ -209,7 +161,7 @@ final class TextPresetsUITests: XCTestCase {
         let start = settledFrame(of: handle)
         let from = handle.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 90)), withVelocity: 300, thenHoldForDuration: 0.2)
-        XCTAssertTrue(waitFor { abs(self.middle(handle.frame).y - self.middle(start).y - 90) < 12 }, "\(handle.frame) vs \(start)")
+        XCTAssertTrue(waitUntil { abs(self.middle(handle.frame).y - self.middle(start).y - 90) < 12 }, "\(handle.frame) vs \(start)")
         let moved = handle.frame
         // The corner handle: dragged round the text's middle, it turns it.
         let corner = app.buttons["edit.textScale"]
@@ -217,8 +169,49 @@ final class TextPresetsUITests: XCTestCase {
         let grip = corner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         let round = grip.withOffset(CGVector(dx: -moved.width / 2, dy: moved.width / 2))
         grip.press(forDuration: 0.1, thenDragTo: round, withVelocity: 200, thenHoldForDuration: 0.2)
-        XCTAssertTrue(waitFor { handle.frame.height > moved.height * 1.3 }, "\(handle.frame) vs \(moved)")
+        XCTAssertTrue(waitUntil { handle.frame.height > moved.height * 1.3 }, "\(handle.frame) vs \(moved)")
         app.buttons["edit.undoButton"].tap()
-        XCTAssertTrue(waitFor { abs(handle.frame.height - moved.height) < 3 })
+        XCTAssertTrue(waitUntil { abs(handle.frame.height - moved.height) < 3 })
+    }
+
+    // MARK: - Helpers
+
+    /// Text › Title at the playhead, its words typed ("ola tudo bem", as a creator wrote them), the keyboard put away by the
+    /// Presets tab: Text style open on the new text.
+    private func addTitle(_ app: XCUIApplication) {
+        EditorApp.tapTool(app, "text")
+        EditorApp.tapTool(app, "title")
+        let field = app.textFields["edit.textField"]
+        XCTAssertTrue(field.exists(within: 5))
+        if let current = field.value as? String, !current.isEmpty, current != field.placeholderValue {
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
+        }
+        field.typeText("ola tudo bem")
+        EditorApp.showTextTab(app, "animated")
+        XCTAssertTrue(app.keyboards.firstMatch.isGone(within: 3))
+    }
+
+    private func middle(_ frame: CGRect) -> CGPoint {
+        CGPoint(x: frame.midX, y: frame.midY)
+    }
+
+    /// Where `element`'s middle is in the video, from its top left (0, 0) to its bottom right (1, 1).
+    private func spot(of element: XCUIElement, in preview: XCUIElement) -> CGPoint {
+        let frame = preview.frame
+        guard frame.width > 0, frame.height > 0 else { return .zero }
+        let point = middle(element.frame)
+        return CGPoint(x: (point.x - frame.minX) / frame.width, y: (point.y - frame.minY) / frame.height)
+    }
+
+    /// `element`'s frame once it stays put: the video grows back as a panel goes (0.3 s), and a text over it with it.
+    private func settledFrame(of element: XCUIElement) -> CGRect {
+        var frame = element.frame
+        for _ in 0..<20 {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.15))
+            let next = element.frame
+            if next == frame { break }
+            frame = next
+        }
+        return frame
     }
 }

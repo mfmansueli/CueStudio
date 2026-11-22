@@ -1,5 +1,5 @@
 //
-//  ScriptsV29UITests.swift
+//  ScriptsListUITests.swift
 //  Cue StudioUITests
 //
 
@@ -10,35 +10,21 @@ import XCTest
 /// `FindInspirationUITests`'.
 /// `TEST_RUNNER_CUE_SCREENSHOT_DIR=<folder>` saves a picture of each state.
 @MainActor
-final class ScriptsV29UITests: XCTestCase {
-    private func capture(_ app: XCUIApplication, _ name: String) throws {
-        guard let folder = ProcessInfo.processInfo.environment["CUE_SCREENSHOT_DIR"] else { return }
-        let directory = URL(fileURLWithPath: folder, isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        sleep(1)
-        try app.screenshot().pngRepresentation.write(to: directory.appending(path: "\(name).png"))
-        // The hierarchy beside the picture, for `tools/contrast/audit.py`.
-        try app.debugDescription.write(to: directory.appending(path: "\(name).txt"), atomically: true, encoding: .utf8)
-    }
-
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
-
+final class ScriptsListUITests: XCTestCase {
     func testTheListIsGroupedByState() throws {
         let app = CueApp.launch(seeded: true)
-        XCTAssertTrue(element(app, "scripts.group.ready").exists(within: 15))
-        XCTAssertTrue(element(app, "scripts.group.draft").exists)
-        XCTAssertTrue(element(app, "scripts.group.recorded").exists)
+        XCTAssertTrue(app.element("scripts.group.ready").exists(within: 15))
+        XCTAssertTrue(app.element("scripts.group.draft").exists)
+        XCTAssertTrue(app.element("scripts.group.recorded").exists)
         // A ready script has its REC pill, a draft "Continue ›", a recorded one "×n ›".
         XCTAssertTrue(app.buttons["row.recordButton"].firstMatch.exists)
-        XCTAssertTrue(element(app, "row.continue").exists)
-        XCTAssertTrue(element(app, "row.takes").exists)
+        XCTAssertTrue(app.element("row.continue").exists)
+        XCTAssertTrue(app.element("row.takes").exists)
         // The card's chips: Format, the platform and the voice.
         XCTAssertTrue(app.buttons["ideaCard.formatChip"].exists)
         XCTAssertTrue(app.buttons["ideaCard.platformChip"].exists)
         XCTAssertTrue(app.buttons["ideaCard.voiceChip"].exists)
-        XCTAssertTrue(element(app, "ideaCard.anotherIdea").exists)
+        XCTAssertTrue(app.element("ideaCard.anotherIdea").exists)
         try capture(app, "3.2_scripts")
         // A recorded script's line carries its takes and the stage of its video.
         let takes = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '3 takes'")).firstMatch
@@ -50,18 +36,18 @@ final class ScriptsV29UITests: XCTestCase {
         let app = CueApp.launch(seeded: true)
         let field = app.openScriptsSearch()
         field.typeText("zzzzzz")
-        XCTAssertTrue(element(app, "scripts.empty").exists(within: 5))
-        XCTAssertFalse(element(app, "scripts.group.ready").exists)
+        XCTAssertTrue(app.element("scripts.empty").exists(within: 5))
+        XCTAssertFalse(app.element("scripts.group.ready").exists)
         try capture(app, "3.2f_no_results")
         app.buttons["scripts.empty.action"].tap()
-        XCTAssertTrue(element(app, "scripts.group.ready").exists(within: 5))
+        XCTAssertTrue(app.element("scripts.group.ready").exists(within: 5))
     }
 
     /// The search is the bar's magnifier, beside the Logbook and "+": it opens a field at the top of the list with the keyboard, typing narrows
     /// the list while the dock stays, the field's ✕ gives the whole list back, and the field goes once the keyboard does.
     func testTheMagnifierOpensTheSearchAndTheDockStays() {
         let app = CueApp.launch(seeded: true)
-        let dock = element(app, "scripts.promptCard")
+        let dock = app.element("scripts.promptCard")
         XCTAssertTrue(dock.exists(within: 15))
         XCTAssertFalse(app.scriptsSearchField.exists, "the search waits for the magnifier")
         XCTAssertTrue(app.navigationBars.buttons["scripts.logbookButton"].exists)
@@ -75,7 +61,7 @@ final class ScriptsV29UITests: XCTestCase {
         XCTAssertFalse(draft.exists)
         XCTAssertTrue(dock.exists, "the dock stays while searching")
 
-        element(app, "scripts.search").buttons["Clear search"].tap()
+        app.element("scripts.search").buttons["Clear search"].tap()
         XCTAssertTrue(draft.exists(within: 5), "the whole list is back")
         XCTAssertTrue(dock.exists)
 
@@ -105,8 +91,15 @@ final class ScriptsV29UITests: XCTestCase {
         inspiration.tap()
         let write = app.buttons["inspiration.writeNow"]
         XCTAssertTrue(write.exists(within: 5))
-        XCTAssertTrue(element(app, "inspiration.card.title").exists(within: 10))
+        XCTAssertTrue(app.element("inspiration.card.title").exists(within: 10))
         write.tap()
         XCTAssertTrue(app.buttons["detail.recordButton"].exists(within: 15))
+    }
+
+    // MARK: - Helpers
+
+    private func capture(_ app: XCUIApplication, _ name: String) throws {
+        // The hierarchy beside the picture, for `tools/contrast/audit.py`.
+        try ScreenFolder.save(app, name, hierarchy: true)
     }
 }

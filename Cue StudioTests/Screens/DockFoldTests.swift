@@ -10,6 +10,7 @@ import Testing
 /// 09 §6: the dock's first row folds when the list scrolls down past 40 pt (moving more than 2 pt), unfolds on any upward movement of
 /// more than 2 pt or back near the top, and never folds while the field has the focus. The list bouncing at its end is not a scroll.
 @MainActor
+@Suite("DockFold")
 struct DockFoldTests {
     /// A fold and the list it reads.
     @MainActor

@@ -8,6 +8,7 @@ import Testing
 @testable import Cue_Studio
 
 @MainActor
+@Suite("MotionClock")
 struct MotionClockTests {
     @Test func pausesWithoutAdvancingAndResumesFromTheSameFrame() {
         var clock = MotionClock()

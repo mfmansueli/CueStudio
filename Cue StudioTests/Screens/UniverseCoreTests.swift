@@ -9,6 +9,7 @@ import Testing
 
 /// 9.2: the core's colours and where the map puts each video (the same every time, never off the board).
 @MainActor
+@Suite("UniverseCore")
 struct UniverseCoreTests {
     @Test func theFourColoursAreGoldAmberSunriseAndRose() {
         #expect(CoreColor.allCases.map(\.rawValue) == ["gold", "amber", "sunrise", "rose"])
@@ -17,12 +18,14 @@ struct UniverseCoreTests {
         #expect(CoreColor.rose.glow.opacity == 0.45)
     }
 
-    @Test func theChosenColourIsKeptOnThisIPhone() throws {
-        let defaults = try #require(UserDefaults(suiteName: "UniverseCoreTests.\(UUID().uuidString)"))
-        let service = PersonalizationService(defaults: defaults)
+    @Test func theChosenColourIsKeptOnThisIPhone() {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let store = defaults.defaults
+        let service = PersonalizationService(defaults: store)
         #expect(service.coreColor == .gold)
         service.coreColor = .sunrise
-        #expect(PersonalizationService(defaults: defaults).coreColor == .sunrise)
+        #expect(PersonalizationService(defaults: store).coreColor == .sunrise)
     }
 
     @Test func aVideosSpotIsStableAndOnTheBoard() {

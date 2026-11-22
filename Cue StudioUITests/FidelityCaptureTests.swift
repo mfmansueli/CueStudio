@@ -18,22 +18,6 @@ final class FidelityCaptureTests: XCTestCase {
         ProcessInfo.processInfo.environment["CUE_FIDELITY_DIR"].map { URL(fileURLWithPath: $0, isDirectory: true) }
     }
 
-    private func requireFolder() throws -> URL {
-        guard let folder else { throw XCTSkip("Set TEST_RUNNER_CUE_FIDELITY_DIR to capture") }
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return folder
-    }
-
-    private func shot(_ app: XCUIApplication, _ id: String, wait: UInt32 = 1) throws {
-        let folder = try requireFolder()
-        sleep(wait)
-        try app.screenshot().pngRepresentation.write(to: folder.appending(path: "\(id).png"))
-    }
-
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
-
     // MARK: - 3 · Scripts
 
     func test3_Scripts() throws {
@@ -48,7 +32,7 @@ final class FidelityCaptureTests: XCTestCase {
     func test3_1_ScriptsFirstVisit() throws {
         _ = try requireFolder()
         let app = CueApp.launch(seeded: false)
-        XCTAssertTrue(element(app, "empty.promptCard").exists(within: 15))
+        XCTAssertTrue(app.element("empty.promptCard").exists(within: 15))
         try shot(app, "3.1")
     }
 
@@ -60,7 +44,21 @@ final class FidelityCaptureTests: XCTestCase {
         let tab = app.cueTabBar.buttons["Profile"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
-        XCTAssertTrue(element(app, "profile.creatorCard").exists(within: 5))
+        XCTAssertTrue(app.element("profile.creatorCard").exists(within: 5))
         try shot(app, "9.1")
+    }
+
+    // MARK: - Helpers
+
+    private func requireFolder() throws -> URL {
+        guard let folder else { throw XCTSkip("Set TEST_RUNNER_CUE_FIDELITY_DIR to capture") }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
+    }
+
+    private func shot(_ app: XCUIApplication, _ id: String, wait: UInt32 = 1) throws {
+        let folder = try requireFolder()
+        sleep(wait)
+        try app.screenshot().pngRepresentation.write(to: folder.appending(path: "\(id).png"))
     }
 }

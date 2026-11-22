@@ -1551,7 +1551,12 @@ Studio** (Studio: linha de leitura e posição, fundo, margens, contagem, rigs).
 Studio para acima da linha de leitura (`textWindowBottom`); a do Selfie, abaixo da janela do texto. O que muda no Aa
 fica como em Settings (§5.4).
 **Microfone:** uma lista só (`MicrophoneList`: Automatic, o escolhido quando não está ligado agora, e os conectados), na folha da pílula do microfone e
-no Camera › Recording, que diz embaixo "Changes apply to this take only." A chave do Camera chama **Safe zone**, o mesmo nome de Settings e do editor.
+no Camera › Recording, que diz embaixo "Changes apply to this take only." **Automatic deixa de fora um fone Bluetooth** (AirPods; `AutomaticMicrophone`):
+com ele conectado, grava e escuta por outro microfone conectado (fio, USB, receptor sem fio), senão pelo do iPhone, no Selfie, no Studio e no ditado,
+também quando ele conecta com o gravador aberto (`AudioRoute.applyChoiceAgain` a cada entrada que chega ou sai; um microfone escolhido que volta grava de novo).
+Os AirPods costumam estar conectados para ouvir, no estojo ou na mesa, e o microfone deles é de chamada: com eles, o teleprompter não ouvia nada e
+ficava parado. Uma vez só, um toast diz "Using the iPhone mic, not AirPods Pro" com **Undo**, que usa os AirPods nesta take; depois disso, a pílula
+do microfone diz qual está em uso. Quem quer sempre os AirPods os escolhe em Settings › Recording. A chave do Camera chama **Safe zone**, o mesmo nome de Settings e do editor.
 **Pouco espaço:** abaixo de ~2 GB livres, uma linha quieta sobre os controles do Selfie, antes de gravar (`StorageNotice`, `RecordingRoom`): "About 9 min
 left in 4K" (os minutos no formato e no codec gravados; "Less than 1 min left in 4K"). Sem alerta e sem página de armazenamento; lida ao abrir e
 depois de cada take.

@@ -61,7 +61,9 @@ final class BugHuntUITests: XCTestCase {
         dump("page")
         app.descendants(matching: .any)["page.editor"].firstMatch.tap()
         dump("page-editing")
-        app.buttons["editor.doneButton"].firstMatch.tap()
+        // The page's ✓ while typing hides the keyboard (`page.hideKeyboard`).
+        let hideKeyboard = app.buttons["page.hideKeyboard"]
+        if hideKeyboard.exists(within: 3) { hideKeyboard.tap() }
         app.pageBackButton.tap()
         app.cueTabBar.buttons["Takes"].tap()
         dump("takes")

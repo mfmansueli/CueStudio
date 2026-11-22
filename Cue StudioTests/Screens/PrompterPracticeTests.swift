@@ -67,13 +67,15 @@ struct PrompterPracticeTests {
         scenario.library.script(id: scenario.scriptID)?.text
     }
 
-    /// Display frames for `seconds`, a microphone buffer each frame.
-    private func run(_ scenario: Scenario, for seconds: Double, level: Float = -70) async {
-        for _ in 0..<Int((seconds * 60).rounded()) {
-            scenario.clock.now += 1.0 / 60
-            scenario.camera.hear(level: level, at: scenario.clock.now, duration: 1.0 / 60)
+    /// Display frames for `seconds`, a microphone buffer each frame (`framesPerSecond`: 60, or fewer for a stretch of silence,
+    /// whose buffers a microphone delivers every 20–100 ms).
+    private func run(_ scenario: Scenario, for seconds: Double, level: Float = -70, framesPerSecond: Double = 60) async {
+        let frame = 1 / framesPerSecond
+        for _ in 0..<Int((seconds * framesPerSecond).rounded()) {
+            scenario.clock.now += frame
+            scenario.camera.hear(level: level, at: scenario.clock.now, duration: frame)
             for _ in 0..<5 { await Task.yield() }
-            scenario.viewModel.advance(by: 1.0 / 60)
+            scenario.viewModel.advance(by: frame)
         }
     }
 
@@ -151,8 +153,10 @@ struct PrompterPracticeTests {
 
     // MARK: - The count-in and the silence after it
 
-    /// The count-in, READ! and the seconds of silence after it never move the line; the first word does.
-    @Test(.timeLimit(.minutes(1))) func theLineWaitsThroughTheCountInAndTheSilenceForTheFirstWord() async {
+    /// The count-in, READ! and the seconds of silence after it never move the line; the first word does. The count-in runs on the real
+    /// clock (3.75 s): the test waits for it instead of pumping frames through it, and the silence goes by in 100 ms buffers, so the
+    /// whole suite in parallel doesn't stretch hundreds of frames past a time limit.
+    @Test func theLineWaitsThroughTheCountInAndTheSilenceForTheFirstWord() async {
         let scenario = makeScenario()
         defer { scenario.defaults.tearDown() }
         let viewModel = scenario.viewModel
@@ -162,14 +166,14 @@ struct PrompterPracticeTests {
         viewModel.beginPracticeReading()
         // Something said during the count-in is not where the reading starts.
         scenario.speech.say("an idea is good")
-        while viewModel.practiceStage != .reading {
-            await run(scenario, for: 0.1)
-        }
+        await run(scenario, for: 0.5)
+        await Wait.until { viewModel.practiceStage == .reading }
         #expect(viewModel.engine.offset == 0)
-        await run(scenario, for: 6)
+        await run(scenario, for: 6, framesPerSecond: 10)
         #expect(viewModel.engine.offset == 0)
         scenario.speech.say("an idea is good seeing it become a video")
-        for _ in 0..<5 { await Task.yield() }
+        // The transcript reached the tracker while the text plays (one alignment sample per transcript heard then).
+        await Wait.until { viewModel.voiceMetrics.alignment.count >= 1 }
         await run(scenario, for: 1, level: -20)
         #expect(viewModel.engine.offset > 0)
         await viewModel.disappear()

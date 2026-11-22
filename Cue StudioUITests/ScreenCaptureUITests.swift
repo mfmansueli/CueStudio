@@ -23,12 +23,8 @@ final class ScreenCaptureUITests: XCTestCase {
         notify_post(isOn ? "studio.cue.uitest.sceneCapture.on" : "studio.cue.uitest.sceneCapture.off")
     }
 
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
-
     private func watermark(_ app: XCUIApplication) -> XCUIElement {
-        element(app, "captureWatermark")
+        app.element("captureWatermark")
     }
 
     private func launch(captured: Bool, arguments: [String] = []) -> XCUIApplication {
@@ -37,18 +33,13 @@ final class ScreenCaptureUITests: XCTestCase {
 
     /// The review of a "3 morning habits" take (a small real video).
     private func openReview(_ app: XCUIApplication) {
-        let tab = app.cueTabBar.buttons["Takes"]
-        XCTAssertTrue(tab.exists(within: 15))
-        tab.tap()
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS '3 morning habits'")).firstMatch
-        XCTAssertTrue(row.exists(within: 5))
-        row.tap()
+        CueApp.openTake(app)
         XCTAssertTrue(app.buttons["review.editButton"].exists(within: 5))
     }
 
     /// The scrubber's "0:04 of 0:21": where the take is.
     private func reviewPosition(_ app: XCUIApplication) -> String {
-        element(app, "review.scrubber").value as? String ?? ""
+        app.element("review.scrubber").value as? String ?? ""
     }
 
     // MARK: - Take review
@@ -90,14 +81,14 @@ final class ScreenCaptureUITests: XCTestCase {
 
     func testOnTheFreePlanTheEditorAndItsFullScreenAreSignedAndPlay() {
         let app = EditorApp.open(arguments: ["-uiTestSceneCapture", "on"])
-        XCTAssertTrue(element(app, "edit.preview").exists(within: 10))
+        XCTAssertTrue(app.element("edit.preview").exists(within: 10))
         XCTAssertTrue(watermark(app).exists(within: 5))
         app.buttons["edit.playButton"].tap()
         XCTAssertEqual(app.buttons["edit.playButton"].label, "Pause", "a captured preview plays")
         app.buttons["edit.playButton"].tap()
 
         app.buttons["edit.fullScreenButton"].tap()
-        XCTAssertTrue(element(app, "edit.exitFullScreen").exists(within: 5))
+        XCTAssertTrue(app.element("edit.exitFullScreen").exists(within: 5))
         XCTAssertTrue(watermark(app).exists, "full screen is signed too")
 
         capture(false)
@@ -116,7 +107,7 @@ final class ScreenCaptureUITests: XCTestCase {
         let recordButton = app.buttons["prompter.recordButton"]
         XCTAssertTrue(recordButton.exists(within: 10))
         recordButton.tap()
-        let badge = element(app, "prompter.recordingBadge")
+        let badge = app.element("prompter.recordingBadge")
         XCTAssertTrue(badge.exists(within: 12))
         sleep(1)
 
@@ -124,7 +115,7 @@ final class ScreenCaptureUITests: XCTestCase {
         XCTAssertTrue(watermark(app).exists(within: 5))
         sleep(3)
         XCTAssertTrue(badge.exists, "still recording")
-        XCTAssertTrue(element(app, "prompter.text").exists, "the script stays readable")
+        XCTAssertTrue(app.element("prompter.text").exists, "the script stays readable")
 
         recordButton.tap()
         // A TikTok take under 1:00 asks first ("50s short of 1:00").

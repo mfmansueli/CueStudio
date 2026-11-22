@@ -9,6 +9,7 @@ import Testing
 
 /// The haptics drawn in time with the screen: each one has to land inside what it follows, and stay a gesture (never a long buzz).
 @MainActor
+@Suite("HapticPatterns")
 struct HapticPatternsTests {
     @Test func theSparklesTicksFadeAndEndBeforeTheLastSparkleLights() {
         let beats = HapticPatterns.sparkles

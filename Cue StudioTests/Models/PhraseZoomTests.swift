@@ -8,6 +8,7 @@ import Testing
 @testable import Cue_Studio
 
 /// A phrase zoom (`PhraseZoom`): its limits, where it plays when the edit is cut, and the preview rebuilding for it.
+@Suite("PhraseZoom")
 struct PhraseZoomTests {
     @Test func aShortPhraseHoldsTheShortestZoom() {
         let zoom = PhraseZoom(span: TimeSpan(start: 3, end: 3.3))

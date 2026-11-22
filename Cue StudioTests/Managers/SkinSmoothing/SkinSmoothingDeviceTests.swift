@@ -16,7 +16,8 @@ import UIKit
 /// preview and the export match, and what an export costs in time and memory. Needs a portrait photo with a face (it is moved and zoomed into a
 /// video: there is no footage of people in the repository); the results are printed as `SKIN SMOOTHING …` lines.
 ///
-/// Opt-in: `TEST_RUNNER_CUE_SKIN_E2E=1 TEST_RUNNER_CUE_SKIN_MEDIA=<photo> xcodebuild … -only-testing:"Cue StudioTests/SkinSmoothingDeviceTests" test`.
+/// Opt-in, on a device: `TEST_RUNNER_CUE_SKIN_MEDIA=<photo> CUE_DEVICE="<iPhone>" scripts/test.sh device SkinSmoothingDeviceTests` (the script
+/// sets `TEST_RUNNER_CUE_SKIN_E2E`).
 /// On a device the photo is a file in the app's Documents folder (`xcrun devicectl device copy to … --domain-type appDataContainer
 /// --domain-identifier <bundle id> --destination Documents/skin.jpg`), given as a path relative to it (`Documents/skin.jpg`).
 @MainActor

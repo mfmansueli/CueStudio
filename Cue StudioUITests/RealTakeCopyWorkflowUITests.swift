@@ -148,6 +148,8 @@ final class RealTakeCopyWorkflowUITests: XCTestCase {
         ],
     ]
 
+    // MARK: - Helpers
+
     /// ✓ on whatever panel is open, then back to the main tools.
     private func closePanel(_ app: XCUIApplication) {
         let apply = app.buttons["edit.panel.apply"]

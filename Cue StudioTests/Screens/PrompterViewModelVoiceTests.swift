@@ -135,14 +135,6 @@ struct PrompterViewModelVoiceTests {
 
     // MARK: - Recognition that stops by itself
 
-    /// Waits in real time, for as long as a loaded machine needs (a restart waits a moment before it starts again).
-    private func waitSeconds(_ seconds: Double, until condition: () -> Bool) async {
-        let deadline = ContinuousClock.now + .seconds(seconds)
-        while !condition(), ContinuousClock.now < deadline {
-            try? await Task.sleep(for: .milliseconds(50))
-        }
-    }
-
     /// The system took the audio for a moment, or a model was unloaded: following picks up again instead of
     /// staying on the level for the rest of the reading.
     @Test func recognitionThatEndsByItselfStartsAgainAndFollowsOn() async {
@@ -153,7 +145,7 @@ struct PrompterViewModelVoiceTests {
         scenario.speech.endOnItsOwn()
         await Wait.until { !scenario.viewModel.followsSpeech }
         #expect(!scenario.viewModel.followsSpeech)
-        await waitSeconds(10) { scenario.speech.startCount == 2 && scenario.viewModel.followsSpeech }
+        await Wait.until { scenario.speech.startCount == 2 && scenario.viewModel.followsSpeech }
         #expect(scenario.speech.startCount == 2)
         #expect(scenario.viewModel.followsSpeech)
         await scenario.viewModel.disappear()
@@ -168,7 +160,7 @@ struct PrompterViewModelVoiceTests {
         // Three restarts in a row, each one a moment after the recognizer stopped...
         for attempt in 1...3 {
             scenario.speech.endOnItsOwn()
-            await waitSeconds(10) { scenario.speech.startCount == attempt + 1 && scenario.viewModel.followsSpeech }
+            await Wait.until { scenario.speech.startCount == attempt + 1 && scenario.viewModel.followsSpeech }
             #expect(scenario.speech.startCount == attempt + 1)
         }
         // ...then it says so, scrolls while the creator talks, and tries again a little later.
@@ -176,7 +168,7 @@ struct PrompterViewModelVoiceTests {
         await Wait.until { !scenario.viewModel.followsSpeech }
         #expect(scenario.toast.message == String(localized: "Voice Following paused · Scrolling while you talk"))
         #expect(scenario.viewModel.voiceFollowStatus == .scrollsWhileTalking)
-        await waitSeconds(10) { scenario.speech.startCount == 5 && scenario.viewModel.followsSpeech }
+        await Wait.until { scenario.speech.startCount == 5 && scenario.viewModel.followsSpeech }
         #expect(scenario.speech.startCount == 5)
         #expect(scenario.viewModel.followsSpeech)
         await scenario.viewModel.disappear()
@@ -189,11 +181,11 @@ struct PrompterViewModelVoiceTests {
         await startListening(scenario)
         for attempt in 1...4 {
             scenario.speech.endOnItsOwn()
-            if attempt < 4 { await waitSeconds(10) { scenario.speech.startCount == attempt + 1 && scenario.viewModel.followsSpeech } }
+            if attempt < 4 { await Wait.until { scenario.speech.startCount == attempt + 1 && scenario.viewModel.followsSpeech } }
         }
         await Wait.until { !scenario.viewModel.followsSpeech }
         scenario.viewModel.sceneChanged(isActive: true)
-        await waitSeconds(10) { scenario.speech.startCount == 5 && scenario.viewModel.followsSpeech }
+        await Wait.until { scenario.speech.startCount == 5 && scenario.viewModel.followsSpeech }
         #expect(scenario.speech.startCount == 5)
         #expect(scenario.viewModel.followsSpeech)
         await scenario.viewModel.disappear()
@@ -205,7 +197,8 @@ struct PrompterViewModelVoiceTests {
         defer { scenario.defaults.tearDown() }
         await startListening(scenario)
         await scenario.viewModel.disappear()
-        await waitSeconds(0.5) { false }
+        // Nothing to wait for: the claim is that it never starts again.
+        try? await Task.sleep(for: .milliseconds(500))
         #expect(scenario.speech.startCount == 1)
     }
 

@@ -599,7 +599,7 @@ struct ScriptPageViewModelTests {
         scenario.writer.generatedText = Array(repeating: "Salvador sings all night long.", count: 12).joined(separator: " ")
         #expect(scenario.library.script(id: id)?.awaitsDraft == false, "a page opened on a script already made")
         scenario.viewModel.beginWritingIfNeeded()
-        for _ in 0..<200 where (scenario.viewModel.page.revealed ?? "").isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        await Wait.until { !(scenario.viewModel.page.revealed ?? "").isEmpty }
         #expect(scenario.viewModel.page.isWriting)
         let saved = try #require(scenario.library.script(id: id))
         #expect(saved.title == "Carnival" && saved.text == ScriptParagraphs.arranged(scenario.writer.generatedText))
@@ -616,7 +616,7 @@ struct ScriptPageViewModelTests {
         defer { scenario.defaults.tearDown() }
         scenario.writer.generatedText = Array(repeating: "Salvador sings all night long.", count: 12).joined(separator: " ")
         scenario.viewModel.beginWritingIfNeeded()
-        for _ in 0..<200 where (scenario.viewModel.page.revealed ?? "").isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        await Wait.until { !(scenario.viewModel.page.revealed ?? "").isEmpty }
         let shown = try #require(scenario.viewModel.page.revealed)
         scenario.viewModel.stopWriting()
         let kept = scenario.library.script(id: scenario.viewModel.scriptID)?.text ?? ""

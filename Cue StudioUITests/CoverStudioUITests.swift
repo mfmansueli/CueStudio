@@ -16,14 +16,6 @@ final class CoverStudioUITests: XCTestCase {
         ProcessInfo.processInfo.environment["CUE_SCREENSHOT_DIR"].map { URL(fileURLWithPath: $0, isDirectory: true) }
     }
 
-    private func capture(_ app: XCUIApplication, _ name: String) throws {
-        guard let folder else { return }
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        sleep(1)
-        let device = UIDevice.current.name.replacingOccurrences(of: " ", with: "-")
-        try app.screenshot().pngRepresentation.write(to: folder.appending(path: "\(device)-cover-\(name).png"))
-    }
-
     func testMakeACoverInFiveSteps() throws {
         let app = EditorApp.open(demo: true)
         EditorApp.tapTool(app, "cover")
@@ -235,5 +227,15 @@ final class CoverStudioUITests: XCTestCase {
         after.tap()
         XCTAssertTrue(after.isSelected)
         try capture(app, "6-before-after")
+    }
+
+    // MARK: - Helpers
+
+    private func capture(_ app: XCUIApplication, _ name: String) throws {
+        guard let folder else { return }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        sleep(1)
+        let device = UIDevice.current.name.replacingOccurrences(of: " ", with: "-")
+        try app.screenshot().pngRepresentation.write(to: folder.appending(path: "\(device)-cover-\(name).png"))
     }
 }

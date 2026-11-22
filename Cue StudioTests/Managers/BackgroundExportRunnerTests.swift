@@ -128,7 +128,7 @@ struct BackgroundExportRunnerTests {
             })
         }
         if ending == "cancelled" {
-            while !heldWhileWorking { await Task.yield() }
+            await Wait.until { heldWhileWorking }
             running.cancel()
         }
         _ = try? await running.value

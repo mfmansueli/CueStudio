@@ -10,6 +10,7 @@ import Testing
 /// "Is it ready to post?" says when some words would come out in the system's face, before the creator picks where the video goes
 /// (plan §15: fonts unavailable, told before exporting, not only in the result).
 @MainActor
+@Suite("QuickEditFontCheck")
 struct QuickEditFontCheckTests {
     private func makeViewModel(font: TextOverlayFont?) async -> QuickEditViewModel {
         var take = TestData.take(scriptID: nil, number: 1)

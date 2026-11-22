@@ -52,9 +52,26 @@ enum CueApp {
         app.launch()
         return app
     }
+
+    /// Takes › the take titled `title`, tapped: its review opens.
+    static func openTake(
+        _ app: XCUIApplication, titled title: String = "3 morning habits", file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let tab = app.cueTabBar.buttons["Takes"]
+        XCTAssertTrue(tab.exists(within: 15), "No Takes tab", file: file, line: line)
+        tab.tap()
+        let row = app.takeRow(titled: title)
+        XCTAssertTrue(row.exists(within: 5), "No take titled \(title)", file: file, line: line)
+        row.tap()
+    }
 }
 
 extension XCUIApplication {
+    /// The first element of any type with this accessibility identifier.
+    func element(_ id: String) -> XCUIElement {
+        descendants(matching: .any)[id].firstMatch
+    }
+
     /// Swipes up until `element` can be tapped, at most eight times, then checks it is there. One question to the app per
     /// swipe (`isHittable` is false for an element that doesn't exist yet). With `container`, the swipes go to it while it is
     /// on screen (a sheet's own scroll view), to the screen otherwise.
@@ -143,6 +160,11 @@ extension XCUIApplication {
     }
 
     /// Studio mode from a row's menu (the row's own Studio button is gone in v29).
+    /// The Takes row of the take titled `title` (in the seeded library, "3 morning habits" is the one with the sample video).
+    func takeRow(titled title: String = "3 morning habits") -> XCUIElement {
+        buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS %@", title)).firstMatch
+    }
+
     func openStudio(titled title: String) {
         scriptRow(title).press(forDuration: 1.2)
         let studio = buttons["Studio mode"]

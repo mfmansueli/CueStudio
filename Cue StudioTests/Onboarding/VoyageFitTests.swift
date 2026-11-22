@@ -10,6 +10,7 @@ import Testing
 /// 1.3: the galaxies fit between the heading and the chips, a little bigger when there is room and smaller when there is not, and a tap still
 /// finds the galaxy under the finger.
 @MainActor
+@Suite("VoyageFit")
 struct VoyageFitTests {
     private let height = VoyageFit.cluster.upperBound - VoyageFit.cluster.lowerBound
 

@@ -9,54 +9,42 @@ import XCTest
 /// beside the rest of the app. Opt in with `TEST_RUNNER_CUE_FIDELITY_DIR=<folder>`; nothing is asserted beyond each screen opening.
 @MainActor
 final class UserReportCaptureTests: XCTestCase {
-    override func setUp() {
+    /// Skips before the launch: without the folder nothing is pictured, and a launch and its walk would be spent for nothing.
+    override func setUpWithError() throws {
         continueAfterFailure = false
-    }
-
-    private func shot(_ app: XCUIApplication, _ name: String, wait: UInt32 = 1) throws {
-        guard let path = ProcessInfo.processInfo.environment["CUE_FIDELITY_DIR"] else { throw XCTSkip("Set TEST_RUNNER_CUE_FIDELITY_DIR to capture") }
-        let folder = URL(fileURLWithPath: path, isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        if wait > 0 { sleep(wait) }
-        try app.screenshot().pngRepresentation.write(to: folder.appending(path: "\(name).png"))
-        // The hierarchy beside the picture, for `tools/contrast/audit.py`.
-        try app.debugDescription.write(to: folder.appending(path: "\(name).txt"), atomically: true, encoding: .utf8)
-    }
-
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
+        guard ProcessInfo.processInfo.environment["CUE_FIDELITY_DIR"] != nil else { throw XCTSkip("Set TEST_RUNNER_CUE_FIDELITY_DIR to capture") }
     }
 
     func testScriptsEmptyAndTheCreationSheets() throws {
         let app = CueApp.launch(seeded: false)
-        XCTAssertTrue(element(app, "empty.promptCard").exists(within: 15))
+        XCTAssertTrue(app.element("empty.promptCard").exists(within: 15))
         try shot(app, "u01_scripts-empty")
         app.buttons["scripts.newButton"].tap()
-        XCTAssertTrue(element(app, "newScript.import").exists(within: 5))
+        XCTAssertTrue(app.element("newScript.import").exists(within: 5))
         try shot(app, "u02_new-sheet")
-        element(app, "newScript.import").tap()
-        XCTAssertTrue(element(app, "import.sheet").exists(within: 5))
+        app.element("newScript.import").tap()
+        XCTAssertTrue(app.element("import.sheet").exists(within: 5))
         try shot(app, "u03_import")
         app.swipeDown(velocity: .fast)
         sleep(1)
-        if !element(app, "newScript.format").exists {
+        if !app.element("newScript.format").exists {
             app.buttons["scripts.newButton"].tap()
         }
-        XCTAssertTrue(element(app, "newScript.format").exists(within: 5))
-        element(app, "newScript.format").tap()
-        XCTAssertTrue(element(app, "format.confirm").exists(within: 5))
+        XCTAssertTrue(app.element("newScript.format").exists(within: 5))
+        app.element("newScript.format").tap()
+        XCTAssertTrue(app.element("format.confirm").exists(within: 5))
         try shot(app, "u04_format")
     }
 
     func testTheFormatChipAndMyCueVoiceOnTheCard() throws {
         let app = CueApp.launch(seeded: false)
-        XCTAssertTrue(element(app, "ideaCard.formatChip").exists(within: 15))
-        element(app, "ideaCard.formatChip").tap()
+        XCTAssertTrue(app.element("ideaCard.formatChip").exists(within: 15))
+        app.element("ideaCard.formatChip").tap()
         sleep(1)
         try shot(app, "u05_dock-format")
         app.swipeDown(velocity: .fast)
         sleep(1)
-        let voice = element(app, "ideaCard.voiceChip")
+        let voice = app.element("ideaCard.voiceChip")
         XCTAssertTrue(voice.exists(within: 5))
         voice.tap()
         sleep(1)
@@ -69,7 +57,7 @@ final class UserReportCaptureTests: XCTestCase {
                 guard option.exists(within: 3) else { break }
                 option.tap()
             }
-            let next = element(app, "voiceSetup.saveButton")
+            let next = app.element("voiceSetup.saveButton")
             guard next.exists(within: 3) else { break }
             next.tap()
             try shot(app, "u06_voice-setup-\(index)")
@@ -83,7 +71,7 @@ final class UserReportCaptureTests: XCTestCase {
         tab.tap()
         sleep(2)
         // Set up My Cue Voice with the first answer of each question, so Preview and the voice page have a voice to work on.
-        let setUp = element(app, "profile.setUpVoiceButton")
+        let setUp = app.element("profile.setUpVoiceButton")
         XCTAssertTrue(setUp.exists(within: 5))
         setUp.tap()
         for prefix in ["voiceSetup.role.", nil, "voiceSetup.niche.", "voiceSetup.audience.", "voiceSetup.tone."] as [String?] {
@@ -92,16 +80,16 @@ final class UserReportCaptureTests: XCTestCase {
                 XCTAssertTrue(option.exists(within: 5), prefix)
                 option.tap()
             }
-            let next = element(app, "voiceSetup.saveButton")
+            let next = app.element("voiceSetup.saveButton")
             XCTAssertTrue(next.exists(within: 3))
             next.tap()
         }
         sleep(2)
         try shot(app, "u07_profile-with-voice")
-        let preview = element(app, "profile.voicePreview")
+        let preview = app.element("profile.voicePreview")
         app.scroll(to: preview)
         preview.tap()
-        XCTAssertTrue(element(app, "voice.preview").exists(within: 5))
+        XCTAssertTrue(app.element("voice.preview").exists(within: 5))
         try shot(app, "u09_profile-preview")
         let without = app.segmentedControls.buttons["Without"].firstMatch
         if without.exists {
@@ -110,12 +98,12 @@ final class UserReportCaptureTests: XCTestCase {
         }
         app.buttons["voice.preview.done"].tap()
         sleep(1)
-        let edit = element(app, "profile.editVoice")
+        let edit = app.element("profile.editVoice")
         app.scroll(to: edit)
         edit.tap()
         sleep(2)
         try shot(app, "u11_edit-voice")
-        let sends = element(app, "voicePage.sends")
+        let sends = app.element("voicePage.sends")
         app.scroll(to: sends)
         if sends.exists, sends.isHittable {
             sends.tap()
@@ -132,7 +120,7 @@ final class UserReportCaptureTests: XCTestCase {
         sleep(2)
         try shot(app, "u14_profile-new-account")
         // A new account has no name yet: its card asks to set the profile up.
-        let edit = element(app, "profile.setUpButton")
+        let edit = app.element("profile.setUpButton")
         if edit.exists(within: 3) {
             edit.tap()
             sleep(2)
@@ -146,9 +134,9 @@ final class UserReportCaptureTests: XCTestCase {
         let record = app.buttons["row.recordButton"].firstMatch
         XCTAssertTrue(record.exists(within: 15))
         record.tap()
-        XCTAssertTrue(element(app, "prompter.readingLineHandle").exists(within: 5))
+        XCTAssertTrue(app.element("prompter.readingLineHandle").exists(within: 5))
         app.buttons["prompter.displayButton"].tap()
-        XCTAssertTrue(element(app, "settings.followVoice").exists(within: 5))
+        XCTAssertTrue(app.element("settings.followVoice").exists(within: 5))
         // One picture per tab (Reading | Text | Window | Camera), the Window one scrolled once more (the reading line and the safe zone).
         for (index, tab) in ["Reading", "Text", "Window", "Camera"].enumerated() {
             app.segmentedControls["display.tabs"].buttons[tab].tap()
@@ -162,5 +150,17 @@ final class UserReportCaptureTests: XCTestCase {
         if let path = ProcessInfo.processInfo.environment["CUE_FIDELITY_DIR"] {
             try app.debugDescription.write(toFile: path + "/prompter-sheet-hierarchy.txt", atomically: true, encoding: .utf8)
         }
+    }
+
+    // MARK: - Helpers
+
+    private func shot(_ app: XCUIApplication, _ name: String, wait: UInt32 = 1) throws {
+        guard let path = ProcessInfo.processInfo.environment["CUE_FIDELITY_DIR"] else { throw XCTSkip("Set TEST_RUNNER_CUE_FIDELITY_DIR to capture") }
+        let folder = URL(fileURLWithPath: path, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        if wait > 0 { sleep(wait) }
+        try app.screenshot().pngRepresentation.write(to: folder.appending(path: "\(name).png"))
+        // The hierarchy beside the picture, for `tools/contrast/audit.py`.
+        try app.debugDescription.write(to: folder.appending(path: "\(name).txt"), atomically: true, encoding: .utf8)
     }
 }

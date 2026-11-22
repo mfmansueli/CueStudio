@@ -9,6 +9,7 @@ import Testing
 
 /// The idea library the app holds (`IdeaLibrary`, `IdeaLibraryPack`): a pack for each of Cue's 20 languages, about thirty to forty whole briefs a
 /// first-flight topic in the pack's own language, read as starters.
+@Suite("IdeaLibrary")
 struct IdeaLibraryTests {
     /// The String Catalog's languages.
     static let localizations = [

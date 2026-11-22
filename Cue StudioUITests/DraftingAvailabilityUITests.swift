@@ -14,15 +14,11 @@ final class DraftingAvailabilityUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
-
     func testAScriptLanguageTheModelCantDraftInPutsTheDockInWriteIt() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestAIUnavailable", "language", "-uiTestScriptLanguage", "th-TH"])
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
-        let note = element(app, "generate.unavailableNote")
+        let note = app.element("generate.unavailableNote")
         XCTAssertTrue(note.exists(within: 5))
         XCTAssertTrue(note.label.contains("Thai"), note.label)
         XCTAssertTrue(note.label.contains("Write it yourself or import a script."), note.label)
@@ -32,7 +28,7 @@ final class DraftingAvailabilityUITests: XCTestCase {
         field.tap()
         field.typeText("A day in my life")
         app.buttons["ideaCard.submit"].tap()
-        let title = element(app, "page.titleField")
+        let title = app.element("page.titleField")
         XCTAssertTrue(title.exists(within: 10))
         XCTAssertEqual(title.value as? String, "A day in my life")
     }
@@ -40,20 +36,20 @@ final class DraftingAvailabilityUITests: XCTestCase {
     func testOnAutoAnIdeaTheModelCantDraftSaysWhyAndStaysInTheField() {
         let idea = "ทำไมฉันเลิกกินกาแฟสามสิบวัน"
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestAIUnavailable", "language"])
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
-        XCTAssertFalse(element(app, "generate.unavailableNote").exists, "On Auto-detect nothing is judged before the idea is sent")
+        XCTAssertFalse(app.element("generate.unavailableNote").exists, "On Auto-detect nothing is judged before the idea is sent")
         field.tap()
         field.typeText(idea)
         app.buttons["ideaCard.submit"].tap()
-        XCTAssertTrue(element(app, "toast").exists(within: 5))
+        XCTAssertTrue(app.element("toast").exists(within: 5))
         let reason = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "can’t draft in Thai")).firstMatch
         XCTAssertTrue(reason.exists, "The toast says why")
-        XCTAssertFalse(element(app, "page.editor").exists, "No empty draft opens to say it")
+        XCTAssertFalse(app.element("page.editor").exists, "No empty draft opens to say it")
         XCTAssertEqual(field.value as? String, idea)
         // Only "Write it" in the toast makes it a draft to write by hand.
         app.buttons["toast.action"].tap()
-        let title = element(app, "page.titleField")
+        let title = app.element("page.titleField")
         XCTAssertTrue(title.exists(within: 10))
         XCTAssertEqual(title.value as? String, idea)
     }
@@ -67,7 +63,7 @@ final class DraftingAvailabilityUITests: XCTestCase {
         ]
         for (state, words) in reasons.sorted(by: { $0.key < $1.key }) {
             let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestAIUnavailable", state])
-            let note = element(app, "generate.unavailableNote")
+            let note = app.element("generate.unavailableNote")
             XCTAssertTrue(note.exists(within: 15), state)
             // The note can show before its reason is known: wait for the reason, not the first label read.
             let told = app.descendants(matching: .any).matching(identifier: "generate.unavailableNote")

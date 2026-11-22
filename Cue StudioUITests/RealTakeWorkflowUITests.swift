@@ -11,6 +11,9 @@ import XCTest
 /// `CUE_DEVICE=… TEST_RUNNER_CUE_REAL_TAKE_UI=1 scripts/test.sh device-ui RealTakeWorkflowUITests`.
 @MainActor
 final class RealTakeWorkflowUITests: XCTestCase {
+    /// The system's Photos or speech prompts, answered yes (the owner agreed to this run).
+    private static let photosAndSpeechLabels = ["Allow Full Access", "Allow", "OK", "Permitir Acesso Total", "Permitir", "Ok"]
+
     override func setUp() {
         continueAfterFailure = false
     }
@@ -21,7 +24,7 @@ final class RealTakeWorkflowUITests: XCTestCase {
         }
         let app = XCUIApplication()
         app.launch()
-        allowSystemAlerts()
+        allowSystemAlerts(Self.photosAndSpeechLabels)
         let flow = CreatorWorkflow("real-take", app: app)
 
         flow.step("Takes › the newest take › Edit")
@@ -99,7 +102,7 @@ final class RealTakeWorkflowUITests: XCTestCase {
         flow.step("Done › Download video")
         flow.tap(app.buttons["edit.doneButton"], "Done")
         flow.tap(app.buttons["edit.done.download"], "Download video")
-        allowSystemAlerts()
+        allowSystemAlerts(Self.photosAndSpeechLabels)
         let notice = app.descendants(matching: .any)["review.exportNotice"]
         let saved = flow.toastSays("Photos", timeout: 180) || notice.exists(within: 5)
         flow.capture("downloaded")
@@ -108,20 +111,13 @@ final class RealTakeWorkflowUITests: XCTestCase {
         flow.report()
     }
 
+    // MARK: - Helpers
+
     /// ✓ on whatever panel is open, then back to the main tools.
     private func closePanel(_ app: XCUIApplication) {
         let apply = app.buttons["edit.panel.apply"]
         if apply.exists(within: 2) { apply.tap() }
         let back = app.buttons["edit.toolbar.back"]
         if back.exists(within: 2) { back.tap() }
-    }
-
-    /// The system's Photos or speech prompts, answered yes (the owner agreed to this run).
-    private func allowSystemAlerts() {
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        for label in ["Allow Full Access", "Allow", "OK", "Permitir Acesso Total", "Permitir", "Ok"] {
-            let button = springboard.buttons[label]
-            if button.exists(within: 1) { button.tap() }
-        }
     }
 }

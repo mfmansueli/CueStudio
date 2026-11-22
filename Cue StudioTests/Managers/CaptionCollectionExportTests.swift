@@ -57,7 +57,6 @@ extension RealExports {
 
         @Test(arguments: CaptionTheme.allCases)
         func burnedCaptionsMatchThePreviewAndDisappearAtTheirEnd(_ theme: CaptionTheme) async throws {
-            Attachment.record("Starting source video generation", named: "\(theme.rawValue)-stage-1-source.txt")
             let clip = try await source()
             defer {
                 Self.remainingStyles -= 1
@@ -66,7 +65,6 @@ extension RealExports {
                     Self.sourceClip = nil
                 }
             }
-            Attachment.record("Source ready", named: "\(theme.rawValue)-stage-2-source-ready.txt")
             var edit = TakeEdit(sourceDuration: 4, aspect: .portrait)
             edit.voiceEnhancement = .off
             edit.showsCaptions = true
@@ -76,12 +74,9 @@ extension RealExports {
             }
             edit.captions = [CaptionCue(words: words)]
             let preview = try await TakeEditService().previewItem(forVideoAt: clip, edit: edit)
-            Attachment.record("Preview composition ready", named: "\(theme.rawValue)-stage-3-preview-ready.txt")
             let output = try await VideoExportService().export(videoAt: clip, options: ExportOptions(aspect: .portrait, edit: edit, burnsInCaptions: true))
             defer { try? FileManager.default.removeItem(at: output) }
-            Attachment.record("Movie exported", named: "\(theme.rawValue)-stage-4-export-ready.txt")
             let shown = try await image(preview.asset, composition: preview.videoComposition, at: 1.4)
-            Attachment.record("Preview frame decoded", named: "\(theme.rawValue)-stage-5-preview-frame.txt")
             let exported = try await image(AVURLAsset(url: output), composition: nil, at: 1.4)
             let original = try await image(AVURLAsset(url: clip), composition: nil, at: 1.4)
             let previewDifference = try meanDifference(shown, exported)
@@ -93,13 +88,8 @@ extension RealExports {
             let untouched = try await image(AVURLAsset(url: clip), composition: nil, at: 3.4)
             #expect(try meanDifference(after, untouched) < 2)
 
-            let folder = URL.temporaryDirectory.appending(path: "caption-validation", directoryHint: .isDirectory)
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try #require(shown.pngData()).write(to: folder.appending(path: "\(theme.rawValue)-preview.png"))
-            try #require(exported.pngData()).write(to: folder.appending(path: "\(theme.rawValue)-export.png"))
             Attachment.record(try #require(shown.pngData()), named: "\(theme.rawValue)-preview.png")
             Attachment.record(try #require(exported.pngData()), named: "\(theme.rawValue)-export.png")
-            try Data(contentsOf: output).write(to: folder.appending(path: "\(theme.rawValue).mov"))
         }
 
         /// A text's look copied onto the captions ("Apply this style to captions") burns in as the preview shows it,

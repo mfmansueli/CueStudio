@@ -84,7 +84,7 @@ final class DockLightsUITests: XCTestCase {
         send(app, "Street food in Salvador")
     }
 
-    // MARK: - Steps
+    // MARK: - Helpers
 
     private func launch(extra: [String] = []) -> XCUIApplication {
         let app = CueApp.launch(

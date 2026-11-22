@@ -17,6 +17,27 @@ final class PanelHeaderUITests: XCTestCase {
     /// One footnote line at the default text size, with room for the descenders: two lines would be over 30 pt.
     private static let oneLine: CGFloat = 24
 
+    func testHeadersStayOnOneLineInEnglish() {
+        headers(in: "en")
+    }
+
+    func testHeadersStayOnOneLineInGerman() {
+        headers(in: "de")
+    }
+
+    /// Owner 17/11/2026: in Spanish «Estilo de subtítulos» goes under Restablecer, ◐, Vista previa and ✓, and the panel grows by
+    /// that row (as far as the video's smallest size lets it), so the styles keep their room instead of sliding under the Home
+    /// Indicator. English keeps one row and its height.
+    func testCaptionStyleGrowsWhenItsTitleGoesUnderTheButtons() {
+        let english = captionStyleTop(in: "en")
+        let spanish = captionStyleTop(in: "es")
+        XCTAssertFalse(english.stacked, "English's title should share the row with its buttons")
+        XCTAssertTrue(spanish.stacked, "Spanish's title should go under its buttons, else this proves nothing")
+        XCTAssertGreaterThan(english.top - spanish.top, 15, "The panel didn't grow with its header's second row")
+    }
+
+    // MARK: - Helpers
+
     private func assertOneLine(_ app: XCUIApplication, _ what: String, file: StaticString = #filePath, line: UInt = #line) {
         let subtitle = app.staticTexts["edit.panel.subtitle"]
         XCTAssertTrue(subtitle.exists(within: 5), "\(what): no subtitle", file: file, line: line)
@@ -48,14 +69,6 @@ final class PanelHeaderUITests: XCTestCase {
         EditorApp.capture(app, "header-\(language)-text-style")
     }
 
-    func testHeadersStayOnOneLineInEnglish() {
-        headers(in: "en")
-    }
-
-    func testHeadersStayOnOneLineInGerman() {
-        headers(in: "de")
-    }
-
     /// Caption style with Reset in its header (a style picked first if the captions wear none): where the panel's top is, and
     /// whether the title went under the buttons. Captured for the report.
     private func captionStyleTop(in language: String) -> (top: CGFloat, stacked: Bool) {
@@ -80,16 +93,5 @@ final class PanelHeaderUITests: XCTestCase {
         let top = panel.frame.minY
         app.terminate()
         return (top, stacked)
-    }
-
-    /// Owner 17/11/2026: in Spanish «Estilo de subtítulos» goes under Restablecer, ◐, Vista previa and ✓, and the panel grows by
-    /// that row (as far as the video's smallest size lets it), so the styles keep their room instead of sliding under the Home
-    /// Indicator. English keeps one row and its height.
-    func testCaptionStyleGrowsWhenItsTitleGoesUnderTheButtons() {
-        let english = captionStyleTop(in: "en")
-        let spanish = captionStyleTop(in: "es")
-        XCTAssertFalse(english.stacked, "English's title should share the row with its buttons")
-        XCTAssertTrue(spanish.stacked, "Spanish's title should go under its buttons, else this proves nothing")
-        XCTAssertGreaterThan(english.top - spanish.top, 15, "The panel didn't grow with its header's second row")
     }
 }

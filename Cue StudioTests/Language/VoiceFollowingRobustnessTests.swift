@@ -54,20 +54,8 @@ struct VoiceFollowingRobustnessTests {
         }
     }
 
-    private struct SeededGenerator: RandomNumberGenerator {
-        var state: UInt64
-        init(_ seed: UInt64) { state = seed &+ 0x9E3779B97F4A7C15 }
-        mutating func next() -> UInt64 {
-            state &+= 0x9E3779B97F4A7C15
-            var z = state
-            z = (z ^ (z >> 30)) &* 0xBF58476D1CE4E5B9
-            z = (z ^ (z >> 27)) &* 0x94D049BB133111EB
-            return z ^ (z >> 31)
-        }
-    }
-
     static func read(_ reading: Reading, _ script: String, in language: CueLanguage, seed: UInt64) -> Outcome {
-        var random = SeededGenerator(seed &* 7919)
+        var random = SeededGenerator(seed: seed &* 7919)
         let spoken = WordTokenizer.words(in: script, language: language).map(\.text)
         let tokens = ScriptWords(text: script, language: language).tokens
         var tracker = ScriptSpeechTracker(words: tokens, language: language)

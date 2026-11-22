@@ -14,12 +14,15 @@ struct AIRequestDeadlineTests {
         func finish() { finished = true }
     }
 
+    /// The lookup ignores cancellation and can only finish once the test lets it (no race against a clock, which the whole suite in
+    /// parallel can stretch past any margin).
     @Test func aLookupThatIgnoresCancellationCannotHoldTheCaller() async {
         let probe = Probe()
+        let (gate, release) = AsyncStream.makeStream(of: Void.self)
         let result = await AIRequestDeadline.value(within: .milliseconds(10)) {
             await withCheckedContinuation { continuation in
                 Task {
-                    try? await Task.sleep(for: .seconds(1))
+                    for await _ in gate {}
                     await probe.finish()
                     continuation.resume(returning: true)
                 }
@@ -27,6 +30,7 @@ struct AIRequestDeadlineTests {
         }
         #expect(result == nil)
         #expect(await !probe.finished, "the deadline must return before the non-cooperative lookup finishes")
+        release.finish()
     }
 
     @Test func cancellationReturnsWithoutWaitingForTheDeadline() async {

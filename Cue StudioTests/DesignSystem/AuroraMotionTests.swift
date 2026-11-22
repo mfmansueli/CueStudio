@@ -8,6 +8,7 @@ import Foundation
 import Testing
 @testable import Cue_Studio
 
+@Suite("AuroraMotion")
 struct AuroraMotionTests {
     private let frame = 1.0 / 30
 

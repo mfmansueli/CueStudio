@@ -191,12 +191,7 @@ final class IntegrationAuditDeviceUITests: XCTestCase {
     /// "3 morning habits" Take 3's review, with small real videos behind the sample takes.
     private func openSampleReview(_ arguments: [String]) -> XCUIApplication {
         let app = CueApp.launch(seeded: true, sampleVideo: true, extraArguments: arguments)
-        let tab = app.cueTabBar.buttons["Takes"]
-        XCTAssertTrue(tab.exists(within: 15))
-        tab.tap()
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS '3 morning habits'")).firstMatch
-        XCTAssertTrue(row.exists(within: 5))
-        row.tap()
+        CueApp.openTake(app)
         XCTAssertTrue(app.buttons["review.shareButton"].exists(within: 10))
         return app
     }
@@ -228,14 +223,6 @@ final class IntegrationAuditDeviceUITests: XCTestCase {
         if apply.exists(within: 2) { apply.tap() }
         let back = app.buttons["edit.toolbar.back"]
         if back.exists(within: 2) { back.tap() }
-    }
-
-    private func allowSystemAlerts() {
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        for label in ["Allow", "OK", "Allow While Using App", "Permitir", "Ok"] {
-            let button = springboard.buttons[label]
-            if button.exists(within: 1) { button.tap() }
-        }
     }
 
     private func attach(_ app: XCUIApplication, _ name: String) {

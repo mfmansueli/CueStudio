@@ -14,22 +14,6 @@ final class RemoteSettingsUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func openRemote(_ app: XCUIApplication) {
-        app.cueTabBar.buttons["Settings"].tap()
-        let row = app.descendants(matching: .any)["settings.remote"].firstMatch
-        XCTAssertTrue(row.exists(within: 5))
-        row.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["remote.statusHero"].exists(within: 5))
-    }
-
-    private func capture(_ app: XCUIApplication, _ name: String) throws {
-        guard let folder = ProcessInfo.processInfo.environment["CUE_SCREENSHOT_DIR"] else { return }
-        sleep(2)
-        let directory = URL(fileURLWithPath: folder, isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try app.screenshot().pngRepresentation.write(to: directory.appending(path: "\(name).png"))
-    }
-
     /// Without another device the teleprompter keeps waiting with its code, and Cancel brings the invitation back.
     func testConnectShowsTheCodeAndCancelComesBack() throws {
         let app = CueApp.launch(seeded: true)
@@ -62,5 +46,19 @@ final class RemoteSettingsUITests: XCTestCase {
         XCTAssertTrue(disconnect.exists)
         disconnect.tap()
         XCTAssertTrue(app.buttons["remote.connectButton"].exists(within: 5))
+    }
+
+    // MARK: - Helpers
+
+    private func openRemote(_ app: XCUIApplication) {
+        app.cueTabBar.buttons["Settings"].tap()
+        let row = app.descendants(matching: .any)["settings.remote"].firstMatch
+        XCTAssertTrue(row.exists(within: 5))
+        row.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["remote.statusHero"].exists(within: 5))
+    }
+
+    private func capture(_ app: XCUIApplication, _ name: String) throws {
+        try ScreenFolder.save(app, name, settle: 2)
     }
 }

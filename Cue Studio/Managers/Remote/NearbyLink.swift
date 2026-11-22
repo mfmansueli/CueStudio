@@ -266,7 +266,9 @@ nonisolated final class NearbyLink: @unchecked Sendable {
         if case .dns(let code) = error { code == localNetworkDenied } else { false }
     }
 
-    private static var localNetworkMessage: String {
+    /// What either end reports when it can't use the local network (the tests read it too, to tell
+    /// a Mac that can't use it from a fault).
+    static var localNetworkMessage: String {
         String(localized: "Cue can't reach nearby devices. Turn on Local Network for Cue in Settings.")
     }
 }

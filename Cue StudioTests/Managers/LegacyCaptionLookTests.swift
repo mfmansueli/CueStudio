@@ -19,8 +19,6 @@ import UIKit
 @MainActor
 @Suite("Legacy caption looks")
 struct LegacyCaptionLookTests {
-    private final class BundleToken {}
-
     private static let frame = CGSize(width: 540, height: 960)
     /// The moments each case is pictured at: a word being said early in the first line, and one in the second.
     private static let moments: [TimeInterval] = [0.7, 3.6]
@@ -186,7 +184,7 @@ struct LegacyCaptionLookTests {
     // MARK: - Tests
 
     private static func fixture() throws -> [Case] {
-        let url = try #require(Bundle(for: BundleToken.self).url(forResource: "legacy-caption-looks", withExtension: "json"))
+        let url = try TestBundle.url("legacy-caption-looks", "json")
         return try JSONDecoder().decode([Case].self, from: Data(contentsOf: url))
     }
 
@@ -211,7 +209,7 @@ struct LegacyCaptionLookTests {
             #expect(shots.count == recorded.shots.count, "\(recorded.name)")
             for (shot, name) in zip(shots, recorded.shots) {
                 let base = (name as NSString).deletingPathExtension
-                let url = try #require(Bundle(for: BundleToken.self).url(forResource: base, withExtension: "png"), "\(name) missing")
+                let url = try TestBundle.url(base, "png")
                 let then = try #require(UIImage(contentsOfFile: url.path)?.cgImage)
                 guard shot.width == then.width, shot.height == then.height else {
                     Issue.record("\(name): \(shot.width)×\(shot.height), recorded \(then.width)×\(then.height)")

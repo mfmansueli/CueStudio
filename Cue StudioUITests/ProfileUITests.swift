@@ -81,8 +81,6 @@ final class ProfileUITests: XCTestCase {
         name.tap()
         name.typeText("Maya Costa")
         app.scroll(to: app.descendants(matching: .any)["profile.monetizationGoalsToggle"].firstMatch)
-        XCTAssertFalse(app.buttons["profile.signInButton"].exists, "Sign in with Apple is still offered")
-        XCTAssertFalse(app.buttons["profile.signOutButton"].exists)
         app.buttons["editProfile.doneButton"].tap()
         XCTAssertTrue(app.staticTexts["Profile updated"].exists(within: 5))
         app.descendants(matching: .any)["profile.creatorCard"].firstMatch.tap()

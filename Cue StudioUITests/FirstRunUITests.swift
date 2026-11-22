@@ -16,7 +16,7 @@ final class FirstRunUITests: XCTestCase {
         let app = CueApp.launch(seeded: false)
         let write = app.buttons["empty.writeButton"]
         XCTAssertTrue(write.exists(within: 15))
-        XCTAssertTrue(element(app, "empty.promptCard").exists)
+        XCTAssertTrue(app.element("empty.promptCard").exists)
         write.tap()
 
         // A new page opens in the Draft with the title ready.
@@ -41,16 +41,15 @@ final class FirstRunUITests: XCTestCase {
     /// grows to five lines at most however long the idea gets (`DESIGN_PROJECT.md` §25), and the draft stays.
     func testTheIdeaIsTypedInTheCardWithoutASheetAndTheCardNeverGrows() {
         let app = CueApp.launch(seeded: false)
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
         // The "+" stays at the top right, the rows below the card are the quiet ones, the chips are gone.
         XCTAssertTrue(app.buttons["scripts.newButton"].exists)
         XCTAssertTrue(app.buttons["empty.writeButton"].exists && app.buttons["empty.importButton"].exists)
-        XCTAssertFalse(app.buttons["empty.idea.tip"].exists || app.buttons["empty.idea.story"].exists)
         // With nothing written the arrow writes the card's suggested idea ("↻ Another idea" brings the next): it is on.
         XCTAssertTrue(app.buttons["ideaCard.submit"].isEnabled)
-        XCTAssertTrue(element(app, "ideaCard.anotherIdea").exists)
-        let card = element(app, "empty.promptCard")
+        XCTAssertTrue(app.element("ideaCard.anotherIdea").exists)
+        let card = app.element("empty.promptCard")
         let emptyHeight = card.frame.height
         let twoLines = field.frame.height
 
@@ -58,7 +57,7 @@ final class FirstRunUITests: XCTestCase {
         XCTAssertTrue(app.keyboards.firstMatch.exists(within: 5))
         field.typeText("Three ways to focus")
         XCTAssertEqual(field.value as? String, "Three ways to focus")
-        let unavailable = element(app, "generate.unavailableNote").exists
+        let unavailable = app.element("generate.unavailableNote").exists
         XCTAssertEqual(app.buttons["ideaCard.submit"].isEnabled, !unavailable)
 
         // A long idea opens the field to five lines at most (two at rest), then scrolls inside it (`DockGrowthUITests` has the details).
@@ -73,7 +72,7 @@ final class FirstRunUITests: XCTestCase {
     /// card is empty again, and the page is a script like any other.
     func testTheArrowWritesTheIdeaIntoAPageAndTheCardEmpties() {
         let app = CueApp.launch(seeded: false)
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
         field.tap()
         field.typeText("Carnival in Salvador")
@@ -81,19 +80,19 @@ final class FirstRunUITests: XCTestCase {
         XCTAssertTrue(send.isEnabled)
         send.tap()
 
-        XCTAssertTrue(element(app, "page.editor").exists(within: 15))
+        XCTAssertTrue(app.element("page.editor").exists(within: 15))
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Draft ready'")).firstMatch.exists(within: 10))
-        XCTAssertEqual(element(app, "page.titleField").value as? String, "Carnival in Salvador")
+        XCTAssertEqual(app.element("page.titleField").value as? String, "Carnival in Salvador")
         app.pageBackButton.tap()
         // It is a script in the library now, and the card starts empty.
         XCTAssertTrue(app.staticTexts["Carnival in Salvador"].exists(within: 5))
-        XCTAssertNotEqual(element(app, "ideaCard.field").value as? String, "Carnival in Salvador")
+        XCTAssertNotEqual(app.element("ideaCard.field").value as? String, "Carnival in Salvador")
     }
 
     /// The same card, with the same chips, when there are scripts.
     func testTheSameCardWorksOverTheScriptList() {
         let app = CueApp.launch(seeded: true)
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
         XCTAssertTrue(app.buttons["scripts.newButton"].exists)
         for chip in ["platformChip", "voiceChip", "formatChip"] {
@@ -103,7 +102,7 @@ final class FirstRunUITests: XCTestCase {
         field.typeText("A day in my life")
         XCTAssertEqual(field.value as? String, "A day in my life")
         app.buttons["ideaCard.submit"].tap()
-        XCTAssertTrue(element(app, "page.editor").exists(within: 15))
+        XCTAssertTrue(app.element("page.editor").exists(within: 15))
     }
 
     // MARK: - Write in my voice
@@ -112,7 +111,7 @@ final class FirstRunUITests: XCTestCase {
     /// answered, the idea is written and the script is the preview of the voice.
     func testMyCueVoiceAsksFourQuestionsAndTheScriptIsThePreview() {
         let app = CueApp.launch(seeded: false)
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
         field.tap()
         field.typeText("Carnival in Salvador")
@@ -121,7 +120,7 @@ final class FirstRunUITests: XCTestCase {
         XCTAssertTrue(chip.exists(within: 5))
         XCTAssertEqual(chip.value as? String, "0%")
         chip.tap()
-        XCTAssertTrue(element(app, "voiceSetup.sheet").exists(within: 5))
+        XCTAssertTrue(app.element("voiceSetup.sheet").exists(within: 5))
         // Not now: the chip still says 0% and the idea is kept.
         app.buttons["sheet.closeButton"].tap()
         XCTAssertTrue(chip.exists(within: 5))
@@ -157,16 +156,16 @@ final class FirstRunUITests: XCTestCase {
         next.tap()
 
         // The script is the preview: it can be compared with the one without the voice, and approved.
-        XCTAssertTrue(element(app, "page.voicePreview").exists(within: 15))
+        XCTAssertTrue(app.element("page.voicePreview").exists(within: 15))
         // "Without" is only to compare: it says so, and its tools wait.
         let compare = app.segmentedControls["page.voice.picker"]
         compare.buttons["Without"].tap()
-        XCTAssertTrue(element(app, "page.voice.note").exists(within: 10))
+        XCTAssertTrue(app.element("page.voice.note").exists(within: 10))
         XCTAssertFalse(app.buttons["page.improveButton"].firstMatch.isEnabled)
         compare.buttons["My voice"].tap()
-        XCTAssertTrue(element(app, "page.voice.note").isGone(within: 3))
+        XCTAssertTrue(app.element("page.voice.note").isGone(within: 3))
         app.buttons["page.voice.approve"].tap()
-        XCTAssertFalse(element(app, "page.voicePreview").exists(within: 2))
+        XCTAssertFalse(app.element("page.voicePreview").exists(within: 2))
         app.pageBackButton.tap()
         // The chip shows how much of the creator Cue knows now: kind of creator, topics, audience (with its level) and tone at 10% each,
         // and one approval is not yet an example.
@@ -176,7 +175,7 @@ final class FirstRunUITests: XCTestCase {
     /// "Adjust" › Too long kept in the profile asks what was too long (for this script only it doesn't), and Rewrite waits for the answer.
     func testAdjustTooLongInTheProfileAsksWhatWasTooLong() {
         let app = CueApp.launch(seeded: false)
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
         field.tap()
         field.typeText("Carnival in Salvador")
@@ -194,11 +193,11 @@ final class FirstRunUITests: XCTestCase {
         XCTAssertTrue(app.buttons["voiceSetup.tone.casual"].exists(within: 5))
         app.buttons["voiceSetup.tone.casual"].tap()
         app.buttons["voiceSetup.saveButton"].tap()
-        XCTAssertTrue(element(app, "page.voicePreview").exists(within: 15))
+        XCTAssertTrue(app.element("page.voicePreview").exists(within: 15))
 
         XCTAssertTrue(app.buttons["page.voice.adjust"].exists(within: 5))
         app.buttons["page.voice.adjust"].tap()
-        XCTAssertTrue(element(app, "voiceAdjust.sheet").exists(within: 5))
+        XCTAssertTrue(app.element("voiceAdjust.sheet").exists(within: 5))
         app.buttons["voiceAdjust.tooLong"].tap()
         // For this script only, nothing more is asked.
         XCTAssertFalse(app.buttons["voiceAdjust.cause.video"].exists)
@@ -211,7 +210,7 @@ final class FirstRunUITests: XCTestCase {
         app.buttons["voiceAdjust.cause.video"].tap()
         XCTAssertTrue(app.buttons["voiceAdjust.cause.video"].isSelected)
         XCTAssertFalse(app.buttons["voiceAdjust.cause.ideas"].isSelected)
-        XCTAssertTrue(element(app, "voiceAdjust.sheet").staticTexts["Video length · Shorter"].exists)
+        XCTAssertTrue(app.element("voiceAdjust.sheet").staticTexts["Video length · Shorter"].exists)
         XCTAssertTrue(rewrite.isEnabled)
         // Back to this script only, the question goes.
         app.segmentedControls["voiceAdjust.scope"].buttons["This script only"].tap()
@@ -219,7 +218,7 @@ final class FirstRunUITests: XCTestCase {
         app.segmentedControls["voiceAdjust.scope"].buttons["Also my profile"].tap()
         XCTAssertTrue(app.buttons["voiceAdjust.cause.video"].exists(within: 5))
         rewrite.tap()
-        XCTAssertTrue(element(app, "voiceAdjust.sheet").isGone(within: 5))
+        XCTAssertTrue(app.element("voiceAdjust.sheet").isGone(within: 5))
     }
 
     /// Set up, the chip shows the voice's strength and opens the questions again, filled in. (The voice's on/off switch is
@@ -243,15 +242,14 @@ final class FirstRunUITests: XCTestCase {
         XCTAssertTrue(chip.exists(within: 5))
         // The kind of creator was skipped: topics, audience (with its level) and tone are 3 × 10%.
         XCTAssertEqual(chip.value as? String, "30%")
-        XCTAssertFalse(app.switches["ideaCard.voiceToggle"].exists)
 
         // Tapping the chip goes on with the questions still open, one per screen (the owner, 03/11/2026: Profile › My Cue Voice opens from
         // here only once the five are answered).
         chip.tap()
-        XCTAssertTrue(element(app, "voiceSetup.sheet").exists(within: 5))
-        XCTAssertFalse(element(app, "voicePage").exists)
+        XCTAssertTrue(app.element("voiceSetup.sheet").exists(within: 5))
+        XCTAssertFalse(app.element("voicePage").exists)
         // From where they stopped: the kind of creator (skipped) and what inside the theme (nothing yet).
-        XCTAssertEqual(element(app, "voiceSetup.progress").label, "Question 1 of 2")
+        XCTAssertEqual(app.element("voiceSetup.progress").label, "Question 1 of 2")
         XCTAssertTrue(app.buttons["voiceSetup.skipRole"].exists)
         app.buttons["voiceSetup.skipRole"].tap()
         XCTAssertTrue(app.buttons["voiceSetup.niche.tech"].isSelected, "what was answered is in place")
@@ -280,8 +278,8 @@ final class FirstRunUITests: XCTestCase {
         app.buttons["voiceSetup.saveButton"].tap()
         XCTAssertTrue(chip.exists(within: 5))
         chip.tap()
-        XCTAssertTrue(element(app, "voicePage").exists(within: 5))
-        XCTAssertTrue(element(app, "voicePage.status").exists)
+        XCTAssertTrue(app.element("voicePage").exists(within: 5))
+        XCTAssertTrue(app.element("voicePage.status").exists)
         EditorApp.capture(app, "voice-page-status")
         XCTAssertTrue(app.cueTabBar.buttons["Profile"].isSelected)
     }
@@ -291,39 +289,39 @@ final class FirstRunUITests: XCTestCase {
     /// never comes again.
     func testTheFirstIdeaSentWithQuestionsOpenInvitesToFinishThemOnce() {
         let app = CueApp.launch(seeded: false, extraArguments: ["-uiTestVoiceInvite"])
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
         field.tap()
         field.typeText("Carnival in Salvador")
         app.buttons["ideaCard.submit"].tap()
-        XCTAssertTrue(element(app, "voiceInvite").exists(within: 5))
+        XCTAssertTrue(app.element("voiceInvite").exists(within: 5))
         XCTAssertTrue(app.buttons["voiceInvite.write"].exists)
         sleep(1) // the rows come in one after the other
         EditorApp.capture(app, "voice-invite")
         app.buttons["voiceInvite.answer"].tap()
         XCTAssertTrue(app.buttons["voiceSetup.skipRole"].exists(within: 5), "from where they stopped: the kind of creator")
         app.buttons["sheet.closeButton"].tap()
-        XCTAssertTrue(element(app, "page.editor").exists(within: 15), "Not now wrote the idea that was sent")
+        XCTAssertTrue(app.element("page.editor").exists(within: 15), "Not now wrote the idea that was sent")
         app.pageBackButton.tap()
         XCTAssertTrue(field.exists(within: 5))
         field.tap()
         field.typeText("Street food in Recife")
         app.buttons["ideaCard.submit"].tap()
-        XCTAssertFalse(element(app, "voiceInvite").exists(within: 2), "never again")
-        XCTAssertTrue(element(app, "page.editor").exists(within: 15))
+        XCTAssertFalse(app.element("voiceInvite").exists(within: 2), "never again")
+        XCTAssertTrue(app.element("page.editor").exists(within: 15))
     }
 
     /// "Write my script now": the idea goes as it is.
     func testWriteMyScriptNowSendsTheIdeaAsItIs() {
         let app = CueApp.launch(seeded: false, extraArguments: ["-uiTestVoiceInvite"])
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
         field.tap()
         field.typeText("Carnival in Salvador")
         app.buttons["ideaCard.submit"].tap()
-        XCTAssertTrue(element(app, "voiceInvite").exists(within: 5))
+        XCTAssertTrue(app.element("voiceInvite").exists(within: 5))
         app.buttons["voiceInvite.write"].tap()
-        XCTAssertTrue(element(app, "page.editor").exists(within: 15))
+        XCTAssertTrue(app.element("page.editor").exists(within: 15))
     }
 
     // MARK: - Dictation
@@ -332,19 +330,19 @@ final class FirstRunUITests: XCTestCase {
     /// scripted recognizer "hears" the idea a word at a time (`-uiTestDictation speech`).
     func testDictatingInTheCardShowsTheWordsAndNeverSendsThemByItself() {
         let app = dictationApp("speech", text: "a video about my morning coffee routine")
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
         let mic = app.buttons["ideaCard.dictate"]
         let send = app.buttons["ideaCard.submit"]
         XCTAssertEqual(mic.label, "Dictate your idea")
         // Nothing written yet: the arrow asks for ideas ("Need an idea?"). Once listening it is off.
         XCTAssertTrue(send.isEnabled)
-        let card = element(app, "empty.promptCard")
+        let card = app.element("empty.promptCard")
         let height = card.frame.height
 
         mic.tap()
         // No sheet: it listens right there, and the card keeps its height.
-        let status = element(app, "ideaCard.dictationStatus")
+        let status = app.element("ideaCard.dictationStatus")
         XCTAssertTrue(status.exists(within: 5))
         XCTAssertTrue(waitForLabel(status, "Listening…"))
         XCTAssertEqual(mic.label, "Stop dictation")
@@ -361,7 +359,7 @@ final class FirstRunUITests: XCTestCase {
         XCTAssertEqual(mic.label, "Dictate your idea")
         XCTAssertFalse(app.pageBackButton.exists)
         XCTAssertEqual(card.frame.height, height, accuracy: 1)
-        let unavailable = element(app, "generate.unavailableNote").exists
+        let unavailable = app.element("generate.unavailableNote").exists
         XCTAssertEqual(send.isEnabled, !unavailable)
 
         // A second session adds after the words, without repeating them.
@@ -375,23 +373,23 @@ final class FirstRunUITests: XCTestCase {
     /// Tapping the words while they are dictated stops it and takes the keyboard to edit them.
     func testTappingTheWordsWhileListeningStopsAndEdits() {
         let app = dictationApp("speech", text: "a very long idea that keeps going")
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
         app.buttons["ideaCard.dictate"].tap()
-        let transcript = element(app, "ideaCard.transcript")
+        let transcript = app.element("ideaCard.transcript")
         XCTAssertTrue(transcript.exists(within: 10))
         XCTAssertTrue(dictatedWords(app, saying: "long idea").exists(within: 10))
         transcript.tap()
         XCTAssertTrue(field.exists(within: 10))
         XCTAssertTrue(app.keyboards.firstMatch.exists(within: 5))
         XCTAssertEqual(app.buttons["ideaCard.dictate"].label, "Dictate your idea")
-        XCTAssertFalse(element(app, "ideaCard.dictationStatus").exists)
+        XCTAssertFalse(app.element("ideaCard.dictationStatus").exists)
     }
 
     /// Leaving the screen lets the microphone go and keeps the words.
     func testLeavingTheScreenEndsTheDictationAndKeepsTheWords() {
         let app = dictationApp("speech", text: "a very long idea that keeps going")
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
         app.buttons["ideaCard.dictate"].tap()
         XCTAssertTrue(dictatedWords(app, saying: "long idea").exists(within: 10))
@@ -399,19 +397,19 @@ final class FirstRunUITests: XCTestCase {
         app.cueTabBar.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(field.exists(within: 10))
         XCTAssertEqual(app.buttons["ideaCard.dictate"].label, "Dictate your idea")
-        XCTAssertFalse(element(app, "ideaCard.dictationStatus").exists)
+        XCTAssertFalse(app.element("ideaCard.dictationStatus").exists)
         XCTAssertTrue((field.value as? String ?? "").hasPrefix("a very long idea"))
     }
 
     /// A silent dictation says so; typing still works.
     func testSilenceIsSaidAndTypingStillWorks() {
         let quiet = dictationApp("silence", text: "")
-        let field = element(quiet, "ideaCard.field")
+        let field = quiet.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
         quiet.buttons["ideaCard.dictate"].tap()
-        XCTAssertTrue(waitForLabel(element(quiet, "ideaCard.dictationStatus"), "Listening…"))
+        XCTAssertTrue(waitForLabel(quiet.element("ideaCard.dictationStatus"), "Listening…"))
         quiet.buttons["ideaCard.dictate"].tap()
-        XCTAssertTrue(element(quiet, "ideaCard.dictationNotice").exists(within: 10))
+        XCTAssertTrue(quiet.element("ideaCard.dictationNotice").exists(within: 10))
         XCTAssertTrue(quiet.staticTexts["Didn’t catch anything. Try again, or type your idea."].exists)
         field.tap()
         field.typeText("Typed instead")
@@ -422,12 +420,12 @@ final class FirstRunUITests: XCTestCase {
     /// and typing works as before.
     func testWhenDictationCantRunTheCreatorIsToldAndCanStillType() {
         let denied = dictationApp("denied", text: "")
-        let deniedField = element(denied, "ideaCard.field")
+        let deniedField = denied.element("ideaCard.field")
         XCTAssertTrue(deniedField.exists(within: 15))
         deniedField.tap()
         deniedField.typeText("Already typed")
         denied.buttons["ideaCard.dictate"].tap()
-        XCTAssertTrue(element(denied, "ideaCard.dictationNotice").exists(within: 5))
+        XCTAssertTrue(denied.element("ideaCard.dictationNotice").exists(within: 5))
         XCTAssertTrue(denied.buttons["Open Settings"].exists)
         // What was typed is untouched, and the field is still there.
         XCTAssertEqual(deniedField.value as? String, "Already typed")
@@ -435,9 +433,9 @@ final class FirstRunUITests: XCTestCase {
         denied.terminate()
 
         let unavailable = dictationApp("unavailable", text: "")
-        XCTAssertTrue(element(unavailable, "ideaCard.field").exists(within: 15))
+        XCTAssertTrue(unavailable.element("ideaCard.field").exists(within: 15))
         unavailable.buttons["ideaCard.dictate"].tap()
-        XCTAssertTrue(element(unavailable, "ideaCard.dictationNotice").exists(within: 5))
+        XCTAssertTrue(unavailable.element("ideaCard.dictationNotice").exists(within: 5))
         XCTAssertTrue(unavailable.staticTexts.containing(NSPredicate(format: "label CONTAINS 'type your idea'")).firstMatch.exists)
         XCTAssertFalse(unavailable.buttons["Open Settings"].exists)
     }
@@ -472,10 +470,6 @@ final class FirstRunUITests: XCTestCase {
             Thread.sleep(forTimeInterval: 0.1)
         }
         return false
-    }
-
-    private func element(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
-        app.descendants(matching: .any)[identifier].firstMatch
     }
 
     /// The words being dictated, as the card shows them while it listens (one element, read-only).

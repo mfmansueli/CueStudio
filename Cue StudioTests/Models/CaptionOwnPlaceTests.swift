@@ -11,6 +11,7 @@ import Testing
 /// A stretch of caption lines in its own place (E4 D, owner 07/11/2026): drawn there (preview and export draw the same overlays),
 /// the other lines where every caption goes, its translation with it, the split screen's seam not taking it, and saved with the
 /// project.
+@Suite("CaptionOwnPlace")
 struct CaptionOwnPlaceTests {
     private let frame = CGSize(width: 1080, height: 1920)
 

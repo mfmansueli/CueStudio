@@ -80,7 +80,9 @@ destination="$SIMULATOR_DESTINATION"
 case "$mode" in ui | full) workers="${workers:-2}" ;; esac
 plan=(-testPlan Full)
 case "$mode" in
-    fast) plan=(-testPlan Fast) ;;
+    # xcodebuild ignores the plan's skippedTags and skippedTests for these Swift Testing suites (22/11/2026: Fast ran all 147 real
+    # export and media tests), so they are left out here by name.
+    fast) plan=(-testPlan Fast -skip-testing:"Cue StudioTests/RealExports" -skip-testing:"Cue StudioTests/RealMedia") ;;
     smoke) plan=(-testPlan UISmoke) ;;
     unit) extra+=(-only-testing:"Cue StudioTests") ;;
     exports) extra+=(-only-testing:"Cue StudioTests/RealExports") ;;
@@ -182,6 +184,26 @@ for failure in d.get("testFailures", []):
     echo "  result: ${1#"$REPO_ROOT"/}"
 }
 
+# Fails when a test process was started again in the middle of a run (returns 1). A test past its time allowance makes Xcode kill
+# the whole process: the new one runs only what hadn't started, and the tests that were waiting in the old one never run and are
+# counted nowhere above (22/11/2026: a third of the unit tests went missing that way for two weeks, under a summary with one failure).
+relaunches() {
+    [ -f "$1" ] || return 0
+    python3 - "$1" <<'PY'
+import re, sys
+processes = {}
+for line in open(sys.argv[1], errors="replace"):
+    for name, pid in re.findall(r" on '(.+?) \((\d+)\)'", line):
+        processes.setdefault(name, set()).add(pid)
+again = {name: pids for name, pids in processes.items() if len(pids) > 1}
+for name, pids in again.items():
+    print("✘ The test process on %s was started %d times: a test ran past its time allowance and Xcode killed the process." % (name, len(pids)))
+    print("  The tests waiting in it never ran and aren't in the counts above. Fix the test that ran out of time (its failure says")
+    print("  \"exceeded execution time allowance\") and run again.")
+sys.exit(1 if again else 0)
+PY
+}
+
 # A test that runs past its allowance fails at once; without `never` xcodebuild then spends up to 10 minutes on a sysdiagnose.
 # `CUE_TEST_DIAGNOSTICS=on-failure` (or `on-failure`) keeps the crash reports and logs of a device run that dies.
 diagnostics=(-collect-test-diagnostics "${CUE_TEST_DIAGNOSTICS:-never}")
@@ -200,10 +222,12 @@ if [ "$mode" = full ] && [ ${#parallel[@]} -gt 0 ]; then
     xcb "test-full-unit" "${plan[@]}" -destination "$destination" "${diagnostics[@]}" -resultBundlePath "$unit" \
         -only-testing:"Cue StudioTests" ${extra[@]+"${extra[@]}"} "$action" || status=$?
     summarize "$unit"
+    relaunches "$LOGS/test-full-unit.log" || status=1
     ui="$RESULTS/full-ui-$(timestamp).xcresult"
     xcb "test-full-ui" "${plan[@]}" -destination "$destination" "${diagnostics[@]}" -resultBundlePath "$ui" \
         -only-testing:"Cue StudioUITests" "${parallel[@]}" ${extra[@]+"${extra[@]}"} test-without-building || status=$?
     summarize "$ui"
+    relaunches "$LOGS/test-full-ui.log" || status=1
     exit "$status"
 fi
 
@@ -219,4 +243,5 @@ result="$RESULTS/$mode$tag-$(timestamp).xcresult"
 xcb "test-$mode$tag" "${plan[@]}" -destination "$destination" "${diagnostics[@]}" \
     -resultBundlePath "$result" ${parallel[@]+"${parallel[@]}"} ${extra[@]+"${extra[@]}"} "$action" || status=$?
 summarize "$result"
+relaunches "$LOGS/test-$mode$tag.log" || status=1
 exit "$status"

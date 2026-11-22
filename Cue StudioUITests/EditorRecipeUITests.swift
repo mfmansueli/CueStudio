@@ -7,13 +7,18 @@ import XCTest
 
 /// How a professional short-form editor cuts a talking-head take, step by step, done in Quick edit: R1 a TikTok explainer, R4 a
 /// commentary over a screenshot (green screen), R2 a Reels storytime. Each step is an activity with a screenshot and one line,
-/// "DONE: …", "PARTIAL: …" or "GAP: …", with the taps it took; a step the editor has no tool for is said, not failed. The test
-/// fails only when something that exists breaks. Every line is attached (`Recipe report`) and, with
-/// `TEST_RUNNER_CUE_RECIPE_DIR=<folder>` (a folder on the Mac, for the Simulator), written there with a picture of every step.
+/// "DONE: …", "PARTIAL: …" or "GAP: …", with the taps it took; a step the editor has no tool for (GAP) is said, not failed. A
+/// PARTIAL step, where the tool is there but doesn't get the step done, fails the test once every step has run, all of them in
+/// one message, unless it is one of `knownPartial` (what the editor can't do yet, said in the report). Every line is attached
+/// (`Recipe report`) and, with `TEST_RUNNER_CUE_RECIPE_DIR=<folder>` (a folder on the Mac, for the Simulator), written there with a
+/// picture of every step.
+///
+/// Opt-in (`TEST_RUNNER_CUE_RECIPE=1`, or `TEST_RUNNER_CUE_RECIPE_DIR`): about 12 minutes of walking the editor, which the editor's
+/// own suites already cover tool by tool; it is the comparison with how editors work, run when the editor changes.
 ///
 /// Simulator: the demo edit of "3 morning habits" (`-uiTestDemoEdit`, its transcript heard). On the iPhone, one of the creator's
 /// own recordings opened as a copy in memory, from the recording, with no edit (the take, its edit and its draft never change):
-/// `TEST_RUNNER_CUE_REAL_TAKE=<file name in Takes> CUE_DEVICE=<iPhone> scripts/test.sh device-ui EditorRecipeUITests`
+/// `TEST_RUNNER_CUE_RECIPE=1 TEST_RUNNER_CUE_REAL_TAKE=<file name in Takes> CUE_DEVICE=<iPhone> scripts/test.sh device-ui EditorRecipeUITests`
 /// (Settings › Developer › Enable UI Automation on).
 @MainActor
 final class EditorRecipeUITests: XCTestCase {
@@ -25,7 +30,11 @@ final class EditorRecipeUITests: XCTestCase {
     var realTake: String? { ProcessInfo.processInfo.environment["CUE_REAL_TAKE"] }
     var folder: URL? { ProcessInfo.processInfo.environment["CUE_RECIPE_DIR"].map { URL(fileURLWithPath: $0, isDirectory: true) } }
 
-    override func setUp() {
+    override func setUpWithError() throws {
+        let environment = ProcessInfo.processInfo.environment
+        guard environment["CUE_RECIPE"] != nil || environment["CUE_RECIPE_DIR"] != nil else {
+            throw XCTSkip("Opt-in: TEST_RUNNER_CUE_RECIPE=1")
+        }
         continueAfterFailure = false
         // The plans' longest (600 s): on the iPhone, Auto captions and the export of a real take take minutes.
         executionTimeAllowance = 590
@@ -494,7 +503,7 @@ extension EditorRecipeUITests {
         scrub(by: 120)
         let before = seconds(EditorApp.length(app))
         guard tool("freeze") else { return "GAP: no Freeze frame" }
-        let frozen = waitFor(timeout: 20) { self.seconds(EditorApp.length(self.app)) > before + 0.5 }
+        let frozen = waitUntil(20) { self.seconds(EditorApp.length(self.app)) > before + 0.5 }
         let length = seconds(EditorApp.length(app))
         guard frozen else { return "PARTIAL: Freeze frame didn't add time (\(format(before)) s, \(toastText()))" }
         // The playhead goes to the still's start, nothing picked: a tap on it picks it, then its right handle (2 s on), 1 s back.
@@ -562,12 +571,22 @@ extension EditorRecipeUITests {
         backToMain()
     }
 
-    /// Every step's line in one attachment.
+    /// Every step's line in one attachment; then the PARTIAL steps, if any, fail the test together.
+    /// The steps that were PARTIAL on 11/11/2026 for want of a tool the editor doesn't have (zoom keyframes on the main video, a
+    /// rectangle highlight, a 1080p quality choice…), not for a tool that broke. Take one out when the editor gets it done.
+    static let knownPartial: Set<String> = ["R1.4", "R1.7", "R1.11", "R2.1", "R2.2", "R4.3b", "R4.4", "R4.5"]
+
     func finish() {
         let attachment = XCTAttachment(string: lines.joined(separator: "\n"))
         attachment.name = "Recipe report"
         attachment.lifetime = .keepAlways
         add(attachment)
+        let partial = lines.filter { line in
+            line.contains(" — PARTIAL:") && !Self.knownPartial.contains(String(line.prefix { $0 != " " }))
+        }
+        if !partial.isEmpty {
+            XCTFail("\(partial.count) step(s) with the tool there but not done:\n" + partial.joined(separator: "\n"))
+        }
     }
 
     /// A toolbar tool, scrolled to: false when the bar showing has none.
@@ -599,7 +618,7 @@ extension EditorRecipeUITests {
         return !frame.isEmpty && app.windows.firstMatch.frame.contains(CGPoint(x: frame.midX, y: frame.midY))
     }
 
-    func element(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id].firstMatch }
+    func element(_ id: String) -> XCUIElement { app.element(id) }
 
     func label(_ element: XCUIElement) -> String {
         guard element.exists else { return "–" }
@@ -715,7 +734,7 @@ extension EditorRecipeUITests {
     func toastText(within timeout: TimeInterval = 0) -> String {
         let toasts = app.descendants(matching: .any).matching(identifier: "toast")
         var toast: XCUIElement?
-        _ = waitFor(timeout: timeout) {
+        _ = waitUntil(timeout) {
             toast = toasts.allElementsBoundByIndex.first(where: onScreen)
             return toast != nil
         }
@@ -727,15 +746,6 @@ extension EditorRecipeUITests {
         guard let folder else { return }
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try? app.debugDescription.write(to: folder.appending(path: "\(name).txt"), atomically: true, encoding: .utf8)
-    }
-
-    func waitFor(timeout: TimeInterval, _ condition: () -> Bool) -> Bool {
-        let deadline = Date().addingTimeInterval(timeout)
-        while Date() < deadline {
-            if condition() { return true }
-            Thread.sleep(forTimeInterval: 0.2)
-        }
-        return condition()
     }
 
     /// A text field's words replaced by `text`.

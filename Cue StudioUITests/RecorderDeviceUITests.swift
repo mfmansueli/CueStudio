@@ -27,7 +27,7 @@ final class RecorderDeviceUITests: XCTestCase {
         app.buttons["prompter.aspectButton"].tap()
         XCTAssertTrue(app.buttons["destination.youtube"].exists(within: 5))
         app.buttons["destination.youtube"].tap()
-        XCTAssertTrue(element(app, "prompter.recommendationCard").exists(within: 5))
+        XCTAssertTrue(app.element("prompter.recommendationCard").exists(within: 5))
         attach(app, "d02 recommendation for YouTube")
         app.buttons["prompter.useRecommendedButton"].tap()
         XCTAssertTrue((app.buttons["prompter.setupButton"].value as? String ?? "").contains("16:9"))
@@ -43,7 +43,7 @@ final class RecorderDeviceUITests: XCTestCase {
         app.buttons["display.doneButton"].tap()
         XCTAssertTrue(app.buttons["prompter.audioInputButton"].exists(within: 5))
         app.buttons["prompter.audioInputButton"].tap()
-        XCTAssertTrue(element(app, "audioInput.list").exists(within: 5))
+        XCTAssertTrue(app.element("audioInput.list").exists(within: 5))
         attach(app, "d05 microphones")
         app.buttons["sheet.closeButton"].firstMatch.tap()
         app.buttons["prompter.closeButton"].tap()
@@ -61,7 +61,7 @@ final class RecorderDeviceUITests: XCTestCase {
         if app.buttons["prompter.keepSetupButton"].exists(within: 3) { app.buttons["prompter.keepSetupButton"].tap() }
         let shutter = app.buttons["prompter.recordButton"]
         shutter.tap()
-        XCTAssertTrue(element(app, "prompter.recordingBadge").exists(within: 10), "The take didn't start")
+        XCTAssertTrue(app.element("prompter.recordingBadge").exists(within: 10), "The take didn't start")
         sleep(4)
         shutter.tap()
         if app.buttons["prompter.stopAnywayButton"].exists(within: 2) { app.buttons["prompter.stopAnywayButton"].tap() }
@@ -90,18 +90,6 @@ final class RecorderDeviceUITests: XCTestCase {
         XCTAssertTrue(app.buttons["prompter.recordButton"].exists(within: 15), "The recorder didn't open")
         // The camera running (its message gone).
         sleep(3)
-    }
-
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
-
-    private func allowSystemAlerts() {
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        for label in ["Allow", "OK", "Allow While Using App", "Permitir", "Ok"] {
-            let button = springboard.buttons[label]
-            if button.exists(within: 1) { button.tap() }
-        }
     }
 
     /// The picture and the hierarchy, kept in the result bundle.

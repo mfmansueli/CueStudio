@@ -11,6 +11,7 @@ import Testing
 /// creator marked words; a suggestion taken away never comes back on its own; off takes away only the suggestions; one undo step
 /// each; the marks keep what they are through a correction, a split and a join, and in the saved project.
 @MainActor
+@Suite("QuickEditSuggestEmphasis")
 struct QuickEditSuggestEmphasisTests {
     private struct Scenario {
         let viewModel: QuickEditViewModel

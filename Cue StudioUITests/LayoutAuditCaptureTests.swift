@@ -338,7 +338,7 @@ final class LayoutAuditCaptureTests: XCTestCase {
     }
 
     private func morningHabits(_ app: XCUIApplication) -> XCUIElement? {
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS '3 morning habits'")).firstMatch
+        let row = app.takeRow()
         guard row.exists(within: 15) else { miss("takes.video 3 morning habits"); return nil }
         return row
     }

@@ -26,7 +26,8 @@ struct PrompterViewModelTests {
 
     private func makeScenario(
         script: Script? = TestData.script(), mode: PrompterMode = .selfie,
-        monetization: Bool = true, prompter: PrompterSettings = Self.steady, appLanguage: String? = nil
+        monetization: Bool = true, prompter: PrompterSettings = Self.steady, appLanguage: String? = nil,
+        countdownTick: Duration = .seconds(1)
     ) -> Scenario {
         let defaults = TestDefaults()
         let library = ScriptLibraryService(repository: FakeScriptRepository(scripts: script.map { [$0] } ?? []))
@@ -50,7 +51,7 @@ struct PrompterViewModelTests {
             launch: PrompterLaunch(scriptID: script?.id, mode: mode),
             library: library, takes: takes, preferences: preferences, profile: profile, rules: TestData.rulesService(),
             camera: camera, audio: audio, microphones: microphones, speech: speech, languages: languages,
-            remote: RemoteControlService(transport: remote), toast: toast
+            remote: RemoteControlService(transport: remote), toast: toast, countdownTick: countdownTick
         )
         return Scenario(
             viewModel: viewModel, camera: camera, audio: audio, speech: speech, takes: takes,
@@ -79,9 +80,10 @@ struct PrompterViewModelTests {
         return scenario
     }
 
-    /// Lets the tasks the view model started catch up (the transcript reaching the tracker).
-    private func settle() async {
-        for _ in 0..<50 { await Task.yield() }
+    /// Waits for the transcript just said to reach the tracker: while the text plays, each one heard leaves an alignment sample, whether
+    /// or not its words are in the script.
+    private func heard(_ scenario: Scenario) async {
+        await Wait.until { scenario.viewModel.voiceMetrics.alignment.count == 1 }
     }
 
     /// A few seconds of display frames.
@@ -198,6 +200,21 @@ struct PrompterViewModelTests {
         #expect(scenario.camera.recordingsStarted == 0)
     }
 
+    /// The countdown that runs to its end starts the take, with the text playing and the numbers gone.
+    @Test func aCountdownThatEndsStartsTheTake() async {
+        let scenario = makeScenario(countdownTick: .milliseconds(20))
+        defer { scenario.defaults.tearDown() }
+        scenario.preferences.camera.countdown = .three
+        await scenario.viewModel.recordButtonTapped()
+        #expect(scenario.viewModel.countdown == 3)
+        #expect(scenario.camera.recordingsStarted == 0)
+        await Wait.until { scenario.viewModel.isRecording }
+        #expect(scenario.camera.recordingsStarted == 1)
+        #expect(scenario.viewModel.countdown == nil)
+        #expect(scenario.viewModel.isPlaying)
+        await scenario.viewModel.disappear()
+    }
+
     /// A9: leaving Cue (Home, a call, Siri) during the countdown stops it, and coming back doesn't start the take.
     @Test func leavingCueDuringTheCountdownStopsIt() async {
         let scenario = makeScenario()
@@ -209,6 +226,8 @@ struct PrompterViewModelTests {
         #expect(scenario.viewModel.countdown == nil)
         scenario.viewModel.sceneChanged(isActive: true)
         try? await Task.sleep(for: .milliseconds(1200))
+        // A countdown still running would have ticked to 2 by now (a tick is a real second).
+        #expect(scenario.viewModel.countdown == nil)
         #expect(scenario.camera.recordingsStarted == 0)
         #expect(!scenario.viewModel.isRecording)
     }
@@ -409,7 +428,7 @@ struct PrompterViewModelTests {
         defer { scenario.defaults.tearDown() }
         scenario.viewModel.play()
         scenario.speech.say("one two three four")
-        await settle()
+        await heard(scenario)
         runFrames(scenario.viewModel)
         // The next word to read opens the second paragraph.
         #expect(scenario.viewModel.engine.offset == 150)
@@ -421,7 +440,7 @@ struct PrompterViewModelTests {
         defer { scenario.defaults.tearDown() }
         scenario.viewModel.play()
         scenario.speech.say("hold on let me fix the light")
-        await settle()
+        await heard(scenario)
         runFrames(scenario.viewModel)
         #expect(scenario.viewModel.engine.offset == 0)
         await scenario.viewModel.disappear()
@@ -432,7 +451,7 @@ struct PrompterViewModelTests {
         defer { scenario.defaults.tearDown() }
         scenario.viewModel.play()
         scenario.speech.say("one two three four five six seven eight")
-        await settle()
+        await heard(scenario)
         runFrames(scenario.viewModel)
         #expect(scenario.viewModel.engine.isAtEnd)
         #expect(!scenario.viewModel.isPlaying)
@@ -471,7 +490,8 @@ struct PrompterViewModelTests {
         scenario.viewModel.session.prompter.scrollMode = .voice
         scenario.viewModel.scrollModeChanged()
         await Wait.until { scenario.speech.startCount > 0 }
-        await settle()
+        // Nothing to wait for: the claim is that it never starts following.
+        try? await Task.sleep(for: .milliseconds(100))
         #expect(!scenario.viewModel.followsSpeech)
         await scenario.viewModel.disappear()
     }

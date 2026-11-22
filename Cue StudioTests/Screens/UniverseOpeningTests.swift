@@ -8,6 +8,7 @@ import Testing
 
 /// Your universe builds itself as it opens: YOU first, then the orbits, the videos flying out one after the other, the planets born at the end
 /// of their lights, the newest star last; everything in place by the end.
+@Suite("UniverseOpening")
 struct UniverseOpeningTests {
     @Test func youIsBornWhiteHotAndCoolsToItsColour() {
         #expect(UniverseOpening.core.pose(at: 0).opacity == 0)

@@ -131,8 +131,7 @@ struct IdeaSuggestionServiceTests {
         #expect(rig.writer.suggestionRequests.count == 1)
         // Six ideas, one shown: one tap and four are left, fewer than two batches' worth: the next six are on their way.
         rig.service.another()
-        while rig.writer.suggestionRequests.count < 2 { await Task.yield() }
-        while rig.service.isRefilling { await Task.yield() }
+        await Wait.until { rig.writer.suggestionRequests.count >= 2 && !rig.service.isRefilling }
         #expect(rig.service.pool.count == 12)
     }
 
@@ -270,7 +269,7 @@ struct IdeaSuggestionServiceTests {
         rig.service.another()
         #expect(rig.service.isWaiting)
         #expect(rig.service.current?.title == "First 4", "the last one stays while the next come")
-        while rig.service.isWaiting { await Task.yield() }
+        await Wait.until { !rig.service.isWaiting }
         #expect(rig.service.current?.title == "Second 1")
     }
 

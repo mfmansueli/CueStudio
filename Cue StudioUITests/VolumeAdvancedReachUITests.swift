@@ -16,13 +16,6 @@ final class VolumeAdvancedReachUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    /// Whether `element` sits whole inside the open Volume panel.
-    private func isWhole(_ element: XCUIElement) -> Bool {
-        let panel = app.descendants(matching: .any)["edit.panel.volume"].frame
-        let frame = element.frame
-        return element.exists && frame.minY >= panel.minY && frame.maxY <= panel.maxY && frame.height > 20
-    }
-
     func testAClipsFadesShowWholeOnceAdvancedOpens() {
         app = EditorApp.open(demo: true)
         EditorApp.mainTrack(app, at: 0.5).tap()
@@ -61,5 +54,14 @@ final class VolumeAdvancedReachUITests: XCTestCase {
         for _ in 0..<4 where !isWhole(fadeIn) { panel.swipeDown(velocity: .slow) }
         XCTAssertTrue(isWhole(fadeIn), "The music's Fade in can't be scrolled whole into the panel: \(fadeIn.frame)")
         EditorApp.capture(app, "volume-music-advanced-reach")
+    }
+
+    // MARK: - Helpers
+
+    /// Whether `element` sits whole inside the open Volume panel.
+    private func isWhole(_ element: XCUIElement) -> Bool {
+        let panel = app.descendants(matching: .any)["edit.panel.volume"].frame
+        let frame = element.frame
+        return element.exists && frame.minY >= panel.minY && frame.maxY <= panel.maxY && frame.height > 20
     }
 }

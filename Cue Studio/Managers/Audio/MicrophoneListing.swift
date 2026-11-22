@@ -12,4 +12,6 @@ protocol MicrophoneListing: AnyObject {
     /// The input the audio comes from (or will, once the session reports it).
     var inputInUse: MicrophoneOption? { get }
     func refreshInputs()
+    /// Records from `id`; nil is Automatic.
+    func select(_ id: String?)
 }

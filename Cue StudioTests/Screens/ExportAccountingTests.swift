@@ -699,7 +699,7 @@ struct ExportAccountingTests {
         try FileManager.default.removeItem(at: scenario.ledger.fileURL(of: operation))
         scenario.viewModel.share(video)
         // Let the re-export task finish.
-        for _ in 0..<50 where scenario.viewModel.activity == nil { try await Task.sleep(for: .milliseconds(20)) }
+        await Wait.until { scenario.viewModel.activity != nil }
         let share = try #require(scenario.viewModel.activity)
         scenario.viewModel.activityFinished(.completed(activityType: airDrop), for: share)
         #expect(scenario.exporter.exports.count == 2)

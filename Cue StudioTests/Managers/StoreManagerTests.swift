@@ -17,7 +17,7 @@ struct StoreManagerTests {
     /// A clean test store: nothing bought, no dialogs. The configuration is the one the scheme uses (`Fixtures/CueStudio.storekit`,
     /// in this bundle: the Simulator can't read the project's folder).
     private func session() throws -> SKTestSession {
-        let url = try #require(Bundle(for: FakeExportCountStore.self).url(forResource: "CueStudio", withExtension: "storekit"))
+        let url = try TestBundle.url("CueStudio", "storekit")
         let session = try SKTestSession(contentsOf: url)
         session.resetToDefaultState()
         session.clearTransactions()
@@ -72,12 +72,16 @@ struct StoreManagerTests {
         #expect(store.renewalDate != nil)
     }
 
+    /// Pro first (the test store has settled the purchase), then the expiry takes it away: a tier read before the purchase
+    /// settled would say free too.
     @Test func anExpiredSubscriptionIsFreeAgain() async throws {
         let session = try session()
         await nothingOwned()
         try await session.buyProduct(identifier: ProPlan.monthly.productID)
-        try session.expireSubscription(productIdentifier: ProPlan.monthly.productID)
         let store = StoreManager()
+        await refresh(store, until: .subscriber)
+        #expect(store.tier == .subscriber, "Pro before the expiry")
+        try session.expireSubscription(productIdentifier: ProPlan.monthly.productID)
         await refresh(store, until: .free)
         #expect(store.tier == .free)
         #expect(store.activePlan == nil)
@@ -87,10 +91,13 @@ struct StoreManagerTests {
         let session = try session()
         await nothingOwned()
         let bought = try await session.buyProduct(identifier: ProPlan.annual.productID)
-        try session.refundTransaction(identifier: UInt(bought.id))
         let store = StoreManager()
+        await refresh(store, until: .subscriber)
+        #expect(store.tier == .subscriber, "Pro before the refund")
+        try session.refundTransaction(identifier: UInt(bought.id))
         await refresh(store, until: .free)
         #expect(store.tier == .free)
+        #expect(store.activePlan == nil)
     }
 
     /// The renewal's payment failed and Apple retries it: the creator keeps Pro meanwhile.
@@ -105,5 +112,42 @@ struct StoreManagerTests {
         await refresh(store, until: .subscriber)
         #expect(store.tier == .subscriber)
         #expect(store.activePlan == .monthly)
+    }
+
+    // MARK: - What the paywall calls
+
+    // `Product.purchase()` itself isn't run here: in the unit tests' empty host it waits for a window to confirm in and never
+    // returns (tried 22/11/2026: a plain purchase and Ask to Buy each ran past two minutes). The store's own `buyProduct` stands in
+    // for the creator's purchase above. The paywall's Buy, end to end, has no automated test yet (the UI tests open the paywall and
+    // Restore, but don't buy).
+
+    /// Buy before the prices came (a launch offline): it says the App Store can't be reached and buys nothing.
+    @Test func buyingBeforeThePricesCameSaysTheStoreIsOutOfReach() async throws {
+        let session = try session()
+        await nothingOwned()
+        let store = StoreManager()
+        let unlocked = await store.purchase(.monthly)
+        #expect(!unlocked)
+        #expect(store.errorMessage == "Can't reach the App Store")
+        #expect(store.tier == .free)
+        #expect(session.allTransactions().isEmpty, "nothing was bought")
+    }
+
+    /// Restore when the App Store can't be asked: with nothing bought it says it failed (never "No purchases"); with Pro already on
+    /// the iPhone, Pro is back all the same. The test store reports a simulated network error as `systemError`, not the network
+    /// error a real one is, so which words are said is `StoreErrorMessageTests`' to check.
+    @Test func restoringOfflineSaysWhyUnlessProIsAlreadyHere() async throws {
+        let session = try session()
+        await nothingOwned()
+        try await session.setSimulatedError(.generic(.networkError(URLError(.notConnectedToInternet))), forAPI: .appStoreSync)
+        let store = StoreManager()
+        let withNothing = await store.restore()
+        try await session.buyProduct(identifier: ProPlan.annual.productID)
+        await refresh(store, until: .subscriber)
+        let withPro = await store.restore()
+        try await session.setSimulatedError(nil, forAPI: .appStoreSync)
+        if case .failed = withNothing {} else { Issue.record("With nothing bought and no App Store, restore said \(withNothing)") }
+        #expect(withPro == .restored)
+        #expect(store.tier == .subscriber)
     }
 }

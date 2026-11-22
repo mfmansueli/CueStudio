@@ -481,9 +481,18 @@ struct OwnProfileStatusServiceTests {
   espera pelo relógio até 30 s, registrando a falha onde o teste esperou. Nunca um número fixo de `Task.yield()`
   nem um `sleep` para esperar algo acontecer (com a suíte em paralelo eles acabam antes); `sleep` só para provar
   que algo **não** acontece durante um tempo.
-- Suites que exportam vídeo de verdade ficam dentro de `RealExports` (`extension RealExports { @Suite … }`): elas se
-  revezam no encoder enquanto o resto roda em paralelo, e o plano Fast as deixa de fora (tag `.realExports`,
-  `Support/TestTags.swift`). Uma tag nova que um plano filtra vai nesse arquivo e no `.xctestplan`.
+- Suites que exportam vídeo de verdade ficam dentro de `RealExports` (`extension RealExports { @Suite … }`), e as que
+  abrem o editor numa gravação real, codificam vídeo ou rodam o Vision nele ficam dentro de `RealMedia`: elas se revezam
+  no encoder enquanto o resto roda em paralelo, e o `scripts/test.sh fast` as deixa de fora **pelo nome do contêiner**
+  (`-skip-testing`: o xcodebuild ignora o `skippedTags` e o `skippedTests` do `.xctestplan` para essas suítes do Swift Testing,
+  medido em 22/11/2026; o plano Fast lista as tags só para o Xcode). Um contêiner novo que o Fast deve pular entra no
+  `-skip-testing` do modo `fast` do script.
+- **Nenhum teste pode estourar o tempo.** Um teste que passa do limite (`.timeLimit` ou os 300 s do plano) faz o Xcode
+  matar o processo inteiro: o novo processo roda só o que não tinha começado, e os testes que esperavam no antigo somem
+  sem passar, falhar nem pular. O `scripts/test.sh` acusa esse relançamento como falha. Por isso: nada de laço sem fim
+  (`while !x { await Task.yield() }`); `Wait.until` em vez de um número de quadros ou de voltas; um `.timeLimit` só com folga
+  para a suíte inteira em paralelo (um teste que leva 4 s sozinho pode levar 60 s nela); e um teste que depende do ambiente
+  (rede local, aparelho) se cancela como não validado quando ele falta, em vez de esperar.
 - Os testes de unidade rodam dentro do app, que nesse caso abre uma janela vazia (`TestHost`): sem `AppServices`,
   TipKit nem céu. Cada teste monta o que precisa com fakes.
 

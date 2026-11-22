@@ -9,6 +9,7 @@ import Testing
 /// The music's level said in one unit (E4 audio, owner 07/11/2026): percents of its own file, as Volume's slider, while someone
 /// talks and in the pauses; the same words in Volume and in a kit's Editing.
 @MainActor
+@Suite("MusicLevelsText")
 struct MusicLevelsTextTests {
     @Test func theLevelUnderTheVoiceIsThePercentTheSliderWouldShow() {
         #expect(AudioViewModel.musicLevels(volume: 0.4, duck: .standard) == "While you talk and in pauses: 10%")

@@ -13,16 +13,6 @@ final class RealScriptDurationDeviceUITests: XCTestCase {
 
     private var policy: String { ProcessInfo.processInfo.environment["CUE_DURATION_UI_POLICY"] ?? "informative" }
 
-    private func launch() -> XCUIApplication {
-        var arguments = ["-uiTestPCCGeneration", "-uiTestScriptLanguage", "pt-BR", "-uiTestTopics", "custom:Gravação com luz natural"]
-        if policy == "informative" { arguments.append("-uiTestInformativeDuration") }
-        let app = CueApp.launch(seeded: true, pro: true, ai: .appleIntelligence, appLanguage: "en", extraArguments: arguments)
-        if app.pageBackButton.exists(within: 3) { app.pageBackButton.tap() }
-        let scripts = app.cueTabBar.buttons["Scripts"]
-        if scripts.exists { scripts.tap() }
-        return app
-    }
-
     func testGenerateFromTheActualScriptCard() throws {
         let app = launch()
         let prompt = "Explique três ajustes para gravar com uma janela. Dê um jeito de conferir cada um. Sem pedir para seguir."
@@ -51,6 +41,18 @@ final class RealScriptDurationDeviceUITests: XCTestCase {
         write.tap()
         let text = try finishedText(in: app)
         try keep(app, fields: ["entry": "find-inspiration", "subject": title, "angle": angleText, "opening": openingText, "text": text])
+    }
+
+    // MARK: - Helpers
+
+    private func launch() -> XCUIApplication {
+        var arguments = ["-uiTestPCCGeneration", "-uiTestScriptLanguage", "pt-BR", "-uiTestTopics", "custom:Gravação com luz natural"]
+        if policy == "informative" { arguments.append("-uiTestInformativeDuration") }
+        let app = CueApp.launch(seeded: true, pro: true, ai: .appleIntelligence, appLanguage: "en", extraArguments: arguments)
+        if app.pageBackButton.exists(within: 3) { app.pageBackButton.tap() }
+        let scripts = app.cueTabBar.buttons["Scripts"]
+        if scripts.exists { scripts.tap() }
+        return app
     }
 
     private func finishedText(in app: XCUIApplication) throws -> String {

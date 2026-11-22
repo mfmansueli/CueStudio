@@ -14,30 +14,12 @@ final class UltraAIUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
-
-    private func text(_ app: XCUIApplication, containing words: String) -> XCUIElement {
-        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
-    }
-
-    private func pickUltra(_ app: XCUIApplication) {
-        let chip = app.buttons["ideaCard.writerChip"]
-        XCTAssertTrue(chip.exists(within: 15), "No writer chip where Ultra AI is offered")
-        chip.tap()
-        // "Ultra AI · 3 of 3 free left": the menu says how many are left.
-        let option = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ultra AI")).firstMatch
-        XCTAssertTrue(option.exists(within: 5), "The writer menu has no Ultra AI")
-        option.tap()
-    }
-
     /// Picking Ultra AI shows the disclosure first; allowing it puts the chip on Ultra AI, and the idea is drafted under a star that says so,
     /// into a page whose fact-check reminder names Ultra AI.
     func testTheDocksUltraAsksFirstThenWritesTheScript() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra", "-uiTestStarTransition"])
         pickUltra(app)
-        XCTAssertTrue(element(app, "ultra.consent").exists(within: 5), "Ultra AI was picked without asking")
+        XCTAssertTrue(app.element("ultra.consent").exists(within: 5), "Ultra AI was picked without asking")
         XCTAssertTrue(text(app, containing: "Anthropic").exists, "The disclosure doesn’t say who processes the request")
         let allow = app.buttons["ultra.consent.allow"]
         app.scroll(to: allow)
@@ -45,15 +27,15 @@ final class UltraAIUITests: XCTestCase {
         let chip = app.buttons["ideaCard.writerChip"]
         XCTAssertTrue(chip.exists(within: 5))
         XCTAssertTrue(chip.matches(NSPredicate(format: "label CONTAINS %@", "Ultra AI"), within: 5))
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         field.tap()
         field.typeText("Why I stopped buying bottled water")
         app.buttons["ideaCard.submit"].tap()
         XCTAssertTrue(text(app, containing: "Drafting with Ultra AI").exists(within: 5), "The star doesn't say Ultra AI")
-        XCTAssertTrue(element(app, "page.editor").exists(within: 20), "No page written by Ultra AI")
+        XCTAssertTrue(app.element("page.editor").exists(within: 20), "No page written by Ultra AI")
         XCTAssertTrue(text(app, containing: "Ultra AI can get facts wrong").exists(within: 5), "No Ultra AI fact-check reminder")
         // The words reach the editor as they are revealed: its value has them once the page has settled.
-        let editor = element(app, "page.editor")
+        let editor = app.element("page.editor")
         XCTAssertTrue(editor.matches(NSPredicate(format: "value CONTAINS %@", "Ultra polished opening"), within: 10))
         XCTAssertFalse(text(app, containing: "Gemini").exists, "The brand of the model is on screen")
     }
@@ -63,12 +45,12 @@ final class UltraAIUITests: XCTestCase {
     func testEveryTouchUpOnAnUltraScriptIsAppleIntelligences() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra", "-uiTestUltraAllowed"])
         pickUltra(app)
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 5))
         field.tap()
         field.typeText("Why I stopped buying bottled water")
         app.buttons["ideaCard.submit"].tap()
-        let editor = element(app, "page.editor")
+        let editor = app.element("page.editor")
         XCTAssertTrue(editor.exists(within: 20), "No page written by Ultra AI")
         XCTAssertTrue(editor.matches(NSPredicate(format: "value CONTAINS %@", "Ultra polished opening"), within: 10))
         let improve = app.buttons["page.improveButton"]
@@ -88,15 +70,15 @@ final class UltraAIUITests: XCTestCase {
     func testTheLengthBarSaysAnUltraScriptIsPastTheIdealAndFitsIt() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra", "-uiTestUltraAllowed", "-uiTestUltraLong"])
         pickUltra(app)
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 5))
         field.tap()
         field.typeText("Why I stopped buying bottled water")
         app.buttons["ideaCard.submit"].tap()
-        let editor = element(app, "page.editor")
+        let editor = app.element("page.editor")
         XCTAssertTrue(editor.exists(within: 20), "No page written by Ultra AI")
         XCTAssertTrue(editor.matches(NSPredicate(format: "value CONTAINS %@", "Ultra long paragraph"), within: 15))
-        let past = element(app, "page.lengthBar.past")
+        let past = app.element("page.lengthBar.past")
         XCTAssertTrue(past.exists(within: 5), "The length bar doesn't say the script is past the ideal")
         XCTAssertTrue(past.label.contains("TikTok"), "The line doesn't name the platform: \(past.label)")
         let fit = app.buttons["page.lengthBar.fit"]
@@ -120,13 +102,13 @@ final class UltraAIUITests: XCTestCase {
         let settings = app.cueTabBar.buttons["Settings"]
         XCTAssertTrue(settings.exists(within: 10))
         settings.tap()
-        let privacy = element(app, "settings.privacy")
+        let privacy = app.element("settings.privacy")
         app.scroll(to: privacy)
         privacy.tap()
-        let detail = element(app, "privacy.ultraDetail")
+        let detail = app.element("privacy.ultraDetail")
         app.scroll(to: detail)
         detail.tap()
-        XCTAssertTrue(element(app, "privacy.ultraDetail.screen").exists(within: 5))
+        XCTAssertTrue(app.element("privacy.ultraDetail.screen").exists(within: 5))
         XCTAssertTrue(text(app, containing: "The draft between writing steps").exists, "The draft isn't listed as sent")
         // Fit to time on the page is Apple Intelligence's: nothing the creator edits goes back to Ultra AI.
         XCTAssertFalse(text(app, containing: "With Fit to time").exists, "Fit to time is listed as sent, but it never goes to Ultra AI")
@@ -135,10 +117,10 @@ final class UltraAIUITests: XCTestCase {
         app.scroll(to: training)
         XCTAssertTrue(training.exists, "What Anthropic does with it is missing")
         XCTAssertTrue(text(app, containing: "up to 2 years").exists, "Anthropic's longer retention of a flagged request is missing")
-        let requests = element(app, "privacy.ultraRequests")
+        let requests = app.element("privacy.ultraRequests")
         app.scroll(to: requests)
         requests.tap()
-        XCTAssertTrue(element(app, "ultra.payload.draft").exists(within: 5), "The requests aren't shown word for word")
+        XCTAssertTrue(app.element("ultra.payload.draft").exists(within: 5), "The requests aren't shown word for word")
         XCTAssertFalse(text(app, containing: "Gemini").exists, "The brand of the model is on screen")
     }
 
@@ -146,27 +128,27 @@ final class UltraAIUITests: XCTestCase {
     /// and allowing it puts the chip on Ultra AI and ends the invitation.
     func testTheInvitationAsksFirstThenPicksUltra() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra", "-uiTestUltraInvite"])
-        XCTAssertTrue(element(app, "ultra.invite").exists(within: 15), "No invitation on the dock after the AI was used")
+        XCTAssertTrue(app.element("ultra.invite").exists(within: 15), "No invitation on the dock after the AI was used")
         XCTAssertTrue(text(app, containing: "3 free scripts").exists, "The invitation doesn't say the scripts are free")
         app.buttons["ultra.invite.try"].tap()
-        XCTAssertTrue(element(app, "ultra.consent").exists(within: 5), "Ultra AI was tried without asking")
+        XCTAssertTrue(app.element("ultra.consent").exists(within: 5), "Ultra AI was tried without asking")
         XCTAssertTrue(text(app, containing: "Your first 3 scripts are free.").exists, "The permission doesn't say what is free")
         let allow = app.buttons["ultra.consent.allow"]
         app.scroll(to: allow)
         allow.tap()
         let chip = app.buttons["ideaCard.writerChip"]
         XCTAssertTrue(chip.matches(NSPredicate(format: "label CONTAINS %@", "Ultra AI"), within: 5))
-        XCTAssertTrue(element(app, "ultra.invite").isGone(within: 5), "The invitation stayed once Ultra AI was allowed")
+        XCTAssertTrue(app.element("ultra.invite").isGone(within: 5), "The invitation stayed once Ultra AI was allowed")
     }
 
     /// Closed on the dock, the invitation is gone from Find inspiration too: its "Draft with Ultra AI" no longer says the scripts are free.
     func testClosingTheInvitationClosesItEverywhere() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra", "-uiTestUltraInvite", "-uiTestTopics", "food"])
-        XCTAssertTrue(element(app, "ultra.invite").exists(within: 15))
+        XCTAssertTrue(app.element("ultra.invite").exists(within: 15))
         app.buttons["ultra.invite.close"].tap()
-        XCTAssertTrue(element(app, "ultra.invite").isGone(within: 5), "The invitation didn't close")
+        XCTAssertTrue(app.element("ultra.invite").isGone(within: 5), "The invitation didn't close")
         app.buttons["ideaCard.inspirationButton"].tap()
-        XCTAssertTrue(element(app, "inspiration.card.title").exists(within: 10))
+        XCTAssertTrue(app.element("inspiration.card.title").exists(within: 10))
         let ultra = app.buttons["inspiration.writeUltra"]
         XCTAssertTrue(ultra.exists(within: 5))
         XCTAssertFalse(ultra.label.contains("free"), "Closed on the dock, the invitation is still in Find inspiration: \(ultra.label)")
@@ -178,22 +160,22 @@ final class UltraAIUITests: XCTestCase {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra", "-uiTestUltraInvite", "-uiTestTopics", "food"])
         XCTAssertTrue(app.buttons["ideaCard.inspirationButton"].exists(within: 15))
         app.buttons["ideaCard.inspirationButton"].tap()
-        let title = element(app, "inspiration.card.title")
+        let title = app.element("inspiration.card.title")
         XCTAssertTrue(title.exists(within: 10))
         // The dock's own line stays under the sheet; the sheet has no card of its own.
-        let sheet = element(app, "inspiration.sheet")
+        let sheet = app.element("inspiration.sheet")
         XCTAssertFalse(sheet.descendants(matching: .any)["ultra.invite"].exists, "The invitation's card is back in Find inspiration")
         let ultra = app.buttons["inspiration.writeUltra"]
         XCTAssertTrue(ultra.exists(within: 5))
         XCTAssertTrue(ultra.label.contains("3 free"), "The Ultra AI action doesn't say the first scripts are free: \(ultra.label)")
         // The idea ends above "Start with it", whatever the invitation.
-        let card = element(app, "inspiration.card")
+        let card = app.element("inspiration.card")
         let use = app.buttons["inspiration.use"]
         XCTAssertTrue(card.exists)
         XCTAssertLessThanOrEqual(card.frame.maxY, use.frame.minY, "The idea runs under the actions")
         XCTAssertLessThanOrEqual(title.frame.maxY, use.frame.minY, "The idea's title is under the actions")
         ultra.tap()
-        XCTAssertTrue(element(app, "ultra.consent").exists(within: 5), "Ultra AI was tried without asking")
+        XCTAssertTrue(app.element("ultra.consent").exists(within: 5), "Ultra AI was tried without asking")
     }
 
     /// With the free scripts used up, picking Ultra AI offers Cue Pro (its own calm Pro), and the chip stays on Apple
@@ -215,7 +197,7 @@ final class UltraAIUITests: XCTestCase {
     func testSayingNoKeepsAppleIntelligence() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra"])
         pickUltra(app)
-        XCTAssertTrue(element(app, "ultra.consent").exists(within: 5))
+        XCTAssertTrue(app.element("ultra.consent").exists(within: 5))
         let decline = app.buttons["ultra.consent.decline"]
         app.scroll(to: decline)
         decline.tap()
@@ -231,23 +213,23 @@ final class UltraAIUITests: XCTestCase {
         let settings = app.cueTabBar.buttons["Settings"]
         XCTAssertTrue(settings.exists(within: 15))
         settings.tap()
-        let privacy = element(app, "settings.privacy")
+        let privacy = app.element("settings.privacy")
         app.scroll(to: privacy)
         privacy.tap()
         let ultraSwitch = app.switches["privacy.ultra"]
         XCTAssertTrue(ultraSwitch.exists(within: 5))
         XCTAssertEqual(ultraSwitch.value as? String, "1")
-        let delete = element(app, "settings.deleteData")
+        let delete = app.element("settings.deleteData")
         app.scroll(to: delete)
         delete.tap()
-        XCTAssertTrue(element(app, "actionSheet.note").exists(within: 5), "The confirmation doesn't say what can't be called back")
+        XCTAssertTrue(app.element("actionSheet.note").exists(within: 5), "The confirmation doesn't say what can't be called back")
         XCTAssertTrue(text(app, containing: "within 30 days").exists && text(app, containing: "up to 2 years").exists)
         app.buttons["privacy.confirmDelete"].firstMatch.tap()
         app.scroll(to: ultraSwitch)
         XCTAssertTrue(ultraSwitch.matches(NSPredicate(format: "value == '0'"), within: 5), "Ultra AI is still allowed after deleting the data")
         app.cueTabBar.buttons["Scripts"].tap()
         pickUltra(app)
-        XCTAssertTrue(element(app, "ultra.consent").exists(within: 5), "Ultra AI was picked without asking again")
+        XCTAssertTrue(app.element("ultra.consent").exists(within: 5), "Ultra AI was picked without asking again")
     }
 
     /// Find inspiration's "Draft with Ultra AI": the card's idea is written by Ultra AI, and the dock's own draft is untouched.
@@ -257,9 +239,9 @@ final class UltraAIUITests: XCTestCase {
         app.buttons["ideaCard.inspirationButton"].tap()
         let ultra = app.buttons["inspiration.writeUltra"]
         XCTAssertTrue(ultra.exists(within: 5), "No Ultra AI button where Ultra AI is offered")
-        XCTAssertTrue(element(app, "inspiration.card.title").exists(within: 10))
+        XCTAssertTrue(app.element("inspiration.card.title").exists(within: 10))
         ultra.tap()
-        XCTAssertTrue(element(app, "page.editor").exists(within: 20), "No page written from the idea")
+        XCTAssertTrue(app.element("page.editor").exists(within: 20), "No page written from the idea")
         XCTAssertTrue(text(app, containing: "Ultra AI can get facts wrong").exists(within: 5))
     }
 
@@ -287,19 +269,19 @@ final class UltraAIUITests: XCTestCase {
         }
         var app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra", "-uiTestStarTransition", "-uiTestUltraSlow", "-uiTestTopics", "food"])
         pickUltra(app)
-        XCTAssertTrue(element(app, "ultra.consent").exists(within: 5))
+        XCTAssertTrue(app.element("ultra.consent").exists(within: 5))
         try shot(app, "ultra_01_consent")
         app.buttons["ultra.consent.allow"].tap()
         try shot(app, "ultra_04_dock-chip")
         app.buttons["ideaCard.submit"].tap()
         XCTAssertTrue(text(app, containing: "Drafting with Ultra AI").exists(within: 5))
         try shot(app, "ultra_05_star")
-        XCTAssertTrue(element(app, "page.editor").exists(within: 30))
+        XCTAssertTrue(app.element("page.editor").exists(within: 30))
         try shot(app, "ultra_06_page")
         app.pageBackButton.tap()
         app.buttons["ideaCard.inspirationButton"].tap()
         XCTAssertTrue(app.buttons["inspiration.writeUltra"].exists(within: 5))
-        XCTAssertTrue(element(app, "inspiration.card.title").exists(within: 10))
+        XCTAssertTrue(app.element("inspiration.card.title").exists(within: 10))
         try shot(app, "ultra_07_inspiration")
         // Settings from a fresh launch: the sheet's own scroll can take a swipe meant to close it.
         app.terminate()
@@ -307,10 +289,10 @@ final class UltraAIUITests: XCTestCase {
         let settings = app.cueTabBar.buttons["Settings"]
         XCTAssertTrue(settings.exists(within: 10))
         settings.tap()
-        let privacy = element(app, "settings.privacy")
+        let privacy = app.element("settings.privacy")
         app.scroll(to: privacy)
         privacy.tap()
-        XCTAssertTrue(element(app, "privacy.ultra").exists(within: 5))
+        XCTAssertTrue(app.element("privacy.ultra").exists(within: 5))
         try shot(app, "ultra_08_settings-privacy")
     }
 
@@ -321,13 +303,13 @@ final class UltraAIUITests: XCTestCase {
         let settings = app.cueTabBar.buttons["Settings"]
         XCTAssertTrue(settings.exists(within: 10))
         settings.tap()
-        let privacy = element(app, "settings.privacy")
+        let privacy = app.element("settings.privacy")
         app.scroll(to: privacy)
         privacy.tap()
-        let lab = element(app, "privacy.ultraLab")
+        let lab = app.element("privacy.ultraLab")
         app.scroll(to: lab)
         lab.tap()
-        let giveBack = element(app, "ultraLab.resetAllowance")
+        let giveBack = app.element("ultraLab.resetAllowance")
         app.scroll(to: giveBack)
         XCTAssertTrue(app.staticTexts["Ultra AI · 0 of 3 free left"].exists(within: 5))
         giveBack.tap()
@@ -349,17 +331,17 @@ final class UltraAIUITests: XCTestCase {
         let settings = app.cueTabBar.buttons["Settings"]
         XCTAssertTrue(settings.exists(within: 10))
         settings.tap()
-        let privacy = element(app, "settings.privacy")
+        let privacy = app.element("settings.privacy")
         app.scroll(to: privacy)
         privacy.tap()
-        let lab = element(app, "privacy.ultraLab")
+        let lab = app.element("privacy.ultraLab")
         app.scroll(to: lab)
         lab.tap()
-        let total = element(app, "ultraLab.spend.total")
+        let total = app.element("ultraLab.spend.total")
         XCTAssertTrue(total.exists(within: 5))
         XCTAssertTrue(total.label.contains("0 calls"), "Nothing was spent yet: \(total.label)")
         try shot(app, "ultra_cost_01_lab")
-        let prompt = element(app, "ultraLab.prompt")
+        let prompt = app.element("ultraLab.prompt")
         app.scroll(to: prompt)
         prompt.tap()
         prompt.typeText("Why I stopped buying bottled water")
@@ -369,14 +351,14 @@ final class UltraAIUITests: XCTestCase {
         app.scroll(to: generate)
         generate.tap()
         // The result is lower down the list, which only builds the rows on screen.
-        let runCost = element(app, "ultraLab.runCost")
+        let runCost = app.element("ultraLab.runCost")
         app.scroll(to: runCost)
-        XCTAssertFalse(element(app, "ultraLab.failure").exists, "The lab's script failed")
+        XCTAssertFalse(app.element("ultraLab.failure").exists, "The lab's script failed")
         XCTAssertTrue(runCost.label.contains("2 calls"), "The script's cost: \(runCost.label)")
         try shot(app, "ultra_cost_02_run")
         for _ in 0..<12 where !total.isHittable { app.swipeDown() }
         XCTAssertTrue(total.label.contains("2 calls"), "This iPhone's total: \(total.label)")
-        XCTAssertTrue(element(app, "ultraLab.spend.scripts").exists, "What a finished script costs is missing")
+        XCTAssertTrue(app.element("ultraLab.spend.scripts").exists, "What a finished script costs is missing")
         try shot(app, "ultra_cost_03_total")
     }
 
@@ -393,12 +375,12 @@ final class UltraAIUITests: XCTestCase {
         }
         var app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra", "-uiTestUltraAllowed", "-uiTestUltraLong"])
         pickUltra(app)
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 5))
         field.tap()
         field.typeText("Why I stopped buying bottled water")
         app.buttons["ideaCard.submit"].tap()
-        XCTAssertTrue(element(app, "page.lengthBar.past").exists(within: 25))
+        XCTAssertTrue(app.element("page.lengthBar.past").exists(within: 25))
         try shot(app, "ultra_fit_01_length-bar")
         app.buttons["page.improveButton"].tap()
         XCTAssertTrue(app.buttons["improve.tool.fitToTime"].exists(within: 5))
@@ -413,23 +395,23 @@ final class UltraAIUITests: XCTestCase {
         let settings = app.cueTabBar.buttons["Settings"]
         XCTAssertTrue(settings.exists(within: 10))
         settings.tap()
-        let privacy = element(app, "settings.privacy")
+        let privacy = app.element("settings.privacy")
         app.scroll(to: privacy)
         privacy.tap()
-        let detail = element(app, "privacy.ultraDetail")
+        let detail = app.element("privacy.ultraDetail")
         app.scroll(to: detail)
         try shot(app, "ultra_fit_04_privacy")
         detail.tap()
-        XCTAssertTrue(element(app, "privacy.ultraDetail.screen").exists(within: 5))
+        XCTAssertTrue(app.element("privacy.ultraDetail.screen").exists(within: 5))
         try shot(app, "ultra_fit_05_sends-top")
         let training = text(app, containing: "doesn’t use it to train")
         app.scroll(to: training)
         try shot(app, "ultra_fit_06_sends-middle")
-        let requests = element(app, "privacy.ultraRequests")
+        let requests = app.element("privacy.ultraRequests")
         app.scroll(to: requests)
         try shot(app, "ultra_fit_07_sends-bottom")
         requests.tap()
-        XCTAssertTrue(element(app, "ultra.payload.draft").exists(within: 5))
+        XCTAssertTrue(app.element("ultra.payload.draft").exists(within: 5))
         try shot(app, "ultra_fit_08_requests")
     }
 
@@ -444,7 +426,7 @@ final class UltraAIUITests: XCTestCase {
             seeded: true, animations: true, extraArguments: ["-uiTestUltra", "-uiTestUltraAllowed", "-uiTestStarTransition", "-uiTestUltraPacedLong"]
         )
         pickUltra(app)
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 5))
         field.tap()
         field.typeText("Why I stopped buying bottled water")
@@ -453,12 +435,12 @@ final class UltraAIUITests: XCTestCase {
         try app.debugDescription.write(to: folder.appending(path: "ultra_wait.txt"), atomically: true, encoding: .utf8)
         let started = Date()
         var shot = 0
-        while Date().timeIntervalSince(started) < 60, !element(app, "page.editor").exists {
+        while Date().timeIntervalSince(started) < 60, !app.element("page.editor").exists {
             try app.screenshot().pngRepresentation.write(to: folder.appending(path: String(format: "ultra_wait_%02d.png", shot)))
             shot += 1
             Thread.sleep(forTimeInterval: 1.2)
         }
-        XCTAssertTrue(element(app, "page.editor").exists(within: 10), "No page after the scene")
+        XCTAssertTrue(app.element("page.editor").exists(within: 10), "No page after the scene")
     }
 
     /// The invitation and what follows the free scripts, for the same audit: the dock's line, Find inspiration's card, the Profile's plan card
@@ -473,24 +455,24 @@ final class UltraAIUITests: XCTestCase {
             try app.debugDescription.write(to: folder.appending(path: "\(name).txt"), atomically: true, encoding: .utf8)
         }
         var app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra", "-uiTestUltraInvite", "-uiTestTopics", "food"])
-        XCTAssertTrue(element(app, "ultra.invite").exists(within: 15))
+        XCTAssertTrue(app.element("ultra.invite").exists(within: 15))
         try shot(app, "ultra_09_dock-invite")
         app.buttons["ideaCard.inspirationButton"].tap()
-        XCTAssertTrue(element(app, "inspiration.card.title").exists(within: 10))
+        XCTAssertTrue(app.element("inspiration.card.title").exists(within: 10))
         XCTAssertTrue(app.buttons["inspiration.writeUltra"].matches(NSPredicate(format: "label CONTAINS %@", "3 free"), within: 5))
         try shot(app, "ultra_10_inspiration-invite")
         app.swipeDown(velocity: .fast)
         let profile = app.cueTabBar.buttons["Profile"]
         XCTAssertTrue(profile.exists(within: 10))
         profile.tap()
-        XCTAssertTrue(element(app, "profile.ultraAllowance").exists(within: 5))
+        XCTAssertTrue(app.element("profile.ultraAllowance").exists(within: 5))
         try shot(app, "ultra_11_profile-plan")
         let edit = app.buttons["profile.editVoice"]
         if edit.exists(within: 3) {
             app.scroll(to: edit)
             edit.tap()
-            XCTAssertTrue(element(app, "voicePage").exists(within: 5))
-            let card = element(app, "ultra.invite")
+            XCTAssertTrue(app.element("voicePage").exists(within: 5))
+            let card = app.element("ultra.invite")
             app.scroll(to: card)
             try shot(app, "ultra_12_voice-invite")
             app.navigationBars.buttons.firstMatch.tap()
@@ -505,5 +487,21 @@ final class UltraAIUITests: XCTestCase {
         pickUltra(app)
         XCTAssertTrue(text(app, containing: "Keep writing with Ultra AI.").exists(within: 5))
         try shot(app, "ultra_14_pro-ultra")
+    }
+
+    // MARK: - Helpers
+
+    private func text(_ app: XCUIApplication, containing words: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
+    }
+
+    private func pickUltra(_ app: XCUIApplication) {
+        let chip = app.buttons["ideaCard.writerChip"]
+        XCTAssertTrue(chip.exists(within: 15), "No writer chip where Ultra AI is offered")
+        chip.tap()
+        // "Ultra AI · 3 of 3 free left": the menu says how many are left.
+        let option = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ultra AI")).firstMatch
+        XCTAssertTrue(option.exists(within: 5), "The writer menu has no Ultra AI")
+        option.tap()
     }
 }

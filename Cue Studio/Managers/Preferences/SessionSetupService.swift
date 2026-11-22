@@ -42,6 +42,12 @@ final class SessionSetupService {
     /// What this session records with.
     var current: CreatorSetup { setup.resolved(from: creatorSetup) }
 
+    /// The recorder has said once that Automatic records past connected AirPods (`PreferencesService.toldAutomaticMicrophone`).
+    var toldAutomaticMicrophone: Bool {
+        get { preferences.toldAutomaticMicrophone }
+        set { preferences.toldAutomaticMicrophone = newValue }
+    }
+
     /// Camera settings for this session. Setting it records the Creator Setup fields that changed
     /// as changes for this take and saves the rest.
     var camera: CameraSettings {

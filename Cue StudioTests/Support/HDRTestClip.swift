@@ -17,7 +17,14 @@ enum HDRTestClip {
     static let size = (width: 640, height: 360)
     static let transform = CGAffineTransform(a: 0, b: 1, c: -1, d: 0, tx: CGFloat(360), ty: 0)
 
+    /// Written again if the writer sticks (`FootageWriting`).
     static func make(seconds: Int) async throws -> URL {
+        try await FootageWriting.withRetry(patience: FootageWriting.patience(seconds: Double(seconds), width: size.width, height: size.height)) {
+            try await write(seconds: seconds)
+        }
+    }
+
+    private static func write(seconds: Int) async throws -> URL {
         let url = URL.temporaryDirectory.appending(path: "hdr-\(UUID().uuidString).mov")
         let writer = try AVAssetWriter(outputURL: url, fileType: .mov)
         let input = AVAssetWriterInput(mediaType: .video, outputSettings: [

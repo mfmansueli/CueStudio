@@ -43,15 +43,12 @@ struct PrompterWatchTests {
         return Scenario(viewModel: viewModel, camera: camera, takes: takes, transport: transport, watch: watch, defaults: defaults)
     }
 
-    /// Sends `action` as the watch does; waits (up to 2 s) until the iPhone names it as answered.
+    /// Sends `action` as the watch does; waits until the iPhone names it as answered.
     @discardableResult
     private func send(_ action: WatchAction, to scenario: Scenario) async -> WatchPhoneState {
         let command = WatchCommand(action: action)
         _ = scenario.transport.onCommand?(command)
-        for _ in 0..<200 {
-            if scenario.watch.lastState.answering == command.id { break }
-            try? await Task.sleep(for: .milliseconds(10))
-        }
+        await Wait.until { scenario.watch.lastState.answering == command.id }
         return scenario.watch.lastState
     }
 

@@ -56,11 +56,8 @@ struct CaptionCollectionRendererTests {
             let image = try #require(CaptionCollectionRenderer.image(cue.text, settings: settings, frame: frame, emphasis: emphasis))
             #expect(image.size == plain.size)
         }
-        let output = URL.temporaryDirectory.appending(path: "caption-validation", directoryHint: .isDirectory)
-        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
         let emphasis = theme == .clean ? nil : WordEmphasis(words: words, index: 2, style: .color(.yellow))
         let sample = try #require(CaptionCollectionRenderer.image(cue.text, settings: settings, frame: frame, emphasis: emphasis))
-        try #require(sample.pngData()).write(to: output.appending(path: "\(theme.rawValue).png"))
         Attachment.record(try #require(sample.pngData()), named: "\(theme.rawValue).png")
     }
 

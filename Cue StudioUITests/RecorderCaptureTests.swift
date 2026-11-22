@@ -14,19 +14,6 @@ final class RecorderCaptureTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func shot(_ app: XCUIApplication, _ name: String) throws {
-        guard let path = ProcessInfo.processInfo.environment["CUE_FIDELITY_DIR"] else { throw XCTSkip("Set TEST_RUNNER_CUE_FIDELITY_DIR to capture") }
-        let folder = URL(fileURLWithPath: path, isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        sleep(1)
-        try app.screenshot().pngRepresentation.write(to: folder.appending(path: "\(name).png"))
-        try app.debugDescription.write(to: folder.appending(path: "\(name).txt"), atomically: true, encoding: .utf8)
-    }
-
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
-
     /// The recorder's sheet is Liquid Glass with a light tint (10/11): its texts measured over a white scene, the camera's worst case, at rest,
     /// with Voice waiting, and in the compact bar while it records.
     func testTheSheetOverAWhiteScene() throws {
@@ -38,7 +25,7 @@ final class RecorderCaptureTests: XCTestCase {
         XCTAssertTrue(app.buttons["prompter.recordButton"].exists(within: 10))
         try shot(app, "w01_sheet-over-white")
         app.buttons["prompter.recordButton"].tap()
-        XCTAssertTrue(element(app, "prompter.recordingBadge").exists(within: 15))
+        XCTAssertTrue(app.element("prompter.recordingBadge").exists(within: 15))
         sleep(2)
         try shot(app, "w02_recording-bar-over-white")
     }
@@ -50,7 +37,7 @@ final class RecorderCaptureTests: XCTestCase {
         let record = app.buttons["row.recordButton"].firstMatch
         XCTAssertTrue(record.exists(within: 15))
         record.tap()
-        XCTAssertTrue(element(app, "prompter.storageNotice").exists(within: 5))
+        XCTAssertTrue(app.element("prompter.storageNotice").exists(within: 5))
         try shot(app, "r01_storage-notice")
 
         // Another network: the card lists each change against the screen.
@@ -58,12 +45,12 @@ final class RecorderCaptureTests: XCTestCase {
         XCTAssertTrue(app.buttons["destination.youtube"].exists(within: 5))
         try shot(app, "r02_network-picker")
         app.buttons["destination.youtube"].tap()
-        XCTAssertTrue(element(app, "prompter.recommendationCard").exists(within: 5))
+        XCTAssertTrue(app.element("prompter.recommendationCard").exists(within: 5))
         try shot(app, "r03_recommendation-card")
 
         // This take, from the camera pill.
         app.buttons["prompter.setupButton"].tap()
-        XCTAssertTrue(element(app, "setup.list").exists(within: 5))
+        XCTAssertTrue(app.element("setup.list").exists(within: 5))
         try shot(app, "r04_this-take")
         app.swipeDown(velocity: .fast)
         XCTAssertTrue(app.buttons["prompter.keepSetupButton"].exists(within: 5))
@@ -71,7 +58,7 @@ final class RecorderCaptureTests: XCTestCase {
 
         // The microphone list.
         app.buttons["prompter.audioInputButton"].tap()
-        XCTAssertTrue(element(app, "audioInput.list").exists(within: 5))
+        XCTAssertTrue(app.element("audioInput.list").exists(within: 5))
         try shot(app, "r05_microphones")
         app.buttons["sheet.closeButton"].firstMatch.tap()
 
@@ -141,14 +128,25 @@ final class RecorderCaptureTests: XCTestCase {
         XCTAssertTrue(settings.exists(within: 15))
         settings.tap()
         XCTAssertTrue(app.navigationBars["Settings"].exists(within: 5))
-        element(app, "settings.prompter").tap()
+        app.element("settings.prompter").tap()
         XCTAssertTrue(app.navigationBars["Prompter"].exists(within: 5))
         try shot(app, "r22_settings-prompter")
         app.navigationBars["Prompter"].buttons.firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Settings"].exists(within: 5))
-        app.scroll(to: element(app, "settings.restorePurchases"))
+        app.scroll(to: app.element("settings.restorePurchases"))
         try shot(app, "r20_settings-pro")
         app.scroll(to: app.buttons["Reset my setup"])
         try shot(app, "r21_settings-reset")
+    }
+
+    // MARK: - Helpers
+
+    private func shot(_ app: XCUIApplication, _ name: String) throws {
+        guard let path = ProcessInfo.processInfo.environment["CUE_FIDELITY_DIR"] else { throw XCTSkip("Set TEST_RUNNER_CUE_FIDELITY_DIR to capture") }
+        let folder = URL(fileURLWithPath: path, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        sleep(1)
+        try app.screenshot().pngRepresentation.write(to: folder.appending(path: "\(name).png"))
+        try app.debugDescription.write(to: folder.appending(path: "\(name).txt"), atomically: true, encoding: .utf8)
     }
 }

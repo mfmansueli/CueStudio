@@ -11,6 +11,7 @@ import Testing
 /// earlier tries are marked; pauses already were); nothing is cut until Remove, which is one undo step; a try the creator
 /// unmarked stays unmarked; a line with a try kept already keeps the creator's choice.
 @MainActor
+@Suite("QuickEditQuickPass")
 struct QuickEditQuickPassTests {
     private func tries(_ line: String, from start: Double) -> [CleanUpSuggestion] {
         let group = UUID()

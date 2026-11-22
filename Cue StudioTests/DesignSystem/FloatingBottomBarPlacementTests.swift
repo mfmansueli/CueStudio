@@ -4,6 +4,7 @@ import Testing
 
 /// The recorder's panel ends as low as Scripts' tab bar on a phone with a Home Indicator, and where it was on one without.
 @MainActor
+@Suite("FloatingBottomBarPlacement")
 struct FloatingBottomBarPlacementTests {
     @Test func aPhoneWithAHomeIndicatorLowersTheBarToTheTabBar() {
         // iPhone 17: a 34 pt strip; the tab bar ends 21 pt over the edge.

@@ -78,6 +78,8 @@ final class EditorMotionUITests: XCTestCase {
         XCTAssertTrue(EditorApp.toastSays(app, "Reversed", timeout: 30))
     }
 
+    // MARK: - Helpers
+
     /// A tool of the clip under the playhead: Edit picks it when its tools aren't showing (the main bar has Split too).
     private func openClipTool(_ app: XCUIApplication, _ id: String) {
         if !app.buttons["edit.toolbar.back"].exists {

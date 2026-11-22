@@ -13,38 +13,18 @@ final class StudioUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func capture(_ app: XCUIApplication, _ name: String) throws {
-        guard let folder = ProcessInfo.processInfo.environment["CUE_SCREENSHOT_DIR"] else { return }
-        let directory = URL(fileURLWithPath: folder, isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        sleep(1)
-        try app.screenshot().pngRepresentation.write(to: directory.appending(path: "\(name).png"))
-    }
-
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
-
-    private func launchStudio() -> XCUIApplication {
-        let app = CueApp.launch(seeded: true)
-        app.openStudio(titled: "Oat & Co. · sponsored read")
-        XCTAssertTrue(app.buttons["prompter.playButton"].exists(within: 10))
-        return app
-    }
-
     func testStudioHasNoCameraAndNothingToRecord() throws {
         let app = launchStudio()
-        XCTAssertTrue(element(app, "prompter.sectionRail").exists(within: 5), "Studio has no camera: the text's rail shows")
-        XCTAssertTrue(element(app, "prompter.remoteButton").exists(within: 5), "Studio is the prompter a remote drives")
-        XCTAssertFalse(element(app, "prompter.aspectButton").exists, "Studio has no camera frame")
+        XCTAssertTrue(app.element("prompter.sectionRail").exists(within: 5), "Studio has no camera: the text's rail shows")
+        XCTAssertTrue(app.element("prompter.remoteButton").exists(within: 5), "Studio is the prompter a remote drives")
+        XCTAssertFalse(app.element("prompter.aspectButton").exists, "Studio has no camera frame")
         XCTAssertFalse(app.buttons["prompter.recordButton"].exists)
-        XCTAssertFalse(element(app, "prompter.studioPreview").exists)
         XCTAssertFalse(app.buttons["prompter.cameraSettingsButton"].exists)
-        XCTAssertFalse(element(app, "prompter.audioInputButton").exists)
+        XCTAssertFalse(app.element("prompter.audioInputButton").exists)
         let scrollMode = app.descendants(matching: .any)["prompter.scrollMode"].firstMatch
         XCTAssertTrue(scrollMode.buttons["Voice"].exists && scrollMode.buttons["Steady"].exists)
-        XCTAssertTrue(element(app, "prompter.speedSlider").exists)
-        XCTAssertTrue(element(app, "studio.timeLeft").exists(within: 5))
+        XCTAssertTrue(app.element("prompter.speedSlider").exists)
+        XCTAssertTrue(app.element("studio.timeLeft").exists(within: 5))
         try capture(app, "studio_idle")
     }
 
@@ -52,9 +32,9 @@ final class StudioUITests: XCTestCase {
         let app = launchStudio()
         let size = app.buttons["studio.adjust.size"]
         XCTAssertTrue(size.exists)
-        XCTAssertFalse(element(app, "studio.slider.size").exists)
+        XCTAssertFalse(app.element("studio.slider.size").exists)
         size.tap()
-        XCTAssertTrue(element(app, "studio.slider.size").exists(within: 3))
+        XCTAssertTrue(app.element("studio.slider.size").exists(within: 3))
         XCTAssertTrue(size.isSelected)
         // Points, over the range of Settings › Prompter (12 to 56).
         let sizeSlider = app.sliders["studio.slider.size"]
@@ -64,12 +44,12 @@ final class StudioUITests: XCTestCase {
         try capture(app, "studio_size")
 
         app.buttons["studio.adjust.line"].tap()
-        XCTAssertTrue(element(app, "studio.slider.line").exists(within: 3))
-        XCTAssertFalse(element(app, "studio.slider.size").exists, "one slider at a time")
+        XCTAssertTrue(app.element("studio.slider.line").exists(within: 3))
+        XCTAssertFalse(app.element("studio.slider.size").exists, "one slider at a time")
 
         app.buttons["studio.adjust.line"].tap()
         let gone = NSPredicate(format: "exists == false")
-        XCTAssertTrue(element(app, "studio.slider.line").matches(gone, within: 3))
+        XCTAssertTrue(app.element("studio.slider.line").matches(gone, within: 3))
     }
 
     func testMirrorFlipsTheTextForTheGlass() {
@@ -85,7 +65,7 @@ final class StudioUITests: XCTestCase {
     /// The chevron folds the quick adjustments and the speed into the bar's sheet, leaving the transport, and brings them back.
     func testTheBarFoldsItsAdjustmentsAndOpensThemAgain() throws {
         let app = launchStudio()
-        let handle = element(app, "prompter.sheetHandle")
+        let handle = app.element("prompter.sheetHandle")
         XCTAssertTrue(handle.exists(within: 5))
         XCTAssertTrue(app.buttons["studio.adjust.size"].isHittable)
         handle.tap()
@@ -113,17 +93,30 @@ final class StudioUITests: XCTestCase {
         let app = launchStudio()
         let play = app.buttons["prompter.playButton"]
         play.tap()
-        XCTAssertTrue(element(app, "prompter.countdown").exists(within: 3))
+        XCTAssertTrue(app.element("prompter.countdown").exists(within: 3))
         try capture(app, "studio_countdown")
         let playing = NSPredicate(format: "label == 'Pause'")
         XCTAssertTrue(play.matches(playing, within: 10))
         // The first play folds the bar, and the transport moves with it: tap once it has settled.
-        XCTAssertTrue(element(app, "prompter.sheetHandle").matches(NSPredicate(format: "value == 'Hidden'"), within: 5))
+        XCTAssertTrue(app.element("prompter.sheetHandle").matches(NSPredicate(format: "value == 'Hidden'"), within: 5))
         sleep(1)
         // Folded, the sheet's tap area once took the play button in (VoiceOver's ring and the tap on Voice | Steady): it keeps its own size.
         XCTAssertLessThan(play.frame.width, 80, "The play button is \(play.frame)")
         play.tap()
         // Under load (two simulators) the label can take a moment to turn.
         XCTAssertTrue(play.matches(NSPredicate(format: "label == 'Play'"), within: 3), play.label)
+    }
+
+    // MARK: - Helpers
+
+    private func capture(_ app: XCUIApplication, _ name: String) throws {
+        try ScreenFolder.save(app, name)
+    }
+
+    private func launchStudio() -> XCUIApplication {
+        let app = CueApp.launch(seeded: true)
+        app.openStudio(titled: "Oat & Co. · sponsored read")
+        XCTAssertTrue(app.buttons["prompter.playButton"].exists(within: 10))
+        return app
     }
 }

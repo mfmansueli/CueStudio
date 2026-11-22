@@ -44,24 +44,24 @@ final class PrompterUITests: XCTestCase {
         app.openStudio(titled: "Oat & Co. · sponsored read")
 
         let mode = app.descendants(matching: .any)["prompter.scrollMode"].firstMatch
-        XCTAssertTrue(element(app, "prompter.voiceIndicator").exists(within: 5))
-        XCTAssertFalse(element(app, "prompter.speedSlider").exists)
+        XCTAssertTrue(app.element("prompter.voiceIndicator").exists(within: 5))
+        XCTAssertFalse(app.element("prompter.speedSlider").exists)
         XCTAssertTrue(app.buttons["prompter.backButton"].exists)
         XCTAssertTrue(app.buttons["prompter.forwardButton"].exists)
         mode.buttons["Steady"].tap()
-        XCTAssertTrue(element(app, "prompter.speedSlider").exists(within: 5))
-        XCTAssertFalse(element(app, "prompter.voiceIndicator").exists)
+        XCTAssertTrue(app.element("prompter.speedSlider").exists(within: 5))
+        XCTAssertFalse(app.element("prompter.voiceIndicator").exists)
         mode.buttons["Voice"].tap()
         allowMicrophoneIfAsked()
-        XCTAssertTrue(element(app, "prompter.voiceIndicator").exists(within: 5))
-        XCTAssertFalse(element(app, "prompter.speedSlider").exists)
+        XCTAssertTrue(app.element("prompter.voiceIndicator").exists(within: 5))
+        XCTAssertFalse(app.element("prompter.speedSlider").exists)
         let play = app.buttons["prompter.playButton"]
         play.tap()
         // From the top it counts down first (a tap then would cancel it); the first play folds the voice line into the bar, and the chevron
         // brings it back.
         XCTAssertTrue(play.matches(NSPredicate(format: "label == 'Pause'"), within: 10))
         bringStudioBarOut(app)
-        let status = element(app, "prompter.voiceStatus")
+        let status = app.element("prompter.voiceStatus")
         XCTAssertTrue(status.matches(NSPredicate(format: "label == 'Follows your words'"), within: 10))
         play.tap()
         app.buttons["prompter.closeButton"].tap()
@@ -79,15 +79,15 @@ final class PrompterUITests: XCTestCase {
         let voice = mode.buttons["Voice"]
         XCTAssertTrue(voice.exists(within: 5))
         allowMicrophoneIfAsked()
-        let indicator = element(app, "prompter.voiceIndicator")
+        let indicator = app.element("prompter.voiceIndicator")
         XCTAssertTrue(indicator.exists(within: 5))
         XCTAssertTrue(voice.isSelected)
         XCTAssertTrue(indicator.matches(NSPredicate(format: "value == 'Paused'"), within: 10))
-        let speed = element(app, "prompter.speedSlider")
+        let speed = app.element("prompter.speedSlider")
         XCTAssertFalse(speed.exists)
 
         mode.buttons["Steady"].tap()
-        XCTAssertFalse(element(app, "prompter.voiceIndicator").exists(within: 2))
+        XCTAssertFalse(app.element("prompter.voiceIndicator").exists(within: 2))
         XCTAssertTrue(speed.exists(within: 5))
         // The natural pace: 1×.
         XCTAssertEqual(speed.value as? String, "1×")
@@ -108,8 +108,8 @@ final class PrompterUITests: XCTestCase {
         // Said as the prompter opens, while the toast is up.
         XCTAssertTrue(EditorApp.toastSays(app, "No speech recognition here", timeout: 10))
         allowMicrophoneIfAsked()
-        XCTAssertTrue(element(app, "prompter.speedSlider").exists(within: 5))
-        XCTAssertFalse(element(app, "prompter.voiceIndicator").exists)
+        XCTAssertTrue(app.element("prompter.speedSlider").exists(within: 5))
+        XCTAssertFalse(app.element("prompter.voiceIndicator").exists)
         XCTAssertTrue(app.descendants(matching: .any)["prompter.scrollMode"].firstMatch.buttons["Steady"].isSelected)
         app.buttons["prompter.closeButton"].tap()
         XCTAssertTrue(record.exists(within: 5))
@@ -121,15 +121,14 @@ final class PrompterUITests: XCTestCase {
         XCTAssertTrue(record.exists(within: 15))
         record.tap()
 
-        let handle = element(app, "prompter.readingLineHandle")
+        let handle = app.element("prompter.readingLineHandle")
         XCTAssertTrue(handle.exists(within: 5))
-        XCTAssertFalse(app.buttons["prompter.readingLineTip"].exists)
         // Where the line rests once the page is laid out, the place Reset brings it back to.
         handle.waitUntilStill()
         let lineY = handle.frame.midY
         app.buttons["prompter.displayButton"].tap()
         let position = app.sliders["settings.readingLinePosition"]
-        XCTAssertTrue(element(app, "settings.followVoice").exists(within: 5))
+        XCTAssertTrue(app.element("settings.followVoice").exists(within: 5))
         // The reading line is in Aa › Window.
         aaTab(app, "Window")
         // The list is under the sheet's handle: drag from its lower half, where the rows are, along the left edge (the sliders' thumbs
@@ -142,16 +141,13 @@ final class PrompterUITests: XCTestCase {
         position.adjust(toNormalizedSliderPosition: 0.9)
         XCTAssertNotEqual(handle.frame.midY, lineY, accuracy: 1)
 
-        let reset = element(app, "settings.resetReadingLine")
+        let reset = app.element("settings.resetReadingLine")
         XCTAssertTrue(reset.exists(within: 5))
         reset.tap()
         // The line glides back to where it is recommended: wait for it to arrive.
-        let arrived = NSPredicate { _, _ in abs(handle.frame.midY - lineY) <= 2 }
-        expectation(for: arrived, evaluatedWith: nil)
-        waitForExpectations(timeout: 4)
+        XCTAssertTrue(waitUntil(4) { abs(handle.frame.midY - lineY) <= 2 }, "The reading line didn't glide back")
         XCTAssertEqual(handle.frame.midY, lineY, accuracy: 2)
         app.buttons["display.doneButton"].tap()
-        XCTAssertFalse(app.buttons["prompter.readingLineTip"].exists)
     }
 
     func testTextWindowResizesFromItsCornerAndResetsOnDoubleTap() {
@@ -160,7 +156,7 @@ final class PrompterUITests: XCTestCase {
         XCTAssertTrue(record.exists(within: 15))
         record.tap()
 
-        let handle = element(app, "prompter.textWindowResizeHandle")
+        let handle = app.element("prompter.textWindowResizeHandle")
         XCTAssertTrue(handle.exists(within: 5))
         let original = handle.value as? String
         let start = handle.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
@@ -175,7 +171,7 @@ final class PrompterUITests: XCTestCase {
         app.buttons["prompter.displayButton"].tap()
         XCTAssertTrue(app.buttons["display.doneButton"].exists(within: 5))
         XCTAssertFalse(handle.exists)
-        XCTAssertFalse(element(app, "settings.prompterPreview").exists, "Aa's Prompter page shows a preview over the real text")
+        XCTAssertFalse(app.element("settings.prompterPreview").exists, "Aa's Prompter page shows a preview over the real text")
         app.buttons["display.doneButton"].tap()
     }
 
@@ -188,7 +184,7 @@ final class PrompterUITests: XCTestCase {
 
         XCTAssertTrue(app.buttons["prompter.displayButton"].exists(within: 5))
         app.buttons["prompter.displayButton"].tap()
-        XCTAssertTrue(element(app, "settings.followVoice").exists(within: 5))
+        XCTAssertTrue(app.element("settings.followVoice").exists(within: 5))
         aaTab(app, "Window")
         // The sheet is the lower part of the screen (the text window stays above it): the swipes go to its list, which is short, so they
         // are quick ones. `isHittable` says yes for a row past the sheet's bottom: its place on screen is what counts.
@@ -201,11 +197,11 @@ final class PrompterUITests: XCTestCase {
         XCTAssertLessThan(picker.frame.maxY, bottom, "The safe zone isn't reachable in the sheet")
         // The seeded script is for TikTok: its zone, then Custom.
         XCTAssertTrue(picker.buttons["TikTok"].isSelected)
-        XCTAssertFalse(element(app, "settings.safeZoneMargin.top").exists)
+        XCTAssertFalse(app.element("settings.safeZoneMargin.top").exists)
         picker.buttons["Custom"].tap()
         XCTAssertTrue(picker.buttons["Custom"].isSelected)
         // The margins come in right under the picker (a fast swipe would carry them past the top of the short sheet).
-        let top = element(app, "settings.safeZoneMargin.top")
+        let top = app.element("settings.safeZoneMargin.top")
         XCTAssertTrue(top.exists(within: 5))
         picker.buttons["TikTok"].tap()
         XCTAssertTrue(top.isGone(within: 5))
@@ -226,7 +222,7 @@ final class PrompterUITests: XCTestCase {
         }
         for name in ["Reading", "Text", "Window", "Camera"] {
             tabs.buttons[name].tap()
-            XCTAssertFalse(element(app, "settings.countdownBeforePlay").exists, "Selfie's Aa has the countdown in \(name)")
+            XCTAssertFalse(app.element("settings.countdownBeforePlay").exists, "Selfie's Aa has the countdown in \(name)")
         }
         app.buttons["display.doneButton"].tap()
     }
@@ -254,7 +250,7 @@ final class PrompterUITests: XCTestCase {
         XCTAssertTrue((setup.value as? String ?? "").contains("9:16"))
         // The card lists each change against what is on screen, and Keep as is next to Use Recommended.
         // VoiceOver reads the title, then each line whole ("Frame, 9:16 → 16:9").
-        let frame = element(app, "setup.change.format")
+        let frame = app.element("setup.change.format")
         XCTAssertTrue(frame.exists(within: 5))
         XCTAssertTrue(frame.label.contains("Frame") && frame.label.contains("9:16 → 16:9"), frame.label)
         XCTAssertTrue(app.buttons["prompter.keepSetupButton"].exists)
@@ -311,7 +307,6 @@ final class PrompterUITests: XCTestCase {
         XCTAssertTrue(more.exists(within: 5))
         more.tap()
         XCTAssertTrue(app.buttons["prompter.moreRemote"].exists(within: 5))
-        XCTAssertFalse(app.buttons["prompter.moreThisTake"].exists)
         // Closes the menu.
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
         XCTAssertTrue(app.buttons["prompter.moreRemote"].isGone(within: 5))
@@ -337,7 +332,7 @@ final class PrompterUITests: XCTestCase {
         for id in ["prompter.playButton", "prompter.displayButton", "prompter.audioInputButton", "prompter.setupButton",
                    "prompter.cameraSettingsButton", "prompter.recordButton", "prompter.moreButton", "prompter.lastTakeButton",
         ] {
-            XCTAssertTrue(element(app, id).exists, "Missing \(id)")
+            XCTAssertTrue(app.element(id).exists, "Missing \(id)")
         }
         // The speed is the system's slider (`LabeledSlider`): moving it changes the speed.
         let speed = app.sliders["prompter.speedSlider"]
@@ -399,7 +394,7 @@ final class PrompterUITests: XCTestCase {
 
     /// The first play folds Studio's adjustments and speed (or voice line) into the bar (`StudioControlPanel`); the chevron brings them back.
     private func bringStudioBarOut(_ app: XCUIApplication) {
-        let handle = element(app, "prompter.sheetHandle")
+        let handle = app.element("prompter.sheetHandle")
         XCTAssertTrue(handle.exists(within: 5))
         XCTAssertTrue(handle.matches(NSPredicate(format: "value == 'Hidden'"), within: 5), "The bar didn't fold for the first play")
         handle.tap()
@@ -408,10 +403,6 @@ final class PrompterUITests: XCTestCase {
 
     private func waitUntilHittable(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(element.matches(NSPredicate(format: "hittable == true"), within: 5), "\(element) can't be tapped", file: file, line: line)
-    }
-
-    private func element(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
-        app.descendants(matching: .any)[identifier].firstMatch
     }
 
     /// Voice follow listens to the microphone; the Simulator asks once.

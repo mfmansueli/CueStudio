@@ -13,42 +13,16 @@ import Testing
 /// second time with what the recognizer heard the second reader say for the same opening where it differs. No recording here
 /// is a person really repeating a line; that is said wherever these results are reported (DESIGN_PROJECT §49).
 struct RetakeLanguagesTests {
-    private struct Heard: Decodable { let readings: [Reading] }
-    private struct Reading: Decodable { let name: String; let words: [[Value]] }
     private struct Manifest: Decodable { let samples: [Sample] }
     private struct Sample: Decodable { let language: String; let file: String; let script: String }
-    private enum Value: Decodable {
-        case text(String), number(Double), flag(Bool)
-        init(from decoder: Decoder) throws {
-            let value = try decoder.singleValueContainer()
-            if let flag = try? value.decode(Bool.self) {
-                self = .flag(flag)
-            } else if let number = try? value.decode(Double.self) {
-                self = .number(number)
-            } else {
-                self = .text(try value.decode(String.self))
-            }
-        }
-    }
-
-    private final class BundleToken {}
-
-    private static func timed(_ reading: Reading) -> [TimedWord] {
-        reading.words.compactMap { values in
-            guard values.count >= 3, case .text(let text) = values[0], case .number(let start) = values[1], case .number(let end) = values[2]
-            else { return nil }
-            return TimedWord(text: text, start: start, end: end)
-        }
-    }
 
     private static func load() throws -> (readings: [String: [TimedWord]], scripts: [String: (language: String, script: String)]) {
-        let bundle = Bundle(for: BundleToken.self)
-        let heardURL = try #require(bundle.url(forResource: "heard-captions", withExtension: "json"))
-        let manifestURL = try #require(bundle.url(forResource: "human-speech", withExtension: "json"))
-        let heard = try JSONDecoder().decode(Heard.self, from: Data(contentsOf: heardURL))
-        let manifest = try JSONDecoder().decode(Manifest.self, from: Data(contentsOf: manifestURL))
+        let manifest = try JSONDecoder().decode(Manifest.self, from: Data(contentsOf: TestBundle.url("human-speech", "json")))
         var readings: [String: [TimedWord]] = [:]
-        for reading in heard.readings where reading.name.hasPrefix("human-") { readings[reading.name] = timed(reading) }
+        // The words as heard, none marked estimated: what these results were measured with.
+        for reading in try HeardCaptions.load().readings where reading.name.hasPrefix("human-") {
+            readings[reading.name] = reading.words.map { TimedWord(text: $0.text, start: $0.start, end: $0.end) }
+        }
         var scripts: [String: (String, String)] = [:]
         for sample in manifest.samples { scripts[sample.file] = (sample.language, sample.script) }
         return (readings, scripts)

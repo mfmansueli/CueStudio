@@ -13,24 +13,15 @@ final class ShareReturnUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
-
     func testTheSystemShareSheetEndsAndTheStepComesBackWithoutFreezingTheApp() {
         // The networks' sheet comes back once the share sheet has animated away: without animations SwiftUI never presents it again.
         let app = CueApp.launch(seeded: true, sampleVideo: true, animations: true)
-        let tab = app.cueTabBar.buttons["Takes"]
-        XCTAssertTrue(tab.exists(within: 15))
-        tab.tap()
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS '3 morning habits'")).firstMatch
-        XCTAssertTrue(row.exists(within: 5))
-        row.tap()
+        CueApp.openTake(app)
         let share = app.buttons["review.shareButton"]
         XCTAssertTrue(share.exists(within: 10))
         share.tap()
-        XCTAssertTrue(element(app, "shareFlow.start").exists(within: 120))
-        let ready = element(app, "ready.sheet")
+        XCTAssertTrue(app.element("shareFlow.start").exists(within: 120))
+        let ready = app.element("ready.sheet")
         let before = ready.frame
         app.buttons["shareFlow.start"].tap()
         XCTAssertTrue(waitAllowingPhotos(for: app.buttons["shareFlow.send"]))
@@ -42,7 +33,7 @@ final class ShareReturnUITests: XCTestCase {
         XCTAssertTrue(copy.exists(within: 30), "the system share sheet has Copy")
         copy.tap()
 
-        XCTAssertTrue(element(app, "shareFlow.step").exists(within: 15), "TikTok's step comes back")
+        XCTAssertTrue(app.element("shareFlow.step").exists(within: 15), "TikTok's step comes back")
         // The screen behind is the same size it was, and the app answers.
         XCTAssertEqual(ready.frame.width, before.width, accuracy: 1)
         XCTAssertTrue(app.buttons["shareFlow.send"].waitForHittable(timeout: 10))

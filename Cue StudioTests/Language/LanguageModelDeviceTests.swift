@@ -187,8 +187,9 @@ struct LanguageModelDeviceTests {
         let service = try service(language)
         // The model is rate limited after a long run of scripts: a pause between languages keeps this measuring the language.
         try await Task.sleep(for: .seconds(20))
-        let defaults = UserDefaults(suiteName: "ai-voice-\(UUID())") ?? .standard
-        let profile = CreatorProfileService(defaults: defaults)
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let profile = CreatorProfileService(defaults: defaults.defaults)
         profile.profile.phrases.append("Hey fam")
         profile.saveVoiceSetup(niches: [.lifestyle], vocabulary: .simple, sounds: [.casual, .confident])
         let factory = ScriptRequestFactory(

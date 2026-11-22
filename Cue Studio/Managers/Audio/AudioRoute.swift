@@ -4,11 +4,15 @@
 //
 
 import AVFAudio
+import Synchronization
 
 /// The app's audio session as recording sees it: the inputs connected, the one in use and the one
 /// the creator picked. The camera and the Audio Input picker both go through here, so the mic named
 /// on the recording screen is the one that ends up in the take.
 nonisolated enum AudioRoute {
+    /// The last choice (`prefer(inputID:)`): an input's id, or nil for Automatic, which is also the choice before any.
+    private static let choice = Mutex<String?>(nil)
+
     /// Records video with sound. Bluetooth HFP lets AirPods and Bluetooth mics show up as inputs.
     static func configureForCapture() throws {
         let session = AVAudioSession.sharedInstance()
@@ -49,11 +53,24 @@ nonisolated enum AudioRoute {
         AVAudioSession.sharedInstance().preferredInput?.uid
     }
 
-    /// Makes `id` the input to record from. Nil, or an input that is no longer connected, hands the
-    /// choice back to the system (the mic plugged in last, or the iPhone's).
+    /// Makes `id` the input to record from. Nil is Automatic: the system's pick (the mic plugged in last, or the iPhone's), except a
+    /// Bluetooth headset (`AutomaticMicrophone`). An input that is no longer connected hands the choice back to the system.
     static func prefer(inputID id: String?) {
+        choice.withLock { $0 = id }
+        apply(id)
+    }
+
+    /// Applies the last choice again: once the audio session is active (Studio's meter, dictation), and when an input connects or goes
+    /// away while the recorder shows. AirPods taken out of the case mid-session stay out of Automatic, a mic plugged in next to them takes
+    /// over, and a picked mic that comes back records again.
+    static func applyChoiceAgain() {
+        apply(choice.withLock { $0 })
+    }
+
+    private static func apply(_ id: String?) {
         let session = AVAudioSession.sharedInstance()
-        let port = id.flatMap { id in session.availableInputs?.first { $0.uid == id } }
+        let target = id ?? AutomaticMicrophone.input(among: availableInputs())?.id
+        let port = target.flatMap { id in session.availableInputs?.first { $0.uid == id } }
         guard session.preferredInput?.uid != port?.uid else { return }
         try? session.setPreferredInput(port)
     }

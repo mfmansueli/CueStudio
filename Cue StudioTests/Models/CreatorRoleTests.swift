@@ -46,7 +46,9 @@ struct CreatorRoleTests {
 
     @MainActor
     @Test func theSetupAsksTheRoleFirstOnlyFromScratch() {
-        let service = CreatorProfileService(defaults: UserDefaults(suiteName: "CreatorRoleTests-\(UUID())")!)
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let service = CreatorProfileService(defaults: defaults.defaults)
         let plan = VoiceSetupPlan(profile: service.profile)
         #expect(plan.steps.first == .role)
         service.answer(.role, with: VoiceOption(id: "teacher", label: "Teacher"))

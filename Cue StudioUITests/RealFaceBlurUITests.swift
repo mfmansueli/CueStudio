@@ -106,6 +106,8 @@ final class RealFaceBlurUITests: XCTestCase {
         }
     }
 
+    // MARK: - Helpers
+
     @MainActor
     private func shot(_ app: XCUIApplication, _ name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())

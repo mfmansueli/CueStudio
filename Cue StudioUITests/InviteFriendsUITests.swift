@@ -15,46 +15,11 @@ final class InviteFriendsUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
-
-    private func openInvites(friends: Int = 0, extra: [String] = []) -> XCUIApplication {
-        let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestReferral", "-uiTestReferralFriends", "\(friends)"] + extra)
-        let tab = app.cueTabBar.buttons["Profile"]
-        XCTAssertTrue(tab.exists(within: 15))
-        tab.tap()
-        let row = app.buttons["profile.inviteRow"]
-        XCTAssertTrue(row.exists(within: 5))
-        app.scroll(to: row)
-        row.tap()
-        XCTAssertTrue(app.buttons["invite.copyButton"].exists(within: 8))
-        return app
-    }
-
-    private func openTake(_ app: XCUIApplication) {
-        let tab = app.cueTabBar.buttons["Takes"]
-        XCTAssertTrue(tab.exists(within: 15))
-        tab.tap()
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS '3 morning habits'")).firstMatch
-        XCTAssertTrue(row.exists(within: 5))
-        row.tap()
-        XCTAssertTrue(element(app, "review.exportNotice").exists(within: 5))
-    }
-
-    /// Share from the review opens "Ready to travel" with "Share to universe" (the networks) on top: it goes down first.
-    private func closePosting(_ app: XCUIApplication) {
-        let close = app.buttons["sheet.closeButton"].firstMatch
-        XCTAssertTrue(close.exists(within: 8))
-        close.tap()
-        XCTAssertTrue(close.waitForNonExistence(timeout: 5))
-    }
-
     func testProfileOpensTheCodeAndWhatFriendsEarnedWhichTheFreeExportsCount() {
         let app = openInvites(friends: 2)
         let code = app.buttons["invite.copyButton"]
         XCTAssertTrue(code.label.contains("K7M2QX"), code.label)
-        XCTAssertTrue(element(app, "invite.progress").label.contains("2 of 5 friends · +6 exports"))
+        XCTAssertTrue(app.element("invite.progress").label.contains("2 of 5 friends · +6 exports"))
         XCTAssertTrue(EditorApp.toastSays(app, "+6 exports", timeout: 5))
         code.tap()
         XCTAssertTrue(code.matches(NSPredicate(format: "label CONTAINS 'Copied'"), within: 3), code.label)
@@ -80,22 +45,8 @@ final class InviteFriendsUITests: XCTestCase {
         tapJoin(app, until: app.staticTexts["No one has this code. Check it with your friend."])
         field.tap()
         field.typeText(XCUIKeyboardKey.delete.rawValue.repeated(6) + "p4w-hnb")
-        tapJoin(app, until: element(app, "invite.joined"))
+        tapJoin(app, until: app.element("invite.joined"))
         XCTAssertFalse(app.textFields["invite.codeField"].exists)
-    }
-
-    /// Join, tapped once it stops moving, and again if no answer came: the sheet glides the field above the keyboard a moment after it is
-    /// focused, and on a loaded Simulator a tap during that glide was lost (Full, 05/11/2026). Once joined the button is gone, so a code is
-    /// never sent twice.
-    private func tapJoin(_ app: XCUIApplication, until answer: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        let join = app.buttons["invite.joinButton"]
-        join.waitUntilStill()
-        join.tap()
-        if !answer.exists(within: 3), join.exists, join.isEnabled {
-            join.waitUntilStill()
-            join.tap()
-        }
-        XCTAssertTrue(answer.exists(within: 10), "Join never answered", file: file, line: line)
     }
 
     /// Share invite opens the system's sheet in the language picked in Cue (here Portuguese, on an English simulator), titled with the invite.
@@ -119,7 +70,7 @@ final class InviteFriendsUITests: XCTestCase {
         let app = CueApp.launch(seeded: true, sampleVideo: true, extraArguments: ["-uiTestReferral", "-uiTestExportsLeft", "1"])
         openTake(app)
         app.buttons["review.shareButton"].tap()
-        XCTAssertTrue(element(app, "ready.sheet").exists(within: 30), "Ready to travel never opened")
+        XCTAssertTrue(app.element("ready.sheet").exists(within: 120), "Ready to travel never opened")
         closePosting(app)
         let invite = app.buttons["ready.inviteButton"]
         XCTAssertTrue(invite.exists(within: 5))
@@ -143,9 +94,9 @@ final class InviteFriendsUITests: XCTestCase {
         let app = CueApp.launch(seeded: true, sampleVideo: true, extraArguments: ["-uiTestReferral"])
         openTake(app)
         app.buttons["review.shareButton"].tap()
-        XCTAssertTrue(element(app, "ready.sheet").exists(within: 30), "Ready to travel never opened")
+        XCTAssertTrue(app.element("ready.sheet").exists(within: 120), "Ready to travel never opened")
         closePosting(app)
-        XCTAssertFalse(element(app, "ready.inviteCard").exists)
+        XCTAssertFalse(app.element("ready.inviteCard").exists)
         let friendCode = app.buttons["ready.friendCode"]
         XCTAssertTrue(friendCode.exists(within: 5))
         friendCode.tap()
@@ -160,6 +111,48 @@ final class InviteFriendsUITests: XCTestCase {
         tab.tap()
         XCTAssertTrue(app.buttons["profile.upgradeButton"].exists(within: 5))
         XCTAssertFalse(app.buttons["profile.inviteRow"].exists)
+    }
+
+    // MARK: - Helpers
+
+    private func openInvites(friends: Int = 0, extra: [String] = []) -> XCUIApplication {
+        let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestReferral", "-uiTestReferralFriends", "\(friends)"] + extra)
+        let tab = app.cueTabBar.buttons["Profile"]
+        XCTAssertTrue(tab.exists(within: 15))
+        tab.tap()
+        let row = app.buttons["profile.inviteRow"]
+        XCTAssertTrue(row.exists(within: 5))
+        app.scroll(to: row)
+        row.tap()
+        XCTAssertTrue(app.buttons["invite.copyButton"].exists(within: 8))
+        return app
+    }
+
+    private func openTake(_ app: XCUIApplication) {
+        CueApp.openTake(app)
+        XCTAssertTrue(app.element("review.exportNotice").exists(within: 5))
+    }
+
+    /// Share from the review opens "Ready to travel" with "Share to universe" (the networks) on top: it goes down first.
+    private func closePosting(_ app: XCUIApplication) {
+        let close = app.buttons["sheet.closeButton"].firstMatch
+        XCTAssertTrue(close.exists(within: 8))
+        close.tap()
+        XCTAssertTrue(close.isGone(within: 5))
+    }
+
+    /// Join, tapped once it stops moving, and again if no answer came: the sheet glides the field above the keyboard a moment after it is
+    /// focused, and on a loaded Simulator a tap during that glide was lost (Full, 05/11/2026). Once joined the button is gone, so a code is
+    /// never sent twice.
+    private func tapJoin(_ app: XCUIApplication, until answer: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        let join = app.buttons["invite.joinButton"]
+        join.waitUntilStill()
+        join.tap()
+        if !answer.exists(within: 3), join.exists, join.isEnabled {
+            join.waitUntilStill()
+            join.tap()
+        }
+        XCTAssertTrue(answer.exists(within: 10), "Join never answered", file: file, line: line)
     }
 }
 

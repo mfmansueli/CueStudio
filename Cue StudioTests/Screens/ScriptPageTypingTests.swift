@@ -85,10 +85,7 @@ struct ScriptPageTypingTests {
         for letter in " Day one was rough." { type(letter, into: viewModel) }
         #expect(viewModel.zone.words == 9)
         // The pause, and room for a busy main actor (the other suites run alongside).
-        for _ in 0..<30 where viewModel.measuredText != viewModel.page.text {
-            try await Task.sleep(for: ScriptDetailViewModel.typingPause / 3)
-        }
-        #expect(viewModel.measuredText == viewModel.page.text)
+        await Wait.until { viewModel.measuredText == viewModel.page.text }
         #expect(viewModel.zone.words == 13)
     }
 

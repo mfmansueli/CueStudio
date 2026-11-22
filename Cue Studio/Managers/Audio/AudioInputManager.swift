@@ -56,8 +56,14 @@ final class AudioInputManager: AudioLevelMetering, MicrophoneListing {
         guard routeObserver == nil else { return }
         routeObserver = NotificationCenter.default.addObserver(
             forName: AVAudioSession.routeChangeNotification, object: nil, queue: nil
-        ) { [weak self] _ in
-            Task { @MainActor [weak self] in self?.readRoute() }
+        ) { [weak self] notification in
+            let raw = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+            let reason = raw.flatMap(AVAudioSession.RouteChangeReason.init(rawValue:))
+            Task { @MainActor [weak self] in
+                // An input connected or went away: the choice again (AirPods connecting mid-session stay out of Automatic).
+                if reason == .newDeviceAvailable || reason == .oldDeviceUnavailable { AudioRoute.applyChoiceAgain() }
+                self?.readRoute()
+            }
         }
     }
 
@@ -101,6 +107,8 @@ final class AudioInputManager: AudioLevelMetering, MicrophoneListing {
         } catch {
             return false
         }
+        // The mic picked, or Automatic, which listens past connected AirPods (`AutomaticMicrophone`): Studio and dictation too.
+        AudioRoute.applyChoiceAgain()
         // Same as above, while the session was starting.
         guard !Task.isCancelled, wantsMetering, engine == nil else { return engine != nil }
         let engine = AVAudioEngine()

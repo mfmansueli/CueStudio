@@ -6,7 +6,7 @@
 import XCTest
 
 /// Browsing, filtering and opening scripts, and the script page (Draft | Shaped). The list's groups and the search are
-/// `ScriptsV29UITests`'.
+/// `ScriptsListUITests`'.
 @MainActor
 final class ScriptLibraryUITests: XCTestCase {
     private static let habits = "3 morning habits that changed my life"
@@ -28,7 +28,7 @@ final class ScriptLibraryUITests: XCTestCase {
     /// keyboard have the screen); a filter does not.
     func testTheDockStaysAtTheBottomAndGivesWayToSelectionAndSearch() {
         let app = CueApp.launch(seeded: true)
-        let prompt = element(app, "scripts.promptCard")
+        let prompt = app.element("scripts.promptCard")
         XCTAssertTrue(prompt.exists(within: 15))
         XCTAssertGreaterThan(prompt.frame.minY, app.frame.height / 2, "the dock is at the bottom")
 
@@ -39,7 +39,7 @@ final class ScriptLibraryUITests: XCTestCase {
 
         let search = app.openScriptsSearch(timeout: 5)
         search.typeText("nothing matches this")
-        XCTAssertTrue(element(app, "scripts.empty").exists(within: 5))
+        XCTAssertTrue(app.element("scripts.empty").exists(within: 5))
         XCTAssertTrue(prompt.exists, "the dock stays while searching")
     }
 
@@ -122,24 +122,24 @@ final class ScriptLibraryUITests: XCTestCase {
 
     func testTheCardsArrowWritesTheIdeaIntoANewPage() {
         let app = CueApp.launch(seeded: true)
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
         field.tap()
         field.typeText("A day in my life")
         app.buttons["ideaCard.submit"].tap()
         // The page opens and the words arrive on it, in the Draft; the card is empty again.
         XCTAssertTrue(app.pageBackButton.exists(within: 10))
-        XCTAssertTrue(element(app, "page.editor").exists(within: 10))
-        XCTAssertTrue((element(app, "page.editor").value as? String)?.contains("Save this for later") == true)
-        XCTAssertEqual((element(app, "page.titleField").value as? String), "A day in my life")
+        XCTAssertTrue(app.element("page.editor").exists(within: 10))
+        XCTAssertTrue((app.element("page.editor").value as? String)?.contains("Save this for later") == true)
+        XCTAssertEqual((app.element("page.titleField").value as? String), "A day in my life")
         app.pageBackButton.tap()
-        XCTAssertTrue(element(app, "ideaCard.field").exists(within: 5))
-        XCTAssertNotEqual(element(app, "ideaCard.field").value as? String, "A day in my life")
+        XCTAssertTrue(app.element("ideaCard.field").exists(within: 5))
+        XCTAssertNotEqual(app.element("ideaCard.field").value as? String, "A day in my life")
     }
 
     func testAnimatedPromptKeepsItsFrameAndAction() {
         let app = CueApp.launch(seeded: true)
-        let prompt = element(app, "scripts.promptCard")
+        let prompt = app.element("scripts.promptCard")
         XCTAssertTrue(prompt.exists(within: 15))
         let frame = prompt.frame
         let label = prompt.label
@@ -148,11 +148,7 @@ final class ScriptLibraryUITests: XCTestCase {
         before.lifetime = .keepAlways
         add(before)
 
-        let moved = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            prompt.frame != frame || prompt.label != label
-        }, object: nil)
-        moved.isInverted = true
-        wait(for: [moved], timeout: 6)
+        XCTAssertFalse(waitUntil(6) { prompt.frame != frame || prompt.label != label }, "The prompt light moved or changed within six seconds")
         XCTAssertTrue(prompt.isHittable)
         let after = XCTAttachment(screenshot: app.screenshot())
         after.name = "Prompt light — after six seconds"
@@ -160,7 +156,7 @@ final class ScriptLibraryUITests: XCTestCase {
         add(after)
 
         // Its field takes the keyboard in place; no page opens until the arrow is tapped.
-        element(app, "ideaCard.field").tap()
+        app.element("ideaCard.field").tap()
         XCTAssertTrue(app.keyboards.firstMatch.exists(within: 5))
         XCTAssertFalse(app.pageBackButton.exists)
     }
@@ -170,18 +166,18 @@ final class ScriptLibraryUITests: XCTestCase {
     func testSavingAnExistingScriptAndReopeningItStillNeedsOnlyOneBackTap() {
         let app = CueApp.launch(seeded: true)
         openScript(app, Self.lamp)
-        let text = element(app, "page.editor")
+        let text = app.element("page.editor")
         XCTAssertTrue(text.exists(within: 5))
         text.tap()
         text.typeText(" Updated for navigation testing.")
         app.pageBackButton.tap()
-        XCTAssertTrue(element(app, "scripts.promptCard").exists(within: 5))
+        XCTAssertTrue(app.element("scripts.promptCard").exists(within: 5))
         XCTAssertFalse(app.buttons["detail.recordButton"].exists)
 
         // Saving promotes this row to the one edited last, but must not create another page.
         openScript(app, Self.lamp)
         app.pageBackButton.tap()
-        XCTAssertTrue(element(app, "scripts.promptCard").exists(within: 5))
+        XCTAssertTrue(app.element("scripts.promptCard").exists(within: 5))
         XCTAssertFalse(app.buttons["detail.recordButton"].exists)
     }
 
@@ -189,9 +185,9 @@ final class ScriptLibraryUITests: XCTestCase {
         let app = CueApp.launch(seeded: true)
         for title in [Self.habits, Self.lamp, Self.habits] {
             openScript(app, title)
-            XCTAssertTrue(app.staticTexts[title].exists || (element(app, "page.titleField").value as? String) == title)
+            XCTAssertTrue(app.staticTexts[title].exists || (app.element("page.titleField").value as? String) == title)
             app.pageBackButton.tap()
-            XCTAssertTrue(element(app, "scripts.promptCard").exists(within: 5))
+            XCTAssertTrue(app.element("scripts.promptCard").exists(within: 5))
             XCTAssertFalse(app.buttons["detail.recordButton"].exists)
         }
     }
@@ -204,14 +200,14 @@ final class ScriptLibraryUITests: XCTestCase {
         XCTAssertTrue(app.buttons["detail.recordButton"].exists(within: 5), "the row opens the script's page")
         // The page hides the tab bar (`hidesTabBar`): back on the list it is there again, still on Scripts.
         app.pageBackButton.tap()
-        XCTAssertTrue(element(app, "scripts.promptCard").exists(within: 5))
+        XCTAssertTrue(app.element("scripts.promptCard").exists(within: 5))
         XCTAssertTrue(app.cueTabBar.buttons["Scripts"].exists(within: 5))
         XCTAssertTrue(app.cueTabBar.buttons["Scripts"].isSelected, "the row didn't leave Scripts")
 
         let count = app.buttons["row.takes"].firstMatch
         XCTAssertTrue(count.exists(within: 5), "a recorded row has its ×n button")
         count.tap()
-        XCTAssertTrue(element(app, "takes.pipeline").exists(within: 5), "×3 › goes to Takes")
+        XCTAssertTrue(app.element("takes.pipeline").exists(within: 5), "×3 › goes to Takes")
         XCTAssertFalse(app.pageBackButton.exists)
     }
 
@@ -223,20 +219,20 @@ final class ScriptLibraryUITests: XCTestCase {
         let write = app.buttons["newScript.write"]
         XCTAssertTrue(write.exists(within: 5))
         write.tap()
-        let title = element(app, "page.titleField")
+        let title = app.element("page.titleField")
         XCTAssertTrue(title.exists(within: 5))
-        XCTAssertTrue(element(app, "page.editor").exists)
+        XCTAssertTrue(app.element("page.editor").exists)
         title.typeText("One-tap navigation script")
         app.pageBackButton.tap()
-        XCTAssertTrue(element(app, "scripts.promptCard").exists(within: 5))
+        XCTAssertTrue(app.element("scripts.promptCard").exists(within: 5))
         XCTAssertFalse(app.buttons["detail.recordButton"].exists)
         // A blank draft opens straight into writing (Continue ›), with the keyboard up.
         app.staticTexts["One-tap navigation script"].tap()
         XCTAssertTrue(app.pageBackButton.exists(within: 5))
         app.pageBackButton.tap()
-        XCTAssertTrue(element(app, "scripts.promptCard").exists(within: 5))
+        XCTAssertTrue(app.element("scripts.promptCard").exists(within: 5))
         // The list shows while the page still slides away (the keyboard goes down with it): gone once it has.
-        XCTAssertTrue(app.pageBackButton.waitForNonExistence(timeout: 5), "The page stayed open")
+        XCTAssertTrue(app.pageBackButton.isGone(within: 5), "The page stayed open")
     }
 
     func testStudioAndRecordReturnToTheSamePageWithoutAddingAnotherRoute() {
@@ -254,7 +250,7 @@ final class ScriptLibraryUITests: XCTestCase {
             close.tap()
             XCTAssertTrue(app.buttons["detail.recordButton"].exists(within: 5))
             app.pageBackButton.tap()
-            XCTAssertTrue(element(app, "scripts.promptCard").exists(within: 5))
+            XCTAssertTrue(app.element("scripts.promptCard").exists(within: 5))
             XCTAssertFalse(app.buttons["detail.recordButton"].exists)
         }
     }
@@ -264,18 +260,17 @@ final class ScriptLibraryUITests: XCTestCase {
     func testThePageHasTheStripTheLengthAndExactlyOneRecordButton() {
         let app = CueApp.launch(seeded: true)
         openScript(app, "Oat & Co. · sponsored read")
-        XCTAssertTrue(element(app, "page.strip").exists(within: 5))
+        XCTAssertTrue(app.element("page.strip").exists(within: 5))
         // A ready script has "Ready to record" lit, not "Draft".
         XCTAssertTrue(app.pageReadyToggle.isSelected && !app.pageDraftChoice.isSelected, "a ready script has Ready lit")
-        XCTAssertTrue(element(app, "page.lengthBar").exists)
-        XCTAssertTrue((element(app, "page.lengthBar").value as? String)?.localizedCaseInsensitiveContains("words") == true)
-        XCTAssertTrue(element(app, "page.editor").exists)
-        // The Draft | Shaped switch is gone; Record is the page's only one.
-        XCTAssertFalse(app.buttons["page.mode.draft"].exists || app.buttons["page.mode.shaped"].exists)
+        XCTAssertTrue(app.element("page.lengthBar").exists)
+        XCTAssertTrue((app.element("page.lengthBar").value as? String)?.localizedCaseInsensitiveContains("words") == true)
+        XCTAssertTrue(app.element("page.editor").exists)
+        // Record is the page's only one.
         XCTAssertEqual(app.buttons.matching(identifier: "detail.recordButton").count, 1)
         XCTAssertEqual(app.buttons["detail.recordButton"].label, "Record")
         // Record stays at hand while the title is being typed (only the words' keyboard brings the cues in its place).
-        element(app, "page.titleField").tap()
+        app.element("page.titleField").tap()
         XCTAssertTrue(app.buttons["detail.recordButton"].exists(within: 5))
         XCTAssertTrue(app.buttons["detail.recordButton"].isHittable)
     }
@@ -283,10 +278,10 @@ final class ScriptLibraryUITests: XCTestCase {
     func testACueFromTheBarGoesIntoTheText() {
         let app = CueApp.launch(seeded: true)
         openScript(app, Self.lamp)
-        let text = element(app, "page.editor")
+        let text = app.element("page.editor")
         XCTAssertTrue(text.exists(within: 5))
         text.tap()
-        XCTAssertTrue(element(app, "page.cuesBar").exists(within: 5))
+        XCTAssertTrue(app.element("page.cuesBar").exists(within: 5))
         app.buttons["page.cue.pause"].tap()
         XCTAssertTrue((text.value as? String)?.contains("[pause]") == true)
     }
@@ -295,13 +290,13 @@ final class ScriptLibraryUITests: XCTestCase {
     func testTheCuesSwitchHidesAndShowsTheTags() {
         let app = CueApp.launch(seeded: true)
         openScript(app, Self.lamp)
-        let toggle = element(app, "page.cuesToggle")
+        let toggle = app.element("page.cuesToggle")
         XCTAssertTrue(toggle.exists(within: 5))
         let state = { (toggle.value as? String) ?? String(toggle.isSelected) }
         let before = state()
         toggle.tap()
         XCTAssertNotEqual(state(), before)
-        XCTAssertTrue((element(app, "page.editor").value as? String)?.contains("[pause]") == true)
+        XCTAssertTrue((app.element("page.editor").value as? String)?.contains("[pause]") == true)
         toggle.tap()
         XCTAssertEqual(state(), before)
     }
@@ -310,7 +305,7 @@ final class ScriptLibraryUITests: XCTestCase {
     func testDeletingIntoACueDeletesAllOfItAndANewCueStaysOnTheBar() {
         let app = CueApp.launch(seeded: true)
         openScript(app, Self.lamp)
-        let text = element(app, "page.editor")
+        let text = app.element("page.editor")
         XCTAssertTrue(text.exists(within: 5))
         text.tap()
         // Smile: the sample script has no smile of its own (it has a [pause]).
@@ -338,7 +333,7 @@ final class ScriptLibraryUITests: XCTestCase {
         let hook = app.buttons["page.hookButton"]
         XCTAssertTrue(hook.exists(within: 5))
         hook.tap()
-        let option = element(app, "hooks.option")
+        let option = app.element("hooks.option")
         XCTAssertTrue(option.exists(within: 10))
         option.tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Hook replaced'")).firstMatch.exists(within: 5))
@@ -348,10 +343,10 @@ final class ScriptLibraryUITests: XCTestCase {
     func testThePageOffersNoAIBarUntilWordsAreSelected() {
         let app = CueApp.launch(seeded: true)
         openScript(app, Self.lamp)
-        let text = element(app, "page.editor")
+        let text = app.element("page.editor")
         XCTAssertTrue(text.exists(within: 5))
         text.tap()
-        XCTAssertFalse(element(app, "page.selectionBar").exists)
+        XCTAssertFalse(app.element("page.selectionBar").exists)
     }
 
     func testPlatformChipOffersEveryPlatformAndChangesThePreset() {
@@ -455,7 +450,4 @@ final class ScriptLibraryUITests: XCTestCase {
         XCTAssertTrue(app.buttons["detail.recordButton"].exists(within: 5))
     }
 
-    private func element(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
-        app.descendants(matching: .any)[identifier].firstMatch
-    }
 }

@@ -13,6 +13,12 @@ import Synchronization
 enum FootageWriting {
     struct Stuck: Error {}
 
+    /// How long a test video of this size may take to write before it counts as stuck: 20 s, plus about 2.3 s a second of 360 × 640
+    /// (the simulator's software encoders, with the whole suite running beside it).
+    static func patience(seconds: Double, width: Int, height: Int) -> Duration {
+        .seconds(20 + seconds * Double(width * height) / 100_000)
+    }
+
     /// What `write` makes, or, when it hasn't made it within `patience`, what a new try makes (at most `attempts`).
     static func withRetry(
         attempts: Int = 3, patience: Duration, _ write: @escaping @Sendable () async throws -> URL

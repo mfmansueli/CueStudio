@@ -61,7 +61,7 @@ final class DockMotionDeviceUITests: XCTestCase {
         send(app, "Why I stopped buying bottled water", quietWait: 38)
     }
 
-    // MARK: - Steps
+    // MARK: - Helpers
 
     private func launch(ai: CueApp.AIMode, extra: [String] = []) -> XCUIApplication {
         let app = CueApp.launch(seeded: true, ai: ai, animations: true, extraArguments: ["-uiTestUltra", "-uiTestUltraAllowed"] + extra)

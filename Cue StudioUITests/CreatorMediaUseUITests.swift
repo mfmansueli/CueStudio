@@ -23,6 +23,62 @@ final class CreatorMediaUseUITests: XCTestCase {
     private var continueButton: XCUIElement { app.buttons["edit.mediaContinue"] }
     private var photosSource: XCUIElement { app.segmentedControls["edit.mediaSource"].buttons["Photos"] }
 
+    func testMediaGoesInFromPhotosInEveryPlaceAndFromTheLibrary() throws {
+        app = EditorApp.open(demo: true, arguments: ["-uiTestSeedLibrary"])
+
+        // Split screen: two from Photos, in the order tapped, then the review.
+        openSheet("split")
+        tapThumbnail(0)
+        if !continueCounts(1, timeout: 3) { tapThumbnail(0) }
+        guard continueCounts(1) else {
+            EditorApp.capture(app, "creator-split-no-count")
+            throw XCTSkip("No photo in this device's library where the first thumbnail should be")
+        }
+        tapThumbnail(1)
+        XCTAssertTrue(continueCounts(2), "Continue doesn't count the second pick")
+        XCTAssertTrue(continueButton.isHittable, "Continue can't be tapped")
+        EditorApp.capture(app, "creator-split-picked")
+        continueButton.tap()
+        goThroughTheSteps()
+        saysIn("split screen", "split")
+
+        // A window: one pick.
+        openSheet("window")
+        tapThumbnail(2)
+        XCTAssertTrue(continueCounts(1), "Window: Continue doesn't count the pick")
+        continueButton.tap()
+        goThroughTheSteps()
+        saysIn("added", "window")
+
+        // Full screen: one pick.
+        openSheet("fullScreen")
+        tapThumbnail(3)
+        XCTAssertTrue(continueCounts(1), "Full screen: Continue doesn't count the pick")
+        continueButton.tap()
+        goThroughTheSteps()
+        saysIn("added", "fullScreen")
+
+        // In sequence: from Photos (videos only), one tap goes on to its part.
+        openSheet("sequence")
+        photosSource.tap()
+        tapThumbnail(0)
+        goThroughTheSteps()
+        saysIn("added as clip", "sequence")
+
+        // Your library: a kept photo, picked and continued.
+        openSheet("split")
+        app.segmentedControls["edit.mediaSource"].buttons["Your library"].tap()
+        let kept = app.buttons["edit.library.asset.Desk"]
+        XCTAssertTrue(kept.exists(within: 5), "The library's photo isn't there")
+        kept.tap()
+        XCTAssertTrue(continueCounts(1), "Library: Continue doesn't count the pick")
+        continueButton.tap()
+        goThroughTheSteps()
+        saysIn("split screen", "library")
+    }
+
+    // MARK: - Helpers
+
     /// Media › one way of adding, from the Media bar: the sheet opens on its card.
     private func openSheet(_ mode: String) {
         EditorApp.tapTool(app, "addMedia")
@@ -84,59 +140,5 @@ final class CreatorMediaUseUITests: XCTestCase {
         let undo = app.buttons["edit.undoButton"]
         XCTAssertTrue(undo.exists(within: 5) && undo.isEnabled, "\(step): nothing to undo")
         undo.tap()
-    }
-
-    func testMediaGoesInFromPhotosInEveryPlaceAndFromTheLibrary() throws {
-        app = EditorApp.open(demo: true, arguments: ["-uiTestSeedLibrary"])
-
-        // Split screen: two from Photos, in the order tapped, then the review.
-        openSheet("split")
-        tapThumbnail(0)
-        if !continueCounts(1, timeout: 3) { tapThumbnail(0) }
-        guard continueCounts(1) else {
-            EditorApp.capture(app, "creator-split-no-count")
-            throw XCTSkip("No photo in this device's library where the first thumbnail should be")
-        }
-        tapThumbnail(1)
-        XCTAssertTrue(continueCounts(2), "Continue doesn't count the second pick")
-        XCTAssertTrue(continueButton.isHittable, "Continue can't be tapped")
-        EditorApp.capture(app, "creator-split-picked")
-        continueButton.tap()
-        goThroughTheSteps()
-        saysIn("split screen", "split")
-
-        // A window: one pick.
-        openSheet("window")
-        tapThumbnail(2)
-        XCTAssertTrue(continueCounts(1), "Window: Continue doesn't count the pick")
-        continueButton.tap()
-        goThroughTheSteps()
-        saysIn("added", "window")
-
-        // Full screen: one pick.
-        openSheet("fullScreen")
-        tapThumbnail(3)
-        XCTAssertTrue(continueCounts(1), "Full screen: Continue doesn't count the pick")
-        continueButton.tap()
-        goThroughTheSteps()
-        saysIn("added", "fullScreen")
-
-        // In sequence: from Photos (videos only), one tap goes on to its part.
-        openSheet("sequence")
-        photosSource.tap()
-        tapThumbnail(0)
-        goThroughTheSteps()
-        saysIn("added as clip", "sequence")
-
-        // Your library: a kept photo, picked and continued.
-        openSheet("split")
-        app.segmentedControls["edit.mediaSource"].buttons["Your library"].tap()
-        let kept = app.buttons["edit.library.asset.Desk"]
-        XCTAssertTrue(kept.exists(within: 5), "The library's photo isn't there")
-        kept.tap()
-        XCTAssertTrue(continueCounts(1), "Library: Continue doesn't count the pick")
-        continueButton.tap()
-        goThroughTheSteps()
-        saysIn("split screen", "library")
     }
 }

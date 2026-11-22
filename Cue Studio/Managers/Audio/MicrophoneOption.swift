@@ -13,16 +13,22 @@ nonisolated struct MicrophoneOption: Hashable, Identifiable, Sendable {
     let detail: String
     /// The iPhone's own microphone.
     let isBuiltIn: Bool
+    /// A Bluetooth headset's mic (AirPods): Automatic leaves it out (`AutomaticMicrophone`).
+    let isHeadset: Bool
 
-    init(id: String, name: String, detail: String, isBuiltIn: Bool = false) {
+    init(id: String, name: String, detail: String, isBuiltIn: Bool = false, isHeadset: Bool = false) {
         self.id = id
         self.name = name
         self.detail = detail
         self.isBuiltIn = isBuiltIn
+        self.isHeadset = isHeadset
     }
 
     init(id: String, name: String, port: AVAudioSession.Port) {
-        self.init(id: id, name: name, detail: Self.detail(for: port), isBuiltIn: port == .builtInMic)
+        self.init(
+            id: id, name: name, detail: Self.detail(for: port), isBuiltIn: port == .builtInMic,
+            isHeadset: port == .bluetoothHFP || port == .bluetoothLE
+        )
     }
 
     /// The input the recording screen names: the one in use or, while the audio session hasn't
