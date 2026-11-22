@@ -70,6 +70,8 @@ final class BackgroundExportDeviceUITests: XCTestCase {
         try measureLongRender(arguments: [], leaves: true, seconds: 400)
     }
 
+    // MARK: - Helpers
+
     private func measureLongRender(arguments: [String], leaves: Bool, seconds: Int = 150) throws {
         guard ProcessInfo.processInfo.environment["CUE_BACKGROUND_EXPORT"] != nil else {
             throw XCTSkip("Device measurement: TEST_RUNNER_CUE_BACKGROUND_EXPORT=1")
@@ -78,7 +80,7 @@ final class BackgroundExportDeviceUITests: XCTestCase {
         let takes = app.cueTabBar.buttons["Takes"]
         XCTAssertTrue(takes.exists(within: 120), "The long take wasn't written in time")
         takes.tap()
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS '3 morning habits'")).firstMatch
+        let row = app.takeRow()
         XCTAssertTrue(row.exists(within: 10))
         row.tap()
         let share = app.buttons["review.shareButton"]

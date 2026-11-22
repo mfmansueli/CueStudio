@@ -57,6 +57,8 @@ final class TextSizeUITests: XCTestCase {
         XCTAssertLessThan(hook.frame.height, 120, "The Hook chip keeps to one line (\(hook.frame.height) pt)")
     }
 
+    // MARK: - Helpers
+
     private func rowTitleHeight(contentSize: String?) -> CGFloat {
         let app = CueApp.launch(seeded: true, contentSize: contentSize)
         let title = app.staticTexts["Oat & Co. · sponsored read"]

@@ -140,40 +140,35 @@ struct LocalizationCatalogTests {
         }
     }
 
-    @Test func theStringsThisWorkAddedAreInEveryLanguage() throws {
-        let keys = [
-            // The key the code looks up (`ScriptAIError`): two interpolations make two %@; translations may number them.
-            "Apple Intelligence can’t translate between %@ and %@ yet.",
-            "The result wasn’t in the right language, so your script is unchanged. Try again.",
-            "Captions couldn’t listen for %@ in this take, so those parts may be missing. Check the lines or write them yourself.",
-            "Apple Intelligence needs a short break. Try again in a few minutes.",
-        ]
-        for language in CueLanguage.allCases where language.base != .english {
-            let table = try #require(Self.strings(language.interfaceLocalization))
-            for key in keys {
-                let text = try #require(table[key], "\(language.interfaceLocalization) lacks “\(key.prefix(40))…”")
-                #expect(text != key, "\(language.interfaceLocalization) left “\(key.prefix(40))…” in English")
-            }
-        }
-    }
+    /// Strings that must exist on their own in every language's table: a fallback to English would show English to the creator.
+    private static let keysEveryLanguageTranslates = [
+        // Apple Intelligence and captions (`ScriptAIError`): two interpolations make two %@; translations may number them.
+        "Apple Intelligence can’t translate between %@ and %@ yet.",
+        "The result wasn’t in the right language, so your script is unchanged. Try again.",
+        "Captions couldn’t listen for %@ in this take, so those parts may be missing. Check the lines or write them yourself.",
+        "Apple Intelligence needs a short break. Try again in a few minutes.",
+        // Sharing.
+        "Shared with %@",
+        "Sharing cancelled",
+        "Couldn’t share · Try again",
+        "%@ isn’t on this iPhone · Pick another app",
+        "Opened %@ with your video · Cue can’t see if you post it",
+        "%@ didn’t take the video",
+        "Saved to Photos · Open %@ to post it",
+    ]
 
-    @Test func theSharingMessagesAreInEveryLanguage() throws {
-        let keys = [
-            "Shared with %@",
-            "Sharing cancelled",
-            "Couldn’t share · Try again",
-            "%@ isn’t on this iPhone · Pick another app",
-            "Opened %@ with your video · Cue can’t see if you post it",
-            "%@ didn’t take the video",
-            "Saved to Photos · Open %@ to post it",
-        ]
-        for language in CueLanguage.allCases where language.base != .english {
-            let table = try #require(Self.strings(language.interfaceLocalization))
-            for key in keys {
-                let text = try #require(table[key], "\(language.interfaceLocalization) lacks “\(key.prefix(40))…”")
-                #expect(text != key, "\(language.interfaceLocalization) left “\(key.prefix(40))…” in English")
-                #expect(Self.specifiers(in: text) == Self.specifiers(in: key), "\(language.interfaceLocalization) changed the placeholders of “\(key.prefix(40))…”")
+    /// Each of those strings is in the language's own table, translated, with the English placeholders (numbered or not).
+    @Test(arguments: CueLanguage.allCases.filter { $0.base != .english })
+    func theseStringsAreTranslatedWithTheirPlaceholders(language: CueLanguage) throws {
+        let localization = language.interfaceLocalization
+        let table = try #require(Self.strings(localization), "\(localization) has no Localizable.strings")
+        for key in Self.keysEveryLanguageTranslates {
+            guard let text = table[key] else {
+                Issue.record("\(localization) lacks “\(key.prefix(40))…”")
+                continue
             }
+            #expect(text != key, "\(localization) left “\(key.prefix(40))…” in English")
+            #expect(Self.specifiers(in: text) == Self.specifiers(in: key), "\(localization) changed the placeholders of “\(key.prefix(40))…”")
         }
     }
 

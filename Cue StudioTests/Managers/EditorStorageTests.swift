@@ -102,14 +102,3 @@ struct EditorStorageTests {
         #expect(report.keys["amount"] as? Int == 1_200)
     }
 }
-
-/// A hot iPhone: the export says it takes longer, nothing else changes.
-@Suite("Device heat")
-struct DeviceHeatTests {
-    @Test func onlyAHotIPhoneGetsTheNote() {
-        #expect(DeviceHeat.exportNote(for: .nominal) == nil)
-        #expect(DeviceHeat.exportNote(for: .fair) == nil)
-        #expect(DeviceHeat.exportNote(for: .serious) != nil)
-        #expect(DeviceHeat.exportNote(for: .critical) != nil)
-    }
-}

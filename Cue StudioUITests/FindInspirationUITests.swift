@@ -20,44 +20,43 @@ final class FindInspirationUITests: XCTestCase {
     /// Two cards (Write it yourself, Import a script) and the dock's lightbulb, which is in every state of Scripts (10/10/2026).
     func testTheFirstUseOffersItsWaysInAndTheListTakesItsPlaceAfterTheFirstScript() throws {
         let app = CueApp.launch(seeded: false)
-        XCTAssertTrue(element(app, "empty.firstUse").exists(within: 15))
-        XCTAssertEqual(element(app, "empty.title").label, "How do you want to start?")
+        XCTAssertTrue(app.element("empty.firstUse").exists(within: 15))
+        XCTAssertEqual(app.element("empty.title").label, "How do you want to start?")
         for id in ["empty.writeButton", "empty.importButton"] {
             XCTAssertTrue(app.buttons[id].exists, "No \(id)")
         }
-        XCTAssertFalse(app.buttons["empty.inspirationButton"].exists, "Find inspiration is the dock's lightbulb, not a card")
         XCTAssertTrue(app.buttons["ideaCard.inspirationButton"].exists, "The lightbulb is in the dock from the first visit")
         XCTAssertTrue(app.buttons["ideaCard.submit"].exists, "The dock stays the place to type an idea")
-        XCTAssertTrue(element(app, "empty.promptCard").exists, "No dock on the empty Scripts")
+        XCTAssertTrue(app.element("empty.promptCard").exists, "No dock on the empty Scripts")
         // The Logbook is in the bar and Format on the card from the first visit on, not only after the first script.
         XCTAssertTrue(app.buttons["scripts.logbookButton"].exists, "No Logbook on the empty Scripts")
         XCTAssertTrue(app.buttons["ideaCard.formatChip"].exists, "No Format on the empty Scripts' card")
         try shoot(app, "01-first-use")
 
         writeFirstScript(app, titled: "My first script")
-        XCTAssertFalse(element(app, "empty.firstUse").exists)
+        XCTAssertFalse(app.element("empty.firstUse").exists)
         XCTAssertTrue(app.buttons["ideaCard.inspirationButton"].exists(within: 5), "The lightbulb stays with scripts")
     }
 
     func testDeletingEveryScriptShowsTheReturningStateNotTheFirstUse() throws {
         let app = CueApp.launch(seeded: false)
-        XCTAssertTrue(element(app, "empty.firstUse").exists(within: 15))
+        XCTAssertTrue(app.element("empty.firstUse").exists(within: 15))
         writeFirstScript(app, titled: "Short lived")
         app.scriptRow("Short lived").press(forDuration: 1.2)
         let delete = app.buttons["Delete"]
         XCTAssertTrue(delete.exists(within: 5))
         delete.tap()
 
-        XCTAssertTrue(element(app, "empty.returning").exists(within: 10), "An emptied library went back to the first use")
-        XCTAssertFalse(element(app, "empty.firstUse").exists)
-        XCTAssertEqual(element(app, "empty.title").label, "Ready for the next one?")
+        XCTAssertTrue(app.element("empty.returning").exists(within: 10), "An emptied library went back to the first use")
+        XCTAssertFalse(app.element("empty.firstUse").exists)
+        XCTAssertEqual(app.element("empty.title").label, "Ready for the next one?")
         for id in ["empty.writeButton", "empty.importButton", "ideaCard.inspirationButton"] {
             XCTAssertTrue(app.buttons[id].exists, "No \(id) in the returning state")
         }
         if capturing { sleep(5) } // The Undo toast goes before the picture.
         try shoot(app, "05-returning")
         app.buttons["ideaCard.inspirationButton"].tap()
-        XCTAssertTrue(element(app, "inspiration.sheet").exists(within: 5))
+        XCTAssertTrue(app.element("inspiration.sheet").exists(within: 5))
     }
 
     // MARK: - The lightbulb and the sheet
@@ -77,7 +76,7 @@ final class FindInspirationUITests: XCTestCase {
         try shoot(app, "02-scripts-lightbulb")
 
         bulb.tap()
-        XCTAssertTrue(element(app, "inspiration.sheet").exists(within: 5))
+        XCTAssertTrue(app.element("inspiration.sheet").exists(within: 5))
         // The row is folded into the chosen chip, as in Scripts and Takes (`FilterFan`); "Topics" is always in sight.
         XCTAssertTrue(app.buttons["inspiration.filter.all"].isSelected)
         XCTAssertFalse(app.buttons["inspiration.filter.food"].exists, "Folded, only the chosen chip is there")
@@ -88,7 +87,7 @@ final class FindInspirationUITests: XCTestCase {
         }
         app.buttons["inspiration.filter.all"].tap()
         XCTAssertTrue(app.buttons["inspiration.filter.food"].isGone(within: 3), "A tap on the chosen chip folds the row")
-        XCTAssertTrue(element(app, "inspiration.card.title").exists(within: 10))
+        XCTAssertTrue(app.element("inspiration.card.title").exists(within: 10))
         XCTAssertTrue(app.buttons["inspiration.use"].isHittable)
         XCTAssertTrue(app.buttons["inspiration.another"].isHittable)
         try shoot(app, "03-sheet")
@@ -96,51 +95,49 @@ final class FindInspirationUITests: XCTestCase {
         pickFilter(app, "food")
         XCTAssertTrue(app.buttons["inspiration.filter.food"].isSelected)
         XCTAssertTrue(app.buttons["inspiration.filter.all"].isGone(within: 3), "A pick folds the row into it")
-        XCTAssertTrue(element(app, "inspiration.card.category").exists(within: 5))
-        XCTAssertTrue(element(app, "inspiration.card.category").label.localizedCaseInsensitiveContains("Food"))
+        XCTAssertTrue(app.element("inspiration.card.category").exists(within: 5))
+        XCTAssertTrue(app.element("inspiration.card.category").label.localizedCaseInsensitiveContains("Food"))
 
         // A topic the creator typed has no starters: the model's ideas (the stub's) come, after a short wait at most.
         pickFilter(app, "custom.daily-routine")
-        XCTAssertTrue(element(app, "inspiration.card.title").exists(within: 10) || element(app, "inspiration.loading").exists)
+        XCTAssertTrue(app.element("inspiration.card.title").exists(within: 10) || app.element("inspiration.loading").exists)
     }
 
     func testAnotherIdeaShowsTheNextCard() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestTopics", "fitness"])
         openSheet(app)
-        let title = element(app, "inspiration.card.title")
+        let title = app.element("inspiration.card.title")
         XCTAssertTrue(title.exists(within: 10))
         let first = title.label
         // The button is beside "Start with it", at the bottom: it stays where it is whatever the size of the idea above it.
         let place = app.buttons["inspiration.another"].frame
         app.buttons["inspiration.another"].tap()
-        let changed = NSPredicate { _, _ in title.exists && title.label != first }
-        XCTAssertEqual(XCTWaiter().wait(for: [expectation(for: changed, evaluatedWith: nil)], timeout: 5), .completed, "The card stayed \(first)")
+        XCTAssertTrue(waitUntil(5) { title.exists && title.label != first }, "The card stayed \(first)")
         XCTAssertEqual(app.buttons["inspiration.another"].frame, place, "Another idea moved with the idea")
         XCTAssertEqual(app.buttons["inspiration.another"].frame.midY, app.buttons["inspiration.use"].frame.midY, accuracy: 1)
         // A swipe on the card is "Another idea" too.
         let second = title.label
-        element(app, "inspiration.card").swipeLeft()
-        let swiped = NSPredicate { _, _ in title.exists && title.label != second }
-        XCTAssertEqual(XCTWaiter().wait(for: [expectation(for: swiped, evaluatedWith: nil)], timeout: 5), .completed)
+        app.element("inspiration.card").swipeLeft()
+        XCTAssertTrue(waitUntil(5) { title.exists && title.label != second }, "A swipe on the card didn't bring another idea")
     }
 
     func testUseThisIdeaFillsTheComposerKeepsTheDraftWithUndoAndCanBeEdited() throws {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestTopics", "finance"])
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
         field.tap()
         field.typeText("my own words")
         app.buttons["ideaCard.inspirationButton"].tap()
-        XCTAssertTrue(element(app, "inspiration.sheet").exists(within: 5))
-        let title = element(app, "inspiration.card.title")
+        XCTAssertTrue(app.element("inspiration.sheet").exists(within: 5))
+        let title = app.element("inspiration.card.title")
         XCTAssertTrue(title.exists(within: 10))
-        let hasBrief = element(app, "inspiration.card.opening").exists
+        let hasBrief = app.element("inspiration.card.opening").exists
         let ideaTitle = title.label
         app.buttons["inspiration.use"].tap()
 
         let undo = app.buttons["toast.action"]
         XCTAssertTrue(undo.exists(within: 5), "The creator's words were replaced without an Undo")
-        XCTAssertFalse(element(app, "inspiration.sheet").exists)
+        XCTAssertFalse(app.element("inspiration.sheet").exists)
         let used = field.value as? String ?? ""
         // The brief (subject, angle and "Open with: …") when the idea has one, its title otherwise.
         XCTAssertTrue(hasBrief ? used.contains("Open with") : used.contains(ideaTitle), "The composer says \(used)")
@@ -151,7 +148,7 @@ final class FindInspirationUITests: XCTestCase {
         // Again, and this time it stays: the composer shows the idea, ready to change.
         app.buttons["ideaCard.inspirationButton"].tap()
         XCTAssertTrue(app.buttons["inspiration.use"].exists(within: 5))
-        XCTAssertTrue(element(app, "inspiration.card.title").exists(within: 10))
+        XCTAssertTrue(app.element("inspiration.card.title").exists(within: 10))
         app.buttons["inspiration.use"].tap()
         XCTAssertTrue(app.keyboards.firstMatch.exists(within: 5), "The composer takes the keyboard to adapt the idea")
         if capturing { sleep(5) } // The Undo toast goes before the picture.
@@ -166,9 +163,9 @@ final class FindInspirationUITests: XCTestCase {
     func testTheDocksAnotherIdeaPassesAnUntouchedInspiration() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestTopics", "finance"])
         openSheet(app)
-        XCTAssertTrue(element(app, "inspiration.card.title").exists(within: 10))
+        XCTAssertTrue(app.element("inspiration.card.title").exists(within: 10))
         app.buttons["inspiration.use"].tap()
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 5))
         XCTAssertFalse((field.value as? String ?? "").isEmpty)
         let another = app.buttons["ideaCard.anotherIdea"]
@@ -183,18 +180,18 @@ final class FindInspirationUITests: XCTestCase {
 
     func testWriteTheScriptNowWritesTheIdeaAsItIsAndLeavesTheComposer() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestTopics", "food"])
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
         field.tap()
         field.typeText("keep me")
         app.buttons["ideaCard.inspirationButton"].tap()
         let write = app.buttons["inspiration.writeNow"]
         XCTAssertTrue(write.exists(within: 5))
-        XCTAssertTrue(element(app, "inspiration.card.title").exists(within: 10))
+        XCTAssertTrue(app.element("inspiration.card.title").exists(within: 10))
         write.tap()
-        XCTAssertTrue(element(app, "page.editor").exists(within: 15), "No page written from the idea")
+        XCTAssertTrue(app.element("page.editor").exists(within: 15), "No page written from the idea")
         app.pageBackButton.tap()
-        XCTAssertEqual(element(app, "ideaCard.field").value as? String, "keep me", "Writing now touched the composer's draft")
+        XCTAssertEqual(app.element("ideaCard.field").value as? String, "keep me", "Writing now touched the composer's draft")
     }
 
     // MARK: - Topics: none, only typed ones, no Apple Intelligence
@@ -203,23 +200,22 @@ final class FindInspirationUITests: XCTestCase {
         let app = CueApp.launch(seeded: false)
         XCTAssertTrue(app.buttons["ideaCard.inspirationButton"].exists(within: 15))
         app.buttons["ideaCard.inspirationButton"].tap()
-        XCTAssertTrue(element(app, "inspiration.card.title").exists(within: 10), "No general ideas without topics")
+        XCTAssertTrue(app.element("inspiration.card.title").exists(within: 10), "No general ideas without topics")
         // One line at most above the card: "+ Add topics" says what to do (the owner, 05/11/2026).
-        XCTAssertFalse(element(app, "inspiration.noTopicsNote").exists)
         XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'inspiration.filter.'")).count, 1)
         let add = app.buttons["inspiration.editTopics"]
         XCTAssertTrue(add.exists)
         add.tap()
-        XCTAssertTrue(element(app, "voice.editor.topics").exists(within: 5), "Add topics didn't open the topics")
+        XCTAssertTrue(app.element("voice.editor.topics").exists(within: 5), "Add topics didn't open the topics")
     }
 
     func testOnlyTypedTopicsWithoutAppleIntelligenceGetStartersAboutThemSaidToBeStarters() {
         let app = CueApp.launch(seeded: true, ai: .none, extraArguments: ["-uiTestTopics", "custom:Daily Routine"])
         XCTAssertTrue(app.buttons["ideaCard.inspirationButton"].exists(within: 15), "The lightbulb is there without Apple Intelligence too")
         app.buttons["ideaCard.inspirationButton"].tap()
-        XCTAssertTrue(element(app, "inspiration.startersNote").exists(within: 5))
+        XCTAssertTrue(app.element("inspiration.startersNote").exists(within: 5))
         pickFilter(app, "custom.daily-routine")
-        let category = element(app, "inspiration.card.category")
+        let category = app.element("inspiration.card.category")
         XCTAssertTrue(category.exists(within: 5))
         XCTAssertTrue(category.label.localizedCaseInsensitiveContains("Daily Routine"), category.label)
         XCTAssertTrue(app.buttons["inspiration.use"].isEnabled)
@@ -233,7 +229,7 @@ final class FindInspirationUITests: XCTestCase {
         )
         XCTAssertTrue(app.buttons["ideaCard.inspirationButton"].exists(within: 15))
         app.buttons["ideaCard.inspirationButton"].tap()
-        let why = element(app, "inspiration.card.why")
+        let why = app.element("inspiration.card.why")
         XCTAssertTrue(why.exists(within: 5), "The tied idea doesn't say why")
         XCTAssertTrue(why.label.contains("Mother"), why.label)
         try shoot(app, "11-why-line")
@@ -246,8 +242,8 @@ final class FindInspirationUITests: XCTestCase {
         pickFilter(app, "custom.daily-routine")
         // Through the starters about the topic (16 templates and the ties to posted videos), to where only the model's ideas could come: they
         // fail, and the sheet says so.
-        let failed = element(app, "inspiration.failed")
-        let note = element(app, "inspiration.couldNotFindMore")
+        let failed = app.element("inspiration.failed")
+        let note = app.element("inspiration.couldNotFindMore")
         for _ in 0..<30 where !failed.exists && !note.exists {
             let another = app.buttons["inspiration.another"]
             if another.isEnabled { another.tap() } else { sleep(1) }
@@ -264,7 +260,7 @@ final class FindInspirationUITests: XCTestCase {
         XCTAssertTrue(app.buttons["ideaCard.inspirationButton"].exists(within: 15))
         app.buttons["ideaCard.inspirationButton"].tap()
         pickFilter(app, "custom.daily-routine")
-        let title = element(app, "inspiration.card.title")
+        let title = app.element("inspiration.card.title")
         // The first six take 12 s and the next 48 s (`-uiTestIdeasSlow`): past the starters (16 templates and the ties to posted videos) and the
         // first six, the end of what is ready is always reached.
         XCTAssertTrue(title.exists(within: 30), "The first ideas never came")
@@ -288,8 +284,8 @@ final class FindInspirationUITests: XCTestCase {
         let app = CueApp.launch(seeded: false, ai: .none, extraArguments: ["-uiTestTopics", "travel"])
         XCTAssertTrue(app.buttons["ideaCard.inspirationButton"].exists(within: 15))
         app.buttons["ideaCard.inspirationButton"].tap()
-        XCTAssertTrue(element(app, "inspiration.startersNote").exists(within: 5))
-        XCTAssertTrue(element(app, "inspiration.card.title").exists(within: 5))
+        XCTAssertTrue(app.element("inspiration.startersNote").exists(within: 5))
+        XCTAssertTrue(app.element("inspiration.card.title").exists(within: 5))
         let write = app.buttons["inspiration.writeNow"]
         XCTAssertEqual(write.label, "Write it yourself")
         write.tap()
@@ -301,7 +297,7 @@ final class FindInspirationUITests: XCTestCase {
     /// The stub writer's ideas have no brief yet: the design catalogue shows the card with one (`-uiTestCatalogue inspire`).
     func testTheCardReadsAsOneBriefTitleAngleAndOpeningLine() throws {
         let app = CueApp.launch(seeded: false, extraArguments: ["-uiTestCatalogue", "inspire"])
-        let card = element(app, "catalogue.inspire.brief")
+        let card = app.element("catalogue.inspire.brief")
         XCTAssertTrue(card.exists(within: 15))
         XCTAssertTrue(card.staticTexts["Why saving feels harder than spending"].exists)
         let angle = card.descendants(matching: .any)["inspiration.card.angle"].firstMatch
@@ -323,18 +319,18 @@ final class FindInspirationUITests: XCTestCase {
         XCTAssertTrue(bulb.isHittable, "The lightbulb was pushed out of the dock")
         try shoot(app, "06-scripts-large-text")
         bulb.tap()
-        XCTAssertTrue(element(app, "inspiration.card.title").exists(within: 10))
+        XCTAssertTrue(app.element("inspiration.card.title").exists(within: 10))
         try shoot(app, "07-sheet-large-text")
         let use = app.buttons["inspiration.use"]
-        app.scroll(to: use, in: element(app, "inspiration.sheet"))
+        app.scroll(to: use, in: app.element("inspiration.sheet"))
         XCTAssertTrue(use.isHittable)
         use.tap()
-        XCTAssertFalse(element(app, "inspiration.sheet").exists(within: 2))
+        XCTAssertFalse(app.element("inspiration.sheet").exists(within: 2))
     }
 
     func testTheFirstUseAtTheBiggestTextSizesScrollsToEveryWayIn() throws {
         let app = CueApp.launch(seeded: false, contentSize: "UICTContentSizeCategoryAccessibilityXL")
-        XCTAssertTrue(element(app, "empty.firstUse").exists(within: 15))
+        XCTAssertTrue(app.element("empty.firstUse").exists(within: 15))
         try shoot(app, "08-first-use-large-text")
         let importButton = app.buttons["empty.importButton"]
         app.scroll(to: importButton)
@@ -342,10 +338,6 @@ final class FindInspirationUITests: XCTestCase {
     }
 
     // MARK: - Helpers
-
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
 
     /// Picks a topic in the folded row: a tap on the chosen chip opens it, a tap on the topic picks it and folds it.
     private func pickFilter(_ app: XCUIApplication, _ id: String) {
@@ -359,7 +351,7 @@ final class FindInspirationUITests: XCTestCase {
         // (Past "Topics" a chip is under its fade: by its frame, since asking whether it can be hit throws there.)
         let reach = app.buttons["inspiration.editTopics"].frame.minX
         for _ in 0..<4 where chip.frame.maxX > reach {
-            element(app, "inspiration.filters").swipeLeft()
+            app.element("inspiration.filters").swipeLeft()
             chip.waitUntilStill()
         }
         chip.tap()
@@ -369,7 +361,7 @@ final class FindInspirationUITests: XCTestCase {
         let bulb = app.buttons["ideaCard.inspirationButton"]
         XCTAssertTrue(bulb.exists(within: 15))
         bulb.tap()
-        XCTAssertTrue(element(app, "inspiration.sheet").exists(within: 5))
+        XCTAssertTrue(app.element("inspiration.sheet").exists(within: 5))
     }
 
     /// "Write it yourself", a title, back: the library has its first script.

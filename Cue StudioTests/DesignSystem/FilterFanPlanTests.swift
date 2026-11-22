@@ -9,6 +9,7 @@ import Testing
 
 /// The folding filter row of Scripts and Takes (`FilterFanPlan`): where each chip sits closed and open, the dots, the order the chips
 /// move in, and when the row folds at all.
+@Suite("FilterFanPlan")
 struct FilterFanPlanTests {
     private let widths: [CGFloat] = [60, 90, 80, 85, 100]
 

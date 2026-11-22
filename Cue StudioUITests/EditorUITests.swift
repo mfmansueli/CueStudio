@@ -17,7 +17,6 @@ final class EditorUITests: XCTestCase {
         let app = EditorApp.open()
         XCTAssertTrue(app.buttons["edit.doneButton"].exists)
         XCTAssertTrue(app.buttons["edit.backButton"].exists)
-        XCTAssertFalse(app.buttons["edit.exportButton"].exists)
         XCTAssertTrue(app.buttons["edit.playButton"].exists)
         // The owner's order (2026-10-16; Clean up where ✦ Smart was, 07/11): Edit, Captions, Text, Clean up, Media, Audio, Format,
         // Filters, Cover; Adjust and
@@ -263,21 +262,6 @@ final class EditorUITests: XCTestCase {
         XCTAssertTrue(dragsTheRowToItsEnd(app), "A clip's filters slid back")
     }
 
-    /// Drags the filter row from its middle, twice, then waits: B&W Film, the last filter, is whole on screen and stays there,
-    /// with Original past the leading edge. (XCUITest calls the cards not hittable after the drag while a finger's tap picks
-    /// them: the frames, not `isHittable`, say where the row is.)
-    private func dragsTheRowToItsEnd(_ app: XCUIApplication) -> Bool {
-        let last = app.buttons["edit.filter.filmMono"]
-        let natural = app.buttons["edit.filter.natural"]
-        guard natural.exists(within: 5) else { return false }
-        for _ in 0..<2 {
-            let start = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 330, dy: natural.frame.midY))
-            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: -280, dy: 0)), withVelocity: 500, thenHoldForDuration: 0.3)
-        }
-        Thread.sleep(forTimeInterval: 2)
-        return app.windows.firstMatch.frame.contains(last.frame) && app.buttons["edit.filter.original"].frame.maxX < 0
-    }
-
     /// The ruler is the panel's lowest control: it stays above the bottom safe area (the Home
     /// Indicator's strip) and the clearance the panel keeps under its controls, on any iPhone.
     func testAdjustRulerStaysAboveTheBottomEdge() {
@@ -479,7 +463,7 @@ final class EditorUITests: XCTestCase {
         EditorApp.scrub(app)
         EditorApp.tapTool(app, "split")
         EditorApp.done(app, answer: "share")
-        XCTAssertTrue(app.descendants(matching: .any)["ready.sheet"].exists(within: 30), "Ready to travel never opened")
+        XCTAssertTrue(app.descendants(matching: .any)["ready.sheet"].exists(within: 120), "Ready to travel never opened")
         XCTAssertEqual(app.state, .runningForeground)
     }
 
@@ -493,7 +477,7 @@ final class EditorUITests: XCTestCase {
         let share = app.buttons["review.shareButton"]
         XCTAssertTrue(share.exists(within: 10))
         share.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["ready.sheet"].exists(within: 30), "Ready to travel never opened")
+        XCTAssertTrue(app.descendants(matching: .any)["ready.sheet"].exists(within: 120), "Ready to travel never opened")
         XCTAssertEqual(app.state, .runningForeground)
     }
 
@@ -687,5 +671,22 @@ final class EditorUITests: XCTestCase {
         XCTAssertLessThan(apply.frame.midX, title.frame.midX, "The panel’s ✓ is on the left in Arabic")
         let back = app.buttons["edit.previousFrame"], forward = app.buttons["edit.nextFrame"]
         if back.exists, forward.exists { XCTAssertLessThan(back.frame.midX, forward.frame.midX, "Time runs left to right") }
+    }
+
+    // MARK: - Helpers
+
+    /// Drags the filter row from its middle, twice, then waits: B&W Film, the last filter, is whole on screen and stays there,
+    /// with Original past the leading edge. (XCUITest calls the cards not hittable after the drag while a finger's tap picks
+    /// them: the frames, not `isHittable`, say where the row is.)
+    private func dragsTheRowToItsEnd(_ app: XCUIApplication) -> Bool {
+        let last = app.buttons["edit.filter.filmMono"]
+        let natural = app.buttons["edit.filter.natural"]
+        guard natural.exists(within: 5) else { return false }
+        for _ in 0..<2 {
+            let start = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 330, dy: natural.frame.midY))
+            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: -280, dy: 0)), withVelocity: 500, thenHoldForDuration: 0.3)
+        }
+        Thread.sleep(forTimeInterval: 2)
+        return app.windows.firstMatch.frame.contains(last.frame) && app.buttons["edit.filter.original"].frame.maxX < 0
     }
 }

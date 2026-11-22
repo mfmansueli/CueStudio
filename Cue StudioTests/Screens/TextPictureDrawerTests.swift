@@ -19,31 +19,25 @@ struct TextPictureDrawerTests {
         TextOverlayRenderer.Drawing(image: UIImage(), box: CGSize(width: name, height: 10), bleed: 0)
     }
 
+    /// Each waits by polling (`Wait.until`), not on a continuation under a time limit: with the whole suite running, the main actor can
+    /// be busy for a minute, and a test past its limit makes Xcode kill the host with the tests queued in it (22/11/2026).
     @Test func aFastDragDrawsTheFirstAndTheNewestOnly() async {
         let drawer = TextPictureDrawer()
         var landed: [CGFloat] = []
-        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
-            drawer.draw({ Thread.sleep(forTimeInterval: 0.15); return Self.picture(1) }, then: { landed.append($0?.box.width ?? 0) })
-            drawer.draw({ Self.picture(2) }, then: { landed.append($0?.box.width ?? 0) })
-            drawer.draw({ Self.picture(3) }, then: {
-                landed.append($0?.box.width ?? 0)
-                done.resume()
-            })
-        }
+        drawer.draw({ Thread.sleep(forTimeInterval: 0.15); return Self.picture(1) }, then: { landed.append($0?.box.width ?? 0) })
+        drawer.draw({ Self.picture(2) }, then: { landed.append($0?.box.width ?? 0) })
+        drawer.draw({ Self.picture(3) }, then: { landed.append($0?.box.width ?? 0) })
+        await Wait.until(timeout: .seconds(120)) { landed.count == 2 }
         #expect(landed == [1, 3])
     }
 
-    @Test(.timeLimit(.minutes(1))) func aPictureWaitingWhenTheGestureEndsNeverLands() async throws {
+    @Test func aPictureWaitingWhenTheGestureEndsNeverLands() async throws {
         let drawer = TextPictureDrawer()
         var landed: [CGFloat] = []
-        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
-            drawer.draw({ Thread.sleep(forTimeInterval: 0.1); return Self.picture(1) }, then: {
-                landed.append($0?.box.width ?? 0)
-                done.resume()
-            })
-            drawer.draw({ Self.picture(2) }, then: { landed.append($0?.box.width ?? 0) })
-            drawer.cancel()
-        }
+        drawer.draw({ Thread.sleep(forTimeInterval: 0.1); return Self.picture(1) }, then: { landed.append($0?.box.width ?? 0) })
+        drawer.draw({ Self.picture(2) }, then: { landed.append($0?.box.width ?? 0) })
+        drawer.cancel()
+        await Wait.until(timeout: .seconds(120)) { !landed.isEmpty }
         // The one waiting would be drawn right after the first: given the time, it still never lands.
         try await Task.sleep(for: .milliseconds(300))
         #expect(landed == [1])

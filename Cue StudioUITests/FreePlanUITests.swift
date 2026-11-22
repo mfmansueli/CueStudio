@@ -47,12 +47,7 @@ final class FreePlanUITests: XCTestCase {
 
     func testSuggestBestPicksATake() {
         let app = CueApp.launch(seeded: true)
-        let tab = app.cueTabBar.buttons["Takes"]
-        XCTAssertTrue(tab.exists(within: 15))
-        tab.tap()
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS '3 morning habits'")).firstMatch
-        XCTAssertTrue(row.exists(within: 5))
-        row.tap()
+        CueApp.openTake(app)
         let pill = app.descendants(matching: .any)["review.takeLabel"].firstMatch
         XCTAssertTrue(pill.exists(within: 5))
         pill.tap()

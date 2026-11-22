@@ -9,6 +9,7 @@ import Testing
 
 /// 1.1 on every iPhone: as the board on a board-sized screen, the button on the screen and clear of the words on an SE, the scene
 /// grown on a Pro Max, and "CUE STUDIO" under the C, never on the title.
+@Suite("WelcomeLayout")
 struct WelcomeLayoutTests {
     /// The title, the line under it and the words on the board (the wordmark sits under the C, apart from them).
     private let boardText: CGFloat = 280

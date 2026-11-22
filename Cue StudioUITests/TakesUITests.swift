@@ -21,7 +21,7 @@ final class TakesUITests: XCTestCase {
         XCTAssertTrue(videoRow(app, containing: "3 takes · Best: Take 3").exists)
 
         // The pipeline: four stages, each with a count, in order.
-        XCTAssertTrue(element(app, "takes.pipeline").exists)
+        XCTAssertTrue(app.element("takes.pipeline").exists)
         for stage in ["pick", "edit", "ready", "shared"] {
             XCTAssertTrue(app.buttons["takes.stage.\(stage)"].exists, "Missing the \(stage) stage")
         }
@@ -45,7 +45,7 @@ final class TakesUITests: XCTestCase {
         let next = app.buttons["takes.next"]
         XCTAssertTrue(next.exists(within: 5))
         next.tap()
-        XCTAssertTrue(element(app, "review.takeLabel").exists(within: 5))
+        XCTAssertTrue(app.element("review.takeLabel").exists(within: 5))
     }
 
     /// Holding a video (grid and list) lifts its card and shows its actions; the preview is drawn
@@ -73,26 +73,26 @@ final class TakesUITests: XCTestCase {
         XCTAssertTrue(row.exists(within: 5))
         row.tap()
 
-        let label = element(app, "review.takeLabel")
+        let label = app.element("review.takeLabel")
         XCTAssertTrue(label.exists(within: 5))
         XCTAssertTrue(label.label.localizedCaseInsensitiveContains("Take 3"))
         // It opens paused: the play button is there.
         XCTAssertTrue(app.buttons["Play"].exists(within: 5))
         // Above the controls, never on the playhead (it sat on it on a shorter iPhone, centred on the whole screen).
-        XCTAssertLessThan(app.buttons["Play"].frame.maxY, element(app, "review.scrubber").frame.minY)
+        XCTAssertLessThan(app.buttons["Play"].frame.maxY, app.element("review.scrubber").frame.minY)
         // Where the video is on its way out, and what the length does against the platform (behind the short line, a tap away).
-        XCTAssertTrue(element(app, "review.stageBar").exists)
-        XCTAssertFalse(element(app, "review.lengthFit").exists, "The details wait behind the short line")
-        element(app, "review.summary").tap()
-        XCTAssertTrue(element(app, "review.lengthFit").exists(within: 3))
+        XCTAssertTrue(app.element("review.stageBar").exists)
+        XCTAssertFalse(app.element("review.lengthFit").exists, "The details wait behind the short line")
+        app.element("review.summary").tap()
+        XCTAssertTrue(app.element("review.lengthFit").exists(within: 3))
 
         // The pill is a menu: it steps to the other takes of the video.
         for _ in 0..<2 {
-            element(app, "review.takeLabel").tap()
+            app.element("review.takeLabel").tap()
             XCTAssertTrue(app.buttons["Previous take"].exists(within: 3))
             app.buttons["Previous take"].tap()
         }
-        XCTAssertTrue(element(app, "review.takeLabel").label.localizedCaseInsensitiveContains("Take 1"))
+        XCTAssertTrue(app.element("review.takeLabel").label.localizedCaseInsensitiveContains("Take 1"))
 
         app.buttons["review.bestButton"].tap()
         XCTAssertTrue(app.staticTexts["Take 1 marked as best"].exists(within: 5))
@@ -110,7 +110,7 @@ final class TakesUITests: XCTestCase {
         // No question first: it is gone at once, and the toast brings Undo for 4 s (04 · F4).
         XCTAssertTrue(app.staticTexts["Take 3 deleted"].exists(within: 5))
         XCTAssertTrue(app.buttons["toast.action"].exists)
-        XCTAssertTrue(element(app, "review.takeLabel").label.localizedCaseInsensitiveContains("Take 2"))
+        XCTAssertTrue(app.element("review.takeLabel").label.localizedCaseInsensitiveContains("Take 2"))
     }
 
     func testReviewHasTheV26Actions() {
@@ -120,7 +120,7 @@ final class TakesUITests: XCTestCase {
         row.tap()
         XCTAssertTrue(app.buttons["review.shareButton"].exists(within: 5))
         for id in ["review.editButton", "review.retakeButton", "review.saveButton", "review.scriptButton"] {
-            XCTAssertTrue(element(app, id).exists, "Missing \(id)")
+            XCTAssertTrue(app.element(id).exists, "Missing \(id)")
         }
         // Share is the one yellow action: it names the platform.
         XCTAssertTrue(app.buttons["review.shareButton"].label.hasPrefix("Share"))
@@ -148,10 +148,7 @@ final class TakesUITests: XCTestCase {
     }
 
     private func videoRow(_ app: XCUIApplication, containing text: String) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS %@", text)).firstMatch
+        app.takeRow(titled: text)
     }
 
-    private func element(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
-        app.descendants(matching: .any)[identifier].firstMatch
-    }
 }

@@ -10,6 +10,7 @@ import Testing
 /// A format the creator typed under "What do you film most?" ("ASMR") is one of their formats: it is told in the formats line, which a long
 /// brief never cuts, instead of among the tags, the third thing cut (`reports/entradas-do-criador-2026-11-01-completo.md` §11, A13).
 @MainActor
+@Suite("TypedFormat")
 struct TypedFormatTests {
     private func service() -> (CreatorProfileService, TestDefaults) {
         let defaults = TestDefaults()

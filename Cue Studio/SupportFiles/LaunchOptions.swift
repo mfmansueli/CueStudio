@@ -95,7 +95,7 @@ import Foundation
 /// - `-uiTestOnboardingStep <welcome|universe|voyage|script|voice|practice>`: with `-uiTestOnboarding`, the first flight opens on that chapter.
 /// - `-uiTestTopicBirthAt <seconds>`: on 1.2, three topics are picked and the last one's birth stands still at that second after the pick.
 /// - `-uiTestPlatformAt <seconds>`: on 1.3, TikTok is picked and the light of the pick stands still at that second after the pick.
-/// - `-uiTestWriterStalls`: with `-uiTestStubAI`, the model never answers (the star transition's slow states).
+/// - `-uiTestWriterStalls`: with `-uiTestStubAI`, the model never answers (the star transition's slow states; Import my writing still reading).
 /// - `-uiTestIdeasSlow`: with `-uiTestStubAI`, the first batch of ideas takes 12 s and the later ones 48 s (Find inspiration waiting for the next ones).
 /// - `-uiTestIdeasFail`: with `-uiTestStubAI`, every batch of ideas fails (Find inspiration's "Try again").
 /// - `-uiTestAIUnavailable <language|device|off|preparing|cue>`: with `-uiTestStubAI`, Apple Intelligence can't draft, and why: Thai,
@@ -511,7 +511,7 @@ struct LaunchOptions {
                     ideasDelay: arguments.contains("-uiTestIdeasSlow") ? .seconds(12) : nil, ideasFail: arguments.contains("-uiTestIdeasFail"),
                     writesLong: arguments.contains("-uiTestLongScript"), unavailable: unavailable
                 )
-                options.styleReader = arguments.contains("-uiTestNoAI") ? NoStyleReader() : StubStyleReader()
+                options.styleReader = arguments.contains("-uiTestNoAI") ? NoStyleReader() : StubStyleReader(stalls: arguments.contains("-uiTestWriterStalls"))
                 // A test never waits for words to arrive one by one, unless it is looking at them arrive (slowly, or at the real pace).
                 options.scriptRevealPause = arguments.contains("-uiTestSlowWriting") ? .milliseconds(2_000)
                     : arguments.contains("-uiTestRealWriting") ? .milliseconds(55) : .zero

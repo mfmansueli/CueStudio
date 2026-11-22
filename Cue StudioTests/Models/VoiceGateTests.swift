@@ -11,6 +11,7 @@ import Testing
 /// examples, is written for in their voice. Each route then sends what its policy takes, and the switch off sends nothing
 /// (`reports/entradas-do-criador-2026-11-01-completo.md` §11, A5).
 @MainActor
+@Suite("VoiceGate")
 struct VoiceGateTests {
     private func factory(_ profile: CreatorProfile) -> (ScriptRequestFactory, CreatorProfileService, TestDefaults) {
         let defaults = TestDefaults()

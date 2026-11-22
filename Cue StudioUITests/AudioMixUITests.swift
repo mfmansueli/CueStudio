@@ -16,29 +16,6 @@ final class AudioMixUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    /// Taps track `index` (every track out: media, texts, captions, music, voice-over) `seconds` after the playhead.
-    private func tapTrack(_ index: Int, secondsAfterPlayhead seconds: CGFloat) {
-        let timeline = app.descendants(matching: .any)["edit.timeline"]
-        XCTAssertTrue(timeline.exists(within: 5))
-        EditorApp.showEveryTrack(app)
-        let y = EditorApp.trackMiddle(index, of: 5, in: timeline)
-        timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: seconds * 44, dy: y)).tap()
-    }
-
-    /// A panel slider (`CueSlider`, one element with its name and value) brought into view in `panel` and tapped at `fraction` of its
-    /// track (the lower part, under its name and value; 1 is its end).
-    private func setSlider(_ id: String, in panel: String, to fraction: CGFloat) -> XCUIElement {
-        let slider = app.descendants(matching: .any)[id]
-        XCTAssertTrue(slider.exists(within: 5), "No \(id)")
-        // The track is under the name and value: the whole slider has to be on screen, not only its middle.
-        let window = app.windows.firstMatch.frame
-        for _ in 0..<3 where !slider.isHittable || slider.frame.maxY > window.maxY - 40 {
-            app.descendants(matching: .any)["edit.panel.\(panel)"].swipeUp(velocity: .slow)
-        }
-        slider.coordinate(withNormalizedOffset: CGVector(dx: fraction >= 1 ? 0.995 : 0.04 + fraction * 0.92, dy: 0.85)).tap()
-        return slider
-    }
-
     func testTheMusicGoesDownByWhatIsAskedAndComesBackInPauses() {
         app = EditorApp.open(demo: true)
         tapTrack(3, secondsAfterPlayhead: 1.5)
@@ -141,5 +118,30 @@ final class AudioMixUITests: XCTestCase {
         XCTAssertTrue(text.isGone(within: 60), "The voice-over wasn't made")
         XCTAssertTrue(EditorApp.toastSays(app, "Voice-over added", timeout: 5))
         XCTAssertTrue(app.buttons["edit.toolbar.editSpoken"].exists(within: 5), "The new voice-over isn't picked with Edit text")
+    }
+
+    // MARK: - Helpers
+
+    /// Taps track `index` (every track out: media, texts, captions, music, voice-over) `seconds` after the playhead.
+    private func tapTrack(_ index: Int, secondsAfterPlayhead seconds: CGFloat) {
+        let timeline = app.descendants(matching: .any)["edit.timeline"]
+        XCTAssertTrue(timeline.exists(within: 5))
+        EditorApp.showEveryTrack(app)
+        let y = EditorApp.trackMiddle(index, of: 5, in: timeline)
+        timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: seconds * 44, dy: y)).tap()
+    }
+
+    /// A panel slider (`CueSlider`, one element with its name and value) brought into view in `panel` and tapped at `fraction` of its
+    /// track (the lower part, under its name and value; 1 is its end).
+    private func setSlider(_ id: String, in panel: String, to fraction: CGFloat) -> XCUIElement {
+        let slider = app.descendants(matching: .any)[id]
+        XCTAssertTrue(slider.exists(within: 5), "No \(id)")
+        // The track is under the name and value: the whole slider has to be on screen, not only its middle.
+        let window = app.windows.firstMatch.frame
+        for _ in 0..<3 where !slider.isHittable || slider.frame.maxY > window.maxY - 40 {
+            app.descendants(matching: .any)["edit.panel.\(panel)"].swipeUp(velocity: .slow)
+        }
+        slider.coordinate(withNormalizedOffset: CGVector(dx: fraction >= 1 ? 0.995 : 0.04 + fraction * 0.92, dy: 0.85)).tap()
+        return slider
     }
 }

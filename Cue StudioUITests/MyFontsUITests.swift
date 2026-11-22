@@ -16,10 +16,6 @@ final class MyFontsUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func undoOnToast(_ app: XCUIApplication) -> XCUIElement? {
-        app.buttons.matching(identifier: "toast.action").allElementsBoundByIndex.first { $0.isHittable }
-    }
-
     func testMyFontsEditRemovesWithUndoAndHoldingOffersRemove() {
         let app = EditorApp.open(demo: true, arguments: ["-uiTestImportedFont", family])
         EditorApp.tapTool(app, "text")
@@ -54,5 +50,11 @@ final class MyFontsUITests: XCTestCase {
         EditorApp.capture(app, "my-fonts-hold")
         menuRemove.tap()
         XCTAssertTrue(EditorApp.toastSays(app, "\(family) removed"))
+    }
+
+    // MARK: - Helpers
+
+    private func undoOnToast(_ app: XCUIApplication) -> XCUIElement? {
+        app.buttons.matching(identifier: "toast.action").allElementsBoundByIndex.first { $0.isHittable }
     }
 }

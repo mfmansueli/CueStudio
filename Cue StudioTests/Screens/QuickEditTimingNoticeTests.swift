@@ -10,6 +10,7 @@ import Testing
 /// A correction that has to guess times says so (E4, "Avisar quando uma correção mexe no tempo"): typed words with no voice under
 /// them, Replace and Replace all, and a split by length; a correction that keeps the voice's times says nothing about timing.
 @MainActor
+@Suite("QuickEditTimingNotice")
 struct QuickEditTimingNoticeTests {
     private struct Scenario {
         let viewModel: QuickEditViewModel

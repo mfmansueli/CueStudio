@@ -103,7 +103,19 @@ final class MaskBlurUITests: XCTestCase {
             panel.swipeUp()
             swipes += 1
         }
-        for _ in 0..<40 where smaller.isEnabled { smaller.tap() }
+        // Forty steps of 5% (0.95⁴⁰ ≈ 0.13 of the size, above the 5% floor), in bursts of ten taps rather than forty one by one. − is
+        // never disabled for a mask's size, so the value beside it says when the forty are in; single taps make up any a burst lost.
+        let size = app.element("edit.maskSize.value")
+        let before = maskPercent(size)
+        XCTAssertNotNil(before, "Size shows no value: \(String(describing: size.value))")
+        let goal = max(5, ((before ?? 100) * pow(0.95, 40)).rounded(.up))
+        for _ in 0..<4 { smaller.tap(withNumberOfTaps: 10, numberOfTouches: 1) }
+        var single = 0
+        while (maskPercent(size) ?? 0) > goal, single < 40 {
+            smaller.tap()
+            single += 1
+        }
+        XCTAssertLessThanOrEqual(maskPercent(size) ?? .infinity, goal, "Size didn't come down to \(goal)%: \(String(describing: size.value))")
         snapshot(app, "mask-5-small")
         let handles = ["right", "left", "bottom", "top", "turn", "feather", "corners"]
             .map { app.descendants(matching: .any)["edit.mask.handle.\($0)"] }
@@ -118,6 +130,12 @@ final class MaskBlurUITests: XCTestCase {
     }
 
     // MARK: - Helpers
+
+    /// The number a stepper's value says ("60%" is 60), nil when it says none.
+    @MainActor
+    private func maskPercent(_ value: XCUIElement) -> Double? {
+        Double((value.value as? String ?? "").filter(\.isNumber))
+    }
 
     @MainActor
     private func snapshot(_ app: XCUIApplication, _ name: String) {

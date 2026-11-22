@@ -18,6 +18,72 @@ final class MediaSheetLayoutUITests: XCTestCase {
         continueAfterFailure = false
     }
 
+    private enum Mode: String, CaseIterable {
+        case split, window, fullScreen, sequence
+    }
+
+    private var photosSource: XCUIElement { app.segmentedControls["edit.mediaSource"].buttons["Photos"] }
+    private var librarySource: XCUIElement { app.segmentedControls["edit.mediaSource"].buttons["Your library"] }
+    private var continueButton: XCUIElement { app.buttons["edit.mediaContinue"] }
+
+    func testTheSheetHoldsStillAtItsMiddleHeight() {
+        openSheet()
+        checkTheModesHoldStill("middle")
+        checkPickingInTheLibrary("middle")
+    }
+
+    func testTheSheetHoldsStillExpanded() {
+        openSheet()
+        expand()
+        checkTheModesHoldStill("expanded")
+        checkPickingInTheLibrary("expanded")
+    }
+
+    func testSeveralPicksKeepContinueInViewAndCounted() {
+        openSheet()
+        librarySource.tap()
+        XCTAssertTrue(app.staticTexts["edit.mediaPickHint"].exists(within: 3), "No hint on how to pick")
+        let first = app.buttons["edit.library.asset.Studio wall"]
+        let second = app.buttons["edit.library.asset.Desk"]
+        XCTAssertTrue(first.exists(within: 5))
+        first.tap()
+        second.tap()
+        checkContinueInView("two picked")
+        XCTAssertTrue(continueButton.label.contains("2"), "Continue doesn't count two: \(continueButton.label)")
+        EditorApp.capture(app, "media-middle-library-2")
+        second.tap()
+        checkContinueInView("one unpicked")
+        XCTAssertTrue(continueButton.label.contains("1"), "Continue doesn't count one: \(continueButton.label)")
+        continueButton.tap()
+        // One photo picked: it goes straight in.
+        XCTAssertTrue(EditorApp.toastSays(app, "split screen", timeout: 5), "The photo never went in")
+    }
+
+    /// The owner's own path (25/10): Split screen › Photos › one photo tapped → Continue · 1, on screen. The system's picker runs
+    /// apart from Cue and its photos aren't in the app's hierarchy, so the first thumbnail is tapped where it shows; with no photo
+    /// in the library the test says so (skipped), never passes.
+    func testAPhotoPickedInPhotosShowsContinueInView() throws {
+        openSheet()
+        photosSource.tap()
+        let notice = app.buttons["OK"]
+        if notice.exists(within: 3) { notice.tap() }
+        Thread.sleep(forTimeInterval: 1.5)
+        let reference = fixedFrames()
+        // The first thumbnail: just under the source switch, at the left.
+        let screen = app.windows.firstMatch.frame
+        let point = CGVector(dx: 0.12, dy: (photosSource.frame.maxY + 50) / screen.height)
+        app.windows.firstMatch.coordinate(withNormalizedOffset: point).tap()
+        guard continueButton.label.contains("1") || waitForCount(1) else {
+            throw XCTSkip("No photo where the first thumbnail should be (the Simulator's library may be empty)")
+        }
+        checkContinueInView("Photos, one picked")
+        XCTAssertTrue(continueButton.isEnabled, "Continue is off with a photo picked")
+        XCTAssertEqual(fixedFrames().map(\.minY), reference.map(\.minY), "Picking in Photos moved the controls")
+        EditorApp.capture(app, "media-middle-photos-1")
+    }
+
+    // MARK: - Helpers
+
     /// The demo edit, with the library seeded, and Add photo or video open at its middle height.
     private func openSheet() {
         app = EditorApp.open(demo: true, arguments: ["-uiTestSeedLibrary"])
@@ -26,15 +92,7 @@ final class MediaSheetLayoutUITests: XCTestCase {
         XCTAssertTrue(card(.split).exists(within: 5), "No Add photo or video")
     }
 
-    private enum Mode: String, CaseIterable {
-        case split, window, fullScreen, sequence
-    }
-
     private func card(_ mode: Mode) -> XCUIElement { app.buttons["edit.mediaMode.\(mode.rawValue)"] }
-
-    private var photosSource: XCUIElement { app.segmentedControls["edit.mediaSource"].buttons["Photos"] }
-    private var librarySource: XCUIElement { app.segmentedControls["edit.mediaSource"].buttons["Your library"] }
-    private var continueButton: XCUIElement { app.buttons["edit.mediaContinue"] }
 
     /// Where the fixed part of the sheet is: the cards and the source switch.
     private func fixedFrames() -> [CGRect] {
@@ -95,62 +153,6 @@ final class MediaSheetLayoutUITests: XCTestCase {
         title.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
             .press(forDuration: 0.1, thenDragTo: app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)))
         Thread.sleep(forTimeInterval: 0.8)
-    }
-
-    func testTheSheetHoldsStillAtItsMiddleHeight() {
-        openSheet()
-        checkTheModesHoldStill("middle")
-        checkPickingInTheLibrary("middle")
-    }
-
-    func testTheSheetHoldsStillExpanded() {
-        openSheet()
-        expand()
-        checkTheModesHoldStill("expanded")
-        checkPickingInTheLibrary("expanded")
-    }
-
-    func testSeveralPicksKeepContinueInViewAndCounted() {
-        openSheet()
-        librarySource.tap()
-        XCTAssertTrue(app.staticTexts["edit.mediaPickHint"].exists(within: 3), "No hint on how to pick")
-        let first = app.buttons["edit.library.asset.Studio wall"]
-        let second = app.buttons["edit.library.asset.Desk"]
-        XCTAssertTrue(first.exists(within: 5))
-        first.tap()
-        second.tap()
-        checkContinueInView("two picked")
-        XCTAssertTrue(continueButton.label.contains("2"), "Continue doesn't count two: \(continueButton.label)")
-        EditorApp.capture(app, "media-middle-library-2")
-        second.tap()
-        checkContinueInView("one unpicked")
-        XCTAssertTrue(continueButton.label.contains("1"), "Continue doesn't count one: \(continueButton.label)")
-        continueButton.tap()
-        // One photo picked: it goes straight in.
-        XCTAssertTrue(EditorApp.toastSays(app, "split screen", timeout: 5), "The photo never went in")
-    }
-
-    /// The owner's own path (25/10): Split screen › Photos › one photo tapped → Continue · 1, on screen. The system's picker runs
-    /// apart from Cue and its photos aren't in the app's hierarchy, so the first thumbnail is tapped where it shows; with no photo
-    /// in the library the test says so (skipped), never passes.
-    func testAPhotoPickedInPhotosShowsContinueInView() throws {
-        openSheet()
-        photosSource.tap()
-        let notice = app.buttons["OK"]
-        if notice.exists(within: 3) { notice.tap() }
-        Thread.sleep(forTimeInterval: 1.5)
-        let reference = fixedFrames()
-        // The first thumbnail: just under the source switch, at the left.
-        let screen = app.windows.firstMatch.frame
-        let point = CGVector(dx: 0.12, dy: (photosSource.frame.maxY + 50) / screen.height)
-        app.windows.firstMatch.coordinate(withNormalizedOffset: point).tap()
-        guard continueButton.label.contains("1") || waitForCount(1) else {
-            throw XCTSkip("No photo where the first thumbnail should be (the Simulator's library may be empty)")
-        }
-        checkContinueInView("Photos, one picked")
-        XCTAssertTrue(continueButton.isEnabled, "Continue is off with a photo picked")
-        XCTAssertEqual(fixedFrames().map(\.minY), reference.map(\.minY), "Picking in Photos moved the controls")
-        EditorApp.capture(app, "media-middle-photos-1")
     }
 
     /// Continue counts `count` within a few seconds.

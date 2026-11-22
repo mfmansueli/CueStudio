@@ -13,43 +13,6 @@ final class HandoffCaptureTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func requireFolder() throws -> URL {
-        guard let path = ProcessInfo.processInfo.environment["CUE_FIDELITY_DIR"] else { throw XCTSkip("Set TEST_RUNNER_CUE_FIDELITY_DIR to capture") }
-        let folder = URL(fileURLWithPath: path, isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return folder
-    }
-
-    private func shot(_ app: XCUIApplication, _ name: String, wait: UInt32 = 1) throws {
-        let folder = try requireFolder()
-        if wait > 0 { sleep(wait) }
-        try app.screenshot().pngRepresentation.write(to: folder.appending(path: "\(name).png"))
-        // The hierarchy beside the picture, for `tools/contrast/audit.py`.
-        try app.debugDescription.write(to: folder.appending(path: "\(name).txt"), atomically: true, encoding: .utf8)
-    }
-
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
-
-    /// Settings, with the row `id` opened.
-    private func open(_ app: XCUIApplication, _ id: String) {
-        let row = element(app, id)
-        app.scroll(to: row)
-        row.tap()
-    }
-
-    private func settings(_ app: XCUIApplication) {
-        let tab = app.cueTabBar.buttons["Settings"]
-        XCTAssertTrue(tab.exists(within: 15))
-        tab.tap()
-        XCTAssertTrue(app.navigationBars["Settings"].exists(within: 5))
-    }
-
-    private func back(_ app: XCUIApplication) {
-        app.navigationBars.buttons.firstMatch.tap()
-    }
-
     // MARK: - 1 · Settings (11.1)
 
     func test11_1_Settings() throws {
@@ -78,7 +41,7 @@ final class HandoffCaptureTests: XCTestCase {
         let app = CueApp.launch(seeded: true)
         settings(app)
         open(app, "settings.recording")
-        let resolution = element(app, "settings.resolution")
+        let resolution = app.element("settings.resolution")
         resolution.tap()
         try shot(app, "11.1_menu-open")
         app.buttons["1080p"].firstMatch.tap()
@@ -98,13 +61,13 @@ final class HandoffCaptureTests: XCTestCase {
         open(app, "settings.permissions")
         try shot(app, "11.1_permissions")
         back(app)
-        element(app, "settings.deleteData").tap()
+        app.element("settings.deleteData").tap()
         try shot(app, "11.1_reset-confirm")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.85)).tap()
         back(app)
         open(app, "settings.personalize")
         // The icons are on Personalize itself, a collection under its hero.
-        XCTAssertTrue(element(app, "settings.appIcon").exists(within: 5))
+        XCTAssertTrue(app.element("settings.appIcon").exists(within: 5))
         try shot(app, "11.1_app-icon")
     }
 
@@ -183,19 +146,19 @@ final class HandoffCaptureTests: XCTestCase {
         for second in [0.6, 1.2, 1.6, 2.1, 2.4, 2.7, 3.0, 3.5] {
             let app = CueApp.launch(seeded: false, extraArguments: ["-uiTestProAt", String(second)])
             app.cueTabBar.buttons["Profile"].tap()
-            let upgrade = element(app, "profile.upgradeButton")
+            let upgrade = app.element("profile.upgradeButton")
             app.scroll(to: upgrade)
             upgrade.tap()
-            XCTAssertTrue(element(app, "paywall.closeButton").exists(within: 8))
+            XCTAssertTrue(app.element("paywall.closeButton").exists(within: 8))
             try shot(app, "11.4_at_" + String(format: "%03.1f", second), wait: 2)
             app.terminate()
         }
         let calm = CueApp.launch(seeded: true, extraArguments: ["-uiTestExportsLeft", "0"])
         calm.cueTabBar.buttons["Takes"].tap()
-        let row = calm.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS '3 morning habits'")).firstMatch
+        let row = calm.takeRow()
         XCTAssertTrue(row.exists(within: 5))
         row.tap()
-        XCTAssertTrue(element(calm, "review.exportNotice").exists(within: 5))
+        XCTAssertTrue(calm.element("review.exportNotice").exists(within: 5))
         try shot(calm, "6.3_exports-none", wait: 1)
         calm.buttons["review.saveButton"].tap()
         XCTAssertTrue(calm.buttons["exportReady.notNow"].exists(within: 5))
@@ -212,32 +175,32 @@ final class HandoffCaptureTests: XCTestCase {
         func open(_ data: String) -> XCUIApplication {
             let app = CueApp.launch(seeded: false, extraArguments: ["-uiTestUniverse", data])
             app.cueTabBar.buttons["Profile"].tap()
-            let link = element(app, "profile.universeLink")
+            let link = app.element("profile.universeLink")
             XCTAssertTrue(link.exists(within: 10))
             link.tap()
-            XCTAssertTrue(element(app, "universe.screen").exists(within: 5))
+            XCTAssertTrue(app.element("universe.screen").exists(within: 5))
             return app
         }
         let live = open("sample")
         try shot(live, "9.2_live", wait: 2)
-        element(live, "universe.planet.tiktok").tap()
+        live.element("universe.planet.tiktok").tap()
         XCTAssertTrue(live.buttons["universe.planetSeeInTakes"].exists(within: 5))
         try shot(live, "9.2_planet-popover", wait: 1)
         // The first tap only closes the popover.
         live.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         sleep(1)
-        element(live, "universe.year.previous").tap()
+        live.element("universe.year.previous").tap()
         try shot(live, "9.2_sealed", wait: 2)
-        element(live, "universe.year.next").tap()
-        element(live, "universe.share").tap()
-        XCTAssertTrue(element(live, "universeShare.kind").exists(within: 5))
+        live.element("universe.year.next").tap()
+        live.element("universe.share").tap()
+        XCTAssertTrue(live.element("universeShare.kind").exists(within: 5))
         try shot(live, "9.2_share-sheet", wait: 3)
         live.buttons["sheet.closeButton"].tap()
-        element(live, "universe.reviewRow").tap()
-        XCTAssertTrue(element(live, "yearInReview.screen").exists(within: 5))
+        live.element("universe.reviewRow").tap()
+        XCTAssertTrue(live.element("yearInReview.screen").exists(within: 5))
         try shot(live, "9.2_story-1", wait: 1)
         for slide in 2...5 {
-            element(live, "yearInReview.next").tap()
+            live.element("yearInReview.next").tap()
             try shot(live, "9.2_story-\(slide)", wait: 1)
         }
         let newAccount = open("newAccount")
@@ -252,7 +215,7 @@ final class HandoffCaptureTests: XCTestCase {
     func test3_1_ScriptsList() throws {
         _ = try requireFolder()
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestTopics", "fitness"])
-        XCTAssertTrue(element(app, "scripts.group.ready").exists(within: 15))
+        XCTAssertTrue(app.element("scripts.group.ready").exists(within: 15))
         try shot(app, "3.1_scripts", wait: 2)
         app.swipeUp()
         try shot(app, "3.1_scripts_scrolled", wait: 2)
@@ -262,7 +225,7 @@ final class HandoffCaptureTests: XCTestCase {
         _ = try requireFolder()
         let app = CueApp.launch(seeded: true, sampleVideo: true)
         app.cueTabBar.buttons["Takes"].tap()
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS '3 morning habits'")).firstMatch
+        let row = app.takeRow()
         XCTAssertTrue(row.exists(within: 15))
         try shot(app, "6.2_takes", wait: 2)
     }
@@ -273,19 +236,19 @@ final class HandoffCaptureTests: XCTestCase {
         _ = try requireFolder()
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUniverse", "sample"])
         app.cueTabBar.buttons["Profile"].tap()
-        let identity = element(app, "profile.creatorCard")
+        let identity = app.element("profile.creatorCard")
         XCTAssertTrue(identity.exists(within: 10))
         try shot(app, "9.1_default", wait: 2)
         identity.press(forDuration: 0.8)
         XCTAssertTrue(app.buttons["Edit profile"].exists(within: 5))
         try shot(app, "9.1_context-menu", wait: 1)
         app.buttons["Edit profile"].tap()
-        XCTAssertTrue(element(app, "editProfile.doneButton").exists(within: 5))
+        XCTAssertTrue(app.element("editProfile.doneButton").exists(within: 5))
         try shot(app, "9.1_edit-profile", wait: 1)
         app.buttons["editProfile.cancelButton"].tap()
         let empty = CueApp.launch(seeded: false, extraArguments: ["-uiTestUniverse", "newAccount"])
         empty.cueTabBar.buttons["Profile"].tap()
-        XCTAssertTrue(element(empty, "profile.creatorCard").exists(within: 10))
+        XCTAssertTrue(empty.element("profile.creatorCard").exists(within: 10))
         try shot(empty, "9.1_new-account", wait: 2)
     }
 
@@ -298,7 +261,7 @@ final class HandoffCaptureTests: XCTestCase {
         app.openScriptPage(titled: "Unboxing the Lumen desk lamp")
         XCTAssertTrue(app.buttons["detail.recordButton"].exists(within: 10))
         try shot(app, "4.1_page", wait: 1)
-        element(app, "page.editor").tap()
+        app.element("page.editor").tap()
         XCTAssertTrue(app.buttons["page.addCueButton"].exists(within: 5))
         try shot(app, "4.2_cues-bar", wait: 1)
     }
@@ -308,7 +271,7 @@ final class HandoffCaptureTests: XCTestCase {
         _ = try requireFolder()
         let app = CueApp.launch(seeded: true)
         app.openScriptPage(titled: "Oat & Co. · sponsored read")
-        let words = element(app, "page.editor")
+        let words = app.element("page.editor")
         words.tap()
         words.press(forDuration: 1.0)
         let selectAll = app.menuItems["Select All"]
@@ -320,7 +283,7 @@ final class HandoffCaptureTests: XCTestCase {
         let tryIt = ultra.buttons["ultra.invite.try"]
         XCTAssertTrue(tryIt.exists(within: 15))
         tryIt.tap()
-        XCTAssertTrue(element(ultra, "ultra.consent").exists(within: 5))
+        XCTAssertTrue(ultra.element("ultra.consent").exists(within: 5))
         try shot(ultra, "57_ultra-consent", wait: 3)
     }
 
@@ -331,43 +294,43 @@ final class HandoffCaptureTests: XCTestCase {
         // Real animations: the networks' sheet only comes back after the share sheet has animated away.
         let app = CueApp.launch(seeded: true, sampleVideo: true, animations: true, extraArguments: ["-uiTestFakeShareSheet", "-uiTestUniverse", "sample"])
         app.cueTabBar.buttons["Takes"].tap()
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS '3 morning habits'")).firstMatch
+        let row = app.takeRow()
         XCTAssertTrue(row.exists(within: 10))
         row.tap()
         XCTAssertTrue(app.buttons["review.shareButton"].exists(within: 10))
         try shot(app, "6.3_review", wait: 1)
         app.buttons["review.shareButton"].tap()
-        XCTAssertTrue(element(app, "shareFlow.start").exists(within: 120))
-        element(app, "shareFlow.network.reels").tap()
-        element(app, "shareFlow.network.linkedin").tap()
+        XCTAssertTrue(app.element("shareFlow.start").exists(within: 120))
+        app.element("shareFlow.network.reels").tap()
+        app.element("shareFlow.network.linkedin").tap()
         try shot(app, "8.1_pick-networks", wait: 1)
         app.buttons["shareFlow.start"].tap()
         XCTAssertTrue(waitAllowingPhotos(for: app.buttons["shareFlow.explainerStart"]))
         try shot(app, "8.1_explainer-3-networks", wait: 1)
         app.buttons["shareFlow.explainerStart"].tap()
-        XCTAssertTrue(element(app, "shareFlow.step").exists(within: 5))
+        XCTAssertTrue(app.element("shareFlow.step").exists(within: 5))
         try shot(app, "8.1_queue-step", wait: 1)
         app.buttons["shareFlow.send"].tap()
         XCTAssertTrue(app.buttons["debug.share.complete"].exists(within: 10))
         app.buttons["debug.share.complete"].tap()
-        XCTAssertTrue(element(app, "shareFlow.confirm").exists(within: 10))
+        XCTAssertTrue(app.element("shareFlow.confirm").exists(within: 10))
         try shot(app, "8.1_posted-question", wait: 1)
         app.buttons["shareFlow.live"].tap()
-        XCTAssertTrue(element(app, "shareFlow.step").exists(within: 5))
+        XCTAssertTrue(app.element("shareFlow.step").exists(within: 5))
         app.buttons["shareFlow.postLater"].tap()
         // Post later is a menu (a reminder or none): "No reminder" leaves the network for later, as the button did.
         XCTAssertTrue(app.buttons["shareFlow.noReminder"].exists(within: 5))
         app.buttons["shareFlow.noReminder"].tap()
-        XCTAssertTrue(element(app, "shareFlow.step").exists(within: 5))
+        XCTAssertTrue(app.element("shareFlow.step").exists(within: 5))
         app.buttons["shareFlow.send"].tap()
         app.buttons["debug.share.complete"].tap()
         app.buttons["shareFlow.live"].tap()
-        XCTAssertTrue(element(app, "sendoff.sheet").exists(within: 20))
+        XCTAssertTrue(app.element("sendoff.sheet").exists(within: 20))
         sleep(5)
         try shot(app, "8.2_2-networks", wait: 1)
         app.buttons["sendoff.done"].tap()
         try shot(app, "debug_after_sendoff", wait: 2)
-        XCTAssertTrue(element(app, "review.postLater").exists(within: 10))
+        XCTAssertTrue(app.element("review.postLater").exists(within: 10))
         try shot(app, "6.3_post-later", wait: 1)
     }
 
@@ -376,13 +339,13 @@ final class HandoffCaptureTests: XCTestCase {
         for (name, left) in [("save-video-share-icon", "3"), ("last-free-export", "1")] {
             let app = CueApp.launch(seeded: true, sampleVideo: true, extraArguments: ["-uiTestExportsLeft", left, "-uiTestFakeShareSheet"])
             app.cueTabBar.buttons["Takes"].tap()
-            let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS '3 morning habits'")).firstMatch
+            let row = app.takeRow()
             XCTAssertTrue(row.exists(within: 10))
             row.tap()
             XCTAssertTrue(app.buttons["review.shareButton"].exists(within: 10))
             if name == "last-free-export" { try shot(app, "6.3_last-free-export", wait: 1) }
             app.buttons["review.shareButton"].tap()
-            XCTAssertTrue(element(app, "shareFlow.start").exists(within: 120))
+            XCTAssertTrue(app.element("shareFlow.start").exists(within: 120))
             app.buttons["sheet.closeButton"].tap()
             XCTAssertTrue(app.buttons["ready.shareButton"].exists(within: 10))
             try shot(app, "8.1_\(name)", wait: 1)
@@ -393,10 +356,10 @@ final class HandoffCaptureTests: XCTestCase {
     func test8_1_ContinuePosting() throws {
         _ = try requireFolder()
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestShareQueue"])
-        XCTAssertTrue(element(app, "continuePosting.card").exists(within: 15))
+        XCTAssertTrue(app.element("continuePosting.card").exists(within: 15))
         try shot(app, "3.2_continue-posting-card", wait: 1)
         app.cueTabBar.buttons["Takes"].tap()
-        XCTAssertTrue(element(app, "continuePosting.card").exists(within: 5))
+        XCTAssertTrue(app.element("continuePosting.card").exists(within: 5))
         try shot(app, "6.2_continue-posting-card", wait: 1)
     }
 
@@ -409,16 +372,16 @@ final class HandoffCaptureTests: XCTestCase {
         let edit = voice.buttons["Edit voice"]
         XCTAssertTrue(edit.exists(within: 10))
         edit.tap()
-        XCTAssertTrue(element(voice, "voicePage").exists(within: 10))
+        XCTAssertTrue(voice.element("voicePage").exists(within: 10))
         try shot(voice, "9.3_my-cue-voice", wait: 1)
         let takes = CueApp.launch(seeded: true, extraArguments: ["-uiTestUniverse", "sample"])
         takes.cueTabBar.buttons["Profile"].tap()
-        element(takes, "profile.universeLink").tap()
-        XCTAssertTrue(element(takes, "universe.planet.tiktok").exists(within: 10))
-        element(takes, "universe.planet.tiktok").tap()
+        takes.element("profile.universeLink").tap()
+        XCTAssertTrue(takes.element("universe.planet.tiktok").exists(within: 10))
+        takes.element("universe.planet.tiktok").tap()
         XCTAssertTrue(takes.buttons["universe.planetSeeInTakes"].exists(within: 5))
         takes.buttons["universe.planetSeeInTakes"].tap()
-        XCTAssertTrue(element(takes, "takes.scopeChip").exists(within: 10))
+        XCTAssertTrue(takes.element("takes.scopeChip").exists(within: 10))
         try shot(takes, "6.2_takes-from-planet", wait: 1)
     }
 
@@ -438,7 +401,7 @@ final class HandoffCaptureTests: XCTestCase {
         XCTAssertTrue(left.buttons["prompter.closeButton"].exists(within: 10))
         left.buttons["prompter.closeButton"].tap()
         left.cueTabBar.buttons["Takes"].tap()
-        let card = left.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS 'First star'")).firstMatch
+        let card = left.takeRow(titled: "First star")
         XCTAssertTrue(card.exists(within: 10))
         // The list is the layout a new library opens in; the grid puts the pill over the poster.
         try shot(left, "6.2_first-star-list", wait: 2)
@@ -455,14 +418,14 @@ final class HandoffCaptureTests: XCTestCase {
                     extraArguments: ["-uiTestFakeShareSheet", "-uiTestUniverse", "sample", "-uiTestSendOffAt", String(second)]
                 )
                 app.cueTabBar.buttons["Takes"].tap()
-                let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS '3 morning habits'")).firstMatch
+                let row = app.takeRow()
                 XCTAssertTrue(row.exists(within: 10))
                 row.tap()
                 app.buttons["review.shareButton"].tap()
-                XCTAssertTrue(element(app, "shareFlow.start").exists(within: 120))
+                XCTAssertTrue(app.element("shareFlow.start").exists(within: 120))
                 if !extra.isEmpty {
-                    element(app, "shareFlow.network.reels").tap()
-                    element(app, "shareFlow.network.linkedin").tap()
+                    app.element("shareFlow.network.reels").tap()
+                    app.element("shareFlow.network.linkedin").tap()
                 }
                 app.buttons["shareFlow.start"].tap()
                 if !extra.isEmpty {
@@ -474,10 +437,10 @@ final class HandoffCaptureTests: XCTestCase {
                     app.buttons["shareFlow.send"].tap()
                     XCTAssertTrue(app.buttons["debug.share.complete"].exists(within: 10))
                     app.buttons["debug.share.complete"].tap()
-                    XCTAssertTrue(element(app, "shareFlow.confirm").exists(within: 10))
+                    XCTAssertTrue(app.element("shareFlow.confirm").exists(within: 10))
                     app.buttons["shareFlow.live"].tap()
                 }
-                XCTAssertTrue(element(app, "sendoff.sheet").exists(within: 20))
+                XCTAssertTrue(app.element("sendoff.sheet").exists(within: 20))
                 try shot(app, "8.2_\(name)_at_\(second)", wait: 1)
                 app.terminate()
             }
@@ -489,17 +452,17 @@ final class HandoffCaptureTests: XCTestCase {
         _ = try requireFolder()
         let app = CueApp.launch(seeded: false, animations: true, extraArguments: ["-uiTestOnboarding"])
         app.buttons["onboarding.getStarted"].tap()
-        XCTAssertTrue(element(app, "onboarding.topic.niche.food").exists(within: 10))
+        XCTAssertTrue(app.element("onboarding.topic.niche.food").exists(within: 10))
         try shot(app, "1.2_00_entry", wait: 0)
         usleep(900_000)
         try shot(app, "1.2_01_before", wait: 0)
-        element(app, "onboarding.topic.niche.food").tap()
+        app.element("onboarding.topic.niche.food").tap()
         for step in 0..<12 {
             try shot(app, String(format: "1.2_tap_%02d", step), wait: 0)
             usleep(150_000)
         }
-        element(app, "onboarding.topic.niche.fitness").tap()
-        element(app, "onboarding.topic.niche.tech").tap()
+        app.element("onboarding.topic.niche.fitness").tap()
+        app.element("onboarding.topic.niche.tech").tap()
         sleep(4)
         try shot(app, "1.2_final", wait: 0)
     }
@@ -513,7 +476,7 @@ final class HandoffCaptureTests: XCTestCase {
                 var arguments = ["-uiTestOnboarding", "-uiTestOnboardingStep", step, "-uiTestAppLanguage", language, "-uiTestPermissions", "granted"]
                 if step == "voyage" { arguments += ["-uiTestPlatformAt", "4"] }
                 let app = CueApp.launch(seeded: false, extraArguments: arguments)
-                XCTAssertTrue(element(app, "onboarding.root").exists(within: 15))
+                XCTAssertTrue(app.element("onboarding.root").exists(within: 15))
                 try shot(app, "1.x_\(step)_\(language)", wait: 3)
                 app.terminate()
             }
@@ -525,10 +488,45 @@ final class HandoffCaptureTests: XCTestCase {
             XCTAssertTrue(next.exists(within: 15))
             next.tap()
             if permissions == "denied" { try shot(app, "1.5_denied", wait: 0) }
-            XCTAssertTrue(element(app, "practice.chip").exists(within: 10))
+            XCTAssertTrue(app.element("practice.chip").exists(within: 10))
             try shot(app, "1.6_\(voice)_\(permissions)", wait: 2)
             app.terminate()
         }
+    }
+
+    // MARK: - Helpers
+
+    private func requireFolder() throws -> URL {
+        guard let path = ProcessInfo.processInfo.environment["CUE_FIDELITY_DIR"] else { throw XCTSkip("Set TEST_RUNNER_CUE_FIDELITY_DIR to capture") }
+        let folder = URL(fileURLWithPath: path, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
+    }
+
+    private func shot(_ app: XCUIApplication, _ name: String, wait: UInt32 = 1) throws {
+        let folder = try requireFolder()
+        if wait > 0 { sleep(wait) }
+        try app.screenshot().pngRepresentation.write(to: folder.appending(path: "\(name).png"))
+        // The hierarchy beside the picture, for `tools/contrast/audit.py`.
+        try app.debugDescription.write(to: folder.appending(path: "\(name).txt"), atomically: true, encoding: .utf8)
+    }
+
+    /// Settings, with the row `id` opened.
+    private func open(_ app: XCUIApplication, _ id: String) {
+        let row = app.element(id)
+        app.scroll(to: row)
+        row.tap()
+    }
+
+    private func settings(_ app: XCUIApplication) {
+        let tab = app.cueTabBar.buttons["Settings"]
+        XCTAssertTrue(tab.exists(within: 15))
+        tab.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].exists(within: 5))
+    }
+
+    private func back(_ app: XCUIApplication) {
+        app.navigationBars.buttons.firstMatch.tap()
     }
 }
 

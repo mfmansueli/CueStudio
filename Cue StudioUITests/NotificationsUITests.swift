@@ -7,7 +7,8 @@ import XCTest
 
 /// Notifications from the creator's side: the Settings page (iOS's answer as a switch; a yes turns on only what was touched), a reminder
 /// set from a script, and what a tapped notification opens — the script, a tool's introduction before the tool, a short explanation
-/// when the script is gone, nothing for a payload Cue can't read, and one opening for a tap the system repeats. The permission is an
+/// when the script is gone, and one opening for a tap the system repeats (a payload Cue can't read opens nothing:
+/// `NotificationServiceOpeningTests`). The permission is an
 /// in-memory stand-in (`-uiTestNotificationAuth`), so no system prompt ever shows; a tap is simulated at launch (`-uiTestNotificationTap`).
 @MainActor
 final class NotificationsUITests: XCTestCase {
@@ -15,34 +16,7 @@ final class NotificationsUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
-
-    private func openNotificationSettings(_ app: XCUIApplication) {
-        let settings = app.cueTabBar.buttons["Settings"]
-        XCTAssertTrue(settings.exists(within: 15))
-        settings.tap()
-        let row = element(app, "settings.notifications")
-        app.scroll(to: row)
-        row.tap()
-        XCTAssertTrue(element(app, "notifications.screen").exists(within: 5))
-    }
-
-    private func isOn(_ toggle: XCUIElement) -> Bool {
-        (toggle.value as? String) == "1"
-    }
-
-    /// A two-line switch is flipped on its control, not its label (a tap in the middle hits the words).
-    private func flip(_ toggle: XCUIElement) {
-        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
-    }
-
     // MARK: - Settings
-
-    private func cardTitle(_ app: XCUIApplication) -> XCUIElement {
-        app.staticTexts["notifications.permission.title"]
-    }
 
     /// Never asked: the switch on top says notifications are off; the three below wait, off, and nothing else asks for a choice.
     func testNotificationsSayTheyAreOffAndTheSwitchesWait() {
@@ -55,7 +29,7 @@ final class NotificationsUITests: XCTestCase {
             XCTAssertTrue(toggle.exists, group)
             XCTAssertFalse(isOn(toggle), "\(group) waits until iOS allows Cue")
         }
-        XCTAssertTrue(element(app, "notifications.noReminders").exists)
+        XCTAssertTrue(app.element("notifications.noReminders").exists)
         XCTAssertFalse(app.switches["Show titles in previews"].exists, "The page is short: no titles, quiet hours or pause")
     }
 
@@ -72,9 +46,9 @@ final class NotificationsUITests: XCTestCase {
         )
         XCTAssertFalse(isOn(app.switches["notifications.group.routine"]), "the routine is a choice of its own")
         XCTAssertFalse(isOn(app.switches["notifications.group.news"]))
-        XCTAssertFalse(element(app, "notifications.routine.day.2").exists)
+        XCTAssertFalse(app.element("notifications.routine.day.2").exists)
         flip(app.switches["notifications.group.routine"])
-        XCTAssertTrue(element(app, "notifications.routine.day.2").exists(within: 3), "The routine opens on the days its line showed")
+        XCTAssertTrue(app.element("notifications.routine.day.2").exists(within: 3), "The routine opens on the days its line showed")
         XCTAssertFalse(isOn(app.switches["notifications.group.news"]))
     }
 
@@ -83,8 +57,10 @@ final class NotificationsUITests: XCTestCase {
         let app = CueApp.launch(seeded: true)
         openNotificationSettings(app)
         flip(app.switches["notifications.group.news"])
-        XCTAssertTrue(app.switches["notifications.group.news"].matches(NSPredicate(format: "value == '1'"), within: 5))
-        XCTAssertTrue(isOn(app.switches["notifications.permission"]))
+        // iOS's answer (the in-memory one) turns both on a moment later; under two simulators at once that moment is longer.
+        let on = NSPredicate(format: "value == '1'")
+        XCTAssertTrue(app.switches["notifications.group.news"].matches(on, within: 15))
+        XCTAssertTrue(app.switches["notifications.permission"].matches(on, within: 15))
         XCTAssertFalse(isOn(app.switches["notifications.group.routine"]))
     }
 
@@ -102,21 +78,10 @@ final class NotificationsUITests: XCTestCase {
 
     // MARK: - The invitation
 
-    /// Opens the recorder from a script's page and closes it: the moment after a session, when the creator has recordings to finish.
-    private func recordAndClose(_ app: XCUIApplication) {
-        app.openScriptPage(titled: "Oat & Co. · sponsored read")
-        let record = app.buttons["detail.recordButton"]
-        XCTAssertTrue(record.exists(within: 5))
-        record.tap()
-        let close = app.buttons["prompter.closeButton"]
-        XCTAssertTrue(close.exists(within: 15))
-        close.tap()
-    }
-
     func testAfterASessionCueInvitesAndAllowIsWhatAsksIOS() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestNotificationInvite"])
         recordAndClose(app)
-        let sheet = element(app, "notificationInvite.sheet")
+        let sheet = app.element("notificationInvite.sheet")
         XCTAssertTrue(sheet.exists(within: 10), "The invitation comes after the recorder closes")
         XCTAssertTrue(app.staticTexts["Want Cue to remind you to finish this video?"].exists)
         app.buttons["notificationInvite.allow"].tap()
@@ -133,7 +98,7 @@ final class NotificationsUITests: XCTestCase {
         let notNow = app.buttons["notificationInvite.notNow"]
         XCTAssertTrue(notNow.exists(within: 10))
         notNow.tap()
-        XCTAssertFalse(element(app, "notificationInvite.sheet").exists(within: 2))
+        XCTAssertFalse(app.element("notificationInvite.sheet").exists(within: 2))
         app.pageBackButton.tap()
         openNotificationSettings(app)
         XCTAssertEqual(cardTitle(app).label, "Notifications are off", "iOS wasn't asked")
@@ -156,7 +121,7 @@ final class NotificationsUITests: XCTestCase {
         XCTAssertTrue(set.exists(within: 5), "Set is only said once the system took it")
         app.pageBackButton.tap()
         openNotificationSettings(app)
-        XCTAssertTrue(element(app, "notifications.reminder").exists(within: 5))
+        XCTAssertTrue(app.element("notifications.reminder").exists(within: 5))
     }
 
     func testWithNotificationsOffAReminderIsKeptInCue() {
@@ -178,10 +143,10 @@ final class NotificationsUITests: XCTestCase {
 
     func testAToolsNotificationIntroducesTheToolAndNotNowOpensNothing() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestNotificationTap", "cleanUp"])
-        let sheet = element(app, "featureIntro.sheet")
+        let sheet = app.element("featureIntro.sheet")
         XCTAssertTrue(sheet.exists(within: 15))
         XCTAssertTrue(app.buttons["featureIntro.try"].exists && app.buttons["featureIntro.decline"].exists)
-        XCTAssertTrue(element(app, "featureIntro.uses").exists, "What the tool uses is said before Try it")
+        XCTAssertTrue(app.element("featureIntro.uses").exists, "What the tool uses is said before Try it")
         app.buttons["featureIntro.notNow"].tap()
         XCTAssertFalse(sheet.exists(within: 2))
         XCTAssertFalse(app.buttons["review.shareButton"].exists, "Not now opens nothing")
@@ -192,7 +157,7 @@ final class NotificationsUITests: XCTestCase {
         let tryIt = app.buttons["featureIntro.try"]
         XCTAssertTrue(tryIt.exists(within: 15))
         tryIt.tap()
-        XCTAssertTrue(element(app, "edit.panel.pauses").exists(within: 30), "Quick edit opens on Clean Up")
+        XCTAssertTrue(app.element("edit.panel.pauses").exists(within: 30), "Quick edit opens on Clean Up")
         XCTAssertTrue(app.buttons["edit.pauses.settings"].exists)
     }
 
@@ -202,17 +167,46 @@ final class NotificationsUITests: XCTestCase {
         XCTAssertFalse(app.pageBackButton.exists)
     }
 
-    func testAPayloadCueCantReadOpensNothing() {
-        let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestNotificationTap", "invalid"])
-        XCTAssertTrue(app.buttons["scripts.selectButton"].exists(within: 15))
-        XCTAssertFalse(app.pageBackButton.exists)
-        XCTAssertFalse(element(app, "featureIntro.sheet").exists)
-    }
-
     func testATapTheSystemRepeatsOpensOnce() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestNotificationTap", "duplicate"])
-        XCTAssertTrue(element(app, "notifications.screen").exists(within: 15))
+        XCTAssertTrue(app.element("notifications.screen").exists(within: 15))
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Settings"].exists(within: 5), "No second Notifications page on top")
+    }
+
+    // MARK: - Helpers
+
+    private func openNotificationSettings(_ app: XCUIApplication) {
+        let settings = app.cueTabBar.buttons["Settings"]
+        XCTAssertTrue(settings.exists(within: 15))
+        settings.tap()
+        let row = app.element("settings.notifications")
+        app.scroll(to: row)
+        row.tap()
+        XCTAssertTrue(app.element("notifications.screen").exists(within: 5))
+    }
+
+    private func isOn(_ toggle: XCUIElement) -> Bool {
+        (toggle.value as? String) == "1"
+    }
+
+    /// A two-line switch is flipped on its control, not its label (a tap in the middle hits the words).
+    private func flip(_ toggle: XCUIElement) {
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+    }
+
+    private func cardTitle(_ app: XCUIApplication) -> XCUIElement {
+        app.staticTexts["notifications.permission.title"]
+    }
+
+    /// Opens the recorder from a script's page and closes it: the moment after a session, when the creator has recordings to finish.
+    private func recordAndClose(_ app: XCUIApplication) {
+        app.openScriptPage(titled: "Oat & Co. · sponsored read")
+        let record = app.buttons["detail.recordButton"]
+        XCTAssertTrue(record.exists(within: 5))
+        record.tap()
+        let close = app.buttons["prompter.closeButton"]
+        XCTAssertTrue(close.exists(within: 15))
+        close.tap()
     }
 }

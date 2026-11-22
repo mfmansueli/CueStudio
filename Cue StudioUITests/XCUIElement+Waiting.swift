@@ -81,6 +81,18 @@ extension XCUIElementQuery {
     }
 }
 
+/// `matches(_:within:)` for what no single element says (a frame against another, a label read twice, a count): looks at once, then
+/// every 0.1 s until `condition` holds or `timeout` runs out. XCTest's predicate expectations take their first look only after a second.
+@MainActor
+func waitUntil(_ timeout: TimeInterval = 5, _ condition: () -> Bool) -> Bool {
+    let deadline = Date().addingTimeInterval(timeout)
+    while Date() < deadline {
+        if condition() { return true }
+        Thread.sleep(forTimeInterval: 0.1)
+    }
+    return condition()
+}
+
 /// Every 0.1 s until `condition` holds or `timeout` runs out.
 private func poll(_ timeout: TimeInterval, until condition: () -> Bool) -> Bool {
     let deadline = Date().addingTimeInterval(timeout)

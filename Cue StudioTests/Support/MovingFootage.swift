@@ -23,7 +23,14 @@ enum MovingFootage {
         var squareSide: CGFloat = 80
     }
 
+    /// Written again if the writer sticks (`FootageWriting`).
     static func make(seconds: Double, width: Int, height: Int, motion: Motion) async throws -> URL {
+        try await FootageWriting.withRetry(patience: FootageWriting.patience(seconds: seconds, width: width, height: height)) {
+            try await write(seconds: seconds, width: width, height: height, motion: motion)
+        }
+    }
+
+    private static func write(seconds: Double, width: Int, height: Int, motion: Motion) async throws -> URL {
         let url = URL.temporaryDirectory.appending(path: "moving-\(UUID().uuidString).mov")
         let writer = try AVAssetWriter(outputURL: url, fileType: .mov)
         let video = AVAssetWriterInput(mediaType: .video, outputSettings: [
@@ -50,7 +57,7 @@ enum MovingFootage {
         receiver.finish()
         writer.endSession(atSourceTime: CMTime(value: CMTimeValue(frames), timescale: framesPerSecond))
         await writer.finishWriting()
-        #expect(writer.status == .completed)
+        guard writer.status == .completed else { throw writer.error ?? CocoaError(.fileWriteUnknown) }
         return url
     }
 

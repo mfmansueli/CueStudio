@@ -7,6 +7,7 @@ import Testing
 @testable import Cue_Studio
 
 /// The caption copied for a post: the hook, the title, #ad.
+@Suite("PostCaption")
 struct PostCaptionTests {
     @Test func theHookLeadsThenTheTitleAndAd() {
         let text = "I wasted three years filming the wrong way, and it cost me every brand deal. Here's what changed.\n\nFirst, the light."

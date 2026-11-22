@@ -10,6 +10,7 @@ import Testing
 /// Captions › Select › Zoom: a zoom from the picked lines, lines said back to back as one phrase, one undo step, and on its own
 /// afterwards: correcting, splitting or deleting the line leaves it.
 @MainActor
+@Suite("QuickEditPhraseZoom")
 struct QuickEditPhraseZoomTests {
     private let first = CaptionCue(text: "this is the part", start: 1, end: 2, origin: .manual)
     private let second = CaptionCue(text: "that really matters", start: 2.1, end: 3, origin: .manual)

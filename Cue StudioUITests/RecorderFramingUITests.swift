@@ -13,12 +13,31 @@ final class RecorderFramingUITests: XCTestCase {
         continueAfterFailure = false
     }
 
+    func testTheCameraOpensShowingTheWholeFrameAndFillingLastsOnlyUntilTheRecorderCloses() throws {
+        let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestDemoCamera"])
+        openRecorder(app)
+        try capture(app, "framing_1_whole_frame")
+
+        var toggle = fillSwitch(app)
+        XCTAssertEqual(toggle.value as? String, "0", "The camera did not open showing the whole frame")
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        XCTAssertEqual(toggle.value as? String, "1")
+        closeSheet(app)
+        try capture(app, "framing_2_fill_the_screen")
+
+        // Out of the recorder and back in: the whole frame again.
+        app.buttons["prompter.closeButton"].tap()
+        openRecorder(app)
+        toggle = fillSwitch(app)
+        XCTAssertEqual(toggle.value as? String, "0", "Filling the screen was remembered")
+        closeSheet(app)
+        try capture(app, "framing_3_whole_frame_again")
+    }
+
+    // MARK: - Helpers
+
     private func capture(_ app: XCUIApplication, _ name: String) throws {
-        guard let folder = ProcessInfo.processInfo.environment["CUE_SCREENSHOT_DIR"] else { return }
-        let directory = URL(fileURLWithPath: folder, isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        sleep(1)
-        try app.screenshot().pngRepresentation.write(to: directory.appending(path: "\(name).png"))
+        try ScreenFolder.save(app, name)
     }
 
     private func openRecorder(_ app: XCUIApplication) {
@@ -67,26 +86,5 @@ final class RecorderFramingUITests: XCTestCase {
         done.tap()
         XCTAssertTrue(app.buttons["prompter.recordButton"].exists(within: 3))
         XCTAssertFalse(app.buttons["Done"].firstMatch.exists(within: 1.5), "The camera settings stayed open")
-    }
-
-    func testTheCameraOpensShowingTheWholeFrameAndFillingLastsOnlyUntilTheRecorderCloses() throws {
-        let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestDemoCamera"])
-        openRecorder(app)
-        try capture(app, "framing_1_whole_frame")
-
-        var toggle = fillSwitch(app)
-        XCTAssertEqual(toggle.value as? String, "0", "The camera did not open showing the whole frame")
-        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
-        XCTAssertEqual(toggle.value as? String, "1")
-        closeSheet(app)
-        try capture(app, "framing_2_fill_the_screen")
-
-        // Out of the recorder and back in: the whole frame again.
-        app.buttons["prompter.closeButton"].tap()
-        openRecorder(app)
-        toggle = fillSwitch(app)
-        XCTAssertEqual(toggle.value as? String, "0", "Filling the screen was remembered")
-        closeSheet(app)
-        try capture(app, "framing_3_whole_frame_again")
     }
 }

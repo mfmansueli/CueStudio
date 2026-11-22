@@ -13,43 +13,29 @@ final class FreeExportsUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
-
-    private func openTake(_ app: XCUIApplication) {
-        let tab = app.cueTabBar.buttons["Takes"]
-        XCTAssertTrue(tab.exists(within: 15))
-        tab.tap()
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS '3 morning habits'")).firstMatch
-        XCTAssertTrue(row.exists(within: 5))
-        row.tap()
-        XCTAssertTrue(element(app, "review.exportNotice").exists(within: 5))
-    }
-
     func testTheLineUnderShareCountsDownAndTurnsToTheLastOne() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestExportsLeft", "2"])
         openTake(app)
-        XCTAssertTrue(element(app, "review.exportNotice").label.contains("2 OF 3 FREE EXPORTS LEFT"))
+        XCTAssertTrue(app.element("review.exportNotice").label.contains("2 OF 3 FREE EXPORTS LEFT"))
         XCTAssertTrue(app.buttons["review.goPro"].exists)
         app.terminate()
 
         let last = CueApp.launch(seeded: true, extraArguments: ["-uiTestExportsLeft", "1"])
         openTake(last)
-        XCTAssertTrue(element(last, "review.exportNotice").label.contains("LAST FREE EXPORT"))
+        XCTAssertTrue(last.element("review.exportNotice").label.contains("LAST FREE EXPORT"))
     }
 
     func testProSaysUnlimitedAndHasNoGoPro() {
         let app = CueApp.launch(seeded: true, pro: true)
         openTake(app)
-        XCTAssertTrue(element(app, "review.exportNotice").label.contains("PRO · UNLIMITED EXPORTS"))
+        XCTAssertTrue(app.element("review.exportNotice").label.contains("PRO · UNLIMITED EXPORTS"))
         XCTAssertFalse(app.buttons["review.goPro"].exists)
     }
 
     func testWithNoneLeftSaveAsksYourVideoIsReadyAndNotNowKeepsTheTakeReady() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestExportsLeft", "0"])
         openTake(app)
-        XCTAssertTrue(element(app, "review.exportNotice").label.contains("0 OF 3 FREE EXPORTS LEFT"))
+        XCTAssertTrue(app.element("review.exportNotice").label.contains("0 OF 3 FREE EXPORTS LEFT"))
         app.buttons["review.saveButton"].tap()
         let notNow = app.buttons["exportReady.notNow"]
         XCTAssertTrue(notNow.exists(within: 5))
@@ -57,8 +43,8 @@ final class FreeExportsUITests: XCTestCase {
         notNow.tap()
         // First: a toast stays 2.4 s, and the queries below each take a moment of their own.
         XCTAssertTrue(EditorApp.toastSays(app, "export with Pro anytime", timeout: 5))
-        XCTAssertTrue(element(app, "review.exportNotice").exists(within: 5))
-        XCTAssertTrue(element(app, "review.exportNotice").label.contains("READY · EXPORT WITH PRO"))
+        XCTAssertTrue(app.element("review.exportNotice").exists(within: 5))
+        XCTAssertTrue(app.element("review.exportNotice").label.contains("READY · EXPORT WITH PRO"))
     }
 
     func testExportWithProFromTheSheetOpensTheCalmPro() {
@@ -108,5 +94,12 @@ final class FreeExportsUITests: XCTestCase {
         let toast = app.descendants(matching: .any)["toast"].firstMatch
         XCTAssertTrue(toast.waitForHittable(timeout: 30), "Restore showed no message over the paywall")
         XCTAssertTrue(app.buttons["paywall.buyButton"].exists, "Nothing was restored: the paywall stays")
+    }
+
+    // MARK: - Helpers
+
+    private func openTake(_ app: XCUIApplication) {
+        CueApp.openTake(app)
+        XCTAssertTrue(app.element("review.exportNotice").exists(within: 5))
     }
 }

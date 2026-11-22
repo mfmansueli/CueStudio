@@ -10,6 +10,7 @@ import Testing
 
 /// Punch in on cuts (`CutZoom`): every other clip closer from the second, a short clip or a split that cut nothing keeping the
 /// level before it, a clip zoomed or cropped by hand left as it is, written only on the timeline that is drawn.
+@Suite("CutZoom")
 struct CutZoomTests {
     /// Clips of `lengths` seconds of the take, a second cut out between each two.
     private func timeline(_ lengths: [TimeInterval]) -> EditTimeline {

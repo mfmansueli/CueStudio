@@ -48,22 +48,15 @@ struct NarrationMakerTests {
         #expect(!NarrationMaker.excerpt(of: String(repeating: "palavra ", count: 60)).hasSuffix("palavr"))
     }
 
+    /// A cancel that lands once the voice is said, when there are files to clean up: it ends in a cancellation, with no
+    /// voice-over made, and the voice's file is gone. (This test's own files, by name: other suites make narrations in the same
+    /// temporary folder at the same time.)
     @Test func aCancelLeavesNothingBehind() async throws {
-        let before = narrationFiles()
-        let work = Task { try await NarrationMaker.make(narration(), speaker: FakeNarrationSpeaker(delay: .seconds(5))) }
-        try await Task.sleep(for: .milliseconds(100))
-        work.cancel()
+        let speaker = FakeNarrationSpeaker(cancelsAfterSpeaking: true)
+        let work = Task { try await NarrationMaker.make(narration(), speaker: speaker) }
         await #expect(throws: CancellationError.self) { try await work.value }
-        #expect(narrationFiles().subtracting(before).isEmpty)
-    }
-
-    /// The files a cancelled narration could leave: its sound in the temporary folder ("Cue-speech-", a name only the narration
-    /// uses). The voice-over file in the edit's media is made only after the speaking, once a cancel was checked, so a cancel
-    /// while it speaks never reaches it; counting that folder's .m4a files failed whenever another suite running alongside added
-    /// its own sound there.
-    private func narrationFiles() -> Set<String> {
-        let folder = URL.temporaryDirectory.path(percentEncoded: false)
-        return Set(((try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? []).filter { $0.hasPrefix("Cue-speech-") })
+        let voice = try #require(speaker.spokenFiles.first, "the voice was said before the cancel")
+        #expect(!FileManager.default.fileExists(atPath: voice.path(percentEncoded: false)))
     }
 
     @Test func voicesAreOfferedBestFirst() {

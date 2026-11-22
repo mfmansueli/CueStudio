@@ -15,31 +15,10 @@ final class LogbookComposerUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func element(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
-        app.descendants(matching: .any)[identifier].firstMatch
-    }
-
-    private func shot(_ app: XCUIApplication, _ name: String) {
-        guard let path = ProcessInfo.processInfo.environment["CUE_FIDELITY_DIR"] else { return }
-        let folder = URL(fileURLWithPath: path, isDirectory: true)
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        sleep(1)
-        try? app.screenshot().pngRepresentation.write(to: folder.appending(path: "logbook-\(name).png"))
-    }
-
-    private func openLogbook(_ app: XCUIApplication) -> XCUIElement {
-        let button = app.buttons["scripts.logbookButton"]
-        XCTAssertTrue(button.exists(within: 15))
-        button.tap()
-        let field = element(app, "logbook.field")
-        XCTAssertTrue(field.exists(within: 5), "The Logbook did not open")
-        return field
-    }
-
     func testTheButtonStaysInTheMiddleOfTheFieldAsItGrows() {
         let app = CueApp.launch(seeded: true)
         let field = openLogbook(app)
-        let microphone = element(app, "logbook.captureButton")
+        let microphone = app.element("logbook.captureButton")
         XCTAssertTrue(microphone.exists(within: 5))
         XCTAssertEqual(microphone.frame.midY, field.frame.midY, accuracy: 1.5, "The microphone is not in the middle of the empty field")
         shot(app, "1-empty")
@@ -57,19 +36,19 @@ final class LogbookComposerUITests: XCTestCase {
     func testACaptureThatStopsOnItsOwnKeepsWhatWasHeard() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestDictation", "interrupted", "-uiTestDictationText", "a video about slow mornings"])
         _ = openLogbook(app)
-        let microphone = element(app, "logbook.captureButton")
+        let microphone = app.element("logbook.captureButton")
         XCTAssertTrue(microphone.exists(within: 5))
         microphone.tap()
-        XCTAssertTrue(element(app, "logbook.tapToFinish").exists(within: 5), "The tap did not start listening")
-        XCTAssertTrue(element(app, "logbook.entry").exists(within: 10), "What was heard before it stopped was lost")
-        XCTAssertTrue(element(app, "logbook.tapToFinish").isGone(within: 3), "It still says to tap again after it stopped")
-        let line = element(app, "logbook.status")
+        XCTAssertTrue(app.element("logbook.tapToFinish").exists(within: 5), "The tap did not start listening")
+        XCTAssertTrue(app.element("logbook.entry").exists(within: 10), "What was heard before it stopped was lost")
+        XCTAssertTrue(app.element("logbook.tapToFinish").isGone(within: 3), "It still says to tap again after it stopped")
+        let line = app.element("logbook.status")
         XCTAssertTrue(line.exists(within: 3), "Nothing says it stopped")
         XCTAssertTrue(line.label.contains("Dictation stopped"), "The line says \(line.label)")
         shot(app, "3-stopped")
         // The next tap starts listening again, it doesn't end a capture already over.
         microphone.tap()
-        XCTAssertTrue(element(app, "logbook.tapToFinish").exists(within: 5), "The button did not come back to rest")
+        XCTAssertTrue(app.element("logbook.tapToFinish").exists(within: 5), "The button did not come back to rest")
     }
 
     func testTheWordsLeftInTheFieldWaitForTheNextVisit() {
@@ -91,11 +70,11 @@ final class LogbookComposerUITests: XCTestCase {
         let long = "Start with the mug, the steam and the window, then the alarm I stopped snoozing, the walk before the phone, the "
             + "notebook with three lines, the breakfast that takes four minutes, and end on why none of it is about waking up earlier"
         field.typeText(long + "\n")
-        let entry = element(app, "logbook.entry")
+        let entry = app.element("logbook.entry")
         XCTAssertTrue(entry.exists(within: 5))
         // A tap on the page (its first day's title) puts the keyboard away.
-        element(app, "logbook.day").tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5))
+        app.element("logbook.day").tap()
+        XCTAssertTrue(app.keyboards.firstMatch.isGone(within: 5))
         entry.waitUntilStill()
         let folded = entry.frame.height
         entry.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.5)).tap()
@@ -110,11 +89,11 @@ final class LogbookComposerUITests: XCTestCase {
     func testWhereTheMicrophoneIsOffTheLineShowsTheWayToSettings() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestDictation", "denied"])
         _ = openLogbook(app)
-        let microphone = element(app, "logbook.captureButton")
+        let microphone = app.element("logbook.captureButton")
         XCTAssertTrue(microphone.exists(within: 5))
         microphone.tap()
         XCTAssertTrue(app.buttons["logbook.openSettings"].exists(within: 5), "No way to turn the microphone on")
-        XCTAssertFalse(element(app, "logbook.tapToFinish").exists, "It keeps listening to nothing")
+        XCTAssertFalse(app.element("logbook.tapToFinish").exists, "It keeps listening to nothing")
         shot(app, "5-denied")
     }
 
@@ -124,12 +103,12 @@ final class LogbookComposerUITests: XCTestCase {
         let heard = "a video about the three small habits that made my slow mornings work and the one I dropped after a week of trying"
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestDictation", "speech", "-uiTestDictationText", heard])
         let field = openLogbook(app)
-        let microphone = element(app, "logbook.captureButton")
+        let microphone = app.element("logbook.captureButton")
         XCTAssertTrue(microphone.exists(within: 5))
         let resting = microphone.frame
         let fieldHeight = field.frame.height
         microphone.tap()
-        let caption = element(app, "logbook.liveCaption")
+        let caption = app.element("logbook.liveCaption")
         XCTAssertTrue(caption.matches(NSPredicate(format: "label CONTAINS 'after a week'"), within: 15), "Nothing was heard")
         shot(app, "6-caption")
         XCTAssertEqual(field.frame.height, fieldHeight, accuracy: 1, "The field grew while it listened")
@@ -137,7 +116,7 @@ final class LogbookComposerUITests: XCTestCase {
         shot(app, "6-caption")
         XCTAssertEqual(microphone.frame.midY, resting.midY, accuracy: 1, "The button moved while it listened")
         microphone.tap()
-        let entry = element(app, "logbook.entry")
+        let entry = app.element("logbook.entry")
         XCTAssertTrue(entry.exists(within: 10))
         entry.waitUntilStill()
         XCTAssertGreaterThan(entry.frame.height, 120, "The spoken idea did not land open")
@@ -150,24 +129,24 @@ final class LogbookComposerUITests: XCTestCase {
         let field = openLogbook(app)
         field.tap()
         field.typeText("Slow mornigns\n")
-        let entry = element(app, "logbook.entry")
+        let entry = app.element("logbook.entry")
         XCTAssertTrue(entry.exists(within: 5))
-        element(app, "logbook.day").tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5))
+        app.element("logbook.day").tap()
+        XCTAssertTrue(app.keyboards.firstMatch.isGone(within: 5))
         entry.waitUntilStill()
         entry.swipeLeft()
         shot(app, "8-menu")
         let edit = app.buttons["Edit"]
         XCTAssertTrue(edit.exists(within: 5), "The swipe offers no Edit")
         edit.tap()
-        XCTAssertTrue(element(app, "logbook.editing").exists(within: 5))
+        XCTAssertTrue(app.element("logbook.editing").exists(within: 5))
         XCTAssertEqual(field.value as? String, "Slow mornigns")
         shot(app, "8-editing")
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3) + "ngs\n")
-        XCTAssertTrue(element(app, "logbook.editing").isGone(within: 5))
+        XCTAssertTrue(app.element("logbook.editing").isGone(within: 5))
         XCTAssertTrue(app.staticTexts["Slow mornings"].exists(within: 5), "The idea was not corrected")
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "logbook.entry").count, 1, "The edit made a second idea")
-        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5), "The keyboard stayed after the edit")
+        XCTAssertTrue(app.keyboards.firstMatch.isGone(within: 5), "The keyboard stayed after the edit")
         entry.waitUntilStill()
         entry.swipeLeft()
         XCTAssertTrue(app.buttons["Edit"].exists(within: 5))
@@ -189,14 +168,29 @@ final class LogbookComposerUITests: XCTestCase {
         for idea in ["Desk lamps that change the room", "The one habit I kept"] { field.typeText(idea + "\n") }
         field.typeText("Start with the mug, the steam and the window, then the alarm I stopped snoozing, the walk before the phone, and end on why "
             + "none of it is about waking up earlier\n")
-        element(app, "logbook.day").tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5))
+        app.element("logbook.day").tap()
+        XCTAssertTrue(app.keyboards.firstMatch.isGone(within: 5))
         sleep(2)
-        let entry = element(app, "logbook.entry")
+        let entry = app.element("logbook.entry")
         print("CUE-MARK open")
         for _ in 0..<3 {
             entry.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.3)).tap()
             sleep(2)
         }
+    }
+
+    // MARK: - Helpers
+
+    private func shot(_ app: XCUIApplication, _ name: String) {
+        try? ScreenFolder.save(app, "logbook-\(name)", in: "CUE_FIDELITY_DIR")
+    }
+
+    private func openLogbook(_ app: XCUIApplication) -> XCUIElement {
+        let button = app.buttons["scripts.logbookButton"]
+        XCTAssertTrue(button.exists(within: 15))
+        button.tap()
+        let field = app.element("logbook.field")
+        XCTAssertTrue(field.exists(within: 5), "The Logbook did not open")
+        return field
     }
 }

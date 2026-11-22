@@ -47,7 +47,8 @@ struct SpeechFixture {
         if let noise {
             // Uniform noise has an RMS of amplitude / sqrt(3).
             let amplitude = pow(10, noise / 20) * Float(3).squareRoot()
-            var generator = SystemRandomNumberGenerator()
+            // The same room every run (one seed per level), so a feed that trips the follower trips it again.
+            var generator = SeededGenerator(seed: UInt64(noise.bitPattern))
             for index in mono.indices {
                 mono[index] += Float.random(in: -amplitude...amplitude, using: &generator)
             }

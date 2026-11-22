@@ -15,9 +15,11 @@ enum SkinTestClip {
     static let height = 640
     private static let framesPerSecond: Int32 = 30
 
-    /// `seconds` of `picture`, 360 × 640, without sound.
+    /// `seconds` of `picture`, 360 × 640, without sound. Written again if the writer sticks (`FootageWriting`).
     static func make(seconds: Int, picture: CIImage) async throws -> URL {
-        try await make(seconds: seconds, width: width, height: height) { _ in picture }
+        try await FootageWriting.withRetry(patience: FootageWriting.patience(seconds: Double(seconds), width: width, height: height)) {
+            try await make(seconds: seconds, width: width, height: height) { _ in picture }
+        }
     }
 
     /// `seconds` of video at 30 fps, `width` × `height`, without sound, each frame (its number) drawn by `frame`: a still picture, or one that moves.
@@ -54,7 +56,7 @@ enum SkinTestClip {
         receiver.finish()
         writer.endSession(atSourceTime: CMTime(value: CMTimeValue(seconds), timescale: 1))
         await writer.finishWriting()
-        #expect(writer.status == .completed)
+        guard writer.status == .completed else { throw writer.error ?? CocoaError(.fileWriteUnknown) }
         return url
     }
 

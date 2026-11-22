@@ -15,14 +15,14 @@ final class GenerateScriptUITests: XCTestCase {
 
     func testFactualIdeaIsFlaggedUntilChecked() {
         let app = CueApp.launch(seeded: true)
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
         field.tap()
         field.typeText("2 minutes on how the electric shower was invented in Brazil")
         app.buttons["ideaCard.submit"].tap()
 
         // The words are written into the page; a factual topic asks for a check.
-        XCTAssertTrue(element(app, "page.editor").exists(within: 10))
+        XCTAssertTrue(app.element("page.editor").exists(within: 10))
         let checked = app.buttons["detail.factCheckedButton"]
         XCTAssertTrue(checked.exists(within: 10))
         // Decision 9: it says the creator reviewed the claims, and records it.
@@ -35,20 +35,20 @@ final class GenerateScriptUITests: XCTestCase {
     func testFindInspirationPutsAnIdeaInTheCardOrWritesIt() {
         let app = CueApp.launch(seeded: true)
         app.openIdeas()
-        XCTAssertTrue(element(app, "inspiration.card.title").exists(within: 10))
+        XCTAssertTrue(app.element("inspiration.card.title").exists(within: 10))
         XCTAssertTrue(app.buttons["inspiration.another"].exists)
         // "Start with it" puts it on the card, to change before it is written.
         app.buttons["inspiration.use"].tap()
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 5))
         XCTAssertFalse((field.value as? String ?? "").isEmpty)
 
         // "Draft it now" writes it into a new page at once.
         app.openIdeas()
-        XCTAssertTrue(element(app, "inspiration.card.title").exists(within: 10))
+        XCTAssertTrue(app.element("inspiration.card.title").exists(within: 10))
         app.buttons["inspiration.writeNow"].tap()
         XCTAssertTrue(app.pageBackButton.exists(within: 10))
-        XCTAssertTrue(element(app, "page.editor").exists(within: 10))
+        XCTAssertTrue(app.element("page.editor").exists(within: 10))
     }
 
     func testTheFormatChipChoosesHowCueBuildsTheScript() {
@@ -56,7 +56,7 @@ final class GenerateScriptUITests: XCTestCase {
         let chip = app.buttons["ideaCard.formatChip"]
         XCTAssertTrue(chip.exists(within: 15))
         chip.tap()
-        let sheet = element(app, "format.sheet")
+        let sheet = app.element("format.sheet")
         XCTAssertTrue(sheet.exists(within: 5))
         XCTAssertTrue(app.buttons["format.auto"].exists)
         // Full height, like the dock's other sheets (the platform, My Cue Voice, Find inspiration): no half-height stop.
@@ -87,23 +87,23 @@ final class GenerateScriptUITests: XCTestCase {
 
     func testWithoutAppleIntelligenceTheArrowSaysWriteItAndOpensADraftWithTheIdeaAsItsTitle() {
         let app = CueApp.launch(seeded: true, ai: .none)
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
-        XCTAssertTrue(element(app, "generate.unavailableNote").exists(within: 5))
+        XCTAssertTrue(app.element("generate.unavailableNote").exists(within: 5))
         XCTAssertEqual(app.buttons["ideaCard.submit"].label, "Write it")
         XCTAssertFalse(app.buttons["ideaCard.submit"].isEnabled, "Nothing typed yet")
         field.tap()
         field.typeText("A day in my life")
         XCTAssertTrue(app.buttons["ideaCard.submit"].isEnabled)
         app.buttons["ideaCard.submit"].tap()
-        let title = element(app, "page.titleField")
+        let title = app.element("page.titleField")
         XCTAssertTrue(title.exists(within: 10))
         XCTAssertEqual(title.value as? String, "A day in my life")
     }
 
     func testStopKeepsWhatHasArrived() {
         let app = CueApp.launch(seeded: true)
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
         field.tap()
         field.typeText("Why I quit coffee for 30 days")
@@ -122,7 +122,7 @@ final class GenerateScriptUITests: XCTestCase {
     func testReadyToRecordKeepsItsWholeNameBesideStop() {
         for language in ["pt", "nl"] {
             let app = CueApp.launch(seeded: true, appLanguage: language, extraArguments: ["-uiTestSlowWriting"])
-            let field = element(app, "ideaCard.field")
+            let field = app.element("ideaCard.field")
             XCTAssertTrue(field.exists(within: 15), language)
             field.tap()
             field.typeText("30 days without coffee")
@@ -131,7 +131,7 @@ final class GenerateScriptUITests: XCTestCase {
             XCTAssertTrue(stop.exists(within: 20), "\(language): no Stop while the AI writes")
             let ready = app.pageReadyToggle
             let besideStop = ready.frame.width
-            XCTAssertTrue(stop.waitForNonExistence(timeout: 90), "\(language): the writing never ended")
+            XCTAssertTrue(stop.isGone(within: 90), "\(language): the writing never ended")
             XCTAssertGreaterThanOrEqual(besideStop, ready.frame.width - 1, "\(language): Ready to record lost its end beside Stop")
             app.terminate()
         }
@@ -141,7 +141,7 @@ final class GenerateScriptUITests: XCTestCase {
         let app = CueApp.launch(seeded: true)
         app.openScriptPage(titled: "Unboxing the Lumen desk lamp")
         app.buttons["page.improveButton"].tap()
-        let voice = element(app, "improve.tool.inMyVoice")
+        let voice = app.element("improve.tool.inMyVoice")
         XCTAssertTrue(voice.exists(within: 5))
         voice.tap()
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'In your voice'")).firstMatch.exists(within: 5))
@@ -149,10 +149,6 @@ final class GenerateScriptUITests: XCTestCase {
     }
 
     // MARK: - Helpers
-
-    private func element(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
-        app.descendants(matching: .any)[identifier].firstMatch
-    }
 
     /// A long script (past a minute and a half) written at the real pace: pictures every 0.4 s while the words arrive and as the page
     /// becomes the editor, to look at how it settles. Opt-in: `TEST_RUNNER_CUE_SCREENSHOT_DIR=<folder>`.

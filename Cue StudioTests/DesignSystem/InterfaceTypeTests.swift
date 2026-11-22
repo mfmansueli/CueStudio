@@ -11,6 +11,7 @@ import UIKit
 /// The interface's type: the board's size at the default text size, grown with Dynamic Type on its text style's curve, and a
 /// little smaller or bigger with the iPhone's width.
 @MainActor
+@Suite("InterfaceType")
 struct InterfaceTypeTests {
     @Test func atTheDefaultTextSizeEverySizeIsTheBoards() {
         for points in [9.5, 10, 13.5, 15.5, 17, 22, 27, 34, 64] as [CGFloat] {

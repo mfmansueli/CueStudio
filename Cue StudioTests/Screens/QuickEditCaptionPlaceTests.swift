@@ -10,6 +10,7 @@ import Testing
 /// Captions › Select › Place and the preview's drag of a line in its own place (E4 D): one undo step each; a stretch moves alone,
 /// any other caption moves every caption but those, and a toast offers to bring them along.
 @MainActor
+@Suite("QuickEditCaptionPlace")
 struct QuickEditCaptionPlaceTests {
     private struct Scenario {
         let viewModel: QuickEditViewModel

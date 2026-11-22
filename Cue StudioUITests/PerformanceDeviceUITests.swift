@@ -60,7 +60,7 @@ final class PerformanceDeviceUITests: XCTestCase {
         let tab = app.cueTabBar.buttons["Takes"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS '3 morning habits'")).firstMatch
+        let row = app.takeRow()
         XCTAssertTrue(row.exists(within: 10))
         // XCTest runs the block on the main thread.
         measure(metrics: [XCTClockMetric(), XCTMemoryMetric(application: app), XCTCPUMetric(application: app)], options: options) {
@@ -85,7 +85,7 @@ final class PerformanceDeviceUITests: XCTestCase {
         let tab = app.cueTabBar.buttons["Takes"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS '3 morning habits'")).firstMatch
+        let row = app.takeRow()
         XCTAssertTrue(row.exists(within: 10))
         let options = options
         options.invocationOptions = [.manuallyStart, .manuallyStop]
@@ -281,6 +281,10 @@ final class PerformanceDeviceUITests: XCTestCase {
         probeRobotTyping(in: app, named: "a short draft at a person's pace")
     }
 
+    private static let typedInPortuguese = "e depois mais uma linha para ver se a escrita flui bem agora"
+
+    // MARK: - Helpers
+
     private func probeRobotTyping(in app: XCUIApplication, named name: String) {
         let words = app.textViews["page.editor"]
         XCTAssertTrue(words.exists(within: 10))
@@ -315,8 +319,6 @@ final class PerformanceDeviceUITests: XCTestCase {
         // The words' frame is never shorter than the words: a last line cut off is a broken page, however fluid.
         XCTAssertLessThanOrEqual(numbers["heightGap"] ?? .infinity, 1, "The editor ended shorter than its words")
     }
-
-    private static let typedInPortuguese = "e depois mais uma linha para ver se a escrita flui bem agora"
 
     /// "keys=40 keyP95=12.1 …" from the words' label, as numbers.
     private static func probeNumbers(in label: String) -> [String: Double] {

@@ -11,6 +11,7 @@ import Testing
 /// the instructions and the prompt as `ScriptAIService` builds them after `AIRequestPolicy.prepare`, before the on-device window check (which
 /// leaves these small profiles alone) and before a second try that `VoiceCheckedWriting` may ask for.
 @MainActor
+@Suite("CreatorInputsPromptCapture")
 struct CreatorInputsPromptCaptureTests {
     @Test(arguments: CreatorInputsDeviceTests.cases)
     func recordsWhatEachCaseSends(_ item: CreatorInputsDeviceTests.Case) {

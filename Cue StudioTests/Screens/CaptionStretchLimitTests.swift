@@ -11,6 +11,7 @@ import Testing
 /// clip's cut, and says which by the handle, with one haptic per gesture; the neighbor and the words keep their time; one undo step
 /// when the line changed, none when it was already at its limit.
 @MainActor
+@Suite("CaptionStretchLimit")
 struct CaptionStretchLimitTests {
     private struct Scenario {
         let viewModel: QuickEditViewModel

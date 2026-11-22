@@ -7310,6 +7310,10 @@
         "pt": "Usando %@",
         "pt-PT": "A usar %@"
       },
+      "Using the %@ mic, not %@": {
+        "pt": "Usando o microfone do %1$@, não %2$@",
+        "pt-PT": "A usar o microfone do %1$@, não %2$@"
+      },
       "Vet advice": {
         "pt": "Dicas de veterinário",
         "pt-PT": "Conselhos de veterinário"

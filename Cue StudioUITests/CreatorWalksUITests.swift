@@ -204,6 +204,9 @@ final class CreatorWalksUITests: XCTestCase {
         let before = well.value as? String ?? ""
         well.tap()
         let close = app.buttons["close"]
+        // A tap while the keyboard is still going away (the name's Return) can land on nothing, for a finger too (22/11/2026: the picker
+        // never opened, then opened on the next run): the creator taps again.
+        if !close.exists(within: 3) { well.tap() }
         waitFor(close, "The system's color picker")
         step("color-picker")
         // A color in the picker's grid (its middle rows), as a finger picks one.

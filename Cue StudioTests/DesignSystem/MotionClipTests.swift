@@ -9,6 +9,7 @@ import Testing
 @testable import Cue_Studio
 
 /// The engine that plays the boards' motion: easing text, sampling between keyframes, holding, delays, loops, and the baked file.
+@Suite("MotionClip")
 struct MotionClipTests {
     private func frames(_ json: String) throws -> [MotionFrame] {
         try JSONDecoder().decode([MotionFrame].self, from: Data(json.utf8))

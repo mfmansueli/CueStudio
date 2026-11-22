@@ -78,17 +78,7 @@ final class CreatorWorkflow {
     func tool(_ id: String, file: StaticString = #filePath, line: UInt = #line) {
         let button = app.buttons["edit.toolbar.\(id)"]
         XCTAssertTrue(waits(for: button, "the \(id) tool"), "No \(id) tool in the toolbar", file: file, line: line)
-        let bar = element("edit.toolbar")
-        for _ in 0..<6 {
-            let reach = EditorApp.toolReach(app, for: id, in: bar.frame)
-            let frame = button.frame
-            if frame.minX >= reach.minX, frame.maxX <= reach.maxX { break }
-            // Bring the tool to the middle of what can be reached, at most a bar's width at a time.
-            let distance = max(-reach.width + 40, min(reach.width - 40, reach.midX - frame.midX))
-            let start = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: reach.midX - distance / 2, dy: bar.frame.midY))
-            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: distance, dy: 0)), withVelocity: 300, thenHoldForDuration: 0.3)
-            drags += 1
-        }
+        drags += EditorApp.bringIntoReach(app, button, id, hold: EditorApp.creatorDragHold, maxDrags: 6)
         tap(button, "the \(id) tool", file: file, line: line)
     }
 

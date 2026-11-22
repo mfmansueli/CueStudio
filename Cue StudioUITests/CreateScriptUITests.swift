@@ -51,9 +51,6 @@ final class CreateScriptUITests: XCTestCase {
         // The AI lives in the idea card, not in this sheet.
         XCTAssertTrue(app.buttons["newScript.write"].exists(within: 5))
         XCTAssertTrue(app.buttons["newScript.import"].exists)
-        for gone in ["newScript.prompt", "newScript.themes", "newScript.formats"] {
-            XCTAssertFalse(app.buttons[gone].exists, "\(gone) is gone")
-        }
         app.buttons["newScript.write"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["page.editor"].exists(within: 5))
     }

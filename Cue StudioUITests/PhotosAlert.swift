@@ -21,4 +21,15 @@ extension XCTestCase {
         }
         return element.exists
     }
+
+    /// The system's camera, microphone, Photos or speech prompts answered yes, in English and Portuguese (device runs the owner
+    /// agreed to): each label is looked for up to a second.
+    @MainActor
+    func allowSystemAlerts(_ labels: [String] = ["Allow", "OK", "Allow While Using App", "Permitir", "Ok"]) {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for label in labels {
+            let button = springboard.buttons[label]
+            if button.exists(within: 1) { button.tap() }
+        }
+    }
 }

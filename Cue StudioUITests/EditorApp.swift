@@ -8,6 +8,14 @@ import XCTest
 /// Opens the editor on the "3 morning habits" take (a small real video), from its review.
 @MainActor
 enum EditorApp {
+    /// How the toolbar is dragged to bring a tool into reach. At 300 pt a second the bar stops where the drag ends (30/10/2026: 320 of
+    /// 330 pt, the rest is the touch's slop); at 600 it glides on past the tool. The hold after the drag lets the bar settle before
+    /// the tool's frame is read again.
+    static let toolbarDragVelocity: XCUIGestureVelocity = 300
+    static let toolbarDragHold: TimeInterval = 0.1
+    /// `CreatorWorkflow` holds longer after each drag, the way a thumb rests before it taps.
+    static let creatorDragHold: TimeInterval = 0.3
+
     /// `demo`: Take 3 is the v10 design's 21.6 s edit (`SampleEdit.demo`): two clips (cut at 12.4 s), eight caption lines, a title
     /// and a subtitle, four pauses already found, music with a beat under the whole video, a B-roll window (4.2–8 s) and a
     /// voice-over (0.5–4.5 s).
@@ -24,7 +32,7 @@ enum EditorApp {
         let tab = named.exists ? named : app.cueTabBar.buttons.element(boundBy: 1)
         XCTAssertTrue(tab.exists(within: 5))
         tab.tap()
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS '3 morning habits'")).firstMatch
+        let row = app.takeRow()
         XCTAssertTrue(row.exists(within: 5))
         row.tap()
         let edit = app.buttons["review.editButton"]
@@ -67,21 +75,30 @@ enum EditorApp {
         }
         let button = app.buttons["edit.toolbar.\(id)"]
         XCTAssertTrue(button.exists(within: 5), id)
+        bringIntoReach(app, button, id, hold: toolbarDragHold)
+        button.tap()
+    }
+
+    /// Drags the toolbar until the `id` tool is inside `toolReach`, at most `maxDrags` times; says how many drags that took. The
+    /// tools run on past the screen's trailing edge (the right, and the left in Arabic): the tool is brought to the middle of the
+    /// reach, at most the reach's width at a time.
+    @discardableResult
+    static func bringIntoReach(_ app: XCUIApplication, _ button: XCUIElement, _ id: String, hold: TimeInterval, maxDrags: Int = 8) -> Int {
         let bar = app.descendants(matching: .any)["edit.toolbar"].frame
         let reach = toolReach(app, for: id, in: bar)
         var frame = button.frame
         var drags = 0
-        while frame.minX < reach.minX || frame.maxX > reach.maxX, drags < 8 {
-            // The tools run on past the screen's trailing edge (the right, and the left in Arabic): the tool is brought to the middle
-            // of the reach, at most the reach's width at a time. At 300 pt a second the bar stops where the drag ends (30/10/2026:
-            // 320 of 330 pt, the rest is the touch's slop); at 600 it glides on past the tool.
+        while frame.minX < reach.minX || frame.maxX > reach.maxX, drags < maxDrags {
             let distance = max(-reach.width + 40, min(reach.width - 40, reach.midX - frame.midX))
             let start = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: reach.midX - distance / 2, dy: bar.midY))
-            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: distance, dy: 0)), withVelocity: 300, thenHoldForDuration: 0.1)
+            start.press(
+                forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: distance, dy: 0)), withVelocity: toolbarDragVelocity,
+                thenHoldForDuration: hold
+            )
             drags += 1
             frame = button.frame
         }
-        button.tap()
+        return drags
     }
 
     /// The part of the toolbar a tool can be touched in: inside the screen, after the ‹ back and before the pinned Delete (a tool

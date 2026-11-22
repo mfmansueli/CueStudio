@@ -11,6 +11,7 @@ import Testing
 /// and a profile an older build saved (which also copied it into `customTags`) loses the copies but keeps the notes that match nothing
 /// (`reports/entradas-do-criador-2026-11-01-completo.md` §11, A1).
 @MainActor
+@Suite("TypedPersonalityTags")
 struct TypedPersonalityTagsTests {
     private func service() -> (CreatorProfileService, TestDefaults) {
         let defaults = TestDefaults()

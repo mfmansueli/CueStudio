@@ -12,8 +12,6 @@ import Testing
 /// 15 Pro, `TranscriberLanguageListener`), the first keeping a near tie, and nothing decided without speech or the first's score.
 @Suite("SpokenLanguageIdentifier")
 struct SpokenLanguageIdentifierTests {
-    private final class BundleToken {}
-
     private func score(_ confidence: Double, _ words: Int = 25) -> SpokenLanguageScore {
         SpokenLanguageScore(confidence: confidence, words: words)
     }
@@ -120,7 +118,7 @@ struct SpokenLanguageIdentifierTests {
     }
 
     @Test func eachLanguageHearsTheSpeechAndOnlyTheFirstMayDownload() async throws {
-        let audio = try #require(Bundle(for: BundleToken.self).url(forResource: "speech-en-US", withExtension: "m4a"))
+        let audio = try TestBundle.url("speech-en-US", "m4a")
         let listener = FakeSpokenLanguageListener([.portugueseBrazil: score(0.83), .english: score(0.98), .spanish: score(0.95)])
         let identifier = SpokenLanguageIdentifier(listener: listener)
         let found = try await identifier.spokenLanguage(in: audio, among: [.portugueseBrazil, .english, .spanish])
@@ -131,7 +129,7 @@ struct SpokenLanguageIdentifierTests {
 
     /// The first can't be judged (a dictation model, or no model): the take is heard in it, as asked.
     @Test func withoutTheFirstNothingIsCompared() async throws {
-        let audio = try #require(Bundle(for: BundleToken.self).url(forResource: "speech-en-US", withExtension: "m4a"))
+        let audio = try TestBundle.url("speech-en-US", "m4a")
         let listener = FakeSpokenLanguageListener([.english: score(0.98)])
         let found = try await SpokenLanguageIdentifier(listener: listener).spokenLanguage(in: audio, among: [.portugueseBrazil, .english])
         #expect(found == nil)
@@ -140,7 +138,7 @@ struct SpokenLanguageIdentifierTests {
 
     /// A language that fails to listen only drops out; captions never fail for it.
     @Test func aLanguageThatFailsToListenDropsOut() async throws {
-        let audio = try #require(Bundle(for: BundleToken.self).url(forResource: "speech-en-US", withExtension: "m4a"))
+        let audio = try TestBundle.url("speech-en-US", "m4a")
         let listener = FakeSpokenLanguageListener([.portugueseBrazil: score(0.83), .english: score(0.98)], failing: [.english])
         let identifier = SpokenLanguageIdentifier(listener: listener)
         #expect(try await identifier.spokenLanguage(in: audio, among: [.portugueseBrazil, .english]) == .portugueseBrazil)
@@ -158,7 +156,7 @@ struct SpokenLanguageIdentifierTests {
         let listener = FakeSpokenLanguageListener([.english: score(0.98), .spanish: score(0.5)])
         let identifier = SpokenLanguageIdentifier(listener: listener)
         #expect(try await identifier.spokenLanguage(in: silent, among: [.english, .spanish]) == nil)
-        let audio = try #require(Bundle(for: BundleToken.self).url(forResource: "speech-en-US", withExtension: "m4a"))
+        let audio = try TestBundle.url("speech-en-US", "m4a")
         #expect(try await identifier.spokenLanguage(in: audio, among: [.english]) == nil)
         #expect(listener.calls.isEmpty)
     }

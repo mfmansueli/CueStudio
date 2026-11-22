@@ -13,11 +13,6 @@ final class ClipBarUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    /// A switch's value as XCUITest reads it: "On" (its VoiceOver value) or "1".
-    private func isOn(_ element: XCUIElement) -> Bool {
-        ["On", "1"].contains(element.value as? String)
-    }
-
     func testMuteSilencesTheClipAndTransitionOpensItsCut() {
         let app = EditorApp.open(demo: true)
         // The playhead inside the video, then the clip under it picked.
@@ -101,6 +96,13 @@ final class ClipBarUITests: XCTestCase {
         XCTAssertEqual(app.state, .runningForeground, "The editor stopped while playing a clip whose sound fades out")
         XCTAssertTrue(app.descendants(matching: .any)["edit.timeline"].exists)
         shot(app, "2-playing")
+    }
+
+    // MARK: - Helpers
+
+    /// A switch's value as XCUITest reads it: "On" (its VoiceOver value) or "1".
+    private func isOn(_ element: XCUIElement) -> Bool {
+        ["On", "1"].contains(element.value as? String)
     }
 
     /// A tap on a slider's track at `fraction` of it (the thumb jumps there), the Volume panel scrolled up first when the slider

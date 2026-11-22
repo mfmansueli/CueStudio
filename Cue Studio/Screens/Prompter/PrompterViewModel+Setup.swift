@@ -157,4 +157,25 @@ extension PrompterViewModel {
         guard canChangeAudioInput else { return }
         sheet = .audioInput
     }
+
+    /// Automatic left a connected Bluetooth headset out (`AutomaticMicrophone`): said once, with Undo, which records and listens with
+    /// the headset for this take. From then on the mic pill names the mic in use.
+    func noticeAutomaticMicrophone() {
+        guard session.camera.microphoneID == nil, !session.toldAutomaticMicrophone else { return }
+        microphones.refreshInputs()
+        guard let headset = AutomaticMicrophone.headsetLeftOut(among: microphones.inputs),
+              let used = AutomaticMicrophone.input(among: microphones.inputs) else { return }
+        session.toldAutomaticMicrophone = true
+        let undo = ToastAction(title: String(localized: "Undo")) { [weak self] in self?.useMicrophone(headset) }
+        toast.show(String(localized: "Using the \(used.name) mic, not \(headset.name)"), action: undo)
+    }
+
+    /// Records and listens with `input` for this take, as if picked in the mic pill's list (`MicrophoneList`).
+    private func useMicrophone(_ input: MicrophoneOption) {
+        var camera = session.camera
+        camera.microphoneID = input.id
+        camera.microphoneName = input.name
+        session.camera = camera
+        microphones.select(input.id)
+    }
 }

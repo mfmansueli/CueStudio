@@ -11,18 +11,12 @@ import Testing
 @MainActor
 @Suite("SoundPreviewPlayer")
 struct SoundPreviewPlayerTests {
-    private func waitUntil(_ condition: () -> Bool) async {
-        for _ in 0..<100 where !condition() {
-            try? await Task.sleep(for: .milliseconds(20))
-        }
-    }
-
     @Test func aPreviewMakesThePlaybackSessionReadyAndShowsWhatPlays() async {
         let session = FakePlaybackAudioSession()
         let previews = SoundPreviewPlayer(audioSession: session)
         previews.play(.ding)
         #expect(previews.playingKey == SoundEffect.ding.rawValue)
-        await waitUntil { session.preparations == 1 }
+        await Wait.until { session.preparations == 1 }
         #expect(session.preparations == 1)
         #expect(previews.playingKey == SoundEffect.ding.rawValue)
         previews.stop()

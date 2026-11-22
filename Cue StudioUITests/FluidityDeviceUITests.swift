@@ -18,37 +18,6 @@ final class FluidityDeviceUITests: XCTestCase {
         }
     }
 
-    private func go() {
-        print(String(format: "CUE-MARK %.3f %@", Date().timeIntervalSince1970, "go"))
-    }
-
-    /// The tab by its place (the iPhone's language names them): Scripts, Takes, Record, Profile, Settings.
-    private func tab(_ app: XCUIApplication, _ name: String) {
-        let index = ["Scripts", "Takes", "Record", "Profile", "Settings"].firstIndex(of: name) ?? 0
-        XCTAssertTrue(app.cueTabBar.exists(within: 20), "No tab bar")
-        let button = app.cueTabBar.buttons.element(boundBy: index)
-        XCTAssertTrue(button.exists(within: 5), "No \(name) tab")
-        button.tap()
-    }
-
-    /// Flung up twice and back, three times, let go each time.
-    private func fling(_ element: XCUIElement) {
-        for _ in 0..<3 {
-            for _ in 0..<2 { element.swipeUp(velocity: .fast); sleep(1) }
-            for _ in 0..<2 { element.swipeDown(velocity: .fast); sleep(1) }
-        }
-    }
-
-    /// Dragged up and down with the finger held.
-    private func drag(_ element: XCUIElement, times: Int = 5) {
-        let low = element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
-        let high = element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
-        for _ in 0..<times {
-            low.press(forDuration: 0.05, thenDragTo: high, withVelocity: 400, thenHoldForDuration: 0.2)
-            high.press(forDuration: 0.05, thenDragTo: low, withVelocity: 400, thenHoldForDuration: 0.2)
-        }
-    }
-
     // MARK: - Lists
 
     func testTakesList() {
@@ -154,20 +123,6 @@ final class FluidityDeviceUITests: XCTestCase {
         }
     }
 
-    private func openLongScript() -> XCUIApplication {
-        let app = CueApp.launch(seeded: true, animations: true, extraArguments: ["-uiTestLongScript"])
-        let send = app.buttons["ideaCard.submit"]
-        XCTAssertTrue(send.exists(within: 20))
-        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: send)
-        waitForExpectations(timeout: 30)
-        send.tap()
-        let words = app.textViews["page.editor"]
-        XCTAssertTrue(words.exists(within: 30), "No page for the long script")
-        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: app.textFields["page.titleField"])
-        waitForExpectations(timeout: 30)
-        return app
-    }
-
     // MARK: - Recording and editing
 
     /// The recorder open on a script (camera, teleprompter) for a few seconds, and closed.
@@ -184,7 +139,7 @@ final class FluidityDeviceUITests: XCTestCase {
     func testReviewPlaying() {
         let app = CueApp.launch(seeded: true, sampleVideo: true, animations: true)
         tab(app, "Takes")
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS '3 morning habits'")).firstMatch
+        let row = app.takeRow()
         XCTAssertTrue(row.exists(within: 10))
         sleep(1)
         go()
@@ -226,5 +181,52 @@ final class FluidityDeviceUITests: XCTestCase {
             if back.exists { back.tap() }
             sleep(1)
         }
+    }
+
+    // MARK: - Helpers
+
+    private func go() {
+        print(String(format: "CUE-MARK %.3f %@", Date().timeIntervalSince1970, "go"))
+    }
+
+    /// The tab by its place (the iPhone's language names them): Scripts, Takes, Record, Profile, Settings.
+    private func tab(_ app: XCUIApplication, _ name: String) {
+        let index = ["Scripts", "Takes", "Record", "Profile", "Settings"].firstIndex(of: name) ?? 0
+        XCTAssertTrue(app.cueTabBar.exists(within: 20), "No tab bar")
+        let button = app.cueTabBar.buttons.element(boundBy: index)
+        XCTAssertTrue(button.exists(within: 5), "No \(name) tab")
+        button.tap()
+    }
+
+    /// Flung up twice and back, three times, let go each time.
+    private func fling(_ element: XCUIElement) {
+        for _ in 0..<3 {
+            for _ in 0..<2 { element.swipeUp(velocity: .fast); sleep(1) }
+            for _ in 0..<2 { element.swipeDown(velocity: .fast); sleep(1) }
+        }
+    }
+
+    /// Dragged up and down with the finger held.
+    private func drag(_ element: XCUIElement, times: Int = 5) {
+        let low = element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+        let high = element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+        for _ in 0..<times {
+            low.press(forDuration: 0.05, thenDragTo: high, withVelocity: 400, thenHoldForDuration: 0.2)
+            high.press(forDuration: 0.05, thenDragTo: low, withVelocity: 400, thenHoldForDuration: 0.2)
+        }
+    }
+
+    private func openLongScript() -> XCUIApplication {
+        let app = CueApp.launch(seeded: true, animations: true, extraArguments: ["-uiTestLongScript"])
+        let send = app.buttons["ideaCard.submit"]
+        XCTAssertTrue(send.exists(within: 20))
+        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: send)
+        waitForExpectations(timeout: 30)
+        send.tap()
+        let words = app.textViews["page.editor"]
+        XCTAssertTrue(words.exists(within: 30), "No page for the long script")
+        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: app.textFields["page.titleField"])
+        waitForExpectations(timeout: 30)
+        return app
     }
 }

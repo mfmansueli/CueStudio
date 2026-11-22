@@ -98,7 +98,7 @@ final class PrompterViewModel {
     let rules: PlatformRulesService
     let camera: CameraControlling
     let audio: AudioLevelMetering
-    private let microphones: MicrophoneListing
+    let microphones: MicrophoneListing
     let speech: SpeechTranscribing
     let languages: LanguageService
     let remote: RemoteControlService
@@ -150,6 +150,8 @@ final class PrompterViewModel {
     @ObservationIgnored var toldFormats: Set<String> = []
     /// How long recognition that ended by itself waits before it starts again.
     let speechRestartDelay: Duration
+    /// How long each number of the recording countdown stays (a second; shorter in tests).
+    let countdownTick: Duration
     var transcription: SpeechTranscription?
     var voiceGate = VoiceFollowGate()
     var speechLead = SpeechLead()
@@ -205,12 +207,14 @@ final class PrompterViewModel {
         clock: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
         speechRestartDelay: Duration = .seconds(1),
         speechRetryInterval: Duration = .seconds(5),
+        countdownTick: Duration = .seconds(1),
         recordingGrace: @escaping @MainActor () -> @MainActor () -> Void = { ApplicationGrace.begin(named: "Cue take") },
         freeSpace: @escaping () -> Int64? = { StorageSpace.available() }
     ) {
         self.freeSpace = freeSpace
         self.speechRestartDelay = speechRestartDelay
         self.speechRetryInterval = speechRetryInterval
+        self.countdownTick = countdownTick
         self.recordingGrace = recordingGrace
         scriptID = launch.scriptID
         launchPlatform = launch.platform
@@ -612,11 +616,14 @@ final class PrompterViewModel {
         pause()
         sheet = nil
         countdown = seconds
+        let tick = countdownTick
         countdownTask = Task { [weak self] in
             for remaining in stride(from: seconds, to: 0, by: -1) {
+                // Cancelled before its first turn (✕ or leaving Cue right after the tap), it must not put the number back.
+                guard !Task.isCancelled else { return }
                 self?.countdown = remaining
                 self?.publishRemoteStatus()
-                try? await Task.sleep(for: .seconds(1))
+                try? await Task.sleep(for: tick)
                 if Task.isCancelled { return }
             }
             self?.countdown = nil
@@ -843,7 +850,8 @@ final class PrompterViewModel {
 
     /// When the camera or microphone asked for isn't on this device right now, the take records
     /// with another one instead of failing, and a toast says so, once for each ("AirPods Pro
-    /// unavailable · Using iPhone Microphone instead"). Cue doesn't touch Bluetooth itself.
+    /// unavailable · Using iPhone Microphone instead"). Cue doesn't touch Bluetooth itself. With Automatic, the headset it leaves
+    /// out (`noticeAutomaticMicrophone`).
     private func noticeCaptureFallbacks() {
         let requested = session.camera
         if let active = camera.activeLens, active != requested.lens, noticedLens != requested.lens {
@@ -852,7 +860,8 @@ final class PrompterViewModel {
             return
         }
         let microphone = MicrophoneChoice(id: requested.microphoneID, name: requested.microphoneName)
-        guard microphone != .automatic, microphone != noticedMicrophone else { return }
+        guard microphone != .automatic else { return noticeAutomaticMicrophone() }
+        guard microphone != noticedMicrophone else { return }
         microphones.refreshInputs()
         guard let notice = MicrophoneFallback.notice(for: microphone, available: microphones.inputs, inUse: microphones.inputInUse) else { return }
         noticedMicrophone = microphone

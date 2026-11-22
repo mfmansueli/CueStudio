@@ -9,6 +9,7 @@ import Testing
 
 /// 1.4: the practice script's words take the largest size that lets the page fit above its button, and the page scrolls only when even the
 /// smallest doesn't fit.
+@Suite("MessageWordFit")
 struct MessageWordFitTests {
     /// A column that is 40 pt shorter at each step down (21 pt: 760, 13 pt: 600).
     private let heights: [CGFloat: CGFloat] = [21: 760, 19: 720, 17: 680, 15: 640, 13: 600]

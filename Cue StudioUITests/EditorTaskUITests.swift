@@ -244,6 +244,8 @@ final class EditorTaskUITests: XCTestCase {
         XCTAssertTrue(app.buttons["edit.toolbar.back"].exists(within: 5))
     }
 
+    // MARK: - Helpers
+
     private func waitForGone(_ element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
         let deadline = Date().addingTimeInterval(timeout)
         while Date() < deadline {

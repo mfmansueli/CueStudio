@@ -13,25 +13,12 @@ final class DockGrowthUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
-
-    /// A picture of the dock, when `TEST_RUNNER_CUE_FIDELITY_DIR=<folder>` asks for them.
-    private func shot(_ app: XCUIApplication, _ name: String) throws {
-        guard let path = ProcessInfo.processInfo.environment["CUE_FIDELITY_DIR"] else { return }
-        let folder = URL(fileURLWithPath: path, isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        sleep(1)
-        try app.screenshot().pngRepresentation.write(to: folder.appending(path: "dock-\(name).png"))
-    }
-
     func testTheFieldGrowsToFiveLinesAndStopsAtTwoHundredCharacters() throws {
         let app = CueApp.launch(seeded: true)
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
         let twoLines = field.frame.height
-        XCTAssertFalse(element(app, "ideaCard.counter").exists, "The count only shows near the limit")
+        XCTAssertFalse(app.element("ideaCard.counter").exists, "The count only shows near the limit")
 
         field.tap()
         // Three lines or so: the field is taller than the two it starts with.
@@ -45,7 +32,7 @@ final class DockGrowthUITests: XCTestCase {
         let atFiveLines = field.frame.height
         XCTAssertGreaterThan(atFiveLines, grown)
         XCTAssertLessThanOrEqual(atFiveLines, twoLines * 2.6, "The field is taller than five lines")
-        XCTAssertTrue(element(app, "ideaCard.counter").exists(within: 3), "No count near the limit")
+        XCTAssertTrue(app.element("ideaCard.counter").exists(within: 3), "No count near the limit")
         try shot(app, "2-five-lines")
 
         // More than the limit: what does not fit is not written.
@@ -53,32 +40,32 @@ final class DockGrowthUITests: XCTestCase {
         let value = try XCTUnwrap(field.value as? String)
         XCTAssertEqual(value.count, 200)
         XCTAssertEqual(field.frame.height, atFiveLines, accuracy: 1, "The field kept growing past five lines")
-        XCTAssertEqual(element(app, "ideaCard.counter").label, "200 of 200 characters")
+        XCTAssertEqual(app.element("ideaCard.counter").label, "200 of 200 characters")
         try shot(app, "3-at-the-limit")
 
         // At rest again (the keyboard goes away) it is the two lines it started with, and opens again to what the idea needs.
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)).tap()
-        let expectation = XCTNSPredicateExpectation(
-            predicate: NSPredicate { _, _ in abs(field.frame.height - twoLines) <= 1 }, object: nil
-        )
-        XCTAssertEqual(XCTWaiter().wait(for: [expectation], timeout: 5), .completed, "The field did not go back to two lines")
+        XCTAssertTrue(waitUntil(5) { abs(field.frame.height - twoLines) <= 1 }, "The field did not go back to two lines")
         try shot(app, "4-at-rest")
         field.tap()
-        let reopened = NSPredicate { _, _ in abs(field.frame.height - atFiveLines) <= 1 }
-        XCTAssertEqual(
-            XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: reopened, object: nil)], timeout: 5), .completed,
-            "The field did not open again to five lines"
-        )
+        XCTAssertTrue(waitUntil(5) { abs(field.frame.height - atFiveLines) <= 1 }, "The field did not open again to five lines")
     }
 
     func testAShortIdeaKeepsTheFieldTheSizeItHad() throws {
         let app = CueApp.launch(seeded: true)
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
         let twoLines = field.frame.height
         field.tap()
         field.typeText("Three things I stopped buying")
         XCTAssertEqual(field.frame.height, twoLines, accuracy: 1)
-        XCTAssertFalse(element(app, "ideaCard.counter").exists)
+        XCTAssertFalse(app.element("ideaCard.counter").exists)
+    }
+
+    // MARK: - Helpers
+
+    /// A picture of the dock, when `TEST_RUNNER_CUE_FIDELITY_DIR=<folder>` asks for them.
+    private func shot(_ app: XCUIApplication, _ name: String) throws {
+        try ScreenFolder.save(app, "dock-\(name)", in: "CUE_FIDELITY_DIR")
     }
 }

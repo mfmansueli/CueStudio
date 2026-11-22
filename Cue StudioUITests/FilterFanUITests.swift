@@ -18,14 +18,6 @@ final class FilterFanUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func shot(_ app: XCUIApplication, _ name: String, settle: Bool = true) {
-        guard let path = ProcessInfo.processInfo.environment["CUE_FIDELITY_DIR"] else { return }
-        let folder = URL(fileURLWithPath: path, isDirectory: true)
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        if settle { sleep(1) }
-        try? app.screenshot().pngRepresentation.write(to: folder.appending(path: "fan-\(name).png"))
-    }
-
     func testScriptsFoldIntoTheChosenFilter() {
         let app = CueApp.launch(seeded: true)
         let all = app.buttons["scripts.filter.all"]
@@ -115,5 +107,11 @@ final class FilterFanUITests: XCTestCase {
         tikTok.waitUntilStill()
         XCTAssertGreaterThan(tikTok.frame.minX, all.frame.maxX, "The chips sit apart")
         shot(app, "large-2-open")
+    }
+
+    // MARK: - Helpers
+
+    private func shot(_ app: XCUIApplication, _ name: String, settle: Bool = true) {
+        try? ScreenFolder.save(app, "fan-\(name)", in: "CUE_FIDELITY_DIR", settle: settle ? 1 : 0)
     }
 }

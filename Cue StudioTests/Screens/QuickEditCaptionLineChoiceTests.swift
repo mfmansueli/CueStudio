@@ -10,6 +10,7 @@ import Testing
 /// Place and Zoom on the bar of a caption picked on the main timeline (E4 D, canvas 2 §6): the dialog names the line and its
 /// time before anything changes, and only that line changes, in one undo step.
 @MainActor
+@Suite("QuickEditCaptionLineChoice")
 struct QuickEditCaptionLineChoiceTests {
     private struct Scenario {
         let viewModel: QuickEditViewModel

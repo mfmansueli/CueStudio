@@ -209,7 +209,10 @@ extension PrompterViewModel {
         audio.setLevelHandler(throughCamera ? nil : handler)
         levelTask = Task { [weak self] in
             if !throughCamera {
+                // Studio has no camera to apply the setup's mic: the meter listens with it (or Automatic's pick).
+                if let self { microphones.select(session.camera.microphoneID) }
                 _ = await self?.audio.startMetering()
+                self?.noticeAutomaticMicrophone()
             }
             for await sample in samples {
                 self?.hear(sample)

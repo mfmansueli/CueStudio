@@ -13,26 +13,6 @@ final class PersonalizeUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
-
-    private func capture(_ app: XCUIApplication, _ name: String) throws {
-        guard let folder = ProcessInfo.processInfo.environment["CUE_SCREENSHOT_DIR"] else { return }
-        sleep(2)
-        let directory = URL(fileURLWithPath: folder, isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try app.screenshot().pngRepresentation.write(to: directory.appending(path: "\(name).png"))
-    }
-
-    private func openPersonalize(_ app: XCUIApplication) {
-        app.cueTabBar.buttons["Settings"].tap()
-        let row = element(app, "settings.personalize")
-        for _ in 0..<4 where !(row.exists && row.isHittable) { app.swipeUp() }
-        row.tap()
-        XCTAssertTrue(element(app, "personalize.hero").exists(within: 5))
-    }
-
     /// The sky cards picked across the grid, the diagonals too, with the real movement: each tap leaves exactly that card chosen (the ring
     /// itself is drawn once over the grid, `SelectionRing`, so it glides above the other cards).
     func testEachSkyCardTappedIsTheOnlyOneChosen() {
@@ -53,7 +33,7 @@ final class PersonalizeUITests: XCTestCase {
     func testChoosingASkyShowsInTheHeroAndALockedIconStaysUnchosen() throws {
         let app = CueApp.launch(seeded: true)
         openPersonalize(app)
-        let hero = element(app, "personalize.hero")
+        let hero = app.element("personalize.hero")
         // UI tests start with the sky off (`-uiTestSky off`).
         XCTAssertTrue(hero.label.contains("Default") && hero.label.contains("Off"), hero.label)
         try capture(app, "personalize_1_top")
@@ -72,9 +52,23 @@ final class PersonalizeUITests: XCTestCase {
         try capture(app, "personalize_2_adrift")
 
         app.swipeUp()
-        XCTAssertTrue(element(app, "settings.celebrations").exists(within: 5))
-        XCTAssertTrue(element(app, "settings.haptics").exists)
-        XCTAssertTrue(element(app, "settings.autoTag").exists)
+        XCTAssertTrue(app.element("settings.celebrations").exists(within: 5))
+        XCTAssertTrue(app.element("settings.haptics").exists)
+        XCTAssertTrue(app.element("settings.autoTag").exists)
         try capture(app, "personalize_3_bottom")
+    }
+
+    // MARK: - Helpers
+
+    private func capture(_ app: XCUIApplication, _ name: String) throws {
+        try ScreenFolder.save(app, name, settle: 2)
+    }
+
+    private func openPersonalize(_ app: XCUIApplication) {
+        app.cueTabBar.buttons["Settings"].tap()
+        let row = app.element("settings.personalize")
+        for _ in 0..<4 where !(row.exists && row.isHittable) { app.swipeUp() }
+        row.tap()
+        XCTAssertTrue(app.element("personalize.hero").exists(within: 5))
     }
 }

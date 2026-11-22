@@ -62,6 +62,8 @@ struct DictationServiceTests {
         }
     }
 
+    /// Turns of the main actor for a result that must not arrive (a repeat, a late word): what must arrive is waited for with
+    /// `Wait.until`.
     private func settle(_ yields: Int = 30) async {
         for _ in 0..<yields { await Task.yield() }
     }
@@ -82,9 +84,9 @@ struct DictationServiceTests {
         let rig = Rig()
         await rig.start()
         rig.speech.say("a video")
-        await settle()
+        await Wait.until { rig.heard.texts.count == 1 }
         rig.speech.say("a video about coffee")
-        await settle()
+        await Wait.until { rig.heard.texts.count == 2 }
         // The same transcript again (a partial result that didn't change) is not delivered twice.
         rig.speech.say("a video about coffee")
         await settle()
@@ -95,7 +97,7 @@ struct DictationServiceTests {
         let rig = Rig()
         await rig.start()
         rig.speech.say("  hello there ")
-        await settle()
+        await Wait.until { !rig.heard.texts.isEmpty }
         #expect(rig.heard.texts == ["hello there"])
     }
 
@@ -192,7 +194,7 @@ struct DictationServiceTests {
         rig.speech.finalWords = "a video about coffee and focus"
         await rig.start()
         rig.speech.say("a video about coffee")
-        await settle()
+        await Wait.until { !rig.heard.texts.isEmpty }
         rig.service.stop()
         #expect(rig.service.state == .finishing)
         #expect(!rig.audio.isMetering)
@@ -219,7 +221,7 @@ struct DictationServiceTests {
         rig.speech.holdsFinish = true
         await rig.start()
         rig.speech.say("something I said")
-        await settle()
+        await Wait.until { !rig.heard.texts.isEmpty }
         rig.service.stop()
         #expect(rig.service.state == .finishing)
         await Wait.until { rig.service.state == .idle }
@@ -248,13 +250,13 @@ struct DictationServiceTests {
         let rig = Rig()
         await rig.start()
         rig.speech.say("first idea")
-        await settle()
+        await Wait.until { !rig.heard.texts.isEmpty }
         rig.service.stop()
         await Wait.until { rig.service.state == .idle }
         await rig.start()
         #expect(rig.service.state == .listening)
         rig.speech.say("second idea")
-        await settle()
+        await Wait.until { rig.heard.texts.count == 2 }
         #expect(rig.heard.texts == ["first idea", "second idea"])
         #expect(rig.speech.startCount == 2)
     }
@@ -276,7 +278,7 @@ struct DictationServiceTests {
         let rig = Rig()
         await rig.start()
         rig.speech.say("an idea in progress")
-        await settle()
+        await Wait.until { !rig.heard.texts.isEmpty }
         rig.service.cancel()
         #expect(rig.service.state == .idle)
         #expect(!rig.audio.isMetering)
@@ -306,7 +308,7 @@ struct DictationServiceTests {
         let rig = Rig()
         await rig.start()
         rig.speech.say("what I said so far")
-        await settle()
+        await Wait.until { !rig.heard.texts.isEmpty }
         rig.service.interrupt()
         #expect(rig.service.state == .idle)
         #expect(rig.service.notice == .interrupted)
@@ -329,7 +331,7 @@ struct DictationServiceTests {
         let rig = Rig()
         await rig.start()
         rig.speech.say("words before the interruption")
-        await settle()
+        await Wait.until { !rig.heard.texts.isEmpty }
         rig.notificationCenter.post(name: notification, object: nil)
         await Wait.until { rig.service.state == .idle }
         #expect(rig.service.state == .idle)
@@ -343,7 +345,7 @@ struct DictationServiceTests {
         let rig = Rig()
         await rig.start()
         rig.speech.say("some words")
-        await settle()
+        await Wait.until { !rig.heard.texts.isEmpty }
         rig.speech.endOnItsOwn()
         await Wait.until { rig.service.state == .idle }
         #expect(rig.service.state == .idle)
@@ -369,7 +371,7 @@ struct DictationServiceTests {
         let rig = Rig()
         await rig.start()
         rig.audio.hear(level: -25, at: 1.0)
-        await settle()
+        await Wait.until { rig.service.level > 0 }
         #expect(abs(rig.service.level - 0.75) < 0.001)
         rig.service.stop()
         #expect(rig.service.level == 0)

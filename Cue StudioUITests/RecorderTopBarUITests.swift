@@ -11,11 +11,6 @@ import XCTest
 /// language (Italian) and at the largest text size.
 @MainActor
 final class RecorderTopBarUITests: XCTestCase {
-
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
-
     func testTheRecordingBarFitsAndTheWindowHugsTheButtons() throws {
         continueAfterFailure = false
         let cases: [(language: String, size: String?)] = [
@@ -30,7 +25,7 @@ final class RecorderTopBarUITests: XCTestCase {
             let record = app.buttons["prompter.recordButton"]
             XCTAssertTrue(record.exists(within: 10), label)
             let screen = app.windows.firstMatch.frame
-            let text = element(app, "prompter.text")
+            let text = app.element("prompter.text")
             let close = app.buttons["prompter.closeButton"]
             XCTAssertTrue(close.exists(within: 5) && text.exists, label)
             let idleGap = text.frame.minY - close.frame.maxY
@@ -39,8 +34,8 @@ final class RecorderTopBarUITests: XCTestCase {
             let idleTop = text.frame.minY
 
             record.tap()
-            let badge = element(app, "prompter.recordingBadge")
-            let title = element(app, "prompter.recordingTitle")
+            let badge = app.element("prompter.recordingBadge")
+            let title = app.element("prompter.recordingTitle")
             XCTAssertTrue(badge.exists(within: 12) && title.exists(within: 3), label)
             XCTAssertFalse(badge.frame.intersects(title.frame), "\(label): REC \(badge.frame) and the take \(title.frame) overlap")
             XCTAssertGreaterThanOrEqual(badge.frame.minX, screen.minX, label)
@@ -54,6 +49,8 @@ final class RecorderTopBarUITests: XCTestCase {
             app.terminate()
         }
     }
+
+    // MARK: - Helpers
 
     private func keepScreenshot(_ app: XCUIApplication, _ name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())

@@ -131,42 +131,18 @@ struct CaptionEmphasisSuggesterTests {
 
     // MARK: - Fixtures
 
-    private final class BundleToken {}
-    private struct Heard: Decodable { let readings: [Reading] }
-    private struct Reading: Decodable {
-        let name: String
-        let words: [[Value]]
-    }
-    private static func timed(_ reading: Reading) -> [CaptionWord] {
-        reading.words.compactMap { values in
-            guard values.count == 4, case .text(let text) = values[0], case .number(let start) = values[1],
-                  case .number(let end) = values[2] else { return nil }
-            return CaptionWord(text: text, start: start, end: end, isEstimated: false)
-        }
-    }
-    private enum Value: Decodable {
-        case text(String), number(Double), flag(Bool)
-        init(from decoder: Decoder) throws {
-            let value = try decoder.singleValueContainer()
-            if let flag = try? value.decode(Bool.self) {
-                self = .flag(flag)
-            } else if let number = try? value.decode(Double.self) {
-                self = .number(number)
-            } else {
-                self = .text(try value.decode(String.self))
-            }
-        }
+    /// The words as heard, none marked estimated (what these results were measured with).
+    private static func timed(_ reading: HeardCaptions.Reading) -> [CaptionWord] {
+        reading.words.map { CaptionWord(text: $0.text, start: $0.start, end: $0.end, isEstimated: false) }
     }
     private struct Script: Decodable { let language: String; let text: String }
 
-    private static func heardReadings() throws -> [Reading] {
-        let url = try #require(Bundle(for: BundleToken.self).url(forResource: "heard-captions", withExtension: "json"))
-        return try JSONDecoder().decode(Heard.self, from: Data(contentsOf: url)).readings
-            .filter { $0.name.hasPrefix("human-pt") || $0.name.hasPrefix("human-en") }
+    private static func heardReadings() throws -> [HeardCaptions.Reading] {
+        try HeardCaptions.load().readings.filter { $0.name.hasPrefix("human-pt") || $0.name.hasPrefix("human-en") }
     }
 
     private static func scripts() throws -> [Script] {
-        let url = try #require(Bundle(for: BundleToken.self).url(forResource: "script-tools-corpus", withExtension: "json"))
+        let url = try TestBundle.url("script-tools-corpus", "json")
         return try JSONDecoder().decode([Script].self, from: Data(contentsOf: url)).filter { $0.language == "pt-BR" || $0.language == "en-US" }
     }
 }

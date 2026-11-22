@@ -12,25 +12,6 @@ import XCTest
 final class PrompterEntryPointsUITests: XCTestCase {
     private static let ready = "Oat & Co. · sponsored read"
 
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
-
-    /// The Selfie prompter's own controls are there, and Studio's marker is not. Without a script the panel offers "Add script" instead of play.
-    private func assertSelfiePrompter(
-        _ app: XCUIApplication, _ path: String, hasScript: Bool = true, file: StaticString = #filePath, line: UInt = #line
-    ) {
-        XCTAssertTrue(app.buttons["prompter.closeButton"].exists(within: 15), "\(path): no prompter", file: file, line: line)
-        XCTAssertTrue(element(app, "prompter.aspectButton").exists(within: 5), "\(path): not the Selfie prompter", file: file, line: line)
-        if hasScript {
-            XCTAssertTrue(element(app, "prompter.playButton").exists, "\(path): no play button", file: file, line: line)
-            XCTAssertTrue(element(app, "prompter.displayButton").exists, "\(path): no display button", file: file, line: line)
-        } else {
-            XCTAssertTrue(element(app, "prompter.addScriptButton").exists, "\(path): no Add script", file: file, line: line)
-        }
-        XCTAssertFalse(element(app, "prompter.remoteButton").exists, "\(path): opened Studio", file: file, line: line)
-    }
-
     func testTheCameraButtonOpensSelfieWithTheScriptYouPick() throws {
         let app = CueApp.launch(seeded: true)
         XCTAssertTrue(app.tabBars.buttons["Record"].exists(within: 15))
@@ -69,5 +50,22 @@ final class PrompterEntryPointsUITests: XCTestCase {
         let record = app.buttons.matching(identifier: "Record").allElementsBoundByIndex.first { !$0.frame.intersects(tabBar.frame) }
         try XCTUnwrap(record).tap()
         assertSelfiePrompter(app, "script row › Record")
+    }
+
+    // MARK: - Helpers
+
+    /// The Selfie prompter's own controls are there, and Studio's marker is not. Without a script the panel offers "Add script" instead of play.
+    private func assertSelfiePrompter(
+        _ app: XCUIApplication, _ path: String, hasScript: Bool = true, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        XCTAssertTrue(app.buttons["prompter.closeButton"].exists(within: 15), "\(path): no prompter", file: file, line: line)
+        XCTAssertTrue(app.element("prompter.aspectButton").exists(within: 5), "\(path): not the Selfie prompter", file: file, line: line)
+        if hasScript {
+            XCTAssertTrue(app.element("prompter.playButton").exists, "\(path): no play button", file: file, line: line)
+            XCTAssertTrue(app.element("prompter.displayButton").exists, "\(path): no display button", file: file, line: line)
+        } else {
+            XCTAssertTrue(app.element("prompter.addScriptButton").exists, "\(path): no Add script", file: file, line: line)
+        }
+        XCTAssertFalse(app.element("prompter.remoteButton").exists, "\(path): opened Studio", file: file, line: line)
     }
 }

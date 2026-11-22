@@ -11,41 +11,10 @@ import XCTest
 /// that is not found only skips its picture.
 @MainActor
 final class CardDepthCaptureTests: XCTestCase {
-    override func setUp() {
+    /// Skips before the launch: without the folder nothing is pictured, and a launch and its walk would be spent for nothing.
+    override func setUpWithError() throws {
         continueAfterFailure = true
-    }
-
-    private func shot(_ app: XCUIApplication, _ name: String) throws {
-        guard let path = ProcessInfo.processInfo.environment["CUE_FIDELITY_DIR"] else { throw XCTSkip("Set TEST_RUNNER_CUE_FIDELITY_DIR to capture") }
-        let folder = URL(fileURLWithPath: path, isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        sleep(1)
-        try app.screenshot().pngRepresentation.write(to: folder.appending(path: "depth-\(name).png"))
-    }
-
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
-
-    /// Taps a control by identifier when it is there; false when it is not.
-    @discardableResult
-    private func tap(_ app: XCUIApplication, _ id: String, wait: TimeInterval = 5) -> Bool {
-        let control = element(app, id)
-        guard control.exists(within: wait), control.isHittable else { return false }
-        control.tap()
-        sleep(1)
-        return true
-    }
-
-    private func launch() -> XCUIApplication {
-        let app = CueApp.launch(seeded: true, sampleVideo: true)
-        _ = app.buttons["ideaCard.submit"].exists(within: 20)
-        return app
-    }
-
-    private func openTab(_ app: XCUIApplication, _ index: Int) {
-        let bar = app.cueTabBar
-        if bar.exists(within: 5) { bar.buttons.element(boundBy: index).tap(); sleep(1) }
+        guard ProcessInfo.processInfo.environment["CUE_FIDELITY_DIR"] != nil else { throw XCTSkip("Set TEST_RUNNER_CUE_FIDELITY_DIR to capture") }
     }
 
     func testScriptsAndTheLogbook() throws {
@@ -126,5 +95,36 @@ final class CardDepthCaptureTests: XCTestCase {
                 try shot(app, "13-improve-sheet")
             }
         }
+    }
+
+    // MARK: - Helpers
+
+    private func shot(_ app: XCUIApplication, _ name: String) throws {
+        guard let path = ProcessInfo.processInfo.environment["CUE_FIDELITY_DIR"] else { throw XCTSkip("Set TEST_RUNNER_CUE_FIDELITY_DIR to capture") }
+        let folder = URL(fileURLWithPath: path, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        sleep(1)
+        try app.screenshot().pngRepresentation.write(to: folder.appending(path: "depth-\(name).png"))
+    }
+
+    /// Taps a control by identifier when it is there; false when it is not.
+    @discardableResult
+    private func tap(_ app: XCUIApplication, _ id: String, wait: TimeInterval = 5) -> Bool {
+        let control = app.element(id)
+        guard control.exists(within: wait), control.isHittable else { return false }
+        control.tap()
+        sleep(1)
+        return true
+    }
+
+    private func launch() -> XCUIApplication {
+        let app = CueApp.launch(seeded: true, sampleVideo: true)
+        _ = app.buttons["ideaCard.submit"].exists(within: 20)
+        return app
+    }
+
+    private func openTab(_ app: XCUIApplication, _ index: Int) {
+        let bar = app.cueTabBar
+        if bar.exists(within: 5) { bar.buttons.element(boundBy: index).tap(); sleep(1) }
     }
 }

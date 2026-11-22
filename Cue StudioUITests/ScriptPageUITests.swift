@@ -17,36 +17,10 @@ final class ScriptPageUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    /// The screen as a PNG in `CUE_SCREENSHOT_DIR` (on the Simulator), and kept in the result (on the iPhone too, read back with `xcresulttool`).
-    private func capture(_ app: XCUIApplication, _ name: String) throws {
-        let shot = XCTAttachment(screenshot: app.screenshot())
-        shot.name = name
-        shot.lifetime = .keepAlways
-        add(shot)
-        guard let folder = ProcessInfo.processInfo.environment["CUE_SCREENSHOT_DIR"] else { return }
-        let directory = URL(fileURLWithPath: folder, isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        sleep(1)
-        try app.screenshot().pngRepresentation.write(to: directory.appending(path: "\(name).png"))
-    }
-
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
-
-    /// "Ready to record" is lit (and "Draft" isn't): the pair says the state by which one is selected.
-    private func isReady(_ app: XCUIApplication) -> Bool {
-        app.pageReadyToggle.isSelected && !app.pageDraftChoice.isSelected
-    }
-
-    private func strip(_ app: XCUIApplication) -> String {
-        element(app, "page.strip.info").label
-    }
-
     func testADraftBecomesReadyWithItsSwitchAndBack() throws {
         let app = CueApp.launch(seeded: true)
         app.openScriptPage(titled: Self.draft)
-        XCTAssertTrue(element(app, "page.strip").exists(within: 5))
+        XCTAssertTrue(app.element("page.strip").exists(within: 5))
         try capture(app, "4.2_draft")
         // "Draft" lit is the draft: nothing beside the pair says so again, and Shape is in the tools row (owner, 31/10/2026), so the
         // pair has the row to itself. "Ready to record" makes the script ready and the words stay.
@@ -54,14 +28,14 @@ final class ScriptPageUITests: XCTestCase {
         XCTAssertTrue(ready.exists(within: 5) && draft.exists)
         XCTAssertTrue(draft.isSelected)
         XCTAssertFalse(isReady(app))
-        XCTAssertFalse(element(app, "page.strip.info").exists, "the strip has no line of details beside the pair")
-        XCTAssertFalse(element(app, "page.strip").buttons["page.shapeButton"].exists, "Shape is in the tools row, not the strip")
+        XCTAssertFalse(app.element("page.strip.info").exists, "the strip has no line of details beside the pair")
+        XCTAssertFalse(app.element("page.strip").buttons["page.shapeButton"].exists, "Shape is in the tools row, not the strip")
         ready.tap()
         // A storytime has four sections and this one has a single line: the switch asks first.
         XCTAssertTrue(app.alerts.firstMatch.exists(within: 5))
         app.alerts.buttons["Mark ready anyway"].tap()
         XCTAssertTrue(isReady(app))
-        XCTAssertFalse(element(app, "page.strip.info").exists)
+        XCTAssertFalse(app.element("page.strip.info").exists)
         // Tapping it lit does nothing; "Draft" takes it back.
         ready.tap()
         XCTAssertTrue(isReady(app), "tapping the lit Ready changed the state")
@@ -74,7 +48,7 @@ final class ScriptPageUITests: XCTestCase {
     func testEditingAReadyScriptAndGoingBackKeepsItReady() throws {
         let app = CueApp.launch(seeded: true)
         app.openScriptPage(titled: Self.ready)
-        let text = element(app, "page.editor")
+        let text = app.element("page.editor")
         XCTAssertTrue(text.exists(within: 5))
         text.tap()
         text.typeText(" One more line.")
@@ -93,7 +67,7 @@ final class ScriptPageUITests: XCTestCase {
         let app = CueApp.launch(seeded: true)
         XCTAssertTrue(app.cueTabBar.exists(within: 15))
         app.openScriptPage(titled: Self.ready)
-        XCTAssertTrue(element(app, "page.strip").exists(within: 5))
+        XCTAssertTrue(app.element("page.strip").exists(within: 5))
         XCTAssertFalse(app.cueTabBar.isHittable, "the tab bar is over the page")
         app.pageBackButton.tap()
         XCTAssertTrue(app.cueTabBar.exists(within: 2) && app.cueTabBar.isHittable)
@@ -103,7 +77,7 @@ final class ScriptPageUITests: XCTestCase {
     func testUndoAndRedoOnTheCuesBar() throws {
         let app = CueApp.launch(seeded: true)
         app.openScriptPage(titled: Self.ready)
-        let text = element(app, "page.editor")
+        let text = app.element("page.editor")
         XCTAssertTrue(text.exists(within: 5))
         text.tap()
         let undo = app.buttons["cuesBar.undo"], redo = app.buttons["cuesBar.redo"]
@@ -134,10 +108,10 @@ final class ScriptPageUITests: XCTestCase {
         XCTAssertEqual(app.buttons["detail.recordButton"].label, "Retake")
         XCTAssertFalse(app.pageReadyToggle.exists, "a recorded script has no ready switch: recording moved it on")
         try capture(app, "4.1_recorded")
-        let text = element(app, "page.editor")
+        let text = app.element("page.editor")
         text.tap()
         text.typeText(" Edited after the take.")
-        element(app, "page.strip").tap()
+        app.element("page.strip").tap()
         XCTAssertTrue(strip(app).uppercased().hasPrefix("CHANGED SINCE TAKE"))
         try capture(app, "4.1_recorded_changed")
     }
@@ -152,7 +126,7 @@ final class ScriptPageUITests: XCTestCase {
         XCTAssertEqual(shape.frame.midY, improve.frame.midY, accuracy: 2, "Shape is on the tools row")
         XCTAssertGreaterThan(shape.frame.minX, improve.frame.maxX, "Shape follows Improve")
         XCTAssertEqual(shape.frame.midY, app.buttons["page.textSizeButton"].frame.midY, accuracy: 2)
-        XCTAssertFalse(element(app, "page.strip").buttons["page.shapeButton"].exists)
+        XCTAssertFalse(app.element("page.strip").buttons["page.shapeButton"].exists)
         try capture(app, "4.2_tools_row")
         shape.tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'cue'")).firstMatch.exists(within: 5))
@@ -162,7 +136,7 @@ final class ScriptPageUITests: XCTestCase {
     func testTheAIBarRewritesTheSelectionInPlaceAndKeepsOrUndoes() throws {
         let app = CueApp.launch(seeded: true)
         app.openScriptPage(titled: Self.ready)
-        let text = element(app, "page.editor")
+        let text = app.element("page.editor")
         text.tap()
         text.press(forDuration: 1.0)
         let selectAll = app.menuItems["Select All"]
@@ -183,7 +157,7 @@ final class ScriptPageUITests: XCTestCase {
     func testTheAIBarKeepsItsNamesWholeInPortuguese() throws {
         let app = CueApp.launch(seeded: true, appLanguage: "pt")
         app.openScriptPage(titled: Self.ready)
-        let text = element(app, "page.editor")
+        let text = app.element("page.editor")
         XCTAssertTrue(text.exists(within: 5))
         text.tap()
         text.press(forDuration: 1.0)
@@ -211,16 +185,40 @@ final class ScriptPageUITests: XCTestCase {
     func testWithoutAppleIntelligenceThePageKeepsWhatRunsOnRulesAndNoTouchUp() throws {
         let app = CueApp.launch(seeded: true, ai: .none)
         app.openScriptPage(titled: Self.draft)
-        XCTAssertTrue(element(app, "page.strip").exists(within: 5))
+        XCTAssertTrue(app.element("page.strip").exists(within: 5))
         XCTAssertTrue(app.buttons["page.shapeButton"].exists, "Shape runs on rules: it stays without Apple Intelligence")
         XCTAssertTrue(app.buttons["page.hookButton"].exists)
         try capture(app, "4.1_no_ai")
         let improve = app.buttons["page.improveButton"]
         XCTAssertTrue(improve.exists, "Improve has the hook tip to offer")
         improve.tap()
-        XCTAssertTrue(element(app, "improve.hookTip").exists(within: 5), "No tip that the opening runs long")
+        XCTAssertTrue(app.element("improve.hookTip").exists(within: 5), "No tip that the opening runs long")
         try capture(app, "4.2_no_ai_improve")
         let tools = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'improve.tool.'"))
         XCTAssertEqual(tools.count, 0, "A touch-up is offered without Apple Intelligence")
+    }
+
+    // MARK: - Helpers
+
+    /// The screen as a PNG in `CUE_SCREENSHOT_DIR` (on the Simulator), and kept in the result (on the iPhone too, read back with `xcresulttool`).
+    private func capture(_ app: XCUIApplication, _ name: String) throws {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+        guard let folder = ProcessInfo.processInfo.environment["CUE_SCREENSHOT_DIR"] else { return }
+        let directory = URL(fileURLWithPath: folder, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        sleep(1)
+        try app.screenshot().pngRepresentation.write(to: directory.appending(path: "\(name).png"))
+    }
+
+    /// "Ready to record" is lit (and "Draft" isn't): the pair says the state by which one is selected.
+    private func isReady(_ app: XCUIApplication) -> Bool {
+        app.pageReadyToggle.isSelected && !app.pageDraftChoice.isSelected
+    }
+
+    private func strip(_ app: XCUIApplication) -> String {
+        app.element("page.strip.info").label
     }
 }

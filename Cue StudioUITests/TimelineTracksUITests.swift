@@ -117,6 +117,8 @@ final class TimelineTracksUITests: XCTestCase {
         XCTAssertEqual(time.value as? String, before)
     }
 
+    // MARK: - Helpers
+
     private func timeline(of app: XCUIApplication) -> XCUIElement {
         let timeline = app.descendants(matching: .any)["edit.timeline"]
         XCTAssertTrue(timeline.exists(within: 5))

@@ -181217,6 +181217,155 @@
         }
       }
     },
+    "Using the %@ mic, not %@" : {
+      "comment" : "Recorder toast, shown once, with Undo: Automatic records and listens (Voice Following) with another mic instead of the connected Bluetooth headset. First: the mic used, usually the app's name for the built-in one (iPhone or iPad), or an external mic's name. Second: the headset's name as iOS gives it (AirPods Pro). Short.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُستخدم ميكروفون %1$@ بدلًا من %2$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bruger mikrofonen på %1$@, ikke %2$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrofon: %1$@ statt %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Using the %1$@ mic, not %2$@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Using the %1$@ mic, not %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usando el micrófono del %1$@, no %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usando el micrófono del %1$@, no %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Micro utilisé : %1$@, pas %2$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Micro utilisé : %1$@, pas %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ का माइक इस्तेमाल हो रहा है, %2$@ का नहीं"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memakai mikrofon %1$@, bukan %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microfono in uso: %1$@, non %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ではなく%1$@のマイクを使用中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ 대신 %1$@ 마이크 사용 중"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bruker mikrofonen på %1$@, ikke %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microfoon in gebruik: %1$@, niet %2$@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usando o microfone do %1$@, não %2$@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A usar o microfone do %1$@, não %2$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Använder mikrofonen på %1$@, inte %2$@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้ไมค์ของ %1$@ แทน %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ yerine %1$@ mikrofonu kullanılıyor"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang dùng micrô của %1$@ thay vì %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在使用 %1$@ 麦克风，而非 %2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在使用 %1$@ 麥克風，而非 %2$@"
+          }
+        }
+      }
+    },
     "Valentine’s Day" : {
       "comment" : "An occasion ideas can be tied to: shown on Find inspiration's card as “Coming up: %@” and in a starter's title (in Brazil this is Dia dos Namorados, June 12: translate pt as “Dia dos Namorados”)",
       "localizations" : {

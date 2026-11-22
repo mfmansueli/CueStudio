@@ -119,7 +119,7 @@ struct IdeaRouletteTests {
         let starter = rig.service.current(in: .all)
         #expect(starter?.angle == nil && starter?.brief != nil, "a starter while the first ideas are written")
         rig.writer.holdsSuggestions = false
-        while rig.writer.suggestionRequests.isEmpty || rig.service.isRefilling { await Task.yield() }
+        await Wait.until { !rig.writer.suggestionRequests.isEmpty && !rig.service.isRefilling }
         await settle(rig)
         #expect(rig.service.current(in: .all) == starter, "only Another idea changes the card")
         rig.service.another(in: .all)
@@ -136,7 +136,7 @@ struct IdeaRouletteTests {
         // Every idea so far is about finance: travel has nothing ahead.
         rig.service.prepare(for: .topic(travel))
         #expect(rig.service.current(in: .topic(travel))?.niche == .travel, "a travel starter at once")
-        while rig.writer.suggestionRequests.count < 2 { await Task.yield() }
+        guard await Wait.until({ rig.writer.suggestionRequests.count >= 2 }) else { return }
         let slots = rig.writer.suggestionRequests[1].slots
         #expect(slots.count == 6 && slots.allSatisfy { $0.topic.niche == .travel }, "the batch is about the topic shown")
         #expect(rig.writer.suggestionPriorities[1] == .prefetch, "a starter is on screen: nobody is waiting")
@@ -157,7 +157,7 @@ struct IdeaRouletteTests {
         #expect(rig.writer.suggestionRequests.count == 1)
         rig.service.another(in: .topic(routine))
         rig.service.another(in: .topic(routine))
-        while rig.writer.suggestionRequests.count < 2 || rig.service.isRefilling { await Task.yield() }
+        await Wait.until { rig.writer.suggestionRequests.count >= 2 && !rig.service.isRefilling }
         await settle(rig)
         #expect(rig.writer.suggestionRequests.count == 2, "one refill for many taps")
     }
@@ -168,12 +168,12 @@ struct IdeaRouletteTests {
         rig.writer.holdsSuggestions = true
         rig.writer.suggestionBatches = [batch("Old", topic: "Daily Routine"), batch("Garden", topic: "Gardening")]
         rig.service.prepare(for: .all)
-        while rig.writer.suggestionRequests.isEmpty { await Task.yield() }
+        await Wait.until { !rig.writer.suggestionRequests.isEmpty }
         var profile = rig.profile.profile
         profile.customTopics = ["Gardening"]
         rig.profile.profile = profile
         rig.service.prepare(for: .all)
-        while rig.writer.cancelledSuggestions == 0 { await Task.yield() }
+        await Wait.until { rig.writer.cancelledSuggestions > 0 }
         rig.writer.holdsSuggestions = false
         await settle(rig)
         #expect(!rig.service.pool.contains { $0.title.hasPrefix("Old") }, "ideas for the old topics never land")
@@ -193,7 +193,7 @@ struct IdeaRouletteTests {
         #expect(rig.writer.suggestionRequests.isEmpty, "nothing competes with the script")
         #expect(rig.service.current(in: .all) != nil, "a starter is shown meanwhile")
         rig.writer.endScript()
-        while rig.writer.suggestionRequests.isEmpty { try? await Task.sleep(for: .milliseconds(5)) }
+        await Wait.until { !rig.writer.suggestionRequests.isEmpty }
         #expect(rig.writer.suggestionPriorities.first == .prefetch)
     }
 
@@ -203,14 +203,14 @@ struct IdeaRouletteTests {
         rig.writer.holdsSuggestions = true
         rig.writer.suggestionBatches = [batch("Saving")]
         rig.service.prepare(for: .all)
-        while rig.writer.suggestionRequests.isEmpty { await Task.yield() }
+        await Wait.until { !rig.writer.suggestionRequests.isEmpty }
         rig.writer.beginScript()
-        while rig.writer.cancelledSuggestions == 0 { await Task.yield() }
+        await Wait.until { rig.writer.cancelledSuggestions > 0 }
         #expect(rig.service.pool.isEmpty)
         #expect(!rig.service.refillFailed(in: .all), "a cancellation is not a failure")
         rig.writer.holdsSuggestions = false
         rig.writer.endScript()
-        while rig.service.pool.isEmpty { try? await Task.sleep(for: .milliseconds(5)) }
+        await Wait.until { !rig.service.pool.isEmpty }
         #expect(rig.writer.suggestionRequests.count == 2)
     }
 
@@ -239,7 +239,7 @@ struct IdeaRouletteTests {
         rig.writer.suggestionBatches = [batch("Routine", topic: "Daily Routine")]
         rig.service.retry(in: routine)
         #expect(!rig.service.refillFailed(in: routine))
-        while rig.service.isWaiting(in: routine) { await Task.yield() }
+        await Wait.until { !rig.service.isWaiting(in: routine) }
         #expect(rig.service.current(in: routine)?.title.hasPrefix("Routine") == true, "the idea waited for is on the card")
     }
 

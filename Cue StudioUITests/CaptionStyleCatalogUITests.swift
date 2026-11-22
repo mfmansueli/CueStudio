@@ -14,49 +14,6 @@ final class CaptionStyleCatalogUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func openCaptionStyle(_ app: XCUIApplication) {
-        EditorApp.tapTool(app, "captions")
-        let style = app.buttons["edit.captionsStyleButton"]
-        XCTAssertTrue(style.exists(within: 5), "No Style in Captions")
-        style.tap()
-        XCTAssertTrue(app.buttons["edit.panel.tab.styles"].exists(within: 5), "No Styles tab")
-    }
-
-    private func tab(_ app: XCUIApplication, _ id: String) {
-        let button = app.buttons["edit.panel.tab.\(id)"]
-        XCTAssertTrue(button.exists(within: 5), "No \(id) tab")
-        button.tap()
-    }
-
-    /// The filter chip `id`, brought into the window first (the row scrolls sideways).
-    private func filter(_ app: XCUIApplication, _ id: String) {
-        XCTAssertTrue(app.buttons["edit.captionFilter.all"].exists(within: 5), "No filters")
-        let chip = app.buttons["edit.captionFilter.\(id)"]
-        let window = app.windows.firstMatch.frame
-        let row = app.scrollViews.allElementsBoundByIndex.first { $0.frame.height < 80 && $0.buttons["edit.captionFilter.all"].exists }
-        for _ in 0..<5 where !chip.exists || chip.frame.maxX > window.maxX - 8 { row?.swipeLeft(velocity: .slow) }
-        XCTAssertTrue(chip.exists(within: 5), "No \(id) filter")
-        chip.tap()
-    }
-
-    /// Scrolls the panel up until `element` is drawn (cards and colors are made as they come into view).
-    private func reveal(_ app: XCUIApplication, _ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        let panel = app.descendants(matching: .any)["edit.panel.captionStyle"]
-        for _ in 0..<6 where !element.exists || element.frame.maxY > app.windows.firstMatch.frame.maxY - 40 {
-            panel.swipeUp(velocity: .slow)
-        }
-        XCTAssertTrue(element.exists(within: 3), "\(element) isn't there", file: file, line: line)
-    }
-
-    private func waitFor(_ condition: @escaping () -> Bool, timeout: TimeInterval = 5) -> Bool {
-        let deadline = Date().addingTimeInterval(timeout)
-        while Date() < deadline {
-            if condition() { return true }
-            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
-        }
-        return condition()
-    }
-
     /// Impact's four styles; Comic picked is checked and said; the filter is there again when Caption style opens again; held,
     /// Comic goes to Favorites.
     func testAStyleIsPickedFromItsGroupAndTheFilterIsKept() {
@@ -68,7 +25,7 @@ final class CaptionStyleCatalogUITests: XCTestCase {
         XCTAssertFalse(app.buttons["edit.captionPreset.cyanNight"].exists, "Impact shows another group's style")
         comic.tap()
         XCTAssertTrue(EditorApp.toastSays(app, "Comic on the captions"))
-        XCTAssertTrue(waitFor { comic.isSelected }, "Comic isn't marked as picked")
+        XCTAssertTrue(waitUntil { comic.isSelected }, "Comic isn't marked as picked")
         EditorApp.capture(app, "caption-styles-impact")
         app.buttons["edit.panel.apply"].tap()
         let back = app.buttons["edit.toolbar.back"]
@@ -216,7 +173,7 @@ final class CaptionStyleCatalogUITests: XCTestCase {
         tab(app, "adjust")
         // Custom opens on the colors, in sight without scrolling (recipe R1.6), then the font.
         let textColor = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'edit.captionTextColor.'")).firstMatch
-        XCTAssertTrue(waitFor { textColor.isHittable }, "Custom doesn't open on the text color")
+        XCTAssertTrue(waitUntil { textColor.isHittable }, "Custom doesn't open on the text color")
         XCTAssertTrue(app.buttons["edit.captionFace.preset"].exists(within: 5), "Custom has no font")
         let choose = app.buttons["edit.captionAdjust.chooseEmphasis"]
         reveal(app, choose)
@@ -227,9 +184,9 @@ final class CaptionStyleCatalogUITests: XCTestCase {
         let strip = app.descendants(matching: .any)["edit.captionEmphasis"]
         XCTAssertTrue(strip.exists(within: 5), "The line's words to emphasize aren't open")
         let word = strip.buttons.element(boundBy: 0)
-        XCTAssertTrue(waitFor { word.isHittable }, "The words to emphasize aren't in sight")
+        XCTAssertTrue(waitUntil { word.isHittable }, "The words to emphasize aren't in sight")
         word.tap()
-        XCTAssertTrue(waitFor { word.isSelected }, "The word isn't marked")
+        XCTAssertTrue(waitUntil { word.isSelected }, "The word isn't marked")
         XCTAssertEqual(app.buttons["edit.captionsStyleButton"].label, "Back to Caption style")
         XCTAssertEqual(time.value as? String, before, "The line under the playhead opened: the playhead stays")
         EditorApp.capture(app, "caption-choose-emphasis")
@@ -242,7 +199,7 @@ final class CaptionStyleCatalogUITests: XCTestCase {
         XCTAssertTrue(app.buttons["edit.captionEmphasisSize.bigger"].exists(within: 5), "No emphasis size after marking a word")
         EditorApp.capture(app, "caption-choose-emphasis-back")
         let color = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'edit.captionEmphasisColor.'")).firstMatch
-        XCTAssertTrue(waitFor { color.isHittable }, "The emphasis color isn't where Choose words to emphasize was")
+        XCTAssertTrue(waitUntil { color.isHittable }, "The emphasis color isn't where Choose words to emphasize was")
         XCTAssertFalse(textColor.isHittable, "Custom came back at its top, not where it was")
         XCTAssertEqual(time.value as? String, before, "The playhead moved")
         app.buttons["edit.panel.apply"].tap()
@@ -261,7 +218,7 @@ final class CaptionStyleCatalogUITests: XCTestCase {
         XCTAssertTrue(strip.exists(within: 5), "No Emphasis in More")
         let word = strip.buttons.element(boundBy: 1)
         word.tap()
-        XCTAssertTrue(waitFor { word.isSelected }, "The word isn't marked")
+        XCTAssertTrue(waitUntil { word.isSelected }, "The word isn't marked")
         EditorApp.capture(app, "caption-emphasis")
         app.buttons["edit.panel.apply"].tap()
         let back = app.buttons["edit.toolbar.back"]
@@ -269,6 +226,42 @@ final class CaptionStyleCatalogUITests: XCTestCase {
         openCaptionStyle(app)
         tab(app, "adjust")
         reveal(app, app.buttons["edit.captionEmphasisSize.bigger"])
+    }
+
+    // MARK: - Helpers
+
+    private func openCaptionStyle(_ app: XCUIApplication) {
+        EditorApp.tapTool(app, "captions")
+        let style = app.buttons["edit.captionsStyleButton"]
+        XCTAssertTrue(style.exists(within: 5), "No Style in Captions")
+        style.tap()
+        XCTAssertTrue(app.buttons["edit.panel.tab.styles"].exists(within: 5), "No Styles tab")
+    }
+
+    private func tab(_ app: XCUIApplication, _ id: String) {
+        let button = app.buttons["edit.panel.tab.\(id)"]
+        XCTAssertTrue(button.exists(within: 5), "No \(id) tab")
+        button.tap()
+    }
+
+    /// The filter chip `id`, brought into the window first (the row scrolls sideways).
+    private func filter(_ app: XCUIApplication, _ id: String) {
+        XCTAssertTrue(app.buttons["edit.captionFilter.all"].exists(within: 5), "No filters")
+        let chip = app.buttons["edit.captionFilter.\(id)"]
+        let window = app.windows.firstMatch.frame
+        let row = app.scrollViews.allElementsBoundByIndex.first { $0.frame.height < 80 && $0.buttons["edit.captionFilter.all"].exists }
+        for _ in 0..<5 where !chip.exists || chip.frame.maxX > window.maxX - 8 { row?.swipeLeft(velocity: .slow) }
+        XCTAssertTrue(chip.exists(within: 5), "No \(id) filter")
+        chip.tap()
+    }
+
+    /// Scrolls the panel up until `element` is drawn (cards and colors are made as they come into view).
+    private func reveal(_ app: XCUIApplication, _ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        let panel = app.descendants(matching: .any)["edit.panel.captionStyle"]
+        for _ in 0..<6 where !element.exists || element.frame.maxY > app.windows.firstMatch.frame.maxY - 40 {
+            panel.swipeUp(velocity: .slow)
+        }
+        XCTAssertTrue(element.exists(within: 3), "\(element) isn't there", file: file, line: line)
     }
 }
 

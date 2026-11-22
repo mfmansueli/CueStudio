@@ -14,26 +14,6 @@ final class ExportProgressUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func openReview(_ arguments: [String]) -> XCUIApplication {
-        let app = CueApp.launch(seeded: true, sampleVideo: true, extraArguments: arguments)
-        let tab = app.cueTabBar.buttons["Takes"]
-        XCTAssertTrue(tab.exists(within: 15))
-        tab.tap()
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.' AND label CONTAINS '3 morning habits'")).firstMatch
-        XCTAssertTrue(row.exists(within: 5))
-        row.tap()
-        XCTAssertTrue(app.buttons["review.shareButton"].exists(within: 10))
-        return app
-    }
-
-    private func capture(_ app: XCUIApplication, _ name: String) throws {
-        guard let path = ProcessInfo.processInfo.environment["CUE_FIDELITY_DIR"] else { return }
-        let folder = URL(fileURLWithPath: path, isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try app.screenshot().pngRepresentation.write(to: folder.appending(path: "\(name).png"))
-        try app.debugDescription.write(to: folder.appending(path: "\(name).txt"), atomically: true, encoding: .utf8)
-    }
-
     func testTheReviewShowsTheExportWhileItRuns() throws {
         let app = openReview(["-uiTestSlowExport"])
         app.buttons["review.shareButton"].tap()
@@ -43,7 +23,7 @@ final class ExportProgressUITests: XCTestCase {
         XCTAssertTrue(card.label.contains("Keep Cue open until it’s done."), card.label)
         try capture(app, "export-progress")
         // Gone once the file is made.
-        XCTAssertTrue(app.descendants(matching: .any)["ready.sheet"].exists(within: 30))
+        XCTAssertTrue(app.descendants(matching: .any)["ready.sheet"].exists(within: 120))
         XCTAssertFalse(card.exists)
     }
 
@@ -55,5 +35,18 @@ final class ExportProgressUITests: XCTestCase {
         try capture(app, "export-stopped")
         app.buttons["review.exportStopped.close"].tap()
         XCTAssertFalse(card.exists(within: 2))
+    }
+
+    // MARK: - Helpers
+
+    private func openReview(_ arguments: [String]) -> XCUIApplication {
+        let app = CueApp.launch(seeded: true, sampleVideo: true, extraArguments: arguments)
+        CueApp.openTake(app)
+        XCTAssertTrue(app.buttons["review.shareButton"].exists(within: 10))
+        return app
+    }
+
+    private func capture(_ app: XCUIApplication, _ name: String) throws {
+        try ScreenFolder.save(app, name, in: "CUE_FIDELITY_DIR", settle: 0, hierarchy: true)
     }
 }

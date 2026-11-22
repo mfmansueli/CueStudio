@@ -30,11 +30,6 @@ struct FrameHoldingPlayerViewTests {
         try await Task.sleep(for: .milliseconds(300))
         #expect(view.isHoldingFrame)
         // No new item ever shows a picture here: the hold doesn't outstay its limit (1 s).
-        let clock = ContinuousClock()
-        let deadline = clock.now + .seconds(5)
-        while view.isHoldingFrame, clock.now < deadline {
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        #expect(!view.isHoldingFrame)
+        await Wait.until(timeout: .seconds(5)) { !view.isHoldingFrame }
     }
 }

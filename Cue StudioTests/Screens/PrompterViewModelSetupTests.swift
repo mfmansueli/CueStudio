@@ -221,6 +221,68 @@ struct PrompterViewModelSetupTests {
         await scenario.viewModel.disappear()
     }
 
+    /// Automatic with AirPods connected: the iPhone's mic records and listens, said once, and Undo takes the AirPods for this take.
+    @Test func automaticLeavesConnectedAirPodsOutOnceWithUndo() async {
+        let scenario = makeScenario(setup: Self.automaticSetup())
+        defer { scenario.defaults.tearDown() }
+        await scenario.viewModel.appear()
+        #expect(scenario.toast.message == "Using the iPhone Microphone mic, not AirPods Pro")
+        #expect(scenario.preferences.toldAutomaticMicrophone)
+        scenario.toast.action?.perform()
+        #expect(scenario.viewModel.session.camera.microphoneID == "airpods-pro")
+        #expect(scenario.microphones.selected.last == "airpods-pro")
+        // The creator's usual mic stays Automatic.
+        #expect(scenario.preferences.creatorSetup.microphone == .automatic)
+        await scenario.viewModel.disappear()
+    }
+
+    @Test func automaticSaysItOnlyOnce() async {
+        let scenario = makeScenario(setup: Self.automaticSetup())
+        defer { scenario.defaults.tearDown() }
+        scenario.preferences.toldAutomaticMicrophone = true
+        await scenario.viewModel.appear()
+        #expect(scenario.toast.message == nil)
+        await scenario.viewModel.disappear()
+    }
+
+    @Test func automaticWithoutAHeadsetSaysNothing() async {
+        let scenario = makeScenario(setup: Self.automaticSetup())
+        defer { scenario.defaults.tearDown() }
+        scenario.microphones.inputs = [FakeMicrophones.iPhone, FakeMicrophones.usbMic]
+        await scenario.viewModel.appear()
+        #expect(scenario.toast.message == nil)
+        #expect(!scenario.preferences.toldAutomaticMicrophone)
+        await scenario.viewModel.disappear()
+    }
+
+    /// Studio listens through the meter, not the camera: the same notice once the meter starts.
+    @Test func studioSaysItToo() async {
+        let scenario = makeScenario(mode: .studio, setup: Self.automaticSetup())
+        defer { scenario.defaults.tearDown() }
+        await scenario.viewModel.appear()
+        await Wait.until { scenario.toast.message != nil }
+        #expect(scenario.toast.message == "Using the iPhone Microphone mic, not AirPods Pro")
+        #expect(scenario.microphones.selected == [nil], "the meter listens with Automatic's pick")
+        await scenario.viewModel.disappear()
+    }
+
+    /// Studio has no camera to apply the setup's mic: the meter listens with the one picked.
+    @Test func studioListensWithThePickedMic() async {
+        let scenario = makeScenario(mode: .studio)
+        defer { scenario.defaults.tearDown() }
+        await scenario.viewModel.appear()
+        await Wait.until { !scenario.microphones.selected.isEmpty }
+        #expect(scenario.microphones.selected == ["airpods-pro"])
+        #expect(scenario.toast.message == nil)
+        await scenario.viewModel.disappear()
+    }
+
+    private static func automaticSetup() -> CreatorSetup {
+        var setup = CreatorSetupTests.usual()
+        setup.microphone = .automatic
+        return setup
+    }
+
     @Test func aConnectedMicrophoneNeedsNoNotice() async {
         let scenario = makeScenario()
         defer { scenario.defaults.tearDown() }
@@ -288,13 +350,13 @@ struct PrompterViewModelSetupTests {
         #expect(scenario.transport.sentStatuses.last?.takeNumber == 1)
 
         scenario.transport.emit(.received(.command(.record)))
-        for _ in 0..<100 where !scenario.viewModel.isRecording { try? await Task.sleep(for: .milliseconds(10)) }
+        await Wait.until { scenario.viewModel.isRecording }
         #expect(scenario.viewModel.isRecording)
         #expect(scenario.transport.sentStatuses.last?.isRecording == true)
         #expect(scenario.transport.sentStatuses.last?.recordingElapsed != nil)
 
         scenario.transport.emit(.received(.command(.stop)))
-        for _ in 0..<100 where scenario.takes.takes.isEmpty { try? await Task.sleep(for: .milliseconds(10)) }
+        await Wait.until { !scenario.takes.takes.isEmpty }
         #expect(!scenario.viewModel.isRecording)
         #expect(scenario.takes.takes.count == 1)
         await scenario.viewModel.disappear()

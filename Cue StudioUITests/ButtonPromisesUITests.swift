@@ -15,71 +15,39 @@ final class ButtonPromisesUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any)[id].firstMatch
-    }
-
-    /// A picture of the screen as it is, for the failures that need looking at (`TEST_RUNNER_CUE_HUNT_DIR=<folder>`).
-    private func snap(_ app: XCUIApplication, _ name: String) {
-        guard let folder = ProcessInfo.processInfo.environment["CUE_HUNT_DIR"] else { return }
-        let directory = URL(fileURLWithPath: folder, isDirectory: true)
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try? app.screenshot().pngRepresentation.write(to: directory.appending(path: "promise-\(name).png"))
-        try? app.debugDescription.write(to: directory.appending(path: "promise-\(name).txt"), atomically: true, encoding: .utf8)
-    }
-
-    /// The value a switch has once it has had a moment to change (a tap is answered a frame later).
-    private func value(of toggle: XCUIElement, differentFrom old: String?) -> String? {
-        let deadline = Date().addingTimeInterval(4)
-        func current() -> String? { toggle.exists ? toggle.value as? String : old }
-        while Date() < deadline, current() == old { usleep(200_000) }
-        return current()
-    }
-
-    /// A finger on the switch itself, where a person puts it (the row's middle is its words).
-    private func flip(_ toggle: XCUIElement) {
-        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
-    }
-
-    private func goToTab(_ app: XCUIApplication, _ name: String) {
-        let tab = app.cueTabBar.buttons[name]
-        XCTAssertTrue(tab.exists(within: 15))
-        tab.tap()
-    }
-
     // MARK: - The Logbook button
 
     func testATapOnTheLogbookButtonListensUntilItIsTappedAgain() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestDictation", "speech", "-uiTestDictationText", "a video about slow mornings"])
         app.buttons["scripts.logbookButton"].tap()
-        let button = element(app, "logbook.captureButton")
+        let button = app.element("logbook.captureButton")
         XCTAssertTrue(button.exists(within: 5))
         button.tap()
         // A tap is not a hold, and it is not nothing: it keeps listening and says how to finish.
-        XCTAssertTrue(element(app, "logbook.tapToFinish").exists(within: 5), "A tap on the button did nothing")
+        XCTAssertTrue(app.element("logbook.tapToFinish").exists(within: 5), "A tap on the button did nothing")
         // The words run over the field while it listens (`LogbookLiveCaption`), and the next tap saves them.
-        let caption = element(app, "logbook.liveCaption")
+        let caption = app.element("logbook.liveCaption")
         let heard = NSPredicate(format: "label CONTAINS 'slow mornings'")
         XCTAssertTrue(caption.matches(heard, within: 10), "Nothing was heard")
         button.tap()
-        XCTAssertTrue(element(app, "logbook.entry").exists(within: 10), "The idea it heard did not reach the Logbook")
-        XCTAssertFalse(element(app, "logbook.tapToFinish").exists)
+        XCTAssertTrue(app.element("logbook.entry").exists(within: 10), "The idea it heard did not reach the Logbook")
+        XCTAssertFalse(app.element("logbook.tapToFinish").exists)
     }
 
     func testHoldingTheLogbookButtonCapturesWhileItIsHeld() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestDictation", "speech", "-uiTestDictationText", "one more idea"])
         app.buttons["scripts.logbookButton"].tap()
-        let button = element(app, "logbook.captureButton")
+        let button = app.element("logbook.captureButton")
         XCTAssertTrue(button.exists(within: 5))
         button.press(forDuration: 2.5)
-        XCTAssertTrue(element(app, "logbook.entry").exists(within: 10))
-        XCTAssertFalse(element(app, "logbook.tapToFinish").exists, "A hold ended with the finger and has no tap to finish")
+        XCTAssertTrue(app.element("logbook.entry").exists(within: 10))
+        XCTAssertFalse(app.element("logbook.tapToFinish").exists, "A hold ended with the finger and has no tap to finish")
     }
 
     func testATapWhereNothingCanListenSaysWhyAndStops() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestDictation", "unavailable"])
         app.buttons["scripts.logbookButton"].tap()
-        let button = element(app, "logbook.captureButton")
+        let button = app.element("logbook.captureButton")
         XCTAssertTrue(button.exists(within: 5))
         button.tap()
         XCTAssertTrue(
@@ -87,7 +55,7 @@ final class ButtonPromisesUITests: XCTestCase {
                 .exists(within: 5),
             "No reason was given"
         )
-        XCTAssertFalse(element(app, "logbook.tapToFinish").exists, "It keeps listening to nothing")
+        XCTAssertFalse(app.element("logbook.tapToFinish").exists, "It keeps listening to nothing")
     }
 
     // MARK: - The card's "another idea"
@@ -96,9 +64,9 @@ final class ButtonPromisesUITests: XCTestCase {
     /// the model's, six at a time, take their place).
     func testAnotherIdeaKeepsBringingNewOnes() {
         let app = CueApp.launch(seeded: true)
-        let field = element(app, "ideaCard.field")
+        let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
-        let another = element(app, "ideaCard.anotherIdea")
+        let another = app.element("ideaCard.anotherIdea")
         XCTAssertTrue(another.exists(within: 10))
         // Let the first batch of the model's ideas arrive (the stub answers at once).
         sleep(2)
@@ -112,29 +80,6 @@ final class ButtonPromisesUITests: XCTestCase {
     }
 
     // MARK: - The tools of "Improve script"
-
-    /// The page's own "Improve" chip (the only way into Improve: the menu doesn't repeat it).
-    private func openImprove(_ app: XCUIApplication) {
-        let chip = app.buttons["page.improveButton"]
-        XCTAssertTrue(chip.exists(within: 5), "The page has no Improve button")
-        chip.tap()
-        if !app.buttons["improve.tool.inMyVoice"].exists(within: 5) { snap(app, "improve-sheet") }
-        XCTAssertTrue(app.buttons["improve.tool.inMyVoice"].exists, "The Improve sheet did not open")
-    }
-
-    /// The sheet opens half way, with the tool further down its list: drag its list up until the tool is fully on the screen.
-    private func scrollSheet(_ app: XCUIApplication, to button: XCUIElement) {
-        var drags = 0
-        while button.frame.maxY > app.frame.height - 40, drags < 5 {
-            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
-            from.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
-            drags += 1
-        }
-    }
-
-    private func editorText(_ app: XCUIApplication) -> String {
-        (element(app, "page.editor").value as? String) ?? ""
-    }
 
     func testEachToolOfASponsoredScriptRunsItsOwnToolAndUndoTakesItBack() {
         let app = CueApp.launch(seeded: true)
@@ -234,7 +179,7 @@ final class ButtonPromisesUITests: XCTestCase {
         ready.tap()
         // YouTube's video is shared, none ready (a network with no videos has no chip).
         app.pickFilter("takes.platform.youtube")
-        let empty = element(app, "takes.emptyStage")
+        let empty = app.element("takes.emptyStage")
         XCTAssertTrue(empty.exists(within: 5), "A list with nothing in it said nothing")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'YouTube'")).count > 0, "It does not say which platform has nothing")
         let showAll = app.buttons["takes.showAll"]
@@ -242,23 +187,11 @@ final class ButtonPromisesUITests: XCTestCase {
         XCTAssertTrue(showAll.exists, "An empty list is a dead end")
         showAll.tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.'")).firstMatch.exists(within: 5))
-        XCTAssertFalse(element(app, "takes.emptyStage").exists)
+        XCTAssertFalse(app.element("takes.emptyStage").exists)
         XCTAssertFalse(ready.isSelected, "The stage is still picked after showing everything")
     }
 
     // MARK: - Settings
-
-    private func openSettingsPage(_ app: XCUIApplication, _ id: String) {
-        goToTab(app, "Settings")
-        let row = element(app, "settings.\(id)")
-        app.scroll(to: row)
-        row.tap()
-    }
-
-    private func backToSettings(_ app: XCUIApplication) {
-        app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertTrue(app.navigationBars["Settings"].exists(within: 5))
-    }
 
     func testEverySwitchOfSettingsFlipsAndKeepsItsValue() {
         let app = CueApp.launch(seeded: true)
@@ -319,7 +252,7 @@ final class ButtonPromisesUITests: XCTestCase {
     func testEveryRowOfMyCueVoiceOpensItsEditorFromSettings() {
         let app = CueApp.launch(seeded: true)
         openSettingsPage(app, "myCueVoice")
-        XCTAssertTrue(element(app, "voicePage").exists(within: 10))
+        XCTAssertTrue(app.element("voicePage").exists(within: 10))
         let rows = ["role", "topics", "audience", "watch", "tone", "style", "formats", "openings", "endings", "phrases", "avoid", "examples"]
         var opened = 0
         for row in rows {
@@ -334,9 +267,70 @@ final class ButtonPromisesUITests: XCTestCase {
             let done = app.buttons["voice.editor.done"]
             XCTAssertTrue(done.exists(within: 5), "The editor of \(row) has no way out")
             done.tap()
-            XCTAssertTrue(element(app, "voicePage").exists(within: 5), "Done in the editor of \(row) did not come back to the page")
+            XCTAssertTrue(app.element("voicePage").exists(within: 5), "Done in the editor of \(row) did not come back to the page")
         }
         XCTAssertGreaterThanOrEqual(opened, 8, "Too few rows were found to open")
+    }
+
+    // MARK: - Helpers
+
+    /// A picture of the screen as it is, for the failures that need looking at (`TEST_RUNNER_CUE_HUNT_DIR=<folder>`).
+    private func snap(_ app: XCUIApplication, _ name: String) {
+        try? ScreenFolder.save(app, "promise-\(name)", in: "CUE_HUNT_DIR", settle: 0, hierarchy: true)
+    }
+
+    /// The value a switch has once it has had a moment to change (a tap is answered a frame later).
+    private func value(of toggle: XCUIElement, differentFrom old: String?) -> String? {
+        let deadline = Date().addingTimeInterval(4)
+        func current() -> String? { toggle.exists ? toggle.value as? String : old }
+        while Date() < deadline, current() == old { usleep(200_000) }
+        return current()
+    }
+
+    /// A finger on the switch itself, where a person puts it (the row's middle is its words).
+    private func flip(_ toggle: XCUIElement) {
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+    }
+
+    private func goToTab(_ app: XCUIApplication, _ name: String) {
+        let tab = app.cueTabBar.buttons[name]
+        XCTAssertTrue(tab.exists(within: 15))
+        tab.tap()
+    }
+
+    /// The page's own "Improve" chip (the only way into Improve: the menu doesn't repeat it).
+    private func openImprove(_ app: XCUIApplication) {
+        let chip = app.buttons["page.improveButton"]
+        XCTAssertTrue(chip.exists(within: 5), "The page has no Improve button")
+        chip.tap()
+        if !app.buttons["improve.tool.inMyVoice"].exists(within: 5) { snap(app, "improve-sheet") }
+        XCTAssertTrue(app.buttons["improve.tool.inMyVoice"].exists, "The Improve sheet did not open")
+    }
+
+    /// The sheet opens half way, with the tool further down its list: drag its list up until the tool is fully on the screen.
+    private func scrollSheet(_ app: XCUIApplication, to button: XCUIElement) {
+        var drags = 0
+        while button.frame.maxY > app.frame.height - 40, drags < 5 {
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
+            from.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
+            drags += 1
+        }
+    }
+
+    private func editorText(_ app: XCUIApplication) -> String {
+        (app.element("page.editor").value as? String) ?? ""
+    }
+
+    private func openSettingsPage(_ app: XCUIApplication, _ id: String) {
+        goToTab(app, "Settings")
+        let row = app.element("settings.\(id)")
+        app.scroll(to: row)
+        row.tap()
+    }
+
+    private func backToSettings(_ app: XCUIApplication) {
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].exists(within: 5))
     }
 }
 

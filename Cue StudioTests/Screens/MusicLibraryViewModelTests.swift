@@ -61,7 +61,7 @@ struct MusicLibraryViewModelTests {
         let library = library(files: files, previews: previews)
         library.togglePreview(.morningNotes)
         #expect(library.preparing == .morningNotes)
-        try await waitUntil { library.isPlaying(.morningNotes) }
+        await Wait.until { library.isPlaying(.morningNotes) }
         #expect(library.preparing == nil)
         #expect(previews.played.last?.lastPathComponent == "morningNotes.caf")
         library.togglePreview(.morningNotes)
@@ -84,7 +84,7 @@ struct MusicLibraryViewModelTests {
     @Test func aTrackThatCantBeMadeSaysSo() async throws {
         let library = library(files: FakeMusicLibraryFiles(failure: CocoaError(.fileWriteOutOfSpace)))
         library.togglePreview(.wideOpen)
-        try await waitUntil { library.failed == .wideOpen }
+        await Wait.until { library.failed == .wideOpen }
         #expect(library.preparing == nil)
         // Trying again clears it.
         library.togglePreview(.wideOpen)
@@ -109,10 +109,5 @@ struct MusicLibraryViewModelTests {
         let wentIn = await library.add(.lateStudy)
         #expect(wentIn && added == [.lateStudy])
         #expect(previews.playingKey == nil && library.adding == nil)
-    }
-
-    private func waitUntil(_ condition: @MainActor () -> Bool) async throws {
-        for _ in 0..<200 where !condition() { try await Task.sleep(for: .milliseconds(20)) }
-        #expect(condition())
     }
 }

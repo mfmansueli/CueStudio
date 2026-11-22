@@ -9,6 +9,7 @@ import Testing
 
 /// Where the creator's ideas are for (`IdeaLocale`): a base interface's own country, as always; a regional interface's own variant from the
 /// iPhone's list, else the variant's country; never the base's (an es-419 interface never gets Spain's ideas).
+@Suite("IdeaLocale")
 struct IdeaLocaleTests {
     @Test(arguments: [
         // A base interface keeps its own, whatever the list says.

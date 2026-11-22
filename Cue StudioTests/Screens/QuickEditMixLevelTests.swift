@@ -10,6 +10,7 @@ import Testing
 /// Volume says when the edit's sounds together go over full scale: the preview may distort there, the exported video doesn't
 /// (`QuickEditViewModel.measureMix`, matrix 10.3).
 @MainActor
+@Suite("QuickEditMixLevel")
 struct QuickEditMixLevelTests {
     private func makeViewModel(peak: Float?) async -> (QuickEditViewModel, FakeTakeEditor) {
         var take = TestData.take(scriptID: nil, number: 1)

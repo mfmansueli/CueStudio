@@ -20,49 +20,9 @@ final class SplitScreenUITests: XCTestCase {
     /// The demo's supports (`SampleEdit.demoSplit`).
     private static let supports: [ClosedRange<TimeInterval>] = [2...4, 4...6, 6...8, 9...11]
 
-    /// The demo with its split screen, the playhead well inside a support (the timeline sticks to the edges of what's on it,
-    /// so a few places are tried).
-    private func openSplitDemo() {
-        app = EditorApp.open(demo: true, arguments: ["-uiTestDemoSplit"])
-        for target in [5.0, 7.0, 3.0, 10.0] {
-            scrub(to: target)
-            let now = playhead
-            if Self.supports.contains(where: { now > $0.lowerBound + 0.35 && now < $0.upperBound - 0.35 }) { return }
-        }
-        XCTFail("The playhead never got inside a support: \(playhead)")
-    }
-
-    /// Taps an area of the split screen near its bottom right corner, clear of the texts over its middle.
-    private func tapArea(_ area: String) {
-        let element = app.descendants(matching: .any)["edit.splitArea.\(area)"]
-        XCTAssertTrue(element.exists(within: 5), "No \(area) area on the preview")
-        element.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.85)).tap()
-    }
-
-    /// Drags the timeline until the playhead is within a few tenths of `second` (a drag glides a little; it's read and
-    /// corrected).
-    private func scrub(to second: TimeInterval) {
-        for _ in 0..<4 {
-            let now = playhead
-            guard abs(now - second) > 0.25 else { return }
-            let timeline = app.descendants(matching: .any)["edit.timeline"]
-            let start = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06))
-            let end = start.withOffset(CGVector(dx: -CGFloat(second - now) * 44, dy: 0))
-            start.press(forDuration: 0.1, thenDragTo: end, withVelocity: 200, thenHoldForDuration: 0.5)
-        }
-    }
-
     /// Where the playhead is, from the time under the video ("00:06.7 / 00:21.6").
     private var playhead: TimeInterval {
         Self.seconds((app.staticTexts["edit.timeLabel"].value as? String) ?? "")
-    }
-
-    private func capture(_ name: String) {
-        guard let folder = ProcessInfo.processInfo.environment["CUE_SCREENSHOT_DIR"] else { return }
-        let directory = URL(fileURLWithPath: folder, isDirectory: true)
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        sleep(1)
-        try? app.screenshot().pngRepresentation.write(to: directory.appending(path: "split-\(name).png"))
     }
 
     func testMediaSaysWhereEachPlaceGoesBeforePicking() {
@@ -144,6 +104,48 @@ final class SplitScreenUITests: XCTestCase {
         XCTAssertTrue(EditorApp.toastSays(app, "speech didn’t change"), "No word of what Close gap did")
         XCTAssertFalse(app.buttons["edit.toolbar.closeGap"].exists(within: 1), "The gap is still there")
         capture("gap-closed")
+    }
+
+    // MARK: - Helpers
+
+    /// The demo with its split screen, the playhead well inside a support (the timeline sticks to the edges of what's on it,
+    /// so a few places are tried).
+    private func openSplitDemo() {
+        app = EditorApp.open(demo: true, arguments: ["-uiTestDemoSplit"])
+        for target in [5.0, 7.0, 3.0, 10.0] {
+            scrub(to: target)
+            let now = playhead
+            if Self.supports.contains(where: { now > $0.lowerBound + 0.35 && now < $0.upperBound - 0.35 }) { return }
+        }
+        XCTFail("The playhead never got inside a support: \(playhead)")
+    }
+
+    /// Taps an area of the split screen near its bottom right corner, clear of the texts over its middle.
+    private func tapArea(_ area: String) {
+        let element = app.descendants(matching: .any)["edit.splitArea.\(area)"]
+        XCTAssertTrue(element.exists(within: 5), "No \(area) area on the preview")
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.85)).tap()
+    }
+
+    /// Drags the timeline until the playhead is within a few tenths of `second` (a drag glides a little; it's read and
+    /// corrected).
+    private func scrub(to second: TimeInterval) {
+        for _ in 0..<4 {
+            let now = playhead
+            guard abs(now - second) > 0.25 else { return }
+            let timeline = app.descendants(matching: .any)["edit.timeline"]
+            let start = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06))
+            let end = start.withOffset(CGVector(dx: -CGFloat(second - now) * 44, dy: 0))
+            start.press(forDuration: 0.1, thenDragTo: end, withVelocity: 200, thenHoldForDuration: 0.5)
+        }
+    }
+
+    private func capture(_ name: String) {
+        guard let folder = ProcessInfo.processInfo.environment["CUE_SCREENSHOT_DIR"] else { return }
+        let directory = URL(fileURLWithPath: folder, isDirectory: true)
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        sleep(1)
+        try? app.screenshot().pngRepresentation.write(to: directory.appending(path: "split-\(name).png"))
     }
 
     /// Taps the media track (the first under the video, every track out) at `second` of the video, from where the playhead is.
