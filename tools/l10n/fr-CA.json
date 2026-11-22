@@ -402,10 +402,6 @@
         "fr": "Vous ne savez pas quoi filmer ?",
         "fr-CA": "Vous ne savez pas quoi filmer?"
       },
-      "One of your ideas is waiting to become a video. Want to develop it?": {
-        "fr": "Une de vos idées attend de devenir une vidéo. Envie de la développer ?",
-        "fr-CA": "Une de vos idées attend de devenir une vidéo. Envie de la développer?"
-      },
       "Personal branding": {
         "fr": "Personal branding",
         "fr-CA": "Marque personnelle"
@@ -465,10 +461,6 @@
       "Ready for the next one?": {
         "fr": "Prêt pour le suivant ?",
         "fr-CA": "Prêt pour le suivant?"
-      },
-      "Ready for your next video?": {
-        "fr": "Prêt pour votre prochaine vidéo ?",
-        "fr-CA": "Prêt pour votre prochaine vidéo?"
       },
       "Ready to put your ideas into orbit? 🚀 I make my videos with Cue Studio: from the first idea to the script, from recording to editing. And the teleprompter follows my voice while I record.": {
         "fr": "Envie de mettre tes idées en orbite ? 🚀 Je crée mes vidéos avec Cue Studio : de la première idée au script, du tournage au montage. Et le téléprompteur suit ma voix pendant que je filme.",
@@ -598,17 +590,9 @@
         "fr": "Voulez-vous que Cue vous rappelle de terminer cette vidéo ?",
         "fr-CA": "Voulez-vous que Cue vous rappelle de terminer cette vidéo?"
       },
-      "Want a different setting?": {
-        "fr": "Envie d’un autre décor ?",
-        "fr-CA": "Envie d’un autre décor?"
-      },
       "Want a reminder to record this script?": {
         "fr": "Voulez-vous un rappel pour filmer ce script ?",
         "fr-CA": "Voulez-vous un rappel pour filmer ce script?"
-      },
-      "Want scripts that sound more like you?": {
-        "fr": "Envie de scripts qui vous ressemblent davantage ?",
-        "fr-CA": "Envie de scripts qui vous ressemblent davantage?"
       },
       "What didn’t sound like you?": {
         "fr": "Qu’est-ce qui ne vous ressemblait pas ?",

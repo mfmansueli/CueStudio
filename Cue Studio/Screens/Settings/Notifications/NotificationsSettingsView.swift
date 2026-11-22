@@ -208,7 +208,7 @@ struct NotificationsSettingsView: View {
         let list = notifications.upcomingReminders
         Section {
             if list.isEmpty {
-                Text("No reminders. Set one from a script, a recording, or Post later.")
+                Text("To set one, tap Remind me… in a script’s ••• menu or hold a video in Takes, or choose Post later while sharing.")
                     .cueFont(.subheadline)
                     .foregroundStyle(Palette.ink2)
                     .frame(minHeight: Metrics.listRowContent)
