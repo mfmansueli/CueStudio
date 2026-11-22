@@ -215,6 +215,25 @@ struct PrompterViewModelTests {
         await scenario.viewModel.disappear()
     }
 
+    /// The countdown ends and the camera can't record any more (it stopped meanwhile): the remote, which last heard the countdown, hears
+    /// it ended, so its button isn't left on Cancel.
+    @Test func aCountdownThatEndsWithNoCameraTellsTheRemote() async {
+        let scenario = makeScenario(countdownTick: .milliseconds(300))
+        defer { scenario.defaults.tearDown() }
+        scenario.preferences.camera.countdown = .three
+        scenario.viewModel.remote.startHosting()
+        scenario.remote.emit(.connected(deviceName: "iPad"))
+        await scenario.viewModel.recordButtonTapped()
+        await Wait.until { scenario.remote.sentStatuses.last?.isCountingDown == true }
+        #expect(scenario.remote.sentStatuses.last?.isCountingDown == true)
+        scenario.camera.status = .idle
+        await Wait.until { scenario.viewModel.countdown == nil }
+        await Wait.until { scenario.remote.sentStatuses.last?.isCountingDown != true }
+        #expect(scenario.camera.recordingsStarted == 0)
+        #expect(scenario.remote.sentStatuses.last?.isCountingDown != true)
+        await scenario.viewModel.disappear()
+    }
+
     /// A9: leaving Cue (Home, a call, Siri) during the countdown stops it, and coming back doesn't start the take.
     @Test func leavingCueDuringTheCountdownStopsIt() async {
         let scenario = makeScenario()

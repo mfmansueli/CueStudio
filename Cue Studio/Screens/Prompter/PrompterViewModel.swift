@@ -115,6 +115,9 @@ final class PrompterViewModel {
     private(set) var recordingStartedAt: Date?
     /// Between End and the take in the library.
     private(set) var isSavingTake = false
+    /// Between Record (or the countdown's end) and the camera recording: another Record then (a second tap, the watch, the remote) would
+    /// start the take twice, its clock counting two seconds a second.
+    private(set) var isStartingTake = false
     let toast: ToastService
     /// Whether the microphone was refused (the practice then reads at a steady pace).
     let microphone: MicrophoneAccess
@@ -583,6 +586,8 @@ final class PrompterViewModel {
             cancelCountdown()
             return
         }
+        // A take starting, or one being filed: a second tap (or the watch, the remote at the same moment) changes nothing.
+        if isStartingTake || isSavingTake { return }
         if isRecording {
             if !showsStopWarning, hasScript,
                MonetizationCheck.secondsMissing(elapsed: TimeInterval(recordingSeconds), preset: preset) != nil {
@@ -648,7 +653,8 @@ final class PrompterViewModel {
         guard camera.status == .running, camera.interruption == nil else {
             toast.show(camera.interruption?.title ?? String(localized: "The camera isn't ready"), kind: .problem)
             watchOutcome = .failedStart
-            watch?.publishCurrent()
+            // The remote too: at a countdown's end it last heard the countdown.
+            publishRemoteStatus()
             return false
         }
         return true
@@ -671,7 +677,9 @@ final class PrompterViewModel {
     }
 
     private func beginRecording() async {
-        guard cameraCanRecord else { return }
+        guard !isStartingTake, !isRecording, cameraCanRecord else { return }
+        isStartingTake = true
+        defer { isStartingTake = false }
         // Recording without answering the recommendation keeps the Creator Setup, which is what the
         // screen showed.
         session.settleUndecided()
@@ -686,7 +694,7 @@ final class PrompterViewModel {
             AudioRoute.allowHapticsDuringRecording(true)
             toast.show(error.localizedDescription, kind: .problem)
             watchOutcome = .failedStart
-            watch?.publishCurrent()
+            publishRemoteStatus()
             return
         }
         recordingStartedAt = .now
@@ -708,6 +716,7 @@ final class PrompterViewModel {
         } else {
             publishRemoteStatus()
         }
+        recordingClock?.cancel()
         recordingClock = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1))
@@ -719,7 +728,8 @@ final class PrompterViewModel {
 
     /// Stops the take, files it in the library and opens its review.
     func stopRecording(openReview: Bool = true) async {
-        guard isRecording else { return }
+        // Stopping already (a second Stop, the script's end at the same moment): one clip, filed once.
+        guard isRecording, !isSavingTake else { return }
         recordingClock?.cancel()
         autoStopTask?.cancel()
         showsStopWarning = false

@@ -159,9 +159,10 @@ extension PrompterViewModel {
     }
 
     /// Automatic left a connected Bluetooth headset out (`AutomaticMicrophone`): said once, with Undo, which records and listens with
-    /// the headset for this take. From then on the mic pill names the mic in use.
+    /// the headset for this take. From then on the mic pill names the mic in use. Never as a take starts or counts down to one (Undo
+    /// would move the mic mid-take): it is said the next time the camera starts.
     func noticeAutomaticMicrophone() {
-        guard session.camera.microphoneID == nil, !session.toldAutomaticMicrophone else { return }
+        guard canChangeAudioInput, session.camera.microphoneID == nil, !session.toldAutomaticMicrophone else { return }
         microphones.refreshInputs()
         guard let headset = AutomaticMicrophone.headsetLeftOut(among: microphones.inputs),
               let used = AutomaticMicrophone.input(among: microphones.inputs) else { return }

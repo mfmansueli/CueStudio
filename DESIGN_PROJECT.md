@@ -1535,9 +1535,12 @@ guarda o **formato que a câmera gravou de verdade** (`RecordedClip.resolution`/
 faz vira "1080p", e o Cue diz uma vez por formato na sessão ("Recorded in 1080p at 60 fps · This camera can’t do 4K at 60 fps"). O **Voice Following**
 que para sozinho (ligação, Siri) tenta de novo três vezes em seguida e, depois, diz "Voice Following paused · Scrolling while you talk" e tenta a cada 5 s
 enquanto o modo Voice está ligado; voltar ao Cue tenta na hora. Sair do gravador no meio (ou enquanto a câmera ainda começa) guarda a
-take sem a revisão, e uma que o sistema encerrou enquanto o criador parava entra uma vez só; o que ficou em `tmp/take-*.mov` (Cue parou no meio, ou a
+take sem a revisão, e uma que o sistema encerrou enquanto o criador parava entra uma vez só. Um segundo Record enquanto a take começa (toque
+duplo, o relógio ou o controle remoto ao mesmo tempo) ou um segundo Stop enquanto ela é guardada não fazem nada: uma take, um cronômetro; quando a
+câmera não pode começar no fim da contagem, o controle remoto também ouve (o botão dele sai de Cancel); o que ficou em `tmp/take-*.mov` (Cue parou no meio, ou a
 biblioteca não a recebeu) volta na abertura seguinte, e o que não toca é apagado (`TakeRecovery`). Se a lista de takes não
-pode ser gravada (iPhone cheio), a take não entra e o vídeo volta para `tmp/take-*.mov` com o nome da câmera ("The take couldn't be saved"). Ao lado
+pode ser gravada (iPhone cheio), apagar uma take para abrir espaço a grava de novo assim que o vídeo dela sai, para a take não voltar sem vídeo
+na abertura seguinte; a take nova não entra e o vídeo volta para `tmp/take-*.mov` com o nome da câmera ("The take couldn't be saved"). Ao lado
 de cada gravação fica, desde o primeiro quadro, uma nota do roteiro, da versão e da rede da sessão (`TakeRecoveryNote`, escrita quando a câmera começa
 e apagada quando a take entra na biblioteca): a recuperação a acha e devolve a take sob aquele roteiro e aquela rede, também quando Cue parou no meio;
 sem nota ou com o roteiro apagado, volta como "Freestyle recording" (com a rede, se a nota tinha): nunca um vídeo na biblioteca sem take que aponte para ele. Um Retake aberto da revisão (Takes › Retake) sem
@@ -1566,7 +1569,8 @@ no Camera › Recording, que diz embaixo "Changes apply to this take only." **Au
 com ele conectado, grava e escuta por outro microfone conectado (fio, USB, receptor sem fio), senão pelo do iPhone, no Selfie, no Studio e no ditado,
 também quando ele conecta com o gravador aberto (`AudioRoute.applyChoiceAgain` a cada entrada que chega ou sai; um microfone escolhido que volta grava de novo).
 Os AirPods costumam estar conectados para ouvir, no estojo ou na mesa, e o microfone deles é de chamada: com eles, o teleprompter não ouvia nada e
-ficava parado. Uma vez só, um toast diz "Using the iPhone mic, not AirPods Pro" com **Undo**, que usa os AirPods nesta take; depois disso, a pílula
+ficava parado. Uma vez só, um toast diz "Using the iPhone mic, not AirPods Pro" com **Undo**, que usa os AirPods nesta take (nunca durante uma take ou a
+contagem, quando o microfone não pode mudar: o aviso vem depois dela); depois disso, a pílula
 do microfone diz qual está em uso. Quem quer sempre os AirPods os escolhe em Settings › Recording. A chave do Camera chama **Safe zone**, o mesmo nome de Settings e do editor.
 **Pouco espaço:** abaixo de ~2 GB livres, uma linha quieta sobre os controles do Selfie, antes de gravar (`StorageNotice`, `RecordingRoom`): "About 9 min
 left in 4K" (os minutos no formato e no codec gravados; "Less than 1 min left in 4K"). Sem alerta e sem página de armazenamento; lida ao abrir e
@@ -2168,6 +2172,8 @@ auditoria: `reports/editor-award-checklist.md`.
 - **Outra take na montagem:** Media › **In sequence** abre em **Your takes** (as outras takes do criador, a mais nova primeiro; script, número e
   duração, uma por linha), a terceira opção da origem ao lado de Photos e Your library; tocar uma a põe como clipe na agulha, e ela fica escolhida
   (§48; `addableTakes`, `addClip(from:)`, `AddMediaSheet`).
+- **Narração sobre outra gravação** (`TakeEdit.pin`, `VoiceOverClip.clipAnchor`): um voice-over gravado, ou uma voz do Text to speech, presa ao
+  clipe que estava na agulha, como textos e mídias; toca onde foi feita, nunca no segundo do take que tem o número daquela gravação.
 - **Capa de qualquer gravação** (`CoverSource.clipFrame`, `CoverFrame`: gravação, clipe e segundo da gravação; `TakeEdit+Cover`). O quadro é sempre o
   da gravação onde foi escolhido, enquadrado como o vídeo o mostra ali (`FramePipeline`, `EditFraming`: Stabilize, o zoom do clipe naquele momento,
   Follow face, Fit, a escala da montagem, o fundo e o look do clipe que o mostra; uma cópia pode ter o seu); trocar a ordem, duplicar, dividir ou mudar a
@@ -2493,7 +2499,9 @@ auditoria: `reports/editor-award-checklist.md`.
   rascunho pode ser gravado (Back, Not yet ou Done), o editor **fica aberto** e diz por quê, com **Leave anyway**: "Couldn't save the edits · Free up space on
   this iPhone" só quando é falta de espaço (`QuickEditDraftSaveFailure`), senão "Couldn't save the edits · Try again"; pedir para sair de novo (ou Leave
   anyway) sai, com o último rascunho gravado. Nunca "Draft saved" sem gravar (`TakeLibraryService.applyEdit` e `QuickEditDraftStoring.save` lançam o erro).
-  O autosalvamento que falha avisa uma vez ("· Free up space on this iPhone" ou "· Cue keeps trying") e tenta de novo a cada 5 s. **Roteiros e takes que não puderam ser gravados** ficam na
+  O autosalvamento que falha avisa uma vez ("· Free up space on this iPhone" ou "· Cue keeps trying") e tenta de novo a cada 5 s. O `takes.json`
+  é gravado a cada mudança (melhor take, Done no editor) com a biblioteca inteira, cada take com o roteiro e a edição: só as takes que mudaram são
+  codificadas de novo (`TakeLibraryEncoder`), e o arquivo é o mesmo, byte a byte, que a lista inteira daria. **Roteiros e takes que não puderam ser gravados** ficam na
   memória (`saveFailed`): o Cue grava de novo ao voltar para a frente (`AppServices.reloadWhatCouldntBeRead`) e, com o Cue na frente, avisa
   "Couldn't save your work · Free up space on this iPhone" (`RootView`); uma falha em segundo plano (bloqueado) só avisa se a nova tentativa também
   falhar. A página do roteiro não diz "Saved as v…" sem gravar. Travamentos, CPU e escrita em disco medidos pelo MetricKit chegam ao Crashlytics como non-fatal (`DiagnosticsObserver`).

@@ -122,7 +122,7 @@ extension PrompterViewModel {
             // The camera starts again for the new take: a moment, never long.
             for _ in 0..<30 where camera.status != .running { try? await Task.sleep(for: .milliseconds(100)) }
         }
-        guard countdown == nil, !isRecording else { return }
+        guard countdown == nil, !isRecording, !isStartingTake else { return }
         // No microphone, no take: the red button on the iPhone is off and its card says why; the wrist hears it couldn't start.
         guard !microphone.isDenied() else {
             watchOutcome = .failedStart

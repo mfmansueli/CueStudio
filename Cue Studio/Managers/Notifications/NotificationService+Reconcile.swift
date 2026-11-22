@@ -11,6 +11,8 @@ import Foundation
 extension NotificationService {
     /// How long a reminder stays in the list after its time, as "due".
     static let dueReminderLifetime: TimeInterval = 7 * 24 * 3600
+    /// How long the reminder of a deleted script or take waits for the Undo that brings it back (the toast's is seconds).
+    static let undoneReminderWindow: TimeInterval = 60
 
     func reconcile() async {
         let moment = now()
@@ -101,19 +103,43 @@ extension NotificationService {
 
     /// A reminder whose script or take is gone, or whose network was posted (or whose queue ended), is cancelled.
     private func dropRemindersWithoutSubject(_ facts: NotificationFacts) {
-        let gone = state.reminders.filter { reminder in
-            switch reminder.subject {
-            case .script(let id): facts.script(id) == nil
-            case .take(let id): facts.take(id) == nil
-            case .share(let takeID, let network): !(facts.queues.first { $0.takeID == takeID }?.waiting.contains(network) ?? false)
-            }
-        }
+        bringBackRemindersOfUndoneDeletions(facts)
+        let gone = state.reminders.filter { !hasSubject($0, in: facts) }
         guard !gone.isEmpty else { return }
         let ids = gone.map(\.requestID)
         center.removePending(ids)
         center.removeDelivered(ids)
         for _ in gone { measure(.cancelled, campaign: "reminders.reminder", category: .reminders) }
         mutate { state in state.reminders.removeAll { reminder in gone.contains { $0.id == reminder.id } } }
+        // A deleted script or take has an Undo for a few seconds: its reminder waits for it (a post done has none).
+        let moment = now()
+        remindersSetAside += gone.filter { reminder in
+            if case .share = reminder.subject { return false }
+            return true
+        }.map { (reminder: $0, at: moment) }
+    }
+
+    /// The Undo brought the script or take back: its reminder too, planned again like the others.
+    private func bringBackRemindersOfUndoneDeletions(_ facts: NotificationFacts) {
+        let moment = now()
+        remindersSetAside.removeAll { moment.timeIntervalSince($0.at) > Self.undoneReminderWindow }
+        let back = remindersSetAside.map(\.reminder).filter { hasSubject($0, in: facts) }
+        guard !back.isEmpty else { return }
+        remindersSetAside.removeAll { aside in back.contains { $0.id == aside.reminder.id } }
+        mutate { state in
+            for var reminder in back where !state.reminders.contains(where: { $0.id == reminder.id }) {
+                reminder.isScheduled = false
+                state.reminders.append(reminder)
+            }
+        }
+    }
+
+    private func hasSubject(_ reminder: Reminder, in facts: NotificationFacts) -> Bool {
+        switch reminder.subject {
+        case .script(let id): facts.script(id) != nil
+        case .take(let id): facts.take(id) != nil
+        case .share(let takeID, let network): facts.queues.first { $0.takeID == takeID }?.waiting.contains(network) ?? false
+        }
     }
 
     // MARK: - What should be scheduled

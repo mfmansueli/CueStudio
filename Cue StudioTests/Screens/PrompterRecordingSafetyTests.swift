@@ -97,6 +97,49 @@ struct PrompterRecordingSafetyTests {
         #expect(scenario.viewModel.reviewingTake == nil)
     }
 
+    // MARK: - A second Record or Stop
+
+    /// A double tap on Record (Countdown off), or the watch or the remote at the same moment: one take, one clock, no countdown over it.
+    @Test func aSecondRecordWhileTheTakeStartsChangesNothing() async {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        await scenario.viewModel.appear()
+        let viewModel = scenario.viewModel
+        let camera = scenario.camera
+        camera.whileStarting = {
+            camera.whileStarting = nil
+            await viewModel.recordButtonTapped()
+            await viewModel.recordFromAnotherDevice()
+        }
+        await viewModel.recordButtonTapped()
+        #expect(camera.recordingsStarted == 1)
+        #expect(viewModel.isRecording)
+        #expect(viewModel.countdown == nil)
+        #expect(viewModel.watchOutcome == nil, "the remote isn't told it failed: the take is starting")
+        await viewModel.stopAnyway()
+        #expect(scenario.takes.takes.count == 1)
+    }
+
+    /// A double tap on Stop (or Stop as the script's end stops the take): the clip is asked for once and filed once.
+    @Test func aSecondStopWhileTheTakeIsFiledChangesNothing() async {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        await scenario.viewModel.appear()
+        let viewModel = scenario.viewModel
+        let camera = scenario.camera
+        await viewModel.recordButtonTapped()
+        camera.whileStopping = {
+            camera.whileStopping = nil
+            await viewModel.recordButtonTapped()
+            await viewModel.stopAnyway()
+        }
+        await viewModel.stopAnyway()
+        #expect(camera.recordingsStopped == 1)
+        #expect(scenario.takes.takes.count == 1)
+        #expect(!viewModel.isRecording)
+        #expect(!viewModel.isSavingTake)
+    }
+
     // MARK: - Ending on its own while stopping
 
     @Test func aTakeThatEndsOnItsOwnAsStopComesIsFiledOnce() async {

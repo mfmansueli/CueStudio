@@ -25,6 +25,9 @@ final class FakeCamera: CameraControlling {
     var clipURL: URL?
     /// Runs while a take is starting, before it records (the creator leaving then).
     var whileStarting: (@MainActor () async -> Void)?
+    /// Runs while a take is stopping, before its clip comes back (a second Stop then).
+    var whileStopping: (@MainActor () async -> Void)?
+    private(set) var recordingsStopped = 0
     /// Like the capture engine when the system ended the take just as Stop came: the recorder is told it ended on its own,
     /// and Stop then gets the same clip.
     var endsByItselfWhileStopping: RecordingEndReason?
@@ -66,6 +69,8 @@ final class FakeCamera: CameraControlling {
     }
 
     func stopRecording() async -> RecordedClip? {
+        recordingsStopped += 1
+        await whileStopping?()
         isRecording = false
         let url = clipURL ?? URL.temporaryDirectory.appending(path: "fake-take-\(UUID().uuidString).mov")
         let clip = RecordedClip(url: url, duration: clipDuration, resolution: deliveredResolution, frameRate: deliveredFrameRate)

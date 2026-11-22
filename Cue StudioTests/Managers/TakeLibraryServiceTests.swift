@@ -210,6 +210,23 @@ struct TakeLibraryServiceTests {
         #expect(repository.takes[0].isBest)
     }
 
+    /// A full iPhone: the library can't be written when a take is deleted to make room. Once its video is gone and the space is back,
+    /// the library is written without it, or the next launch would list a take with no video.
+    @Test func aTakeDeletedOnAFullIPhoneIsGoneFromTheLibraryOnceItsVideoIs() throws {
+        let take = TestData.take(scriptID: UUID())
+        let (service, repository) = makeService(takes: [take])
+        repository.failsToSave = true
+        let removed = try #require(service.remove(take.id))
+        #expect(service.saveFailed)
+        #expect(repository.takes.map(\.id) == [take.id])
+        // Deleting the video gave the space back.
+        repository.failsToSave = false
+        service.purge(removed)
+        #expect(repository.deletedFiles == [take.fileName])
+        #expect(!service.saveFailed)
+        #expect(repository.takes.isEmpty)
+    }
+
     @Test func renamingAScriptUpdatesItsTakes() {
         let scriptID = UUID()
         let (service, _) = makeService(takes: [TestData.take(scriptID: scriptID, title: "Old")])

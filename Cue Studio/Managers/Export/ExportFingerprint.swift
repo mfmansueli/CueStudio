@@ -22,17 +22,48 @@ nonisolated enum ExportFingerprint {
             sourceStamp(of: source),
         ]
         if let edit = options.edit {
-            let encoder = JSONEncoder()
-            encoder.outputFormatting = [.sortedKeys]
-            encoder.dateEncodingStrategy = .secondsSince1970
             // An edit that can't be written as text is never the same as another one: nothing is reused, and nothing is taken as
             // already counted.
-            parts.append((try? encoder.encode(edit)).flatMap { String(bytes: $0, encoding: .utf8) } ?? "unreadable-\(UUID().uuidString)")
+            parts.append(text(of: edit) ?? "unreadable-\(UUID().uuidString)")
         } else {
             parts.append("no-edit")
         }
         let digest = SHA256.hash(data: Data(parts.joined(separator: "\u{1F}").utf8))
         return digest.map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// The lists that are sets in the edit (`TakeEdit.lockedLayers`, Auto edit's steps, a cover's elements and highlighted words), written in
+    /// whatever order the set is in, which changes from one launch to the next (Swift seeds its hashing per launch).
+    private static let unorderedKeys: Set<String> = ["lockedLayers", "ranSteps", "offSteps", "elements", "highlights"]
+    /// A dictionary keyed by `UUID` (`EditTimeline.otherSources`), written as key, value, key, value in its own order.
+    private static let unorderedPairKeys: Set<String> = ["otherSources"]
+
+    /// The edit as text, the same on every launch: its sets and its dictionary keyed by `UUID` put in order (each written in the order
+    /// it happened to be in, a video exported yesterday would count as another one today), the keys sorted.
+    static func text(of edit: TakeEdit) -> String? {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        encoder.dateEncodingStrategy = .secondsSince1970
+        guard let data = try? encoder.encode(edit), let object = try? JSONSerialization.jsonObject(with: data),
+              let text = try? JSONSerialization.data(withJSONObject: inOrder(object, key: nil), options: [.sortedKeys])
+        else { return nil }
+        return String(bytes: text, encoding: .utf8)
+    }
+
+    private static func inOrder(_ value: Any, key: String?) -> Any {
+        if let object = value as? [String: Any] {
+            return object.reduce(into: [String: Any]()) { $0[$1.key] = inOrder($1.value, key: $1.key) }
+        }
+        guard let list = value as? [Any] else { return value }
+        let items = list.map { inOrder($0, key: nil) }
+        if let key, unorderedKeys.contains(key) {
+            return items.sorted { "\($0)" < "\($1)" }
+        }
+        if let key, unorderedPairKeys.contains(key), items.count.isMultiple(of: 2) {
+            let pairs = stride(from: 0, to: items.count, by: 2).map { (items[$0], items[$0 + 1]) }
+            return pairs.sorted { "\($0.0)" < "\($1.0)" }.flatMap { [$0.0, $0.1] }
+        }
+        return items
     }
 
     /// The recording's size and modification time: a different file under the same name is a different export. (Read with

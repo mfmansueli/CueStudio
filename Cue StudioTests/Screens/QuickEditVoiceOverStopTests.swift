@@ -19,9 +19,10 @@ struct QuickEditVoiceOverStopTests {
         let drafts: FakeDraftStore
     }
 
-    private func makeScenario() async -> Scenario {
+    private func makeScenario(edit: TakeEdit? = nil) async -> Scenario {
         var take = TestData.take(scriptID: nil, number: 1)
         take.duration = 20
+        take.edit = edit
         let takes = TakeLibraryService(repository: FakeTakeRepository(takes: [take]))
         takes.load()
         let library = ScriptLibraryService(repository: FakeScriptRepository(scripts: []))
@@ -64,6 +65,25 @@ struct QuickEditVoiceOverStopTests {
         viewModel.updateClip { $0.speed = 2 }
         viewModel.audio.stopVoiceOver()
         #expect(viewModel.edit.voiceOvers.first.map { abs($0.anchor - 5) < 0.000_1 } == true)
+    }
+
+    /// A montage: the take (0–20 s), then 5 s of another recording. A narration recorded, or a voice made, over the other recording
+    /// plays there, not at the second of the take that has that recording's number.
+    @Test func aNarrationOverAnotherRecordingOfAMontagePlaysThere() async throws {
+        var montage = TakeEdit(sourceDuration: 20, aspect: .portrait)
+        montage.timeline.insertClip(source: UUID(), duration: 5)
+        let scenario = await makeScenario(edit: montage)
+        let viewModel = scenario.viewModel
+        try #require(viewModel.edit.timeline.isArranged)
+        viewModel.player.seek(to: 22)
+        await viewModel.audio.startVoiceOver()
+        viewModel.audio.stopVoiceOver()
+        let recorded = try #require(viewModel.edit.voiceOvers.first?.editedSpan(in: viewModel.edit.timeline))
+        #expect(abs(recorded.start - 22) < 0.01, "recorded at 22 s, plays at \(recorded.start) s")
+        viewModel.player.seek(to: 21)
+        viewModel.audio.addSpoken(SpokenNarration(text: "Uma voz", voiceID: "pt.felipe", language: "pt-BR"), fileName: "voice.m4a", duration: 1)
+        let spoken = try #require(viewModel.edit.voiceOvers.last?.editedSpan(in: viewModel.edit.timeline))
+        #expect(abs(spoken.start - 21) < 0.01, "made at 21 s, plays at \(spoken.start) s")
     }
 
     @Test func aCallKeepsWhatWasRecorded() async {

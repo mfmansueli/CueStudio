@@ -262,4 +262,74 @@ struct ExportLedgerServiceTests {
         let all: [DeliveryEvidence] = [.photoLibrary(assetID: "x"), .activity(type: "a"), .pasteboardHandoff, .tikTokShareKit]
         #expect(all.allSatisfy { !$0.confirmsPublication })
     }
+
+    // MARK: - Leftovers
+
+    /// A past session's export Cue ended mid-way: its half-written file, named by nothing, goes once a day old; what the ledger names,
+    /// a file of today, the sound cache and anything not the exporter's stay.
+    @Test func whatAKilledExportLeftGoesAndNothingElse() throws {
+        let setup = makeSetup()
+        defer { setup.defaults.tearDown() }
+        let files = FileManager.default
+        let dayAndMore = now.addingTimeInterval(-(ExportLedgerService.fileRetention + 60))
+        func old(_ url: URL) throws -> URL {
+            try files.setAttributes([.modificationDate: dayAndMore], ofItemAtPath: url.path(percentEncoded: false))
+            return url
+        }
+        let leftover = try old(write("Cue-1A2B3C4D.mov", in: setup))
+        let folder = setup.directory.appending(path: "Cue-0F0F0F0F")
+        try files.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data([1]).write(to: folder.appending(path: "3 morning habits · Take 2.mov"))
+        _ = try old(folder)
+        let named = setup.directory.appending(path: "Cue-ABCDEF12")
+        try files.createDirectory(at: named, withIntermediateDirectories: true)
+        let namedFile = named.appending(path: "Hook · Take 1.mov")
+        try Data([1]).write(to: namedFile)
+        _ = setup.ledger.begin(takeID: UUID(), fingerprint: "kept", file: namedFile)
+        _ = try old(named)
+        let rawNamed = try write("Cue-99999999.mov", in: setup)
+        _ = setup.ledger.begin(takeID: UUID(), fingerprint: "raw", file: rawNamed)
+        _ = try old(rawNamed)
+        let today = try write("Cue-12345678.mov", in: setup)
+        try files.setAttributes([.modificationDate: now.addingTimeInterval(-60)], ofItemAtPath: today.path(percentEncoded: false))
+        let sound = try old(write("Cue-audio-1A2B3C4D.m4a", in: setup))
+        let lowercase = try old(write("Cue-5e6f7a8b.mov", in: setup))
+        let other = try old(write("take-1A2B3C4D.mov", in: setup))
+
+        setup.ledger.removeLeftovers(launchedAt: now)
+
+        func exists(_ url: URL) -> Bool { files.fileExists(atPath: url.path(percentEncoded: false)) }
+        #expect(!exists(leftover))
+        #expect(!exists(folder))
+        #expect(exists(namedFile), "a video the ledger names")
+        #expect(exists(rawNamed), "a video the ledger names, its rename failed")
+        #expect(exists(today))
+        #expect(exists(sound))
+        #expect(exists(lowercase))
+        #expect(exists(other))
+    }
+
+    /// A launch with the iPhone locked couldn't read the ledger: every file might be one it names, so nothing goes.
+    @Test func nothingGoesWhileTheLedgerCantBeRead() throws {
+        let store = FakeExportLedgerStore()
+        store.unread = []
+        let setup = makeSetup(store: store)
+        defer { setup.defaults.tearDown() }
+        let leftover = try write("Cue-1A2B3C4D.mov", in: setup)
+        try FileManager.default.setAttributes(
+            [.modificationDate: now.addingTimeInterval(-3 * 24 * 3600)], ofItemAtPath: leftover.path(percentEncoded: false)
+        )
+        setup.ledger.removeLeftovers(launchedAt: now)
+        #expect(FileManager.default.fileExists(atPath: leftover.path(percentEncoded: false)))
+    }
+
+    @Test func onlyTheExportersNamesAreItsOwn() {
+        #expect(ExportLedgerService.isExportName("Cue-1A2B3C4D.mov"))
+        #expect(ExportLedgerService.isExportName("Cue-1A2B3C4D"))
+        #expect(!ExportLedgerService.isExportName("Cue-1A2B3C4.mov"))
+        #expect(!ExportLedgerService.isExportName("Cue-1A2B3C4DE.mov"))
+        #expect(!ExportLedgerService.isExportName("Cue-audio-1A2B.m4a"))
+        #expect(!ExportLedgerService.isExportName("Cue-mix-1A2B3C4D"))
+        #expect(!ExportLedgerService.isExportName("Cue-1A2B3C4G.mov"))
+    }
 }

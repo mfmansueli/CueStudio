@@ -255,6 +255,26 @@ struct PrompterViewModelSetupTests {
         await scenario.viewModel.disappear()
     }
 
+    /// AirPods that connect after the recorder opened aren't named as the take starts: Undo would move the mic mid-take. The notice
+    /// waits for the next time the camera starts (a retake).
+    @Test func aHeadsetThatConnectsBeforeATakeIsToldAfterItNotDuringIt() async {
+        let scenario = makeScenario(setup: Self.automaticSetup())
+        defer { scenario.defaults.tearDown() }
+        scenario.microphones.inputs = [FakeMicrophones.iPhone]
+        await scenario.viewModel.appear()
+        #expect(scenario.toast.message == nil)
+        scenario.microphones.inputs = [FakeMicrophones.iPhone, FakeMicrophones.airPods]
+        await scenario.viewModel.recordButtonTapped()
+        #expect(scenario.viewModel.isRecording)
+        #expect(scenario.toast.message == nil, "no Undo that would change the mic mid-take")
+        #expect(!scenario.preferences.toldAutomaticMicrophone)
+        await scenario.viewModel.stopRecording()
+        await scenario.viewModel.retake()
+        #expect(scenario.toast.message == "Using the iPhone Microphone mic, not AirPods Pro")
+        #expect(scenario.preferences.toldAutomaticMicrophone)
+        await scenario.viewModel.disappear()
+    }
+
     /// Studio listens through the meter, not the camera: the same notice once the meter starts.
     @Test func studioSaysItToo() async {
         let scenario = makeScenario(mode: .studio, setup: Self.automaticSetup())

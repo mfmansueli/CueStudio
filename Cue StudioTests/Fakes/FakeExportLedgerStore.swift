@@ -21,6 +21,8 @@ final class FakeExportLedgerStore: ExportLedgerStoring {
 
     func load() -> [ExportOperation] { unread == nil ? operations : [] }
 
+    var isUnread: Bool { unread != nil }
+
     func reloadIfUnread() -> [ExportOperation]? {
         defer { unread = nil }
         return unread

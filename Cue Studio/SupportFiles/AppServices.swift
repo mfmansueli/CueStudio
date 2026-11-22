@@ -358,6 +358,11 @@ struct AppServices {
             LibraryFileSweep.sweep(libraryFolder, listName: "library.json", launchedAt: launchedAt)
             LibraryFileSweep.sweep(kitFolder, listName: "kits.json", launchedAt: launchedAt)
         }
+        // What an export Cue ended mid-way left in the temporary folder (`ExportLedgerService.removeLeftovers`).
+        Task { [ledger] in
+            try? await Task.sleep(for: .seconds(10))
+            ledger.removeLeftovers(launchedAt: launchedAt)
+        }
         // A removed font's files, once nothing names it any more.
         Task { [fonts, defaults] in
             try? await Task.sleep(for: .seconds(12))
