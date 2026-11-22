@@ -46,6 +46,8 @@ final class FileExportLedgerStore: ExportLedgerStoring {
         return list.elements
     }
 
+    var isUnread: Bool { unread }
+
     func reloadIfUnread() -> [ExportOperation]? {
         guard unread else { return nil }
         unread = false

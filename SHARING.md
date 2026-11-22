@@ -23,7 +23,8 @@ Uma exportação grátis é descontada **uma vez por operação** (um arquivo ex
   **antes** da cota (Keychain): se o app morrer entre os dois, no pior caso uma exportação deixa de ser contada, nunca é contada duas vezes.
 - **Mesmo vídeo:** `ExportFingerprint` (SHA-256 do take, da edição inteira (cortes, legendas, áudio, mídias, efeitos), do formato, das legendas
   queimadas, da qualidade e do arquivo gravado; o destino não entra) decide se é o mesmo vídeo. Qualquer mudança é outro vídeo, que segue a
-  cota normal. Um arquivo que o sistema apagou é refeito **na mesma operação** quando o criador compartilha de novo a partir de "Ready to
+  cota normal. A edição entra com as chaves em ordem e os conjuntos (camadas travadas, passos, destaques, as outras gravações de uma montagem)
+  ordenados (`ExportFingerprint.text(of:)`): a mesma edição dá a mesma impressão em qualquer abertura do Cue, que embaralha a ordem deles. Um arquivo que o sistema apagou é refeito **na mesma operação** quando o criador compartilha de novo a partir de "Ready to
   travel"; em qualquer outro caminho, o arquivo refeito é uma operação nova que já nasce contada.
 - **Um vídeo já contado nunca pede a cota de novo**, com o arquivo ainda lá ou não: salvar hoje e compartilhar amanhã (a revisão fechou, o
   arquivo foi apagado) é uma exportação só, e com 0 grátis sobrando o paywall não abre para ele; uma edição diferente abre (corrigir um vídeo já
@@ -37,7 +38,9 @@ Uma exportação grátis é descontada **uma vez por operação** (um arquivo ex
   marca são um passo só na main actor (`recordDelivery`): duas entregas ao mesmo tempo de cópias do mesmo vídeo descontam uma vez.
 - O contador no Keychain (3 grátis, `UsagePolicy.freeExports`) não foi tocado: o uso existente vale, e reinstalar não devolve exportações.
 - **Limpeza:** `leave()` (ao fechar a revisão sem nada em andamento) apaga o arquivo temporário; ao abrir o app, arquivos com mais de 24 h somem,
-  e registros de vídeos nunca entregues com mais de 7 dias também. **O registro de um vídeo contado não expira**: fica enquanto o take existir
+  e registros de vídeos nunca entregues com mais de 7 dias também. Um vídeo que uma exportação interrompida (o Cue encerrado no meio) deixou
+  no tmp com o nome do exportador (`Cue-` e 8 hexadecimais, arquivo ou pasta) sai 10 s depois da abertura, se tem mais de 24 h e o razão não o
+  nomeia (`ExportLedgerService.removeLeftovers`; com o razão ilegível, nada sai). **O registro de um vídeo contado não expira**: fica enquanto o take existir
   (é pequeno; o arquivo de vídeo é que sai). O arquivo fica enquanto a folha de compartilhamento, a celebração ou uma exportação precisam dele.
   Um take apagado de vez (pela revisão, depois do Undo, ou pela aba Takes) leva os arquivos exportados dele, os registros dele no razão
   (`ExportLedgerService.forget`) e a fila de "Share to universe" (`TakeLibraryService.takeGone`); "Delete my Cue data" apaga tudo o que o Cue deixou no tmp com o nome `Cue-` (`DataEraserService.removeTemporaryFiles`).

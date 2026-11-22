@@ -53,7 +53,10 @@ extension AudioViewModel {
         }
         // From the end, it goes at the start.
         let start = player.currentTime >= edit.editedDuration - 0.1 ? 0 : player.currentTime
-        var clip = VoiceOverClip(fileName: fileName, duration: duration, anchor: edit.timeline.sourceTime(forEdited: start))
+        // In a montage, pinned to the piece under the playhead (`TakeEdit.pin`), like a recorded narration.
+        let pinned = edit.pin(TimeSpan(start: start, end: start + 0.05))
+        var clip = VoiceOverClip(fileName: fileName, duration: duration, anchor: pinned.span.start)
+        clip.clipAnchor = pinned.anchor
         clip.spoken = narration
         change { $0.voiceOvers.append(clip) }
         selection = .voiceOver(clip.id)

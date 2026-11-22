@@ -152,7 +152,8 @@ Lembretes além disso ficam em Cue ("Kept in Cue", toast "Saved · Cue schedules
 - **IDs determinísticos** (`NotificationIdentifier`: `cue.reminder.<id>`, `cue.routine.<dia>`, `cue.auto.<campanha>.<ferramenta>.<projeto>`,
   `cue.done.export.<take>`): o mesmo pedido substitui o anterior; um pedido igual (mesmo texto, hora e payload — JSON com chaves ordenadas) não é
   reenviado; o que não é mais desejado é cancelado.
-- **Cancela quando:** o script ou a take somem; o projeto muda de passo; a rede é confirmada ou a fila termina/é descartada (lembrete de Post
+- **Cancela quando:** o script ou a take somem (o lembrete sai do sistema na hora, mas espera 60 s na memória: o Undo do Delete que traz o
+  script ou a take traz o lembrete, agendado de novo; `NotificationService.remindersSetAside`); o projeto muda de passo; a rede é confirmada ou a fila termina/é descartada (lembrete de Post
   later); o criador cancela ou edita; a categoria é desligada; a ferramenta deixa de estar disponível; idioma ou fuso mudam (reescreve);
   "Delete my Cue data" (`DataEraserService` → `eraseAll`: lembretes, rotina, histórico; ficam as escolhas de consentimento, quiet hours e
   "não sugerir"); a conta muda.

@@ -9,6 +9,8 @@ import os
 /// Keeps take videos in Application Support/Takes and their metadata in a JSON file next to them.
 struct LocalTakeRepository: TakeRepository {
     private let directory: URL
+    /// Only the takes that changed are encoded again (`TakeLibraryEncoder`).
+    private let encoder = TakeLibraryEncoder()
     private var metadataURL: URL { directory.appending(path: "takes.json") }
     private static let logger = Logger(subsystem: "studio.cue", category: "TakeLibrary")
 
@@ -55,7 +57,7 @@ struct LocalTakeRepository: TakeRepository {
 
     func saveTakes(_ takes: [Take]) throws {
         try ensureDirectory()
-        let data = try JSONEncoder.library.encode(takes)
+        let data = try encoder.encode(takes)
         try data.write(to: metadataURL, options: .atomic)
     }
 

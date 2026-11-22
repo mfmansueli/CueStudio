@@ -296,11 +296,14 @@ final class TakeLibraryService {
         return !waiting.isEmpty
     }
 
-    /// The Undo is out of reach: the video and what Quick edit added go for good (unless the take came back).
+    /// The Undo is out of reach: the video and what Quick edit added go for good (unless the take came back). A library that couldn't
+    /// be written when the take was removed (a full iPhone: the creator deletes takes to make room) is written again now that its
+    /// video gave the space back, or the next launch would list a take whose video is gone.
     func purge(_ removed: RemovedTake) {
         guard !takes.contains(where: { $0.id == removed.take.id }) else { return }
         deleteVideo(of: removed.take)
         removeEditFiles(of: removed.take)
+        saveAgainIfFailed()
     }
 
     /// A video that couldn't be removed stays written down, for the next launch's sweep.

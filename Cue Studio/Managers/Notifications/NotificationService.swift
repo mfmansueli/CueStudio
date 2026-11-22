@@ -51,6 +51,9 @@ final class NotificationService {
     /// asked for still comes).
     @ObservationIgnored var sessionIntrosEnabled = true
     @ObservationIgnored var reconcileTask: Task<Void, Never>?
+    /// Reminders of a script or take just deleted, with when: off the system at once, they come back if the Undo brings their subject back
+    /// (`NotificationService+Reconcile`).
+    @ObservationIgnored var remindersSetAside: [(reminder: Reminder, at: Date)] = []
 
     init(
         center: NotificationCenterClient, store: NotificationStateStore, facts: NotificationFactsSource,

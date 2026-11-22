@@ -146,6 +146,29 @@ final class ExportLedgerService {
         if (try? files.contentsOfDirectory(atPath: parent.path(percentEncoded: false)))?.isEmpty == true { try? files.removeItem(at: parent) }
     }
 
+    /// What a past session's export left with nothing naming it: Cue ended while the video was being written (swiped away, stopped by
+    /// iOS), so no record was made, and the system empties the temporary folder only when the iPhone runs out of space. Only the exporter's
+    /// names (`Cue-` and eight hex digits, the file or its folder), a day old like a file nobody shared (`fileRetention`), and never while
+    /// the ledger couldn't be read (a file it names would look like a leftover).
+    func removeLeftovers(launchedAt: Date) {
+        guard !store.isUnread else { return }
+        let named = Set(operations.compactMap { $0.fileName.split(separator: "/").first.map(String.init) })
+        let entries = (try? files.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+        for entry in entries where Self.isExportName(entry.lastPathComponent) && !named.contains(entry.lastPathComponent) {
+            guard let modified = try? entry.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate,
+                  launchedAt.timeIntervalSince(modified) > Self.fileRetention else { continue }
+            try? files.removeItem(at: entry)
+        }
+    }
+
+    /// The exporter's name for a video (`Cue-1A2B3C4D.mov`), or the folder `ExportFileName` moves it into (`Cue-1A2B3C4D`).
+    nonisolated static func isExportName(_ name: String) -> Bool {
+        let stem = name.hasSuffix(".mov") ? String(name.dropLast(4)) : name
+        guard stem.hasPrefix("Cue-") else { return false }
+        let digits = stem.dropFirst(4)
+        return digits.count == 8 && digits.allSatisfy { $0.isHexDigit && !$0.isLowercase }
+    }
+
     func releaseFiles(forTake takeID: UUID) {
         for operation in operations where operation.takeID == takeID { releaseFile(of: operation.id) }
     }

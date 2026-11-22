@@ -65,4 +65,79 @@ struct ExportFingerprintTests {
         let after = ExportFingerprint.make(takeID: take, source: url, options: options)
         #expect(before != after)
     }
+
+    /// Sets are written in the order they happen to be in, which Swift's hashing changes from one launch to the next: the same edit
+    /// read again tomorrow is still the same video, so it costs no other free export and its file is reused.
+    @Test func theSameEditIsTheSameVideoWhateverOrderItsSetsAreIn() throws {
+        let layers = (0..<6).map { _ in UUID() }
+        let steps = AutoEditStep.allCases
+        var edit = TakeEdit(sourceDuration: 20, aspect: .portrait)
+        var cover = VideoCover(source: .frame(1))
+        var design = CoverDesign()
+        var composition = CoverComposition(template: .educational)
+        var record = AutoEditRecord()
+        var again = edit
+        var coverAgain = cover
+        var designAgain = design
+        var compositionAgain = composition
+        var recordAgain = record
+        // Built in one order, and in the other in a much larger table: their elements come out in different orders.
+        edit.lockedLayers = Set(layers)
+        record.ranSteps = Set(steps)
+        record.offSteps = Set(steps.prefix(3))
+        design.elements = Set(CoverElement.allCases)
+        composition.title.highlights = Set(0..<6)
+        var layersAgain = Set<UUID>(minimumCapacity: 512)
+        layers.reversed().forEach { layersAgain.insert($0) }
+        again.lockedLayers = layersAgain
+        var stepsAgain = Set<AutoEditStep>(minimumCapacity: 512)
+        steps.reversed().forEach { stepsAgain.insert($0) }
+        recordAgain.ranSteps = stepsAgain
+        var offAgain = Set<AutoEditStep>(minimumCapacity: 256)
+        steps.prefix(3).reversed().forEach { offAgain.insert($0) }
+        recordAgain.offSteps = offAgain
+        var elementsAgain = Set<CoverElement>(minimumCapacity: 512)
+        CoverElement.allCases.reversed().forEach { elementsAgain.insert($0) }
+        designAgain.elements = elementsAgain
+        var highlightsAgain = Set<Int>(minimumCapacity: 512)
+        (0..<6).reversed().forEach { highlightsAgain.insert($0) }
+        compositionAgain.title.highlights = highlightsAgain
+        edit.autoEdit = record
+        again.autoEdit = recordAgain
+        cover.design = design
+        cover.composition = composition
+        coverAgain.design = designAgain
+        coverAgain.composition = compositionAgain
+        edit.cover = cover
+        again.cover = coverAgain
+        #expect(edit == again)
+        // The order really differs as written (what made the same video count twice).
+        let plain = JSONEncoder()
+        plain.outputFormatting = [.sortedKeys]
+        #expect(try plain.encode(edit) != plain.encode(again))
+        #expect(fingerprint(ExportOptions(aspect: .portrait, edit: edit)) == fingerprint(ExportOptions(aspect: .portrait, edit: again)))
+        // A real change still makes another video.
+        again.lockedLayers.insert(UUID())
+        #expect(fingerprint(ExportOptions(aspect: .portrait, edit: edit)) != fingerprint(ExportOptions(aspect: .portrait, edit: again)))
+    }
+
+    /// The other recordings of a montage and their lengths, a dictionary written as pairs in its own order.
+    @Test func theOtherRecordingsOfAMontageInAnyOrderAreTheSameVideo() throws {
+        let sources = (0..<6).map { (UUID().uuidString, Double($0 + 2)) }
+        let base = try JSONEncoder.library.encode(TakeEdit(sourceDuration: 20, aspect: .portrait))
+        func edit(_ pairs: [(String, Double)]) throws -> TakeEdit {
+            var json = try #require(JSONSerialization.jsonObject(with: base) as? [String: Any])
+            var timeline = try #require(json["timeline"] as? [String: Any])
+            timeline["otherSources"] = pairs.flatMap { [$0.0 as Any, $0.1 as Any] }
+            json["timeline"] = timeline
+            return try JSONDecoder.library.decode(TakeEdit.self, from: JSONSerialization.data(withJSONObject: json))
+        }
+        let first = try edit(sources)
+        let second = try edit(sources.reversed())
+        #expect(first == second)
+        #expect(ExportFingerprint.text(of: first) == ExportFingerprint.text(of: second))
+        #expect(fingerprint(ExportOptions(aspect: .portrait, edit: first)) == fingerprint(ExportOptions(aspect: .portrait, edit: second)))
+        let longer = try edit(sources.dropLast() + [(sources[5].0, 9)])
+        #expect(fingerprint(ExportOptions(aspect: .portrait, edit: first)) != fingerprint(ExportOptions(aspect: .portrait, edit: longer)))
+    }
 }

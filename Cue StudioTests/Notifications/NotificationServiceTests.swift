@@ -112,6 +112,32 @@ struct NotificationServiceTests {
         #expect(harness.center.requests.values.allSatisfy { !$0.identifier.hasPrefix(NotificationIdentifier.reminderPrefix) })
     }
 
+    /// A script deleted, then Undo: its reminder comes back, scheduled again. Past the Undo, it doesn't.
+    @Test func theUndoOfADeletedScriptBringsItsReminderBack() async throws {
+        let harness = NotificationServiceHarness()
+        let script = harness.addReadyScript()
+        _ = await harness.service.setReminder(.script(script), title: "A", at: harness.tomorrowAtTen())
+        let reminder = try #require(harness.service.state.reminders.first)
+        let kept = harness.facts.facts.scripts
+        harness.facts.facts.scripts = []
+        await harness.service.reconcile()
+        #expect(harness.service.state.reminders.isEmpty)
+        #expect(harness.center.requests[reminder.requestID] == nil, "while the script is gone, the reminder can't come")
+        harness.now = harness.now.addingTimeInterval(4)
+        harness.facts.facts.scripts = kept
+        await harness.service.reconcile()
+        #expect(harness.service.state.reminders.map(\.id) == [reminder.id])
+        #expect(harness.service.state.reminders.first?.isScheduled == true)
+        #expect(harness.center.requests[reminder.requestID] != nil)
+
+        harness.facts.facts.scripts = []
+        await harness.service.reconcile()
+        harness.now = harness.now.addingTimeInterval(NotificationService.undoneReminderWindow + 1)
+        harness.facts.facts.scripts = kept
+        await harness.service.reconcile()
+        #expect(harness.service.state.reminders.isEmpty)
+    }
+
     @Test func aPostLaterReminderGoesOnceThatNetworkIsPosted() async {
         let take = UUID()
         var facts = NotificationFacts(now: Fixtures.monday)

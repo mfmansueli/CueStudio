@@ -51,7 +51,7 @@ extension AudioViewModel {
             return
         }
         recordingStart = start
-        recordingAnchor = edit.timeline.sourceTime(forEdited: start)
+        recordingAnchor = edit.pin(TimeSpan(start: start, end: start + 0.05))
         // The script on screen starts with the recording (`AudioViewModel+NarrationScript`).
         narrationPace.start(at: .now)
         Haptics.record()
@@ -78,10 +78,10 @@ extension AudioViewModel {
             toast.show(String(localized: "Too short to keep"), kind: .problem)
             return
         }
-        let clip = VoiceOverClip(
-            fileName: recorded.fileName, duration: recorded.duration,
-            anchor: anchor ?? edit.timeline.sourceTime(forEdited: start)
-        )
+        // In a montage, pinned to the piece it was recorded over: its seconds are that piece's recording's, never the take's.
+        let pinned = anchor ?? edit.pin(TimeSpan(start: start, end: start + 0.05))
+        var clip = VoiceOverClip(fileName: recorded.fileName, duration: recorded.duration, anchor: pinned.span.start)
+        clip.clipAnchor = pinned.anchor
         change { $0.voiceOvers.append(clip) }
         reviewedVoiceOverID = clip.id
         player.seek(to: start)

@@ -12,8 +12,11 @@ protocol ExportLedgerStoring: AnyObject {
     func save(_ operations: [ExportOperation])
     /// What `load` couldn't read (the iPhone not unlocked since it started), read now; nil when there is nothing to read again.
     func reloadIfUnread() -> [ExportOperation]?
+    /// The file is there but `load` couldn't read it: what it names isn't known.
+    var isUnread: Bool { get }
 }
 
 extension ExportLedgerStoring {
     func reloadIfUnread() -> [ExportOperation]? { nil }
+    var isUnread: Bool { false }
 }
