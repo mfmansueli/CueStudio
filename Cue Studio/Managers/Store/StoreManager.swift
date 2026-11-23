@@ -19,8 +19,8 @@ final class StoreManager {
     /// Renewal (or expiry) date of the active subscription.
     private(set) var renewalDate: Date?
     private(set) var isLoadingProducts = false
-    /// The prices couldn't be loaded (offline): the paywall offers to try again. Never an alert by itself, so a launch without internet
-    /// doesn't leave one waiting for the next paywall.
+    /// The prices couldn't be loaded (offline), or not every plan's came: the paywall offers to try again. Never an alert by itself, so a
+    /// launch without internet doesn't leave one waiting for the next paywall.
     private(set) var productsFailed = false
     private(set) var purchasingPlan: ProPlan?
     var errorMessage: String?
@@ -63,8 +63,10 @@ final class StoreManager {
 
     // MARK: - Products
 
+    /// Asks the App Store for the plans until every one has come: a load that brought only one (the paywall picks Annual, and without its
+    /// price it can't be bought) is asked again by the next paywall or its retry, keeping the plan it brought.
     func loadProducts() async {
-        guard products.isEmpty, !isLoadingProducts else { return }
+        guard Self.missesAPlan(Set(products.keys)), !isLoadingProducts else { return }
         isLoadingProducts = true
         productsFailed = false
         defer { isLoadingProducts = false }
@@ -74,11 +76,16 @@ final class StoreManager {
             for product in loaded {
                 if let plan = ProPlan(productID: product.id) { byPlan[plan] = product }
             }
-            products = byPlan
-            productsFailed = byPlan.isEmpty
+            products.merge(byPlan) { _, fresh in fresh }
+            productsFailed = Self.missesAPlan(Set(products.keys))
         } catch {
             productsFailed = true
         }
+    }
+
+    /// Whether a plan is still without its product, so the prices failed and are asked for again.
+    nonisolated static func missesAPlan(_ loaded: Set<ProPlan>) -> Bool {
+        !Set(ProPlan.allCases).isSubset(of: loaded)
     }
 
     func displayPrice(for plan: ProPlan) -> String? {

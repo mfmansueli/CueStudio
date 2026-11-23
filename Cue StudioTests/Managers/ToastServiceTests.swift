@@ -20,6 +20,16 @@ struct ToastServiceTests {
         #expect(toast.duration(for: .seconds(1), hasAction: true) == .seconds(1))
     }
 
+    /// With VoiceOver on, the creator hears the toast and then swipes to its button: one with a button stays at least 10 s.
+    @Test func withVoiceOverAToastWithAButtonStaysLongEnoughToReachIt() {
+        let toast = ToastService()
+        toast.isVoiceOverRunning = { true }
+        #expect(toast.duration(for: nil, hasAction: true) == .seconds(10))
+        #expect(toast.duration(for: .seconds(1), hasAction: true) == .seconds(10))
+        #expect(toast.duration(for: .seconds(12), hasAction: true) == .seconds(12))
+        #expect(toast.duration(for: nil, hasAction: false) == .seconds(2.4), "a toast with nothing to reach keeps its time")
+    }
+
     @Test func theButtonGoesWithItsMessage() {
         let toast = ToastService()
         var undone = 0

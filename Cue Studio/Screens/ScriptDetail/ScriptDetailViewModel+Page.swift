@@ -128,6 +128,8 @@ extension ScriptDetailViewModel {
         } else {
             stopWriting()
         }
+        // The AI's words still waiting for ✓ are kept as they show, as ✓ would keep them: their claims are to be checked again.
+        if page.passage != nil { keepPassage() }
         commitPage()
     }
 
@@ -205,6 +207,8 @@ extension ScriptDetailViewModel {
             page.showsLengthNudge = true
             return false
         }
+        // Recording reads the AI's words still waiting for ✓: they are kept, and their claims are to be checked again, as ✓ says.
+        if page.passage != nil { keepPassage() }
         commitPage()
         // Recording is using the script as it is: a draft goes to the camera as ready (04 · F2).
         if page.isEdited { page.isDone = true }
@@ -230,7 +234,10 @@ extension ScriptDetailViewModel {
     /// say them; it never takes their place). One space on each side, never two. With the cues hidden, adding one shows them again: a cue put in
     /// out of sight was only an empty gap in the words (the owner's call, 20/10/2026).
     func insertCue(named name: String) {
-        guard !page.isWriting else { return }
+        // Like typing: the words wait for a touch-up rewriting them and for "Without" being shown, and a cue put in keeps the AI's words
+        // waiting for ✓ (a later ↺ or ✦ would put words back over the moved ones).
+        guard !page.isWriting, !isTouchingUp, !isComparing else { return }
+        if page.passage != nil { keepPassage() }
         if !showsCues { showsCues = true }
         var text = page.text
         let characters = text.count

@@ -7,7 +7,7 @@ import Foundation
 
 /// The pieces a first-flight text arrives in, one at a time (the welcome's title, the practice script on 1.4): the words between spaces, or,
 /// in a language written without them (Japanese, Chinese, Thai), each dictionary word with what follows it up to the next, so no punctuation
-/// is lost and the line can break between them. The chapters redraw every frame while the pieces arrive, so each text is cut once.
+/// or space is lost and the line can break between them. The chapters redraw every frame while the pieces arrive, so each text is cut once.
 @MainActor
 enum OnboardingWords {
     static func pieces(of text: String) -> [String] {
@@ -36,6 +36,8 @@ enum OnboardingWords {
             from = start
         }
         pieces.append(String(text[from...]))
-        return pieces.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        // Only a space before the first word goes. A space the text has between its words (« Cue Studio 帮我 », between Thai phrases)
+        // stays at the end of its piece, so the pieces, set side by side with nothing between them, read as the text was written.
+        return pieces.map { String($0.drop(while: \.isWhitespace)) }.filter { !$0.isEmpty }
     }
 }

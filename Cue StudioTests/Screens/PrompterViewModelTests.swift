@@ -345,6 +345,8 @@ struct PrompterViewModelTests {
         let told = String(localized: "Recorded in \("1080p") at \(60) fps · This camera can’t do \("4K") at \(60) fps")
         #expect(scenario.toast.message == told)
         scenario.toast.dismiss()
+        // The next take, from the review as the creator records it again (a take never starts behind the review).
+        await scenario.viewModel.retake()
         await scenario.viewModel.recordButtonTapped()
         await scenario.viewModel.recordButtonTapped()
         #expect(scenario.takes.takes.count == 2)

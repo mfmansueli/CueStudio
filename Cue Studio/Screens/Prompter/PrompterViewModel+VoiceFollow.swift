@@ -40,6 +40,8 @@ extension PrompterViewModel {
     /// words (`SpeechLead`) and drives scrolling when recognition isn't available. In Selfie mode
     /// both come from the camera's audio; in Studio mode from a meter of their own.
     func updateVoiceMonitoring() {
+        // The recorder closed (`disappear` stopped it all): it listens no more, so it never fights the next one for the recognizer.
+        guard !hasLeft else { return }
         guard session.prompter.scrollMode == .voice, script != nil else {
             stopVoiceMonitoring()
             return
@@ -64,9 +66,9 @@ extension PrompterViewModel {
     }
 
     /// Starts recognition for the script in Voice Following's language, unless it already listens
-    /// (or gets ready to) for the same text and language.
+    /// (or gets ready to) for the same text and language. Nothing starts once the recorder has closed (a restart included).
     func startSpeechIfNeeded() {
-        guard session.prompter.scrollMode == .voice, let script else { return }
+        guard !hasLeft, session.prompter.scrollMode == .voice, let script else { return }
         let wanted = SpeechSession(text: script.text, language: languages.speechRequest(for: script))
         guard wanted != speechSession else { return }
         stopFollowingSpeech()

@@ -26,6 +26,7 @@ struct StudioAdjustBar: View {
     let remoteStatus: String
 
     @Environment(SessionSetupService.self) private var session
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 
     var body: some View {
         BalancedRowsLayout(spacing: 8, minimumScale: Self.minimumScale) {
@@ -85,6 +86,14 @@ struct StudioAdjustBar: View {
                 Image(systemName: "iphone.radiowaves.left.and.right")
                     .cueFont(17, weight: .semibold)
                     .frame(height: 20)
+                    // Connected is the chip's yellow; with Differentiate Without Color on, a check says it too.
+                    .overlay(alignment: .topTrailing) {
+                        if isRemoteConnected, differentiateWithoutColor {
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.fixed(9, weight: .bold))
+                                .offset(x: 7, y: -3)
+                        }
+                    }
                 Text(LocalizedStringResource(
                     "studio.remote", defaultValue: "Remote",
                     comment: "Studio's bar: the short name under the Remote Control chip's icon (one short word; Settings keeps the full name)."

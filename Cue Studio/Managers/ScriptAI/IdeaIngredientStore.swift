@@ -109,6 +109,13 @@ final class IdeaIngredientStore {
         return (language + [topic.name] + topic.subtopics + [creator?.promptLine].compactMap { $0 }).joined(separator: "|")
     }
 
+    /// "Delete my Cue data": every topic's ingredients go, in memory and on disk (their keys hold what the creator said they are and aim for).
+    func eraseAll() {
+        entries = []
+        failures = [:]
+        defaults.removeObject(forKey: DefaultsKey.ideaIngredients)
+    }
+
     private func persist() {
         if let data = try? JSONEncoder().encode(entries) { defaults.set(data, forKey: DefaultsKey.ideaIngredients) }
     }

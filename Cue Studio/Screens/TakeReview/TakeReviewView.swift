@@ -434,6 +434,8 @@ struct TakeReviewView: View {
                 .overlay { playButton }
             VStack(alignment: .leading, spacing: 0) {
                 ReviewScrubber(readProgress: { playback.progress }, duration: take.duration, onSeek: { playback.seek(to: $0, of: take.duration) })
+                    // Playing, the pause is a tap on the video, which VoiceOver doesn't reach: the playhead offers it.
+                    .accessibilityAction(named: playback.isPlaying ? Text("Pause") : Text("Play")) { tapVideo() }
                 Rectangle().fill(Color.white.opacity(0.1)).frame(height: 0.5).padding(.top, 14)
                 ReviewInfoPanel(
                     take: take, stage: viewModel.stage, lengthFit: viewModel.lengthFit, scriptVersion: viewModel.scriptVersionLabel,

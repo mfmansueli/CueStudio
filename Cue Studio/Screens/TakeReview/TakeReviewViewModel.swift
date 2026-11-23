@@ -228,28 +228,6 @@ final class TakeReviewViewModel {
     /// The take has a finished edit: without one, an export is the recording as it was ("Export original").
     var hasFinishedEdit: Bool { take?.edit != nil }
 
-    /// Files the take's edit names that are gone from the iPhone (a photo, a sound, a montage's clip): Save and Share ask first ("Missing
-    /// media"), so a video never goes out with a black stretch or a silent gap nobody chose (owner, 01/11/2026). Read on a tap, not per frame.
-    var missingMedia: Set<String> { take?.edit?.missingMedia() ?? [] }
-
-    /// Removing what's gone fixes the edit: not when every clip plays a recording that's gone (then only the editor's Replace helps).
-    var canRemoveMissingMedia: Bool { take?.edit.map { $0.canDropMedia(missingMedia) } ?? false }
-
-    /// "Remove and export": the take's edit without what's gone, kept as its finished edit (the files can't come back). False, with the
-    /// reason said, when the library couldn't be written: nothing is exported then.
-    func removeMissingMedia() -> Bool {
-        guard let take, let edit = take.edit else { return false }
-        let missing = edit.missingMedia()
-        guard edit.canDropMedia(missing) else { return false }
-        do {
-            try takes.applyEdit(edit.withoutMedia(missing), to: take.id)
-            return true
-        } catch {
-            toast.show(String(localized: "Couldn't save · Try again"), kind: .problem)
-            return false
-        }
-    }
-
     /// An edit is open on this take: the main action reads "Continue" and goes on with it. On another take of the video, Edit starts its own
     /// (Takes, "In edit" and the reminder open the take whose edit is open: `QuickEditDraftStoring.takeInEdit`).
     var hasOpenEdit: Bool { take.map { drafts.hasDraft(for: $0.id) } ?? false }
@@ -509,7 +487,8 @@ final class TakeReviewViewModel {
         guard let take, runningAction == nil else { return }
         // Used up, and this very video (its edit and settings, not just the take) not out yet: "Your video is ready" before any work, so no
         // "Exporting your video" and no captions made for a video that waits for Pro. Making the file is free; delivering it is not.
-        guard action == .render || quota.canExport(tier: tier()) || costsNothing(take, edit: take.edit, burnsInCaptions: burnsInCaptions) else {
+        guard action == .render || quota.canExport(tier: tier())
+            || costsNothing(take, edit: take.edit, burnsInCaptions: burnsInCaptions, action: action, continuing: operationID) else {
             askForPro(action)
             return
         }
@@ -585,16 +564,26 @@ final class TakeReviewViewModel {
         showsExportReady = true
     }
 
-    /// The counted export of the "Share to universe" queue this take is in: an edit made inside it is the same export and costs nothing more.
-    private func inheritedCount(for take: Take) -> UUID? {
-        queueOperation().flatMap { ledger.operation(id: $0) }.flatMap { $0.takeID == take.id && $0.isCounted ? $0.id : nil }
+    /// The counted export of the "Share to universe" queue this take is in, for the queue's own exports only: its start (`prepare`), and its
+    /// file carried on (`ShareFlow.resume` and `send` continue the queue's operation). An edit made inside the queue is the same export and
+    /// costs nothing more; Save, Share and the editor's Download outside it are another video, which follows the quota (SHARING.md §1.1).
+    private func inheritedCount(for take: Take, action: ExportAction, continuing operationID: UUID?) -> UUID? {
+        guard let queued = queueOperation().flatMap({ ledger.operation(id: $0) }), queued.takeID == take.id, queued.isCounted else { return nil }
+        if case .prepare = action { return queued.id }
+        return operationID == queued.id ? queued.id : nil
     }
 
-    /// Exporting `edit` now costs no free export, read before any work: this very video (the take, the edit, the settings) already left Cue, or
-    /// it is an edit inside a queue that already counted. Not "the take": another edit of an exported take is another video (owner, 06/11/2026:
-    /// correcting a video costs an export). An edit whose captions are still to be made can't have left (they would be in the take).
-    private func costsNothing(_ take: Take, edit: TakeEdit?, burnsInCaptions: Bool) -> Bool {
-        if inheritedCount(for: take) != nil { return true }
+    /// Starting the take's "Share to universe" queue again costs nothing: the queue already counted its export (the networks' cost line).
+    var queueStartCostsNothing: Bool {
+        take.map { inheritedCount(for: $0, action: .prepare(alsoSavesToPhotos: false), continuing: nil) != nil } ?? false
+    }
+
+    /// Exporting `edit` now (by `action`, carrying on `operationID`) costs no free export, read before any work: this very video (the take, the
+    /// edit, the settings) already left Cue, or it is the queue's own export of an edit made inside a queue that already counted. Not "the
+    /// take": another edit of an exported take is another video (owner, 06/11/2026: correcting a video costs an export). An edit whose
+    /// captions are still to be made can't have left (they would be in the take).
+    private func costsNothing(_ take: Take, edit: TakeEdit?, burnsInCaptions: Bool, action: ExportAction, continuing operationID: UUID?) -> Bool {
+        if inheritedCount(for: take, action: action, continuing: operationID) != nil { return true }
         let (prepared, needsCaptions) = baseEditForExport(take, edit: edit, burnsInCaptions: burnsInCaptions)
         guard !needsCaptions else { return false }
         let options = exportOptions(for: take, edit: prepared, burnsInCaptions: burnsInCaptions)
@@ -603,10 +592,10 @@ final class TakeReviewViewModel {
 
     /// The line on the editor's "Is it ready to post?" (owner, 06/11/2026: the last free export told when it is useful, with no new flow):
     /// "LAST FREE EXPORT" with one left, "0 OF 3 LEFT · EXPORT WITH PRO" with none. Nothing on Pro, with more left, or when sharing `edit`
-    /// costs nothing (the same video already out).
+    /// costs nothing (the same video already out). Read as Download's Save, which is never a queue's export: a queue that counted doesn't hide it.
     func doneExportNote(for edit: TakeEdit) -> FreeExportLabels.Label? {
         guard let left = exportsLeft, left <= 1, let take else { return nil }
-        guard !costsNothing(take, edit: edit, burnsInCaptions: edit.showsCaptions) else { return nil }
+        guard !costsNothing(take, edit: edit, burnsInCaptions: edit.showsCaptions, action: .save, continuing: nil) else { return nil }
         return FreeExportLabels.meter(left: left, limit: freeExportLimit)
     }
 
@@ -625,14 +614,15 @@ final class TakeReviewViewModel {
             ExportedFileRecord.read(at: ledger.fileURL(of: operation))?.renderStamp == stamp ? operation : nil
         }
         let continued = operationID.flatMap { ledger.operation(id: $0) }.flatMap { $0.fingerprint == fingerprint ? $0 : nil }
-        // An edit made inside a queue that already counted its export is the same export: it costs nothing more.
-        let inherited = inheritedCount(for: take)
+        // An edit made inside a queue that already counted its export is the same export when the queue makes it: it costs nothing more.
+        let inherited = inheritedCount(for: take, action: action, continuing: operationID)
         // Asked before the work too (`export`); asked again here for captions made just now, which make another video.
         if action != .render, !ledger.isCounted(fingerprint: fingerprint), inherited == nil, !quota.canExport(tier: tier()) {
             askForPro(action)
             return nil
         }
-        if let reusable { return reusable }
+        // A file made before the queue took it ("Share to universe" renders it for Ready to travel first) carries the queue's count once it does.
+        if let reusable { return inherited.flatMap { ledger.inheritCount(of: reusable.id, from: $0) } ?? reusable }
         // A full iPhone is told now, with how much to free, never after minutes of work.
         if let missing = StorageSpace.shortfall(forExportOf: estimatedMegabytes(of: take), available: freeSpace()) {
             throw ExportPreflightError.notEnoughSpace(megabytes: missing)

@@ -670,10 +670,11 @@ final class IdeaSuggestionService {
         persist()
     }
 
-    /// "Delete my Cue data": the ideas written for the creator and the taste Cue learned from them go too.
+    /// "Delete my Cue data": the ideas written for the creator, the taste Cue learned from them and their topics' ingredients go too.
     func forgetEverything() {
         clear(signature: currentSignature)
         taste = IdeaTaste()
+        ingredients.eraseAll()
         defaults.removeObject(forKey: DefaultsKey.ideaSuggestions)
     }
 

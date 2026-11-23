@@ -27,7 +27,7 @@ nonisolated enum CaptionTimelineMapping {
     static let shortestShown: TimeInterval = 0.08
 
     /// A video laid over the take whose own voice is captioned (`MediaOverlay.captionsItsVoice`): where it shows, piece by piece.
-    struct Voice {
+    struct Voice: Equatable {
         let mediaID: UUID
         let pieces: [MediaPiece]
     }

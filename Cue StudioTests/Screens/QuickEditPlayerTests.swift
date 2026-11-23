@@ -226,6 +226,41 @@ struct QuickEditPlayerTests {
         player.stop()
     }
 
+    /// A caption line the start handle cuts through moves at every step of the finger: no item is built while it holds the handle,
+    /// one once it lets go (the line where the export shows it).
+    @Test func aHandleHeldOverACaptionBuildsOnceTheFingerLifts() async throws {
+        let editing = CountingTakeEditor(wrapping: TakeEditService())
+        let (player, edit, clip) = try await makePlayer(editing: editing)
+        defer {
+            player.stop()
+            try? FileManager.default.removeItem(at: clip)
+        }
+        var captioned = edit
+        captioned.captions = [CaptionCue(text: "One line under the handle", start: 0.2, end: 2.4)]
+        captioned.showsCaptions = true
+        let first = editing.previewItems
+        player.show(captioned)
+        // The captioned edit's own build (it may wait for the first item's) is done before the finger comes.
+        await Wait.until { editing.previewItems > first }
+        try await Task.sleep(for: .milliseconds(300))
+        var halfway = captioned
+        halfway.timeline.trimStart(to: 0.6)
+        var further = captioned
+        further.timeline.trimStart(to: 1.2)
+        let purpose = EditRenderPurpose.editorPreview(rendersCurveSound: true)
+        // Without the finger, each step is a new item: the line starts where the handle is.
+        #expect(RenderPlan(halfway, purpose: purpose).item != RenderPlan(further, purpose: purpose).item)
+        let before = editing.previewItems
+        player.holdsHandle = true
+        player.show(halfway)
+        player.show(further)
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(editing.previewItems == before)
+        player.holdsHandle = false
+        await Wait.until { editing.previewItems > before && !player.isProcessing }
+        #expect(editing.previewItems == before + 1)
+    }
+
     @Test func removingAPieceRebuildsAndKeepsTheMoment() async throws {
         let (player, edit, clip) = try await makePlayer()
         defer { try? FileManager.default.removeItem(at: clip) }

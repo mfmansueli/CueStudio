@@ -3,6 +3,7 @@
 //  Cue Studio
 //
 
+import Accessibility
 import Foundation
 
 /// Captions: made from what is said in the take (the script, when there is one, only lends its
@@ -296,6 +297,17 @@ extension CaptionsViewModel {
         // A newer request, a stop or a closed editor: this result is no longer wanted.
         guard jobs.isCurrent(request) else { return }
         captionState = state
+        sayWhyThereAreNoCaptions()
+    }
+
+    /// Why there are no captions shows in the panel's status row with nothing else said: VoiceOver hears it.
+    private func sayWhyThereAreNoCaptions() {
+        switch captionState {
+        case .noAudio, .noSpeech, .unavailable, .failed:
+            if let message = captionState.message { AccessibilityNotification.Announcement(message).post() }
+        default:
+            break
+        }
     }
 
     /// Lines from every recording that gave some; when none did, the take's own reason.
@@ -324,6 +336,7 @@ extension CaptionsViewModel {
             case .unavailable(let reason)?: captionState = .unavailable(reason)
             default: captionState = .noSpeech
             }
+            sayWhyThereAreNoCaptions()
             return
         }
         updateFindings { edit in

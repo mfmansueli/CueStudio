@@ -19,6 +19,8 @@ struct ExportFailedCard: View {
             onClose: onClose
         )
         .accessibilityIdentifier("review.exportFailed")
+        // It takes the progress's place with nothing else said: VoiceOver hears it.
+        .onAppear { AccessibilityNotification.Announcement("\(String(localized: "Couldn’t export")). \(failure.line)").post() }
     }
 }
 

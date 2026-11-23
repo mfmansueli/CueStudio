@@ -51,6 +51,16 @@ final class QuickEditPlayer: EditPlayback {
         }
     }
 
+    /// A finger holds a timeline handle (`QuickEditViewModel.handleDrag`). A voice-over whose start the handle trims off, or a caption
+    /// line it cuts through, moves at every step of the finger, and placing them would build a new item at each one; they wait
+    /// for it to lift, so the handle scrubs real frames as it always has, and the preview shows them where the export does after.
+    var holdsHandle = false {
+        didSet {
+            guard oldValue, !holdsHandle, let edit else { return }
+            show(edit)
+        }
+    }
+
     @ObservationIgnored let avPlayer = AVPlayer()
     @ObservationIgnored private let videoURL: URL
     @ObservationIgnored private let editing: TakeEditing
@@ -118,7 +128,8 @@ final class QuickEditPlayer: EditPlayback {
         currentTime = clamped(currentTime)
         applyWindow()
         let key = RenderPlan(edit, purpose: .editorPreview(rendersCurveSound: true)).item
-        if key != itemKey {
+        let waitsForTheFinger = holdsHandle && itemKey?.apartFromWhatHandlesMove == key.apartFromWhatHandlesMove
+        if key != itemKey, !waitsForTheFinger {
             // New pieces: the item on screen can't play them, so it holds still until the new one is
             // in, and a build still running for the old ones is dropped.
             let newPieces = itemKey?.spans != key.spans || itemKey?.sources != key.sources || itemKey?.speeds != key.speeds

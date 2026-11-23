@@ -6,8 +6,12 @@
 import CoreGraphics
 
 nonisolated extension EditedComposition {
-    static func captionOverlays(for edit: TakeEdit, frame: CGSize) -> [FrameOverlay] {
-        let shown = edit.shownCaptions
+    /// The edit's captions drawn on frames of `frame`'s size: `lines` (the drawing's own, `RenderPlan.captions`), or else the
+    /// lines that show in the edit (`TakeEdit.shownCaptions`).
+    static func captionOverlays(
+        for edit: TakeEdit, frame: CGSize, lines: (main: [CaptionCue], second: [CaptionCue])? = nil
+    ) -> [FrameOverlay] {
+        let shown = lines ?? edit.shownCaptions
         if let settings = edit.captionCollection {
             // Translated words aren't timed to the voice: they show whole.
             let animation: CaptionAnimation = if case .translation = edit.captionDisplay { .line } else { edit.captionAnimation }

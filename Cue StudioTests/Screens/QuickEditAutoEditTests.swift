@@ -185,6 +185,20 @@ struct QuickEditAutoEditTests {
         #expect(viewModel.edit.editedDuration == after, "Closing on Before goes back to After")
     }
 
+    /// With the undo history full (60 steps, kept across sessions by the draft), a change after the run still ends Before | After: Before
+    /// would otherwise undo that change instead of the run (QA hunt 23/11/2026).
+    @Test func aChangeAfterTheRunEndsTheCompareEvenWithAFullHistory() async throws {
+        let viewModel = await makeScenario().viewModel
+        for _ in 0..<(EditHistory<EditSnapshot>.limit + 2) { viewModel.document.changeEdit { $0.showsCaptions.toggle() } }
+        #expect(viewModel.document.history.past.count == EditHistory<EditSnapshot>.limit)
+        viewModel.openAutoEdit()
+        viewModel.runAutoEdit()
+        try await waitForResults(viewModel)
+        #expect(viewModel.canCompareAutoEdit)
+        viewModel.document.changeEdit { $0.showsCaptions.toggle() }
+        #expect(!viewModel.canCompareAutoEdit, "Before would undo the change made after the run")
+    }
+
     @Test func reopeningShowsTheLastRun() async throws {
         let viewModel = await makeScenario().viewModel
         viewModel.openAutoEdit()

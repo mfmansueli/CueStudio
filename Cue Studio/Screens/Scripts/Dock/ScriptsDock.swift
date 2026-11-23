@@ -834,6 +834,8 @@ struct ScriptsDock: View {
             showsVoiceInvite = true
             return
         }
+        // Ultra AI picked but unable to write now: why is said, and the card keeps its idea (nothing is taken off before it is written).
+        if starter.turnsAwayUltra() { return }
         IdeaSendTimeline.measure("Takeoff haptic") { HapticPatterns.playTakeoff() }
         guard idea != nil else {
             starter.write(idea: nil, from: places.sendCenter)

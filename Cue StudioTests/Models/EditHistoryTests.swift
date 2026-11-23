@@ -51,6 +51,21 @@ struct EditHistoryTests {
 
     private let start = Date(timeIntervalSince1970: 1_800_000_000)
 
+    /// Where the edit stands keeps counting once the oldest steps go: the step after a full history isn't taken for the one before it.
+    @Test func thePositionKeepsCountingPastTheLimit() {
+        var history = EditHistory<Int>()
+        for value in 0..<(EditHistory<Int>.limit + 5) { history.record(value) }
+        #expect(history.past.count == EditHistory<Int>.limit)
+        let full = history.position
+        history.record(100)
+        #expect(history.past.count == EditHistory<Int>.limit)
+        #expect(history.position == full + 1)
+        _ = history.undo(from: 101)
+        #expect(history.position == full)
+        _ = history.redo(from: 100)
+        #expect(history.position == full + 1)
+    }
+
     @Test func quickChangesOfOneKindAreOneStep() {
         var history = EditHistory<Int>()
         history.record(0, key: "volume", at: start)

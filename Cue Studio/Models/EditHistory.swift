@@ -16,6 +16,10 @@ nonisolated struct EditHistory<State: Codable & Hashable & Sendable>: Codable, H
 
     private(set) var past: [State] = []
     private(set) var future: [State] = []
+    /// Where the edit stands among its steps: one more with each step taken or redone, one less with each undone. Unlike `past.count` it
+    /// keeps counting once the oldest steps go (`limit`), so a step can be told apart from the one before it (Auto edit's Before | After).
+    /// Not saved: it only has to hold for a session.
+    private(set) var position = 0
     /// The kind of the last change and when it was made, to join the next one to it.
     private var lastKey: String?
     private var lastDate: Date?
@@ -24,6 +28,18 @@ nonisolated struct EditHistory<State: Codable & Hashable & Sendable>: Codable, H
 
     private enum CodingKeys: String, CodingKey {
         case past, future
+    }
+
+    /// The same steps, joining the next change the same way: `position` only counts within a session (a draft read back starts again at 0).
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.past == rhs.past && lhs.future == rhs.future && lhs.lastKey == rhs.lastKey && lhs.lastDate == rhs.lastDate
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(past)
+        hasher.combine(future)
+        hasher.combine(lastKey)
+        hasher.combine(lastDate)
     }
 
     /// Remembers the state before a change, unless it continues the last one (same `key`, within
@@ -47,6 +63,7 @@ nonisolated struct EditHistory<State: Codable & Hashable & Sendable>: Codable, H
     mutating func record(_ previous: State) {
         lastKey = nil
         past.append(previous)
+        position += 1
         if past.count > Self.limit { past.removeFirst(past.count - Self.limit) }
         future.removeAll()
     }
@@ -56,6 +73,7 @@ nonisolated struct EditHistory<State: Codable & Hashable & Sendable>: Codable, H
         lastKey = nil
         guard let previous = past.popLast() else { return nil }
         future.append(current)
+        position -= 1
         return previous
     }
 
@@ -64,6 +82,7 @@ nonisolated struct EditHistory<State: Codable & Hashable & Sendable>: Codable, H
         lastKey = nil
         guard let next = future.popLast() else { return nil }
         past.append(current)
+        position += 1
         return next
     }
 

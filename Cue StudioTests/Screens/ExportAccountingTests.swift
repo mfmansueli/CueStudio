@@ -610,6 +610,21 @@ struct ExportAccountingTests {
         #expect(scenario.used == 2)
     }
 
+    /// A take never edited, saved plain, then with captions, then plain again: the captions heard for the second stay on the take as source data
+    /// (`TakeLibraryService.cacheCaptions`), which changes nothing in a file without them, so the third is the first video again.
+    @Test func captionsHeardForATakeNeverEditedLeaveItsPlainVideoTheSameExport() async {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        await scenario.viewModel.save()
+        scenario.viewModel.burnsInCaptions = true
+        await scenario.viewModel.save()
+        #expect(scenario.takes.take(id: scenario.take.id)?.edit?.captions.isEmpty == false, "the captions heard are kept on the take")
+        scenario.viewModel.burnsInCaptions = false
+        await scenario.viewModel.save()
+        #expect(scenario.used == 2)
+        #expect(scenario.exporter.exports.count == 2)
+    }
+
     @Test func changedSettingsNeverReuseStaleOutput() async {
         let scenario = makeScenario()
         defer { scenario.defaults.tearDown() }

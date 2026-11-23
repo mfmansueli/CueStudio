@@ -80,6 +80,8 @@ struct PrompterView: View {
                 )
                 .id(take.id)
                 .transition(.opacity)
+                // The review takes the recorder's place without a push: VoiceOver is told the screen changed (recording has stopped).
+                .onAppear { AccessibilityNotification.ScreenChanged(nil).post() }
             } else {
                 // A navigation stack for the recorder's bar (close, Selfie | Studio, the frame chip or Remote), the system's.
                 NavigationStack {

@@ -88,7 +88,7 @@ extension QuickEditViewModel {
     /// Before | After works while nothing was changed after the run.
     var canCompareAutoEdit: Bool {
         guard let session = autoEdit, let steps = session.stepsAfterRun else { return false }
-        let past = document.history.past.count
+        let past = document.history.position
         return session.showsBefore ? past == steps - 1 && document.canRedo : past == steps
     }
 
@@ -209,7 +209,7 @@ extension QuickEditViewModel {
         }
         changeEdit { $0.autoEdit = record.carrying(earlier) }
         document.endChange(by: .gesture)
-        session.stepsAfterRun = document.history.past.count
+        session.stepsAfterRun = document.history.position
         session.phase = .done
         clips.cleanUpMarks = [:]
         player.seek(to: 0)

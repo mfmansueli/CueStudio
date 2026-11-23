@@ -221,6 +221,47 @@ struct ExportProRulesTests {
         #expect(scenario.used == UsagePolicy.freeExports)
     }
 
+    /// A counted queue that waits (a network left for later, ✕ on a step) covers only its own exports: Save, Share and the editor's Download of
+    /// another edit of the take are another video, which asks for Pro with none left (SHARING.md §1.1, "dentro da fila").
+    @Test func aPausedCountedQueueLeavesAnotherEditsSaveToTheQuota() async throws {
+        let scenario = makeScenario(used: UsagePolicy.freeExports - 1)
+        defer { scenario.defaults.tearDown() }
+        let viewModel = scenario.viewModel
+        let first = try #require(await viewModel.prepare(alsoSavingToPhotos: true))
+        #expect(scenario.used == UsagePolicy.freeExports)
+        // The queue stays stored for the take, as `ShareFlow` gives it, while a network waits.
+        viewModel.queueOperation = { first.operationID }
+        let corrected = TakeEdit(sourceDuration: 25, aspect: .portrait)
+        try scenario.takes.applyEdit(corrected, to: scenario.take.id)
+        #expect(viewModel.doneExportNote(for: corrected)?.tone == .exhausted, "Done says Download needs Pro")
+        await viewModel.save()
+        #expect(viewModel.showsExportReady)
+        #expect(scenario.exporter.exports.count == 1, "nothing made for a video that waits for Pro")
+        #expect(viewModel.savesToPhotos == 0)
+        #expect(scenario.used == UsagePolicy.freeExports)
+    }
+
+    /// The queue started again after an edit (Edit first, then "Yes, share"): Ready to travel's file is made outside the queue, so nothing is
+    /// counted for it there, and the queue takes that same file with its count, with none left and no second render.
+    @Test func aCountedQueueStartedAgainTakesReadyToTravelsFileWithItsCount() async throws {
+        let scenario = makeScenario(used: UsagePolicy.freeExports - 1)
+        defer { scenario.defaults.tearDown() }
+        let viewModel = scenario.viewModel
+        let first = try #require(await viewModel.prepare(alsoSavingToPhotos: true))
+        viewModel.queueOperation = { first.operationID }
+        try scenario.takes.applyEdit(TakeEdit(sourceDuration: 25, aspect: .portrait), to: scenario.take.id)
+        await viewModel.render()
+        let ready = try #require(readyVideo(viewModel))
+        #expect(!viewModel.isCounted(ready))
+        #expect(viewModel.queueStartCostsNothing, "the networks' line says it is already counted")
+        let started = try #require(await viewModel.prepare(alsoSavingToPhotos: true, continuing: first.operationID))
+        #expect(!viewModel.showsExportReady)
+        #expect(started.operationID == ready.operationID)
+        #expect(viewModel.isCounted(started))
+        #expect(scenario.exporter.exports.count == 2)
+        #expect(scenario.used == UsagePolicy.freeExports)
+    }
+
     // MARK: - Done's line
 
     @Test func doneSaysTheLastFreeExportAndNoneLeftOnlyWhenItCosts() async throws {

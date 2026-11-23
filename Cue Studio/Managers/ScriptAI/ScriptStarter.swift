@@ -93,6 +93,22 @@ final class ScriptStarter {
         ideaDraft.engine = engine == .ultra && (!ultraAllowed || ultraUsedUp) ? .apple : engine
     }
 
+    /// Ultra AI is to write but can't now (Google processing not allowed, or no script left): says why, the next idea goes to Apple
+    /// Intelligence, and true. The dock asks before it lets go of its card's idea, so a refused idea stays on the card.
+    func turnsAwayUltra(_ engine: ScriptEngine? = nil) -> Bool {
+        guard (engine ?? ideaDraft.engine) == .ultra else { return false }
+        guard ultraAllowed else {
+            ideaDraft.engine = .apple
+            toast.show(UltraError.consentRequired.localizedDescription, kind: .problem)
+            return true
+        }
+        guard !ultraUsedUp else {
+            showUltraUsedUp()
+            return true
+        }
+        return false
+    }
+
     /// The creator's Ultra AI scripts are used up: on the free plan Cue Pro is offered (it adds its monthly scripts); on Pro the toast says when
     /// more come. The next idea goes to Apple Intelligence.
     func showUltraUsedUp() {
@@ -158,17 +174,7 @@ final class ScriptStarter {
         // Ultra only when it was picked and is still allowed: never as a silent stand-in for Apple Intelligence. An answered comment stays with
         // Apple Intelligence (the dock's choice is for the dock's ideas and Find inspiration's).
         let writesWith: ScriptEngine = (engine ?? ideaDraft.engine) == .ultra && comment == nil ? .ultra : .apple
-        if writesWith == .ultra {
-            guard ultraAllowed else {
-                ideaDraft.engine = .apple
-                toast.show(UltraError.consentRequired.localizedDescription, kind: .problem)
-                return nil
-            }
-            guard !ultraUsedUp else {
-                showUltraUsedUp()
-                return nil
-            }
-        }
+        if writesWith == .ultra, turnsAwayUltra(.ultra) { return nil }
         let request = IdeaSendTimeline.measure("Idea request") {
             factory.request(
                 idea: text, platform: platform ?? (fromDock ? ideaDraft.platform : nil), format: fromDock ? ideaDraft.format : nil,
@@ -213,9 +219,11 @@ final class ScriptStarter {
             from: origin ?? .zero, idea: text, platformName: request.platform.label, engine: request.engine, inYourVoice: request.voice != nil,
             abort: { [weak self] in
                 self?.abort(scriptID, keeping: kept) { [weak self] in
-                    // The same idea (the field's own when it came from the dock: it is still there), the same choices, a new star.
+                    // The same idea (the field's own when it came from the dock: it is still there), the same choices (a card's idea sent
+                    // from the dock keeps the dock's platform and format), a new star.
                     self?.write(
-                        idea: idea, length: length, comment: comment, platform: platform, brief: brief, engine: engine, whenWritten: whenWritten
+                        idea: idea, length: length, comment: comment, platform: platform, brief: brief, engine: engine, fromDock: fromDock,
+                        whenWritten: whenWritten
                     )
                 }
             },

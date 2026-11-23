@@ -19,6 +19,7 @@ struct SetupSummaryPill: View {
     var showsSource = true
     let action: () -> Void
     @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 
     var body: some View {
         Button(action: action) {
@@ -28,6 +29,13 @@ struct SetupSummaryPill: View {
                         .foregroundStyle(Palette.accText)
                     Text("·")
                         .foregroundStyle(Palette.ink3)
+                }
+                // Without room for the source's name, its yellow says the setup isn't the creator's own; with Differentiate Without
+                // Color on, a symbol says it too.
+                if differentiateWithoutColor, !showsSource, source != .creatorSetup {
+                    Image(systemName: source == .thisTake ? "slider.horizontal.3" : "sparkles")
+                        .foregroundStyle(Palette.accText)
+                        .accessibilityHidden(true)
                 }
                 Text(summary)
                     .foregroundStyle(showsSource || source == .creatorSetup ? Palette.ink : Palette.accText)
