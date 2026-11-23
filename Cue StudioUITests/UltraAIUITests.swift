@@ -99,7 +99,7 @@ final class UltraAIUITests: XCTestCase {
     /// word for word (App Review 5.1.2(i)); the consent stays one line.
     func testPrivacyHasEverythingUltraAISends() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra", "-uiTestUltraAllowed"])
-        let settings = app.cueTabBar.buttons["Settings"]
+        let settings = app.cueTabs["Settings"]
         XCTAssertTrue(settings.exists(within: 10))
         settings.tap()
         let privacy = app.element("settings.privacy")
@@ -233,7 +233,7 @@ final class UltraAIUITests: XCTestCase {
     /// the switch is off afterwards, and picking Ultra AI again asks first.
     func testDeletingMyDataAsksForUltraAgain() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra", "-uiTestUltraAllowed"])
-        let settings = app.cueTabBar.buttons["Settings"]
+        let settings = app.cueTabs["Settings"]
         XCTAssertTrue(settings.exists(within: 15))
         settings.tap()
         let privacy = app.element("settings.privacy")
@@ -250,7 +250,7 @@ final class UltraAIUITests: XCTestCase {
         app.buttons["privacy.confirmDelete"].firstMatch.tap()
         app.scroll(to: ultraSwitch)
         XCTAssertTrue(ultraSwitch.matches(NSPredicate(format: "value == '0'"), within: 5), "Ultra AI is still allowed after deleting the data")
-        app.cueTabBar.buttons["Scripts"].tap()
+        app.cueTabs["Scripts"].tap()
         pickUltra(app)
         XCTAssertTrue(app.element("ultra.consent").exists(within: 5), "Ultra AI was picked without asking again")
     }
@@ -309,7 +309,7 @@ final class UltraAIUITests: XCTestCase {
         // Settings from a fresh launch: the sheet's own scroll can take a swipe meant to close it.
         app.terminate()
         app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra", "-uiTestUltraAllowed"])
-        let settings = app.cueTabBar.buttons["Settings"]
+        let settings = app.cueTabs["Settings"]
         XCTAssertTrue(settings.exists(within: 10))
         settings.tap()
         let privacy = app.element("settings.privacy")
@@ -323,7 +323,7 @@ final class UltraAIUITests: XCTestCase {
     /// lab was made when an empty view appeared, which never happens).
     func testTheLabOpensAndGivesTheFreeScriptsBack() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra", "-uiTestUltraAllowed", "-uiTestUltraScriptsLeft", "0"])
-        let settings = app.cueTabBar.buttons["Settings"]
+        let settings = app.cueTabs["Settings"]
         XCTAssertTrue(settings.exists(within: 10))
         settings.tap()
         let privacy = app.element("settings.privacy")
@@ -351,7 +351,7 @@ final class UltraAIUITests: XCTestCase {
             try app.debugDescription.write(to: folder.appending(path: "\(name).txt"), atomically: true, encoding: .utf8)
         }
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra", "-uiTestUltraAllowed"])
-        let settings = app.cueTabBar.buttons["Settings"]
+        let settings = app.cueTabs["Settings"]
         XCTAssertTrue(settings.exists(within: 10))
         settings.tap()
         let privacy = app.element("settings.privacy")
@@ -415,7 +415,7 @@ final class UltraAIUITests: XCTestCase {
         try shot(app, "ultra_fit_03_nudge")
         app.terminate()
         app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra", "-uiTestUltraAllowed"])
-        let settings = app.cueTabBar.buttons["Settings"]
+        let settings = app.cueTabs["Settings"]
         XCTAssertTrue(settings.exists(within: 10))
         settings.tap()
         let privacy = app.element("settings.privacy")
@@ -485,7 +485,7 @@ final class UltraAIUITests: XCTestCase {
         XCTAssertTrue(app.buttons["inspiration.writeUltra"].matches(NSPredicate(format: "label CONTAINS %@", "3 free"), within: 5))
         try shot(app, "ultra_10_inspiration-invite")
         app.swipeDown(velocity: .fast)
-        let profile = app.cueTabBar.buttons["Profile"]
+        let profile = app.cueTabs["Profile"]
         XCTAssertTrue(profile.exists(within: 10))
         profile.tap()
         XCTAssertTrue(app.element("profile.ultraAllowance").exists(within: 5))

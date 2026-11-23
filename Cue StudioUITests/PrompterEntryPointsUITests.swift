@@ -14,8 +14,8 @@ final class PrompterEntryPointsUITests: XCTestCase {
 
     func testTheCameraButtonOpensSelfieWithTheScriptYouPick() throws {
         let app = CueApp.launch(seeded: true)
-        XCTAssertTrue(app.tabBars.buttons["Record"].exists(within: 15))
-        app.tabBars.buttons["Record"].tap()
+        XCTAssertTrue(app.cueTabs["Record"].exists(within: 15))
+        app.cueTabs["Record"].tap()
         let recent = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'startRecording.recent.'")).firstMatch
         XCTAssertTrue(recent.exists(within: 5))
         recent.tap()
@@ -24,8 +24,8 @@ final class PrompterEntryPointsUITests: XCTestCase {
 
     func testTheCameraButtonWithoutAScriptOpensTheSameSelfie() throws {
         let app = CueApp.launch(seeded: true)
-        XCTAssertTrue(app.tabBars.buttons["Record"].exists(within: 15))
-        app.tabBars.buttons["Record"].tap()
+        XCTAssertTrue(app.cueTabs["Record"].exists(within: 15))
+        app.cueTabs["Record"].tap()
         let skip = app.buttons["startRecording.skip"]
         XCTAssertTrue(skip.exists(within: 5))
         skip.tap()
@@ -45,7 +45,7 @@ final class PrompterEntryPointsUITests: XCTestCase {
         let app = CueApp.launch(seeded: true)
         app.scriptRow(Self.ready).press(forDuration: 1.2)
         // The tab bar has a "Record" too: the menu's is the one above it.
-        let tabBar = app.tabBars.firstMatch
+        let tabBar = app.cueTabBar
         XCTAssertTrue(app.buttons["Studio mode"].exists(within: 5), "The row's menu didn't open")
         let record = app.buttons.matching(identifier: "Record").allElementsBoundByIndex.first { !$0.frame.intersects(tabBar.frame) }
         try XCTUnwrap(record).tap()

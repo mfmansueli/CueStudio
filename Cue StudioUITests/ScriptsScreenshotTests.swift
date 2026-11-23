@@ -95,8 +95,8 @@ final class ScriptsScreenshotTests: XCTestCase {
             sleep(1)
             try app.screenshot().pngRepresentation.write(to: directory.appending(path: "dark-\(name).png"))
         }
-        XCTAssertTrue(app.cueTabBar.buttons["Profile"].exists(within: 15))
-        app.cueTabBar.buttons["Profile"].tap()
+        XCTAssertTrue(app.cueTabs["Profile"].exists(within: 15))
+        app.cueTabs["Profile"].tap()
         XCTAssertTrue(app.buttons["profile.setUpVoiceButton"].exists(within: 5))
         try capture("20-profile-new")
         app.buttons["profile.setUpVoiceButton"].tap()
@@ -112,10 +112,10 @@ final class ScriptsScreenshotTests: XCTestCase {
         app.buttons["voiceSetup.saveButton"].tap()
         XCTAssertTrue(app.buttons["profile.editVoice"].exists(within: 5))
         try capture("22-profile-voice")
-        app.cueTabBar.buttons["Scripts"].tap()
+        app.cueTabs["Scripts"].tap()
         XCTAssertTrue(app.buttons["ideaCard.voiceChip"].exists(within: 5))
         try capture("22b-scripts-voice-chip")
-        app.cueTabBar.buttons["Profile"].tap()
+        app.cueTabs["Profile"].tap()
         let upgrade = app.buttons["profile.upgradeButton"]
         for _ in 0..<8 where !(upgrade.exists && upgrade.isHittable) { app.swipeUp() }
         try capture("20b-profile-plan")
@@ -123,7 +123,7 @@ final class ScriptsScreenshotTests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["paywall.benefits"].firstMatch.exists(within: 8))
         try capture("21-paywall")
         app.buttons["paywall.closeButton"].tap()
-        app.cueTabBar.buttons["Settings"].tap()
+        app.cueTabs["Settings"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["settings.recording"].exists(within: 5))
         try capture("23-settings")
         app.descendants(matching: .any)["settings.recording"].firstMatch.tap()

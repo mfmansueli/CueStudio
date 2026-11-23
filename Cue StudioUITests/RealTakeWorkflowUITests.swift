@@ -28,7 +28,7 @@ final class RealTakeWorkflowUITests: XCTestCase {
         let flow = CreatorWorkflow("real-take", app: app)
 
         flow.step("Takes › the newest take › Edit")
-        let takes = app.cueTabBar.buttons["Takes"]
+        let takes = app.cueTabs["Takes"]
         XCTAssertTrue(takes.exists(within: 20))
         takes.tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.'")).firstMatch

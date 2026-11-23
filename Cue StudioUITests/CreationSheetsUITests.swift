@@ -30,7 +30,7 @@ final class CreationSheetsUITests: XCTestCase {
     /// From Start recording, "New script" is that sheet and doesn't offer recording without a script again.
     func testNewScriptFromStartRecordingDoesNotRepeatFreestyle() {
         let app = CueApp.launch(seeded: true)
-        app.cueTabBar.buttons.element(boundBy: 2).tap()
+        app.cueTabs.element(boundBy: 2).tap()
         let newScript = app.element("startRecording.newScript")
         XCTAssertTrue(newScript.exists(within: 5))
         newScript.tap()

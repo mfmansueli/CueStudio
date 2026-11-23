@@ -133,7 +133,7 @@ final class YourUniverseUITests: XCTestCase {
 
     private func openUniverse(_ data: String, seeded: Bool = false) -> XCUIApplication {
         let app = CueApp.launch(seeded: seeded, extraArguments: ["-uiTestUniverse", data])
-        let tab = app.cueTabBar.buttons["Profile"]
+        let tab = app.cueTabs["Profile"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
         let link = app.element("profile.universeLink")

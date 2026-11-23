@@ -124,7 +124,7 @@ final class RecorderCaptureTests: XCTestCase {
     func testSettingsProAndResetRows() throws {
         guard ProcessInfo.processInfo.environment["CUE_FIDELITY_DIR"] != nil else { throw XCTSkip("Set TEST_RUNNER_CUE_FIDELITY_DIR to capture") }
         let app = CueApp.launch(seeded: true)
-        let settings = app.cueTabBar.buttons["Settings"]
+        let settings = app.cueTabs["Settings"]
         XCTAssertTrue(settings.exists(within: 15))
         settings.tap()
         XCTAssertTrue(app.navigationBars["Settings"].exists(within: 5))

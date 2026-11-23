@@ -23,7 +23,7 @@ final class FidelityCaptureTests: XCTestCase {
     func test3_Scripts() throws {
         _ = try requireFolder()
         let app = CueApp.launch(seeded: true)
-        XCTAssertTrue(app.cueTabBar.buttons["Scripts"].exists(within: 15))
+        XCTAssertTrue(app.cueTabs["Scripts"].exists(within: 15))
         try shot(app, "3.2")
         app.buttons["scripts.newButton"].tap()
         try shot(app, "3.5")
@@ -41,7 +41,7 @@ final class FidelityCaptureTests: XCTestCase {
     func test9_Profile() throws {
         _ = try requireFolder()
         let app = CueApp.launch(seeded: true)
-        let tab = app.cueTabBar.buttons["Profile"]
+        let tab = app.cueTabs["Profile"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
         XCTAssertTrue(app.element("profile.creatorCard").exists(within: 5))

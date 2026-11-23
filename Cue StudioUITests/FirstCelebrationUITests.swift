@@ -38,10 +38,10 @@ final class FirstCelebrationUITests: XCTestCase {
             XCTAssertTrue(close.waitForHittable(timeout: 5), "a screen covers the camera after the send-off")
             close.tap()
         }
-        XCTAssertTrue(app.cueTabBar.buttons["Profile"].isSelected, "See your universe goes to Profile")
-        XCTAssertTrue(app.cueTabBar.buttons["Takes"].waitForHittable(timeout: 5), "a screen covers Profile after the send-off")
+        XCTAssertTrue(app.cueTabs["Profile"].isSelected, "See your universe goes to Profile")
+        XCTAssertTrue(app.cueTabs["Takes"].waitForHittable(timeout: 5), "a screen covers Profile after the send-off")
         // The send-off told the star: Takes doesn't light it again.
-        app.cueTabBar.buttons["Takes"].tap()
+        app.cueTabs["Takes"].tap()
         let card = firstVideoCard(app)
         XCTAssertTrue(card.exists(within: 10))
         XCTAssertFalse(card.label.contains("First star"), card.label)
@@ -57,7 +57,7 @@ final class FirstCelebrationUITests: XCTestCase {
         let close = app.buttons["prompter.closeButton"]
         XCTAssertTrue(close.exists(within: 10), "back to the camera")
         close.tap()
-        let takes = app.cueTabBar.buttons["Takes"]
+        let takes = app.cueTabs["Takes"]
         XCTAssertTrue(takes.waitForHittable(timeout: 5), "a screen covers the library after the camera")
         takes.tap()
         let card = firstVideoCard(app)
@@ -65,8 +65,8 @@ final class FirstCelebrationUITests: XCTestCase {
         XCTAssertTrue(card.matches(NSPredicate(format: "label CONTAINS 'First star'"), within: 5), "lit on the video's card: \(card.label)")
 
         // Another tab and back: the star stays on its card (told once; `TakesFirstStarTests` covers that it never lights again).
-        app.cueTabBar.buttons["Scripts"].tap()
-        app.cueTabBar.buttons["Takes"].tap()
+        app.cueTabs["Scripts"].tap()
+        app.cueTabs["Takes"].tap()
         XCTAssertTrue(firstVideoCard(app).label.contains("First star"))
     }
 

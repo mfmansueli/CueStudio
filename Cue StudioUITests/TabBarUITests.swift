@@ -15,16 +15,16 @@ final class TabBarUITests: XCTestCase {
 
     func testEachTabIsSelectedAndTheBarIsTheSystemsOwn() throws {
         let app = CueApp.launch(seeded: true)
-        XCTAssertTrue(app.tabBars.firstMatch.exists(within: 15), "The native tab bar isn't there")
+        XCTAssertTrue(app.cueTabBar.exists(within: 15), "The native tab bar isn't there")
         let folder = ProcessInfo.processInfo.environment["CUE_SCREENSHOT_DIR"]
 
         for name in tabs {
-            let tab = app.tabBars.buttons[name]
+            let tab = app.cueTabs[name]
             XCTAssertTrue(tab.exists(within: 5), "No \(name) tab")
             tab.tap()
             XCTAssertTrue(tab.isSelected, "\(name) isn't selected after a tap")
             for other in tabs where other != name {
-                XCTAssertFalse(app.tabBars.buttons[other].isSelected, "\(other) is selected with \(name)")
+                XCTAssertFalse(app.cueTabs[other].isSelected, "\(other) is selected with \(name)")
             }
             if let folder {
                 sleep(1)
@@ -39,7 +39,7 @@ final class TabBarUITests: XCTestCase {
     /// that drew it back under `.onScrollDown`; the drawn-back bar keeps its frame but leaves one "Collapsed" button.
     func testTheBarStaysWholeWhileAListScrolls() {
         let app = CueApp.launch(seeded: true)
-        let takes = app.tabBars.buttons["Takes"]
+        let takes = app.cueTabs["Takes"]
         XCTAssertTrue(takes.exists(within: 15))
         takes.tap()
         XCTAssertTrue(app.descendants(matching: .any)["takes.pipeline"].firstMatch.exists(within: 5), "Takes isn't up")
@@ -48,9 +48,9 @@ final class TabBarUITests: XCTestCase {
         // Give the bar the moment it would take to draw back, then look.
         sleep(1)
 
-        XCTAssertEqual(app.tabBars.buttons.count, 5, "The tab bar drew back while the list scrolled")
+        XCTAssertEqual(app.cueTabs.count, 5, "The tab bar drew back while the list scrolled")
         for name in tabs + ["Record"] {
-            XCTAssertTrue(app.tabBars.buttons[name].isHittable, "\(name) is out of reach after scrolling")
+            XCTAssertTrue(app.cueTabs[name].isHittable, "\(name) is out of reach after scrolling")
         }
     }
 }

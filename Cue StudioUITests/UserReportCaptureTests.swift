@@ -66,7 +66,7 @@ final class UserReportCaptureTests: XCTestCase {
 
     func testProfileEmptyPreviewAndVoicePage() throws {
         let app = CueApp.launch(seeded: true)
-        let tab = app.cueTabBar.buttons["Profile"]
+        let tab = app.cueTabs["Profile"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
         sleep(2)
@@ -114,7 +114,7 @@ final class UserReportCaptureTests: XCTestCase {
 
     func testProfileOfANewAccount() throws {
         let app = CueApp.launch(seeded: false, extraArguments: ["-uiTestUniverse", "newAccount"])
-        let tab = app.cueTabBar.buttons["Profile"]
+        let tab = app.cueTabs["Profile"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
         sleep(2)

@@ -293,7 +293,7 @@ final class ButtonPromisesUITests: XCTestCase {
     }
 
     private func goToTab(_ app: XCUIApplication, _ name: String) {
-        let tab = app.cueTabBar.buttons[name]
+        let tab = app.cueTabs[name]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
     }

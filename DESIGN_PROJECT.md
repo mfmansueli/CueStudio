@@ -4160,7 +4160,9 @@ AI.", "Your 3 free scripts are written. Cue Pro adds 30 a month.", §12); no Pro
 
 **Convite** (`UltraInviteService`, `UltraInviteCard`; pedido do dono, 29/10/2026): a partir da **segunda vez** que o criador usa a IA (conta um roteiro que o
 Apple Intelligence escreveu e uma visita ao Find inspiration com o Apple Intelligence), os lugares onde a IA escreve apresentam a Ultra AI com os 3
-grátis: no **dock**, uma linha violeta sob o campo ("✦ Meet Ultra AI · 3 free scripts", **Try it**, ×), escondida enquanto o campo está aberto; no **Find
+grátis. Num aparelho que **não roda o Apple Intelligence** (iPhone 15 ou anterior, iPad antigo), esse uso nunca chega e a Ultra AI é a única IA que o Cue
+oferece: o convite vale **desde a primeira visita** (`UltraInviteService.appleCantRunHere`); a chave do Cue desligada não conta (o criador escolheu sem IA).
+Onde aparece: no **dock**, uma linha violeta sob o campo ("✦ Meet Ultra AI · 3 free scripts", **Try it**, ×), escondida enquanto o campo está aberto; no **Find
 inspiration**, nenhum cartão (ele empurrava a ideia para baixo das ações; dono, 30/10/2026): a própria ação da folha diz **✦ Draft with Ultra AI · 3 free**
 (escreve aquela ideia, passando pela permissão), e volta a "✦ Draft with Ultra AI" quando o convite se encerra; no **My Cue Voice**, um cartão
 sob a voz ("Your voice, with Ultra AI", **Try Ultra AI free**; ao permitir, a próxima ideia vai para a Ultra AI e o toast diz "Ultra AI writes your next

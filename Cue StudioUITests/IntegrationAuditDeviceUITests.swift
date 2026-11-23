@@ -67,7 +67,7 @@ final class IntegrationAuditDeviceUITests: XCTestCase {
         let cancel = app.alerts.buttons["Cancel export"]
         XCTAssertTrue(cancel.exists(within: 5))
         cancel.tap()
-        XCTAssertTrue(app.cueTabBar.buttons["Takes"].exists(within: 10), "Cancel export didn't leave the review")
+        XCTAssertTrue(app.cueTabs["Takes"].exists(within: 10), "Cancel export didn't leave the review")
         sleep(8)
         XCTAssertFalse(app.descendants(matching: .any)["shareFlow.start"].exists, "A cancelled export was delivered")
         XCTAssertFalse(app.descendants(matching: .any)["ready.sheet"].exists, "A cancelled export was delivered")

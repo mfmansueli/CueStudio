@@ -108,11 +108,11 @@ final class ProfileUITests: XCTestCase {
         let saved = goals.value as? String
         app.buttons["editProfile.doneButton"].tap()
         // Settings has none of them.
-        app.cueTabBar.buttons["Settings"].tap()
+        app.cueTabs["Settings"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["settings.recording"].exists(within: 10))
         XCTAssertFalse(app.switches["profile.monetizationGoalsToggle"].exists)
         // Back on the Profile tab, Edit Profile shows the value kept.
-        app.cueTabBar.buttons["Profile"].tap()
+        app.cueTabs["Profile"].tap()
         app.descendants(matching: .any)["profile.creatorCard"].firstMatch.tap()
         let again = app.switches["profile.monetizationGoalsToggle"]
         app.scroll(to: again)
@@ -134,7 +134,7 @@ final class ProfileUITests: XCTestCase {
     /// opened and left): two pictures of its card, 1.5 s apart, differ.
     func testTheMiniUniverseMovesAsSoonAsTheProfileOpens() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUniverse", "sample"])
-        app.cueTabBar.buttons["Profile"].tap()
+        app.cueTabs["Profile"].tap()
         let card = app.descendants(matching: .any)["profile.universeLink"].firstMatch
         XCTAssertTrue(card.exists(within: 5))
         sleep(1)
@@ -236,7 +236,7 @@ final class ProfileUITests: XCTestCase {
 
     func testProPlanHidesTheUpgrade() {
         let app = CueApp.launch(seeded: true, pro: true)
-        app.cueTabBar.buttons["Profile"].tap()
+        app.cueTabs["Profile"].tap()
         let pro = app.staticTexts["Cue Pro"]
         app.scroll(to: pro)
         XCTAssertFalse(app.buttons["profile.upgradeButton"].exists)
@@ -246,7 +246,7 @@ final class ProfileUITests: XCTestCase {
 
     private func openProfile(animations: Bool = false) -> XCUIApplication {
         let app = CueApp.launch(seeded: true, animations: animations)
-        let tab = app.cueTabBar.buttons["Profile"]
+        let tab = app.cueTabs["Profile"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
         return app

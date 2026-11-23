@@ -50,7 +50,7 @@ final class RealScriptDurationDeviceUITests: XCTestCase {
         if policy == "informative" { arguments.append("-uiTestInformativeDuration") }
         let app = CueApp.launch(seeded: true, pro: true, ai: .appleIntelligence, appLanguage: "en", extraArguments: arguments)
         if app.pageBackButton.exists(within: 3) { app.pageBackButton.tap() }
-        let scripts = app.cueTabBar.buttons["Scripts"]
+        let scripts = app.cueTabs["Scripts"]
         if scripts.exists { scripts.tap() }
         return app
     }

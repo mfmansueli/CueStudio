@@ -65,7 +65,7 @@ final class PersonalizeUITests: XCTestCase {
     }
 
     private func openPersonalize(_ app: XCUIApplication) {
-        app.cueTabBar.buttons["Settings"].tap()
+        app.cueTabs["Settings"].tap()
         let row = app.element("settings.personalize")
         for _ in 0..<4 where !(row.exists && row.isHittable) { app.swipeUp() }
         row.tap()

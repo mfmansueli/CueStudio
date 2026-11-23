@@ -24,7 +24,7 @@ final class BackgroundExportDeviceUITests: XCTestCase {
         }
         let app = XCUIApplication()
         app.launch()
-        let takes = app.cueTabBar.buttons["Takes"]
+        let takes = app.cueTabs["Takes"]
         XCTAssertTrue(takes.exists(within: 20))
         takes.tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.'")).firstMatch
@@ -77,7 +77,7 @@ final class BackgroundExportDeviceUITests: XCTestCase {
             throw XCTSkip("Device measurement: TEST_RUNNER_CUE_BACKGROUND_EXPORT=1")
         }
         let app = CueApp.launch(seeded: true, sampleVideo: true, extraArguments: ["-uiTestLongTake", "\(seconds)"] + arguments)
-        let takes = app.cueTabBar.buttons["Takes"]
+        let takes = app.cueTabs["Takes"]
         XCTAssertTrue(takes.exists(within: 120), "The long take wasn't written in time")
         takes.tap()
         let row = app.takeRow()

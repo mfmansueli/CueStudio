@@ -51,12 +51,12 @@ final class AccessibilityAuditUITests: XCTestCase {
 
     func testTakesProfileAndThePaywall() throws {
         let app = CueApp.launch(seeded: true, sampleVideo: true)
-        let takes = app.cueTabBar.buttons["Takes"]
+        let takes = app.cueTabs["Takes"]
         XCTAssertTrue(takes.exists(within: 15))
         takes.tap()
         XCTAssertTrue(app.takeRow().exists(within: 8))
         var found = try audit(app, "Takes")
-        app.cueTabBar.buttons["Profile"].tap()
+        app.cueTabs["Profile"].tap()
         let upgrade = app.buttons["profile.upgradeButton"]
         XCTAssertTrue(upgrade.exists(within: 8))
         found += try audit(app, "Profile")
@@ -71,7 +71,7 @@ final class AccessibilityAuditUITests: XCTestCase {
 
     func testSettings() throws {
         let app = CueApp.launch(seeded: true)
-        let settings = app.cueTabBar.buttons["Settings"]
+        let settings = app.cueTabs["Settings"]
         XCTAssertTrue(settings.exists(within: 15))
         settings.tap()
         XCTAssertTrue(app.descendants(matching: .any)["settings.recording"].firstMatch.exists(within: 8))

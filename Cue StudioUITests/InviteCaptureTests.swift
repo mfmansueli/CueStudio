@@ -95,7 +95,7 @@ final class InviteCaptureTests: XCTestCase {
     }
 
     private func profile(_ app: XCUIApplication) {
-        let tab = app.cueTabBar.buttons["Profile"]
+        let tab = app.cueTabs["Profile"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
         let row = app.buttons["profile.inviteRow"]

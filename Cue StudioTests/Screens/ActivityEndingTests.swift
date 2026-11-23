@@ -39,7 +39,7 @@ struct ActivityEndingTests {
         let (ending, results) = make(closesOnReturn: false)
         await leaveCue(ending)
         ending.finish(activityType: "com.burbn.instagram.shareextension", completed: false, error: nil)
-        #expect(results() == [.wentToAnotherApp(activityType: nil)])
+        #expect(results() == [.wentToAnotherApp(activityType: "com.burbn.instagram.shareextension")])
     }
 
     @Test func comingBackEndsASheetThatClosesOnReturn() async {

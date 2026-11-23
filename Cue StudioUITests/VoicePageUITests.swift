@@ -224,7 +224,7 @@ final class VoicePageUITests: XCTestCase {
     /// subtopics before the list of themes (the owner, 03/11/2026).
     func testAfterTheFirstFlightTheSetupAsksTheKindThenWhatInsideEachTheme() {
         let app = CueApp.launch(seeded: true, ai: .stub, extraArguments: ["-uiTestTopics", "food"])
-        let tab = app.cueTabBar.buttons["Profile"]
+        let tab = app.cueTabs["Profile"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
         app.buttons["profile.setUpVoiceButton"].tap()
@@ -246,7 +246,7 @@ final class VoicePageUITests: XCTestCase {
 
     func testTheTipOnScriptsAsksOneQuestionAtATime() {
         let app = setUpVoice(extraArguments: ["-uiTestVoiceTip"])
-        app.cueTabBar.buttons["Scripts"].tap()
+        app.cueTabs["Scripts"].tap()
         // The first export pulled where they post forward: a closed list, answered with one tap on the tip.
         // TipKit names every control inside a tip "TipView": the answer is found by its words, inside the tip.
         let tiktok = app.element("voice.tip").buttons["TikTok"]
@@ -281,7 +281,7 @@ final class VoicePageUITests: XCTestCase {
     /// Profile with the four setup questions answered (the minimum voice).
     private func setUpVoice(ai: CueApp.AIMode = .stub, animations: Bool = false, extraArguments: [String] = []) -> XCUIApplication {
         let app = CueApp.launch(seeded: true, ai: ai, animations: animations, extraArguments: extraArguments)
-        let tab = app.cueTabBar.buttons["Profile"]
+        let tab = app.cueTabs["Profile"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
         let setUp = app.buttons["profile.setUpVoiceButton"]
@@ -308,7 +308,7 @@ final class VoicePageUITests: XCTestCase {
 
     /// The setup's second step, how scripts talk about the creator (right after the kind of creator, skipped here).
     private func openIAm(_ app: XCUIApplication) {
-        let tab = app.cueTabBar.buttons["Profile"]
+        let tab = app.cueTabs["Profile"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
         app.buttons["profile.setUpVoiceButton"].tap()

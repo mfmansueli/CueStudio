@@ -118,6 +118,23 @@ struct UltraAllowanceTests {
         #expect(invite.isDue)
     }
 
+    /// A device that can't run Apple Intelligence never uses it: Ultra AI, the only AI Cue can offer there, is invited from the first visit,
+    /// and closing it still closes it.
+    @Test func theInvitationIsDueFromTheStartWhereAppleIntelligenceCantRun() {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let invite = UltraInviteService(defaults: defaults.defaults)
+        invite.appleCantRunHere = { true }
+        #expect(invite.isDue)
+        invite.close()
+        #expect(!invite.isDue)
+        let other = TestDefaults()
+        defer { other.tearDown() }
+        let capable = UltraInviteService(defaults: other.defaults)
+        capable.appleCantRunHere = { false }
+        #expect(!capable.isDue)
+    }
+
     @Test func theInvitationShowsOnlyWhereUltraIsOfferedNotAllowedAndWithScriptsLeft() {
         let defaults = TestDefaults()
         defer { defaults.tearDown() }

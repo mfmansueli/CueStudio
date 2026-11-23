@@ -147,8 +147,8 @@ final class WritingImportUITests: XCTestCase {
     private func openImport(_ app: XCUIApplication) {
         // Profile is the one before the last tab (Scripts, Takes, Record, Profile, Settings), whatever language its name is in.
         XCTAssertTrue(app.cueTabBar.exists(within: 15))
-        let tabs = app.cueTabBar.buttons.allElementsBoundByIndex
-        let tab = tabs.count >= 2 ? tabs[tabs.count - 2] : app.cueTabBar.buttons["Profile"]
+        let tabs = app.cueTabs.allElementsBoundByIndex
+        let tab = tabs.count >= 2 ? tabs[tabs.count - 2] : app.cueTabs["Profile"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
         let setUp = app.buttons["profile.setUpVoiceButton"]
