@@ -104,7 +104,7 @@ struct QuickEditView: View {
         .onChange(of: services.fontPacks.generation) { viewModel.fontPacksChanged() }
         // Paused on a picked item that a Motion hides in its way in or out, the preview shows it whole (`PreviewMotionHold`).
         .onChange(of: viewModel.overlays.previewHold, initial: true) { viewModel.overlays.holdPickedWhole() }
-        .sheet(item: $viewModel.sheet) { sheet in
+        .cueSheet(item: $viewModel.sheet) { sheet in
             switch sheet {
             case .music: AddMusicSheet(viewModel: viewModel)
             case .soundEffects: AddMusicSheet(viewModel: viewModel, opensOn: .effects)
@@ -137,21 +137,21 @@ struct QuickEditView: View {
         }
         .background {
             // Replace with a longer video: which part fills the place.
-            Color.clear.sheet(item: Binding(get: { viewModel.session.partChoice }, set: { viewModel.session.partChoice = $0 })) { choice in
+            Color.clear.cueSheet(item: Binding(get: { viewModel.session.partChoice }, set: { viewModel.session.partChoice = $0 })) { choice in
                 MediaPartSheet(viewModel: viewModel, choice: choice)
             }
         }
         .background {
             // Templates › Brand: which parts of a kit go on, and a kit made or changed.
-            Color.clear.sheet(item: Bindable(viewModel.brand).kitToApply) { kit in
+            Color.clear.cueSheet(item: Bindable(viewModel.brand).kitToApply) { kit in
                 BrandKitApplySheet(viewModel: viewModel, kit: kit)
                     .environment(\.brandColors, viewModel.edit.brandKit?.colors ?? [])
             }
-            Color.clear.sheet(item: Bindable(viewModel.brand).kitBeingEdited) { kit in
+            Color.clear.cueSheet(item: Bindable(viewModel.brand).kitBeingEdited) { kit in
                 BrandKitEditorSheet(viewModel: viewModel, kit: kit)
             }
             // Templates: the one tried on, with what it changes and keeps.
-            Color.clear.sheet(isPresented: Binding(get: { viewModel.templateTrial != nil }, set: { if !$0 { viewModel.dropVideoTemplate() } })) {
+            Color.clear.cueSheet(isPresented: Binding(get: { viewModel.templateTrial != nil }, set: { if !$0 { viewModel.dropVideoTemplate() } })) {
                 if let trial = viewModel.templateTrial { TemplateTrialSheet(viewModel: viewModel, trial: trial) }
             }
         }
@@ -205,13 +205,13 @@ struct QuickEditView: View {
         } message: {
             Text("Undo brings them back.")
         }
-        .sheet(isPresented: Bindable(viewModel.captions).showsTranslation) {
+        .cueSheet(isPresented: Bindable(viewModel.captions).showsTranslation) {
             CaptionTranslationSheet(viewModel: viewModel)
         }
-        .sheet(isPresented: Bindable(viewModel.look).showsPasteLook) {
+        .cueSheet(isPresented: Bindable(viewModel.look).showsPasteLook) {
             PasteLookSheet(viewModel: viewModel)
         }
-        .fullScreenCover(item: Bindable(viewModel.cover).coverStudio) { studio in
+        .cueFullScreenCover(item: Bindable(viewModel.cover).coverStudio) { studio in
             CoverStudioView(
                 viewModel: studio, frameRate: Double(viewModel.take.frameRate.rawValue),
                 onDone: { viewModel.cover.finishCoverStudio($0) }, onCancel: { viewModel.cover.cancelCoverStudio($0) }
@@ -256,7 +256,7 @@ struct QuickEditView: View {
             }
             .animation(reduceMotion ? nil : .easeOut(duration: 0.35), value: viewModel.source == .loading)
             .modifier(EditorToastHost())
-            .sheet(isPresented: sheetPanelBinding(layout)) {
+            .cueSheet(isPresented: sheetPanelBinding(layout)) {
                 if let panel = viewModel.panel, case .sheet(let medium, let large) = layout.panelPresentation {
                     EditorPanelView(viewModel: viewModel, panel: panel)
                         .environment(\.editorHeightClass, layout.heightClass)

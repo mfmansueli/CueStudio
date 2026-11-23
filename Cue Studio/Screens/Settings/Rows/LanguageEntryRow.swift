@@ -27,8 +27,9 @@ struct LanguageEntryRow: View {
     private var content: some View {
         switch entry {
         case .appLanguage:
+            // Cue's own page (Settings › Cue › Language), which a Mac doesn't have: the row isn't there (`SettingsEntry.isOffered`).
             Button {
-                openURL.openAppSettings()
+                if let page = AppSettingsLink.appPage { openURL(page) }
             } label: {
                 HStack(spacing: 12) {
                     Text(entry.title).foregroundStyle(Palette.ink)

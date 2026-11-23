@@ -3,7 +3,7 @@
 //  Cue Studio
 //
 
-import UIKit
+import Foundation
 
 /// What the creator is told after setting a reminder, the same from every place that sets one. "Reminder set" only when the system accepted
 /// it; with notifications off it says the reminder is kept in Cue and offers Settings (the creator's tap, never Cue's).
@@ -16,7 +16,7 @@ enum ReminderFeedback {
             toast.show(
                 String(localized: "Saved in Cue · notifications are off"), kind: .problem,
                 action: ToastAction(title: String(localized: "Settings")) {
-                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                    AppSettingsLink.open(.notifications)
                 }
             )
         case .savedWaiting:

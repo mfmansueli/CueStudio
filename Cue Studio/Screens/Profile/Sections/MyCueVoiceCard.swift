@@ -27,7 +27,7 @@ struct MyCueVoiceCard: View {
         }
         .padding(EdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16))
         .profileBlock(glow: RadialGradient(colors: [Palette.aiGlow, .clear], center: .topLeading, startRadius: 0, endRadius: 260))
-        .sheet(item: $editing) { VoiceEditorSheet(field: $0) }
+        .cueSheet(item: $editing) { VoiceEditorSheet(field: $0) }
     }
 
     // MARK: - Not set up

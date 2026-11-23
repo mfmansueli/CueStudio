@@ -59,15 +59,15 @@ struct MyCueVoicePage: View {
         .skyBackground()
         .navigationTitle("My Cue Voice")
         .toolbarTitleDisplayMode(.inline)
-        .sheet(item: $setup, onDismiss: releaseStrength) { setup in
+        .cueSheet(item: $setup, onDismiss: releaseStrength) { setup in
             VoiceSetupSheet(mode: setup.mode, profile: profile.profile, startAt: setup.startAt)
         }
-        .sheet(item: $editing, onDismiss: releaseStrength) { VoiceEditorSheet(field: $0) }
+        .cueSheet(item: $editing, onDismiss: releaseStrength) { VoiceEditorSheet(field: $0) }
         .onChange(of: setup != nil || editing != nil) { _, answering in
             if answering, heldStrength == nil { heldStrength = current.voiceStrength }
         }
-        .sheet(isPresented: $showsPreview) { VoicePreviewSheet() }
-        .sheet(isPresented: $asksUltra) {
+        .cueSheet(isPresented: $showsPreview) { VoicePreviewSheet() }
+        .cueSheet(isPresented: $asksUltra) {
             UltraConsentSheet {
                 HapticPatterns.playUltraIgnite()
                 withAnimation(UltraMotion.fold) {
@@ -77,7 +77,7 @@ struct MyCueVoicePage: View {
                 toast.show(String(localized: "Ultra AI writes your next idea"))
             }
         }
-        .sheet(isPresented: $showsSends) {
+        .cueSheet(isPresented: $showsSends) {
             VoiceSendsSheet {
                 // "Answer the 4 questions again": the sheet goes and the guided questions come.
                 showsSends = false

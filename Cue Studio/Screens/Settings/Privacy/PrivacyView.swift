@@ -55,7 +55,7 @@ struct PrivacyView: View {
         .navigationTitle("Privacy & AI data")
         .navigationBarTitleDisplayMode(.inline)
         .contentMargins(.top, 0, for: .scrollContent)
-        .sheet(isPresented: $asksUltra) { UltraConsentSheet { ultra.consent.grant() } }
+        .cueSheet(isPresented: $asksUltra) { UltraConsentSheet { ultra.consent.grant() } }
     }
 
     /// The lab that compares lengths is Debug's only.

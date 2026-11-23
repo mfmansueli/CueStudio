@@ -41,7 +41,7 @@ struct AudioInputSheet: View {
                 .cueFont(.subheadline)
                 .foregroundStyle(Palette.ink2)
                 .fixedSize(horizontal: false, vertical: true)
-            Button("Open Settings") { openURL.openAppSettings() }
+            Button("Open Settings") { openURL.openAppSettings(.microphone) }
                 .buttonStyle(.cueSecondary(.compact, expands: false))
         }
         .padding(.horizontal, 4)
@@ -57,7 +57,7 @@ struct AudioInputSheet: View {
 
 #if DEBUG
 #Preview {
-    Color.black.sheet(isPresented: .constant(true)) {
+    Color.black.cueSheet(isPresented: .constant(true)) {
         AudioInputSheet()
     }
     .environment(SessionSetupService(preferences: AppServices.preview.preferences))

@@ -141,7 +141,7 @@ struct AaSettingsSheet: View {
 #if DEBUG
 #Preview {
     let viewModel = PrompterViewModel.preview()
-    Color.black.sheet(isPresented: .constant(true)) {
+    Color.black.cueSheet(isPresented: .constant(true)) {
         AaSettingsSheet(mode: .selfie, networkZone: .platform(.tiktok))
     }
     .environment(viewModel.session)

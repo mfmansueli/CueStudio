@@ -100,7 +100,7 @@ struct TakesView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { viewModel.refresh() }
         }
-        .sheet(item: $reminding) { video in
+        .cueSheet(item: $reminding) { video in
             if let take = video.best {
                 ReminderSheet(subject: .take(take.id), title: video.title) { ReminderFeedback.show($0, toast: services.toast) }
             }

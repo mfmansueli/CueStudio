@@ -2353,7 +2353,8 @@ auditoria: `reports/editor-award-checklist.md`.
 - **Reordenar clipes** (`ClipOrderSheet`): **segurar um clipe** na timeline (0,45 s, toque háptico) ou **Reorder** na barra do clipe abre a lista dos
   clipes com quadro, número, origem e duração, arrastados pela alça; cada mudança é um passo de desfazer e o que toca no clipe vai junto. Um clipe só:
   "Split or add a clip to reorder". Segurar só vale sobre um clipe: na régua, numa faixa ou no espaço vazio, o dedo que descansa antes de arrastar
-  continua movendo a agulha (`testAFingerThatRestsBeforeMovingStillScrubs`).
+  continua movendo a agulha (`testAFingerThatRestsBeforeMovingStillScrubs`). Com um ponteiro (iPad com mouse ou trackpad, Mac), o clique direito
+  num clipe o escolhe e abre um menu com Split, Duplicate e Delete (`TimelineClipMenu`, §66).
 - **Agulha gruda e solta:** arrastando a timeline, a agulha gruda num corte, no começo e no fim, nas pontas de legendas, textos e keyframes quando
   chega a 6 pt deles (`TimelineSnapping`, com toque háptico) e solta assim que o **dedo** passa desses 6 pt, devagar ou rápido: o encaixe vale pela
   posição do dedo, não pela da timeline que ele mesmo segurou (`testASlowDragLeavesWhereThePlayheadSnapped`).
@@ -4616,8 +4617,7 @@ Medido numa take real no iPhone 15 Pro (09/11/2026): de 3,5–4:1 nas etiquetas 
 - **Contagens no singular**: as que chegam a 1 primeiro (vídeos compartilhados, marcos, redes do compartilhar, takes, semanas seguidas) têm a forma de
   um no String Catalog, nos idiomas em que ela muda; o árabe tem as formas de um, dois, poucos e muitos, o hindi a de um.
 - **iPad e Mac**: os textos que dizem "iPhone" têm a variação de aparelho do String Catalog ("this iPad"), com as terminações de cada idioma (turco
-  "iPad’de", coreano "iPad가", sueco e norueguês "iPaden"); o Mac mostra a do iPad. No Mac somem a seção de ícones do app (Personalize, a busca) e a
-  linha dos ícones no paywall (`ProcessInfo.isiOSAppOnMac`).
+  "iPad’de", coreano "iPad가", sueco e norueguês "iPaden"); o Mac mostra a do iPad. O que muda no Mac está no §66.
 
 ## 65. Acessibilidade: VoiceOver e Diferenciar sem Cor (23 de novembro de 2026; rótulos de acessibilidade da App Store)
 
@@ -4638,3 +4638,40 @@ gravador, a barra de etapa da revisão, a marca da welcome) não são controles 
   cor dele); o chip Remote do Studio ganha um ✓ conectado; o resumo do setup do gravador sem espaço para a origem ganha ✦ (recomendado da rede) ou
   ajustes (só esta take); o chip Emphasize line das legendas troca o símbolo por ✓ ligado. O resto já tinha um segundo sinal (forma, ✓, texto,
   posição, borda), conferido tela a tela.
+
+## 66. Mac (Designed for iPad) e câmeras externas (23 de novembro de 2026; auditoria do Mac)
+
+O Mac com Apple silicon roda o app do iPad (`SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD`); o que só vale lá pergunta `ProcessInfo.isiOSAppOnMac`, e o iPhone
+e o iPad não mudam (nem as fotos dos kits da App Store). Build para este Mac: `scripts/build.sh mac` (produto em `Debug-iphoneos`); fora do Xcode, o app
+roda embrulhado (`Wrapper/Cue Studio.app` e o link `WrappedBundle`) com `open -n … --args -uiTestInMemory -uiTestSeedSamples`.
+
+- **Apresentações** (`CuePresentation`, `CueItemPresentation`): toda sheet, cover e popover de `Screens/` usa `cueSheet`, `cueFullScreenCover` ou
+  `cuePopover`, que põem de novo os serviços do app (`AppServices`, `\.appServices`) e a sessão do gravador no que apresentam. No Mac, o SwiftUI
+  desenha uma tela apresentada sem o ambiente de quem a apresenta, e uma que lê um serviço e apresenta algo dela parava o app ("No Observable object
+  of type PresentationService found": fim do primeiro voo, gravador, take, Find inspiration, Logbook). A regra `plain_presentation` do SwiftLint
+  acusa `.sheet`, `.fullScreenCover` e `.popover` diretos nas telas.
+- **Open Settings** (`SettingsPane`, `AppSettingsLink`, `OpenURLAction.openAppSettings(_:)`): cada botão diz de que permissão é. No iPhone e no iPad abre
+  a página do Cue nos Ajustes; no Mac, a do Cue só tem Touch Alternatives, então abre o painel do Ajustes do Sistema com a chave (Privacidade e Segurança ›
+  Câmera, Microfone, Reconhecimento de Fala, Fotos; Notificações), e a página do Cue se o painel não abrir. Em Privacy & AI data › Permissions o botão
+  é "Open Settings" e abre Privacidade e Segurança.
+- **Linhas que o Mac não tem** (`SettingsEntry.isOffered`, nas páginas e na busca): ícone do app (a seção de Personalize; a linha dos ícones no
+  paywall também sai), idioma do app (não há Ajustes › Cue › Idioma) e Starts with (Recording › Camera).
+- **Tela acesa** (`ScreenAwake.keepSystemAwake`): o Mac ignora o `isIdleTimerDisabled`; enquanto o gravador, o controle remoto ou uma exportação seguram
+  a tela, uma atividade do `ProcessInfo` (`idleDisplaySleepDisabled`) não deixa a tela do Mac apagar, até o último soltar.
+- **Câmeras** (`CameraDiscovery`, para todo aparelho): a frontal é a grande-angular de sempre e, sem ela, a que uma busca na frente achar (Ultra Wide
+  frontal, TrueDepth), nunca uma traseira. **External camera** (`CameraLens.external`) é uma câmera USB-C (UVC) ligada no iPad: aparece em Lens com o
+  nome da câmera embaixo e só se escolhe ali. Ligar ou desligar uma câmera lista as lentes de novo e o gravador aberto volta à pedida ou cai para outra
+  (`CameraLens.fallback`: a frontal e a externa se substituem antes de uma traseira), sempre com o aviso "{lente} indisponível · Usando {outra}". O Mac
+  dava a câmera dele como frontal e traseira: lá há **uma lente só**, a frontal, que é a câmera preferida do sistema (`systemPreferredCamera`: o iPhone
+  como Câmera de Continuidade quando houver, senão a que o criador escolheu por último), senão a do Mac, senão uma ligada (Info.plist
+  `NSCameraUseContinuityCameraDeviceType` e `NSCameraUseExternalDeviceType`); um Mac sem câmera começa o gravador quando uma chega. No Mac a lista Lens
+  e Starts with somem e o botão de virar a câmera fica oculto (no mesmo lugar).
+- **Assinatura:** Manage (Settings › Cue Pro, Profile) abre a página de assinaturas da App Store no Mac (`ManageSubscriptions`); a Apple pede que a
+  folha do StoreKit não apareça lá.
+- **Ultra AI não existe no Mac** (`UltraAppCheck`): as frases de PROOF e de um exemplo (`AIDisclosure.namesUltra`) não falam dela.
+- **Compartilhar:** TikTok e Instagram não têm app para Mac e saem da lista de redes (`ShareNetworkLine.networks`); ficam Shorts, YouTube e LinkedIn.
+- **Mouse e teclado:** a roda do mouse arrasta a timeline do editor no tempo (`TimelineScrollingView.wheelScrubbed`; o trackpad segue com as duas
+  direções, ctrl ou ⌘ + roda dá zoom); clique direito numa ideia do Logbook oferece Edit e Delete (`macContextMenu`); clique direito num clipe da timeline (no Mac e no iPad com ponteiro) o
+  escolhe e oferece Split, Duplicate e Delete (`TimelineClipMenu`, um clique secundário e o menu de edição, que não disputa o segurar de 0,45 s do
+  Reorder); os ícones do editor sem texto
+  (Back, Undo, Redo, Full screen, play, ‹ ›) dizem o nome sob o ponteiro (`macHelp`).

@@ -15,7 +15,7 @@ struct ShareFlowPresentations: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onChange(of: flow.step) { old, new in if old != nil, new != nil { Haptics.selection() } }
-            .sheet(isPresented: Binding(get: { flow.step != nil }, set: { if !$0 { flow.sheetDismissed() } })) {
+            .cueSheet(isPresented: Binding(get: { flow.step != nil }, set: { if !$0 { flow.sheetDismissed() } })) {
                 sheetContent
                     .cueSheetChrome()
                     // A step's own words (a reminder set, a network left for later) show in front of the sheet, not under it.

@@ -122,7 +122,7 @@ struct CameraBackdrop: View {
                     .foregroundStyle(Palette.ink2)
                     .multilineTextAlignment(.center)
                 if showsSettings {
-                    Button("Open Settings") { openURL.openAppSettings() }
+                    Button("Open Settings") { openURL.openAppSettings(.camera) }
                         .buttonStyle(.cueGlass(.compact, expands: false))
                         .padding(.top, 6)
                 }

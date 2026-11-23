@@ -31,7 +31,7 @@ struct FeatureIntroSheet: View {
 
 #if DEBUG
 #Preview {
-    Color.clear.sheet(isPresented: .constant(true)) {
+    Color.clear.cueSheet(isPresented: .constant(true)) {
         FeatureIntroSheet(
             request: FeatureIntroRequest(feature: .cleanUp, destination: .scripts, projectKey: "preview", source: .inApp),
             onTry: {}, onNotNow: {}, onDecline: {}

@@ -71,8 +71,8 @@ struct ReadyToTravelView: View {
         // A scene with its words placed in it: the text grows up to the first accessibility size.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityIdentifier("ready.sheet")
-        .sheet(item: $invites) { InviteFriendsSheet(place: $0) }
-        .fullScreenCover(item: $paywall) { PaywallView(context: $0) }
+        .cueSheet(item: $invites) { InviteFriendsSheet(place: $0) }
+        .cueFullScreenCover(item: $paywall) { PaywallView(context: $0) }
     }
 
     /// One free export left, or none: the invite (with Cue Pro first at none). Before this iPhone's first export: a friend's code.

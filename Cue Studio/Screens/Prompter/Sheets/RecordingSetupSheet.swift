@@ -189,7 +189,7 @@ struct RecordingSetupSheet: View {
 #if DEBUG
 #Preview {
     let viewModel = PrompterViewModel.preview()
-    Color.black.sheet(isPresented: .constant(true)) {
+    Color.black.cueSheet(isPresented: .constant(true)) {
         RecordingSetupSheet(viewModel: viewModel)
     }
     .environment(viewModel.session)

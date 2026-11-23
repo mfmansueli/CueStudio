@@ -96,7 +96,7 @@ struct ImportScriptSheet: View {
             case .failure(let error): errorMessage = error.localizedDescription
             }
         }
-        .fullScreenCover(isPresented: $showsScanner) {
+        .cueFullScreenCover(isPresented: $showsScanner) {
             DocumentScannerView(
                 onScanned: { images in
                     showsScanner = false
@@ -177,7 +177,7 @@ struct ImportScriptSheet: View {
                 .foregroundStyle(Palette.ink)
             Spacer(minLength: 8)
             Button("Open Settings") {
-                openURL.openAppSettings()
+                openURL.openAppSettings(.camera)
             }
             .cueFont(.subheadline, weight: .semibold)
             .foregroundStyle(Palette.accText)
@@ -288,7 +288,7 @@ struct ImportScriptSheet: View {
 
 #if DEBUG
 #Preview {
-    Color.black.sheet(isPresented: .constant(true)) {
+    Color.black.cueSheet(isPresented: .constant(true)) {
         ImportScriptSheet(onImported: { _ in })
     }
     .previewEnvironment()

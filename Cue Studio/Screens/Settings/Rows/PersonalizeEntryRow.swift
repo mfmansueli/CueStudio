@@ -45,7 +45,7 @@ struct PersonalizeEntryRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .sheet(isPresented: $showsTopics) {
+            .cueSheet(isPresented: $showsTopics) {
                 VoiceEditorSheet(field: .topics)
             }
         case .autoTag:

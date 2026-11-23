@@ -31,7 +31,7 @@ struct VoyageTipCard: View {
         ) {
             eyebrow
         }
-        .sheet(isPresented: $showsSteps) { VoyageStepsSheet() }
+        .cueSheet(isPresented: $showsSteps) { VoyageStepsSheet() }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(identifier ?? "voyage.tip.\(step.number)")
     }

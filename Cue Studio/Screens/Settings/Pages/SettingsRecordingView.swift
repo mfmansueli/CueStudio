@@ -12,12 +12,15 @@ struct SettingsRecordingView: View {
 
     var body: some View {
         List {
-            Section {
-                SettingsEntryRow(entry: .startsWith, bindings: bindings)
-            } header: {
-                CueSectionHeader("Camera")
-            } footer: {
-                Text("Flip anytime while recording.")
+            // A Mac gives Cue one camera: nothing to start with or flip to.
+            if SettingsEntry.startsWith.isOffered() {
+                Section {
+                    SettingsEntryRow(entry: .startsWith, bindings: bindings)
+                } header: {
+                    CueSectionHeader("Camera")
+                } footer: {
+                    Text("Flip anytime while recording.")
+                }
             }
             Section {
                 SettingsEntryRows(entries: [.resolution, .frameRate], bindings: bindings)

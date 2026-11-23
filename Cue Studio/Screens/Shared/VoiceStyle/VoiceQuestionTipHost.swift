@@ -59,7 +59,7 @@ struct VoiceQuestionTipHost: View {
             // The creator's own work left waiting takes the place: the tip steps aside, unspent.
             if !may, shown != nil { withdraw() }
         }
-        .sheet(item: $sheetQuestion) { question in
+        .cueSheet(item: $sheetQuestion) { question in
             VoiceQuestionSheet(model: VoiceQuestionSheetModel(
                 question: question, profile: profile, scheduler: scheduler, toast: toast
             ))

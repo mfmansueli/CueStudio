@@ -19,7 +19,7 @@ struct DefaultPlatformEntryRow: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .sheet(isPresented: $editsProfile) { EditProfileSheet() }
+        .cueSheet(isPresented: $editsProfile) { EditProfileSheet() }
         .accessibilityIdentifier("settings.\(entry.rawValue)")
     }
 }

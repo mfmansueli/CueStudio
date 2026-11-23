@@ -46,4 +46,22 @@ struct ScreenAwakeTests {
         #expect(screen.isHeld)
         #expect(flag.applied == [true])
     }
+
+    /// A Mac ignores the auto-lock flag: an activity keeps its display on, from the first hold to the last release.
+    @Test func onAMacAnActivityKeepsTheDisplayOn() {
+        ScreenAwake.keepSystemAwake(true, onMac: true)
+        let activity = ScreenAwake.displayActivity
+        #expect(activity != nil)
+        ScreenAwake.keepSystemAwake(true, onMac: true)
+        #expect(ScreenAwake.displayActivity === activity)
+        ScreenAwake.keepSystemAwake(false, onMac: true)
+        #expect(ScreenAwake.displayActivity == nil)
+    }
+
+    @Test func theIPhoneAndTheIPadHoldOnlyTheFlag() {
+        ScreenAwake.keepSystemAwake(true, onMac: false)
+        #expect(ScreenAwake.displayActivity == nil)
+        ScreenAwake.keepSystemAwake(false, onMac: false)
+        #expect(ScreenAwake.displayActivity == nil)
+    }
 }

@@ -34,7 +34,7 @@ struct AppIconPicker: View {
             shape: RoundedRectangle(cornerRadius: AppIconArt.radius(for: Self.size) + 4, style: .continuous), reduceMotion: reduceMotion
         )
         .animation(reduceMotion ? CueMotion.fade : .spring(duration: 0.4, bounce: 0.12), value: appIcon.current)
-        .fullScreenCover(item: $paywall) { PaywallView(context: $0) }
+        .cueFullScreenCover(item: $paywall) { PaywallView(context: $0) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("settings.appIcon")
         // Five icons share one row: past the largest standard size their names no longer fit a fifth of it.

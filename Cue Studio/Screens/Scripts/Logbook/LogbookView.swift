@@ -13,7 +13,7 @@ import SwiftUI
 /// "✦ Write", which turns it into a script on the script page (Shape is only for adding cues). Without Apple Intelligence the card says
 /// "Write it" and opens a blank draft titled with the idea. Speaking is on-device recognition: only the words are kept, never the sound.
 /// Swipe an idea to delete it (or hold it), or Select (beside the first day, as on Scripts) to pick several and delete them together; a
-/// deletion has Undo for 4 s, shown in the sheet, and is then for good.
+/// deletion has Undo for 4 s, shown in the sheet, and is then for good. On a Mac a right-click on an idea offers Edit and Delete.
 struct LogbookView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(LogbookService.self) private var logbook
@@ -91,6 +91,17 @@ struct LogbookView: View {
                                         }
                                         .tint(.gray)
                                         .accessibilityIdentifier("logbook.edit")
+                                    }
+                                }
+                                // A Mac's mouse can't swipe: a right-click offers the same two.
+                                .macContextMenu {
+                                    if !isSelecting {
+                                        Button { startEdit(entry) } label: {
+                                            Label("Edit", systemImage: "pencil")
+                                        }
+                                        Button(role: .destructive) { delete(entry) } label: {
+                                            Label("Delete", systemImage: "trash")
+                                        }
                                     }
                                 }
                         }
@@ -222,7 +233,7 @@ struct LogbookView: View {
                         .multilineTextAlignment(.center)
                         .accessibilityIdentifier(status.identifier)
                     if status.offersSettings {
-                        Button("Open Settings") { openURL.openAppSettings() }
+                        Button("Open Settings") { openURL.openAppSettings(.microphone) }
                             .cueFont(.footnote, weight: .semibold)
                             .foregroundStyle(Palette.accText)
                             .frame(minHeight: Metrics.hitTarget)

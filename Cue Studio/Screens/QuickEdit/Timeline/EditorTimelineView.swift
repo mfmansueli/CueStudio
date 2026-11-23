@@ -72,6 +72,10 @@ struct EditorTimelineView: UIViewRepresentable {
                     viewModel.selection = .clip(id)
                     viewModel.clips.openClipOrder()
                 },
+                clipAction: { id, action in
+                    if viewModel.selection?.clipID != id { viewModel.selection = .clip(id) }
+                    viewModel.perform(action)
+                },
                 zoom: { viewModel.setTimelineZoom($0) },
                 nudge: { viewModel.nudgePlayhead(by: $0) },
                 selectClipAtPlayhead: { viewModel.clips.selectClipAtPlayhead() },

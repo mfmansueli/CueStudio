@@ -28,7 +28,7 @@ struct SettingsRootRow: View {
     var body: some View {
         content
             .accessibilityIdentifier("settings.\(entry.rawValue)")
-            .fullScreenCover(item: $paywall) { PaywallView(context: $0) }
+            .cueFullScreenCover(item: $paywall) { PaywallView(context: $0) }
     }
 
     @ViewBuilder
@@ -52,14 +52,14 @@ struct SettingsRootRow: View {
         case .privacy:
             link(.privacy, .privacy)
         case .cuePro:
-            // A subscriber manages the plan (Apple's sheet, like the Profile's Manage ›); everyone else sees the plans.
+            // A subscriber manages the plan (Apple's sheet, the App Store's page on a Mac, like the Profile's Manage ›); everyone else sees the plans.
             Button {
                 if store.tier.isPro { showsManageSubscription = true } else { paywall = .profile }
             } label: {
                 SettingsIconLabel(icon: .pro, title: entry.title, value: proValue)
             }
             .buttonStyle(.plain)
-            .manageSubscriptionsSheet(isPresented: $showsManageSubscription)
+            .cueManageSubscriptions(isPresented: $showsManageSubscription)
         case .restorePurchases:
             Button {
                 Task {

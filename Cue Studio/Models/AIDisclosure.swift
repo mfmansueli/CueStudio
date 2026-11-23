@@ -16,14 +16,26 @@ nonisolated enum AIDisclosure {
     }
 
     /// Under PROOF on the voice page.
-    static var proof: String {
-        String(localized: "Apple Intelligence writes like these, ideas included, on this iPhone or in Private Cloud Compute. Ultra AI never gets them.")
+    static var proof: String { proof(namesUltra: namesUltra) }
+
+    static func proof(namesUltra: Bool) -> String {
+        namesUltra
+            ? String(localized: "Apple Intelligence writes like these, ideas included, on this iPhone or in Private Cloud Compute. Ultra AI never gets them.")
+            : String(localized: "Apple Intelligence writes like these, ideas included, on this iPhone or in Private Cloud Compute.")
     }
 
     /// Under an example or an import's excerpts.
-    static var example: String {
-        String(localized: "Teaches how you talk. Never reused for stories, opinions or results. Never sent to Ultra AI.")
+    static var example: String { example(namesUltra: namesUltra) }
+
+    static func example(namesUltra: Bool) -> String {
+        namesUltra
+            ? String(localized: "Teaches how you talk. Never reused for stories, opinions or results. Never sent to Ultra AI.")
+            : String(localized: "Teaches how you talk. Never reused for stories, opinions or results.")
     }
+
+    /// Whether the proof's lines say Ultra AI never gets it. Not on a Mac, where Cue runs as an iPad app and Ultra AI doesn't exist
+    /// (App Attest can't prove a Mac, `UltraAppCheck`): there they don't name what the creator never sees.
+    static var namesUltra: Bool { !ProcessInfo.processInfo.isiOSAppOnMac }
 
     /// What Cue sends, over Ultra AI's calls once it is allowed.
     static var ultraSends: String {

@@ -101,7 +101,7 @@ struct StartRecordingSheet: View {
 
 #if DEBUG
 #Preview {
-    Color.black.sheet(isPresented: .constant(true)) {
+    Color.black.cueSheet(isPresented: .constant(true)) {
         StartRecordingSheet(
             mode: .new, recent: SampleScripts.all, readSeconds: { _ in 62 },
             onPick: { _ in }, onNewScript: {}, onSkip: {}
