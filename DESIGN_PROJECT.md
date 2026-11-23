@@ -4650,6 +4650,8 @@ roda embrulhado (`Wrapper/Cue Studio.app` e o link `WrappedBundle`) com `open -n
   desenha uma tela apresentada sem o ambiente de quem a apresenta, e uma que lê um serviço e apresenta algo dela parava o app ("No Observable object
   of type PresentationService found": fim do primeiro voo, gravador, take, Find inspiration, Logbook). A regra `plain_presentation` do SwiftLint
   acusa `.sheet`, `.fullScreenCover` e `.popover` diretos nas telas.
+- **Prévia da câmera** (`CameraPreviewView`): no Mac a camada da prévia recebe a sessão logo depois da atualização do SwiftUI; dada dentro dela,
+  com a sessão já rodando, a reconstrução da captura esperava no run loop principal e o app travava com a CPU cheia quando a câmera subia.
 - **Open Settings** (`SettingsPane`, `AppSettingsLink`, `OpenURLAction.openAppSettings(_:)`): cada botão diz de que permissão é. No iPhone e no iPad abre
   a página do Cue nos Ajustes; no Mac, a do Cue só tem Touch Alternatives, então abre o painel do Ajustes do Sistema com a chave (Privacidade e Segurança ›
   Câmera, Microfone, Reconhecimento de Fala, Fotos; Notificações), e a página do Cue se o painel não abrir. Em Privacy & AI data › Permissions o botão
