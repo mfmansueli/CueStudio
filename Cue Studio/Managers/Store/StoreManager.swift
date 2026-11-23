@@ -90,15 +90,15 @@ final class StoreManager {
 
     func displayPrice(for plan: ProPlan) -> String? {
         #if DEBUG
-        if showsSamplePrices, products[plan] == nil { return plan == .annual ? "$39.99" : "$7.99" }
+        if showsSamplePrices, products[plan] == nil { return plan == .annual ? "$69.99" : "$9.99" }
         #endif
         return products[plan]?.displayPrice
     }
 
-    /// "$3.33" for the annual plan, so it can be compared with monthly.
+    /// "$5.83" for the annual plan, so it can be compared with monthly.
     func monthlyEquivalentText(for plan: ProPlan) -> String? {
         #if DEBUG
-        if showsSamplePrices, products[plan] == nil { return plan == .annual ? "$3.33" : nil }
+        if showsSamplePrices, products[plan] == nil { return plan == .annual ? "$5.83" : nil }
         #endif
         guard plan == .annual, let product = products[plan] else { return nil }
         return PricingMath.monthlyEquivalent(ofYearly: product.price).formatted(product.priceFormatStyle)

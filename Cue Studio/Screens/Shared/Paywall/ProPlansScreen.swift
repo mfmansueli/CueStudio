@@ -170,7 +170,7 @@ struct ProPlansScreen: View {
             .contentShape(Rectangle())
     }
 
-    /// "$39.99 · $3.33/mo"
+    /// "$69.99 · $5.83/mo"
     private var yearlyDetail: String {
         let price = PaywallCopy.priceOnly(displayPrice: store.displayPrice(for: .annual))
         guard let monthly = store.monthlyEquivalentText(for: .annual) else { return price }

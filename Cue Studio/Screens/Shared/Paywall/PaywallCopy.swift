@@ -70,7 +70,7 @@ nonisolated enum PaywallCopy {
         }
     }
 
-    /// "$39.99", or an ellipsis while the price loads.
+    /// "$69.99", or an ellipsis while the price loads.
     static func priceOnly(displayPrice: String?) -> String { displayPrice ?? "…" }
 
     static func price(for plan: ProPlan, displayPrice: String?) -> String {

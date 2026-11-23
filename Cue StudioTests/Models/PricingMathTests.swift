@@ -10,7 +10,7 @@ import Testing
 @Suite("PricingMath")
 struct PricingMathTests {
     @Test func annualSavingsAgainstTwelveMonths() {
-        #expect(PricingMath.savingsPercent(monthlyPrice: Decimal(string: "7.99")!, yearlyPrice: Decimal(string: "39.99")!) == 58)
+        #expect(PricingMath.savingsPercent(monthlyPrice: Decimal(string: "9.99")!, yearlyPrice: Decimal(string: "69.99")!) == 41)
     }
 
     @Test func noSavingsWhenYearlyIsNotCheaper() {

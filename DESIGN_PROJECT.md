@@ -934,8 +934,9 @@ acima). Tudo cabe sem rolar do SE ao Pro Max (a rolagem só existe para o Dynami
   §26; o vídeo exportado nunca a tem). My Cue Voice, rascunhos de anúncio, versões de gancho e de plataforma, capas, tags de série e "Text behind me" são
   grátis e não aparecem; nada grátis é trancado para encher a lista. O Remote continua grátis.
 - **Rodapé**: planos lado a lado (1,2 : 1, 72 pt; `ProPlanRow`, `ProPlanCard`), "SAVE n%" ao lado de "Yearly" dentro do cartão; o anel amarelo desliza
-  entre eles com mola (`matchedGeometryEffect`); botão amarelo "Subscribe for $39.99/year" (ou /month) com brilho; "Renews yearly at $39.99. Cancel anytime
-  in Settings."; Restore · Redeem code · Terms · Privacy (Terms e Privacy são links: o EULA padrão da Apple e a política publicada, `AppLinks`; **Redeem code** abre a folha de código de oferta da Apple, `offerCodeRedemption`; o mesmo
+  entre eles com mola (`matchedGeometryEffect`); botão amarelo "Subscribe for $69.99/year" (ou /month) com brilho; "Renews yearly at $69.99. Cancel anytime
+  in Settings." (preços de lançamento, dono 22/11/2026: **US$ 9,99/mês e US$ 69,99/ano**, Yearly "SAVE 41%"; os da loja vêm do App Store Connect,
+  o arquivo de teste `CueStudio.storekit` repete os mesmos); Restore · Redeem code · Terms · Privacy (Terms e Privacy são links: o EULA padrão da Apple e a política publicada, `AppLinks`; **Redeem code** abre a folha de código de oferta da Apple, `offerCodeRedemption`; o mesmo
   em Settings › Pro, ao lado de Restore purchases, com o ícone `SettingsIcons/redeem`; um código que libera o Pro volta pelas atualizações da loja). Sem internet os preços não vêm: no lugar da letra miúda, "Couldn't reach the App Store. Check your
   connection and try again." sublinhado pede de novo (`StoreManager.productsFailed`; uma abertura offline nunca deixa um alerta esperando). Restore
   diz uma coisa só, num toast (`RestoreOutcome`): "Purchases restored", "No purchases to restore" quando a App Store respondeu, ou o motivo
