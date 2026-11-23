@@ -18,6 +18,7 @@ struct SettingsRootRow: View {
     @Environment(CreatorProfileService.self) private var profile
     @Environment(UsageQuotaService.self) private var quota
     @Environment(NotificationService.self) private var notifications
+    @Environment(\.openURL) private var openURL
     @State private var redeemsCode = false
 
     @State private var paywall: PaywallContext?
@@ -76,6 +77,12 @@ struct SettingsRootRow: View {
             }
             .buttonStyle(.plain)
             .offerCodeRedemption(options: [], isPresented: $redeemsCode) { _ in }
+        case .contactSupport:
+            // An email to Appolium Labs (App Review Guideline 1.2); no mail app copies the address.
+            Button { SupportMailOpener.open(SupportMail.contact(), with: openURL, toast: toast) } label: {
+                SettingsIconLabel(icon: .support, title: entry.title)
+            }
+            .buttonStyle(.plain)
         case .privacyPolicy:
             if let url = AppLinks.privacyPolicy {
                 Link(destination: url) {

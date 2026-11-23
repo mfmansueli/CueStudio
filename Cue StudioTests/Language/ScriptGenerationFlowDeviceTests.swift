@@ -113,11 +113,12 @@ struct ScriptGenerationFlowDeviceTests {
         let catchphrase = script.text.localizedCaseInsensitiveContains("Hey fam")
         print(
             "FLOW \(language.rawValue): title “\(script.title)” (\(titleWords) words) · \(words) words for \(low)–\(high)"
-                + " · language \(right) · markdown \(hasMarkdown) · catchphrase \(catchphrase) · finished \(script.isFinished)"
+                + " · language \(right) · markdown \(hasMarkdown) · catchphrase \(catchphrase) · draft \(!script.isFinished)"
                 + " · “\(script.text.prefix(110))”"
         )
         #expect(!script.title.isEmpty && titleWords <= 14, "\(language.rawValue): title “\(script.title)”")
-        #expect(script.isFinished && !script.text.isEmpty)
+        // What the AI writes stays a draft until the creator marks it "Ready to record" (the owner's call, 20/10/2026).
+        #expect(!script.text.isEmpty && !script.isFinished, "\(language.rawValue): the page said “\(flow.toast.message ?? "nothing")”")
         #expect(right, "\(language.rawValue): not in the language of the idea")
         #expect(!hasMarkdown && !usesWrongBrackets)
         // Length: the model is told the range; within a generous margin, and never empty or a runaway.
@@ -142,7 +143,14 @@ struct ScriptGenerationFlowDeviceTests {
         case .arabic: "لماذا توقفت عن شرب القهوة لمدة ثلاثين يومًا وماذا تغير"
         default: "Kenapa saya berhenti minum kopi selama tiga puluh hari dan apa yang berubah"
         }
+        // The model's languages grow with iOS (27.2 writes Thai on the 15 Pro): a language this iPhone's model now writes is sent to it.
+        let writes = flow.writer.drafting(in: language) == .available
         let (script, request) = try await write(idea, in: flow)
+        if writes {
+            #expect(request != nil, "\(language.rawValue): the model writes it here, so the idea must be sent")
+            print("FLOW \(language.rawValue): this iPhone's model writes it, so it was sent")
+            return
+        }
         #expect(request == nil, "\(language.rawValue): nothing may be sent to a model that can't write it")
         #expect(script.text.isEmpty)
         #expect(flow.toast.message == ScriptAIError.unsupportedLanguage.localizedDescription)

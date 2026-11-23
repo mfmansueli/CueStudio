@@ -50,6 +50,11 @@ Information › Notes**:
 > the idea field at the bottom and pick Ultra AI › allow it on the permission screen › type an idea and send. Settings › Privacy & AI data ›
 > What Ultra AI sends lists what is sent and shows the requests word for word; the Ultra AI switch there turns it off. The app has no account
 > system: scripts and videos stay on the device. Usage data and crash reports are off unless the user turns on "Help improve Cue".
+> AI-generated content (Guideline 1.2): scripts are written by Apple Intelligence (Apple's on-device and Private Cloud Compute models, with
+> Apple's guardrails) or, when the user picks it, Ultra AI (Claude, under Anthropic's usage policies); both refuse objectionable requests, and
+> the app says so instead of writing. Nothing is shared between users (no feed, no accounts), so there is no one to block. Any script can be
+> reported from its page: ••• › Report a problem… opens an email to us with the script; Settings › About › Contact support opens one too, and
+> https://appoliumlabs.web.app/cue/support lists the address. We answer every report within 2 business days.
 > Privacy policy: https://appoliumlabs.web.app/cue/privacy
 
 ## 4. Export compliance (criptografia)

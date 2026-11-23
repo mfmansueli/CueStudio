@@ -245,6 +245,19 @@ final class SettingsUITests: XCTestCase {
         app.scrollAboveTabBar(to: app.buttons["acknowledgements.sound.kenney"])
     }
 
+    /// Settings › About › Contact support (App Review Guideline 1.2): an email to Appolium Labs; with no mail app, the address is copied.
+    func testContactSupportReachesTheDeveloperEvenWithoutAMailApp() {
+        let app = CueApp.launch(seeded: true)
+        let settings = tab(app, label: "Settings")
+        XCTAssertTrue(settings.exists(within: 15))
+        settings.tap()
+        let support = row(app, "settings.contactSupport")
+        app.scroll(to: support)
+        support.tap()
+        let copied = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Email address copied'")).firstMatch
+        XCTAssertTrue(copied.exists(within: 5), "No email and no address: support can't be reached")
+    }
+
     // MARK: - Helpers
 
     private func assertTabs(_ app: XCUIApplication, labels: [String]) {

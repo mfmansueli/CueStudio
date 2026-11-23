@@ -130,7 +130,19 @@ struct LanguageModelDeviceTests {
         let context = RewriteContext(
             structure: .generic, platform: .tiktok, idealRange: 20...40, sourceLanguage: language.locale.language, voice: nil
         )
-        let rewritten = try await service.rewrite(script, with: .moreEnergy, context: context)
+        // The on-device model's guardrails now and then refuse a harmless sample (de, 23/11/2026; the app tries Private Cloud Compute
+        // first and says why when a text is refused). One more try; refused twice, the language isn't validated, never passed.
+        let rewritten: String
+        do {
+            rewritten = try await service.rewrite(script, with: .moreEnergy, context: context)
+        } catch ScriptAIError.declined {
+            do {
+                rewritten = try await service.rewrite(script, with: .moreEnergy, context: context)
+            } catch ScriptAIError.declined {
+                print("AI REWRITE \(language.rawValue): NOT VALIDATED · the model's guardrails refused the sample twice")
+                try Test.cancel("\(language.rawValue) not validated: the on-device model refused the sample twice")
+            }
+        }
         let right = OutputLanguageCheck.isPlausible(rewritten, in: language)
         print("AI REWRITE \(language.rawValue): in the language \(right) · “\(rewritten.prefix(90))”")
         #expect(right)

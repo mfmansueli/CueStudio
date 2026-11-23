@@ -57,7 +57,7 @@ struct SettingsView: View {
         section(String(localized: "Your Cue"), [.myCueVoice, .personalize], bindings)
         section(String(localized: "General"), [.languageRegion, .notifications, .privacy], bindings)
         section(String(localized: "Pro"), [.cuePro, .restorePurchases, .redeemCode], bindings)
-        section(String(localized: "About"), [.privacyPolicy, .termsOfUse, .acknowledgements, .version], bindings)
+        section(String(localized: "About"), [.contactSupport, .privacyPolicy, .termsOfUse, .acknowledgements, .version], bindings)
         // One button, with one line under it saying what goes back and what stays (owner, 09/11/2026).
         Section {
             Button("Reset my setup") { confirmsReset = true }

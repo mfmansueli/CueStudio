@@ -782,7 +782,11 @@ espera, §37); ficam a compra, o contador de exportações grátis e o registro 
 (só ids), a contagem de vídeos compartilhados do universo, o idioma, as duas chaves de Privacy & AI data e o que já está no Fotos; a permissão da
 Ultra AI é revogada (decisão do dono, 09/11/2026: o próximo roteiro da Ultra AI pede de novo, e o escritor do dock volta ao Apple Intelligence), o que o
 Sign in with Apple deixou sai (`AppleSignInLeftovers`) e os relatórios e o Analytics à espera de envio também; o id aleatório da instalação fica no
-Keychain, porque é por ele que o servidor conta os roteiros grátis da Ultra AI e os prêmios dos convites), Permissions (`PermissionsService`), Acknowledgements. No fim, **Reset my setup** (dono, 09/11/2026), com uma linha embaixo: "Camera, microphone,
+Keychain, porque é por ele que o servidor conta os roteiros grátis da Ultra AI e os prêmios dos convites), Permissions (`PermissionsService`), Acknowledgements. **Contact support** (primeira linha de About; regra 1.2 da App Review para apps que criam conteúdo com IA:
+contato publicado e um jeito de relatar conteúdo ofensivo) e **Report a problem…** no ••• da página do roteiro abrem um e-mail para appolium.labs@gmail.com
+(`SupportMail`, o mesmo endereço da política e de /cue/support): assunto, uma linha ("What’s wrong with this script?" no relato, com o título, o começo do
+texto até 1.500 caracteres e "Ultra AI" quando foi ela que escreveu) e no fim a versão do app, do iOS e o modelo do iPhone; nada sai antes do criador enviar.
+Sem app de e-mail, o endereço é copiado e um toast diz qual é (`SupportMailOpener`). No fim, **Reset my setup** (dono, 09/11/2026), com uma linha embaixo: "Camera, microphone,
 quality, format and teleprompter go back to Cue's defaults. Your scripts, takes and edits stay." Pede confirmação (§17) e volta a câmera inteira
 (lente, microfone, qualidade, quadro, zona segura, grade, contagem…) e o teleprompter ao padrão (`PreferencesService.resetCreatorSetup`).
 **Remote** (`SettingsRemoteView`, redesenho do dono 21/10/2026, conceito "dois aparelhos"): `ScrollView` sobre o céu. No topo a cena
@@ -1287,7 +1291,7 @@ separadores, o astronauta (§5.0.1).
 ## 22. Página do roteiro, revisão, Quick edit e gravador (pedidos do dono)
 
 **Página do roteiro (o único editor):** Text size pelo botão redondo `textformat.size`; salva enquanto se escreve; ••• tem Script details, Studio mode,
-Remind me… (§27), "Make a version for…" (cópia para outra rede, feita das palavras da página, a última digitada inclusive) e Delete (com Undo, como a
+Remind me… (§27), **Report a problem…** (§10, Contact support), "Make a version for…" (cópia para outra rede, feita das palavras da página, a última digitada inclusive) e Delete (com Undo, como a
 lista); Improve fica só na página. Cópias da IA (tradução, "Make a version for…") chegam como rascunho e levam a marca da Ultra AI do original. A versão do
 roteiro (v2, v3…) liga as takes ao texto lido: mudar as palavras depois de um take na versão atual cria a próxima versão, e as mudanças até o take seguinte
 são essa mesma versão (também na mesma visita, com o gravador por cima). O texto é **corrido**, sem rótulos de estrutura nem régua de tempo (decisão do dono, 20/10/2026: o criador tem de se

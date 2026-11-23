@@ -12,7 +12,7 @@ nonisolated enum SettingsEntry: String, CaseIterable, Identifiable, Sendable {
     case recording, prompter, remote, myCueVoice, personalize
     case languageRegion, notifications, privacy
     case cuePro, restorePurchases, redeemCode
-    case privacyPolicy, termsOfUse, acknowledgements, version
+    case contactSupport, privacyPolicy, termsOfUse, acknowledgements, version
     // Recording
     case startsWith, resolution, frameRate, defaultFormat, microphone, countdown, grid
     // Prompter
@@ -51,6 +51,7 @@ nonisolated enum SettingsEntry: String, CaseIterable, Identifiable, Sendable {
         case .cuePro: String(localized: "Cue Pro")
         case .restorePurchases: String(localized: "Restore purchases")
         case .redeemCode: String(localized: "Redeem code")
+        case .contactSupport: String(localized: "Contact support")
         case .privacyPolicy: String(localized: "Privacy policy")
         case .termsOfUse: String(localized: "Terms of use")
         case .acknowledgements: String(localized: "Acknowledgements")
@@ -130,7 +131,7 @@ nonisolated enum SettingsEntry: String, CaseIterable, Identifiable, Sendable {
         case .myCueVoice, .personalize: String(localized: "Your Cue")
         case .languageRegion, .notifications, .privacy: String(localized: "General")
         case .cuePro, .restorePurchases, .redeemCode: String(localized: "Pro")
-        case .privacyPolicy, .termsOfUse, .acknowledgements, .version: String(localized: "About")
+        case .contactSupport, .privacyPolicy, .termsOfUse, .acknowledgements, .version: String(localized: "About")
         case .startsWith: Self.path(.recording, String(localized: "Camera"))
         case .resolution, .frameRate: Self.path(.recording, String(localized: "Quality"))
         case .defaultFormat: Self.path(.recording, String(localized: "Default frame"))
@@ -209,6 +210,7 @@ nonisolated enum SettingsEntry: String, CaseIterable, Identifiable, Sendable {
         case .helpImprove: ["analytics", "usage", "crash", "reports", "diagnostics"]
         case .permissions: ["camera", "microphone", "speech", "photos", "access"]
         case .deleteData: ["erase", "reset", "remove", "scripts", "takes"]
+        case .contactSupport: ["help", "email", "contact", "report", "problem", "bug", "feedback"]
         case .privacyPolicy: ["legal"]
         case .termsOfUse: ["legal", "eula"]
         case .acknowledgements: ["fonts", "licenses", "credits", "legal"]
