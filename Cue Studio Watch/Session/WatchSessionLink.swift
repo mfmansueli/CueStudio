@@ -27,16 +27,19 @@ final class WatchSessionLink: NSObject {
     }
 
     /// Sends a command; the answer's state comes through `onState`. False when the iPhone can't be reached.
+    ///
+    /// WatchConnectivity calls the reply and the error on its own queue: both handlers are `@Sendable`, so neither inherits this
+    /// main-actor method's isolation (Swift 6 checks it when a handler runs and stops the app off the main queue).
     @discardableResult
     func send(_ command: WatchCommand) -> Bool {
         guard isReachable else { return false }
         WCSession.default.sendMessage(
             WatchMessage.encode(command),
-            replyHandler: { [weak self] reply in
+            replyHandler: { @Sendable [weak self] reply in
                 guard let state = WatchMessage.state(in: reply) else { return }
                 Task { @MainActor in self?.onState?(state) }
             },
-            errorHandler: { [weak self] _ in
+            errorHandler: { @Sendable [weak self] _ in
                 Task { @MainActor in self?.onReachability?(WCSession.default.isReachable) }
             }
         )

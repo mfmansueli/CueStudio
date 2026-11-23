@@ -2879,7 +2879,8 @@ de tela e os 25 estados). O relógio é **companion**: grava, encerra, ensaia e 
   iPhone como depois do Stop dele; **Ensaiar** toca o roteiro sem gravar (pausado continua sendo ensaio); texto (ler/pausar, voltar 3 linhas,
   − e + de velocidade, a coroa com a velocidade exata). **Indisponível** no Studio (teleprompter para outra câmera) e na prática do primeiro voo.
 - **Relógio** (`Cue Studio Watch/`): `WatchSessionModel` (último estado do iPhone, comando à espera, Encerrar armado por 3 s, coroa, página),
-  `WatchSessionLink` (WCSession). Telas: Verificando o iPhone, Pronto (roteiro ou gravação livre, Seguir voz ou Manual · 1,2×, Gravar vermelho
+  `WatchSessionLink` (WCSession; a resposta e o erro de cada comando chegam na fila do WatchConnectivity, por isso são `@Sendable` e voltam ao
+  main actor com uma `Task`). Telas: Verificando o iPhone, Pronto (roteiro ou gravação livre, Seguir voz ou Manual · 1,2×, Gravar vermelho
   no mesmo lugar, Ensaiar), Pedindo ao iPhone (com Cancelar), contagem no anel amarelo ("Ainda não grava"), **Gravando** (tempo contado no pulso
   desde o início que o iPhone informou; Encerrar pede dois toques em 3 s) com a página **Texto** a um deslize (`TabView` vertical), Salvando,
   **Take salvo** (número e duração, Gravar outro, Concluir), Ensaio, e os avisos (Sem sessão, Sem conexão com o último estado tracejado,
@@ -2893,6 +2894,11 @@ de tela e os 25 estados). O relógio é **companion**: grava, encerra, ensaia e 
   canvas, exceto "Voice Following", que segue o glossário do app (Seguir voz).
 - **Testes:** `WatchScreenRuleTests` (todos os estados, esperas, sem resposta, estado antigo), `WatchMessageTests`, `PrompterWatchTests` (gravar,
   encerrar e salvar, gravar outro, câmera que não começa, ensaio, velocidade, Studio indisponível, gravação livre).
+- **Validação** (23/11/2026): no par de simuladores iPhone 17e + Apple Watch SE 3 (40 mm), com o WatchConnectivity de verdade
+  (`-uiTestRealWatch`, `xcrun simctl pair`), o relógio pede o estado, o iPhone responde e o relógio mostra "Prepare no iPhone" com "iPhone
+  conectado". O Simulator entrega cada mensagem com 1 a 6 minutos de atraso e o iPhone não vê como instalado o app do relógio posto pelo
+  `simctl` (então não manda o estado sozinho): gravar, encerrar, ensaiar e conduzir o texto pelo pulso só se validam num relógio de verdade,
+  pelo TestFlight.
 
 ## 44. Quick edit: um sistema para todas as ferramentas (23 de outubro de 2026; pedido do dono)
 
