@@ -1,11 +1,9 @@
 // The Apple Watch companion (Cue Studio Watch): records and drives the iPhone's recorder from the wrist.
-// Shared settings are in Project.xcconfig.
+// Shared settings are in Project.xcconfig, the version and build too (App Store Connect wants the iPhone app's exactly).
 
 // Identity and signing: inside the iPhone app, which it belongs to
 CODE_SIGN_STYLE           = Automatic
-CURRENT_PROJECT_VERSION   = 1
 DEVELOPMENT_TEAM          = X5392U638Q
-MARKETING_VERSION         = 1.0
 PRODUCT_BUNDLE_IDENTIFIER = com.cuestudioteleprompter.watchkitapp
 PRODUCT_NAME              = $(TARGET_NAME)
 SKIP_INSTALL              = YES
@@ -20,6 +18,8 @@ WATCHOS_DEPLOYMENT_TARGET = 10.0
 GENERATE_INFOPLIST_FILE           = YES
 INFOPLIST_FILE                    = Cue Studio Watch/Info.plist
 INFOPLIST_KEY_CFBundleDisplayName = Cue Studio
+// As the iPhone app: only Apple's own encryption (WatchConnectivity), so App Store Connect asks no export questions
+INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO
 
 // Resources: the iPhone app's icon (Icon Composer's file, rendered for each watchOS)
 ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon

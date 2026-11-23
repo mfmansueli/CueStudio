@@ -56,6 +56,8 @@ import Foundation
 ///   keeps UI tests from finding the app idle).
 /// - `-uiTestRemoteConnects`: with the above, a remote "connects" right after pairing starts (UI
 ///   tests have no second device). Without it the remote link stays offline.
+/// - `-uiTestRealWatch`: with the above, the recorder talks to the paired Apple Watch through WatchConnectivity, as outside tests, to try
+///   an iPhone and Watch pair of simulators (`xcrun simctl pair`; DESIGN_PROJECT §43). Without it the watch link stays in memory.
 /// - `-uiTestDictation <speech|denied|unavailable|silence|interrupted>`: dictation without a microphone or a
 ///   model (the simulator has neither): it hears `-uiTestDictationText <words>` a word at a time
 ///   (`speech`), or is refused the microphone, can't recognize the language, hears nothing, or hears the words and then stops
@@ -263,6 +265,11 @@ struct LaunchOptions {
         if let index = arguments.firstIndex(of: "-uiTestUltraScriptsLeft"), arguments.indices.contains(index + 1), let left = Int(arguments[index + 1]) {
             options.defaults.set(max(0, UsagePolicy.freeUltraScripts - left), forKey: UltraAllowanceService.freeUsedKey)
         }
+    }
+
+    /// A UI test's watch link: in memory, or the paired Apple Watch through WatchConnectivity (`-uiTestRealWatch`).
+    private static func watchTransport(_ arguments: [String]) -> WatchTransport {
+        arguments.contains("-uiTestRealWatch") ? WatchConnectivityTransport() : InMemoryWatchTransport()
     }
 
     /// `-uiTestReferral`: invites with the stub server (code K7M2QX); `-uiTestReferralFriends <n>` friends who already exported their first video,
@@ -476,7 +483,7 @@ struct LaunchOptions {
                 options.permissions = StubPermissions(grants: arguments[index + 1] != "denied")
             }
             options.remoteTransport = DemoRemoteTransport(connects: arguments.contains("-uiTestRemoteConnects"))
-            options.watchTransport = InMemoryWatchTransport()
+            options.watchTransport = Self.watchTransport(arguments)
             let notificationStart = arguments.firstIndex(of: "-uiTestNotificationAuth").flatMap { index in
                 arguments.indices.contains(index + 1) ? InMemoryNotificationCenter.Start(rawValue: arguments[index + 1]) : nil
             }

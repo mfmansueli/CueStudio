@@ -2859,10 +2859,16 @@ rodadas): 30 minutos de vídeo 720p com 600 linhas de legenda (cinco palavras ca
 Referência: canvas **Cue Studio v31 · Apple Watch** (claude.ai/artifact/2vSQB5yQS7rw4m7LfDSmi4: mapa de navegação, protótipo de 40 mm, componente
 de tela e os 25 estados). O relógio é **companion**: grava, encerra, ensaia e conduz o texto do gravador do iPhone; não grava nem guarda nada.
 **O relógio só pede; a tela muda quando o iPhone responde** (nunca "Gravando", "Salvo" ou "Pronto" sem a confirmação).
-- **Alvo** `Cue Studio Watch` (watchOS **10**, para rodar também no Series 4 e 5, cujo último watchOS é o 10; `Config/Watch.xcconfig`). **Compila
-  em todo build do app do iPhone (dependência do alvo), mas ainda não vai embutido nele** (decisão do dono, 22/10/2026: é uma base, não validada
-  num relógio de verdade; volta a ir junto quando estiver pronta, com uma fase "Embed Watch Content" no alvo do iPhone: copiar o
-  `Cue Studio Watch.app` para `$(CONTENTS_FOLDER_PATH)/Watch`). Ícone: o mesmo `AppIcon.icon`, copiado para a pasta do relógio. Código compartilhado (os dois alvos) em
+- **Alvo** `Cue Studio Watch` (watchOS **10**, para rodar também no Series 4 e 5, cujo último watchOS é o 10; `Config/Watch.xcconfig`), bundle id
+  `com.cuestudioteleprompter.watchkitapp`, companion do iPhone (`WKCompanionAppBundleIdentifier`, `WKApplication`, sem rodar sozinho). Compila em todo
+  build do app do iPhone (dependência do alvo). **Neste branch (`feature/watch-testflight`) vai embutido no app do iPhone**: a fase "Embed Watch
+  Content" copia o `Cue Studio Watch.app` para `$(CONTENTS_FOLDER_PATH)/Watch`, na versão **1.1 (build 1)**, para o dono testar no Series 4 pelo
+  TestFlight (o relógio, com watchOS 10, não pareia com o Xcode 27 para desenvolvimento). **O `main` e a 1.0 saem sem o relógio** (decisão do dono,
+  22/10/2026: é uma base ainda não validada num relógio de verdade), e o branch só entra no `main` depois da 1.0. Versão e build de todos os alvos
+  estão só em `Config/Project.xcconfig`, porque o App Store Connect recusa um relógio com versão ou build diferentes dos do iPhone;
+  `scripts/check-project.sh` confere isso, o bundle id, as duas chaves e a fase. `scripts/build.sh archive` gera o arquivo Release para o Organizer
+  e confere o relógio dentro dele (mesma versão e build, assinado, `arm64` e `arm64_32`: desde abril de 2026 o App Store Connect exige 64 bits no
+  watchOS). O passo a passo do dono está em `reports/watch-testflight-guide.md`. Ícone: o mesmo `AppIcon.icon`, copiado para a pasta do relógio. Código compartilhado (os dois alvos) em
   `Cue Watch Shared/`: `WatchAction`/`WatchCommand` (relógio → iPhone), `WatchPhoneState`/`WatchPhase` (iPhone → relógio), `WatchMessage`
   (JSON pelo WatchConnectivity) e `WatchScreenRule`, a regra pura que decide a tela.
 - **iPhone** (`Managers/Remote/Watch/`): `WatchLinkService` (vive na sessão do app; o gravador se liga ao abrir e se desliga ao fechar, e aí o

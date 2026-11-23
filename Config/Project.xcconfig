@@ -4,6 +4,12 @@
 // Build settings live in these files, not in project.pbxproj: change them here, never in Xcode's Build Settings
 // editor (it would write them into the project file). scripts/check-project.sh fails if the project file has any.
 
+// Version: one for every target, so the Watch app inside the iPhone app always carries the iPhone app's version and build
+// (App Store Connect rejects an upload whose companion differs; scripts/check-project.sh fails if a target sets its own).
+// 1.1 is the TestFlight train that carries the Watch (feature/watch-testflight): 1.0 ships from main without it.
+CURRENT_PROJECT_VERSION = 1
+MARKETING_VERSION       = 1.1
+
 // Deployment
 DRIVERKIT_DEPLOYMENT_TARGET = 27.0
 IPHONEOS_DEPLOYMENT_TARGET  = 27.0

@@ -1,5 +1,5 @@
 #!/bin/bash
-# The zero-warnings check (CLAUDE.md): recompiles the app and both test targets from scratch for the simulator, for a
+# The zero-warnings check (CLAUDE.md): recompiles the app, its Watch app and both test targets from scratch for the simulator, for a
 # generic iPhone (its SDK flags concurrency differently) and in Release, then fails if any build shows a warning or an
 # error. An incremental build doesn't repeat the warnings of files it didn't recompile, so each pass first deletes this
 # project's intermediates for that configuration; the packages stay built (their warnings are never shown).
@@ -26,7 +26,8 @@ failed=0
 pass() {
     local name=$1 folder=$2
     shift 2
-    rm -rf "${intermediates:?}/$folder"
+    # The Watch app is built with the iPhone app (its dependency, embedded in it): its intermediates go too.
+    rm -rf "${intermediates:?}/$folder" "${intermediates:?}/${folder/iphone/watch}"
     local status=0
     xcb "warnings-$name" "$@" || status=$?
     local warnings
