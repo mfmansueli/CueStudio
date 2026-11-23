@@ -63,5 +63,7 @@ struct CueStudioApp: App {
                     }
             }
         }
+        // The iPad's menu bar (nothing on the iPhone or a Mac: `KeyCommandRouting`).
+        .commands { CueCommands() }
     }
 }

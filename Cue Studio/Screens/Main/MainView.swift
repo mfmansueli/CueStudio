@@ -147,12 +147,14 @@ struct MainView: View {
                             ScriptDetailView(route: route, services: services)
                         }
                 }
+                .reportsTopTabs(isSelected: presentation.selectedTab == .scripts)
             } label: {
                 Label { Text("Scripts") } icon: { Image(uiImage: CueTabImage.template(.scripts)) }
             }
             Tab(value: AppTab.takes) {
                 NavigationStack { TakesView(services: services) }
                     .toolbarVisibility(barVisibility, for: .tabBar)
+                    .reportsTopTabs(isSelected: presentation.selectedTab == .takes)
             } label: {
                 Label { Text("Takes") } icon: { Image(uiImage: CueTabImage.template(.takes)) }
             }
@@ -173,12 +175,14 @@ struct MainView: View {
                         }
                 }
                 .toolbarVisibility(barVisibility, for: .tabBar)
+                .reportsTopTabs(isSelected: presentation.selectedTab == .profile)
             } label: {
                 Label { Text("Profile") } icon: { Image(uiImage: CueTabImage.template(.profile)) }
             }
             Tab(value: AppTab.settings) {
                 NavigationStack(path: $presentation.settingsPath) { SettingsView() }
                 .toolbarVisibility(barVisibility, for: .tabBar)
+                .reportsTopTabs(isSelected: presentation.selectedTab == .settings)
             } label: {
                 Label { Text("Settings") } icon: { Image(uiImage: CueTabImage.template(.settings)) }
             }

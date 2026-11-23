@@ -27,6 +27,12 @@ final class BrandBriefViewModel {
     /// "✦ Write the ad" is yellow only with a brand and a product.
     var canWrite: Bool { draft.isUsable }
 
+    /// Words typed that nothing keeps yet: some field filled, and the brief isn't one of the saved brands as it was (Esc keeps the sheet).
+    var holdsUnsavedWords: Bool {
+        let typed = [draft.name, draft.product, draft.mustSay, draft.neverSay, draft.link, draft.code]
+        return typed.contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } && !savedBrands.contains(draft)
+    }
+
     /// Which saved brand the fields hold (nil: a new one).
     var selectedBrandID: UUID? {
         savedBrands.first { $0.name.caseInsensitiveCompare(draft.name) == .orderedSame }?.id

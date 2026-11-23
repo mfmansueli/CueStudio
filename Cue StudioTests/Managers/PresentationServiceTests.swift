@@ -26,6 +26,23 @@ struct PresentationServiceTests {
         #expect(presentation.paywall == .ultra)
     }
 
+    /// The menu bar's Search (⌘F): Scripts, back to its list, with the search asked for; the menu's items wait while anything covers the tabs.
+    @Test func searchOpensScriptsListAndTheMenuWaitsForWhatCoversTheTabs() {
+        let presentation = PresentationService()
+        presentation.select(.settings)
+        #expect(presentation.isAtTabs)
+        presentation.openScriptsSearch()
+        #expect(presentation.selectedTab == .scripts)
+        #expect(presentation.scriptsPath.isEmpty)
+        #expect(presentation.wantsScriptsSearch)
+
+        presentation.present(.ideas)
+        #expect(!presentation.isAtTabs)
+        presentation.sheet = nil
+        presentation.showsRemoteController = true
+        #expect(!presentation.isAtTabs)
+    }
+
     @Test(arguments: [AppTab.scripts, .takes, .profile, .settings])
     func recordTabOpensStartRecordingAndKeepsTheCurrentTab(tab: AppTab) {
         let presentation = PresentationService()

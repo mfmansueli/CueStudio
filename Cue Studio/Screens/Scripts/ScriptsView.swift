@@ -21,6 +21,7 @@ struct ScriptsView: View {
     @Environment(ScriptStarter.self) private var starter
     @Environment(LogbookService.self) private var logbook
     @Environment(ToastService.self) private var toast
+    @Environment(DocumentImportService.self) private var importer
     @Environment(FirstVoyageService.self) private var voyage
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
@@ -73,6 +74,13 @@ struct ScriptsView: View {
             .blur(radius: isDockEditing ? 3 : 0)
             .animation(reduceMotion ? .easeOut(duration: 0.15) : CueMotion.dockDim, value: isDockEditing)
             .overlay { if isDockEditing { Color.clear.contentShape(Rectangle()).onTapGesture { endEditing() } } }
+            // A document dragged in (from Files or the Finder beside Cue) opens in "Import" to review, as if picked in Files there.
+            .dropHighlight(for: DroppedDocument.self, isEnabled: presentation.isAtTabs && !viewModel.isSelecting) { documents in
+                guard let first = documents.first else { return }
+                documents.dropFirst().forEach { $0.discard() }
+                importer.hold(.dropped(first))
+                presentation.present(.importScript)
+            }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 // Selecting has the screen to itself (its bar takes the dock's place). The search keeps the dock: its field is at the top of
                 // the list (the owner's call, 6/10/2026).
@@ -112,6 +120,10 @@ struct ScriptsView: View {
                 guard writer?.drafting(in: languages.scriptLanguage).cause == .modelPreparing else { return }
                 try? await Task.sleep(for: .seconds(30))
                 if !Task.isCancelled { availabilityCheck += 1 }
+            }
+            // Find with no list to search (the empty Scripts): nothing to open, and nothing left waiting for a list to come.
+            .onChange(of: presentation.wantsScriptsSearch, initial: true) { _, wants in
+                if wants, emptyState != .list { presentation.wantsScriptsSearch = false }
             }
             .navigationTitle("Scripts")
             .toolbarTitleDisplayMode(.inlineLarge)
@@ -350,6 +362,12 @@ struct ScriptsView: View {
                 if open { withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) { proxy.scrollTo(Self.listTop, anchor: .top) } }
             }
             .onChange(of: isSearchFocused) { closeSearchIfDone() }
+            // Find in the iPad's menu bar (⌘F): the magnifier's search, with the keyboard.
+            .onChange(of: presentation.wantsScriptsSearch, initial: true) { _, wants in
+                guard wants else { return }
+                presentation.wantsScriptsSearch = false
+                openSearch()
+            }
             .onChange(of: viewModel.query) { closeSearchIfDone() }
         }
     }

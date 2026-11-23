@@ -10,6 +10,7 @@ import SwiftUI
 /// once it reaches the top. `title` is the navigation bar's title, beside the close button; a sheet that keeps its title in its content has none.
 struct FittedSheet: ViewModifier {
     var title: String?
+    var holdsUnsavedWords = false
 
     @State private var contentHeight: CGFloat = 420
 
@@ -20,14 +21,14 @@ struct FittedSheet: ViewModifier {
         }
         .scrollBounceBehavior(.basedOnSize)
         .navigationTitle(title ?? "")
-        .cueSheetChrome()
+        .cueSheetChrome(holdsUnsavedWords: holdsUnsavedWords)
         .presentationDetents([.height(contentHeight + Metrics.sheetBarHeight)])
         .presentationDragIndicator(.visible)
     }
 }
 
 extension View {
-    func fittedSheet(title: String? = nil) -> some View {
-        modifier(FittedSheet(title: title))
+    func fittedSheet(title: String? = nil, holdsUnsavedWords: Bool = false) -> some View {
+        modifier(FittedSheet(title: title, holdsUnsavedWords: holdsUnsavedWords))
     }
 }

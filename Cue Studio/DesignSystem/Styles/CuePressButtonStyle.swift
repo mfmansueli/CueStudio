@@ -22,6 +22,8 @@ struct CuePressButtonStyle: ButtonStyle {
 
         var body: some View {
             configuration.label
+                // A pointer (trackpad, mouse) lights the chip or card softly, in its own shape.
+                .hoverEffect(.highlight)
                 .pressResponse(configuration.isPressed, depth: depth)
                 .opacity(isEnabled ? 1 : 0.4)
         }

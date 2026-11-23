@@ -158,6 +158,10 @@ struct LogbookView: View {
         // While typing or listening, a swipe down doesn't close the sheet with the idea half caught: a tap on the page puts the keyboard
         // away first, the button ends the listening.
         .interactiveDismissDisabled(typing || isHolding)
+        // Esc on a keyboard: ends a selection, else is Done; held while an idea is half caught (words typed or listening).
+        .escapeKey(isEnabled: isSelecting || (typed.isEmpty && !isHolding)) {
+            if isSelecting { isSelecting = false } else { dismiss() }
+        }
         .onChange(of: logbook.waiting.isEmpty) { _, empty in
             if empty { isSelecting = false }
         }

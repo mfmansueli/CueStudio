@@ -92,7 +92,9 @@ struct PrompterView: View {
                         StudioModeView(viewModel: viewModel, onClose: presentation.closePrompter)
                     }
                 }
-                .background { PrompterKeyCommands { viewModel.handle($0) } }
+                // The keys and the menu bar's Prompter menu drive the text only while no sheet is over the recorder (Space behind Aa).
+                .background { if viewModel.sheet == nil { PrompterKeyCommands { viewModel.handle($0) } } }
+                .focusedSceneValue(viewModel.sheet == nil ? viewModel : nil)
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { safeAreaBottom = $0 }

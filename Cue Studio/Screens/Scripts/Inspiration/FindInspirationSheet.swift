@@ -128,6 +128,7 @@ struct FindInspirationSheet: View {
         .safeAreaBar(edge: .bottom, spacing: 0) {
             if !typeSize.isAccessibilitySize { actions }
         }
+        .background { arrowKeys }
         .cueSheetChrome()
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
@@ -382,6 +383,16 @@ struct FindInspirationSheet: View {
     }
 
     // MARK: - Actions
+
+    /// ← → on a keyboard: another idea, the card leaving the way a swipe would send it (→ like a swipe towards the leading side). Only while
+    /// the card can turn and nothing is over the sheet.
+    private var arrowKeys: some View {
+        let isEnabled = viewModel.idea != nil && !viewModel.isFindingMore && !editsTopics && ultraConsentFor == nil && paywall == nil
+        return ZStack {
+            KeyCommandButton(title: String(localized: "Another idea"), key: .rightArrow, isEnabled: isEnabled) { another(towards: -1) }
+            KeyCommandButton(title: nil, key: .leftArrow, isEnabled: isEnabled) { another(towards: 1) }
+        }
+    }
 
     /// "Another idea": a Liquid Glass circle beside "Start with it", where it stays whatever the size of the idea above (under the card it
     /// went up and down with each one). At the end of the ready ideas, the next are on their way: the card stays and the circle spins.
