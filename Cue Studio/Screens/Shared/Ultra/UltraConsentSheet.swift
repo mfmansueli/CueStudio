@@ -46,7 +46,8 @@ struct UltraConsentSheet: View {
         .onAppear { opened = true }
         .presentationDetents([.large])
         // A page, not a form, where there is room (iPad): the form's 640 pt kept two of the three rows under the fold. Compact width (iPhone)
-        // is the same full-height sheet either way.
+        // is the same full-height sheet either way. Opened from Find inspiration's sheet it stays that sheet's size (iPadOS keeps a sheet
+        // from a sheet within it) and scrolls.
         .presentationSizing(.page)
         .presentationDragIndicator(.visible)
         .cueSheetSurface()

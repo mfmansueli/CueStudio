@@ -4046,7 +4046,8 @@ Reduzir Movimento: a galáxia pronta, parada). **Meet Ultra AI** (title, negrito
 grátis ("Your first 3 scripts are free.", `aiText`, title3); três linhas em vidro ("Goes further with every idea", "Checks its claims as it writes",
 "Polished in your voice") que entram uma depois da outra saindo de um desfoque, cada símbolo num disco violeta que acende ao entrar. A página fica no
 meio da folha; no iPad a folha tem o tamanho de página (`presentationSizing(.page)`), para as três linhas caberem sem rolar (a de formulário, 580 ×
-640 pt, deixava duas sob a dobra); no iPhone é a folha inteira de sempre. Embaixo, fixos, **uma
+640 pt, deixava duas sob a dobra); a que abre de Find inspiration fica do tamanho da folha dele (o iPadOS não deixa uma folha aberta de outra
+ser maior que ela, e a de Find inspiration é a do quadro 03 da loja), e ali as linhas rolam; no iPhone é a folha inteira de sempre. Embaixo, fixos, **uma
 linha** do que vai e para quem ("Your idea, your choices and your My Cue Voice preferences go to Anthropic, which writes it. Turn it off any time in
 Settings.", `ink2`), **Try it free** (brilha quando a página termina de entrar) enquanto há roteiros grátis (Find inspiration, que rascunha na hora: **Write it free with Ultra AI**; sem grátis:
 **Allow Ultra AI** / **Allow and write with Ultra AI**) e **Not now**. Rola só se não couber (tamanhos grandes de texto). O detalhe do envio fica em
