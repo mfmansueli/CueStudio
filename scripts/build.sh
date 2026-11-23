@@ -30,7 +30,7 @@ check_archive() {
         build="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$info")"
         echo "  ${bundle#"$1/Products/Applications/"}: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$info") $version ($build)," \
             "$(lipo -archs "$bundle/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$info")"),"\
-            "$(codesign -dv "$bundle" 2>&1 | sed -n 's/^Authority=//p' | head -1)"
+            "$(codesign -dvv "$bundle" 2>&1 | sed -n 's/^Authority=//p' | head -1)"
         codesign --verify --strict "$bundle" || bad=1
         if [ -z "$phone" ]; then
             phone="$version ($build)"

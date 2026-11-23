@@ -4,8 +4,8 @@ O Series 4 (watchOS 10) não aparece para o Xcode 27, então o relógio não dá
 do relógio pelo app Watch do iPhone, sem parear nada com o Mac.
 
 **O que está pronto:** o branch `feature/watch-testflight`, versão **1.1 (build 1)**, com o app do relógio dentro do app do iPhone. O arquivo
-para enviar já está no Organizer do Xcode: `Cue Studio 1.1 (1) <hora>.xcarchive`, em `~/Library/Developer/Xcode/Archives/2026-11-23/`.
-Para gerar outro: `scripts/build.sh archive` (no branch; leva uns 15 minutos).
+para enviar já está no Organizer do Xcode: `Cue Studio 1.1 (1) 18.43.46.xcarchive`, em `~/Library/Developer/Xcode/Archives/2026-11-23/`.
+Para gerar outro: `scripts/build.sh archive` no branch (leva de 5 a 20 minutos e confere o relógio dentro do arquivo no fim).
 
 **A 1.0 não muda.** Ela continua saindo do `main`, versão 1.0, sem o relógio. A 1.1 fica só no TestFlight: nada vai para a App Store
 enquanto você não criar a versão 1.1 na App Store e mandar para revisão. O build de teste vale por 90 dias.
@@ -13,12 +13,13 @@ enquanto você não criar a versão 1.1 na App Store e mandar para revisão. O b
 ## 1. Enviar o arquivo (Organizer do Xcode)
 
 1. Abra o Xcode e vá em **Window › Organizer**.
-2. Na aba **Archives**, escolha **Cue Studio** à esquerda e, na lista, o arquivo **1.1 (1)** de 23/11/2026 (não um 1.0).
+2. Na aba **Archives**, escolha **Cue Studio** à esquerda e, na lista, o arquivo de 23/11/2026 às 18:48 com a versão **1.1 (1)** (não
+   um 1.0).
 3. Clique em **Distribute App**, escolha **TestFlight Internal Only** e clique em **Distribute**.
    - Ele só pode ir para testadores internos (você), que é o que queremos, e não precisa da revisão do TestFlight.
    - O arquivo foi assinado para desenvolvimento; no envio, o Organizer assina de novo para distribuição com o certificado que a Apple
      guarda na nuvem para a sua conta. Se ele perguntar como assinar, escolha **Automatically manage signing**.
-4. Espere **Uploaded** e clique em **Done**.
+4. Espere a mensagem de que o envio terminou e clique em **Done**.
 
 ## 2. Liberar o build para você (App Store Connect)
 
@@ -56,8 +57,8 @@ botão lateral e a Digital Crown juntos (a foto aparece no Fotos do iPhone).
 O relógio só pede, e a tela dele muda quando o iPhone responde. Para cada item, anote se funcionou e quanto tempo levou:
 
 1. **Sem o gravador aberto:** abra o Cue no relógio. Deve dizer **Prepare no iPhone**.
-2. **Pronto para gravar:** no iPhone, abra um roteiro e toque em **Gravar** no pé da página, para o gravador ficar aberto (ainda sem
-   gravar). O relógio deve mostrar o nome do roteiro, **Seguir voz** ou **Manual · 1,2×** e o botão vermelho **Gravar**.
+2. **Pronto para gravar:** no iPhone, toque em **● REC** ao lado de um roteiro da lista (ou abra o roteiro e toque em gravar no pé da
+   página), para o gravador ficar aberto, ainda sem gravar. O relógio deve mostrar o nome do roteiro, **Seguir voz** ou **Manual · 1,2×** e o botão vermelho **Gravar**.
 3. **Gravar:** toque em **Gravar**. Deve aparecer **Pedindo ao iPhone**, depois a contagem ("Ainda sem gravar") e então **Gravando**, com o
    tempo contando. Confira que o iPhone está mesmo gravando.
 4. **Conduzir o texto:** gravando, deslize para a página **Texto**. Teste **Ler/Pausar**, **Voltar 3 linhas**, **Mais devagar/Mais rápido** e a
