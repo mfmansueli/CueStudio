@@ -14,6 +14,8 @@ struct ScriptDetailView: View {
     @Environment(NotificationService.self) private var notifications
     @Environment(TakeLibraryService.self) private var takes
     @Environment(\.dismiss) private var dismiss
+    /// The window's undo history: a tool's rewrite is a step of it (`ScriptDetailViewModel+RewriteUndo`).
+    @Environment(\.undoManager) private var undoManager
 
     init(route: ScriptRoute, services: AppServices) {
         _viewModel = State(initialValue: ScriptDetailViewModel(
@@ -61,8 +63,16 @@ struct ScriptDetailView: View {
         .toolbarVisibility(.hidden, for: .tabBar)
         .task { viewModel.beginWritingIfNeeded() }
         // A tool's result that arrives once the page is gone names the script it was for (`sayResult`).
-        .onAppear { viewModel.isOnScreen = true }
-        .onDisappear { viewModel.isOnScreen = false }
+        .onAppear {
+            viewModel.isOnScreen = true
+            viewModel.undoManager = undoManager
+        }
+        .onChange(of: undoManager) { _, manager in viewModel.undoManager = manager }
+        .onDisappear {
+            viewModel.isOnScreen = false
+            // ⌘Z elsewhere never changes this script out of sight.
+            viewModel.forgetRewrite()
+        }
         .onDisappear(perform: offerReminderInvite)
         .alert("New folder", isPresented: $viewModel.isNamingFolder) {
             TextField("Folder name", text: $viewModel.newFolderName)

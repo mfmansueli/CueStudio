@@ -167,10 +167,14 @@ struct FindInspirationSheet: View {
     // MARK: - Notes
 
     /// What the creator should know before the card, one line at most so the card stays whole above the actions: the ideas are starters (no
-    /// Apple Intelligence), or theirs to write (a Script Language it can't draft in). No topics yet needs no line: "+ Add topics" says it.
+    /// Apple Intelligence), or theirs to write (a Script Language it can't draft in). No topics yet needs no line: "+ Add topics" says it. On a
+    /// device that can't run Apple Intelligence no line either: "With Apple Intelligence, Cue suggests more" would promise what it can never
+    /// have (and Ultra AI's button below drafts them); the subtitle already says these are ideas to start from.
     @ViewBuilder
     private var notes: some View {
-        if !hasAI {
+        if !hasAI, ideasDrafting.cause == .deviceNotSupported {
+            EmptyView()
+        } else if !hasAI {
             note(text: startersNote, identifier: "inspiration.startersNote") {
                 // The bulb's base sits on the text's first baseline.
                 CueIconView(Self.icon, size: noteIconSize).alignmentGuide(.firstTextBaseline) { $0.height * 0.92 }

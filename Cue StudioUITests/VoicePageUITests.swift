@@ -272,6 +272,21 @@ final class VoicePageUITests: XCTestCase {
         capture(app, "9.3_no_ai")
     }
 
+    /// A device that can't run Apple Intelligence, with Ultra AI allowed (DESIGN_PROJECT §57): Ultra AI carries the voice, so the page doesn't
+    /// say it needs Apple Intelligence and ✦ Preview is there, on the page and on the Profile's card.
+    func testWithUltraAIAllowedWhereAppleIntelligenceCantRunThePagePreviewsTheVoice() {
+        let app = setUpVoice(extraArguments: ["-uiTestAIUnavailable", "device", "-uiTestUltra", "-uiTestUltraAllowed"])
+        XCTAssertTrue(app.buttons["profile.voicePreview"].exists(within: 5), "The Profile's card hides ✦ Preview with Ultra AI allowed")
+        openVoicePage(app)
+        let preview = app.element("voicePage.preview")
+        app.scroll(to: preview)
+        XCTAssertTrue(preview.exists(within: 5), "No ✦ Preview with Ultra AI allowed")
+        XCTAssertFalse(app.element("voicePage.needsAI").exists, "The page says the voice needs Apple Intelligence beside Ultra AI")
+        preview.tap()
+        XCTAssertTrue(app.element("voice.preview.card").exists(within: 5), "✦ Preview opened no sample")
+        capture(app, "9.3_ultra_no_apple")
+    }
+
     // MARK: - Helpers
 
     private func capture(_ app: XCUIApplication, _ name: String) {

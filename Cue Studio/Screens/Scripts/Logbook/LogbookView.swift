@@ -549,19 +549,26 @@ struct LogbookView: View {
         }
     }
 
-    /// ✦ Write, small at the end of the card's last line; its touch is the full 44 pt (without Apple Intelligence, "Write it").
+    /// The card's idea is written by the AI: Apple Intelligence, or Ultra AI when the dock's chip picked it (it writes without Apple
+    /// Intelligence, §57).
+    private var drafts: Bool {
+        AIReach(apple: aiStatus.isAvailable, writesWithUltra: starter.writesWithUltra).writes(appleCan: aiStatus.isAvailable)
+    }
+
+    /// ✦ Write, small at the end of the card's last line; its touch is the full 44 pt (with no AI to write it, "Write it").
     private func writeButton(_ entry: LogbookEntry) -> some View {
-        Button { writeIdea(entry) } label: {
+        let drafts = drafts
+        return Button { writeIdea(entry) } label: {
             HStack(spacing: 4) {
-                if aiStatus.isAvailable { Text(verbatim: "✦") }
-                Text(aiStatus.isAvailable ? "Write" : "Write it")
+                if drafts { Text(verbatim: "✦") }
+                Text(drafts ? "Write" : "Write it")
             }
             .cueFont(14, weight: .semibold)
-            .foregroundStyle(aiStatus.isAvailable ? Palette.aiTextStrong : Palette.ink)
+            .foregroundStyle(drafts ? Palette.aiTextStrong : Palette.ink)
             .padding(.horizontal, 12)
             .frame(height: 30)
-            .background(aiStatus.isAvailable ? Palette.aiFill : Palette.fill, in: Capsule())
-            .overlay { if aiStatus.isAvailable { Capsule().strokeBorder(Palette.aiBorder, lineWidth: 0.5) } }
+            .background(drafts ? Palette.aiFill : Palette.fill, in: Capsule())
+            .overlay { if drafts { Capsule().strokeBorder(Palette.aiBorder, lineWidth: 0.5) } }
             .frame(minHeight: Metrics.hitTarget)
             .contentShape(Rectangle())
         }
@@ -793,13 +800,15 @@ struct LogbookView: View {
     private func writeIdea(_ entry: LogbookEntry) {
         // One star at a time: a second tap while the first card lights would start a second script.
         guard writingID == nil else { return }
-        guard aiStatus.isAvailable else {
+        guard drafts else {
             logbook.markShaped(entry.id, as: starter.writeByHand(idea: entry.text))
             dismiss()
             return
         }
         // An idea in a language Apple Intelligence can't draft in doesn't light up: the toast says why (with "Write it"), the idea waits.
-        guard starter.drafting(before: entry.text).isAvailable else {
+        // Ultra AI writes any language.
+        guard AIReach(apple: aiStatus.isAvailable, writesWithUltra: starter.writesWithUltra)
+            .writes(appleCan: starter.drafting(before: entry.text).isAvailable) else {
             starter.write(idea: entry.text) { [logbook] scriptID in logbook.markShaped(entry.id, as: scriptID) }
             dismiss()
             return

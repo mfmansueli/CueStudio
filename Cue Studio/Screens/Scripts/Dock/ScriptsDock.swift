@@ -153,7 +153,8 @@ struct ScriptsDock: View {
                         .transition(.opacity)
                 }
                 field
-                if let unavailableReason {
+                // On a device that can't run Apple Intelligence, Ultra AI's invitation is the answer while it is there: no second line.
+                if let unavailableReason, !(showsUltraInvite && starter.appleDrafting.cause == .deviceNotSupported) {
                     AIUnavailableNote(reason: unavailableReason)
                 }
                 // From the second time the AI was used: Ultra AI and its free scripts, until it is tried or closed (here or elsewhere).

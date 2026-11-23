@@ -159,7 +159,8 @@ violeta e um anel fino que corre para fora, 0,45 s) e, 0,12 s depois, voa em cur
 saem do campo do dock, um após o outro (0,7 s), e correm em curva até ela (1 s cada); ela **acende** onde para (clarão e anel de luz, aos 1,24 s,
 `LightBurst`). **Atrás dela o app é uma foto parada do momento do toque** (`TransitionBackdrop`), que escurece com a curva da subida (brilho −0,4,
 saturação 0,7, desfoque 10 pt, escala 0,94): a página do roteiro abre por baixo, sem o push, e a IA começa a escrever na hora, sem nada à vista;
-o app vivo fica escondido. Depois: halo, 12 partículas, as palavras sob a estrela (`StarTransitionWords`, refinamento do dono 03/11/2026) e, em volta da
+o app vivo fica escondido; se a tela muda de tamanho com a estrela no ar (iPad girado, janela redimensionada), a foto não cabe mais e se apaga em
+0,3 s sobre o fundo escuro da cena. Depois: halo, 12 partículas, as palavras sob a estrela (`StarTransitionWords`, refinamento do dono 03/11/2026) e, em volta da
 estrela, uma **órbita de progresso** (`ProgressOrbit`, cores `dockGlow`, que fecha com a porcentagem), Cancel. Dura **no mínimo 3,0 s**; quando o
 roteiro chega: frase final, capa sólida (0,3 s; a foto sai debaixo dela), anel (0,8 s, a capa é uma forma com furo, `RingCover`) abrindo para a
 página viva com uma faixa de luz descendo por ela (1,4 s, `transitionSweep`), a estrela voa até o cursor amarelo onde começa o título deixando um
@@ -327,6 +328,10 @@ não mostra número. Teste: `-uiTestWriterStalls`.
   a voz como o pedido de um roteiro a lê, sem a duração habitual, no aparelho e no Private Cloud Compute, os dois com os exemplos; na Ultra AI,
   "It gets everything but your examples"; com o interruptor desligado diz em laranja que nada disso vai; com temas, diz que
   eles só vão quando a ideia é sobre um deles; com bordões, mostra os 3 da próxima vez e diz que cada roteiro leva até 3, em rodízio).
+  **Preview**, a próxima pergunta do cartão do Profile e as dicas de pergunta aparecem com o Apple Intelligence **ou a Ultra AI permitida** (ela leva a
+  voz em todo roteiro; o Preview não usa modelo). A caixa "My Cue Voice needs Apple Intelligence · Your answers stay saved and you can still edit
+  them." só aparece quando nada usa a voz: sem Apple Intelligence, sem a Ultra AI permitida e sem o convite dela à vista (num aparelho que não roda o
+  Apple Intelligence, o cartão do convite é a resposta enquanto está lá; fechado sem permitir, a caixa volta). Regra em `AIReach` (§57).
   Não há botão de zerar a voz; "Delete my Cue data" apaga o perfil e zera as perguntas (`VoiceQuestionScheduler.reset()`), como numa instalação nova.
 - **Quando perguntar** (`VoiceQuestion`, 20 perguntas; `VoiceQuestionScheduler` com relógio injetável, `VoiceQuestionState`): depois de 2 dias de uso e
   1 roteiro, 1 dica por dia e 3 por semana; "Not now" adia 3 dias, 2 dispensas mandam a pergunta para o fim, 3 seguidas pausam 14 dias, "None of
@@ -697,18 +702,20 @@ Apple Intelligence), aparelho sem Apple Intelligence, Apple Intelligence desliga
 ajuda um idioma, então o idioma vem antes). Escrever à mão, importar, teleprompter e legendas nunca dependem disso; o idioma nunca muda sozinho.
 - **Dock** (decisão do dono, 22/10/2026): com a **Script Language** num idioma que o modelo não escreve (ou qualquer motivo do aparelho), o dock fica no
   estado **Write it** de sempre (sem chip de voz, sem sugestão) e a nota `AIUnavailableNote` diz o motivo + "Write it yourself or import a script."
-  (só texto; modelo se preparando diz só o motivo). Em **Auto-detect** nada é julgado antes de enviar (nunca pelo idioma da interface): no toque da seta,
+  (só texto; modelo se preparando diz só o motivo). Num aparelho que **não roda** o Apple Intelligence, enquanto o convite da Ultra AI está no dock
+  (§57) a nota sai: o convite é a resposta; fechado o convite, ela volta; com a Ultra AI escolhida não há nota. Em **Auto-detect** nada é julgado antes de enviar (nunca pelo idioma da interface): no toque da seta,
   o idioma real do pedido (o detectado na ideia, ou o da interface se a ideia não diz) decide; se o modelo não escreve, a estrela não sai, nada abre, a
   ideia fica no campo e um toast dá o motivo com **Write it** (só esse toque faz o rascunho em branco com a ideia como título). O mesmo vale para o
   Logbook (a ideia continua esperando), Find inspiration, a última pergunta do My Cue Voice ("Done" em vez de "✦ Draft my script") e "+ › Let Cue draft
-  it" (some, como sem IA). O dock pergunta de novo ao voltar para o app e, enquanto o modelo se prepara, a cada 30 s.
+  it" (some, como sem IA). Com a **Ultra AI escolhida** no chip, nada disso vale para o Logbook, o "+ › Let Cue draft it" e o patrocinado: ela escreve
+  sem o Apple Intelligence e em qualquer idioma (§57). O dock pergunta de novo ao voltar para o app e, enquanto o modelo se prepara, a cada 30 s.
 - **Answer a comment:** o idioma é o do comentário (não o do inglês que o embrulha); se o modelo não escreve, o subtítulo do "Is this right?" diz o motivo
   + "Write your reply yourself." e só fica **Write it myself** (primário). O comentário vai para o Logbook **antes** de a estrela subir (decisão do
   dono, 01/11; `LogbookService.keep`), para que um Cancel, uma falha ou o Cue fechado nunca o percam (a folha já fechou): Cancel ou falha o deixam lá
   e o toast diz "Saved to Logbook" (na falha, depois do motivo), só quando ele está mesmo lá; tentar de novo o mesmo comentário é a mesma nota,
   nunca uma cópia; escrita a resposta, a nota feita para ela sai (o comentário fica no roteiro) e uma que já esperava no Logbook vira "shaped".
 - **Sponsored ad:** no idioma da ideia do dock, quando conhecido; se o modelo não escreve, o botão é **Open the draft** e a nota de baixo dá o motivo +
-  "Open the draft to write it yourself.". O roteiro guarda uma cópia do briefing da marca (`Script.brand`), também no rascunho aberto à mão e no Start
+  "Open the draft to write it yourself."; com a Ultra AI escolhida no chip, ela escreve o anúncio do briefing (sem nota), com ou sem Apple Intelligence. O roteiro guarda uma cópia do briefing da marca (`Script.brand`), também no rascunho aberto à mão e no Start
   from a format, salvo a marca ou não; Improve, ganchos, a versão para outra plataforma, a tradução e o ajuste de tamanho da Ultra AI recebem o #ad, o
   que a marca pediu e proibiu, o link e o cupom (estes dois ficam como estão). Um roteiro que deixou de ser anúncio é reescrito como o que é agora.
   **O anúncio escrito pelo Apple Intelligence é conferido** (`VoiceCheckedWriting`, `VoiceViolation.Kind.brandWording`): sem o aviso de parceria
@@ -722,7 +729,9 @@ ajuda um idioma, então o idioma vem antes). Escrever à mão, importar, telepro
   erros dão o motivo quando o criador pode agir (idioma, **par** de idiomas, modelo se preparando, resultado em outro idioma); "Couldn't draft it · Try
   again" só quando tentar de novo resolve. Parar não mostra erro. **Translate** só age com o idioma escolhido, e cada destino que o modelo não escreve
   diz embaixo "Apple Intelligence can’t draft in it yet".
-- **Notificações** de ideias, My Cue Voice e Import my writing sem IA: o toast diz o motivo real.
+- **Notificações** (`NotificationNavigator`): a de ideias abre sempre o Find inspiration (as ideias prontas e o "Draft with Ultra AI" não precisam do
+  Apple Intelligence); a do My Cue Voice abre as perguntas onde a página não diria que a voz precisa do Apple Intelligence (Apple Intelligence, Ultra AI
+  permitida ou o convite dela); a do Import my writing só com o Apple Intelligence. Quando não abre, Scripts abre e o toast diz o motivo real.
 - **Legendas** (`CaptionState.missingLanguages`): diz qual idioma ficou de fora (com **Retry**); par recusado: "This iPhone can’t translate…".
 - **Language & Region › Voice Following:** "Ready on this iPhone", "Downloads the first time you use it", "Not available on this iPhone"
   (`LanguageCapabilityService`). **Script Language:** "Apple Intelligence can’t draft in it yet" embaixo de cada idioma que o modelo não escreve (só
@@ -1345,7 +1354,11 @@ sentir livre para escrever como quiser). **Sem dicas embaixo do texto** (gancho 
   seleção ou "In my voice" do Preview, o texto fica travado como quando a IA escreve, e a fileira de ferramentas espera. A ferramenta no roteiro
   inteiro mostra o toast de trabalho **"Rewriting the script…"** com **Stop**; a seleção mostra "Drafting…" com **Stop** na própria barra. Stop
   solta o modelo e o que ele responder depois não entra; e uma resposta só entra se o roteiro ainda tem a mesma versão e as mesmas palavras de
-  quando foi pedida (`touchingUp`), senão não entra em lugar nenhum (nunca no lugar errado). O Undo de 4 s segue como conveniência. Tradução e
+  quando foi pedida (`touchingUp`), senão não entra em lugar nenhum (nunca no lugar errado). O Undo de 4 s segue como conveniência; a reescrita do
+  roteiro inteiro (Improve, gancho, Add disclosure) também é um passo do histórico de desfazer da janela (`ScriptDetailViewModel+RewriteUndo`), com a
+  versão de antes: ⌘Z (teclado do iPad) a desfaz e ⌘⇧Z a refaz depois que o toast saiu, e com o teclado na tela o ↶ da barra das cues chega nela
+  quando não sobra nada digitado para desfazer (`ScriptEditorUndo.followPage`; cada campo de texto tem o seu próprio histórico). Só enquanto a página
+  está como a ferramenta a deixou: a próxima edição do criador ou sair da página a tira do histórico. Tradução e
   "Make a version for…" fazem uma cópia e deixam a página livre.
 - **Barra da IA sobre uma seleção** (`AISelectionBar`; dono, 02/11/2026: feita como a das cues, `ScriptCuesBar`): uma barra de Liquid Glass de largura
   toda, 52 pt, tingida de violeta noturno, cada jeito de reescrever numa etiqueta violeta própria (✦ Rewrite · Shorter · Punchier · More me), inteira numa
@@ -1614,8 +1627,9 @@ teclado o toque é do que está embaixo); digitando ou ouvindo, deslizar para ba
 (`surface`, raio 22, `cardDepth`; dono, 05/11/2026: o ✦ Write ao lado tomava o espaço das palavras): o texto em **16 medium** na largura toda, até 3
 linhas (um toque no cartão abre a ideia inteira, outro fecha), e embaixo **uma linha só**: o microfone amarelo (falada) ou o lápis (digitada), 11 pt,
 "SPOKEN · 0:06 · 2 HOURS AGO" ou "TYPED · NOW" (NOW no primeiro minuto; atualiza a cada minuto com a folha aberta) com a bolinha do tópico, e no fim
-o **✦ Write** pequeno (cápsula de 30 pt, 14 semibold, violeta; o toque tem os 44 pt; sem Apple Intelligence, "Write it", que abre um rascunho em
-branco com a ideia no título). **Deslizar** o cartão mostra **Delete** na borda (deslizar inteiro apaga) e **Edit** ao lado, no cinza do sistema;
+o **✦ Write** pequeno (cápsula de 30 pt, 14 semibold, violeta; o toque tem os 44 pt; sem IA que escreva, "Write it", que abre um rascunho em
+branco com a ideia no título). Com a Ultra AI escolhida no chip do dock, é ✦ Write e a Ultra AI escreve, com ou sem Apple Intelligence e em qualquer
+idioma (§57, `AIReach`). **Deslizar** o cartão mostra **Delete** na borda (deslizar inteiro apaga) e **Edit** ao lado, no cinza do sistema;
 segurar o cartão não abre menu (a cópia que o iOS levanta brigava com o cartão abrindo sob o toque). Edit põe as palavras no campo com
 "✎ Editing idea · Cancel" acima dele e o cartão com contorno amarelo; Return ou a seta salvam no lugar, com o mesmo dia e o mesmo jeito de entrada, e
 o tópico é refeito; falar com o campo vazio também vale; apagar o cartão ou entrar no Select cancela. **Vibração:** dois toques ao começar a ouvir (`HapticPatterns.listen`), um suave ao parar, sucesso ao salvar
@@ -1887,7 +1901,8 @@ nada de história, resultado, número ou tendência inventados).
   da IA), e **Topics** (só o ícone de ajustes num chip cinza de 44 × 34, "Topics" para o VoiceOver; sem temas, "+ Add topics" escrito) sempre à vista no fim da linha, fora do leque (o leque guarda o espaço dele, `trailingInset`, e os
   chips abertos somem num degradê antes dele; toque leve); abre o editor de temas do My Cue Voice **sem** a linha de progresso ("Essentials · 2 of 4"
   não quer dizer nada fora do My Cue Voice, `VoiceEditorSheet(showsProgress:)`). **No máximo uma nota** acima do cartão: "Starter ideas…" sem Apple
-  Intelligence ou a da Script Language; sem temas, nenhuma (o "+ Add topics" já diz o que fazer). Depois, **um cartão** violeta (TEMA ·
+  Intelligence (menos num aparelho que não o roda: "With Apple Intelligence, Cue suggests more" prometeria o que ele nunca terá, e o subtítulo já diz
+  que são ideias para começar) ou a da Script Language; sem temas, nenhuma (o "+ Add topics" já diz o que fazer). Depois, **um cartão** violeta (TEMA ·
   SUBTEMA · TIPO, título, a **linha do porquê** quando a ideia está ligada a algo do criador, YOUR POINT OF VIEW, OPENING LINE), e embaixo, fixos, **Another idea** (círculo de vidro ↻ de 54 pt à esquerda; não sobe
   e desce com o tamanho da ideia; deslizar no cartão também troca) e **Start with it** em amarelo, a linha que diz que a ideia vai para o campo, e numa
   **linha só** os caminhos diretos, em texto: "✦ Draft it now" (ou **Write it yourself**, na tinta de ação `ink`: em cinza parecia desligado) e, onde
@@ -4030,7 +4045,8 @@ cauda curta do primeiro voo (`StarRibbon`), o ✦ respira sob uma cruz de luz le
 Reduzir Movimento: a galáxia pronta, parada). **Meet Ultra AI** (title, negrito, uma luz creme o atravessa uma vez depois do ✦) e, sob ele, os roteiros
 grátis ("Your first 3 scripts are free.", `aiText`, title3); três linhas em vidro ("Goes further with every idea", "Checks its claims as it writes",
 "Polished in your voice") que entram uma depois da outra saindo de um desfoque, cada símbolo num disco violeta que acende ao entrar. A página fica no
-meio da folha. Embaixo, fixos, **uma
+meio da folha; no iPad a folha tem o tamanho de página (`presentationSizing(.page)`), para as três linhas caberem sem rolar (a de formulário, 580 ×
+640 pt, deixava duas sob a dobra); no iPhone é a folha inteira de sempre. Embaixo, fixos, **uma
 linha** do que vai e para quem ("Your idea, your choices and your My Cue Voice preferences go to Anthropic, which writes it. Turn it off any time in
 Settings.", `ink2`), **Try it free** (brilha quando a página termina de entrar) enquanto há roteiros grátis (Find inspiration, que rascunha na hora: **Write it free with Ultra AI**; sem grátis:
 **Allow Ultra AI** / **Allow and write with Ultra AI**) e **Not now**. Rola só se não couber (tamanhos grandes de texto). O detalhe do envio fica em
@@ -4169,6 +4185,13 @@ sob a voz ("Your voice, with Ultra AI", **Try Ultra AI free**; ao permitir, a pr
 idea"). Todo botão do convite passa pela folha de permissão. É **um convite só**: o × em qualquer lugar fecha em todos; permitir a Ultra AI ou gastar os
 grátis também o encerra. No Find inspiration ele é decidido ao abrir, antes de contar a visita (a primeira visita não o mostra). No dock, a linha é a última das
 sugestões de Scripts (`GuidanceGate`, §27): dobra-se quando uma dica tem o que dizer e não volta na sessão depois de um ✕ ali.
+
+**Quem pode fazer o quê** (`AIReach`, uma regra com três perguntas, para os lugares que antes só perguntavam pelo Apple Intelligence): **escrever uma
+ideia** (o ✦ Write do Logbook, o patrocinado do card, "+ › Let Cue draft it") é a Ultra AI quando ela é a escolhida, ou a conferência do Apple
+Intelligence daquele lugar; **a caixa "needs Apple Intelligence" do My Cue Voice** só aparece quando nada usa a voz (nem o convite à vista);
+**a voz em uso** (Preview, a próxima pergunta, as dicas) é Apple Intelligence ou Ultra AI permitida. A resposta a comentário e o Import my writing
+continuam do Apple Intelligence; o paywall mantém o seu `aiIsAvailable`. Num aparelho que não roda o Apple Intelligence, a nota do dock e a frase
+"With Apple Intelligence, Cue suggests more" do Find inspiration saem enquanto o convite está lá (§8, §30).
 
 **Movimento** (`UltraMotion`, padrão refinado do dono, 20/10/2026): na primeira vez que o convite aparece em cada lugar na sessão
 (`UltraInviteService.takesArrival`), ele **acende**: o ✦ entra pequeno e girado, passa do tamanho e volta (mola), com um brilho violeta que se apaga em

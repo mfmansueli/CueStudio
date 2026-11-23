@@ -9,8 +9,8 @@ import SwiftUI
 /// creator wants to try it): Ultra AI's ✦ igniting in its galaxy (`UltraConsentHero`), "Meet Ultra AI" with a light that crosses it once, the
 /// free scripts it may write, three glass rows on what it does that come in one after the other as their symbols light, and one line that
 /// says the request goes to Anthropic and where to turn it off (Settings › Privacy & AI data has the rest), over a button that shines. The
-/// page sits in the middle of the sheet, scrolling only when it doesn't fit. Allowing it is separate from the Apple Intelligence switch, and
-/// saying no changes nothing else in Cue.
+/// page sits in the middle of the sheet (a page-sized one on iPad), scrolling only when it doesn't fit. Allowing it is separate from the
+/// Apple Intelligence switch, and saying no changes nothing else in Cue.
 struct UltraConsentSheet: View {
     /// Allowing it writes the script at once (Find inspiration's idea), and the button says so; elsewhere it only picks Ultra AI.
     var writesNow = false
@@ -45,6 +45,9 @@ struct UltraConsentSheet: View {
         }
         .onAppear { opened = true }
         .presentationDetents([.large])
+        // A page, not a form, where there is room (iPad): the form's 640 pt kept two of the three rows under the fold. Compact width (iPhone)
+        // is the same full-height sheet either way.
+        .presentationSizing(.page)
         .presentationDragIndicator(.visible)
         .cueSheetSurface()
         .accessibilityElement(children: .contain)

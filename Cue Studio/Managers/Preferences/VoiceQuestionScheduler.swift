@@ -107,8 +107,9 @@ final class VoiceQuestionScheduler {
         state.pulledForward.compactMap(VoiceTrigger.init(rawValue:)).contains { $0.question == question }
     }
 
-    /// The question to show as the tip right now, or nil: the gates of §4 (Apple Intelligence on, the voice on, a script, two days,
-    /// not paused, under the daily and weekly caps) and the first question that isn't snoozed.
+    /// The question to show as the tip right now, or nil: the gates of §4 (an AI that uses the voice, Apple Intelligence or Ultra AI allowed:
+    /// `AIReach.usesVoice`; the voice on, a script, two days, not paused, under the daily and weekly caps) and the first question that isn't
+    /// snoozed.
     func tipQuestion(isAIAvailable: Bool, scriptCount: Int) -> VoiceQuestion? {
         guard canShowTip(isAIAvailable: isAIAvailable, scriptCount: scriptCount) else { return nil }
         let moment = now()

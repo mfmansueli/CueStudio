@@ -78,6 +78,8 @@ extension ScriptDetailViewModel {
 
     /// Something was typed: the words are saved when the creator pauses.
     func pageDidEdit() {
+        // A rewrite still in the undo history ends with the creator's next edit: ⌘Z then takes back their letters, not the tool's words.
+        noteEditAfterRewrite()
         // Only once per visit (the words are compared only until then): the page is told again only when something it shows changes.
         if page.isLoaded, !page.isWriting, !page.isEdited || page.isDone,
            page.text != (script?.text ?? "") || pageTitle != (script?.title ?? "") {
