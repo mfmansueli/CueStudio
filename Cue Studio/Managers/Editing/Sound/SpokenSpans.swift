@@ -6,7 +6,7 @@
 import Foundation
 
 /// Where someone speaks in an edit, for music that goes down under the voice (`MusicEnvelope`), on the drawn timeline's
-/// seconds (`edit.timeline`; music is placed from `window.start`).
+/// seconds (`edit.timeline`; music is placed from `window.start`, each voice-over where the drawing plays it).
 ///
 /// `spans` is what music with `MusicClip.duck` goes down under: the recordings' speech in the clips whose sound is heard (a
 /// muted clip, one at 0%, or one whose sound went to a track of its own isn't someone speaking), each voice-over's own speech
@@ -17,8 +17,14 @@ nonisolated struct SpokenSpans: Hashable, Sendable {
     var spans: [TimeSpan]
     var legacySpans: [TimeSpan]
 
+    /// The voice-overs where `edit.timeline` plays them: the edit drawn as it is.
     init(edit: TakeEdit, speech: VoiceActivity, window: TimeSpan) {
-        let narrations = edit.voiceOvers.compactMap { clip in clip.editedSpan(in: edit.timeline).map { (clip, $0) } }
+        self.init(edit: edit, voiceOvers: edit.voiceOvers.map { $0.editedSpan(in: edit.timeline) }, speech: speech, window: window)
+    }
+
+    /// `voiceOvers`: where each of the edit's voice-overs plays in the drawing (`RenderPlan.voiceOvers`), nil when it isn't heard.
+    init(edit: TakeEdit, voiceOvers: [TimeSpan?], speech: VoiceActivity, window: TimeSpan) {
+        let narrations = zip(edit.voiceOvers, voiceOvers).compactMap { clip, span in span.map { (clip, $0) } }
         legacySpans = speech.editedSpans(in: edit.timeline) + narrations.map(\.1)
         var heard = speech.editedSpans(in: edit.timeline, heardOnly: true)
         for (clip, span) in narrations where clip.volume > 0.001 {

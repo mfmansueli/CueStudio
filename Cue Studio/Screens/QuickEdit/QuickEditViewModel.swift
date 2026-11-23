@@ -92,6 +92,7 @@ final class QuickEditViewModel: EditorHost, EditorPart {
     var handleDrag: TimelineHandleDrag? {
         didSet {
             if case .clip? = handleDrag?.target { clips.holdsClipHandle = true } else { clips.holdsClipHandle = false }
+            if player.holdsHandle != (handleDrag != nil) { player.holdsHandle = handleDrag != nil }
         }
     }
     /// Where the dragged handle last stuck, so the haptic plays once per snap.

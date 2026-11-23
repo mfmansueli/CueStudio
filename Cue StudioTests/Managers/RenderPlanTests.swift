@@ -118,6 +118,103 @@ struct RenderPlanTests {
         #expect(export.window == nil)
     }
 
+    /// A voice-over on the take's 0.5 s, with the start trimmed to 3 s: the export plays it whole from where the edit picks up
+    /// (0 s), so the preview plays it from where the edit starts in the drawing, never 2.5 s into what it says.
+    @Test func aVoiceOverWhoseMomentWasTrimmedOffPlaysFromItsStartInThePreview() throws {
+        let edit = Self.trimmedOffVoiceOver()
+        let made = try #require(edit.voiceOvers[0].editedSpan(in: edit.timeline))
+        #expect(made == TimeSpan(start: 0, end: 4))
+        let preview = RenderPlan(edit, purpose: .editorPreview(rendersCurveSound: false))
+        let shown = try #require(preview.voiceOvers.first ?? nil)
+        #expect(abs(shown.start - (preview.leadIn + made.start)) < 0.000_1)
+        #expect(abs(shown.start - 3) < 0.000_1)
+        #expect(abs(shown.duration - made.duration) < 0.000_1)
+        // Music goes down under it where the preview plays it.
+        let window = try #require(preview.window)
+        let spoken = SpokenSpans(edit: preview.drawn, voiceOvers: preview.voiceOvers, speech: VoiceActivity(), window: window)
+        #expect(spoken.spans.count == 1)
+        #expect(abs((spoken.spans.first?.start ?? -1) - 3) < 0.000_1)
+        // The export places it as it always has.
+        let export = RenderPlan(edit, purpose: .export(burnsInCaptions: true, shortSide: nil, frameRate: nil))
+        #expect(export.voiceOvers == [made])
+    }
+
+    /// Dragging the start handle moves a voice-over whose moment was trimmed off, so it is a new item; one the handle doesn't
+    /// reach stays where it is, and so does the item.
+    @Test func trimmingOverATrimmedOffVoiceOverMakesANewItemAndALaterOneDoesnt() {
+        var edit = Self.trimmedOffVoiceOver()
+        let before = Self.item(edit)
+        edit.timeline.trimStart(to: 2)
+        #expect(Self.item(edit) != before)
+        var later = TakeEdit(sourceDuration: 10, aspect: .portrait)
+        later.voiceOvers = [VoiceOverClip(fileName: "narration.m4a", duration: 4, anchor: 5)]
+        let laterBefore = Self.item(later)
+        later.timeline.trimStart(to: 3)
+        #expect(Self.item(later) == laterBefore)
+    }
+
+    /// A line "Hello there friend" with the start trimmed to 3 s, inside "there": the export keeps the words whose middle is in
+    /// the edit ("there friend", from 0 s), and the preview shows the same words, `leadIn` later, never "Hello".
+    @Test func aCaptionLineCutByTheStartHandleShowsTheExportsWordsInThePreview() {
+        let edit = Self.lineCutByTheStart()
+        let written = edit.shownCaptions.main
+        #expect(written.map(\.text) == ["there friend"])
+        let preview = RenderPlan(edit, purpose: .editorPreview(rendersCurveSound: false))
+        #expect(preview.captions.map(\.text) == written.map(\.text))
+        #expect(preview.captions.map(\.id) == written.map(\.id))
+        for (shown, line) in zip(preview.captions, written) {
+            #expect(abs(shown.start - (preview.leadIn + line.start)) < 0.000_1)
+            #expect(abs(shown.end - (preview.leadIn + line.end)) < 0.000_1)
+            #expect(shown.words.map(\.text) == line.words.map(\.text))
+            for (word, writtenWord) in zip(shown.words, line.words) {
+                #expect(abs(word.start - (preview.leadIn + writtenWord.start)) < 0.000_1)
+                #expect(abs(word.end - (preview.leadIn + writtenWord.end)) < 0.000_1)
+            }
+        }
+        #expect(abs((preview.captions.first?.start ?? -1) - 3) < 0.000_1)
+        #expect(preview.secondCaptions.isEmpty)
+        // The export draws the edit's own lines, as it always has.
+        let export = RenderPlan(edit, purpose: .export(burnsInCaptions: true, shortSide: nil, frameRate: nil))
+        #expect(export.captions == written)
+    }
+
+    /// Dragging the start handle through a captioned line changes the words it shows, so it is a new item; a trim that cuts no
+    /// line leaves the item as it is.
+    @Test func trimmingThroughACaptionedLineMakesANewItemAndALaterOneDoesnt() {
+        var edit = Self.lineCutByTheStart()
+        let before = Self.item(edit)
+        edit.timeline.trimStart(to: 2.8)
+        #expect(Self.item(edit) != before)
+        var later = TakeEdit(sourceDuration: 10, aspect: .portrait)
+        later.showsCaptions = true
+        later.captions = [CaptionCue(words: [CaptionWord(text: "Later", start: 5, end: 5.4), CaptionWord(text: "on", start: 5.5, end: 6)])]
+        let laterBefore = Self.item(later)
+        later.timeline.trimStart(to: 3)
+        #expect(Self.item(later) == laterBefore)
+    }
+
+    /// A 10 s take with a 4 s voice-over on its 0.5 s, and the start trimmed to 3 s.
+    private static func trimmedOffVoiceOver() -> TakeEdit {
+        var edit = TakeEdit(sourceDuration: 10, aspect: .portrait)
+        edit.voiceOvers = [VoiceOverClip(fileName: "narration.m4a", duration: 4, anchor: 0.5)]
+        edit.timeline.trimStart(to: 3)
+        return edit
+    }
+
+    /// A 10 s take with captions shown, one line timed word by word from 2.5 s to 3.6 s, and the start trimmed to 3 s.
+    private static func lineCutByTheStart() -> TakeEdit {
+        var edit = TakeEdit(sourceDuration: 10, aspect: .portrait)
+        edit.showsCaptions = true
+        let line = CaptionCue(words: [
+            CaptionWord(text: "Hello", start: 2.5, end: 2.9),
+            CaptionWord(text: "there", start: 2.95, end: 3.2),
+            CaptionWord(text: "friend", start: 3.25, end: 3.6),
+        ])
+        edit.captions = [line]
+        edit.timeline.trimStart(to: 3)
+        return edit
+    }
+
     /// The take, then the same seconds (2 to 8, with room around them for a transition) of three other recordings; the
     /// third clip, the one changed, comes in with a dissolve.
     private static func montage() -> TakeEdit {

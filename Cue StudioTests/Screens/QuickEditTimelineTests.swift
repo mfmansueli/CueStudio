@@ -193,6 +193,18 @@ struct QuickEditTimelineTests {
         #expect(viewModel.edit.timeline.segments[1].sourceStart == 7.1)
     }
 
+    /// The preview hears when a finger holds a handle and when it lifts (`EditPlayback.holdsHandle`).
+    @Test func thePreviewKnowsWhileAHandleIsHeld() async {
+        let scenario = await makeScenario()
+        let viewModel = scenario.viewModel
+        let first = viewModel.edit.timeline.segments[0].id
+        viewModel.beginTimelineHandle(.clip(first, .start), snapTimes: [])
+        _ = viewModel.moveTimelineHandle(by: 1)
+        #expect(scenario.player.holdsHandle)
+        viewModel.endTimelineHandle()
+        #expect(!scenario.player.holdsHandle)
+    }
+
     @Test func movingAHandleBackBringsTheClipBack() async {
         let scenario = await makeScenario()
         let viewModel = scenario.viewModel

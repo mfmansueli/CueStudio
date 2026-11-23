@@ -26,6 +26,13 @@ nonisolated struct RenderPlan: Equatable, Sendable {
     let phraseZooms: [PhraseZoomWindow]
     /// Each piece's Animation, measured as its zoom.
     let animations: [ClipAnimationWindow?]
+    /// Where each voice-over plays (one per `drawn.voiceOvers`; nil when it isn't heard), measured on the edit as made and placed
+    /// where the drawing plays it (`voiceOverSpans`).
+    let voiceOvers: [TimeSpan?]
+    /// The caption lines drawn, the main ones and the translation under them (`TakeEdit.shownCaptions`), timed on the edit as
+    /// made and placed where the drawing plays them (`shownCaptions`); none when the captions aren't drawn.
+    let captions: [CaptionCue]
+    let secondCaptions: [CaptionCue]
     let options: EditedComposition.Options
 
     init(_ edit: TakeEdit, options: EditedComposition.Options) {
@@ -43,6 +50,10 @@ nonisolated struct RenderPlan: Equatable, Sendable {
         zooms = EditedComposition.zoomWindows(of: made.timeline, reachesWholeRecording: grows)
         phraseZooms = PhraseZoomWindow.windows(of: made.phraseZooms, in: made.timeline, leadIn: leadIn)
         animations = EditedComposition.animationWindows(of: made.timeline, reachesWholeRecording: grows)
+        voiceOvers = Self.voiceOverSpans(of: made, leadIn: leadIn, drawnDuration: grows ? drawn.editedDuration : nil)
+        let shown = Self.shownCaptions(of: made, leadIn: leadIn, drawsThem: options.burnsInCaptions && made.showsCaptions)
+        captions = shown.main
+        secondCaptions = shown.second
         self.options = options
     }
 
@@ -50,15 +61,54 @@ nonisolated struct RenderPlan: Equatable, Sendable {
         self.init(made, options: purpose.options)
     }
 
+    /// Where each of `made`'s voice-overs plays, `leadIn` seconds into the drawing. It is measured on the edit as made, as the
+    /// export measures it: one whose moment was trimmed off plays whole from where the edit starts, never from the middle of
+    /// what it says. In the preview (`drawnDuration`, the drawing's length) it plays on past the end handle, where the player
+    /// stops, so a handle dragged out lets it be heard on without a new item.
+    static func voiceOverSpans(of made: TakeEdit, leadIn: TimeInterval, drawnDuration: TimeInterval?) -> [TimeSpan?] {
+        made.voiceOvers.map { clip in
+            clip.editedSpan(in: made.timeline).map { span in
+                guard let drawnDuration else { return span }
+                let start = leadIn + span.start
+                return TimeSpan(start: start, end: min(start + clip.playedDuration, drawnDuration))
+            }
+        }
+    }
+
+    /// The caption lines that show (`TakeEdit.shownCaptions`), timed on the edit as made and placed `leadIn` seconds into the
+    /// drawing, words and all: a line a handle cuts through shows the words the export keeps, from where the export shows
+    /// them, never the words cut off. None when they aren't drawn.
+    static func shownCaptions(
+        of made: TakeEdit, leadIn: TimeInterval, drawsThem: Bool
+    ) -> (main: [CaptionCue], second: [CaptionCue]) {
+        guard drawsThem else { return ([], []) }
+        let shown = made.shownCaptions
+        guard leadIn > 0 else { return shown }
+        func placed(_ lines: [CaptionCue]) -> [CaptionCue] {
+            lines.map { line in
+                var line = line
+                line.start += leadIn
+                line.end += leadIn
+                for index in line.words.indices {
+                    line.words[index].start += leadIn
+                    line.words[index].end += leadIn
+                }
+                return line
+            }
+        }
+        return (placed(shown.main), placed(shown.second))
+    }
+
     /// What makes the preview need a new item (`QuickEditPlayer`): all of the plan but where the handles are, which only moves
     /// the window the item plays, unless something drawn is measured on them.
     var item: Item { Item(self) }
 
     /// A preview item's identity: the drawn edit without its timeline, the pieces it plays (seamless ones as one), each clip's
-    /// sound, zoom, steadiness, shape and look, the transitions, zooms and animations where they play, and where the edit plays in the drawing
-    /// when music is placed on it. Not the curved sound's rendering, which the player switches on its own; and not where
-    /// the edit starts for a filter's grain, which counts from there: grain is noise, drawn from an earlier start it looks
-    /// the same, and a handle dragged under a grainy filter would otherwise rebuild the item at every move.
+    /// sound, zoom, steadiness, shape and look, the transitions, zooms and animations where they play, the voice-overs and caption
+    /// lines where they play, and where the edit plays in the drawing when music is placed on it. Not the curved sound's
+    /// rendering, which the player switches on its own; and not where the edit starts for a filter's grain, which counts from
+    /// there: grain is noise, drawn from an earlier start it looks the same, and a handle dragged under a grainy filter would
+    /// otherwise rebuild the item at every move.
     struct Item: Equatable, Sendable {
         let recipe: TakeEdit
         let spans: [TimeSpan]
@@ -82,6 +132,22 @@ nonisolated struct RenderPlan: Equatable, Sendable {
         let voiceEffects: [VoiceEffectSetting?]
         /// Where the edit plays in the drawing, when music is placed on it.
         let musicWindow: TimeSpan?
+        /// The voice-overs and the caption lines where the drawing plays them. They are measured on the edit as made, so a handle
+        /// that moves one (a voice-over whose moment was trimmed off, a line it cuts through) is a new item; kept to the
+        /// composition's grid (1/600 s), so a handle that leaves them where they were isn't.
+        private(set) var voiceOvers: [TimeSpan?]
+        private(set) var captions: [CaptionCue]
+        private(set) var secondCaptions: [CaptionCue]
+
+        /// The item without the voice-overs and caption lines a handle moves at every step: while a finger holds one
+        /// (`QuickEditPlayer.holdsHandle`), only a change beyond them builds a new item.
+        var apartFromWhatHandlesMove: Item {
+            var item = self
+            item.voiceOvers = []
+            item.captions = []
+            item.secondCaptions = []
+            return item
+        }
 
         init(_ plan: RenderPlan) {
             var recipe = plan.drawn
@@ -127,8 +193,24 @@ nonisolated struct RenderPlan: Equatable, Sendable {
             clipLooks = drawn.segments.map(\.look)
             voiceEffects = drawn.segments.map(\.voiceEffect)
             musicWindow = plan.drawn.music.isEmpty ? nil : plan.window
+            voiceOvers = plan.voiceOvers.map { span in span.map { TimeSpan(start: Self.onGrid($0.start), end: Self.onGrid($0.end)) } }
+            captions = plan.captions.map(Self.lineOnGrid)
+            secondCaptions = plan.secondCaptions.map(Self.lineOnGrid)
         }
 
         private static let blankTimeline = EditTimeline(sourceDuration: 0)
+
+        private static func onGrid(_ time: TimeInterval) -> TimeInterval { (time * 600).rounded() / 600 }
+
+        private static func lineOnGrid(_ line: CaptionCue) -> CaptionCue {
+            var line = line
+            line.start = onGrid(line.start)
+            line.end = onGrid(line.end)
+            for index in line.words.indices {
+                line.words[index].start = onGrid(line.words[index].start)
+                line.words[index].end = onGrid(line.words[index].end)
+            }
+            return line
+        }
     }
 }

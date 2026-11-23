@@ -13,8 +13,10 @@ import CoreImage
 /// every frame: B-roll, texts and captions.
 ///
 /// Everything added on top is placed with `edit.timeline`, which is the edit itself for an export
-/// and the edit grown to the whole recording (`EditTimeline.reachable`) for the preview: texts,
-/// media and voice-overs are pinned to the recording, so both land on the same moments.
+/// and the edit grown to the whole recording (`EditTimeline.reachable`) for the preview: texts and
+/// media are pinned to the recording, so both land on the same moments. Voice-overs and caption
+/// lines are measured on the edit as made and placed where the drawing plays it (`RenderPlan`): one
+/// a handle cuts into plays and shows in the preview as in the export.
 ///
 /// Transitions (`TransitionWindow`) never change the length. A fade darkens the frames and the
 /// sound around its cut. A dissolve reads a second video track that holds, around each dissolving
@@ -164,15 +166,15 @@ nonisolated struct EditedComposition: @unchecked Sendable {
         var overlays = TextOverlayRenderer.overlays(shownTexts(of: edit, window: plan.window), frame: crop.size)
         if options.showsPickedWhole { for index in overlays.indices { overlays[index].readsPreviewHold = true } }
         if options.burnsInCaptions, edit.showsCaptions {
-            overlays += captionOverlays(for: edit, frame: crop.size)
+            overlays += captionOverlays(for: edit, frame: crop.size, lines: (main: plan.captions, second: plan.secondCaptions))
         }
         let (mediaTracks, placedMedia, mediaSounds) = await placeMedia(of: edit, frame: crop.size, in: composition, duration: cursor)
         var mediaFrames = placedMedia
         if options.showsPickedWhole { for index in mediaFrames.indices { mediaFrames[index].readsPreviewHold = true } }
         let videoMedia = mediaFrames.filter(\.isVideo).flatMap(\.shownSpans)
-        let voices = try await placeVoiceOvers(of: edit, in: composition)
+        let voices = try await placeVoiceOvers(of: edit, at: plan.voiceOvers, in: composition)
         let window = plan.window ?? TimeSpan(start: 0, end: cursor.seconds)
-        let spoken = SpokenSpans(edit: edit, speech: speech, window: window)
+        let spoken = SpokenSpans(edit: edit, voiceOvers: plan.voiceOvers, speech: speech, window: window)
         let music = await placeMusic(of: edit, window: window, speech: spoken, in: composition)
         let fadeWindows = windows.filter { $0.transition == .fade }
         let outputScale = crop.width > 0 ? renderSize.width / crop.width : 1
@@ -704,16 +706,16 @@ nonisolated struct EditedComposition: @unchecked Sendable {
         return placed
     }
 
-    /// Each voice-over on its own sound track, from where it starts (and from its trimmed start in the recording), cut at the
-    /// end of the edit.
+    /// Each voice-over on its own sound track, where it plays (`spans`, one per voice-over: `RenderPlan.voiceOvers`) and from
+    /// its trimmed start in the recording.
     private static func placeVoiceOvers(
-        of edit: TakeEdit, in composition: AVMutableComposition
+        of edit: TakeEdit, at spans: [TimeSpan?], in composition: AVMutableComposition
     ) async throws -> [(track: AVMutableCompositionTrack, volume: Float)] {
         var voices: [(track: AVMutableCompositionTrack, volume: Float)] = []
         var effectAssets: [AVURLAsset] = []
         defer { withExtendedLifetime(effectAssets) {} }
-        for clip in edit.voiceOvers {
-            guard let span = clip.editedSpan(in: edit.timeline) else { continue }
+        for (clip, placed) in zip(edit.voiceOvers, spans) {
+            guard let span = placed else { continue }
             let asset = AVURLAsset(url: EditMediaFiles.url(for: clip.fileName))
             // With a voice effect, its recording through it (`+VoiceEffects`), as long as the recording.
             let effected = try await effectSound(of: clip, keeping: &effectAssets)
