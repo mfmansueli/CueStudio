@@ -202,6 +202,26 @@ struct PrompterViewModelVoiceTests {
         #expect(scenario.speech.startCount == 1)
     }
 
+    /// ✕ while the camera is still starting: once the camera is up, the recorder that closed starts no recognition and keeps no
+    /// microphone, so it never fights the next recorder for the recognizer they share.
+    @Test func closingWhileTheCameraStartsLeavesNothingListening() async {
+        let scenario = makeScenario(mode: .selfie)
+        defer { scenario.defaults.tearDown() }
+        scenario.camera.holdsStart = true
+        let opening = Task { await scenario.viewModel.appear() }
+        // Recognition gets ready while the camera starts, and listens before the camera is up.
+        await Wait.until { scenario.camera.startCount == 1 && scenario.viewModel.followsSpeech }
+        await scenario.viewModel.disappear()
+        let startsAtLeaving = scenario.speech.startCount
+        scenario.camera.finishStarting()
+        await opening.value
+        await settle()
+        #expect(scenario.speech.startCount == startsAtLeaving, "no recognition starts after the recorder closed")
+        #expect(scenario.camera.audioHandler == nil)
+        #expect(scenario.camera.levelHandler == nil)
+        #expect(!scenario.viewModel.followsSpeech)
+    }
+
     // MARK: - One recognition per script
 
     @Test func switchingSelfieAndStudioKeepsListening() async {

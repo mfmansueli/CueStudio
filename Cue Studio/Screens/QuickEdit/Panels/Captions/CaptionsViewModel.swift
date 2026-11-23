@@ -107,9 +107,13 @@ final class CaptionsViewModel: EditorPart {
         captionCatalogFilter = CaptionCatalogFilter(rawValue: styles.captionCatalogFilter)
     }
 
-    /// The edit changed (from `previous`): the lines timed to it are worked out again when the lines or the cuts moved.
+    /// The edit changed (from `previous`): the lines timed to it are worked out again when the lines, the cuts or the videos whose own voice is
+    /// captioned moved (where such a video shows, its lines show and the take's under it wait: `TakeEdit.captionedVoices`).
     func editChanged(from previous: TakeEdit) {
-        if previous.captions != edit.captions || previous.timeline != edit.timeline { captionMapStore = nil }
+        if previous.captions != edit.captions || previous.timeline != edit.timeline
+            || previous.captionedVoices != edit.captionedVoices {
+            captionMapStore = nil
+        }
     }
 
     /// The panel changed to `next`: picking several lines belongs to the list of lines, and the offer of a style's own size and

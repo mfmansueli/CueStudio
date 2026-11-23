@@ -23,6 +23,9 @@ final class FakeCamera: CameraControlling {
     var deliveredFrameRate: FrameRate?
     /// Where the next clip is (a fresh name in the temporary folder when nil).
     var clipURL: URL?
+    /// Set, `start(with:)` waits until `finishStarting()`, the way the capture session takes a moment to run.
+    var holdsStart = false
+    private var heldStart: CheckedContinuation<Void, Never>?
     /// Runs while a take is starting, before it records (the creator leaving then).
     var whileStarting: (@MainActor () async -> Void)?
     /// Runs while a take is stopping, before its clip comes back (a second Stop then).
@@ -43,6 +46,15 @@ final class FakeCamera: CameraControlling {
         startCount += 1
         startedSettings.append(settings)
         useLens(settings.lens)
+        if holdsStart {
+            await withCheckedContinuation { heldStart = $0 }
+        }
+    }
+
+    /// Lets a held start return.
+    func finishStarting() {
+        heldStart?.resume()
+        heldStart = nil
     }
 
     func apply(_ settings: CameraSettings) async {

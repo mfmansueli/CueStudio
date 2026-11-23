@@ -134,8 +134,9 @@ final class PrompterViewModel {
     /// then, the take would never reach the library.
     private let recordingGrace: @MainActor () -> @MainActor () -> Void
     private var endRecordingGrace: (@MainActor () -> Void)?
-    /// The prompter is off screen (`disappear`): a take whose start was still under way then is filed at once.
-    private var hasLeft = false
+    /// The prompter is off screen (`disappear`): a take whose start was still under way then is filed at once, and Voice Following
+    /// (`PrompterViewModel+VoiceFollow`) starts nothing more.
+    private(set) var hasLeft = false
     // Voice Following's state below is internal for PrompterViewModel+VoiceFollow, which reads and writes it.
     var levelTask: Task<Void, Never>?
     var speechTask: Task<Void, Never>?
@@ -349,6 +350,8 @@ final class PrompterViewModel {
         case .selfie:
             audio.stopMetering()
             await camera.start(with: session.camera)
+            // ✕ while the camera was starting: `disappear` already stopped everything, and nothing starts again behind it.
+            guard !hasLeft else { return }
             noticeCaptureFallbacks()
         case .studio:
             // Studio is only the prompter (v30): to rehearse, to set where the text sits for the eyes and how fast it goes, or to
@@ -679,9 +682,12 @@ final class PrompterViewModel {
     }
 
     private func beginRecording() async {
-        guard !isStartingTake, !isRecording, cameraCanRecord else { return }
+        // A take's review over the camera (opened during the countdown) records nothing behind it.
+        guard !isStartingTake, !isRecording, reviewingTake == nil, cameraCanRecord else { return }
         isStartingTake = true
         defer { isStartingTake = false }
+        // A sheet left open (a take from the Remote or the watch, with no countdown to close it) would change the take while it records.
+        sheet = nil
         // Recording without answering the recommendation keeps the Creator Setup, which is what the
         // screen showed.
         session.settleUndecided()

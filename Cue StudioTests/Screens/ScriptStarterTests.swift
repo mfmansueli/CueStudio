@@ -85,6 +85,22 @@ struct ScriptStarterTests {
         #expect(scenario.starter.platform == .linkedin)
     }
 
+    /// Try again after a failed star writes the same idea with the same choices: the card's idea sent from the dock (or a sponsored ad) keeps
+    /// the dock's platform and format, not the defaults (QA hunt 23/11/2026).
+    @Test func tryAgainWritesTheCardsIdeaWithTheDocksChoices() throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        scenario.ideaDraft.platform = .youtube
+        scenario.ideaDraft.format = .review
+        scenario.starter.write(idea: "The desk lamp I use every day", fromDock: true)
+        #expect(scenario.presentation.scriptsPath.last?.writing?.format == .review)
+        scenario.transition.fail(saying: "Couldn’t draft it", canRetry: true)
+        try #require(scenario.toast.action).perform()
+        let route = try #require(scenario.presentation.scriptsPath.last)
+        #expect(route.writing?.format == .review, "Try again forgot the dock's format")
+        #expect(scenario.library.scripts.last?.platform == .youtube, "Try again forgot the dock's platform")
+    }
+
     @Test func theIdeasStarRisesAsTheTransitionAndCancelTakesTheScriptBack() async throws {
         let scenario = makeScenario()
         defer { scenario.defaults.tearDown() }

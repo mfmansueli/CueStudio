@@ -24,6 +24,20 @@ struct IdeaCalendarTests {
         IdeaCalendar.days(of: kind, year: year, region: region, calendar: calendar)
     }
 
+    /// An iPhone in Saudi Arabia: its calendar is Umm al-Qura by default, here in Riyadh's time zone (not the Mac's), so a day is Riyadh's day.
+    private let saudiCalendar: Calendar = {
+        var calendar = Calendar(identifier: .islamicUmmAlQura)
+        calendar.timeZone = TimeZone(identifier: "Asia/Riyadh") ?? .current
+        return calendar
+    }()
+
+    /// The start of a Gregorian day in Riyadh.
+    private func saudiDay(_ year: Int, _ month: Int, _ day: Int) -> Date {
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = saudiCalendar.timeZone
+        return gregorian.date(from: DateComponents(year: year, month: month, day: day)) ?? .distantPast
+    }
+
     // MARK: - The days
 
     @Test func easterAndWhatHangsOnItFallOnTheirDays() {
@@ -88,6 +102,33 @@ struct IdeaCalendarTests {
     @Test func withoutARegionThereIsNoOccasion() {
         #expect(IdeaCalendar.occasions(near: day(2026, 12, 20), region: nil, calendar: calendar).isEmpty)
         #expect(IdeaCalendar.occasions(near: day(2026, 12, 20), region: "XX", calendar: calendar).map(\.kind) == [.christmas, .newYear])
+    }
+
+    // MARK: - An iPhone on another calendar
+
+    @Test func newYearIsJanuaryFirstOnAnIslamicCalendarIPhone() throws {
+        let december = IdeaCalendar.occasions(near: saudiDay(2026, 12, 20), region: "SA", calendar: saudiCalendar)
+        #expect(december.map(\.kind) == [.newYear], "1 Muharram (June 16, 2026) isn't New Year")
+        let newYear = try #require(december.first { $0.kind == .newYear })
+        #expect(newYear.date == saudiDay(2027, 1, 1))
+    }
+
+    @Test func aCountrysOwnDayIsGregorianOnAnIslamicCalendarIPhone() throws {
+        var islamic = Calendar(identifier: .islamicUmmAlQura)
+        islamic.timeZone = calendar.timeZone
+        let march = IdeaCalendar.occasions(near: day(2027, 3, 1), region: "SA", calendar: islamic)
+        #expect(march.map(\.kind) == [.eidAlFitr, .mothersDay])
+        let mothersDay = try #require(march.first { $0.kind == .mothersDay })
+        #expect(mothersDay.date == day(2027, 3, 21), "March 21, not 21 Rabi' al-Awwal")
+        #expect(mothersDay.promptWhen == "on March 21")
+    }
+
+    @Test func ramadanStillStartsOnItsIslamicDayOnAnIslamicCalendarIPhone() throws {
+        let january = IdeaCalendar.occasions(near: saudiDay(2027, 1, 25), region: "SA", calendar: saudiCalendar)
+        #expect(january.map(\.kind) == [.ramadan])
+        let ramadan = try #require(january.first)
+        let firstOfRamadan = try #require(saudiCalendar.date(from: DateComponents(year: 1448, month: 9, day: 1)))
+        #expect(ramadan.date == firstOfRamadan, "1 Ramadan 1448 in Riyadh, whatever the Mac's time zone is")
     }
 
     @Test func everyOccasionHasANameAndAPromptName() {

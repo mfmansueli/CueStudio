@@ -193,6 +193,29 @@ final class UltraAIUITests: XCTestCase {
         XCTAssertTrue(chip.label.contains("Apple Intelligence"), chip.label)
     }
 
+    /// The last free Ultra AI script written, the dock's next idea sent with Ultra still picked: Cue Pro is offered and the idea stays on the card
+    /// (QA hunt 23/11/2026: the card had already moved on to the next idea, and the one sent was counted as liked and lost).
+    func testAnIdeaSentWithUltraUsedUpStaysOnTheCard() {
+        let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra", "-uiTestUltraAllowed", "-uiTestUltraScriptsLeft", "1"])
+        pickUltra(app)
+        let field = app.element("ideaCard.field")
+        XCTAssertTrue(field.exists(within: 5))
+        field.tap()
+        field.typeText("Why I stopped buying bottled water")
+        app.buttons["ideaCard.submit"].tap()
+        XCTAssertTrue(app.element("page.editor").exists(within: 20), "The last free Ultra AI script wasn't written")
+        app.pageBackButton.tap()
+        XCTAssertTrue(field.exists(within: 8))
+        // The empty field reads the card's suggestion.
+        XCTAssertTrue(field.matches(NSPredicate(format: "value.length > 0"), within: 15), "No idea on the card")
+        let idea = field.value as? String ?? ""
+        app.buttons["ideaCard.submit"].tap()
+        XCTAssertTrue(text(app, containing: "Keep writing with Ultra AI.").exists(within: 5), "No Cue Pro when the free scripts are used up")
+        app.buttons["paywall.closeButton"].tap()
+        XCTAssertTrue(field.exists(within: 5))
+        XCTAssertEqual(field.value as? String, idea, "The idea sent left the card although nothing was written")
+    }
+
     /// "Keep Apple Intelligence" on the disclosure: nothing is allowed, and the chip stays on Apple Intelligence.
     func testSayingNoKeepsAppleIntelligence() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra"])
