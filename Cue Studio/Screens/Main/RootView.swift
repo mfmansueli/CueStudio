@@ -19,6 +19,9 @@ struct RootView: View {
         let languages = services.languages
         ZStack {
             content
+                // Under the first flight's night VoiceOver would still find the tabs and their screens: out of its reach until the
+                // flight is told or skipped.
+                .accessibilityHidden(services.onboarding.isActive)
             // The first flight, over the whole app, until it is told or skipped.
             if services.onboarding.isActive {
                 OnboardingView(services: services)

@@ -465,17 +465,22 @@ struct ScriptsView: View {
     }
 
     private var selectButton: some View {
-        Button(viewModel.isSelecting ? "Done" : "Select") {
+        Button {
             Haptics.selection()
             viewModel.toggleSelecting()
+        } label: {
+            Text(viewModel.isSelecting ? "Done" : "Select")
+                .monoFont(size: 12, weight: .semibold)
+                .textCase(.uppercase)
+                .interfaceTracking(1.4)
+                .lineLimit(1)
+                .fixedSize()
+                .foregroundStyle(Palette.ink2)
+                // The touch reaches the full 44 pt; the row it sits in keeps the word's height.
+                .frame(minHeight: Metrics.hitTarget)
+                .contentShape(Rectangle())
         }
-        .monoFont(size: 12, weight: .semibold)
-        .textCase(.uppercase)
-        .interfaceTracking(1.4)
-        .lineLimit(1)
-        .fixedSize()
-        .foregroundStyle(Palette.ink2)
-        .frame(minHeight: Metrics.hitTarget)
+        .buttonStyle(.plain)
         .padding(.vertical, -16)
         .accessibilityIdentifier("scripts.selectButton")
     }

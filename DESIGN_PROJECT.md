@@ -4604,3 +4604,23 @@ Medido numa take real no iPhone 15 Pro (09/11/2026): de 3,5–4:1 nas etiquetas 
 - **iPad e Mac**: os textos que dizem "iPhone" têm a variação de aparelho do String Catalog ("this iPad"), com as terminações de cada idioma (turco
   "iPad’de", coreano "iPad가", sueco e norueguês "iPaden"); o Mac mostra a do iPad. No Mac somem a seção de ícones do app (Personalize, a busca) e a
   linha dos ícones no paywall (`ProcessInfo.isiOSAppOnMac`).
+
+## 65. Acessibilidade: VoiceOver e Diferenciar sem Cor (23 de novembro de 2026; rótulos de acessibilidade da App Store)
+
+O dono declara no App Store Connect Interface Escura, Movimento Reduzido e Contraste Suficiente (já medidos, §21, §53), e VoiceOver e Diferenciar sem
+Cor depois desta passada. `AccessibilityAuditUITests` roda a auditoria do Xcode (descrição, detecção, traço e área de toque) nas telas das tarefas
+comuns: Scripts, página do roteiro e seu •••, gravador e gravando, revisão, Takes, Profile, paywall, Settings (raiz, Recording, Prompter) e o
+primeiro voo (welcome, universe, script, voice); o editor tem a sua (`EditorUITests`). Linhas que só mostram estado (a linha HUD, o trilho de seções do
+gravador, a barra de etapa da revisão, a marca da welcome) não são controles e ficam fora da regra de área.
+
+- **Primeiro voo:** o app atrás dele sai do alcance do VoiceOver enquanto ele está aberto (`RootView`); cada parte do roteiro (`MessageWords`) é uma
+  frase, não uma palavra por gesto.
+- **Toques de 44 pt** sem mudar o desenho: Select de Scripts; Restore, Redeem code, Terms e Privacy do paywall (padding negativo em volta).
+- **O que o VoiceOver ouve:** cada número da contagem antes de gravar (acaba antes da gravação); a revisão que toma o lugar do gravador (tela mudou);
+  "Couldn’t export" e Photos desligado nos cartões da revisão; por que não há legendas (sem som, sem fala, indisponível, falhou); um toast com
+  botão diz o botão ("Script deleted, Undo") e, com VoiceOver, fica pelo menos 10 s (`ToastService.voiceOverActionDuration`).
+- **Pausar a revisão:** tocando, a pausa é um toque no vídeo; o VoiceOver a tem como ação Pause/Play do playhead.
+- **Diferenciar sem Cor** (`accessibilityDifferentiateWithoutColor`; o desenho padrão não muda): a linha de um roteiro diz o tópico (a barra é a
+  cor dele); o chip Remote do Studio ganha um ✓ conectado; o resumo do setup do gravador sem espaço para a origem ganha ✦ (recomendado da rede) ou
+  ajustes (só esta take); o chip Emphasize line das legendas troca o símbolo por ✓ ligado. O resto já tinha um segundo sinal (forma, ✓, texto,
+  posição, borda), conferido tela a tela.

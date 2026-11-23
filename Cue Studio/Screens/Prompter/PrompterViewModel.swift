@@ -628,6 +628,8 @@ final class PrompterViewModel {
                 guard !Task.isCancelled else { return }
                 self?.countdown = remaining
                 self?.publishRemoteStatus()
+                // VoiceOver hears each number (the overlay that shows it isn't where its focus is); the last ends before recording starts.
+                AccessibilityNotification.Announcement(remaining.formatted(.number.locale(.interface))).post()
                 try? await Task.sleep(for: tick)
                 if Task.isCancelled { return }
             }

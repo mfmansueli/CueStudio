@@ -4,6 +4,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 /// Short confirmations shown at the top of whatever screen is in front, one at a time, each with its kind (`ToastKind`).
 ///
@@ -31,6 +32,10 @@ final class ToastService {
     var defaultDuration: Duration { editorHosts > 0 ? .seconds(2) : .seconds(2.4) }
     /// How long a toast with a button ("Undo") stays when none is given: long enough to reach it.
     static let actionDuration: Duration = .seconds(4)
+    /// With VoiceOver on, a toast with a button stays at least this long: the creator hears it, then has to swipe to the button.
+    static let voiceOverActionDuration: Duration = .seconds(10)
+    /// Whether VoiceOver is on (the system's; tests set it).
+    @ObservationIgnored var isVoiceOverRunning: () -> Bool = { UIAccessibility.isVoiceOverRunning }
     /// How long work under way can keep its ring turning with nothing said: a piece of work that ends in silence lets its toast go
     /// (`endWorking`), and this is the floor under one that never says.
     static let workingLimit: Duration = .seconds(60)
@@ -87,7 +92,8 @@ final class ToastService {
         self.kind = kind
         self.action = action
         self.secondaryAction = action == nil ? nil : secondaryAction
-        AccessibilityNotification.Announcement(message).post()
+        // VoiceOver hears the button too ("Script deleted, Undo"): it is there to be reached.
+        AccessibilityNotification.Announcement(action.map { "\(message), \($0.title)" } ?? message).post()
         tap(for: kind, endsWork: endsWork)
         if let leaving, leaving != pill { left(leaving) }
         dismissTask = Task { [weak self] in
@@ -136,7 +142,8 @@ final class ToastService {
 
     /// How long a toast stays: what was asked for, else 4 s for one with a button, else the default.
     func duration(for requested: Duration?, hasAction: Bool) -> Duration {
-        requested ?? (hasAction ? Self.actionDuration : defaultDuration)
+        let duration = requested ?? (hasAction ? Self.actionDuration : defaultDuration)
+        return hasAction && isVoiceOverRunning() ? max(duration, Self.voiceOverActionDuration) : duration
     }
 
     func dismiss() {
