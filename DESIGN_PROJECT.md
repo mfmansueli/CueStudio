@@ -1020,7 +1020,10 @@ identificador da Apple que ficaram guardados são apagados no primeiro lançamen
 Cada compartilhamento confirmado é um `ShareRecord` (take, data, redes, tema); um vídeo conta uma vez, cada rede confirmada soma no seu planeta; vídeos
 antigos usam data, plataforma e tema da take. `UniverseContent` (puro, testado) decide a tela: **vivo** (ano corrente; o anterior como fantasma), **selado**
 (saturação .75, brilho .92, nada se mexe, "◆ SEALED · DEC 31, {ano}", cartão "{ano} · YOUR YEAR"), **conta nova** (sem seletor, órbitas a 55%, "FIRST STAR ·
-0 / 1", "Record your first video") e **ano novo** ("FIRST STAR OF {ano}", a review fala do ano anterior). **Barra de navegação do sistema**
+0 / 1", "Record your first video") e **ano novo** ("FIRST STAR OF {ano}", a review fala do ano anterior). O ano é o **gregoriano** em todo iPhone
+(`UniverseYears.calendar`: janeiro a dezembro, com o fuso e o primeiro dia da semana do iPhone), como dizem "DEC 31" e a review aberta em 1º de dezembro:
+um iPhone na Arábia Saudita conta em 1447 (calendário islâmico) e um na Tailândia em 2569 (budista) por padrão, e as retrospectivas anuais seguem o ano
+ocidental lá também (o "2025 Wrapped" do Spotify na Tailândia). Os nomes dos meses (melhor mês da review, "SINCE {mês}") saem desse calendário. **Barra de navegação do sistema**
 (`YourUniverseView`): título grande "Your universe", o botão de voltar (voltar segue o dedo como em toda página empurrada) e o seletor de ano
 (`UniverseYearSelector`: a cápsula de vidro de 32 pt com o ano escolhido em mono entre **‹ e ›**, setas de 44 pt de toque; a que não tem ano além fica
 apagada e desligada; o ano mais antigo fica para trás) como item da barra (sem o fundo compartilhado da barra); sob o título, a linha mono amarela
@@ -3900,6 +3903,12 @@ recusado).
 O que já existia continua igual e não é apresentado como novo: Studio Voice e redução de ruído, nivelamento entre gravações, música dos Files
 com volume e fades, música abaixando sob a fala, voice-over gravado, Extract audio, efeitos sonoros do Cue e Beats. Origem e licença de cada
 som, decisões técnicas e limites: `AUDIO_LIBRARY.md`.
+
+**A música de outro app volta sozinha.** Gravar e assistir interrompem o Spotify ou o Música (sessão de áudio sem mistura). Quando o gravador fecha,
+com a revisão e o Quick edit que vivem nele, o Cue solta a sessão com `.notifyOthersOnDeactivation` (`AudioSessionRelease`, chamado pelo `MainView`
+quando `presentation.prompter` vira nil), o jeito da Apple de dizer ao app interrompido que pode continuar. Espera 1 s antes e só solta se nada do
+Cue pediu a sessão nesse meio tempo (`claim()` em cada ativação: câmera, reprodução, medidor do microfone, voice-over): soltar com áudio do Cue tocando
+o pararia.
 
 - **Música sob a fala** (Volume de uma música, `VolumePanel`, `AudioViewModel+Ducking`, `MusicDuck`, `MusicEnvelope`, `SpokenSpans`):
   **Lower under voice** (interruptor) com o alcance embaixo, pelo que toca sob aquela música: "Under your voice", "Under your voice and 2

@@ -15,6 +15,7 @@ nonisolated enum AudioRoute {
 
     /// Records video with sound. Bluetooth HFP lets AirPods and Bluetooth mics show up as inputs.
     static func configureForCapture() throws {
+        AudioSessionRelease.shared.claim()
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.playAndRecord, mode: .videoRecording, options: [.allowBluetoothHFP, .defaultToSpeaker])
         allowHapticsDuringRecording(true)

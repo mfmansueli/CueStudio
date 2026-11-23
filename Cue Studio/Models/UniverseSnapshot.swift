@@ -38,7 +38,7 @@ nonisolated struct UniverseSnapshot: Equatable, Sendable {
     let newest: UniverseVideo?
 
     /// `videos` is everything ever shared; the snapshot keeps the ones of `year`.
-    init(videos: [UniverseVideo], year: Int, topics creatorTopics: [OnboardingTopic], calendar: Calendar = .current) {
+    init(videos: [UniverseVideo], year: Int, topics creatorTopics: [OnboardingTopic], calendar: Calendar = UniverseYears.calendar) {
         let shared = videos.filter { $0.isIn(year: year, calendar: calendar) }.sorted { $0.date < $1.date }
         self.year = year
         total = shared.count

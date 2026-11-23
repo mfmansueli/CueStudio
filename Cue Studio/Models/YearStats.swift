@@ -34,7 +34,7 @@ nonisolated struct YearStats: Equatable, Sendable {
     let longestStreakWeeks: Int
     let strongestTheme: ThemeCount?
 
-    init(videos: [UniverseVideo], year: Int, topics: [OnboardingTopic], calendar: Calendar = .current) {
+    init(videos: [UniverseVideo], year: Int, topics: [OnboardingTopic], calendar: Calendar = UniverseYears.calendar) {
         let shared = videos.filter { $0.isIn(year: year, calendar: calendar) }
         self.year = year
         total = shared.count

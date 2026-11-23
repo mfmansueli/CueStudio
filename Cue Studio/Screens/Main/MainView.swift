@@ -73,7 +73,10 @@ struct MainView: View {
             // Back from the teleprompter or the editor: a tool's introduction may fit now (one a session at most). Not after the first
             // flight's practice: the voyage is still guiding, and a second voice in that moment is one interruption too many.
             .onChange(of: presentation.prompter) { closing, opened in
-                if opened == nil, let closing, !closing.isPractice { offerIntroduction() }
+                guard opened == nil, let closing else { return }
+                // The recorder (with its review and editor) closed: the music a take or playback interrupted plays on by itself.
+                Task { await AudioSessionRelease.shared.releaseWhenIdle() }
+                if !closing.isPractice { offerIntroduction() }
             }
             // The My Cue Voice tip waits until the app has been opened on two different days.
             .task { voiceQuestions.registerAppOpen() }

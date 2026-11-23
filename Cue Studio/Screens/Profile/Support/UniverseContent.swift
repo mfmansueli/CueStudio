@@ -30,7 +30,7 @@ nonisolated struct UniverseContent: Sendable {
     let now: Date
     let calendar: Calendar
 
-    init(videos: [UniverseVideo], topics: [OnboardingTopic], selectedYear: Int? = nil, now: Date = .now, calendar: Calendar = .current) {
+    init(videos: [UniverseVideo], topics: [OnboardingTopic], selectedYear: Int? = nil, now: Date = .now, calendar: Calendar = UniverseYears.calendar) {
         self.videos = videos
         self.topics = topics
         self.now = now
@@ -140,8 +140,11 @@ nonisolated struct UniverseContent: Sendable {
         return (eyebrow, title, parts.joined(separator: " · "))
     }
 
-    /// "October", in the language of the interface.
-    static func monthName(_ month: Int, calendar: Calendar) -> String? {
-        calendar.date(from: DateComponents(year: 2001, month: month, day: 1))?.formatted(.dateTime.month(.wide).locale(.interface))
+    /// "October", in the language of the interface: the month of `calendar`, never of the calendar the interface's region counts in.
+    static func monthName(_ month: Int, calendar: Calendar, locale: Locale = .interface) -> String? {
+        var style = Date.FormatStyle.dateTime.month(.wide).locale(locale)
+        style.calendar = calendar
+        style.timeZone = calendar.timeZone
+        return calendar.date(from: DateComponents(year: 2001, month: month, day: 1))?.formatted(style)
     }
 }

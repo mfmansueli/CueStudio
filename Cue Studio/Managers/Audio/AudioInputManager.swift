@@ -97,6 +97,7 @@ final class AudioInputManager: AudioLevelMetering, MicrophoneListing {
         guard await AVAudioApplication.requestRecordPermission() else { return false }
         // Switching to Selfie mode while the permission prompt was up: the camera owns the mic now.
         guard !Task.isCancelled, wantsMetering, engine == nil else { return engine != nil }
+        AudioSessionRelease.shared.claim()
         let session = AVAudioSession.sharedInstance()
         do {
             try session.setCategory(.playAndRecord, mode: .default, options: [.allowBluetoothHFP, .defaultToSpeaker, .mixWithOthers])

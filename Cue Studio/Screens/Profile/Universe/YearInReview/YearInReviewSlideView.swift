@@ -76,7 +76,7 @@ struct YearInReviewSlideView: View {
         switch slide {
         case .total: String(localized: "videos shared")
         case .planet: stats.mainPlatform?.platform.label ?? ""
-        case .month: stats.bestMonth.flatMap { UniverseContent.monthName($0, calendar: .current) } ?? ""
+        case .month: stats.bestMonth.flatMap { UniverseContent.monthName($0, calendar: UniverseYears.calendar) } ?? ""
         case .streak: weeksInARow
         case .theme: stats.strongestTheme?.topic.label ?? ""
         }

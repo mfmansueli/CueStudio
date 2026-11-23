@@ -20,6 +20,7 @@ final class PlaybackAudioManager: PlaybackAudioSession {
             // Both changing an active route and activation can wait for the hardware.
             let preparation = Task.detached {
                 try Task.checkCancellation()
+                AudioSessionRelease.shared.claim()
                 let session = AVAudioSession.sharedInstance()
                 try session.setCategory(.playback, mode: .moviePlayback)
                 try Task.checkCancellation()
