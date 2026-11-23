@@ -13,6 +13,8 @@ struct PhotosDeniedCard: View {
     var body: some View {
         PermissionNoticeCard(notice: .photos, settingsIdentifier: "review.photosDenied.settings", onClose: onClose)
             .accessibilityIdentifier("review.photosDenied")
+            // It takes the progress's place with nothing else said: VoiceOver hears it.
+            .onAppear { AccessibilityNotification.Announcement("\(PermissionNotice.photos.title). \(PermissionNotice.photos.line)").post() }
     }
 }
 

@@ -136,13 +136,20 @@ struct ProPlansScreen: View {
             .padding(.top, layout.fineGap)
             .revealed(.finePrint, at: time)
             HStack(spacing: 28) {
-                Button("Restore") { Task { await restore() } }
+                Button { Task { await restore() } } label: { footerLabel("Restore") }
+                    .padding(.horizontal, -8)
                     .disabled(isRestoring)
                     .accessibilityIdentifier("paywall.restore")
-                Button("Redeem code") { redeemsCode = true }.accessibilityIdentifier("paywall.redeemCode")
-                if let terms = AppLinks.termsOfUse { Link("Terms", destination: terms) }
+                Button { redeemsCode = true } label: { footerLabel("Redeem code") }
+                    .padding(.horizontal, -8)
+                    .accessibilityIdentifier("paywall.redeemCode")
+                if let terms = AppLinks.termsOfUse {
+                    Link(destination: terms) { footerLabel("Terms") }.padding(.horizontal, -8)
+                }
                 if let privacy = AppLinks.privacyPolicy {
-                    Link("Privacy", destination: privacy).accessibilityIdentifier("paywall.privacyLink")
+                    Link(destination: privacy) { footerLabel("Privacy") }
+                        .padding(.horizontal, -8)
+                        .accessibilityIdentifier("paywall.privacyLink")
                 }
             }
             .cueFont(12.5)
@@ -153,6 +160,14 @@ struct ProPlansScreen: View {
             .offerCodeRedemption(options: [], isPresented: $redeemsCode) { _ in }
         }
         .padding(.horizontal, 16)
+    }
+
+    /// A footer word whose touch reaches 44 pt each way; the negative padding around it keeps the words where they were.
+    private func footerLabel(_ title: LocalizedStringKey) -> some View {
+        Text(title)
+            .padding(.horizontal, 8)
+            .frame(minHeight: Metrics.hitTarget)
+            .contentShape(Rectangle())
     }
 
     /// "$39.99 · $3.33/mo"

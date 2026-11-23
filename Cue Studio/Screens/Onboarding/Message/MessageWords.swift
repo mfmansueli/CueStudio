@@ -56,6 +56,9 @@ struct MessageWords: View {
                     .opacity(caretOpacity)
             }
         }
+        // VoiceOver reads the part as one sentence, not a word a swipe.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: shown.split(whereSeparator: \.isWhitespace).joined(separator: " ")))
     }
 
     /// The words the creator reads: the prompter's cues (`[pause]`, `[look at camera]`) are for the teleprompter, not for the card.

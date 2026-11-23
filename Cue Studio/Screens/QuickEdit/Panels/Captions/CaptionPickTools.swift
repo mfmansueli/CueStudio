@@ -18,6 +18,7 @@ struct CaptionPickTools: View {
 
     let viewModel: QuickEditViewModel
     let part: Part
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 
     var body: some View {
         switch part {
@@ -199,7 +200,8 @@ struct CaptionPickTools: View {
 
     private func chipLabel(_ label: String, systemImage: String, isOn: Bool) -> some View {
         HStack(spacing: 5) {
-            Image(systemName: systemImage).font(.editorGlyph(EditorGlyph.chip, weight: .semibold))
+            // On is the chip's yellow; with Differentiate Without Color on, a check takes the symbol's place.
+            Image(systemName: isOn && differentiateWithoutColor ? "checkmark" : systemImage).font(.editorGlyph(EditorGlyph.chip, weight: .semibold))
             Text(label).font(.system(.footnote, weight: .semibold)).lineLimit(1)
         }
         .foregroundStyle(isOn ? Palette.accText : Palette.ink)

@@ -24,6 +24,7 @@ struct ScriptRow: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 
     var body: some View {
         // At the accessibility text sizes the title and its line take more lines instead of being cut short.
@@ -44,7 +45,8 @@ struct ScriptRow: View {
                     .accessibilityValue(topic?.name ?? "")
                 HStack(spacing: 6) {
                     PlatformDot(color: script.platform.tint, isSmall: true)
-                    Text(line.values.joined(separator: " · "))
+                    // The topic is the bar's color; with Differentiate Without Color on, its name is on the line too.
+                    Text((line.values + (differentiateWithoutColor ? [topic?.name].compactMap(\.self) : [])).joined(separator: " · "))
                         .monoFont(size: 10, weight: .semibold)
                         .textCase(.uppercase)
                         .tracking(0.6)
