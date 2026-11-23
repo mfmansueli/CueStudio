@@ -5,8 +5,8 @@
 
 import SwiftUI
 
-/// The ••• of the script page: Script details, Studio mode and Remind me…, then what every script menu has. Improve is on the page
-/// itself (its tools row), not here too.
+/// The ••• of the script page: Script details, Studio mode, Remind me… and Report a problem… (an email to Appolium Labs with
+/// the script, App Review Guideline 1.2), then what every script menu has. Improve is on the page itself (its tools row), not here too.
 struct ScriptPageMenu: View {
     let script: Script
     let folders: [String]
@@ -17,6 +17,8 @@ struct ScriptPageMenu: View {
 
     @Environment(TopicTaggingService.self) private var tagging
     @Environment(ScriptLibraryService.self) private var library
+    @Environment(ToastService.self) private var toast
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         Button(action: onDetails) { Label("Script details", systemImage: "info.circle") }
@@ -37,6 +39,12 @@ struct ScriptPageMenu: View {
             } label: { Label("Topic", systemImage: "circle.hexagongrid") }
             .accessibilityIdentifier("page.topicMenu")
         }
+        Button {
+            SupportMailOpener.open(SupportMail.report(script), with: openURL, toast: toast)
+        } label: {
+            Label("Report a problem…", systemImage: "exclamationmark.bubble")
+        }
+        .accessibilityIdentifier("page.reportProblem")
         Divider()
         ScriptActionsMenu(script: script, folders: folders, actions: actions, showsOpeningActions: false)
     }

@@ -186,6 +186,10 @@
         "fr": "Manger au resto à chaque repas, ça chiffre vite. Voici comment rester raisonnable.",
         "fr-CA": "Manger au resto à chaque repas, ça finit par coûter cher. Voici comment rester raisonnable."
       },
+      "Email address copied: %@": {
+        "fr": "Adresse e-mail copiée : %@",
+        "fr-CA": "Adresse courriel copiée : %@"
+      },
       "Event or wedding planner": {
         "fr": "Wedding ou event planner",
         "fr-CA": "Organisateur d’événements ou de mariages"
@@ -625,6 +629,10 @@
       "What's the idea?": {
         "fr": "Quelle est l’idée ?",
         "fr-CA": "Quelle est l’idée?"
+      },
+      "What’s wrong with this script?": {
+        "fr": "Qu’est-ce qui ne va pas dans ce script ?",
+        "fr-CA": "Qu’est-ce qui ne va pas dans ce script?"
       },
       "What’s your energy on camera?": {
         "fr": "Quelle énergie avez-vous face caméra ?",

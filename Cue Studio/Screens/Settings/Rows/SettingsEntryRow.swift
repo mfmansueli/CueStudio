@@ -21,7 +21,7 @@ struct SettingsEntryRow: View {
     private var content: some View {
         switch entry {
         case .recording, .prompter, .remote, .myCueVoice, .personalize, .languageRegion, .notifications, .privacy, .cuePro, .restorePurchases,
-             .redeemCode, .privacyPolicy, .termsOfUse, .acknowledgements, .version:
+             .redeemCode, .contactSupport, .privacyPolicy, .termsOfUse, .acknowledgements, .version:
             SettingsRootRow(entry: entry, bindings: bindings)
         case .startsWith, .resolution, .frameRate, .defaultFormat, .microphone, .countdown, .countdownBeforePlay, .grid:
             RecordingEntryRow(entry: entry, camera: bindings.camera)

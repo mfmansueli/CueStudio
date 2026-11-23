@@ -182,6 +182,23 @@ final class ScriptPageUITests: XCTestCase {
 
     /// Without Apple Intelligence the touch-ups aren't there at all, not even dimmed (owner, 01/11/2026), but what runs on rules stays: Shape
     /// adds the cues, the Hook offers the format's starters, and Improve keeps only the tip that this opening runs long (9 words, 3.6 s).
+    /// Report a problem… (App Review Guideline 1.2) starts an email to Appolium Labs; the Simulator has no mail app, so the address is
+    /// copied and the toast says so.
+    func testReportAProblemReachesTheDeveloperEvenWithoutAMailApp() throws {
+        let app = CueApp.launch(seeded: true)
+        // A recorded script opens without the keyboard, so the ••• is on the bar (a draft opens writing, with Hide keyboard there).
+        app.openScriptPage(titled: Self.recorded)
+        let menu = app.buttons["page.menuButton"]
+        XCTAssertTrue(menu.exists(within: 5))
+        menu.tap()
+        let report = app.buttons["page.reportProblem"]
+        XCTAssertTrue(report.exists(within: 5))
+        report.tap()
+        let copied = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Email address copied'")).firstMatch
+        XCTAssertTrue(copied.exists(within: 5), "No email and no address: the report went nowhere")
+        XCTAssertTrue(copied.label.contains("appolium.labs@gmail.com"))
+    }
+
     func testWithoutAppleIntelligenceThePageKeepsWhatRunsOnRulesAndNoTouchUp() throws {
         let app = CueApp.launch(seeded: true, ai: .none)
         app.openScriptPage(titled: Self.draft)

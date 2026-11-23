@@ -588,6 +588,10 @@
         "pt": "Uma plataforma pode sugerir outra configuração. Você escolhe.",
         "pt-PT": "Uma plataforma pode sugerir outra configuração. A escolha é sua."
       },
+      "A problem with a script in Cue Studio": {
+        "pt": "Problema com um roteiro no Cue Studio",
+        "pt-PT": "Problema com um guião no Cue Studio"
+      },
       "A question for you about %@": {
         "pt": "Uma pergunta para você sobre %@",
         "pt-PT": "Uma pergunta para ti sobre %@"
@@ -1606,6 +1610,10 @@
         "pt": "Jogos de console",
         "pt-PT": "Jogos de consola"
       },
+      "Contact support": {
+        "pt": "Falar com o suporte",
+        "pt-PT": "Contactar o suporte"
+      },
       "Continue answering": {
         "pt": "Continuar respondendo",
         "pt-PT": "Continuar a responder"
@@ -2405,6 +2413,10 @@
       "Electrical work": {
         "pt": "Elétrica",
         "pt-PT": "Eletricidade"
+      },
+      "Email address copied: %@": {
+        "pt": "E-mail copiado: %@",
+        "pt-PT": "Endereço de e-mail copiado: %@"
       },
       "Emphasis reads best on one or two words a line.": {
         "pt": "A ênfase funciona melhor em uma ou duas palavras por linha.",
@@ -5216,6 +5228,10 @@
         "pt": "Troca o logo do vídeo, no mesmo lugar",
         "pt-PT": "Substitui o logótipo do vídeo, no mesmo lugar"
       },
+      "Report a problem…": {
+        "pt": "Relatar um problema…",
+        "pt-PT": "Comunicar um problema…"
+      },
       "Report, analyze, review, react": {
         "pt": "Informar, analisar, resenhar, reagir",
         "pt-PT": "Informar, analisar, criticar, reagir"
@@ -7533,6 +7549,10 @@
       "What’s true about you": {
         "pt": "O que é verdade sobre você",
         "pt-PT": "O que é verdade sobre si"
+      },
+      "What’s wrong with this script?": {
+        "pt": "Qual é o problema deste roteiro?",
+        "pt-PT": "O que está mal neste guião?"
       },
       "What’s your energy on camera?": {
         "pt": "Qual é sua energia diante da câmera?",

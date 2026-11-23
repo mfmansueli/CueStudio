@@ -827,6 +827,10 @@
         "es": "Prueba a limitar el uso del teléfono, beber agua y ponerte metas para el día.",
         "es-419": "Intenta limitar el uso del teléfono, beber agua y ponerte metas para el día."
       },
+      "Contact support": {
+        "es": "Contactar con soporte",
+        "es-419": "Contactar a soporte"
+      },
       "Couldn't draw the cover": {
         "es": "No se ha podido dibujar la portada",
         "es-419": "No se pudo dibujar la portada"
@@ -2024,6 +2028,10 @@
       "Replaces the video’s logo, where it is": {
         "es": "Reemplaza el logo del vídeo, donde está",
         "es-419": "Reemplaza el logo del video, donde está"
+      },
+      "Report a problem…": {
+        "es": "Informar de un problema…",
+        "es-419": "Reportar un problema…"
       },
       "Requires Apple Intelligence. Turn it on in Settings to use AI tools.": {
         "es": "Requiere Apple Intelligence. Actívalo en Ajustes para usar las herramientas de IA.",
