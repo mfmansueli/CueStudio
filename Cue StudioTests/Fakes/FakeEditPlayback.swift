@@ -24,6 +24,7 @@ final class FakeEditPlayback: EditPlayback {
     var reviewedPart: ClosedRange<TimeInterval>?
     var isMuted = false
     var stepsCurveSound = false
+    var holdsHandle = false
     private(set) var shown: [TakeEdit] = []
     private(set) var isScrubbing = false
     private(set) var isStopped = false

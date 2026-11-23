@@ -135,9 +135,19 @@ nonisolated struct RenderPlan: Equatable, Sendable {
         /// The voice-overs and the caption lines where the drawing plays them. They are measured on the edit as made, so a handle
         /// that moves one (a voice-over whose moment was trimmed off, a line it cuts through) is a new item; kept to the
         /// composition's grid (1/600 s), so a handle that leaves them where they were isn't.
-        let voiceOvers: [TimeSpan?]
-        let captions: [CaptionCue]
-        let secondCaptions: [CaptionCue]
+        private(set) var voiceOvers: [TimeSpan?]
+        private(set) var captions: [CaptionCue]
+        private(set) var secondCaptions: [CaptionCue]
+
+        /// The item without the voice-overs and caption lines a handle moves at every step: while a finger holds one
+        /// (`QuickEditPlayer.holdsHandle`), only a change beyond them builds a new item.
+        var apartFromWhatHandlesMove: Item {
+            var item = self
+            item.voiceOvers = []
+            item.captions = []
+            item.secondCaptions = []
+            return item
+        }
 
         init(_ plan: RenderPlan) {
             var recipe = plan.drawn

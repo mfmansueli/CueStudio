@@ -3115,7 +3115,8 @@ O editor dividido em partes que crescem sem esbarrar uma na outra, a prévia dec
   desenhada, onde ela começa e toca no desenho, transições e zooms, narrações e linhas de legenda, opções. A montagem lê só o plano, e a prévia decide se
   precisa de um item novo pelo mesmo plano (`RenderPlan.Item`, no lugar da lista feita à mão do player). Narrações e legendas são medidas na edição como
   é feita, como na exportação: uma narração cujo momento a alça do começo cortou toca inteira de onde a edição começa, e uma linha que a alça corta mostra
-  só as palavras que a exportação mostra; arrastar a alça sobre elas remonta a prévia. Uma exceção, de propósito: o grão de um filtro (Warm Film, Golden Glow,
+  só as palavras que a exportação mostra. Enquanto o dedo segura a alça, elas esperam (`QuickEditPlayer.holdsHandle`): a alça mostra os quadros como
+  sempre, sem montar um item a cada passo, e a prévia as põe no lugar quando o dedo solta. Uma exceção, de propósito: o grão de um filtro (Warm Film, Golden Glow,
   Digicam, VHS, Film Mono) conta do começo da edição, e arrastar a alça do começo sob ele não remonta a prévia a cada movimento (o grão é ruído: contado
   de um começo anterior, parece o mesmo).
 - **Timeline que guarda o que não mudou**: cada pedaço (régua, capa, clipe com quadros e onda, pausa, corte, item, dica, "+", alça) mantém sua camada
