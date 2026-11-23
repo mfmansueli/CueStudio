@@ -46,6 +46,9 @@ final class IPadRecorderUITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
         sleep(1)
         app.buttons["prompter.recordButton"].tap()
+        // Short of TikTok's minute, the Stop asks first.
+        let stopAnyway = app.buttons["prompter.stopAnywayButton"]
+        if stopAnyway.exists(within: 3) { stopAnyway.tap() }
         XCTAssertTrue(app.buttons["review.editButton"].exists(within: 20), "the review opened")
         XCUIDevice.shared.orientation = .landscapeLeft
         let turned = waitUntil(8) { window.frame.width > window.frame.height }
