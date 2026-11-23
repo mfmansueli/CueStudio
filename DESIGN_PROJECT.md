@@ -650,8 +650,10 @@ realce de palavras. Ficam a linha de leitura, o trilho de seções e o chip de v
 **Studio** (`Screens/Prompter/Studio`): sem câmera, sem gravar, sem permissão de câmera; para ensaiar, ajustar o texto ou ler com outra câmera filmando
 (espelho e Remote continuam). Gravar é do Selfie. Texto `PrompterTextView` em tela cheia com a linha em `guidePosition`; um toque toca ou pausa.
 **Barra** (`StudioControlPanel`, Liquid Glass `.regular` tingido de vidro noturno a 15%, sem borda própria (a do vidro); decisão do dono (10/11): fica em 15% mesmo abaixo do mínimo sobre uma cena branca, o pior caso (Voice 2,3:1, Speed 2,7:1, Steady 3,0:1; 1× e a linha de setup passam), medido com `-uiTestCameraScene FFFFFF` em `RecorderCaptureTests.testTheSheetOverAWhiteScene`, como o painel do Selfie (`SheetFrame`); ela e o painel do Selfie terminam a 21 pt da borda, na faixa do indicador de início, como a tab bar de Scripts: `FloatingBottomBarPlacement`, `Metrics.floatingBarBottom`; sem indicador de início ficam onde estavam; alça que guarda e ⌃ que traz): (1) Voice | Steady, ‹‹ 3 linhas, play, 3 linhas ››; (2) velocidade ou linha
-de voz e estado; (3) chips **Size · Line · Margin · Mirror · Aa More** (`StudioAdjustBar`): um slider por vez (tamanho 12–56 pt, linha 10–70%, margens 8–40 pt; o slider
-só existe aberto, `showsSlider`), Mirror para rig, Aa abre a folha do Aa (§22). Acima do texto, "0:42 LEFT" e "1:12 · IDEAL 1:15–2:30" (`StudioTimeLine`).
+de voz e estado; (3) chips **Size · Line · Margin · Mirror · Aa More** (`StudioAdjustBar`): um slider por vez (tamanho 12–56 pt, linha 10–70%, margens 8–40 pt; numa tela de largura regular, o iPad atrás do vidro de um
+teleprompter, tamanho até 80 pt e margens até 30% da largura de cada lado, `CueSliderSpec.textSize(regularWidth:)`, `margins(screenWidth:regularWidth:)`;
+o Selfie desenha no máximo 56 pt e 40 pt, `PrompterSettings.heldToSelfie`; o slider
+só existe aberto, `showsSlider`), Mirror para rig (espelha o texto, a linha do tempo de cima e a contagem, para tudo se ler certo no vidro), Aa abre a folha do Aa (§22). Acima do texto, "0:42 LEFT" e "1:12 · IDEAL 1:15–2:30" (`StudioTimeLine`).
 **Contagem:** play do começo usa a de Settings › Prompter (Off, 3, 5, 10 s); a barra some e um toque cancela; retomar toca na hora. Voice Following ouve
 pelo medidor do microfone.
 
@@ -1406,8 +1408,44 @@ sentir livre para escrever como quiser). **Sem dicas embaixo do texto** (gancho 
 - **Desfazer e refazer** na barra das cues (`ScriptEditorUndo`), à esquerda, desativados quando não há o que desfazer.
 - **"AI can get facts wrong"** (`FactCheckBanner`): centrado na vertical, texto `ink`.
 
+**O gravador no iPad** (auditoria do iPad, 23/11/2026; o iPhone e os estados do kit do iPad 13" em pé ficam como estavam, conferidos em capturas
+antes e depois no iPhone 17 e no iPad Pro 13" (M5)):
+- **A lente ao lado da tela** (decisão do dono, 23/11/2026: SYS-2, o único que pode mudar um pouco o kit 01): nos iPads com a câmera frontal na borda
+  longa (`FrontCameraPlacement`, pela tabela de modelos: iPad 10ª geração e A16, Air M2 em diante, Pro M4 e M5, mini A20 Pro; o que não está na tabela
+  e é mais novo conta como borda longa), em pé a lente fica à direita da tela, a meia altura (Apple: "Front, to the right of display", conector embaixo);
+  de cabeça para baixo, à esquerda; deitado, em cima ou embaixo, e nada muda. Em pé, com a frontal e o app em tela cheia
+  (`SceneOrientationReader`: a orientação da cena e se ela ocupa a tela; no Split View e no Slide Over nada muda), a linha de leitura vai à altura da
+  lente (`SelfieScreenMetrics.lensSide`, `lensY` no meio da tela, sem os 118 pt de baixo da lente) e a janela do texto encosta no lado da lente, com o
+  mesmo vão da janela padrão até a borda e no máximo 60% da largura (`PrompterSettings.sideLensMaximumWidth`); o canto que redimensiona passa para o
+  canto de baixo do outro lado e a largura segue o dedo uma vez (`TextWindowResize(lensSide:)`). A linha passa do texto dos dois lados, cada ponta medida
+  do seu lado. O Aa mostra a porcentagem da linha a partir da lente.
+- **Janela mais estreita em pontos** (CAM-8): numa tela larga, a janela do Selfie pode ir abaixo de 50% até 360 pt (perto da largura de um iPhone),
+  para os olhos varrerem o mesmo que num telefone (`PrompterSettings.readingWidthRange(screenWidth:)`); no iPhone, 50–93% como antes. A largura em
+  Settings › Prompter continua 50–93%.
+- **Deitado** (CAM-1, CAM-3): a câmera grava de pé em relação à interface, então com o iPad deitado o sensor é 16:9 (`FrameGeometry(landscape:)`,
+  `sensorRect(landscape:)`, nunca preenche a tela) e o quadro é o recorte dele; o chip diz o tamanho que o arquivo vai ter quando o recorte perde pixels
+  ("606×1080 · 9:16", `PrompterViewModel.landscapeCropSize`, como Export options diz), e o nome da qualidade quando não perde. O ângulo da prévia vem do
+  `RotationCoordinator` (`SelfieScreenMetrics.previewAngle`), então o efeito de fundo e o quadro seguem a imagem que a câmera dá (CAM-5).
+- **A orientação trava da contagem ao fim da take** (CAM-4; `OrientationLockProbe`, `InterfaceOrientationLock`: `prefersInterfaceOrientationLocked`
+  do sistema, TN3192): virar o iPad no meio de uma take não gira a interface nem a gravação; destrava ao parar, ao cancelar a contagem e ao abrir a
+  revisão. O iOS só honra a trava com o app em tela cheia.
+- **O chip e a recomendação dizem o que a câmera grava** (CAM-12): a frontal de um iPad que não faz 4K (ou não faz 60 fps em 4K) mostra "1080P · 9:16"
+  em vez de prometer 4K, e uma recomendação de 4K (YouTube) vira 1080p, sem nada para mudar (`CameraControlling.recordableResolution`,
+  `CaptureFormatSelector.recordableResolution`); a recomendação ainda sem resposta é refeita quando a câmera começa e diz seus formatos.
+- **Câmera com outro app ao lado** (SYS-3): com Split View ou Slide Over, a câmera continua (`isMultitaskingCameraAccessEnabled` onde o aparelho deixa).
+  **Pressão do sistema** (PRESS-1; `CameraPressure`): em "serious" a câmera desce para 30 fps e em "critical" para 24, e volta quando alivia; em
+  "critical" sem gravar, a área da câmera diz que ela está pausada pelo calor e o Record não começa (`CameraInterruption.systemPressure`); uma take
+  que já grava segue no fps menor.
+- **TrueDepth** (CAM-10): a frontal só diz "TrueDepth" na folha da câmera quando o aparelho tem uma (`CameraLens.detail(hasTrueDepth:)`).
+- **"iPadOS Settings"** (P-1): os textos que mandam aos Ajustes do sistema ("Pair one in iOS Settings › Bluetooth", "Allow Cue in iOS Settings.", as
+  notificações, a exportação que o iOS parou) têm a variação de aparelho do String Catalog com "iPadOS" no iPad, em cada idioma que diz "iOS".
+- **Deitado no editor** (ED-1): o editor deitado continua com a prévia em cima (1376 × 674 pt num 13" com a linha do tempo recolhida); prévia e
+  ferramentas lado a lado é uma mudança maior, ainda não feita.
+
 **Revisão da take (6.3):** barra de navegação do sistema (`ReviewToolbar`, `NavigationStack` próprio, fundo escondido sobre o vídeo): voltar (‹ leva à câmera para outra take; a Takes quando a revisão foi aberta de lá ou a take já saiu do Cue, salva ou compartilhada, `PrompterView.leaveReview`), "TAKE 2 OF 3 ✦ ⌄"
 como título com menu (takes vizinhas, Suggest best) numa cápsula de vidro, estrela (`star` / `star.fill`) e lixeira numa cápsula à direita.
+A take ocupa a tela (`ReviewVideoFrame`): uma 9:16 preenche o iPhone (só os lados são cortados); numa tela mais larga que ela (iPad em pé ou deitado)
+cabe inteira, com preto ao lado, como na tela cheia do editor; os outros quadros aparecem no seu recorte, da largura da tela e nunca mais altos que ela.
 "TAKE 2 OF 3", o deslize entre takes, a ★ (uma por vídeo) e o estágio contam as takes do vídeo (o roteiro na mesma rede, `TakeVideoKey`): as takes
 do mesmo roteiro para outra rede são outro vídeo. **Pick your best take** (`PickBestTakeView`) diz sob o título o estágio real do vídeo ("TO PICK · 3
 TAKES", "SHARED · 3 TAKES" quando já foi compartilhado), nunca TO PICK fixo. Abrir a revisão de uma take leva a rede dela ao gravador (Retake grava
@@ -1579,9 +1617,10 @@ Os AirPods costumam estar conectados para ouvir, no estojo ou na mesa, e o micro
 ficava parado. Uma vez só, um toast diz "Using the iPhone mic, not AirPods Pro" com **Undo**, que usa os AirPods nesta take (nunca durante uma take ou a
 contagem, quando o microfone não pode mudar: o aviso vem depois dela); depois disso, a pílula
 do microfone diz qual está em uso. Quem quer sempre os AirPods os escolhe em Settings › Recording. A chave do Camera chama **Safe zone**, o mesmo nome de Settings e do editor.
-**Pouco espaço:** abaixo de ~2 GB livres, uma linha quieta sobre os controles do Selfie, antes de gravar (`StorageNotice`, `RecordingRoom`): "About 9 min
-left in 4K" (os minutos no formato e no codec gravados; "Less than 1 min left in 4K"). Sem alerta e sem página de armazenamento; lida ao abrir e
-depois de cada take.
+**Pouco espaço:** quando cabem menos de 10 minutos no formato gravado, uma linha quieta sobre os controles do Selfie, antes de gravar (`StorageNotice`,
+`RecordingRoom`): "About 9 min left in 4K" ("Less than 1 min left in 4K"). Os minutos vêm de uma tabela por qualidade e fps com os números que os
+Ajustes da Câmera do iOS dão em HEVC (720p 40 MB por minuto, 1080p 60, 1080p60 90, 4K24 135, 4K 170, 4K60 400), e H.264 2,1 vezes isso; então um
+4K60 avisa com uns 4 GB livres e um 720p só perto de 0,5 GB. Sem alerta e sem página de armazenamento; lida ao abrir e depois de cada take.
 
 **No Selfie, a janela do texto guarda só as palavras** (dono, 02/11/2026): sem o chip "Following your voice" sobre ela; a linha sob o Voice | Steady
 (`VoiceIndicator`, onde fica a velocidade no Steady) diz **Following your voice** em amarelo enquanto ouve e segue, "Scrolls when you talk, waits when

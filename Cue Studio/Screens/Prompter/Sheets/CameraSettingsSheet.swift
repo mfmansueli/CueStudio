@@ -77,7 +77,7 @@ struct CameraSettingsSheet: View {
         } else {
             GroupedCard(background: Palette.surface2, radius: 22) {
                 ForEach(camera.availableLenses) { lens in
-                    checkRow(title: lens.label, detail: lens.detail, isSelected: session.camera.lens == lens) {
+                    checkRow(title: lens.label, detail: lens.detail(hasTrueDepth: camera.hasFrontTrueDepth), isSelected: session.camera.lens == lens) {
                         session.camera.lens = lens
                     }
                 }
@@ -221,12 +221,12 @@ struct CameraSettingsSheet: View {
 
     // MARK: - Rows
 
-    private func checkRow(title: String, detail: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
+    private func checkRow(title: String, detail: String?, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title)
-                    Text(detail).cueFont(.footnote).foregroundStyle(Palette.ink2)
+                    if let detail { Text(detail).cueFont(.footnote).foregroundStyle(Palette.ink2) }
                 }
                 Spacer()
                 if isSelected {

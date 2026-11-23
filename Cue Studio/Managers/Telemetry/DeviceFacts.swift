@@ -12,12 +12,20 @@ import UIKit
 nonisolated enum DeviceFacts {
     /// The hardware model ("iPhone16,1" is an iPhone 15 Pro); the simulated one, marked, in the Simulator.
     static var model: String {
-        if let simulated = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] { return "\(simulated) (Simulator)" }
+        isSimulator ? "\(hardwareModel) (Simulator)" : hardwareModel
+    }
+
+    /// The hardware model identifier ("iPad17,3"), the simulated one in the Simulator, unmarked: what per-model tables read
+    /// (`FrontCameraPlacement`).
+    static var hardwareModel: String {
+        if let simulated = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] { return simulated }
         var info = utsname()
         uname(&info)
         let bytes = withUnsafeBytes(of: info.machine) { Array($0.prefix { $0 != 0 }) }
         return String(bytes: bytes, encoding: .utf8) ?? "unknown"
     }
+
+    private static var isSimulator: Bool { ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] != nil }
 
     /// "26.1.0".
     static var system: String {

@@ -61,4 +61,13 @@ struct CueSliderSpecTests {
         #expect(CueSliderSpec.speed.step == SpeedScale.wordsPerMinuteAtOneX / 10)
         #expect(CueSliderSpec.textSize.range == PrompterSettings.sizeRange)
     }
+
+    /// Studio on an iPad: the same steps and defaults, the text up to 80 pt and the margins up to 30% of the width a side.
+    @Test func regularWidthWidensTextSizeAndMargins() {
+        #expect(CueSliderSpec.textSize(regularWidth: false) == .textSize)
+        #expect(CueSliderSpec.margins(screenWidth: 1032, regularWidth: false) == .margins)
+        #expect(CueSliderSpec.textSize(regularWidth: true) == CueSliderSpec(12...80, step: 1, default: 36))
+        #expect(CueSliderSpec.margins(screenWidth: 1032, regularWidth: true) == CueSliderSpec(8...308, step: 2, default: 20))
+        #expect(CueSliderSpec.textSize.range == PrompterSettings.sizeRange)
+    }
 }

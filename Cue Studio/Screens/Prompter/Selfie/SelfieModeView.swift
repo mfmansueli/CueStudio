@@ -62,10 +62,13 @@ struct SelfieModeView: View {
         ZStack {
             // The practice records nothing: the camera covers the whole screen, with no frame, grid or safe zone.
             let screen = viewModel.screenMetrics.screen
-            let sensorRect = FrameGeometry.sensorRect(in: screen, fillsScreen: session.fillsScreen)
+            let sensorRect = FrameGeometry.sensorRect(
+                in: screen, fillsScreen: session.fillsScreen, landscape: viewModel.screenMetrics.cameraImageIsLandscape
+            )
             CameraBackdrop(
                 sensorRect: viewModel.isPractice ? CGRect(origin: .zero, size: screen) : sensorRect,
                 onVideoRectChange: { rect in viewModel.cameraImageMoved(to: rect) },
+                onPreviewAngleChange: { angle in viewModel.measured { $0.previewAngle = angle } },
                 fillsScreen: viewModel.isPractice,
                 captureMarkY: captureMarkY
             )
@@ -114,6 +117,14 @@ struct SelfieModeView: View {
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
             viewModel.measured { $0.screen = size }
         }
+        // Where the front camera is: beside the screen on an iPad with it on the long edge, upright and full screen (owner, 23/11/2026).
+        .background {
+            SceneOrientationReader { orientation, fillsScreen in
+                let side = fillsScreen ? FrontCameraPlacement.current.side(in: orientation) : nil
+                viewModel.measured { $0.lensSide = side }
+            }
+            .accessibilityHidden(true)
+        }
         .ignoresSafeArea()
         .animation(.easeOut(duration: 0.2), value: viewModel.showsSafeZone)
     }
@@ -137,7 +148,7 @@ struct SelfieModeView: View {
     /// Dark enough to read over any background, with the camera optionally blurred behind the text.
     /// Both only change the preview, never the recording.
     private func textWindow(_ layout: ReadingLayout) -> some View {
-        var settings = session.prompter
+        var settings = session.prompter.heldToSelfie
         let isPractice = viewModel.isPractice
         // The practice reads at the board's 24 pt, a box of five lines, whatever size the creator uses later.
         if isPractice { settings.size = 24 }

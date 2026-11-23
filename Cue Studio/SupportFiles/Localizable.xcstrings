@@ -91213,135 +91213,417 @@
       "comment" : "Export failure card: iOS ended the export (background time up, a call, the screen locked). The edit is kept; Try again sits under it.",
       "localizations" : {
         "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "أوقف iOS التصدير قبل أن ينتهي. تعديلك محفوظ."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "أوقف iPadOS التصدير قبل أن ينتهي. تعديلك محفوظ."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "أوقف iOS التصدير قبل أن ينتهي. تعديلك محفوظ."
+                }
+              }
+            }
           }
         },
         "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS stoppede eksporten, før den var færdig. Din redigering er gemt."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS stoppede eksporten, før den var færdig. Din redigering er gemt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS stoppede eksporten, før den var færdig. Din redigering er gemt."
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS hat den Export vor dem Ende gestoppt. Deine Bearbeitung ist sicher."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS hat den Export vor dem Ende gestoppt. Deine Bearbeitung ist sicher."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS hat den Export vor dem Ende gestoppt. Deine Bearbeitung ist sicher."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS stopped the export before it finished. Your edit is safe."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS stopped the export before it finished. Your edit is safe."
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS detuvo la exportación antes de que terminara. Tu edición está a salvo."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS detuvo la exportación antes de que terminara. Tu edición está a salvo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS detuvo la exportación antes de que terminara. Tu edición está a salvo."
+                }
+              }
+            }
           }
         },
         "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS detuvo la exportación antes de que terminara. Tu edición está a salvo."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS detuvo la exportación antes de que terminara. Tu edición está a salvo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS detuvo la exportación antes de que terminara. Tu edición está a salvo."
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS a arrêté l’exportation avant la fin. Votre montage est conservé."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS a arrêté l’exportation avant la fin. Votre montage est conservé."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS a arrêté l’exportation avant la fin. Votre montage est conservé."
+                }
+              }
+            }
           }
         },
         "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS a arrêté l’exportation avant la fin. Votre montage est conservé."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS a arrêté l’exportation avant la fin. Votre montage est conservé."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS a arrêté l’exportation avant la fin. Votre montage est conservé."
+                }
+              }
+            }
           }
         },
         "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS ने एक्सपोर्ट पूरा होने से पहले रोक दिया। आपका एडिट सुरक्षित है।"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS ने एक्सपोर्ट पूरा होने से पहले रोक दिया। आपका एडिट सुरक्षित है।"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS ने एक्सपोर्ट पूरा होने से पहले रोक दिया। आपका एडिट सुरक्षित है।"
+                }
+              }
+            }
           }
         },
         "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS menghentikan ekspor sebelum selesai. Editanmu aman."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS menghentikan ekspor sebelum selesai. Editanmu aman."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS menghentikan ekspor sebelum selesai. Editanmu aman."
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS ha interrotto l’esportazione prima della fine. Il tuo montaggio è al sicuro."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS ha interrotto l’esportazione prima della fine. Il tuo montaggio è al sicuro."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS ha interrotto l’esportazione prima della fine. Il tuo montaggio è al sicuro."
+                }
+              }
+            }
           }
         },
         "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOSが書き出しを途中で止めました。編集内容は残っています。"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOSが書き出しを途中で止めました。編集内容は残っています。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOSが書き出しを途中で止めました。編集内容は残っています。"
+                }
+              }
+            }
           }
         },
         "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS가 내보내기를 끝나기 전에 멈췄어요. 편집한 내용은 그대로예요."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS가 내보내기를 끝나기 전에 멈췄어요. 편집한 내용은 그대로예요."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS가 내보내기를 끝나기 전에 멈췄어요. 편집한 내용은 그대로예요."
+                }
+              }
+            }
           }
         },
         "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS stoppet eksporten før den var ferdig. Redigeringen din er trygg."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS stoppet eksporten før den var ferdig. Redigeringen din er trygg."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS stoppet eksporten før den var ferdig. Redigeringen din er trygg."
+                }
+              }
+            }
           }
         },
         "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS heeft het exporteren gestopt voordat het klaar was. Je bewerking is veilig."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS heeft het exporteren gestopt voordat het klaar was. Je bewerking is veilig."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS heeft het exporteren gestopt voordat het klaar was. Je bewerking is veilig."
+                }
+              }
+            }
           }
         },
         "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O iOS interrompeu a exportação antes do fim. Sua edição está salva."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "O iPadOS interrompeu a exportação antes do fim. Sua edição está salva."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "O iOS interrompeu a exportação antes do fim. Sua edição está salva."
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O iOS interrompeu a exportação antes do fim. A sua edição está guardada."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "O iPadOS interrompeu a exportação antes do fim. A sua edição está guardada."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "O iOS interrompeu a exportação antes do fim. A sua edição está guardada."
+                }
+              }
+            }
           }
         },
         "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS stoppade exporten innan den var klar. Din redigering är kvar."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS stoppade exporten innan den var klar. Din redigering är kvar."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS stoppade exporten innan den var klar. Din redigering är kvar."
+                }
+              }
+            }
           }
         },
         "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS หยุดการส่งออกก่อนเสร็จ งานตัดต่อของคุณยังอยู่ครบ"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS หยุดการส่งออกก่อนเสร็จ งานตัดต่อของคุณยังอยู่ครบ"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS หยุดการส่งออกก่อนเสร็จ งานตัดต่อของคุณยังอยู่ครบ"
+                }
+              }
+            }
           }
         },
         "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS dışa aktarmayı bitmeden durdurdu. Düzenlemen güvende."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS dışa aktarmayı bitmeden durdurdu. Düzenlemen güvende."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS dışa aktarmayı bitmeden durdurdu. Düzenlemen güvende."
+                }
+              }
+            }
           }
         },
         "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS đã dừng việc xuất trước khi xong. Bản chỉnh sửa của bạn vẫn an toàn."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS đã dừng việc xuất trước khi xong. Bản chỉnh sửa của bạn vẫn an toàn."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS đã dừng việc xuất trước khi xong. Bản chỉnh sửa của bạn vẫn an toàn."
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS 在导出完成前停止了它。你的编辑已保留。"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS 在导出完成前停止了它。你的编辑已保留。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS 在导出完成前停止了它。你的编辑已保留。"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS 在匯出完成前停止了它。你的編輯已保留。"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS 在匯出完成前停止了它。你的編輯已保留。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS 在匯出完成前停止了它。你的編輯已保留。"
+                }
+              }
+            }
           }
         }
       }
@@ -121459,135 +121741,417 @@
       "comment" : "Settings › Remote: how a hardware keyboard, foot pedal or clicker drives the teleprompter",
       "localizations" : {
         "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اربطه من إعدادات iOS › Bluetooth. المسافة للتشغيل أو الإيقاف المؤقت، و↓ و↑ للتحرك ثلاثة أسطر، و→ و← لتغيير السرعة."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "اربطه من إعدادات iPadOS › Bluetooth. المسافة للتشغيل أو الإيقاف المؤقت، و↓ و↑ للتحرك ثلاثة أسطر، و→ و← لتغيير السرعة."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "اربطه من إعدادات iOS › Bluetooth. المسافة للتشغيل أو الإيقاف المؤقت، و↓ و↑ للتحرك ثلاثة أسطر، و→ و← لتغيير السرعة."
+                }
+              }
+            }
           }
         },
         "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Par den i iOS-indstillinger › Bluetooth. Mellemrum afspiller eller pauser, ↓ og ↑ flytter tre linjer, → og ← ændrer hastigheden."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Par den i iPadOS-indstillinger › Bluetooth. Mellemrum afspiller eller pauser, ↓ og ↑ flytter tre linjer, → og ← ændrer hastigheden."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Par den i iOS-indstillinger › Bluetooth. Mellemrum afspiller eller pauser, ↓ og ↑ flytter tre linjer, → og ← ændrer hastigheden."
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In den iOS-Einstellungen › Bluetooth koppeln. Leertaste startet oder pausiert, ↓ und ↑ springen drei Zeilen, → und ← ändern das Tempo."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In den iPadOS-Einstellungen › Bluetooth koppeln. Leertaste startet oder pausiert, ↓ und ↑ springen drei Zeilen, → und ← ändern das Tempo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In den iOS-Einstellungen › Bluetooth koppeln. Leertaste startet oder pausiert, ↓ und ↑ springen drei Zeilen, → und ← ändern das Tempo."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pair one in iPadOS Settings › Bluetooth. Space plays or pauses, ↓ and ↑ move three lines, → and ← change the speed."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pair one in iOS Settings › Bluetooth. Space plays or pauses, ↓ and ↑ move three lines, → and ← change the speed."
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vincúlalo en Ajustes de iOS › Bluetooth. Espacio reproduce o pausa, ↓ y ↑ mueven tres líneas, → y ← cambian la velocidad."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vincúlalo en Ajustes de iPadOS › Bluetooth. Espacio reproduce o pausa, ↓ y ↑ mueven tres líneas, → y ← cambian la velocidad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vincúlalo en Ajustes de iOS › Bluetooth. Espacio reproduce o pausa, ↓ y ↑ mueven tres líneas, → y ← cambian la velocidad."
+                }
+              }
+            }
           }
         },
         "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vincúlalo en Configuración de iOS › Bluetooth. Espacio reproduce o pausa, ↓ y ↑ mueven tres líneas, → y ← cambian la velocidad."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vincúlalo en Configuración de iPadOS › Bluetooth. Espacio reproduce o pausa, ↓ y ↑ mueven tres líneas, → y ← cambian la velocidad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vincúlalo en Configuración de iOS › Bluetooth. Espacio reproduce o pausa, ↓ y ↑ mueven tres líneas, → y ← cambian la velocidad."
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jumelez-le dans Réglages iOS › Bluetooth. Espace lance ou met en pause, ↓ et ↑ avancent ou reculent de trois lignes, → et ← changent la vitesse."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Jumelez-le dans Réglages iPadOS › Bluetooth. Espace lance ou met en pause, ↓ et ↑ avancent ou reculent de trois lignes, → et ← changent la vitesse."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Jumelez-le dans Réglages iOS › Bluetooth. Espace lance ou met en pause, ↓ et ↑ avancent ou reculent de trois lignes, → et ← changent la vitesse."
+                }
+              }
+            }
           }
         },
         "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jumelez-le dans Réglages iOS › Bluetooth. Espace lance ou met en pause, ↓ et ↑ avancent ou reculent de trois lignes, → et ← changent la vitesse."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Jumelez-le dans Réglages iPadOS › Bluetooth. Espace lance ou met en pause, ↓ et ↑ avancent ou reculent de trois lignes, → et ← changent la vitesse."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Jumelez-le dans Réglages iOS › Bluetooth. Espace lance ou met en pause, ↓ et ↑ avancent ou reculent de trois lignes, → et ← changent la vitesse."
+                }
+              }
+            }
           }
         },
         "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS सेटिंग्स › Bluetooth में जोड़ें। स्पेस चलाता या रोकता है, ↓ और ↑ तीन पंक्तियाँ खिसकाते हैं, → और ← गति बदलते हैं।"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS सेटिंग्स › Bluetooth में जोड़ें। स्पेस चलाता या रोकता है, ↓ और ↑ तीन पंक्तियाँ खिसकाते हैं, → और ← गति बदलते हैं।"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS सेटिंग्स › Bluetooth में जोड़ें। स्पेस चलाता या रोकता है, ↓ और ↑ तीन पंक्तियाँ खिसकाते हैं, → और ← गति बदलते हैं।"
+                }
+              }
+            }
           }
         },
         "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pasangkan di Pengaturan iOS › Bluetooth. Spasi memutar atau menjeda, ↓ dan ↑ memindah tiga baris, → dan ← mengubah kecepatan."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pasangkan di Pengaturan iPadOS › Bluetooth. Spasi memutar atau menjeda, ↓ dan ↑ memindah tiga baris, → dan ← mengubah kecepatan."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pasangkan di Pengaturan iOS › Bluetooth. Spasi memutar atau menjeda, ↓ dan ↑ memindah tiga baris, → dan ← mengubah kecepatan."
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abbinalo in Impostazioni iOS › Bluetooth. Spazio avvia o mette in pausa, ↓ e ↑ spostano di tre righe, → e ← cambiano la velocità."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Abbinalo in Impostazioni iPadOS › Bluetooth. Spazio avvia o mette in pausa, ↓ e ↑ spostano di tre righe, → e ← cambiano la velocità."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Abbinalo in Impostazioni iOS › Bluetooth. Spazio avvia o mette in pausa, ↓ e ↑ spostano di tre righe, → e ← cambiano la velocità."
+                }
+              }
+            }
           }
         },
         "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOSの設定 › Bluetoothでペアリング。スペースで再生／一時停止、↓と↑で3行移動、→と←で速度を変更。"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOSの設定 › Bluetoothでペアリング。スペースで再生／一時停止、↓と↑で3行移動、→と←で速度を変更。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOSの設定 › Bluetoothでペアリング。スペースで再生／一時停止、↓と↑で3行移動、→と←で速度を変更。"
+                }
+              }
+            }
           }
         },
         "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS 설정 › Bluetooth에서 연결하세요. 스페이스는 재생 또는 일시정지, ↓와 ↑는 세 줄 이동, →와 ←는 속도 변경."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS 설정 › Bluetooth에서 연결하세요. 스페이스는 재생 또는 일시정지, ↓와 ↑는 세 줄 이동, →와 ←는 속도 변경."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS 설정 › Bluetooth에서 연결하세요. 스페이스는 재생 또는 일시정지, ↓와 ↑는 세 줄 이동, →와 ←는 속도 변경."
+                }
+              }
+            }
           }
         },
         "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Par den i iOS-innstillinger › Bluetooth. Mellomrom spiller av eller pauser, ↓ og ↑ flytter tre linjer, → og ← endrer farten."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Par den i iPadOS-innstillinger › Bluetooth. Mellomrom spiller av eller pauser, ↓ og ↑ flytter tre linjer, → og ← endrer farten."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Par den i iOS-innstillinger › Bluetooth. Mellomrom spiller av eller pauser, ↓ og ↑ flytter tre linjer, → og ← endrer farten."
+                }
+              }
+            }
           }
         },
         "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Koppel hem in iOS-instellingen › Bluetooth. Spatie speelt af of pauzeert, ↓ en ↑ verplaatsen drie regels, → en ← veranderen de snelheid."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Koppel hem in iPadOS-instellingen › Bluetooth. Spatie speelt af of pauzeert, ↓ en ↑ verplaatsen drie regels, → en ← veranderen de snelheid."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Koppel hem in iOS-instellingen › Bluetooth. Spatie speelt af of pauzeert, ↓ en ↑ verplaatsen drie regels, → en ← veranderen de snelheid."
+                }
+              }
+            }
           }
         },
         "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pareie nos Ajustes do iOS › Bluetooth. Espaço toca ou pausa, ↓ e ↑ andam três linhas, → e ← mudam a velocidade."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pareie nos Ajustes do iPadOS › Bluetooth. Espaço toca ou pausa, ↓ e ↑ andam três linhas, → e ← mudam a velocidade."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pareie nos Ajustes do iOS › Bluetooth. Espaço toca ou pausa, ↓ e ↑ andam três linhas, → e ← mudam a velocidade."
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Emparelhe um nas Definições do iOS › Bluetooth. A tecla Espaço reproduz ou pausa, ↓ e ↑ andam três linhas, → e ← mudam a velocidade."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Emparelhe um nas Definições do iPadOS › Bluetooth. A tecla Espaço reproduz ou pausa, ↓ e ↑ andam três linhas, → e ← mudam a velocidade."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Emparelhe um nas Definições do iOS › Bluetooth. A tecla Espaço reproduz ou pausa, ↓ e ↑ andam três linhas, → e ← mudam a velocidade."
+                }
+              }
+            }
           }
         },
         "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parkoppla i iOS-inställningar › Bluetooth. Mellanslag spelar eller pausar, ↓ och ↑ flyttar tre rader, → och ← ändrar hastigheten."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Parkoppla i iPadOS-inställningar › Bluetooth. Mellanslag spelar eller pausar, ↓ och ↑ flyttar tre rader, → och ← ändrar hastigheten."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Parkoppla i iOS-inställningar › Bluetooth. Mellanslag spelar eller pausar, ↓ och ↑ flyttar tre rader, → och ← ändrar hastigheten."
+                }
+              }
+            }
           }
         },
         "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "จับคู่ในการตั้งค่า iOS › Bluetooth ปุ่มเว้นวรรคเล่นหรือหยุดชั่วคราว ↓ และ ↑ เลื่อนสามบรรทัด → และ ← เปลี่ยนความเร็ว"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "จับคู่ในการตั้งค่า iPadOS › Bluetooth ปุ่มเว้นวรรคเล่นหรือหยุดชั่วคราว ↓ และ ↑ เลื่อนสามบรรทัด → และ ← เปลี่ยนความเร็ว"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "จับคู่ในการตั้งค่า iOS › Bluetooth ปุ่มเว้นวรรคเล่นหรือหยุดชั่วคราว ↓ และ ↑ เลื่อนสามบรรทัด → และ ← เปลี่ยนความเร็ว"
+                }
+              }
+            }
           }
         },
         "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS Ayarlar › Bluetooth’tan eşle. Boşluk oynatır veya duraklatır, ↓ ve ↑ üç satır kaydırır, → ve ← hızı değiştirir."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS Ayarlar › Bluetooth’tan eşle. Boşluk oynatır veya duraklatır, ↓ ve ↑ üç satır kaydırır, → ve ← hızı değiştirir."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS Ayarlar › Bluetooth’tan eşle. Boşluk oynatır veya duraklatır, ↓ ve ↑ üç satır kaydırır, → ve ← hızı değiştirir."
+                }
+              }
+            }
           }
         },
         "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ghép nối trong Cài đặt iOS › Bluetooth. Phím cách phát hoặc tạm dừng, ↓ và ↑ chuyển ba dòng, → và ← đổi tốc độ."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ghép nối trong Cài đặt iPadOS › Bluetooth. Phím cách phát hoặc tạm dừng, ↓ và ↑ chuyển ba dòng, → và ← đổi tốc độ."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ghép nối trong Cài đặt iOS › Bluetooth. Phím cách phát hoặc tạm dừng, ↓ và ↑ chuyển ba dòng, → và ← đổi tốc độ."
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 iOS 设置 › 蓝牙中配对。空格键播放或暂停，↓ 和 ↑ 移动三行，→ 和 ← 调整速度。"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "在 iPadOS 设置 › 蓝牙中配对。空格键播放或暂停，↓ 和 ↑ 移动三行，→ 和 ← 调整速度。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "在 iOS 设置 › 蓝牙中配对。空格键播放或暂停，↓ 和 ↑ 移动三行，→ 和 ← 调整速度。"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 iOS 設定 › 藍牙中配對。空白鍵播放或暫停，↓ 和 ↑ 移動三行，→ 和 ← 調整速度。"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "在 iPadOS 設定 › 藍牙中配對。空白鍵播放或暫停，↓ 和 ↑ 移動三行，→ 和 ← 調整速度。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "在 iOS 設定 › 藍牙中配對。空白鍵播放或暫停，↓ 和 ↑ 移動三行，→ 和 ← 調整速度。"
+                }
+              }
+            }
           }
         }
       }
@@ -259114,9 +259678,21 @@
       "comment" : "Settings › Notifications: card text when notifications were refused in iOS (button Settings)",
       "localizations" : {
         "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اسمح لـ Cue في إعدادات iOS."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "اسمح لـ Cue في إعدادات iPadOS."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "اسمح لـ Cue في إعدادات iOS."
+                }
+              }
+            }
           }
         },
         "da" : {
@@ -259126,63 +259702,201 @@
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erlaube Cue in den iOS-Einstellungen."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Erlaube Cue in den iPadOS-Einstellungen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Erlaube Cue in den iOS-Einstellungen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Allow Cue in iPadOS Settings."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Allow Cue in iOS Settings."
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dale permiso a Cue en Ajustes de iOS."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dale permiso a Cue en Ajustes de iPadOS."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dale permiso a Cue en Ajustes de iOS."
+                }
+              }
+            }
           }
         },
         "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dale permiso a Cue en Configuración de iOS."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dale permiso a Cue en Configuración de iPadOS."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dale permiso a Cue en Configuración de iOS."
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autorisez Cue dans les Réglages d’iOS."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Autorisez Cue dans les Réglages d’iPadOS."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Autorisez Cue dans les Réglages d’iOS."
+                }
+              }
+            }
           }
         },
         "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autorisez Cue dans les Réglages d’iOS."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Autorisez Cue dans les Réglages d’iPadOS."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Autorisez Cue dans les Réglages d’iOS."
+                }
+              }
+            }
           }
         },
         "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS सेटिंग्ज़ में Cue को अनुमति दें।"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS सेटिंग्ज़ में Cue को अनुमति दें।"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS सेटिंग्ज़ में Cue को अनुमति दें।"
+                }
+              }
+            }
           }
         },
         "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Izinkan Cue di Pengaturan iOS."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Izinkan Cue di Pengaturan iPadOS."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Izinkan Cue di Pengaturan iOS."
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Consenti Cue nelle Impostazioni di iOS."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Consenti Cue nelle Impostazioni di iPadOS."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Consenti Cue nelle Impostazioni di iOS."
+                }
+              }
+            }
           }
         },
         "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOSの設定でCueを許可してください。"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOSの設定でCueを許可してください。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOSの設定でCueを許可してください。"
+                }
+              }
+            }
           }
         },
         "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS 설정에서 Cue를 허용하세요."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS 설정에서 Cue를 허용하세요."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS 설정에서 Cue를 허용하세요."
+                }
+              }
+            }
           }
         },
         "nb" : {
@@ -259192,21 +259906,57 @@
           }
         },
         "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sta Cue toe in de iOS-instellingen."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sta Cue toe in de iPadOS-instellingen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sta Cue toe in de iOS-instellingen."
+                }
+              }
+            }
           }
         },
         "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permita o Cue nos Ajustes do iOS."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Permita o Cue nos Ajustes do iPadOS."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Permita o Cue nos Ajustes do iOS."
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permita o Cue nas Definições do iOS."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Permita o Cue nas Definições do iPadOS."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Permita o Cue nas Definições do iOS."
+                }
+              }
+            }
           }
         },
         "sv" : {
@@ -259216,33 +259966,93 @@
           }
         },
         "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "อนุญาต Cue ในการตั้งค่า iOS"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "อนุญาต Cue ในการตั้งค่า iPadOS"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "อนุญาต Cue ในการตั้งค่า iOS"
+                }
+              }
+            }
           }
         },
         "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS Ayarları’nda Cue’ya izin ver."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS Ayarları’nda Cue’ya izin ver."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS Ayarları’nda Cue’ya izin ver."
+                }
+              }
+            }
           }
         },
         "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hãy cho phép Cue trong Cài đặt iOS."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Hãy cho phép Cue trong Cài đặt iPadOS."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Hãy cho phép Cue trong Cài đặt iOS."
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请在 iOS“设置”中允许 Cue。"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "请在 iPadOS“设置”中允许 Cue。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "请在 iOS“设置”中允许 Cue。"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請在 iOS「設定」中允許 Cue。"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "請在 iPadOS「設定」中允許 Cue。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "請在 iOS「設定」中允許 Cue。"
+                }
+              }
+            }
           }
         }
       }
@@ -499191,75 +500001,237 @@
       "comment" : "Reminder sheet note when denied",
       "localizations" : {
         "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إشعارات Cue متوقفة في إعدادات iOS. يُحفظ التذكير هنا في Cue."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "إشعارات Cue متوقفة في إعدادات iPadOS. يُحفظ التذكير هنا في Cue."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "إشعارات Cue متوقفة في إعدادات iOS. يُحفظ التذكير هنا في Cue."
+                }
+              }
+            }
           }
         },
         "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notifikationer er slået fra for Cue i iOS-indstillinger. Påmindelsen gemmes her i Cue."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Notifikationer er slået fra for Cue i iPadOS-indstillinger. Påmindelsen gemmes her i Cue."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Notifikationer er slået fra for Cue i iOS-indstillinger. Påmindelsen gemmes her i Cue."
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mitteilungen für Cue sind in den iOS-Einstellungen aus. Die Erinnerung bleibt hier in Cue."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mitteilungen für Cue sind in den iPadOS-Einstellungen aus. Die Erinnerung bleibt hier in Cue."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mitteilungen für Cue sind in den iOS-Einstellungen aus. Die Erinnerung bleibt hier in Cue."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Notifications are off for Cue in iPadOS Settings. The reminder is kept here in Cue."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Notifications are off for Cue in iOS Settings. The reminder is kept here in Cue."
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las notificaciones de Cue están desactivadas en Ajustes de iOS. El recordatorio se guarda aquí, en Cue."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Las notificaciones de Cue están desactivadas en Ajustes de iPadOS. El recordatorio se guarda aquí, en Cue."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Las notificaciones de Cue están desactivadas en Ajustes de iOS. El recordatorio se guarda aquí, en Cue."
+                }
+              }
+            }
           }
         },
         "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las notificaciones de Cue están desactivadas en Configuración de iOS. El recordatorio se guarda aquí, en Cue."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Las notificaciones de Cue están desactivadas en Configuración de iPadOS. El recordatorio se guarda aquí, en Cue."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Las notificaciones de Cue están desactivadas en Configuración de iOS. El recordatorio se guarda aquí, en Cue."
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les notifications de Cue sont désactivées dans Réglages iOS. Le rappel est conservé ici, dans Cue."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Les notifications de Cue sont désactivées dans Réglages iPadOS. Le rappel est conservé ici, dans Cue."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Les notifications de Cue sont désactivées dans Réglages iOS. Le rappel est conservé ici, dans Cue."
+                }
+              }
+            }
           }
         },
         "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les notifications de Cue sont désactivées dans Réglages iOS. Le rappel est conservé ici, dans Cue."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Les notifications de Cue sont désactivées dans Réglages iPadOS. Le rappel est conservé ici, dans Cue."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Les notifications de Cue sont désactivées dans Réglages iOS. Le rappel est conservé ici, dans Cue."
+                }
+              }
+            }
           }
         },
         "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS सेटिंग्ज़ में Cue की सूचनाएँ बंद हैं। रिमाइंडर यहीं Cue में रखा जाता है।"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS सेटिंग्ज़ में Cue की सूचनाएँ बंद हैं। रिमाइंडर यहीं Cue में रखा जाता है।"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS सेटिंग्ज़ में Cue की सूचनाएँ बंद हैं। रिमाइंडर यहीं Cue में रखा जाता है।"
+                }
+              }
+            }
           }
         },
         "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notifikasi Cue nonaktif di Pengaturan iOS. Pengingat tetap disimpan di sini, di Cue."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Notifikasi Cue nonaktif di Pengaturan iPadOS. Pengingat tetap disimpan di sini, di Cue."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Notifikasi Cue nonaktif di Pengaturan iOS. Pengingat tetap disimpan di sini, di Cue."
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le notifiche di Cue sono disattivate in Impostazioni di iOS. Il promemoria resta qui in Cue."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Le notifiche di Cue sono disattivate in Impostazioni di iPadOS. Il promemoria resta qui in Cue."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Le notifiche di Cue sono disattivate in Impostazioni di iOS. Il promemoria resta qui in Cue."
+                }
+              }
+            }
           }
         },
         "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOSの設定でCueの通知がオフになっています。リマインダーはCueの中に保存されます。"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOSの設定でCueの通知がオフになっています。リマインダーはCueの中に保存されます。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOSの設定でCueの通知がオフになっています。リマインダーはCueの中に保存されます。"
+                }
+              }
+            }
           }
         },
         "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS 설정에서 Cue 알림이 꺼져 있어요. 리마인더는 Cue 안에 보관돼요."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS 설정에서 Cue 알림이 꺼져 있어요. 리마인더는 Cue 안에 보관돼요."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS 설정에서 Cue 알림이 꺼져 있어요. 리마인더는 Cue 안에 보관돼요."
+                }
+              }
+            }
           }
         },
         "nb" : {
@@ -499269,21 +500241,57 @@
           }
         },
         "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meldingen voor Cue staan uit in iOS-instellingen. De herinnering blijft hier in Cue bewaard."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Meldingen voor Cue staan uit in iPadOS-instellingen. De herinnering blijft hier in Cue bewaard."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Meldingen voor Cue staan uit in iOS-instellingen. De herinnering blijft hier in Cue bewaard."
+                }
+              }
+            }
           }
         },
         "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As notificações do Cue estão desligadas nos Ajustes do iOS. O lembrete fica guardado aqui no Cue."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "As notificações do Cue estão desligadas nos Ajustes do iPadOS. O lembrete fica guardado aqui no Cue."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "As notificações do Cue estão desligadas nos Ajustes do iOS. O lembrete fica guardado aqui no Cue."
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As notificações do Cue estão desligadas nas Definições do iOS. O lembrete fica guardado aqui no Cue."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "As notificações do Cue estão desligadas nas Definições do iPadOS. O lembrete fica guardado aqui no Cue."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "As notificações do Cue estão desligadas nas Definições do iOS. O lembrete fica guardado aqui no Cue."
+                }
+              }
+            }
           }
         },
         "sv" : {
@@ -499293,33 +500301,93 @@
           }
         },
         "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "การแจ้งเตือนของ Cue ปิดอยู่ในการตั้งค่า iOS การเตือนจะเก็บไว้ใน Cue"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "การแจ้งเตือนของ Cue ปิดอยู่ในการตั้งค่า iPadOS การเตือนจะเก็บไว้ใน Cue"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "การแจ้งเตือนของ Cue ปิดอยู่ในการตั้งค่า iOS การเตือนจะเก็บไว้ใน Cue"
+                }
+              }
+            }
           }
         },
         "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS Ayarları’nda Cue bildirimleri kapalı. Hatırlatıcı burada, Cue’da saklanır."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS Ayarları’nda Cue bildirimleri kapalı. Hatırlatıcı burada, Cue’da saklanır."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS Ayarları’nda Cue bildirimleri kapalı. Hatırlatıcı burada, Cue’da saklanır."
+                }
+              }
+            }
           }
         },
         "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thông báo của Cue đang tắt trong Cài đặt iOS. Lời nhắc được giữ trong Cue."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Thông báo của Cue đang tắt trong Cài đặt iPadOS. Lời nhắc được giữ trong Cue."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Thông báo của Cue đang tắt trong Cài đặt iOS. Lời nhắc được giữ trong Cue."
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue 的通知已在 iOS“设置”中关闭。提醒会保留在 Cue 中。"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Cue 的通知已在 iPadOS“设置”中关闭。提醒会保留在 Cue 中。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Cue 的通知已在 iOS“设置”中关闭。提醒会保留在 Cue 中。"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cue 的通知已在 iOS「設定」中關閉。提醒會保存在 Cue 中。"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Cue 的通知已在 iPadOS「設定」中關閉。提醒會保存在 Cue 中。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Cue 的通知已在 iOS「設定」中關閉。提醒會保存在 Cue 中。"
+                }
+              }
+            }
           }
         }
       }
@@ -499602,135 +500670,417 @@
       "comment" : "Settings › Notifications: card title when the creator refused notifications in iOS",
       "localizations" : {
         "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الإشعارات متوقفة في iOS"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "الإشعارات متوقفة في iPadOS"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "الإشعارات متوقفة في iOS"
+                }
+              }
+            }
           }
         },
         "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notifikationer er slået fra i iOS"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Notifikationer er slået fra i iPadOS"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Notifikationer er slået fra i iOS"
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mitteilungen sind in iOS aus"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mitteilungen sind in iPadOS aus"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mitteilungen sind in iOS aus"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Notifications are off in iPadOS"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Notifications are off in iOS"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las notificaciones están desactivadas en iOS"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Las notificaciones están desactivadas en iPadOS"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Las notificaciones están desactivadas en iOS"
+                }
+              }
+            }
           }
         },
         "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las notificaciones están desactivadas en iOS"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Las notificaciones están desactivadas en iPadOS"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Las notificaciones están desactivadas en iOS"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les notifications sont désactivées dans iOS"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Les notifications sont désactivées dans iPadOS"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Les notifications sont désactivées dans iOS"
+                }
+              }
+            }
           }
         },
         "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les notifications sont désactivées dans iOS"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Les notifications sont désactivées dans iPadOS"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Les notifications sont désactivées dans iOS"
+                }
+              }
+            }
           }
         },
         "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS में सूचनाएँ बंद हैं"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS में सूचनाएँ बंद हैं"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS में सूचनाएँ बंद हैं"
+                }
+              }
+            }
           }
         },
         "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notifikasi nonaktif di iOS"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Notifikasi nonaktif di iPadOS"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Notifikasi nonaktif di iOS"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le notifiche sono disattivate in iOS"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Le notifiche sono disattivate in iPadOS"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Le notifiche sono disattivate in iOS"
+                }
+              }
+            }
           }
         },
         "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOSで通知がオフになっています"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOSで通知がオフになっています"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOSで通知がオフになっています"
+                }
+              }
+            }
           }
         },
         "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS에서 알림이 꺼져 있어요"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS에서 알림이 꺼져 있어요"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS에서 알림이 꺼져 있어요"
+                }
+              }
+            }
           }
         },
         "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Varsler er av i iOS"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Varsler er av i iPadOS"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Varsler er av i iOS"
+                }
+              }
+            }
           }
         },
         "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meldingen staan uit in iOS"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Meldingen staan uit in iPadOS"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Meldingen staan uit in iOS"
+                }
+              }
+            }
           }
         },
         "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As notificações estão desligadas no iOS"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "As notificações estão desligadas no iPadOS"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "As notificações estão desligadas no iOS"
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As notificações estão desligadas no iOS"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "As notificações estão desligadas no iPadOS"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "As notificações estão desligadas no iOS"
+                }
+              }
+            }
           }
         },
         "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notiser är av i iOS"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Notiser är av i iPadOS"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Notiser är av i iOS"
+                }
+              }
+            }
           }
         },
         "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "การแจ้งเตือนปิดอยู่ใน iOS"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "การแจ้งเตือนปิดอยู่ใน iPadOS"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "การแจ้งเตือนปิดอยู่ใน iOS"
+                }
+              }
+            }
           }
         },
         "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bildirimler iOS’ta kapalı"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bildirimler iPadOS’ta kapalı"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bildirimler iOS’ta kapalı"
+                }
+              }
+            }
           }
         },
         "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thông báo đang tắt trong iOS"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Thông báo đang tắt trong iPadOS"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Thông báo đang tắt trong iOS"
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通知已在 iOS 中关闭"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "通知已在 iPadOS 中关闭"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "通知已在 iOS 中关闭"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通知已在 iOS 中關閉"
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "通知已在 iPadOS 中關閉"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "通知已在 iOS 中關閉"
+                }
+              }
+            }
           }
         }
       }

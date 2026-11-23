@@ -18,6 +18,16 @@ nonisolated struct PrompterSettings: Codable, Hashable, Sendable {
     static let cameraBlurRange: ClosedRange<Double> = 0...20
     static let guideRange: ClosedRange<Double> = 0.1...0.7
     static let readingWidthRange: ClosedRange<Double> = 0.5...0.93
+    /// The narrowest Selfie window in points: about 7 cm on an iPad (132 pt an inch), close to an iPhone's whole width, so the eyes
+    /// sweep as little as they do on a phone. On a screen wider than 720 pt the window can go below half the screen down to it.
+    static let minimumReadingWidthPoints: Double = 360
+    /// Beside a lens on the side (an iPad whose camera is on the long edge, upright: `FrontCameraPlacement`), the window is at most
+    /// this much of the screen, against that side, so the words stay near the lens.
+    static let sideLensMaximumWidth: Double = 0.6
+    /// Studio's biggest text on a regular-width screen (an iPad): read from further away, behind glass, on a bigger screen.
+    static let regularWidthMaximumSize: Double = 80
+    /// Studio's margins may take up to this much of the screen's width on each side on a regular-width screen (40 pt elsewhere).
+    static let regularWidthMarginFraction: Double = 0.3
     static let textWindowHeightRange: ClosedRange<Double> = 160...380
     /// Original window defaults when the creator has not saved another size. New sessions keep
     /// the saved dimensions, and layout clamps them to the space on the current device.
@@ -25,6 +35,39 @@ nonisolated struct PrompterSettings: Codable, Hashable, Sendable {
     static let defaultTextWindowHeight: Double = 380
     /// Studio mode is read from further away, so its text is bigger than the selfie panel's.
     static let studioScale: Double = 1.35
+
+    /// The Selfie window's widths on a screen `screenWidth` points wide: 50% to 93%, and on a wide screen down to
+    /// `minimumReadingWidthPoints`. An iPhone keeps 50% to 93%.
+    static func readingWidthRange(screenWidth: Double) -> ClosedRange<Double> {
+        guard screenWidth > 0 else { return readingWidthRange }
+        return min(readingWidthRange.lowerBound, minimumReadingWidthPoints / screenWidth)...readingWidthRange.upperBound
+    }
+
+    /// Text sizes: 12 to 56 points, up to `regularWidthMaximumSize` on a regular-width screen.
+    static func sizeRange(regularWidth: Bool) -> ClosedRange<Double> {
+        regularWidth ? sizeRange.lowerBound...regularWidthMaximumSize : sizeRange
+    }
+
+    /// Studio's margins on a screen `screenWidth` points wide: 8 to 40 points, and on a regular-width screen up to
+    /// `regularWidthMarginFraction` of the width (in whole steps of 2 points).
+    static func marginRange(screenWidth: Double, regularWidth: Bool) -> ClosedRange<Double> {
+        guard regularWidth else { return marginRange }
+        let wide = (screenWidth * regularWidthMarginFraction / 2).rounded(.down) * 2
+        return marginRange.lowerBound...max(marginRange.upperBound, wide)
+    }
+
+    /// What a saved size or margin is held to when read back: anything a screen could have set.
+    private static let storedSizeRange: ClosedRange<Double> = sizeRange.lowerBound...regularWidthMaximumSize
+    private static let storedMarginRange: ClosedRange<Double> = marginRange.lowerBound...600
+
+    /// These settings as the Selfie window draws them: Studio's bigger sizes and margins on an iPad are held to 56 and 40 points there,
+    /// so a column narrowed for a teleprompter's glass never empties the window.
+    var heldToSelfie: PrompterSettings {
+        var settings = self
+        settings.size = min(size, Self.sizeRange.upperBound)
+        settings.margin = min(margin, Self.marginRange.upperBound)
+        return settings
+    }
 
     /// Stored as a multiple of `ReadTime.wordsPerMinuteAtOneX` (215 words a minute at 1.0); the default, a natural 150 words a minute (0.698
     /// stored), reads 1× (`SpeedScale`).
@@ -35,8 +78,8 @@ nonisolated struct PrompterSettings: Codable, Hashable, Sendable {
     var alignment: LineAlignment = .center
     var textColor: PrompterTextColor = .white
     var margin: Double = 20
-    /// Selfie text window width as a fraction of the screen, 50% to 93%. Narrowing it keeps the
-    /// eyes stiller. The same fraction fits other screen sizes.
+    /// Selfie text window width as a fraction of the screen, 50% to 93% (narrower on a wide screen:
+    /// `readingWidthRange(screenWidth:)`). Narrowing it keeps the eyes stiller. The same fraction fits other screen sizes.
     var readingWidth: Double = PrompterSettings.defaultReadingWidth
     /// Selfie text window height in points.
     var textWindowHeight: Double = PrompterSettings.defaultTextWindowHeight
@@ -151,12 +194,12 @@ nonisolated struct PrompterSettings: Codable, Hashable, Sendable {
         speed = try container.decodeIfPresent(Double.self, forKey: .speed).map { Self.recalibrated($0, savedAt: savedAt) } ?? defaults.speed
         font = (try? container.decodeIfPresent(PrompterFont.self, forKey: .font)) ?? defaults.font
         let storedSize = try container.decodeIfPresent(Double.self, forKey: .size) ?? defaults.size
-        size = min(Self.sizeRange.upperBound, max(Self.sizeRange.lowerBound, storedSize))
+        size = min(Self.storedSizeRange.upperBound, max(Self.storedSizeRange.lowerBound, storedSize))
         lineSpacing = try container.decodeIfPresent(Double.self, forKey: .lineSpacing) ?? defaults.lineSpacing
         alignment = (try? container.decodeIfPresent(LineAlignment.self, forKey: .alignment)) ?? defaults.alignment
         textColor = (try? container.decodeIfPresent(PrompterTextColor.self, forKey: .textColor)) ?? defaults.textColor
         let storedMargin = try container.decodeIfPresent(Double.self, forKey: .margin) ?? defaults.margin
-        margin = min(Self.marginRange.upperBound, max(Self.marginRange.lowerBound, storedMargin))
+        margin = min(Self.storedMarginRange.upperBound, max(Self.storedMarginRange.lowerBound, storedMargin))
         readingWidth = try container.decodeIfPresent(Double.self, forKey: .readingWidth) ?? defaults.readingWidth
         textWindowHeight = try container.decodeIfPresent(Double.self, forKey: .textWindowHeight) ?? defaults.textWindowHeight
         readingLineOffset = try container.decodeIfPresent(Double.self, forKey: .readingLineOffset)

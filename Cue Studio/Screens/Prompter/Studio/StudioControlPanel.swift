@@ -109,7 +109,7 @@ struct StudioControlPanel: View {
     private var adjustmentSlider: some View {
         VStack(spacing: 10) {
             if showsSlider {
-                StudioAdjustSlider(adjustment: lastSelected)
+                StudioAdjustSlider(adjustment: lastSelected, screenWidth: viewModel.studioTextFrame?.width ?? 0)
                     .id(lastSelected)
                     .transition(.opacity)
             }

@@ -34,8 +34,13 @@ protocol CameraControlling: AnyObject {
     var onRecordingEnded: (@MainActor (RecordedClip?, RecordingEndReason) -> Void)? { get set }
     /// The camera stopped for a while (a call, Split View, heat): nothing records until it ends.
     var interruption: CameraInterruption? { get }
+    /// The quality the camera in use really records when `resolution` at `frameRate` is asked (an iPad's front camera answers 1080p
+    /// to 4K); nil while that isn't known (the camera not running yet, or no camera to ask).
+    func recordableResolution(_ resolution: VideoResolution, frameRate: FrameRate) -> VideoResolution?
 }
 
 extension CameraControlling {
     var interruption: CameraInterruption? { nil }
+
+    func recordableResolution(_ resolution: VideoResolution, frameRate: FrameRate) -> VideoResolution? { nil }
 }

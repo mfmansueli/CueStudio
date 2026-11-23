@@ -9,7 +9,9 @@ import CoreGraphics
 /// the line stays put and the text scrolls past it; the window only follows the line — tied by
 /// one layout rule: the line sits about a quarter of the way down the window, so the next
 /// sentences show below it. Where Cue places them (the creator hasn't moved the line), the line sits just under the lens and the window
-/// starts right under the top bar's buttons, with the front camera or the rear one (owner, 11/11/2026).
+/// starts right under the top bar's buttons, with the front camera or the rear one (owner, 11/11/2026). With the front camera beside the
+/// screen (an iPad whose camera is on the long edge, upright: `SelfieScreenMetrics.lensSide`), the line goes to the lens's height and the
+/// window to the lens's side, at most `PrompterSettings.sideLensMaximumWidth` wide (owner, 23/11/2026).
 nonisolated struct ReadingLayout: Equatable, Sendable {
     /// Recommended distance from the front camera to the line: just under the lens, so the eyes
     /// stay close to the viewer. The rear camera reads at the same place, so the window stays under the top bar.
@@ -33,6 +35,10 @@ nonisolated struct ReadingLayout: Equatable, Sendable {
     static let cardGap: CGFloat = 8
 
     let lensY: CGFloat
+    /// The side the lens is beside (the window stands against it); nil when it is above the screen and the window is centered.
+    let lensSide: FrontCameraPlacement.Side?
+    /// The window's width as a fraction of the screen, as drawn (before the recording inset): the creator's, held to this screen.
+    let widthFraction: Double
     let lineY: CGFloat
     let windowRect: CGRect
     /// Where the line may go on this screen: under the top bar, above the toolbar.
@@ -49,6 +55,7 @@ nonisolated struct ReadingLayout: Equatable, Sendable {
         isRecording: Bool = false
     ) {
         lensY = metrics.lensY
+        lensSide = metrics.lensSide
         screenWidth = metrics.screen.width
         let topLimit = Self.clamp(metrics.topControlsBottom + Self.topBarGap, to: 0...max(0, metrics.screen.height))
         let bottomLimit = max(topLimit, min(metrics.toolbarTop, metrics.cardTop ?? metrics.toolbarTop, metrics.screen.height))
@@ -59,7 +66,9 @@ nonisolated struct ReadingLayout: Equatable, Sendable {
         lineRange = (topLimit + minimumLead)...(bottomLimit - minimumBelow)
 
         isRecommended = lineOffset == nil
-        let requestedLine = lineOffset.map { metrics.lensY + CGFloat($0) } ?? metrics.lensY + Self.recommendedFrontOffset
+        // Beside the screen the lens is at the line's own height; above it, the line sits just under it.
+        let recommendedOffset = metrics.lensSide == nil ? Self.recommendedFrontOffset : 0
+        let requestedLine = metrics.lensY + CGFloat(lineOffset ?? Double(recommendedOffset))
         lineY = Self.clamp(requestedLine.rounded(), to: lineRange)
 
         let chosenHeight = min(availableHeight, CGFloat(Self.clamp(windowHeight, to: PrompterSettings.textWindowHeightRange)))
@@ -70,14 +79,34 @@ nonisolated struct ReadingLayout: Equatable, Sendable {
         let top = lineY - lead
         // Recording puts the focus on the words: the box is a little narrower and 16% shorter (v29 · 5.2), from the bottom.
         let height = isRecording ? (chosenHeight * Self.recordingHeightFactor).rounded() : chosenHeight
-        let widthFraction = Self.clamp(readingWidth, to: PrompterSettings.readingWidthRange)
-        let width = max(0, (metrics.screen.width * widthFraction).rounded() - (isRecording ? Self.recordingInset * 2 : 0))
-        windowRect = CGRect(
-            x: ((metrics.screen.width - width) / 2).rounded(),
-            y: top,
-            width: width,
-            height: min(height, bottomLimit - top)
-        )
+        let span = metrics.screen.width
+        let widthFraction = Self.widthFraction(readingWidth, screenWidth: span, lensSide: metrics.lensSide)
+        self.widthFraction = widthFraction
+        let fullWidth = (span * widthFraction).rounded()
+        let inset = isRecording ? Self.recordingInset : 0
+        let width = max(0, fullWidth - inset * 2)
+        // Beside the lens the window keeps the default window's gap to that edge; the recording's narrower box moves in from it.
+        let sideGap = (span * (1 - PrompterSettings.defaultReadingWidth) / 2).rounded()
+        let x: CGFloat = switch metrics.lensSide {
+        case nil: ((span - width) / 2).rounded()
+        case .right?: span - sideGap - fullWidth + inset
+        case .left?: sideGap + inset
+        }
+        windowRect = CGRect(x: x, y: top, width: width, height: min(height, bottomLimit - top))
+    }
+
+    /// The window's width as a fraction of a screen `screenWidth` wide: the creator's, within what the screen allows
+    /// (`PrompterSettings.readingWidthRange(screenWidth:)`), and no wider than `PrompterSettings.sideLensMaximumWidth` beside a lens.
+    static func widthFraction(_ readingWidth: Double, screenWidth: CGFloat, lensSide: FrontCameraPlacement.Side?) -> Double {
+        let range = widthRange(screenWidth: screenWidth, lensSide: lensSide)
+        return clamp(readingWidth, to: range)
+    }
+
+    /// The widths the window can take on this screen, beside a lens or not.
+    static func widthRange(screenWidth: CGFloat, lensSide: FrontCameraPlacement.Side?) -> ClosedRange<Double> {
+        let range = PrompterSettings.readingWidthRange(screenWidth: Double(screenWidth))
+        guard lensSide != nil else { return range }
+        return range.lowerBound...min(range.upperBound, max(range.lowerBound, PrompterSettings.sideLensMaximumWidth))
     }
 
     /// The practice run's layout (1.6): a box 12 pt in from the sides and 100 pt from the top, with the line 128 pt down it. The box is 310 pt
@@ -88,6 +117,8 @@ nonisolated struct ReadingLayout: Equatable, Sendable {
         let height = min(max(screen.height - 542, 238), 310)
         let box = CGRect(x: 12, y: 100, width: max(0, screen.width - 24), height: height)
         lensY = 0
+        lensSide = nil
+        widthFraction = screen.width > 0 ? Double(box.width / screen.width) : 0
         screenWidth = screen.width
         windowRect = box
         lineY = box.minY + 128
@@ -108,8 +139,10 @@ nonisolated struct ReadingLayout: Equatable, Sendable {
 
     /// The line spans the window and a little more on each side, so it reads as a guide across the text.
     var lineSpan: ClosedRange<CGFloat> {
-        let inset = Self.lineInset(textLeading: windowRect.minX)
-        return inset...max(inset, screenWidth - inset)
+        let leading = Self.lineInset(textLeading: windowRect.minX)
+        // A centered window: the same room at both ends. Beside a lens, each end from its own side.
+        let trailing = lensSide == nil ? screenWidth - leading : screenWidth - Self.lineInset(textLeading: screenWidth - windowRect.maxX)
+        return leading...max(leading, trailing)
     }
 
     /// How far the reading line stays from the screen's edge: 16 pt past where the text starts, and never closer than 8 pt. Selfie's line

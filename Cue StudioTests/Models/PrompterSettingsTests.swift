@@ -105,16 +105,45 @@ struct PrompterSettingsTests {
         #expect(settings.speedLabel == SpeedScale.label(forMultiple: expectedMultiple))
     }
 
-    /// Sizes are held to 12…56 points: anything saved outside opens on the nearest end, and the new small sizes are kept.
-    @Test(arguments: [(12.0, 12.0), (14.0, 14.0), (8.0, 12.0), (80.0, 56.0), (36.0, 36.0)] as [(Double, Double)])
+    /// Sizes are held to 12…80 points (80 is Studio's biggest on an iPad): anything saved outside opens on the nearest end, and the
+    /// small sizes are kept.
+    @Test(arguments: [(12.0, 12.0), (14.0, 14.0), (8.0, 12.0), (80.0, 80.0), (120.0, 80.0), (36.0, 36.0)] as [(Double, Double)])
     func sizesOpenInsideTheRange(_ saved: Double, _ expected: Double) throws {
         let settings = try JSONDecoder().decode(PrompterSettings.self, from: Data(#"{"size":\#(saved)}"#.utf8))
         #expect(settings.size == expected)
     }
 
-    @Test func marginsAboveTheNewRangeAreClamped() throws {
-        let settings = try JSONDecoder().decode(PrompterSettings.self, from: Data(#"{"margin":64}"#.utf8))
-        #expect(settings.margin == 40)
+    @Test func marginsAboveWhatAScreenAllowsAreClamped() throws {
+        // An iPad's Studio may set up to 30% of the width a side; nothing wider is read back.
+        let wide = try JSONDecoder().decode(PrompterSettings.self, from: Data(#"{"margin":200}"#.utf8))
+        #expect(wide.margin == 200)
+        let tooWide = try JSONDecoder().decode(PrompterSettings.self, from: Data(#"{"margin":900}"#.utf8))
+        #expect(tooWide.margin == 600)
+    }
+
+    /// Studio's iPad sizes never reach the Selfie window: it draws at most 56 pt text and 40 pt margins.
+    @Test func theSelfieWindowHoldsStudiosIPadSizes() {
+        var settings = PrompterSettings()
+        settings.size = 80
+        settings.margin = 300
+        #expect(settings.heldToSelfie.size == 56)
+        #expect(settings.heldToSelfie.margin == 40)
+        settings.size = 30
+        settings.margin = 20
+        #expect(settings.heldToSelfie == settings)
+    }
+
+    /// On an iPhone the ranges are the table's; on a wide screen the window may be 360 pt, Studio's text 80 pt and its margins 30% a side.
+    @Test func rangesFollowTheScreen() {
+        #expect(PrompterSettings.readingWidthRange(screenWidth: 402) == PrompterSettings.readingWidthRange)
+        #expect(PrompterSettings.readingWidthRange(screenWidth: 0) == PrompterSettings.readingWidthRange)
+        let iPad = PrompterSettings.readingWidthRange(screenWidth: 1032)
+        #expect(abs(iPad.lowerBound - 360.0 / 1032) < 0.0001 && iPad.upperBound == 0.93)
+        #expect(PrompterSettings.sizeRange(regularWidth: false) == PrompterSettings.sizeRange)
+        #expect(PrompterSettings.sizeRange(regularWidth: true) == 12...80)
+        #expect(PrompterSettings.marginRange(screenWidth: 1032, regularWidth: false) == PrompterSettings.marginRange)
+        #expect(PrompterSettings.marginRange(screenWidth: 1032, regularWidth: true) == 8...308)
+        #expect(PrompterSettings.marginRange(screenWidth: 100, regularWidth: true) == PrompterSettings.marginRange)
     }
 
     @Test func roundTrips() throws {

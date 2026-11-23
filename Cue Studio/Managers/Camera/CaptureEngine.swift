@@ -25,6 +25,14 @@ actor CaptureEngine {
     private let backgroundFeed = BackgroundPreviewFeed()
     private let videoQueue = DispatchSerialQueue(label: "studio.cue.capture.video")
     private var mirrorsPreview = false
+    /// The angle the preview layer turns the image by (`CameraPreviewUIView`): the background effect's frames lie the same way.
+    private var previewRotationAngle: CGFloat = 90
+    /// The frame rate the settings ask for; the camera runs slower while it is under pressure (`CameraPressure`).
+    private var askedFrameRate: FrameRate?
+    private var pressure = CameraPressure.normal
+    private var pressureObservation: NSKeyValueObservation?
+    /// Told when the camera's pressure changes, so the camera area can say it needs to cool down.
+    private var pressureHandler: (@Sendable (CameraPressure) -> Void)?
     private var videoInput: AVCaptureDeviceInput?
     private var activeLens: CameraLens?
     private var isConfigured = false
@@ -35,6 +43,15 @@ actor CaptureEngine {
 
     func setRecordingEndedHandler(_ handler: (@Sendable (RecordedClip?, RecordingEndReason) -> Void)?) {
         endedByItself = handler
+    }
+
+    func setPressureHandler(_ handler: (@Sendable (CameraPressure) -> Void)?) {
+        pressureHandler = handler
+    }
+
+    /// The formats of the camera in use, for what it can record (`CaptureFormatSelector.recordableResolution`).
+    var formatCandidates: [CaptureFormatCandidate] {
+        videoInput.map { Self.candidates(of: $0.device) } ?? []
     }
 
     /// Unique ID of the camera in use, for the preview's rotation coordinator.
@@ -69,6 +86,11 @@ actor CaptureEngine {
         }
         session.beginConfiguration()
         if !isConfigured {
+            // In a window beside another app (Split View, Stage Manager, Slide Over) the camera keeps running instead of pausing: iPadOS
+            // 16 and later allow it without an entitlement. Where it isn't supported the session says so (`CameraInterruption.multitasking`).
+            if session.isMultitaskingCameraAccessSupported {
+                session.isMultitaskingCameraAccessEnabled = true
+            }
             session.sessionPreset = .high
             // The audio device records from whichever input the audio session routes.
             if includeAudio,
@@ -145,10 +167,17 @@ actor CaptureEngine {
         output.deliversPreviewSizedOutputBuffers = true
     }
 
-    /// The preview frames upright (the app is portrait) and mirrored like the preview layer.
+    /// The preview layer turned (the interface in landscape on an iPad): the effect's frames follow it.
+    func setPreviewRotationAngle(_ angle: CGFloat) {
+        guard angle != previewRotationAngle else { return }
+        previewRotationAngle = angle
+        configurePreviewConnection()
+    }
+
+    /// The preview frames turned like the preview layer (upright in portrait, across in landscape) and mirrored like it.
     private func configurePreviewConnection() {
         guard let connection = videoDataOutput.connection(with: .video) else { return }
-        if connection.isVideoRotationAngleSupported(90) { connection.videoRotationAngle = 90 }
+        if connection.isVideoRotationAngleSupported(previewRotationAngle) { connection.videoRotationAngle = previewRotationAngle }
         if connection.isVideoMirroringSupported {
             connection.automaticallyAdjustsVideoMirroring = false
             connection.isVideoMirrored = mirrorsPreview
@@ -196,12 +225,47 @@ actor CaptureEngine {
         session.addInput(input)
         videoInput = input
         activeLens = target
+        observePressure(of: device)
         return target
     }
 
-    private func configureFormat(_ settings: CameraSettings) {
-        guard let device = videoInput?.device else { return }
-        let candidates = device.formats.map { format in
+    // MARK: - System pressure
+
+    /// Follows the camera's system pressure (`CameraPressure`): the frame rate steps down before the system has to stop the camera.
+    private func observePressure(of device: AVCaptureDevice) {
+        pressure = CameraPressure(level: device.systemPressureState.level)
+        // KVO can fire on any thread: the handler is @Sendable and hops onto the engine.
+        pressureObservation = device.observe(\.systemPressureState, options: [.new]) { @Sendable [weak self] device, _ in
+            let pressure = CameraPressure(level: device.systemPressureState.level)
+            Task { await self?.pressureChanged(to: pressure) }
+        }
+    }
+
+    private func pressureChanged(to newPressure: CameraPressure) {
+        guard newPressure != pressure else { return }
+        pressure = newPressure
+        applyFrameRate()
+        pressureHandler?(newPressure)
+    }
+
+    /// The asked frame rate, or the slower one the pressure allows.
+    private func applyFrameRate() {
+        guard let device = videoInput?.device, let askedFrameRate else { return }
+        let rate = pressure.frameRate(for: askedFrameRate)
+        let frameDuration = CMTime(value: 1, timescale: CMTimeScale(rate.rawValue))
+        guard device.activeVideoMinFrameDuration != frameDuration || device.activeVideoMaxFrameDuration != frameDuration else { return }
+        do {
+            try device.lockForConfiguration()
+            device.activeVideoMinFrameDuration = frameDuration
+            device.activeVideoMaxFrameDuration = frameDuration
+            device.unlockForConfiguration()
+        } catch {
+            // The camera keeps its rate; the system steps in if the pressure keeps rising.
+        }
+    }
+
+    private static func candidates(of device: AVCaptureDevice) -> [CaptureFormatCandidate] {
+        device.formats.map { format in
             let dimensions = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
             let subtype = CMFormatDescriptionGetMediaSubType(format.formatDescription)
             return CaptureFormatCandidate(
@@ -212,9 +276,16 @@ actor CaptureEngine {
                     || subtype == kCVPixelFormatType_420YpCbCr8BiPlanarFullRange
             )
         }
+    }
+
+    private func configureFormat(_ settings: CameraSettings) {
+        guard let device = videoInput?.device else { return }
+        let candidates = Self.candidates(of: device)
         guard let index = CaptureFormatSelector.bestIndex(in: candidates, resolution: settings.resolution, frameRate: settings.frameRate) else { return }
         let format = device.formats[index]
-        let frameDuration = CMTime(value: 1, timescale: CMTimeScale(settings.frameRate.rawValue))
+        askedFrameRate = settings.frameRate
+        // Under pressure the camera starts at the slower rate (`CameraPressure`).
+        let frameDuration = CMTime(value: 1, timescale: CMTimeScale(pressure.frameRate(for: settings.frameRate).rawValue))
         do {
             try device.lockForConfiguration()
             if device.activeFormat != format { device.activeFormat = format }
