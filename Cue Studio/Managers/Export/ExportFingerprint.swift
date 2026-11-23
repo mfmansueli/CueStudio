@@ -21,7 +21,7 @@ nonisolated enum ExportFingerprint {
             "fps:\(options.frameRate.map { String($0) } ?? "-")",
             sourceStamp(of: source),
         ]
-        if let edit = options.edit {
+        if let edit = options.edit, !leavesTheRecordingAsItWas(edit, burnsInCaptions: options.burnsInCaptions) {
             // An edit that can't be written as text is never the same as another one: nothing is reused, and nothing is taken as
             // already counted.
             parts.append(text(of: edit) ?? "unreadable-\(UUID().uuidString)")
@@ -30,6 +30,25 @@ nonisolated enum ExportFingerprint {
         }
         let digest = SHA256.hash(data: Data(parts.joined(separator: "\u{1F}").utf8))
         return digest.map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// What a take never edited keeps once captions were heard for it (`TakeLibraryService.cacheCaptions`: the lines and their transcript as
+    /// source data, their safe margins, the voice as recorded), exported without them: nothing in the file changes, so it is the recording as
+    /// it was, the same video as no edit at all. Anything else in the edit (a trim, a look, the voice enhanced), or captions shown or burned
+    /// in, is a video of its own.
+    private static func leavesTheRecordingAsItWas(_ edit: TakeEdit, burnsInCaptions: Bool) -> Bool {
+        let timeline = edit.timeline
+        // The whole recording in one untouched piece, whatever the piece's own identity.
+        guard !burnsInCaptions, !edit.showsCaptions, timeline.segments.count == 1, timeline.otherSources.isEmpty, !timeline.isArranged,
+              timeline.segments[0] == EditSegment(id: timeline.segments[0].id, sourceStart: 0, sourceEnd: edit.sourceDuration) else { return false }
+        var untouched = TakeEdit(sourceDuration: edit.sourceDuration, aspect: edit.aspect)
+        untouched.timeline = timeline
+        untouched.voiceEnhancement = .off
+        untouched.enhancesVoice = false
+        if let margins = edit.captionCollection?.safeMargins { untouched.captionCollection?.safeMargins = margins }
+        untouched.captions = edit.captions
+        untouched.captionTranscript = edit.captionTranscript
+        return untouched == edit
     }
 
     /// The lists that are sets in the edit (`TakeEdit.lockedLayers`, Auto edit's steps, a cover's elements and highlighted words), written in

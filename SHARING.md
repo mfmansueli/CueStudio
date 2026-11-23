@@ -58,7 +58,10 @@ O botão amarelo da revisão renderiza o arquivo uma vez (`ExportAction.render`:
 dela (`ShareRouteResolver`: o hand-off do Instagram para Reels de 3 a 60 s **sem texto de post**, a folha de compartilhamento do sistema nas outras redes e no
 Reels com texto). Conta **uma** exportação: quando o arquivo sai (salvo em Fotos pela opção "Also save to Photos", ou a primeira atividade
 concluída), nunca por rede; editar e reexportar dentro da fila herda a contagem (`ExportLedgerService.begin(inheritingCountFrom:)`), também com 0
-grátis sobrando (a fila já contou: não abre "Your video is ready"). **Toda rota pergunta "Posted on {rede}?" na volta** (`ShareHandoffResult`): a folha concluída
+grátis sobrando (a fila já contou: não abre "Your video is ready"). Herda só o que é da fila: começá-la de novo (`prepare`, que dá a contagem ao
+arquivo do Ready to travel reaproveitado, `inheritCount`) e o arquivo que ela leva adiante (`continuing:` a operação dela). Save, Share e o Download do editor
+de outra edição, com uma fila pausada guardada, são outro vídeo e seguem a cota. Legendas ouvidas numa take nunca editada, mostradas nem queimadas não,
+deixam o vídeo o mesmo (`ExportFingerprint`: "no-edit"). **Toda rota pergunta "Posted on {rede}?" na volta** (`ShareHandoffResult`): a folha concluída
 num app que não é do iOS, o Instagram aberto com o vídeo, o Share Kit recebido (ou um rascunho) ou o app aberto. Só **Yes, it's live** marca a rede como postada,
 grava o `ShareRecord` (plataforma, data, tema) e acende o planeta; **Not yet** volta ao passo; cancelar também. Uma atividade do iOS (AirDrop, Mensagens, Salvar em
 Arquivos: `com.apple.*`) conta a exportação, mas não é a rede: volta ao passo com "Shared · {rede} still waits". O Cue nunca afirma que algo foi publicado sem a

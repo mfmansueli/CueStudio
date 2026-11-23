@@ -126,6 +126,8 @@ extension ScriptDetailViewModel {
             // The neutral version doesn't depend on the voice: it stays for the next comparison.
             page.voicePreview?.showing = .mine
             commitPage()
+            // What the AI wrote changes the claims: whatever was checked before is to be checked again (decision 9).
+            library.flagForFactCheckAfterRewrite(scriptID)
             toast.show(keepsInProfile ? String(localized: "Profile updated · New version") : String(localized: "New version"), kind: .cue)
         } catch is CancellationError {
             return

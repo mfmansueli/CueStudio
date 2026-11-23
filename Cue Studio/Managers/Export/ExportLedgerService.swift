@@ -93,6 +93,14 @@ final class ExportLedgerService {
         return operation
     }
 
+    /// A file made before a counted "Share to universe" queue took it (the yellow button renders it for Ready to travel first): once the queue
+    /// does, it carries the queue's count, as a file made inside the queue does (`begin(inheritingCountFrom:)`). The quota is not touched, and a
+    /// file already counted keeps its own.
+    func inheritCount(of id: UUID, from source: UUID) -> ExportOperation? {
+        if let counted = operation(id: source)?.countedAt, operation(id: id)?.isCounted == false { update(id) { $0.countedAt = counted } }
+        return operation(id: id)
+    }
+
     /// The operation's file was made again (the system cleared the old one): same operation, so it isn't counted twice.
     func replaceFile(of id: UUID, with file: URL) {
         update(id) { $0.fileName = storedName(of: file) }

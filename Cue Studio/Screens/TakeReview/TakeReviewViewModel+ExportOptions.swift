@@ -34,6 +34,30 @@ extension TakeReviewViewModel {
         output(for: edit).difference(from: .editorDefault(of: edit))
     }
 
+    // MARK: - Missing media
+
+    /// Files the take's edit names that are gone from the iPhone (a photo, a sound, a montage's clip): Save and Share ask first ("Missing
+    /// media"), so a video never goes out with a black stretch or a silent gap nobody chose (owner, 01/11/2026). Read on a tap, not per frame.
+    var missingMedia: Set<String> { take?.edit?.missingMedia() ?? [] }
+
+    /// Removing what's gone fixes the edit: not when every clip plays a recording that's gone (then only the editor's Replace helps).
+    var canRemoveMissingMedia: Bool { take?.edit.map { $0.canDropMedia(missingMedia) } ?? false }
+
+    /// "Remove and export": the take's edit without what's gone, kept as its finished edit (the files can't come back). False, with the
+    /// reason said, when the library couldn't be written: nothing is exported then.
+    func removeMissingMedia() -> Bool {
+        guard let take, let edit = take.edit else { return false }
+        let missing = edit.missingMedia()
+        guard edit.canDropMedia(missing) else { return false }
+        do {
+            try takes.applyEdit(edit.withoutMedia(missing), to: take.id)
+            return true
+        } catch {
+            toast.show(String(localized: "Couldn't save · Try again"), kind: .problem)
+            return false
+        }
+    }
+
     // MARK: - Quality
 
     /// The quality the video is made in: 4K only with Pro, on every way out (Save, Share, Try again, a queue's network, a file made again), so

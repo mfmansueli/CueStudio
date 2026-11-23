@@ -76,6 +76,30 @@ struct CaptionsPartTests {
         #expect(part.editedCaptionLines.count == 1)
     }
 
+    /// A video whose own voice is captioned decides which lines show where it plays: deleting it times the lines again, so the list, the lane and
+    /// the preview's tap box follow what the preview and the file show (QA hunt 23/11/2026).
+    @Test func theLinesAreTimedAgainWhenACaptionedVideoGoes() {
+        var support = MediaOverlay(kind: .video, fileName: "v.mov", aspect: 9.0 / 16, mediaDuration: 10, span: TimeSpan(start: 3.5, end: 6.5))
+        support.layout = .split
+        support.followsCuts = true
+        support.hasSound = true
+        support.captionsItsVoice = true
+        var voice = CaptionCue(text: "Its own voice", start: 0.5, end: 2)
+        voice.sourceID = support.id
+        let start = host.document.edit
+        host.document.changeEdit {
+            $0.media = [support]
+            $0.captions.append(voice)
+        }
+        part.editChanged(from: start)
+        #expect(part.editedCaptionLines.map(\.text) == CaptionMap(host.document.edit).lines.map(\.text))
+        let withVideo = host.document.edit
+        host.document.changeEdit { $0.media.removeAll() }
+        part.editChanged(from: withVideo)
+        #expect(part.editedCaptionLines.map(\.text) == CaptionMap(host.document.edit).lines.map(\.text), "the lines kept the deleted video's timing")
+        #expect(part.editedCaptionLines.map(\.text) == ["First line", "Second line"])
+    }
+
     /// A part can outlive its editor for a moment (a job finishing after the editor closed): it still has its document and
     /// jobs, and nothing to play or pick.
     @Test func aPartOutlivingItsEditorStaysSafe() throws {

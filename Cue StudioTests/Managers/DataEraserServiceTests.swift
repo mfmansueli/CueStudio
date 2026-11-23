@@ -123,6 +123,8 @@ struct DataEraserServiceTests {
         let shareQueue = ShareQueueService(defaults: defaults.defaults)
         _ = shareQueue.begin(takeID: take.id, operationID: UUID(), title: script.title, networks: [.tiktok])
         defaults.defaults.set(Data("ideas".utf8), forKey: DefaultsKey.ideaSuggestions)
+        // Each topic's ingredients are kept under what the creator said they are and aim for (QA hunt 23/11/2026: they stayed).
+        defaults.defaults.set(Data("ingredients".utf8), forKey: DefaultsKey.ideaIngredients)
         defaults.defaults.set(Data("cover".utf8), forKey: DefaultsKey.myCoverStudioStyle)
         let profile = CreatorProfileService(defaults: defaults.defaults)
         let ideas = IdeaSuggestionService(writer: FakeScriptWriter(), profile: profile, interfaceLanguage: { .english }, defaults: defaults.defaults)
@@ -145,6 +147,7 @@ struct DataEraserServiceTests {
         #expect(shareQueue.queues.isEmpty)
         #expect(ShareQueueService(defaults: defaults.defaults).queues.isEmpty)
         #expect(defaults.defaults.object(forKey: DefaultsKey.ideaSuggestions) == nil)
+        #expect(defaults.defaults.object(forKey: DefaultsKey.ideaIngredients) == nil, "the ideas' ingredients, keyed by who the creator is")
         #expect(defaults.defaults.object(forKey: DefaultsKey.myCoverStudioStyle) == nil)
         // The ledger keeps its ids so deleting data can't hand back free exports.
         #expect(quota.exportsLeft(for: .free) == 2)

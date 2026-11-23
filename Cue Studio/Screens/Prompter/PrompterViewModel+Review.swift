@@ -6,8 +6,11 @@
 import Foundation
 
 extension PrompterViewModel {
+    /// The last take's review. During the countdown (Last take stays reachable with VoiceOver, Full Keyboard Access or Switch Control)
+    /// the countdown stops first, so no take starts behind the review; while a take starts, nothing opens.
     func openLastTake() {
-        guard let lastTake, !isRecording else { return }
+        guard let lastTake, !isRecording, !isStartingTake else { return }
+        if countdown != nil { cancelCountdown() }
         pause()
         reviewingTake = lastTake
     }

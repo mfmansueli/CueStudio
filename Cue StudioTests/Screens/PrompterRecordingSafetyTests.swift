@@ -9,7 +9,8 @@ import Testing
 
 /// Recording never loses a take: leaving the prompter mid-take (or while the take is starting) files it, a take the system
 /// ends just as Stop comes is filed once, a take holds time in the background until it is filed, and a file the library
-/// can't take in stays where it is (for `TakeRecovery`).
+/// can't take in stays where it is (for `TakeRecovery`). Nor does it record one nobody sees: none starts behind a take's
+/// review, and a sheet left open closes as the take starts.
 @MainActor
 @Suite("Prompter recording safety")
 struct PrompterRecordingSafetyTests {
@@ -23,7 +24,7 @@ struct PrompterRecordingSafetyTests {
         let defaults: TestDefaults
     }
 
-    private func makeScenario() -> Scenario {
+    private func makeScenario(countdownTick: Duration = .seconds(1)) -> Scenario {
         let defaults = TestDefaults()
         let script = TestData.script(text: TestData.words(60))
         let library = ScriptLibraryService(repository: FakeScriptRepository(scripts: [script]))
@@ -41,7 +42,7 @@ struct PrompterRecordingSafetyTests {
             rules: TestData.rulesService(), camera: camera, audio: FakeAudioMeter(), microphones: FakeMicrophones(),
             speech: FakeSpeechTranscriber(), languages: TestData.languages(defaults: defaults.defaults),
             remote: RemoteControlService(transport: FakeRemoteTransport()), toast: toast,
-            recordingGrace: { grace.begin() }
+            microphone: MicrophoneAccess(isDenied: { false }), countdownTick: countdownTick, recordingGrace: { grace.begin() }
         )
         return Scenario(
             viewModel: viewModel, camera: camera, repository: repository, takes: takes, toast: toast, grace: grace, defaults: defaults
@@ -138,6 +139,63 @@ struct PrompterRecordingSafetyTests {
         #expect(scenario.takes.takes.count == 1)
         #expect(!viewModel.isRecording)
         #expect(!viewModel.isSavingTake)
+    }
+
+    // MARK: - Nothing recorded unseen
+
+    /// Last take during the 3-2-1 (reachable with VoiceOver, Full Keyboard Access or Switch Control): its review opens and the countdown
+    /// stops, so no take records hidden behind the review.
+    @Test func lastTakeDuringTheCountdownStartsNoTakeBehindTheReview() async {
+        let scenario = makeScenario(countdownTick: .milliseconds(20))
+        defer { scenario.defaults.tearDown() }
+        let viewModel = scenario.viewModel
+        await viewModel.appear()
+        await viewModel.recordButtonTapped()
+        await viewModel.stopAnyway()
+        await viewModel.retake()
+        viewModel.session.camera.countdown = .three
+        await viewModel.recordButtonTapped()
+        #expect(viewModel.countdown == 3)
+        viewModel.openLastTake()
+        #expect(viewModel.reviewingTake != nil, "Last take opens the review it names")
+        await Wait.until { viewModel.countdown == nil }
+        // Well past a countdown left running (three ticks of 20 ms).
+        try? await Task.sleep(for: .milliseconds(300))
+        #expect(scenario.camera.recordingsStarted == 1)
+        #expect(!viewModel.isRecording)
+        #expect(viewModel.reviewingTake != nil)
+        await viewModel.disappear()
+    }
+
+    /// Last take while the camera is starting the take: nothing opens, so the take never records behind a review.
+    @Test func lastTakeWhileTheTakeStartsOpensNothing() async {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        let viewModel = scenario.viewModel
+        await viewModel.appear()
+        await viewModel.recordButtonTapped()
+        await viewModel.stopAnyway()
+        await viewModel.retake()
+        scenario.camera.whileStarting = { viewModel.openLastTake() }
+        await viewModel.recordButtonTapped()
+        #expect(viewModel.isRecording)
+        #expect(viewModel.reviewingTake == nil, "the take records in sight")
+        await viewModel.stopAnyway()
+        #expect(scenario.takes.takes.count == 2)
+    }
+
+    /// A take started from the Remote with the countdown off closes the open sheet, as the countdown does: nothing changed in it mid-take
+    /// is filed with the take.
+    @Test func aTakeFromTheRemoteClosesAnOpenSheet() async {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        let viewModel = scenario.viewModel
+        await viewModel.appear()
+        viewModel.sheet = .camera
+        await viewModel.recordFromAnotherDevice()
+        #expect(viewModel.isRecording)
+        #expect(viewModel.sheet == nil)
+        await viewModel.stopAnyway()
     }
 
     // MARK: - Ending on its own while stopping

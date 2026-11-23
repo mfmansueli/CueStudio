@@ -140,4 +140,27 @@ struct ExportFingerprintTests {
         let longer = try edit(sources.dropLast() + [(sources[5].0, 9)])
         #expect(fingerprint(ExportOptions(aspect: .portrait, edit: first)) != fingerprint(ExportOptions(aspect: .portrait, edit: longer)))
     }
+
+    /// What a take never edited keeps once captions were heard for it (`TakeLibraryService.cacheCaptions`), exported without them, is the
+    /// recording as it was: the same video as no edit. Burned in, shown, or with anything else changed, it is another video.
+    @Test func captionsHeardForATakeNeverEditedAreNoEditUntilTheyShow() {
+        var cached = TakeEdit(sourceDuration: 20, aspect: .portrait)
+        cached.voiceEnhancement = .off
+        cached.enhancesVoice = false
+        cached.captions = [CaptionCue(text: "Okay, real talk.", start: 0, end: 1)]
+        let plain = fingerprint(ExportOptions(aspect: .portrait, edit: nil))
+        #expect(fingerprint(ExportOptions(aspect: .portrait, edit: cached)) == plain)
+        #expect(fingerprint(ExportOptions(aspect: .portrait, edit: cached, burnsInCaptions: true)) != plain)
+        var shown = cached
+        shown.showsCaptions = true
+        var trimmed = cached
+        trimmed.timeline.trimEnd(to: 10)
+        var enhanced = cached
+        enhanced.voiceEnhancement = .soft
+        var looked = cached
+        looked.exposure = 0.2
+        for edit in [shown, trimmed, enhanced, looked] {
+            #expect(fingerprint(ExportOptions(aspect: .portrait, edit: edit)) != plain)
+        }
+    }
 }

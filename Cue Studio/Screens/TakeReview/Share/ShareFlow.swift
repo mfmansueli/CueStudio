@@ -98,7 +98,8 @@ final class ShareFlow {
     var costLine: (text: String, isWarning: Bool)? {
         guard let video else { return nil }
         guard let left = review.exportsLeft else { return (String(localized: "Pro · unlimited exports"), false) }
-        if review.isCounted(video) { return (String(localized: "This video's export is already counted"), false) }
+        // Started again, a queue that already counted carries its count to the file the networks get (an edit made inside it, SHARING.md §1.1).
+        if review.isCounted(video) || review.queueStartCostsNothing { return (String(localized: "This video's export is already counted"), false) }
         if left == 0 { return (String(localized: "No free exports left · see Pro"), true) }
         return (String(localized: "Uses 1 free export · \(left - 1) left after this"), false)
     }
