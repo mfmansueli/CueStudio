@@ -8,8 +8,9 @@ import os
 
 /// When the dock's first row folds away (09 §6): the list scrolls down past 40 pt (moving more than 2 pt, small moves adding up), and
 /// it comes back on any upward movement of more than 2 pt, or when the list is back within 40 pt of the top. Never while the field has
-/// the focus. A short list (it scrolls less than 80 pt) folds past half of how far it scrolls, so it can rest folded at its end; one
-/// that hardly scrolls (`minimumScroll`) never folds.
+/// the focus, nor under VoiceOver or Switch Control: moving through the list scrolls it, and the folded row (Format, the network, the voice,
+/// the lightbulb) would be gone with nothing to bring it back. A short list (it scrolls less than 80 pt) folds past half of how far it
+/// scrolls, so it can rest folded at its end; one that hardly scrolls (`minimumScroll`) never folds.
 ///
 /// At its end the list moves by itself (it bounces back after being pulled past it): there only going further down counts. The list
 /// doesn't move when the row folds: `ScriptsView` keeps the room under it the same, so a fold can't feed back into the next one.
@@ -43,9 +44,9 @@ final class DockFold {
     private var lastBlock: String?
     private static let logger = Logger(subsystem: "studio.cue", category: "DockFold")
 
-    /// Reads where the list is now and says whether the row is folded.
+    /// Reads where the list is now and says whether the row is folded. `assistiveTechnology`: VoiceOver or Switch Control is on.
     @discardableResult
-    func update(_ position: Position, isEditing: Bool) -> Bool {
+    func update(_ position: Position, isEditing: Bool, assistiveTechnology: Bool = false) -> Bool {
         let offset = position.offset
         if abs(offset - last) > Self.jump {
             Self.logger.notice("""
@@ -56,8 +57,9 @@ final class DockFold {
         }
         last = offset
         let threshold = Self.threshold(for: position.end)
-        if isEditing || position.end < Self.minimumScroll || offset <= threshold {
-            let why = isEditing ? "editing" : position.end < Self.minimumScroll ? "list too short" : "near the top"
+        if isEditing || assistiveTechnology || position.end < Self.minimumScroll || offset <= threshold {
+            let why = isEditing ? "editing" : assistiveTechnology ? "assistive technology"
+                : position.end < Self.minimumScroll ? "list too short" : "near the top"
             set(false, because: why, at: position)
             anchor = offset
             // Why a scroll past the threshold doesn't fold (said once, not every frame).
@@ -98,12 +100,12 @@ final class DockFold {
         min(threshold, end / 2)
     }
 
-    /// The field took the focus: the row comes back.
+    /// The field took the focus, or VoiceOver or Switch Control came on: the row comes back.
     @discardableResult
     func unfold() -> Bool {
         if isFolded {
             isFolded = false
-            Self.logger.notice("unfolded: the field took the focus")
+            Self.logger.notice("unfolded: the field took the focus, or assistive technology came on")
         }
         return isFolded
     }

@@ -70,6 +70,18 @@ struct DockFoldTests {
         #expect(!reader.read(600, isEditing: true))
     }
 
+    /// VoiceOver moving through the list scrolls it: the row (Format, the network, the voice, the lightbulb) stays, folded it would be
+    /// out of reach with nothing to bring it back.
+    @Test func neverFoldsUnderVoiceOverOrSwitchControl() {
+        let reader = Reader()
+        for offset: CGFloat in [100, 300, 500] {
+            #expect(!reader.fold.update(DockFold.Position(offset: offset, end: 2_000), isEditing: false, assistiveTechnology: true))
+        }
+        let folded = Reader()
+        #expect(folded.read(500))
+        #expect(!folded.fold.update(DockFold.Position(offset: 600, end: 2_000), isEditing: false, assistiveTechnology: true))
+    }
+
     @Test func theFieldTakingTheFocusUnfolds() {
         let reader = Reader()
         reader.read(500)

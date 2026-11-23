@@ -13,6 +13,7 @@ struct SettingsSearchField: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass").cueFont(14, weight: .medium).foregroundStyle(Palette.ink2)
+                .accessibilityHidden(true)
             TextField("Search", text: $text)
                 .cueFont(17)
                 .foregroundStyle(Palette.ink)
@@ -24,6 +25,10 @@ struct SettingsSearchField: View {
             if !text.isEmpty {
                 Button { text = "" } label: {
                     Image(systemName: "xmark.circle.fill").cueFont(16).foregroundStyle(Palette.ink3)
+                        // The touch reaches about 44 pt round the ✕; the pill keeps its size.
+                        .padding(13)
+                        .contentShape(Rectangle())
+                        .padding(-13)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Clear"))

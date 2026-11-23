@@ -27,6 +27,7 @@ struct LogbookView: View {
     /// The note a notification was about: brought into view and outlined in yellow.
     @State private var focused: UUID?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
 
@@ -222,11 +223,16 @@ struct LogbookView: View {
                         .multilineTextAlignment(.center)
                         .accessibilityIdentifier(status.identifier)
                     if status.offersSettings {
-                        Button("Open Settings") { openURL.openAppSettings() }
-                            .cueFont(.footnote, weight: .semibold)
-                            .foregroundStyle(Palette.accText)
-                            .frame(minHeight: Metrics.hitTarget)
-                            .accessibilityIdentifier("logbook.openSettings")
+                        Button { openURL.openAppSettings() } label: {
+                            Text("Open Settings")
+                                .cueFont(.footnote, weight: .semibold)
+                                .foregroundStyle(Palette.accText)
+                                // The touch is the full 44 pt, not the word's line.
+                                .frame(minHeight: Metrics.hitTarget)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("logbook.openSettings")
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -270,6 +276,8 @@ struct LogbookView: View {
                             addTyped()
                         }
                     }
+                    // Its prompt is drawn by the page and hidden from VoiceOver, and an empty one leaves the field unnamed: the prompt names it.
+                    .accessibilityLabel(Text("Type, or hold to talk"))
                     .accessibilityIdentifier("logbook.field")
                     // While it listens the heard words run over the empty field, never sizing it: the field keeps its line.
                     .overlay(alignment: .leading) {
@@ -303,11 +311,18 @@ struct LogbookView: View {
                 .cueFont(.footnote, weight: .semibold)
                 .foregroundStyle(Palette.ink2)
             Spacer(minLength: 8)
-            Button("Cancel", action: cancelEdit)
-                .cueFont(.footnote, weight: .semibold)
-                .foregroundStyle(Palette.accText)
-                .frame(minHeight: Metrics.hitTarget)
-                .accessibilityIdentifier("logbook.cancelEdit")
+            Button(action: cancelEdit) {
+                Text("Cancel")
+                    .cueFont(.footnote, weight: .semibold)
+                    .foregroundStyle(Palette.accText)
+                    // The touch is the full 44 pt and a little past the word each side, not the word's line.
+                    .frame(minHeight: Metrics.hitTarget)
+                    .padding(.horizontal, 8)
+                    .contentShape(Rectangle())
+                    .padding(.horizontal, -8)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("logbook.cancelEdit")
         }
         .padding(.horizontal, 8)
         .padding(.bottom, -8)
@@ -417,14 +432,20 @@ struct LogbookView: View {
                 .accessibilityIdentifier("logbook.day")
             Spacer()
             if showsSelect {
-                Button(isSelecting ? "Done" : "Select") { isSelecting.toggle() }
-                    .monoFont(size: 10, weight: .semibold)
-                    .textCase(.uppercase)
-                    .tracking(1.2)
-                    .foregroundStyle(Palette.ink2)
-                    .frame(minHeight: Metrics.hitTarget)
-                    .padding(.vertical, -16)
-                    .accessibilityIdentifier("logbook.selectButton")
+                Button { isSelecting.toggle() } label: {
+                    Text(isSelecting ? "Done" : "Select")
+                        .monoFont(size: 10, weight: .semibold)
+                        .textCase(.uppercase)
+                        .tracking(1.2)
+                        .foregroundStyle(Palette.ink2)
+                        // The touch reaches 44 pt and a little past the word each side; the header lays out the word alone.
+                        .frame(minHeight: Metrics.hitTarget)
+                        .padding(.horizontal, 8)
+                        .contentShape(Rectangle())
+                        .padding(.horizontal, -8)
+                }
+                .padding(.vertical, -16)
+                .accessibilityIdentifier("logbook.selectButton")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -533,27 +554,34 @@ struct LogbookView: View {
     }
 
     /// "🎙 SPOKEN · 0:06 · 2 HR. AGO" (the microphone yellow) or "✎ TYPED · NOW", and the topic's dot. "NOW" becomes "1 MIN. AGO" while the
-    /// sheet stays open.
+    /// sheet stays open. The dot is only seen: VoiceOver says the topic after the line, and with Differentiate Without Color on its name
+    /// ends the line too.
     private func entryMeta(_ entry: LogbookEntry) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
+        let topic = topic(for: entry)
+        return HStack(alignment: .firstTextBaseline, spacing: 6) {
             Image(systemName: entry.isSpoken ? "mic.fill" : "pencil")
                 .font(.fixed(11, weight: .semibold))
                 .foregroundStyle(entry.isSpoken ? Palette.accText : Palette.ink2)
                 .accessibilityHidden(true)
             TimelineView(.everyMinute) { context in
-                Text(verbatim: LogbookDays.meta(for: entry, now: context.date)).hudFont().interfaceTracking(0.8).foregroundStyle(Palette.ink2)
+                let meta = LogbookDays.meta(for: entry, now: context.date)
+                let named = differentiateWithoutColor ? topic.map { "\(meta) · \($0.name.uppercased(with: .interface))" } : nil
+                Text(verbatim: named ?? meta).hudFont().interfaceTracking(0.8).foregroundStyle(Palette.ink2)
             }
-            if let color = color(for: entry) {
-                Circle().fill(color).frame(width: 8, height: 8).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
+            if let topic {
+                Circle().fill(topic.color).frame(width: 8, height: 8).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
+                    .accessibilityHidden(true)
             }
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(Text(verbatim: topic?.name ?? ""))
     }
 
     /// ✦ Write, small at the end of the card's last line; its touch is the full 44 pt (without Apple Intelligence, "Write it").
     private func writeButton(_ entry: LogbookEntry) -> some View {
         Button { writeIdea(entry) } label: {
             HStack(spacing: 4) {
-                if aiStatus.isAvailable { Text(verbatim: "✦") }
+                if aiStatus.isAvailable { Text(verbatim: "✦").accessibilityHidden(true) }
                 Text(aiStatus.isAvailable ? "Write" : "Write it")
             }
             .cueFont(14, weight: .semibold)
@@ -575,9 +603,10 @@ struct LogbookView: View {
         .accessibilityIdentifier("logbook.write")
     }
 
-    private func color(for entry: LogbookEntry) -> Color? {
+    /// The idea's topic, its name and its world's colour; nil until it has one.
+    private func topic(for entry: LogbookEntry) -> (name: String, color: Color)? {
         guard let id = entry.topic, let index = tagging.topics.firstIndex(where: { $0.id == id }) else { return nil }
-        return OnboardingTopic.color(at: index)
+        return (tagging.topics[index].label, OnboardingTopic.color(at: index))
     }
 
     // MARK: - Capturing
@@ -700,6 +729,8 @@ struct LogbookView: View {
         justSaved = entry.id
         land(entry)
         tag(entry)
+        // The card lands with nothing said: VoiceOver hears the idea was kept.
+        AccessibilityNotification.Announcement(String(localized: "Saved to Logbook")).post()
     }
 
     private func addTyped() {
@@ -712,6 +743,7 @@ struct LogbookView: View {
         justSaved = entry.id
         land(entry)
         tag(entry)
+        AccessibilityNotification.Announcement(String(localized: "Saved to Logbook")).post()
     }
 
     /// Edit, on holding a card: its words go into the field to be corrected, the keyboard comes up and the card is outlined while it waits.

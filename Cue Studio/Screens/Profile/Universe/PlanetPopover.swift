@@ -13,20 +13,28 @@ struct PlanetPopover: View {
     let isLive: Bool
     let onSeeInTakes: () -> Void
 
+    /// VoiceOver goes to the card as it opens, so what the planet says is read without a search.
+    @AccessibilityFocusState private var infoIsFocused: Bool
+
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            HStack(spacing: 8) {
-                Circle().fill(platform.tint).frame(width: 7, height: 7)
-                Text(platform.label).cueFont(17, weight: .semibold).foregroundStyle(Palette.ink)
+            // Read as one: the planet, its count and what comes next.
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(spacing: 8) {
+                    Circle().fill(platform.tint).frame(width: 7, height: 7)
+                    Text(platform.label).cueFont(17, weight: .semibold).foregroundStyle(Palette.ink)
+                }
+                Text("\(count) VIDEOS IN \(String(year))")
+                    .monoFont(size: 11, weight: .semibold).interfaceTracking(1).foregroundStyle(Palette.accText)
+                if isLive, let next = PlanetSize.next(videos: count) {
+                    Text("\(next.remaining) more to unlock \(PlanetPopover.detailName(next.detail))")
+                        .cueFont(12.5).foregroundStyle(Palette.ink2)
+                        // On two lines when one is too short ("Nog 2 om een helderdere gloed te ontgrendelen"): never cut (owner, 02/11/2026).
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
-            Text("\(count) VIDEOS IN \(String(year))")
-                .monoFont(size: 11, weight: .semibold).interfaceTracking(1).foregroundStyle(Palette.accText)
-            if isLive, let next = PlanetSize.next(videos: count) {
-                Text("\(next.remaining) more to unlock \(PlanetPopover.detailName(next.detail))")
-                    .cueFont(12.5).foregroundStyle(Palette.ink2)
-                    // On two lines when one is too short ("Nog 2 om een helderdere gloed te ontgrendelen"): never cut (owner, 02/11/2026).
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            .accessibilityElement(children: .combine)
+            .accessibilityFocused($infoIsFocused)
             Button(action: onSeeInTakes) {
                 Text("See in Takes ›").cueFont(14, weight: .semibold).foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.center)
@@ -38,6 +46,7 @@ struct PlanetPopover: View {
             .padding(.top, 5)
             .accessibilityIdentifier("universe.planetSeeInTakes")
         }
+        .onAppear { infoIsFocused = true }
         .padding(14)
         .background(Palette.Universe.popover, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Palette.glassBorder.opacity(0.8), lineWidth: 0.5))

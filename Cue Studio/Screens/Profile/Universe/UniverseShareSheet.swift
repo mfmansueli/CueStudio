@@ -35,6 +35,8 @@ struct UniverseShareSheet: View {
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.2), lineWidth: 0.5))
                 .shadow(color: .black.opacity(0.5), radius: 20, y: 16)
+                // One element: the card's words and map are the image, named once.
+                .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text("Preview of your universe card"))
                 .accessibilityIdentifier("universeShare.preview")
             Picker(String(inInterfaceLanguage: LocalizedStringResource(

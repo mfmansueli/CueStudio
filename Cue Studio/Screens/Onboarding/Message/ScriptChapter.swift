@@ -98,7 +98,13 @@ struct ScriptChapter: View {
         }
         .onChange(of: arrived) { before, now in
             guard now > before else { return }
-            if now == Self.arrivals.count { Haptics.success() } else { Haptics.soft() }
+            if now == Self.arrivals.count {
+                Haptics.success()
+                // The button lights up now, with nothing said: VoiceOver hears that the script is all there (the button is no longer dimmed).
+                AccessibilityNotification.Announcement(String(localized: "Your first script is ready to read")).post()
+            } else {
+                Haptics.soft()
+            }
         }
     }
 }

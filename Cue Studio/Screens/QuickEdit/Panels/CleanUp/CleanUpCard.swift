@@ -44,9 +44,20 @@ struct CleanUpCard: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                 Spacer(minLength: 4)
-                listenButton
+                // Its place; the button itself lies over it, outside the card's one element.
+                listenButton.hidden()
             }
         }
+        // VoiceOver: the card is one button ("0.8s, 00:04.1", Remove or Keep) that switches them, not its words one by one and a clock
+        // read digit by digit; Listen stays a button of its own.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(title), \(time)"))
+        .accessibilityValue(isMarked ? Text("Remove") : Text("Keep"))
+        .accessibilityAddTraits(isHighlighted ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction(.default, onToggle)
+        .accessibilityAction(named: Text(isMarked ? "Keep" : "Remove"), onToggle)
+        .accessibilityIdentifier(identifier)
+        .overlay(alignment: .bottomTrailing) { listenButton }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
         .frame(width: width, alignment: .leading)
@@ -61,11 +72,6 @@ struct CleanUpCard: View {
         .contentShape(Rectangle())
         .onTapGesture(perform: onToggle)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("\(title), \(time)"))
-        .accessibilityValue(isMarked ? Text("Remove") : Text("Keep"))
-        .accessibilityAction(named: Text(isMarked ? "Keep" : "Remove"), onToggle)
-        .accessibilityAddTraits(isHighlighted ? .isSelected : [])
-        .accessibilityIdentifier(identifier)
     }
 
     /// Plays the take around this moment without it; a speaker while it plays.

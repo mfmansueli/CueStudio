@@ -11,6 +11,7 @@ import SwiftUI
 /// be put back. Without a transcript yet, it offers to listen to the video.
 struct CleanUpTextTab: View {
     @Bindable var viewModel: QuickEditViewModel
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -87,7 +88,11 @@ struct CleanUpTextTab: View {
     private func pauseMark(_ pause: CleanUpSuggestion) -> some View {
         let isMarked = viewModel.clips.isMarked(pause)
         return Button { viewModel.clips.toggleMark(pause.id) } label: {
-            Text(viewModel.clips.cardLength(pause))
+            HStack(spacing: 2) {
+                // Marked is the mark's yellow; with Differentiate Without Color on, a check says it too.
+                if isMarked, differentiateWithoutColor { Image(systemName: "checkmark").imageScale(.small) }
+                Text(viewModel.clips.cardLength(pause))
+            }
                 .font(.system(.caption, weight: .bold).monospacedDigit())
                 .foregroundStyle(isMarked ? Palette.accInk : Palette.ink)
                 .padding(.horizontal, 6)

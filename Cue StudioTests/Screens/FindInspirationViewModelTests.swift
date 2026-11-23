@@ -52,6 +52,31 @@ struct FindInspirationViewModelTests {
         return idea
     }
 
+    // MARK: - VoiceOver
+
+    /// The card changes away from VoiceOver's focus: it hears the new idea's title, or why there is none; nothing while ideas are on their
+    /// way or when the card is the same.
+    @Test func voiceOverHearsTheNewIdeaOrWhyThereIsNone() {
+        let idea = briefIdea()
+        let next = ThemeIdea(title: "Three apps that pay you back", kind: "List", length: .minute1, niche: .finance)
+        let title: (ThemeIdea) -> String = { $0.title }
+        #expect(FindInspirationViewModel.spokenChange(from: .waiting, to: .idea(idea), title: title) == idea.title)
+        #expect(FindInspirationViewModel.spokenChange(from: .idea(idea), to: .idea(next), title: title) == next.title)
+        #expect(FindInspirationViewModel.spokenChange(from: .idea(idea), to: .idea(idea), title: title) == nil)
+        var briefless = idea
+        briefless.brief = nil
+        #expect(FindInspirationViewModel.spokenChange(from: .idea(briefless), to: .idea(idea), title: title) == nil, "its brief came in later")
+        #expect(FindInspirationViewModel.spokenChange(from: .waiting, to: .failed, title: title) == "Couldn’t get new ideas")
+        #expect(FindInspirationViewModel.spokenChange(from: .idea(idea), to: .nothing, title: title) == "No ideas here right now")
+        #expect(FindInspirationViewModel.spokenChange(from: .idea(idea), to: .waiting, title: title) == nil)
+
+        let rig = rig { $0.niches = [.finance] }
+        defer { rig.defaults.tearDown() }
+        guard let shown = rig.model.idea else { Issue.record("no idea on the card"); return }
+        #expect(rig.model.spokenChange(from: .waiting) == rig.model.card(for: shown).title)
+        #expect(rig.model.spokenChange(from: .idea(shown)) == nil)
+    }
+
     // MARK: - Filters
 
     @Test func theFiltersAreAllMyTopicsThenEveryTopicTheCreatorHoldsInOrder() {

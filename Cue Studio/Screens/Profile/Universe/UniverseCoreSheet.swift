@@ -36,6 +36,8 @@ struct UniverseCoreSheet: View {
                         .cueFont(17)
                         .padding(.horizontal, 16)
                         .frame(minHeight: 48)
+                        // One line for VoiceOver: the theme and its ring.
+                        .accessibilityElement(children: .combine)
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Milestones").foregroundStyle(Palette.ink).cueFont(17)

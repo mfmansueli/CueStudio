@@ -59,6 +59,25 @@ final class FindInspirationViewModel {
         return suggestions.isWaiting(in: filter) ? .waiting : .nothing
     }
 
+    /// What VoiceOver hears when the card changes under it (the first ideas came, Another idea, a topic picked, or none came): the new
+    /// idea's title, or why there is none. Nothing while ideas are on their way (the waiting card says it) or when the card is the same one
+    /// (an idea whose brief came in later is still that idea).
+    static func spokenChange(from old: Content, to new: Content, title: (ThemeIdea) -> String) -> String? {
+        switch new {
+        case .idea(let idea):
+            if case .idea(let before) = old, before.id == idea.id { return nil }
+            return title(idea)
+        case .failed: return old == .failed ? nil : String(localized: "Couldn’t get new ideas")
+        case .nothing: return old == .nothing ? nil : String(localized: "No ideas here right now")
+        case .waiting: return nil
+        }
+    }
+
+    /// `spokenChange(from:to:title:)` for the card shown now.
+    func spokenChange(from old: Content) -> String? {
+        Self.spokenChange(from: old, to: content) { card(for: $0).title }
+    }
+
     /// A card is shown and the next ideas are on their way (the creator reached the end of the ready ones): "Another idea" waits for them.
     var isFindingMore: Bool { idea != nil && suggestions.isWaiting(in: filter) }
 

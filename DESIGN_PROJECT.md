@@ -4612,18 +4612,40 @@ Medido numa take real no iPhone 15 Pro (09/11/2026): de 3,5–4:1 nas etiquetas 
 
 O dono declara no App Store Connect Interface Escura, Movimento Reduzido e Contraste Suficiente (já medidos, §21, §53), e VoiceOver e Diferenciar sem
 Cor depois desta passada. `AccessibilityAuditUITests` roda a auditoria do Xcode (descrição, detecção, traço e área de toque) nas telas das tarefas
-comuns: Scripts, página do roteiro e seu •••, gravador e gravando, revisão, Takes, Profile, paywall, Settings (raiz, Recording, Prompter) e o
+comuns: Scripts, página do roteiro e seu •••, Logbook (vazio e com ideias), Find inspiration (cartão e tópicos abertos), gravador e gravando,
+revisão, os cartões de pausa do Clean up (também contraste), Takes, Profile, Your universe (ano vivo, cartão de um planeta, ano selado) e o Year in
+review (primeiro e último slide), paywall, Settings (raiz, cada página das linhas, Input, Font, Safe zone, Permissions e a busca com o ✕) e o
 primeiro voo (welcome, universe, script, voice); o editor tem a sua (`EditorUITests`). Linhas que só mostram estado (a linha HUD, o trilho de seções do
-gravador, a barra de etapa da revisão, a marca da welcome) não são controles e ficam fora da regra de área.
+gravador, a barra de etapa da revisão, a marca da welcome) não são controles e ficam fora da regra de área. As regras puras estão em
+`AccessibilityCuesTests`, `DockFoldTests` e `FindInspirationViewModelTests`.
 
 - **Primeiro voo:** o app atrás dele sai do alcance do VoiceOver enquanto ele está aberto (`RootView`); cada parte do roteiro (`MessageWords`) é uma
-  frase, não uma palavra por gesto.
-- **Toques de 44 pt** sem mudar o desenho: Select de Scripts; Restore, Redeem code, Terms e Privacy do paywall (padding negativo em volta).
+  frase, não uma palavra por gesto; quando o roteiro de 1.4 termina de chegar e Try the teleprompter acende, o VoiceOver ouve "Your first script is
+  ready to read".
+- **Toques de 44 pt** sem mudar o desenho: Select de Scripts e do Logbook; Restore, Redeem code, Terms e Privacy do paywall (padding negativo em
+  volta); Open Settings e Cancel do Logbook; Try again sob o cartão de Find inspiration; o ✕ da busca de Settings; Edit em Personalize › Your topics.
+- **Um elemento só:** o cartão de pausa (ou palavra) do Clean up é um botão ("0.8s, 00:04.1", Remove ou Keep, que troca um pelo outro) e Listen fica
+  seu; a linha de uma ideia do Logbook diz o tópico como valor; o cartão de um planeta; cada tema da folha do núcleo com o seu anel; a prévia do
+  cartão de compartilhar o universo.
 - **O que o VoiceOver ouve:** cada número da contagem antes de gravar (acaba antes da gravação); a revisão que toma o lugar do gravador (tela mudou);
   "Couldn’t export" e Photos desligado nos cartões da revisão; por que não há legendas (sem som, sem fala, indisponível, falhou); um toast com
-  botão diz o botão ("Script deleted, Undo") e, com VoiceOver, fica pelo menos 10 s (`ToastService.voiceOverActionDuration`).
+  botão diz o botão ("Script deleted, Undo") e, com VoiceOver, fica pelo menos 10 s (`ToastService.voiceOverActionDuration`). Find inspiration diz o
+  título da ideia que chega (as primeiras, Another idea, um tópico escolhido) ou por que não há ("Couldn’t get new ideas", "No ideas here right
+  now"); uma ideia guardada no Logbook, falada ou digitada, diz "Saved to Logbook"; o aviso do ditado na dock (microfone negado, nada ouvido,
+  interrompido); a página Remote diz o estado do link (esperando, conectado com o nome do aparelho, falhou); trocar o ano em Your universe diz a
+  linha do ano ("41 VIDEOS SHARED IN 2025 · SEALED"); o cartão de um planeta recebe o foco ao abrir e o escape do VoiceOver o fecha.
+- **Year in review** com VoiceOver não avança sozinho (como com Movimento Reduzido: as barras ficam cheias); as duas metades são Back e Next (cada
+  uma só enquanto há slide daquele lado) e o slide que chega é lido.
+- **Dock de Scripts:** com VoiceOver ou Switch Control a primeira linha (Format, rede, voz, lâmpada) nunca se dobra (`DockFold`): percorrer a lista
+  a rola, e dobrada ela sumiria sem caminho de volta.
+- **Nomes:** o campo do Logbook se chama "Type, or hold to talk" (o texto de exemplo é desenhado pela página); o selo de um ano não lê o ◆; o ícone do
+  app que é do Pro diz "Pro"; setas e ✓ dentro de linhas que já dizem o estado ficam fora do VoiceOver; `CueSectionHeader` é cabeçalho (o rotor
+  acha as seções de Personalize e Remote).
 - **Pausar a revisão:** tocando, a pausa é um toque no vídeo; o VoiceOver a tem como ação Pause/Play do playhead.
-- **Diferenciar sem Cor** (`accessibilityDifferentiateWithoutColor`; o desenho padrão não muda): a linha de um roteiro diz o tópico (a barra é a
-  cor dele); o chip Remote do Studio ganha um ✓ conectado; o resumo do setup do gravador sem espaço para a origem ganha ✦ (recomendado da rede) ou
-  ajustes (só esta take); o chip Emphasize line das legendas troca o símbolo por ✓ ligado. O resto já tinha um segundo sinal (forma, ✓, texto,
-  posição, borda), conferido tela a tela.
+- **Diferenciar sem Cor** (`accessibilityDifferentiateWithoutColor`; o desenho padrão não muda): a linha de um roteiro e a de uma ideia do Logbook
+  dizem o tópico (a barra e o ponto são a cor dele); o chip Remote do Studio ganha um ✓ conectado; o resumo do setup do gravador sem espaço para a
+  origem ganha ✦ (recomendado da rede) ou ajustes (só esta take); o ponto do microfone do gravador é um anel vazio enquanto nenhuma entrada está
+  conectada (desligado, o texto já diz "Microphone off"); o chip Emphasize line das legendas troca o símbolo por ✓ ligado, a pausa marcada em Clean
+  up › Text ganha ✓ e o tópico escolhido de Find inspiration também; os dias ligados da rotina em Notifications têm a letra sublinhada. O resto já
+  tinha um segundo sinal (forma, ✓, texto, posição, borda), conferido tela a tela; os pontos do mapa de Your universe têm a cor do tema, cuja
+  contagem a legenda escreve.

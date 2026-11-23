@@ -78,6 +78,9 @@ struct YourUniverseView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     UniverseYearSelector(years: content.years, selected: content.selectedYear) { year in
                         withAnimation(.easeInOut(duration: 0.25)) { chosenYear = year }
+                        // The arrow's value is the year it goes to: VoiceOver hears the year now shown ("41 VIDEOS SHARED IN 2025 · SEALED").
+                        let shown = UniverseContent(videos: videos, topics: tagging.topics, selectedYear: year)
+                        AccessibilityNotification.Announcement(shown.headline).post()
                     }
                 }
                 .sharedBackgroundVisibility(.hidden)

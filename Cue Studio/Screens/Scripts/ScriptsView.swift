@@ -23,6 +23,8 @@ struct ScriptsView: View {
     @Environment(ToastService.self) private var toast
     @Environment(FirstVoyageService.self) private var voyage
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
     @Environment(\.scenePhase) private var scenePhase
 
     /// Goes up when Apple Intelligence may have changed outside Cue (back to the front, or a model getting ready): the dock asks again.
@@ -320,12 +322,15 @@ struct ScriptsView: View {
                     end: geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom - geometry.containerSize.height
                 )
             } action: { _, position in
-                foldDock(dockFold.update(position, isEditing: isDockEditing))
+                foldDock(dockFold.update(position, isEditing: isDockEditing, assistiveTechnology: voiceOver || switchControl))
             }
             .onScrollPhaseChange { _, phase in dockFold.phase = "\(phase)" }
             .foldsFilterFan($filterFan)
             .onChange(of: isDockEditing) { _, editing in
                 if editing { foldDock(dockFold.unfold()) }
+            }
+            .onChange(of: voiceOver || switchControl) { _, assisted in
+                if assisted { foldDock(dockFold.unfold()) }
             }
             .safeAreaInset(edge: .bottom) {
                 if viewModel.isSelecting {
