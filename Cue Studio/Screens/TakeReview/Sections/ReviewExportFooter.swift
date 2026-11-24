@@ -47,7 +47,7 @@ struct ReviewExportFooter: View {
                     .accessibilityHidden(true)
             }
             if showsGoPro {
-                Text("·").foregroundStyle(Palette.ink3)
+                Text(verbatim: "·").foregroundStyle(Palette.ink3).accessibilityHidden(true)
                 Button(action: onGoPro) {
                     Text("Go Pro")
                         .foregroundStyle(Palette.accText)

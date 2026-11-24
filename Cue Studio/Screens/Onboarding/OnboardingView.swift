@@ -73,6 +73,13 @@ struct OnboardingView: View {
         .task { HeroDiscCache.prewarm() }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("onboarding.root")
+        // A chapter takes the last one's place without a push: once it is in, VoiceOver starts on it (the focus was on the button that left).
+        .onChange(of: onboarding.step) {
+            Task {
+                try? await Task.sleep(for: .milliseconds(500))
+                AccessibilityNotification.ScreenChanged(nil).post()
+            }
+        }
         // The prompter closed during the practice: the story is over either way.
         .onChange(of: presentation.prompter == nil) { _, closed in
             if closed, onboarding.step == .practice { model.finish() }

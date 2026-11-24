@@ -33,7 +33,9 @@ struct SelfieModeView: View {
                     .contentShape(Rectangle())
                     .onTapGesture { viewModel.bar.expand() }
                     .accessibilityElement()
-                    .accessibilityLabel(Text("Tap the screen for controls"))
+                    // What it does, for VoiceOver; Voice Control also takes the hint the bar shows.
+                    .accessibilityLabel(Text("Show controls"))
+                    .accessibilityInputLabels([Text("Show controls"), Text("Tap the screen for controls")])
                     .accessibilityAddTraits(.isButton)
                     .accessibilityIdentifier("prompter.showControlsArea")
                     .ignoresSafeArea()

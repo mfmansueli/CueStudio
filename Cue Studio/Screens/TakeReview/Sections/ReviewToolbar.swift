@@ -47,7 +47,9 @@ struct ReviewToolbar: ToolbarContent {
             .accessibilityIdentifier("review.bestButton")
             .disabled(isExporting)
             Button(action: onDelete) { Image(systemName: "trash") }
-                .accessibilityLabel(Text("Delete"))
+                .accessibilityLabel(Text("Delete take"))
+                // Voice Control: "Delete" is enough by voice.
+                .accessibilityInputLabels([Text("Delete"), Text("Delete take")])
                 .accessibilityIdentifier("review.deleteButton")
                 .disabled(isExporting)
         }

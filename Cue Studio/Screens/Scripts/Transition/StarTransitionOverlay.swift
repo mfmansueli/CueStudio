@@ -62,6 +62,8 @@ struct StarTransitionOverlay: View {
     @State private var phrases: [String] = []
     /// The request has taken longer than usual: the phrase says so.
     @State private var isTakingLong = false
+    /// VoiceOver has heard that the request takes longer (once a wait).
+    @State private var announcedLongWait = false
     @State private var phraseShown = true
     /// Changes as the words come up under the star, so the idea's words (and the first phrase's) arrive then.
     @State private var wordsArrival = 0
@@ -139,6 +141,15 @@ struct StarTransitionOverlay: View {
         }
         .allowsHitTesting(transition.isActive)
         .accessibilityElement(children: .contain)
+        // VoiceOver's escape is Cancel, while there is one.
+        .accessibilityAction(.escape) {
+            if transition.phase == .waiting { transition.cancel() }
+        }
+        // The overlay gone (the page it opened onto, or the screen it rose from after Cancel): VoiceOver starts on what is there now, not on
+        // Cancel, which went with it.
+        .onChange(of: transition.isActive) { _, isActive in
+            if !isActive { AccessibilityNotification.ScreenChanged(nil).post() }
+        }
     }
 
     // MARK: - Layers
@@ -509,6 +520,7 @@ struct StarTransitionOverlay: View {
         phraseIndex = 0
         phraseTurns = 0
         isTakingLong = false
+        announcedLongWait = false
         phraseShown = true
         showsCaret = false
         texts = 0
@@ -714,9 +726,15 @@ struct StarTransitionOverlay: View {
             guard !Task.isCancelled, transition.phase == .waiting else { return }
             // A request that takes long says so once and stays on it (the system gives up on it by itself, and Cancel is there).
             if began.duration(to: clock.now) >= .seconds(IdeaTransitionService.longWait * speed) { isTakingLong = true }
+            let saysLongWait = isTakingLong && !announcedLongWait
             phraseIndex = (phraseIndex + 1) % max(1, count)
             await showNewPhrase()
-            AccessibilityNotification.Announcement(currentPhrase).post()
+            // VoiceOver heard what is happening as the wait began (`wait`): a phrase every 1.9 s would talk over everything, so it hears only
+            // that it is taking longer, once.
+            if saysLongWait {
+                announcedLongWait = true
+                AccessibilityNotification.Announcement(currentPhrase).post()
+            }
         }
     }
 

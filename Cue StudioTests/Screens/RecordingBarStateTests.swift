@@ -15,7 +15,19 @@ struct RecordingBarStateTests {
     private func makeState(milliseconds: Int = 40) -> RecordingBarState {
         let state = RecordingBarState()
         state.expandedDuration = .milliseconds(milliseconds)
+        state.staysOpen = { false }
         return state
+    }
+
+    /// With VoiceOver or Switch Control the whole bar doesn't fold under them: it stays until the take ends.
+    @Test func withVoiceOverTheWholeBarStaysUntilTheTakeEnds() async {
+        let state = makeState(milliseconds: 20)
+        state.staysOpen = { true }
+        state.expand()
+        try? await Task.sleep(for: .milliseconds(150))
+        #expect(state.isExpanded)
+        state.collapse()
+        #expect(!state.isExpanded)
     }
 
     @Test func itStartsCompactAndStaysOpenFourSeconds() {
@@ -47,6 +59,7 @@ struct RecordingBarStateTests {
 
     @Test func tappingAgainStartsTheCountFromTheNewTap() {
         let state = RecordingBarState()
+        state.staysOpen = { false }
         let start = ContinuousClock.now
         state.expand(at: start)
         state.expand(at: start + .seconds(2))
@@ -64,6 +77,7 @@ struct RecordingBarStateTests {
 
     @Test func aTouchRightAfterATapDoesNotRestartTheCount() {
         let state = RecordingBarState()
+        state.staysOpen = { false }
         let start = ContinuousClock.now
         state.expand(at: start)
         // A slider's drag passes through many points: none of the first half second re-arms it.
@@ -76,6 +90,7 @@ struct RecordingBarStateTests {
 
     @Test func aTouchLaterOnKeepsTheOpenBarOpenLonger() {
         let state = RecordingBarState()
+        state.staysOpen = { false }
         let start = ContinuousClock.now
         state.expand(at: start)
         let later = start + RecordingBarState.rearmThreshold + .milliseconds(100)
