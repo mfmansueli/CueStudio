@@ -6,8 +6,11 @@
 import XCTest
 
 /// Xcode's accessibility audit on the screens of Cue's common tasks (Apple's Accessibility Nutrition Labels: a creator can do them with
-/// VoiceOver): Scripts, a script's page and its menu, the Logbook, Find inspiration, the recorder, a take's review, Clean up's pauses,
-/// Takes, Profile, Your universe and its year in review, the paywall, Settings and its pages, and the first flight. What VoiceOver needs
+/// VoiceOver): Scripts, a script's page and its menu, the Logbook, Find inspiration, creating a script (its ways in, Ultra AI's permission,
+/// the star while the AI writes, the page as the words arrive and its tools), the recorder and its countdown, a take's review, Pick your best
+/// take, the export (running, stopped, "Your video is ready"), sharing to the universe, the editor and its panels (each timeline bar an
+/// element of its own), Clean up's pauses, Takes, Profile, Your universe and its year in review, the paywall, Settings and its pages, and the
+/// first flight with the first voyage's tip. What VoiceOver needs
 /// is audited: every control named, found as one element, with the right trait and a reachable size. Contrast and text sizes have
 /// their own measures (`PaletteContrastTests`, `tools/contrast/audit.py`, §44); Clean up's cards are also audited for contrast here.
 @MainActor
@@ -201,7 +204,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         _ = app.buttons.firstMatch.exists(within: 15)
         sleep(4)
         var found = try audit(app, "Welcome")
-        for step in ["universe", "script", "voice"] {
+        for step in ["universe", "voyage", "script", "voice"] {
             app.terminate()
             app.launchArguments = [
                 "-uiTestInMemory", "-uiTestFastAnimations", "-uiTestOnboarding", "-uiTestOnboardingStep", step, "-uiTestPermissions", "granted",
@@ -211,6 +214,217 @@ final class AccessibilityAuditUITests: XCTestCase {
             _ = app.buttons.firstMatch.exists(within: 15)
             sleep(3)
             found += try audit(app, "First flight › \(step)")
+        }
+        app.terminate()
+        // The first voyage's tip above the dock, and its list of steps.
+        let voyage = CueApp.launch(seeded: false, extraArguments: ["-uiTestVoyage"])
+        XCTAssertTrue(voyage.element("voyage.tip.1").exists(within: 10))
+        found += try audit(voyage, "First voyage › tip")
+        voyage.buttons["voyage.tip.steps"].tap()
+        XCTAssertTrue(voyage.element("voyage.steps").exists(within: 5))
+        found += try audit(voyage, "First voyage › steps")
+        assertNone(found)
+    }
+
+    /// Sharing to the universe: the networks, Export options, the explainer of several networks, a network's step and "Did it go live?".
+    func testShareToUniverse() throws {
+        // Ending the share sheet hands back to the networks' sheet only with real animations (`ShareToUITests.openShare`).
+        let app = CueApp.launch(seeded: true, sampleVideo: true, animations: true, extraArguments: ["-uiTestFakeShareSheet"])
+        CueApp.openTake(app)
+        let share = app.buttons["review.shareButton"]
+        XCTAssertTrue(share.exists(within: 10))
+        share.tap()
+        let start = app.buttons["shareFlow.start"]
+        XCTAssertTrue(start.exists(within: 120))
+        sleep(1)
+        var found = try audit(app, "Share › networks")
+        app.buttons["shareFlow.options"].tap()
+        XCTAssertTrue(app.buttons["exportOptions.back"].exists(within: 5))
+        found += try audit(app, "Share › export options")
+        app.buttons["exportOptions.back"].tap()
+        app.element("shareFlow.network.reels").tap()
+        app.element("shareFlow.network.linkedin").tap()
+        app.scroll(to: start)
+        start.tap()
+        XCTAssertTrue(waitAllowingPhotos(for: app.buttons["shareFlow.explainerStart"]))
+        found += try audit(app, "Share › explainer")
+        app.buttons["shareFlow.explainerStart"].tap()
+        XCTAssertTrue(app.element("shareFlow.step").exists(within: 5))
+        found += try audit(app, "Share › network step")
+        app.buttons["shareFlow.send"].tap()
+        XCTAssertTrue(app.buttons["debug.share.complete"].exists(within: 20))
+        app.buttons["debug.share.complete"].tap()
+        XCTAssertTrue(app.element("shareFlow.confirm").exists(within: 20))
+        found += try audit(app, "Share › did it go live")
+        assertNone(found)
+    }
+
+    /// The review while it exports, a take whose export stopped with Cue, and "Your video is ready" with no free export left, then its Pro.
+    func testExportStates() throws {
+        var app = CueApp.launch(seeded: true, sampleVideo: true, extraArguments: ["-uiTestSlowExport"])
+        CueApp.openTake(app)
+        XCTAssertTrue(app.buttons["review.shareButton"].exists(within: 10))
+        app.buttons["review.shareButton"].tap()
+        XCTAssertTrue(app.element("review.export.progress").exists(within: 5))
+        var found = try audit(app, "Review › exporting")
+        app.terminate()
+        app = CueApp.launch(seeded: true, sampleVideo: true, extraArguments: ["-uiTestStoppedExport"])
+        CueApp.openTake(app)
+        XCTAssertTrue(app.element("review.exportStopped").exists(within: 5))
+        found += try audit(app, "Review › export stopped")
+        app.terminate()
+        app = CueApp.launch(seeded: true, extraArguments: ["-uiTestExportsLeft", "0"])
+        CueApp.openTake(app)
+        XCTAssertTrue(app.buttons["review.saveButton"].exists(within: 5))
+        app.buttons["review.saveButton"].tap()
+        XCTAssertTrue(app.buttons["exportReady.pro"].exists(within: 5))
+        found += try audit(app, "Your video is ready")
+        app.buttons["exportReady.pro"].tap()
+        XCTAssertTrue(app.buttons["paywall.closeButton"].exists(within: 8))
+        // The paywall's lines arrive one by one, and only then have words to read.
+        sleep(3)
+        found += try audit(app, "Paywall › your video is ready")
+        assertNone(found)
+    }
+
+    /// The recorder's 3-2-1, then a take's neighbours and Pick your best take.
+    func testCountdownAndPickBest() throws {
+        var app = CueApp.launch(seeded: true, extraArguments: ["-uiTestDemoCamera"])
+        let record = app.buttons["row.recordButton"].firstMatch
+        XCTAssertTrue(record.exists(within: 15))
+        record.tap()
+        let shutter = app.buttons["prompter.recordButton"]
+        XCTAssertTrue(shutter.exists(within: 10))
+        shutter.tap()
+        XCTAssertTrue(app.element("prompter.countdown").exists(within: 3))
+        var found = try audit(app, "Recorder › countdown")
+        app.terminate()
+        app = CueApp.launch(seeded: true)
+        CueApp.openTake(app)
+        let pill = app.element("review.takeLabel")
+        XCTAssertTrue(pill.exists(within: 5))
+        pill.tap()
+        let suggest = app.buttons["Suggest best"]
+        XCTAssertTrue(suggest.exists(within: 3))
+        suggest.tap()
+        XCTAssertTrue(app.element("pick.sheet").exists(within: 5))
+        XCTAssertTrue(app.element("pick.bestBadge").exists(within: 5))
+        sleep(1)
+        found += try audit(app, "Pick your best take")
+        assertNone(found)
+    }
+
+    /// The editor and its panels on the demo edit. Every bar of the timeline is an element of its own (VoiceOver reaches it, a double-tap
+    /// picks it): the music's, picked, gives the music's tools.
+    func testEditorPanels() throws {
+        let app = EditorApp.open(demo: true)
+        sleep(1)
+        var found = try audit(app, "Editor")
+        EditorApp.showEveryTrack(app)
+        let music = app.element("edit.timeline.bar.music")
+        XCTAssertTrue(music.exists(within: 5), "The music bar isn't an element of its own")
+        XCTAssertTrue(music.label.hasPrefix("Music"), music.label)
+        XCTAssertTrue(app.element("edit.timeline.bar.voiceOver").exists, "The voice-over bar isn't an element of its own")
+        found += try audit(app, "Editor › every track")
+        // Where its element is, a finger picks the music (the element's frame is the bar's, as it is scrolled).
+        music.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.buttons["edit.toolbar.beats"].exists(within: 5), "The music bar didn't pick the music")
+        XCTAssertTrue(music.isSelected, "The picked music bar isn't selected")
+        found += try audit(app, "Editor › music picked")
+        EditorApp.tapTool(app, "volume")
+        XCTAssertTrue(app.buttons["edit.panel.apply"].exists(within: 5))
+        found += try audit(app, "Editor › music volume")
+        apply(app)
+        back(app)
+        EditorApp.tapTool(app, "captions")
+        XCTAssertTrue(app.element("edit.captionLine.0").exists(within: 5))
+        found += try audit(app, "Captions")
+        app.buttons["edit.captionsStyleButton"].tap()
+        XCTAssertTrue(app.buttons["edit.panel.apply"].exists(within: 5))
+        found += try audit(app, "Caption style")
+        apply(app)
+        back(app)
+        EditorApp.tapTool(app, "text")
+        EditorApp.tapTool(app, "styleAll")
+        XCTAssertTrue(app.element("edit.panel.textStyle").exists(within: 5))
+        found += try audit(app, "Text style")
+        for tab in ["font", "color", "motion"] {
+            EditorApp.showTextTab(app, tab)
+            sleep(1)
+            found += try audit(app, "Text style › \(tab)")
+        }
+        apply(app)
+        back(app)
+        EditorApp.tapTool(app, "audio")
+        EditorApp.tapTool(app, "voiceOver")
+        XCTAssertTrue(app.buttons["edit.panel.apply"].exists(within: 5))
+        found += try audit(app, "Voice-over")
+        apply(app)
+        back(app)
+        EditorApp.tapTool(app, "edit")
+        EditorApp.tapTool(app, "speed")
+        XCTAssertTrue(app.buttons["edit.panel.apply"].exists(within: 5))
+        found += try audit(app, "Speed")
+        apply(app)
+        back(app)
+        app.buttons["edit.doneButton"].tap()
+        XCTAssertTrue(app.buttons["edit.done.share"].exists(within: 5))
+        found += try audit(app, "Editor › Done")
+        app.swipeDown()
+        XCTAssertTrue(app.buttons["edit.fullScreenButton"].exists(within: 5))
+        app.buttons["edit.fullScreenButton"].tap()
+        sleep(1)
+        found += try audit(app, "Editor › full screen")
+        assertNone(found)
+    }
+
+    /// Creating a script: its ways in, Ultra AI's invitation and permission, the star while the AI writes, the page as the words arrive and
+    /// its tools.
+    func testCreatingAScript() throws {
+        var app = CueApp.launch(seeded: true)
+        var found: [String] = []
+        for (id, sheet) in [("newScript.format", "format.startSheet"), ("newScript.import", "import.sheet"), ("newScript.answer", "answer.sheet")] {
+            let plus = app.buttons["scripts.newButton"]
+            XCTAssertTrue(plus.exists(within: 15))
+            plus.tap()
+            XCTAssertTrue(app.element(id).exists(within: 5), id)
+            if id == "newScript.format" { found += try audit(app, "New script") }
+            app.element(id).tap()
+            XCTAssertTrue(app.element(sheet).exists(within: 5), sheet)
+            sleep(1)
+            found += try audit(app, "New script › \(sheet)")
+            app.terminate()
+            app.launch()
+        }
+        app.terminate()
+        app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra", "-uiTestUltraInvite"])
+        XCTAssertTrue(app.element("ultra.invite").exists(within: 15))
+        found += try audit(app, "Scripts › Ultra AI's invitation")
+        app.buttons["ultra.invite.try"].tap()
+        XCTAssertTrue(app.element("ultra.consent").exists(within: 5))
+        found += try audit(app, "Ultra AI's permission")
+        app.terminate()
+        app = CueApp.launch(seeded: true, extraArguments: ["-uiTestStarTransition", "-uiTestWriterStalls"])
+        XCTAssertTrue(app.buttons["ideaCard.submit"].exists(within: 15))
+        app.buttons["ideaCard.submit"].tap()
+        XCTAssertTrue(app.buttons["transition.cancel"].exists(within: 10))
+        sleep(2)
+        found += try audit(app, "The star while the AI writes")
+        app.terminate()
+        app = CueApp.launch(seeded: true, extraArguments: ["-uiTestSlowWriting"])
+        XCTAssertTrue(app.buttons["ideaCard.submit"].exists(within: 15))
+        app.buttons["ideaCard.submit"].tap()
+        XCTAssertTrue(app.element("page.writingText").exists(within: 10))
+        found += try audit(app, "Script page › writing")
+        for (tool, name) in [("page.hookButton", "Hooks"), ("page.improveButton", "Improve"), ("page.platformChip", "Platform")] {
+            app.terminate()
+            app = CueApp.launch(seeded: true)
+            app.openScriptPage(titled: "Unboxing the Lumen desk lamp")
+            let button = app.buttons[tool]
+            XCTAssertTrue(button.exists(within: 5), tool)
+            button.tap()
+            sleep(2)
+            found += try audit(app, "Script page › \(name)")
         }
         assertNone(found)
     }
@@ -232,6 +446,17 @@ final class AccessibilityAuditUITests: XCTestCase {
             return true
         }
         return found
+    }
+
+    /// The open panel's ✓.
+    private func apply(_ app: XCUIApplication) {
+        app.buttons["edit.panel.apply"].tap()
+    }
+
+    /// The toolbar's ‹, when an item's or a menu's tools are up.
+    private func back(_ app: XCUIApplication) {
+        let back = app.buttons["edit.toolbar.back"]
+        if back.exists(within: 2) { back.tap() }
     }
 
     private func openSettings(_ app: XCUIApplication) {
