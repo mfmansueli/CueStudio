@@ -51,7 +51,8 @@ struct ScriptTextViewRepresentable: UIViewRepresentable {
         defer { coordinator.isApplying = false }
         view.style = style
         if text != coordinator.lastReported {
-            if view.isFirstResponder {
+            // A step of the page's history (a tool's rewrite taken back or put back by ↶ / ↷) comes in whole, as when the keyboard is down.
+            if view.isFirstResponder, undo?.takePageStep() != true {
                 view.replace(with: text)
             } else {
                 view.show(text)

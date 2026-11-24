@@ -9,18 +9,32 @@ import UIKit
 /// The app as it was the moment an idea was sent, held still behind its star and drawn back (`TransitionDim`, as the rise). Under it the
 /// script page opens and Scripts changes without being seen, and the star darkens one picture instead of the whole live app, whose glass,
 /// sky and lists cost frames every time they moved (measured on an iPhone 15 Pro, 25/10/2026: the rise ran at 74 fps with the live app
-/// behind it). The star's cover hides the way back to the live app.
+/// behind it). The star's cover hides the way back to the live app. Turned (an iPad rotated, a window resized) while the star is up, the
+/// still no longer fits the screen: it fades out in 0.3 s onto the scene's dark ground instead of staying pinned at its old size.
 struct TransitionBackdrop: View {
     let still: UIView
 
     @Environment(IdeaTransitionService.self) private var transition
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isDrawnBack = false
+    /// The size the backdrop had when it came, the still's own; another one means the screen turned under it.
+    @State private var firstSize: CGSize?
+    @State private var isOutOfShape = false
 
     var body: some View {
         Still(view: still)
             .modifier(TransitionDim(amount: isDrawnBack ? 1 : 0, recedes: !reduceMotion))
             .ignoresSafeArea()
+            .opacity(isOutOfShape ? 0 : 1)
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+                guard let firstSize else {
+                    firstSize = size
+                    return
+                }
+                if size != firstSize, !isOutOfShape {
+                    withAnimation(.easeOut(duration: 0.3)) { isOutOfShape = true }
+                }
+            }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
             .onAppear {

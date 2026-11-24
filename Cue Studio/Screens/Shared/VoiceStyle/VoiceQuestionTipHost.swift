@@ -21,6 +21,8 @@ struct VoiceQuestionTipHost: View {
     @Environment(CreatorProfileService.self) private var profile
     @Environment(ScriptLibraryService.self) private var library
     @Environment(AIStatus.self) private var aiStatus
+    @Environment(UltraScriptService.self) private var ultra
+    @Environment(ScriptStarter.self) private var starter
     @Environment(ToastService.self) private var toast
     @Environment(TakeLibraryService.self) private var takes
     @Environment(GuidanceGate.self) private var guidance
@@ -32,6 +34,8 @@ struct VoiceQuestionTipHost: View {
     @State private var isVisible = false
 
     private var mayShow: Bool { guidance.mayShow(.voiceTip, at: place) }
+    /// Apple Intelligence, or Ultra AI allowed: the answers reach the scripts, so the questions are worth asking.
+    private var usesVoice: Bool { AIReach(aiStatus: aiStatus, ultra: ultra, starter: starter).usesVoice }
 
     var body: some View {
         // A zero-height view always lives here: the tasks need something to hang on while no tip is showing.
@@ -50,7 +54,7 @@ struct VoiceQuestionTipHost: View {
         }
         .animation(shown == nil ? .easeOut(duration: 0.2) : (reduceMotion ? .easeOut(duration: 0.2) : CueMotion.tipEnter), value: shown)
         .task(id: EvaluationKey(
-            isQuiet: isQuiet && mayShow, strength: profile.profile.voiceStrength, scripts: library.scripts.count, ai: aiStatus.isAvailable
+            isQuiet: isQuiet && mayShow, strength: profile.profile.voiceStrength, scripts: library.scripts.count, ai: usesVoice
         )) {
             await evaluate()
         }
@@ -79,7 +83,7 @@ struct VoiceQuestionTipHost: View {
         try? await Task.sleep(for: .milliseconds(1200))
         noteMoments()
         guard !Task.isCancelled, isQuiet, mayShow,
-              let question = scheduler.tipQuestion(isAIAvailable: aiStatus.isAvailable, scriptCount: library.scripts.count) else { return }
+              let question = scheduler.tipQuestion(isAIAvailable: usesVoice, scriptCount: library.scripts.count) else { return }
         tip = VoiceQuestionTip(question: question, tipID: scheduler.tipID(for: question), strength: profile.profile.voiceStrength)
         isVisible = false
         shown = question

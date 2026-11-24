@@ -200,10 +200,14 @@ struct MainView: View {
     // MARK: - Sheets
 
     /// The sponsored ad's draft, in the dock idea's language when that is known: what Apple Intelligence can't draft in opens the draft to
-    /// write instead.
+    /// write instead, unless Ultra AI is the dock's writer (it writes the ad from the brief without Apple Intelligence, in any language).
     private var adDrafting: DraftingAvailability { services.starter.drafting(before: services.ideaDraft.submission) }
 
-    private var canDraftAd: Bool { services.aiStatus.isAvailable && adDrafting.isAvailable }
+    private var adReach: AIReach {
+        AIReach(apple: services.aiStatus.isAvailable, writesWithUltra: services.starter.writesWithUltra)
+    }
+
+    private var canDraftAd: Bool { adReach.writes(appleCan: services.aiStatus.isAvailable && adDrafting.isAvailable) }
 
     /// A brand brief filled in: the card's ad is written from it (by hand, for the card's platform, without Apple Intelligence); "Draft" opens
     /// the ad's sections to write.
@@ -224,7 +228,7 @@ struct MainView: View {
 
     /// Why the ad opens as a draft to write, when the language is the reason (without Apple Intelligence the sheet simply has no AI).
     private var adDraftingNotice: String? {
-        guard let cause = adDrafting.cause, cause.isLanguage else { return nil }
+        guard !adReach.writesWithUltra, let cause = adDrafting.cause, cause.isLanguage else { return nil }
         return cause.reason + " " + String(localized: "Open the draft to write it yourself.")
     }
 
@@ -256,8 +260,9 @@ struct MainView: View {
                     presentation.sheet = nil
                     presentation.openPrompter(scriptID: nil, mode: .selfie)
                 },
-                // A Script Language Apple Intelligence can't draft in is the same as no Apple Intelligence here.
-                hasAI: services.aiStatus.isAvailable && services.starter.dockDrafting.isAvailable
+                // The dock's writer decides: Ultra AI when it is picked (with or without Apple Intelligence), otherwise Apple Intelligence in
+                // the Script Language (one it can't draft in is the same as no Apple Intelligence here).
+                hasAI: services.starter.dockDrafting.isAvailable
             )
         case .startRecording:
             StartRecordingSheet(

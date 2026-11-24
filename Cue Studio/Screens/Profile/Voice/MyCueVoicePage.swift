@@ -8,9 +8,9 @@ import SwiftUI
 /// 9.3 · My Cue Voice, the full page: on top of the card, a section of its own with the voice's switch and the meter as a fuel tank (the owner,
 /// 03/11/2026; the next question is on the Profile's card, not here), then the sections in the creator's order
 /// (`VoicePageSection`, the owner's item 10) — each row opening the one editor on its field — and, under them,
-/// **✦ Preview my voice** and **What Cue sends**. Without Apple
-/// Intelligence the data stays saved and editable, and the page says the voice needs it. Where Ultra AI is offered and its invitation is due, a card
-/// under the voice offers it for the next idea.
+/// **✦ Preview my voice** and **What Cue sends**. Where nothing can use the voice (no Apple Intelligence, no Ultra AI allowed nor inviting) the
+/// data stays saved and editable, and the page says the voice needs Apple Intelligence. Where Ultra AI is offered and its invitation is due, a
+/// card under the voice offers it for the next idea instead; allowed, Ultra AI carries the voice and ✦ Preview is there (`AIReach`).
 struct MyCueVoicePage: View {
     @Environment(CreatorProfileService.self) private var profile
     @Environment(VoiceQuestionScheduler.self) private var scheduler
@@ -34,12 +34,13 @@ struct MyCueVoicePage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var current: CreatorProfile { profile.profile }
+    private var reach: AIReach { AIReach(aiStatus: aiStatus, ultra: ultra, starter: starter) }
     private var shownStrength: Int { heldStrength ?? current.voiceStrength }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if !aiStatus.isAvailable { needsAI }
+                if reach.voiceNeedsApple { needsAI }
                 mainCard
                 if ultra.showsInvite {
                     UltraInviteCard(placement: .voice) { asksUltra = true } onClose: { ultra.invite?.close() }
@@ -219,7 +220,7 @@ struct MyCueVoicePage: View {
 
     private var buttons: some View {
         HStack(spacing: 8) {
-            if aiStatus.isAvailable {
+            if reach.usesVoice {
                 Button { showsPreview = true } label: {
                     Text("✦ Preview my voice")
                         .cueFont(14, weight: .semibold)
