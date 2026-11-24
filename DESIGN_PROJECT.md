@@ -3697,8 +3697,9 @@ Profile, Pro, celebrações) tinha tamanho fixo copiado do quadro, e várias tel
   - **Scripts:** a fileira de chips do dock fica no xxxLarge e o campo da ideia cresce até o 3º, em até 3 linhas (rolando dentro), com o microfone
     e Write it embaixo das palavras. No Find inspiration o cartão e as ações rolam juntos: arrastar o cartão rola (o gesto de deslizar para
     outra ideia fica desligado nesses tamanhos; Another idea é o botão ao lado de Start with it).
-  - **Revisão:** o painel de baixo rola quando não cabe (`review.controls`), Edit · Retake · Save · Script em 2 × 2, o título em até 3
-    linhas e as etapas em duas linhas de duas.
+  - **Revisão:** o painel de baixo rola quando não cabe (`review.controls`), Edit · Retake · Save · Script em 2 × 2, o título inteiro
+    na largura toda, em quantas linhas precisar, com o EDITED embaixo dele (ao lado, uma palavra longa quebrava no meio), e as etapas em duas
+    linhas de duas.
   - **Ready to travel:** a capa menor, as palavras, os avisos, as exportações e o convite rolam; Share e Save ficam embaixo. O rótulo das
     exportações grátis quebra e as barras vão embaixo dele.
   - **8.2 On its way:** o fim da história parado (o universo com as estrelas novas, um pouco menor), a fileira do ícone, as palavras rolando,

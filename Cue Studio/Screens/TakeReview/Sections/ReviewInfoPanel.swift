@@ -48,25 +48,39 @@ struct ReviewInfoPanel: View {
                 .frame(width: 10, height: 10)
                 .shadow(color: dotColor.opacity(0.7), radius: 4)
                 .accessibilityHidden(true)
-            Text(take.scriptTitle)
-                .cueFont(19, weight: .semibold)
-                .foregroundStyle(Palette.ink)
-                // One line beside the dot; at the accessibility text sizes the title wraps on as many lines as it needs, read whole.
-                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-                .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
-            if take.isEdited {
-                Text("Edited")
-                    .textCase(.uppercase)
-                    .monoFont(size: 9.5, weight: .heavy)
-                    .interfaceTracking(0.5)
-                    .foregroundStyle(Palette.infoText)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 2)
-                    .frame(minHeight: 18)
-                    .background(Palette.infoSoft, in: Capsule())
+            if dynamicTypeSize.isAccessibilitySize {
+                // At the accessibility text sizes the title takes the whole width and wraps on as many lines as it needs, read whole;
+                // Edited goes under it, so a long word never breaks in the middle beside the badge.
+                VStack(alignment: .leading, spacing: 4) {
+                    titleText
+                        .fixedSize(horizontal: false, vertical: true)
+                    if take.isEdited { editedBadge }
+                }
+            } else {
+                titleText
+                    .lineLimit(1)
+                if take.isEdited { editedBadge }
             }
             Spacer(minLength: 0)
         }
+    }
+
+    private var titleText: some View {
+        Text(take.scriptTitle)
+            .cueFont(19, weight: .semibold)
+            .foregroundStyle(Palette.ink)
+    }
+
+    private var editedBadge: some View {
+        Text("Edited")
+            .textCase(.uppercase)
+            .monoFont(size: 9.5, weight: .heavy)
+            .interfaceTracking(0.5)
+            .foregroundStyle(Palette.infoText)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 2)
+            .frame(minHeight: 18)
+            .background(Palette.infoSoft, in: Capsule())
     }
 
     // MARK: - The line and its details
