@@ -572,10 +572,11 @@ struct ScriptsDock: View {
     /// Format ⌄, or the picked format's name; short of room, its symbol alone (with "AD" for a sponsored ad).
     private func formatChip(_ words: RowWords) -> some View {
         let isAuto = ideaDraft.formatChoice == .auto
+        let shown = isAuto ? FormatChoice.formatLabel : ideaDraft.formatChoice.title
         let symbolOnly = words >= .fewest || (words == .short && isAuto)
         return Button { presentation.present(.format) } label: {
             IdeaCardChip(
-                label: symbolOnly ? "" : (isAuto ? FormatChoice.formatLabel : ideaDraft.formatChoice.title),
+                label: symbolOnly ? "" : shown,
                 showsChevron: !symbolOnly, isTag: ideaDraft.formatChoice == .type(.ad) ? "AD" : nil, hitHeight: Self.topRowHeight,
                 symbol: symbolOnly ? Self.formatSymbol : nil, isTight: words >= .short
             )
@@ -583,13 +584,8 @@ struct ScriptsDock: View {
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Format, \(isAuto ? String(localized: "Auto") : ideaDraft.formatChoice.title)"))
         // Voice Control answers to what the chip shows ("Format", or the format's name).
-        .accessibilityInputLabels(isAuto
-            ? [Text(verbatim: FormatChoice.formatLabel)]
-            : [Text(verbatim: ideaDraft.formatChoice.title), Text(verbatim: FormatChoice.formatLabel)])
-        .accessibilityShowsLargeContentViewer {
-            Image(systemName: Self.formatSymbol)
-            Text(isAuto ? FormatChoice.formatLabel : ideaDraft.formatChoice.title)
-        }
+        .accessibilityInputLabels([Text(verbatim: shown)] + (isAuto ? [] : [Text(verbatim: FormatChoice.formatLabel)]))
+        .accessibilityShowsLargeContentViewer { Label(shown, systemImage: Self.formatSymbol) }
         .accessibilityIdentifier("ideaCard.formatChip")
     }
 
