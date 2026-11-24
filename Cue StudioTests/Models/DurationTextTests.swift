@@ -3,6 +3,7 @@
 //  Cue StudioTests
 //
 
+import Foundation
 import Testing
 @testable import Cue_Studio
 
@@ -49,6 +50,16 @@ struct DurationTextTests {
     @Test func aPreciseTimecodeKeepsTheHundredthsOnALongTake() {
         #expect(DurationText.timecode(724.42, total: 900, precise: true) == "12:04.42")
         #expect(DurationText.timecode(10.43, total: 11, precise: true) == "00:10.43")
+    }
+
+    /// VoiceOver's words for a length (the audit counts "4.1s" as no words): Foundation's unit names, in the language asked for.
+    @Test func spokenTenthsSaysTheUnitInWords() {
+        let english = Locale(identifier: "en_US")
+        #expect(DurationText.spokenTenths(4.06, locale: english) == "4.1 seconds")
+        #expect(DurationText.spokenTenths(-4.06, locale: english).hasSuffix("4.1 seconds"))
+        #expect(DurationText.spokenTenths(-4.06, locale: english) != DurationText.spokenTenths(4.06, locale: english))
+        #expect(DurationText.spokenTenths(4.06, locale: Locale(identifier: "pt_BR")) == "4,1 segundos")
+        #expect(DurationText.spokenTenths(.nan, locale: english) == "0.0 seconds")
     }
 
     @Test func timecodeNeverShowsNonsense() {

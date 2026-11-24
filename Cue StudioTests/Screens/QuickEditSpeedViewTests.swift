@@ -45,6 +45,18 @@ struct QuickEditSpeedViewTests {
 
     private func first(_ viewModel: QuickEditViewModel) -> EditSegment { viewModel.edit.timeline.segments[0] }
 
+    /// Xcode's audit counts "0.75×" alone as no words: each quick speed is "Speed" with its rate as the value, the rate still on the button.
+    @Test func eachQuickSpeedIsSpokenAsSpeedWithItsRate() {
+        let options = SpeedPanel.quickOptions
+        #expect(options.map(\.value) == ClipsViewModel.quickSpeeds)
+        for option in options {
+            #expect(option.accessibilityLabel == String(localized: "Speed"))
+            #expect(option.accessibilityValue == option.label)
+            #expect(option.label == SpeedScale.label(forMultiple: option.value))
+            #expect(option.key == SpeedPanel.key(option.value))
+        }
+    }
+
     @Test func goingBackToNormalKeepsTheCurve() async {
         let viewModel = await makeScenario().viewModel
         viewModel.perform(.open(.speed))

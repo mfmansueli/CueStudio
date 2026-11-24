@@ -114,6 +114,11 @@ extension ClipsViewModel {
         "−" + DurationText.tenths(cleanUpSaving)
     }
 
+    /// "−4.1 seconds": what VoiceOver says for `cleanUpSavingLabel` (the audit counts "−4.1s" as no words).
+    var cleanUpSavingSpokenLabel: String {
+        DurationText.spokenTenths(cleanUpSaving > 0 ? -cleanUpSaving : 0)
+    }
+
     /// "00:21.6 → 00:17.5" (the arrow follows the reading: "←" in Arabic).
     var cleanUpResultLabel: String {
         let before = DurationText.editor(edit.editedDuration)

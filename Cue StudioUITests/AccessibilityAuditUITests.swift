@@ -366,6 +366,10 @@ final class AccessibilityAuditUITests: XCTestCase {
         EditorApp.tapTool(app, "edit")
         EditorApp.tapTool(app, "speed")
         XCTAssertTrue(app.buttons["edit.panel.apply"].exists(within: 5))
+        // A rate alone isn't words: VoiceOver hears "Speed" and the rate as its value.
+        let rate = app.buttons["edit.speed.0.75"]
+        XCTAssertEqual(rate.label, "Speed")
+        XCTAssertTrue((rate.value as? String)?.hasSuffix("75×") == true, "\(String(describing: rate.value))")
         found += try audit(app, "Speed")
         apply(app)
         back(app)

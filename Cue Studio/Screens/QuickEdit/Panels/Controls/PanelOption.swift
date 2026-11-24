@@ -16,11 +16,15 @@ struct PanelOption<Value: Hashable>: Identifiable {
     var isEnabled = true
     /// Read by VoiceOver instead of the label, when the label is letters to see ("AA").
     var accessibilityLabel: String?
+    /// Read by VoiceOver after `accessibilityLabel`, when the choice is a value of the control the label names ("Speed", "0.75×"); the
+    /// label shown stays what Voice Control answers to.
+    var accessibilityValue: String?
 
     var id: String { key }
 
     init(
-        _ value: Value, _ label: String, systemImage: String? = nil, key: String? = nil, isEnabled: Bool = true, accessibilityLabel: String? = nil
+        _ value: Value, _ label: String, systemImage: String? = nil, key: String? = nil, isEnabled: Bool = true, accessibilityLabel: String? = nil,
+        accessibilityValue: String? = nil
     ) {
         self.value = value
         self.label = label
@@ -28,5 +32,6 @@ struct PanelOption<Value: Hashable>: Identifiable {
         self.key = key ?? String(describing: value)
         self.isEnabled = isEnabled
         self.accessibilityLabel = accessibilityLabel
+        self.accessibilityValue = accessibilityValue
     }
 }

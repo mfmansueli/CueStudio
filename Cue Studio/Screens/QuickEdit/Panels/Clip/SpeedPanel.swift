@@ -40,7 +40,7 @@ struct SpeedPanel: View {
     @ViewBuilder
     private func normal(speed: Double, hasCurve: Bool) -> some View {
         PanelSegmented(
-            options: ClipsViewModel.quickSpeeds.map { PanelOption($0, SpeedScale.label(forMultiple: $0), key: Self.key($0)) },
+            options: Self.quickOptions,
             selection: hasCurve ? nil : ClipsViewModel.quickSpeeds.first { abs($0 - speed) < 0.001 },
             accent: true, identifier: "edit.speed"
         ) { viewModel.clips.setClipSpeed($0) }
@@ -62,6 +62,14 @@ struct SpeedPanel: View {
                 step: CueSliderSpec.clipSpeed.step ?? 0.1, defaultValue: CueSliderSpec.clipSpeed.defaultValue,
                 format: .speed, identifier: "edit.speed.custom"
             ) { viewModel.clips.setClipSpeed($0) }
+        }
+    }
+
+    /// 0.5× to 2× in one tap. VoiceOver hears "Speed, 0.75×" (a rate alone isn't words to it); Voice Control answers to the rate on the button.
+    static var quickOptions: [PanelOption<Double>] {
+        ClipsViewModel.quickSpeeds.map { speed in
+            let label = SpeedScale.label(forMultiple: speed)
+            return PanelOption(speed, label, key: key(speed), accessibilityLabel: String(localized: "Speed"), accessibilityValue: label)
         }
     }
 

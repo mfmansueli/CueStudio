@@ -4743,7 +4743,7 @@ Takes, Profile, Your universe (ano vivo, cartão de um planeta, ano selado) e o 
 página das linhas, Input, Font, Safe zone, Permissions e a busca com o ✕) e o primeiro voo (welcome, universe, voyage, script, voice, a dica da
 primeira viagem e seus passos); o editor tem mais a sua (`EditorUITests`). Linhas que só mostram estado (a linha HUD, o trilho de seções do
 gravador, a barra de etapa da revisão, a marca da welcome) não são controles e ficam fora da regra de área. As regras puras estão em
-`AccessibilityCuesTests`, `DockFoldTests` e `FindInspirationViewModelTests`.
+`AccessibilityCuesTests`, `DockFoldTests`, `FindInspirationViewModelTests`, `DurationTextTests` e `QuickEditSpeedViewTests`.
 
 - **Primeiro voo:** o app atrás dele sai do alcance do VoiceOver enquanto ele está aberto (`RootView`); cada parte do roteiro (`MessageWords`) é uma
   frase, não uma palavra por gesto; quando o roteiro de 1.4 termina de chegar e Try the teleprompter acende, o VoiceOver ouve "Your first script is
@@ -4798,7 +4798,9 @@ gravador, a barra de etapa da revisão, a marca da welcome) não são controles 
 - **Nomes:** o campo do Logbook se chama "Type, or hold to talk" (o texto de exemplo é desenhado pela página); o título da página do roteiro é
   "Title" (não o "Untitled" do exemplo, que o Voice Control também aceita); o lixo da revisão é "Delete take"; o selo de um ano não lê o ◆; o ícone
   do app que é do Pro diz "Pro"; setas, ✓ e o "·" do rodapé da exportação ficam fora do VoiceOver; `CueSectionHeader` é cabeçalho (o rotor acha as
-  seções de Personalize e Remote); a exportação diz "Exporting" ao começar e cada etapa.
+  seções de Personalize e Remote); a exportação diz "Exporting" ao começar e cada etapa. O que só tem números tem palavras para o VoiceOver (a
+  auditoria do iOS 27.2 conta "−4.1s" e "0.75×" como sem palavras): o tempo que o Clean up tira é "−4.1 seconds" (as unidades do Foundation, em
+  todo idioma) e cada velocidade de Speed é "Speed" com a velocidade como valor (o Voice Control responde ao "0.75×" do botão).
 - **Pausar a revisão:** tocando, a pausa é um toque no vídeo; o VoiceOver a tem como ação Pause/Play do playhead.
 - **Diferenciar sem Cor** (`accessibilityDifferentiateWithoutColor`; o desenho padrão não muda): a linha de um roteiro e a de uma ideia do Logbook
   dizem o tópico (a barra e o ponto são a cor dele); o chip Remote do Studio ganha um ✓ conectado; o resumo do setup do gravador sem espaço para a
