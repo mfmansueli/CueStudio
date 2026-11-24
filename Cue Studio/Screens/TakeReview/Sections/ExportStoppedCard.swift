@@ -26,6 +26,8 @@ struct ExportStoppedCard: View {
                         .font(.fixed(13, weight: .bold))
                         .foregroundStyle(Palette.ink2)
                         .frame(width: Metrics.hitTarget, height: Metrics.hitTarget)
+                        // The whole 44 pt is the button, not only the ✕ drawn in it.
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Close"))

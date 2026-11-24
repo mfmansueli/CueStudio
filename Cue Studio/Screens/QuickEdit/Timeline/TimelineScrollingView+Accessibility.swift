@@ -92,7 +92,7 @@ extension TimelineScrollingView {
         part.frameInTimeline = { [weak self] in
             guard let self, let hit = self.geometry?.chooser?.hitFrame else { return .zero }
             let shown = self.shownFrame(ofContent: hit)
-            return CGRect(x: hit.minX, y: shown.minY, width: hit.width, height: hit.height).intersection(self.tracksArea(fromX: 0))
+            return self.withReach(CGRect(x: hit.minX, y: shown.minY, width: hit.width, height: hit.height).intersection(self.tracksArea(fromX: 0)))
         }
         part.onActivate = { [weak self, weak part] in
             guard let self else { return false }
@@ -190,6 +190,7 @@ extension TimelineScrollingView {
         var grown = frame.insetBy(dx: -max(0, reach - frame.width) / 2, dy: -max(0, reach - frame.height) / 2)
         if grown.minX < bounds.minX { grown.origin.x = bounds.minX }
         if grown.maxX > bounds.maxX { grown.origin.x = max(bounds.minX, bounds.maxX - grown.width) }
+        if grown.minY < bounds.minY { grown.origin.y = bounds.minY }
         if grown.maxY > bounds.maxY { grown.origin.y = max(bounds.minY, bounds.maxY - grown.height) }
         return grown
     }
