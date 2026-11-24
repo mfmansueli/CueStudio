@@ -18,6 +18,8 @@ struct ProMarketing: View {
     /// The second of the opening (`ProOpeningScript`); the end of it shows everything in place.
     var time = ProOpeningScript.settled
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             heading
@@ -57,8 +59,13 @@ struct ProMarketing: View {
 
     private var showsUltra: Bool { context == .ultra || ultraIsOffered }
 
+    /// Side by side; one above the other at the accessibility text sizes, where half the width holds no word of them.
+    private var highlightsLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+    }
+
     private var highlights: some View {
-        HStack(spacing: 8) {
+        highlightsLayout {
             if context == .ultra { ultraCard }
             ProHighlightCard(kind: .exports, height: layout.cardHeight, isCompact: layout.isCompact, time: time)
                 .revealed(.exports, at: time)

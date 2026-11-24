@@ -21,6 +21,8 @@ struct ProPlanCard: View {
     var time = ProOpeningScript.settled
     let action: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     private var title: some View {
         Text(plan == .annual ? String(localized: "Yearly") : plan.label)
             .cueFont(isCompact ? 16.5 : 17, weight: .bold)
@@ -60,9 +62,16 @@ struct ProPlanCard: View {
                     }
                 }
                 .lineLimit(1)
-                Text(detail).cueFont(isCompact ? 13.5 : 14).foregroundStyle(Palette.inkSoft).lineLimit(1).minimumScaleFactor(0.7)
+                // One line, a little smaller if it must; at the accessibility text sizes up to two, at its size.
+                Text(detail)
+                    .cueFont(isCompact ? 13.5 : 14)
+                    .foregroundStyle(Palette.inkSoft)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                    .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.7)
+                    .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
             }
             .padding(.horizontal, 16)
+            .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 10 : 0)
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(minHeight: height)
             .background(isSelected ? Palette.acc.opacity(0.08) : Palette.surface, in: shape)
