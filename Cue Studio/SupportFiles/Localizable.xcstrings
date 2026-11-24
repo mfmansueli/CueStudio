@@ -65099,19 +65099,19 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الإنهاء عند مؤشر التشغيل"
+            "value" : "الإنهاء عند رأس التشغيل"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slut ved afspilningshovedet"
+            "value" : "Slut ved afspilningsmarkøren"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Am Abspielkopf enden"
+            "value" : "An der Abspielposition enden"
           }
         },
         "es" : {
@@ -65141,7 +65141,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "प्लेहेड पर ख़त्म करें"
+            "value" : "प्लेहेड पर खत्म करें"
           }
         },
         "id" : {
@@ -65153,7 +65153,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Termina al cursore"
+            "value" : "Termina all’indicatore"
           }
         },
         "ja" : {
@@ -65171,31 +65171,31 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slutt ved spillehodet"
+            "value" : "Slutt ved avspillingshodet"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laten eindigen bij afspeelkop"
+            "value" : "Einde op de afspeelkop zetten"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminar na agulha"
+            "value" : "Terminar no cursor"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminar na agulha"
+            "value" : "Terminar no cursor"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sluta vid spelhuvudet"
+            "value" : "Sluta vid uppspelningsmarkören"
           }
         },
         "th" : {
@@ -65207,7 +65207,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oynatma başında bitir"
+            "value" : "Oynatma çubuğunda bitir"
           }
         },
         "vi" : {
@@ -110060,19 +110060,19 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نقل إلى مؤشر التشغيل"
+            "value" : "نقل إلى رأس التشغيل"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Flyt til afspilningshovedet"
+            "value" : "Flyt til afspilningsmarkøren"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zum Abspielkopf verschieben"
+            "value" : "Zur Abspielposition verschieben"
           }
         },
         "es" : {
@@ -110114,7 +110114,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sposta al cursore"
+            "value" : "Sposta all’indicatore"
           }
         },
         "ja" : {
@@ -110132,31 +110132,31 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Flytt til spillehodet"
+            "value" : "Flytt til avspillingshodet"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Naar afspeelkop verplaatsen"
+            "value" : "Naar de afspeelkop verplaatsen"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mover para a agulha"
+            "value" : "Mover para o cursor"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mover para a agulha"
+            "value" : "Mover para o cursor"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Flytta till spelhuvudet"
+            "value" : "Flytta till uppspelningsmarkören"
           }
         },
         "th" : {
@@ -110168,7 +110168,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oynatma başına taşı"
+            "value" : "Oynatma çubuğuna taşı"
           }
         },
         "vi" : {
@@ -150104,7 +150104,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "显示控制"
+            "value" : "显示控制项"
           }
         },
         "zh-Hant" : {
@@ -156207,19 +156207,19 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "البدء عند مؤشر التشغيل"
+            "value" : "البدء عند رأس التشغيل"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start ved afspilningshovedet"
+            "value" : "Start ved afspilningsmarkøren"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Am Abspielkopf beginnen"
+            "value" : "An der Abspielposition beginnen"
           }
         },
         "es" : {
@@ -156261,7 +156261,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inizia al cursore"
+            "value" : "Inizia all’indicatore"
           }
         },
         "ja" : {
@@ -156279,31 +156279,31 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start ved spillehodet"
+            "value" : "Start ved avspillingshodet"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laten beginnen bij afspeelkop"
+            "value" : "Begin op de afspeelkop zetten"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Começar na agulha"
+            "value" : "Começar no cursor"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Começar na agulha"
+            "value" : "Começar no cursor"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Börja vid spelhuvudet"
+            "value" : "Börja vid uppspelningsmarkören"
           }
         },
         "th" : {
@@ -156315,7 +156315,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oynatma başında başlat"
+            "value" : "Oynatma çubuğunda başlat"
           }
         },
         "vi" : {
