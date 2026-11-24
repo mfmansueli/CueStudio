@@ -85,6 +85,8 @@ import Foundation
 /// - `-uiTestFakeShareSheet`: a stand-in with Complete and Cancel takes the place of the system share sheet.
 /// - `-uiTestFourKTakes`: with the sample takes, every one recorded in 4K (Export options' quality choice is only for 4K recordings).
 /// - `-uiTestLowPower`: the editor reads Low Power Mode as on (its notice shows; the Simulator can't turn the mode on).
+/// - `-uiTestDifferentiateWithoutColor`: every screen reads Differentiate Without Color as on (`accessibilityDifferentiateWithoutColor`), as
+///   if switched on in Settings › Accessibility (`ColorCuesDeviceUITests`). On its own too, without `-uiTestInMemory`.
 /// - `-uiTestPreviewFrame <white|black>`: the editor's preview shows a plain white or black frame under what's laid on the video (the
 ///   Simulator can't play it), to measure the safe zone guide over a light and a dark video (`PreviewStandInFrame`).
 /// - `-uiTestDockMotionLog`: the Scripts dock counts its lights (the writer's, the network's, the send arrow's) in `dock.motionLog`.
@@ -195,6 +197,8 @@ struct LaunchOptions {
     var fakesShareSheet = false
     /// UI tests: the editor reads Low Power Mode as on (`-uiTestLowPower`).
     var forcesLowPowerMode = false
+    /// UI tests: every screen reads Differentiate Without Color as on (`-uiTestDifferentiateWithoutColor`).
+    var differentiatesWithoutColor = false
     /// UI tests: a white or black frame in place of the editor's video (`-uiTestPreviewFrame`).
     var previewStandInFrame: PreviewStandInFrame?
     /// UI tests: the Scripts dock counts its lights (`-uiTestDockMotionLog`).
@@ -378,6 +382,7 @@ struct LaunchOptions {
         #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
         options.resetsExportsOnNewInstall = !arguments.contains("-uiTestInMemory")
+        options.differentiatesWithoutColor = arguments.contains("-uiTestDifferentiateWithoutColor")
         // Cue's server (as on TestFlight), Gemini through the lab's Firebase app or Claude with the lab's key, whichever the lab picked
         // (`UltraLabProvider`).
         options.ultraAvailable = UltraLabClient.isOffered
