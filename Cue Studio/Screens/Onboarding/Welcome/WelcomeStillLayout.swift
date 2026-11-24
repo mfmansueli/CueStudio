@@ -19,6 +19,17 @@ struct WelcomeStillLayout: View {
     private static let time = WelcomeScript.finalTime
 
     var body: some View {
+        VStack(spacing: 0) {
+            words
+            // Under the scroll, not over it: the words never show around the button.
+            OnboardingPrimaryButton(title: String(localized: "Get started"), shines: true, identifier: "onboarding.getStarted", action: onStart)
+                .padding(.horizontal, 16)
+                .padding(.top, 10)
+                .padding(.bottom, 8)
+        }
+    }
+
+    private var words: some View {
         ScrollView {
             VStack(spacing: 0) {
                 art
@@ -52,12 +63,6 @@ struct WelcomeStillLayout: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .accessibilityIdentifier("onboarding.welcomeStill")
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            OnboardingPrimaryButton(title: String(localized: "Get started"), shines: true, identifier: "onboarding.getStarted", action: onStart)
-                .padding(.horizontal, 16)
-                .padding(.top, 10)
-                .padding(.bottom, 8)
-        }
     }
 
     private static var words: [(text: String, isAI: Bool)] {

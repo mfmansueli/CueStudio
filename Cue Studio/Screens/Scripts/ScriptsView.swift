@@ -27,6 +27,7 @@ struct ScriptsView: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// Goes up when Apple Intelligence may have changed outside Cue (back to the front, or a model getting ready): the dock asks again.
     @State private var availabilityCheck = 0
@@ -467,7 +468,8 @@ struct ScriptsView: View {
             }
             VStack(alignment: .leading, spacing: 4) {
                 groupName(group)
-                if showsSelect { selectButton }
+                // At the accessibility text sizes the word is taller than the room its touch keeps (44 pt less 2 × 16): it takes its 44.
+                if showsSelect { selectButton.padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 16 : 0) }
             }
         }
         .textCase(nil)
