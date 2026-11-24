@@ -7,7 +7,8 @@ import SwiftUI
 
 /// A plan of the Pro screen (11.4): as tall as `ProLayout` says and as wide as `ProPlanRow` gives it, the name in bold and its price under it.
 /// Yearly wears "SAVE 41%" beside its name, inside the card (owner, 30/10/2026: on its top edge the ring cut it). The chosen one has a wash of
-/// yellow, and the yellow ring glides to it on a spring (`selection`, matched between the two cards).
+/// yellow, and the yellow ring glides to it on a spring (`selection`, matched between the two cards); with Differentiate Without Color on, the
+/// ring wears the ✓ of the app's other choices (`SelectionRing`).
 struct ProPlanCard: View {
     let plan: ProPlan
     let detail: String
@@ -20,6 +21,8 @@ struct ProPlanCard: View {
     /// The second of the opening (`ProOpeningScript`): the badge pops as it settles.
     var time = ProOpeningScript.settled
     let action: () -> Void
+
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 
     private var title: some View {
         Text(plan == .annual ? String(localized: "Yearly") : plan.label)
@@ -69,7 +72,14 @@ struct ProPlanCard: View {
             .overlay(shape.strokeBorder(Palette.separator, lineWidth: 1))
             .overlay {
                 if isSelected {
-                    shape.strokeBorder(Palette.acc, lineWidth: 2).matchedGeometryEffect(id: "selection", in: selection)
+                    Group {
+                        if differentiateWithoutColor {
+                            SelectionRing(shape: shape)
+                        } else {
+                            shape.strokeBorder(Palette.acc, lineWidth: 2)
+                        }
+                    }
+                    .matchedGeometryEffect(id: "selection", in: selection)
                 }
             }
             .contentShape(shape)

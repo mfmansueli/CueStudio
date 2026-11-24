@@ -8,7 +8,7 @@ import SwiftUI
 /// A topic on 1.2: a quiet glass chip, 32 pt tall, 12.5 pt semibold, with an empty bar before its name (3 × 14 pt, never a dot). Picked,
 /// the bar fills with its world's colour (popping in with a spring), the chip takes a tint and an edge of that colour and its name turns
 /// bright; an oval of the colour crosses it once, clipped by its own radius. The bar is there picked or not, so a pick never moves the
-/// chips around it.
+/// chips around it. With Differentiate Without Color on, a ✓ takes the picked bar's place, in a slot as wide picked or not.
 struct OnboardingTopicChip: View {
     let title: String
     /// The colour of the world it became, when picked.
@@ -21,13 +21,25 @@ struct OnboardingTopicChip: View {
     let action: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 
     private var isPicked: Bool { color != nil }
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 7) {
-                bar
+                if differentiateWithoutColor {
+                    ZStack {
+                        if isPicked {
+                            Image(systemName: "checkmark").cueFont(10, weight: .bold)
+                        } else {
+                            bar
+                        }
+                    }
+                    .frame(width: 11)
+                } else {
+                    bar
+                }
                 Text(title)
             }
             // 32 pt tall, 12.5 pt (09 §14b); the 44 pt target is the chip with 6 pt above and below, which the rows overlap.

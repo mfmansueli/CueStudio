@@ -16,6 +16,8 @@ struct CueStudioApp: App {
     @State private var services: AppServices?
     /// UI tests: nothing animates (`-uiTestFastAnimations`).
     private var animationsOff = false
+    /// UI tests: Differentiate Without Color reads as on (`-uiTestDifferentiateWithoutColor`).
+    private var differentiatesWithoutColor = false
 
     init() {
         TelemetryManager.start()
@@ -37,6 +39,7 @@ struct CueStudioApp: App {
         services.connectNotifications(tap: options.notificationTap)
         Self.configureTips(inMemory: options.isInMemory)
         _services = State(initialValue: services)
+        differentiatesWithoutColor = options.differentiatesWithoutColor
         if options.animationsOff {
             // Sheets, pushes and alerts appear at once; SwiftUI's own animations are off at the root (`body`).
             UIView.setAnimationsEnabled(false)
@@ -56,6 +59,11 @@ struct CueStudioApp: App {
             if let services {
                 RootView(services: services)
                     .environment(\.playsUniverseOpening, !animationsOff)
+                    #if DEBUG
+                    // Over the system's own value only when asked: the environment's settable twin of the read-only key (SwiftUICore),
+                    // which every view that reads the setting and every sheet and cover inherit.
+                    .transformEnvironment(\._accessibilityDifferentiateWithoutColor) { if differentiatesWithoutColor { $0 = true } }
+                    #endif
                     .transaction { transaction in
                         guard animationsOff else { return }
                         transaction.animation = nil

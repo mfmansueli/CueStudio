@@ -4756,9 +4756,19 @@ gravador, a barra de etapa da revisão, a marca da welcome) não são controles 
   dizem o tópico (a barra e o ponto são a cor dele); o chip Remote do Studio ganha um ✓ conectado; o resumo do setup do gravador sem espaço para a
   origem ganha ✦ (recomendado da rede) ou ajustes (só esta take); o ponto do microfone do gravador é um anel vazio enquanto nenhuma entrada está
   conectada (desligado, o texto já diz "Microphone off"); o chip Emphasize line das legendas troca o símbolo por ✓ ligado, a pausa marcada em Clean
-  up › Text ganha ✓ e o tópico escolhido de Find inspiration também; os dias ligados da rotina em Notifications têm a letra sublinhada. O resto já
-  tinha um segundo sinal (forma, ✓, texto, posição, borda), conferido tela a tela; os pontos do mapa de Your universe têm a cor do tema, cuja
-  contagem a legenda escreve.
+  up › Text ganha ✓ e o tópico escolhido de Find inspiration também; os dias ligados da rotina em Notifications têm a letra sublinhada; a linha
+  de legenda que toca ganha ▶ antes do tempo (o VoiceOver ouve "Playing", com ou sem a configuração); no primeiro voo o tópico escolhido (1.2) e
+  a rede escolhida (1.3) trocam a barra e o ponto por ✓, num espaço da mesma largura escolhidos ou não (uma escolha não move os outros chips);
+  na fila de compartilhar a rede da vez fica mais alta que as outras (amarelo e verde ficam parecidos no cinza), sem mover nada em volta; o plano
+  escolhido do Pro ganha o ✓ das outras escolhas do app (`SelectionRing`). O resto já tinha um segundo sinal (forma, ✓, texto, posição, borda),
+  conferido tela a tela; os pontos do mapa de Your universe têm a cor do tema, cuja contagem a legenda escreve.
+- **Cor nunca é o único sinal, para todos:** em Script details o chip Hook de um gancho que passa do tempo fica laranja (amarelo no tempo; os
+  dois ficam perto no cinza e no daltonismo vermelho-verde) e ganha ⚠ antes do nome; o VoiceOver ouve "Too long".
+- **Como conferir:** `-uiTestDifferentiateWithoutColor` (Debug, `CueStudioApp`) liga a configuração no app inteiro, folhas e capas inclusive;
+  `ColorCuesUITests` prova que ela chega a uma folha e que o gancho longo se diz. `ColorCuesDeviceUITests` (opt-in, no iPhone ou no Simulator)
+  fotografa cada estado das tarefas comuns como o app é e com a configuração ligada, com a hierarquia, e `tools/contrast/color_cues.py` monta as
+  folhas em cinza, deuteranopia e protanopia (Machado 2009) e aponta pares selecionado/não abaixo de 3:1 no cinza. A conferência à mão no
+  aparelho é o filtro Escala de Cinza (Ajustes › Acessibilidade › Tela e Tamanho do Texto › Filtros de Cor) e depois a configuração de verdade.
 
 ## 66. Mac (Designed for iPad) e câmeras externas (23 de novembro de 2026; auditoria do Mac)
 
