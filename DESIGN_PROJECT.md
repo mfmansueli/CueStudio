@@ -4760,6 +4760,8 @@ um logotipo, que a WCAG 1.4.3 deixa fora do mínimo de contraste, e a auditoria 
 - **Um elemento só:** o cartão de pausa (ou palavra) do Clean up é um botão ("0.8s, 00:04.1", Remove ou Keep, que troca um pelo outro) e Listen fica
   seu; a linha de uma ideia do Logbook diz o tópico como valor; o cartão de um planeta; cada tema da folha do núcleo com o seu anel; a prévia do
   cartão de compartilhar o universo.
+- **Pick your best take** monta todos os cartões de uma vez (sem pilha preguiçosa): o sugerido, com o selo Best take e o Watch dele, está ao
+  alcance do VoiceOver também no iPad, onde fica além da primeira tela do carrossel antes de ele rolar até lá.
 - **O que o VoiceOver ouve:** cada número da contagem antes de gravar (acaba antes da gravação); a revisão que toma o lugar do gravador (tela mudou);
   "Couldn’t export" e Photos desligado nos cartões da revisão; por que não há legendas (sem som, sem fala, indisponível, falhou); um toast com
   botão diz o botão ("Script deleted, Undo") e, com VoiceOver, fica pelo menos 10 s (`ToastService.voiceOverActionDuration`). Find inspiration diz o
