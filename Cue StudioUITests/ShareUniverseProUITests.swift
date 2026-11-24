@@ -51,7 +51,7 @@ final class ShareUniverseProUITests: XCTestCase {
     }
 
     private func openUniverse(_ app: XCUIApplication) {
-        let tab = app.cueTabBar.buttons["Profile"]
+        let tab = app.cueTabs["Profile"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
         XCTAssertTrue(app.element("profile.creatorCard").exists(within: 5), "A new install's Profile has no creator card")

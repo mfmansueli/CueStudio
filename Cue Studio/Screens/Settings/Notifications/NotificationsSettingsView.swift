@@ -82,7 +82,7 @@ struct NotificationsSettingsView: View {
             if let group { Task { await notifications.setGroup(group, isOn: true) } }
             celebrate()
         }
-        .sheet(item: $editing) { reminder in
+        .cueSheet(item: $editing) { reminder in
             ReminderSheet(subject: reminder.subject, title: reminder.title, editing: reminder)
         }
         .accessibilityIdentifier("notifications.screen")
@@ -198,7 +198,7 @@ struct NotificationsSettingsView: View {
     /// iOS Settings, the only place that can allow Cue again; `group` is the switch that sent the creator there.
     private func openSettings(for group: NotificationGroup?) {
         awaitingSettings = group
-        if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+        openURL.openNotificationSettings()
     }
 
     // MARK: - Your reminders

@@ -51,7 +51,7 @@ final class RemoteSettingsUITests: XCTestCase {
     // MARK: - Helpers
 
     private func openRemote(_ app: XCUIApplication) {
-        app.cueTabBar.buttons["Settings"].tap()
+        app.cueTabs["Settings"].tap()
         let row = app.descendants(matching: .any)["settings.remote"].firstMatch
         XCTAssertTrue(row.exists(within: 5))
         row.tap()

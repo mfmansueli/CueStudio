@@ -99,6 +99,7 @@ struct FindInspirationSheet: View {
             VStack(alignment: .leading, spacing: 0) {
                 SheetHeader(title: String(localized: "Find inspiration"), subtitle: String(localized: "Ideas to start from."))
                     .padding(.horizontal, Metrics.gutter)
+                    .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isHeader)
                 InspirationFilterBar(
                     options: viewModel.options, selectedID: viewModel.selectedOptionID, fan: $topicsFan,
@@ -128,6 +129,7 @@ struct FindInspirationSheet: View {
         .safeAreaBar(edge: .bottom, spacing: 0) {
             if !typeSize.isAccessibilitySize { actions }
         }
+        .background { arrowKeys }
         .cueSheetChrome()
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
@@ -142,6 +144,13 @@ struct FindInspirationSheet: View {
             // The ideas the creator waited for are here: a soft tap with the card.
             if old == "waiting", viewModel.idea != nil { Haptics.soft() }
         }
+        // The card changes away from VoiceOver's focus (the chips, Another idea): it hears the new idea, or why there is none.
+        .onChange(of: viewModel.content) { old, _ in
+            if let spoken = viewModel.spokenChange(from: old) { AccessibilityNotification.Announcement(spoken).post() }
+        }
+        .onChange(of: viewModel.couldNotFindMore) { _, failed in
+            if failed { AccessibilityNotification.Announcement(String(localized: "Couldn’t get new ideas")).post() }
+        }
         .onDisappear {
             if focusesComposer { ideaDraft.wantsFocus = true }
             if offersUndo {
@@ -152,9 +161,9 @@ struct FindInspirationSheet: View {
                 )
             }
         }
-        .sheet(isPresented: $editsTopics) { VoiceEditorSheet(field: .topics, showsProgress: false) }
-        .fullScreenCover(item: $paywall) { PaywallView(context: $0) }
-        .sheet(item: $ultraConsentFor, onDismiss: writeAllowedUltra) { idea in
+        .cueSheet(isPresented: $editsTopics) { VoiceEditorSheet(field: .topics, showsProgress: false) }
+        .cueFullScreenCover(item: $paywall) { PaywallView(context: $0) }
+        .cueSheet(item: $ultraConsentFor, onDismiss: writeAllowedUltra) { idea in
             UltraConsentSheet(writesNow: true) {
                 ultra.consent.grant()
                 allowedUltraIdea = idea
@@ -167,10 +176,14 @@ struct FindInspirationSheet: View {
     // MARK: - Notes
 
     /// What the creator should know before the card, one line at most so the card stays whole above the actions: the ideas are starters (no
-    /// Apple Intelligence), or theirs to write (a Script Language it can't draft in). No topics yet needs no line: "+ Add topics" says it.
+    /// Apple Intelligence), or theirs to write (a Script Language it can't draft in). No topics yet needs no line: "+ Add topics" says it. On a
+    /// device that can't run Apple Intelligence no line either: "With Apple Intelligence, Cue suggests more" would promise what it can never
+    /// have (and Ultra AI's button below drafts them); the subtitle already says these are ideas to start from.
     @ViewBuilder
     private var notes: some View {
-        if !hasAI {
+        if !hasAI, ideasDrafting.cause == .deviceNotSupported {
+            EmptyView()
+        } else if !hasAI {
             note(text: startersNote, identifier: "inspiration.startersNote") {
                 // The bulb's base sits on the text's first baseline.
                 CueIconView(Self.icon, size: noteIconSize).alignmentGuide(.firstTextBaseline) { $0.height * 0.92 }
@@ -366,14 +379,19 @@ struct FindInspirationSheet: View {
                 .accessibilityHidden(true)
             Text("Couldn’t get new ideas")
                 .foregroundStyle(Palette.ink2)
-            Button("Try again") {
+            Button {
                 Haptics.selection()
                 viewModel.retry()
+            } label: {
+                Text("Try again")
+                    .foregroundStyle(Palette.aiText)
+                    .fontWeight(.semibold)
+                    // The touch is the full 44 pt, not the word's line.
+                    .frame(minHeight: Metrics.hitTarget)
+                    .contentShape(Rectangle())
             }
-                .foregroundStyle(Palette.aiText)
-                .fontWeight(.semibold)
-                .frame(minHeight: Metrics.hitTarget)
-                .accessibilityIdentifier("inspiration.retryMore")
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("inspiration.retryMore")
         }
         .cueFont(.footnote)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -382,6 +400,16 @@ struct FindInspirationSheet: View {
     }
 
     // MARK: - Actions
+
+    /// ← → on a keyboard: another idea, the card leaving the way a swipe would send it (→ like a swipe towards the leading side). Only while
+    /// the card can turn and nothing is over the sheet.
+    private var arrowKeys: some View {
+        let isEnabled = viewModel.idea != nil && !viewModel.isFindingMore && !editsTopics && ultraConsentFor == nil && paywall == nil
+        return ZStack {
+            KeyCommandButton(title: String(localized: "Another idea"), key: .rightArrow, isEnabled: isEnabled) { another(towards: -1) }
+            KeyCommandButton(title: nil, key: .leftArrow, isEnabled: isEnabled) { another(towards: 1) }
+        }
+    }
 
     /// "Another idea": a Liquid Glass circle beside "Start with it", where it stays whatever the size of the idea above (under the card it
     /// went up and down with each one). At the end of the ready ideas, the next are on their way: the card stays and the circle spins.
@@ -615,7 +643,7 @@ struct FindInspirationSheet: View {
 #if DEBUG
 #Preview {
     Color.clear
-        .sheet(isPresented: .constant(true)) { FindInspirationSheet(services: .preview) }
+        .cueSheet(isPresented: .constant(true)) { FindInspirationSheet(services: .preview) }
         .previewEnvironment()
 }
 #endif

@@ -161,6 +161,7 @@ struct TakeReviewView: View {
                     ContentUnavailableView("This take was deleted", systemImage: "film")
                 }
             }
+            .background { reviewKeys }
             .overlay(alignment: .top) {
                 if showsPlace, let take = viewModel.take {
                     placeChip(for: take)
@@ -235,12 +236,12 @@ struct TakeReviewView: View {
         .task(id: PlayerKey(takeID: viewModel.takeID, edit: viewModel.take?.edit)) { await runPlayer() }
         // The recording's frame, for the quiet lines and the editor's Done to say the file's real size (606×1080) when a crop makes it smaller.
         .task { await viewModel.loadRecordingFrame() }
-        .sheet(isPresented: $showsExportOptions) {
+        .cueSheet(isPresented: $showsExportOptions) {
             ShareExportOptions(review: viewModel, edit: viewModel.take?.edit)
                 .presentationDetents([.medium])
                 .presentationBackground(Palette.sheetNight)
         }
-        .fullScreenCover(item: $editingTake, onDismiss: handleEditorOutcome) { take in
+        .cueFullScreenCover(item: $editingTake, onDismiss: handleEditorOutcome) { take in
             QuickEditView(
                 take: take, services: services, opening: editingTool, exportNote: { viewModel.doneExportNote(for: $0) },
                 review: viewModel,
@@ -251,7 +252,7 @@ struct TakeReviewView: View {
                 }
             )
         }
-        .fullScreenCover(item: $proposal) { proposal in
+        .cueFullScreenCover(item: $proposal) { proposal in
             PickBestTakeView(
                 proposal: proposal,
                 onUse: { chosen in
@@ -270,7 +271,7 @@ struct TakeReviewView: View {
                 onClose: { self.proposal = nil }
             )
         }
-        .fullScreenCover(item: $viewModel.celebration) { celebration in
+        .cueFullScreenCover(item: $viewModel.celebration) { celebration in
             celebrationView(celebration)
                 // What is said while it is up ("Shared with TikTok", a failure) shows in front of it, not under it.
                 .toastHost(inSheet: true)
@@ -311,7 +312,7 @@ struct TakeReviewView: View {
 
     private func video(for take: Take) -> some View {
         GeometryReader { proxy in
-            let frame = frameSize(for: take.outputAspect, in: proxy.size)
+            let frame = ReviewVideoFrame.size(for: take.outputAspect, in: proxy.size)
             PlayerView(player: playback.player)
                 .frame(width: frame.width, height: frame.height)
                 .clipped()
@@ -365,6 +366,17 @@ struct TakeReviewView: View {
         .animation(.spring(response: 0.3, dampingFraction: 0.72), value: playback.isPlaying)
     }
 
+    /// Space, ← and → on a keyboard (`ReviewKeyCommands`): off while anything the review holds open is up (an export, the editor, a question).
+    private var reviewKeys: some View {
+        let isEnabled = viewModel.take != nil && !holdsWork && exitDuringExport == nil && exportPastUnfinishedEdit == nil
+            && exportPastMissingMedia == nil
+        return ReviewKeyCommands(
+            isPlaying: playback.isPlaying, isEnabled: isEnabled, onTogglePlay: tapVideo,
+            onPrevious: viewModel.neighbor(-1) == nil ? nil : { leave(.neighbor(-1)) },
+            onNext: viewModel.neighbor(1) == nil ? nil : { leave(.neighbor(1)) }
+        )
+    }
+
     /// A tap on the video plays it, or pauses it and blinks the pause sign.
     private func tapVideo() {
         if playback.isPlaying {
@@ -389,13 +401,6 @@ struct TakeReviewView: View {
             .background(Color.black.opacity(0.55), in: Capsule())
             .overlay(Capsule().stroke(Color.white.opacity(0.16), lineWidth: 1))
             .allowsHitTesting(false)
-    }
-
-    /// Portrait takes fill the screen; other frames are shown at their crop, letterboxed.
-    private func frameSize(for aspect: AspectRatio, in size: CGSize) -> CGSize {
-        guard aspect != .portrait else { return size }
-        let height = size.width / aspect.widthOverHeight
-        return CGSize(width: size.width, height: min(size.height, height))
     }
 
     // MARK: - Chrome

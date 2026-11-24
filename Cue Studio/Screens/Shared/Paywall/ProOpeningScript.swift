@@ -121,7 +121,7 @@ enum ProOpeningScript {
         return PoseTrack(curve: .css(0.2, 0.8, 0.2, 1), [.init(start, opacity: 0, y: 18, blur: 6), .init(start + 0.55)])
     }
 
-    /// "SAVE 58%" pops onto Yearly as the content settles (0.5 s from 3 s, past its size and back), and the Ultra AI card's ✦ turns half round
+    /// "SAVE 41%" pops onto Yearly as the content settles (0.5 s from 3 s, past its size and back), and the Ultra AI card's ✦ turns half round
     /// (0.6 s from 2.8 s).
     static let badge = PoseTrack(curve: .css(0.3, 1.6, 0.5, 1), [.init(3.0, scale: 0), .init(3.5, scale: 1)])
     static let ultraGlyph = PoseTrack(curve: .css(0.3, 1.5, 0.5, 1), [

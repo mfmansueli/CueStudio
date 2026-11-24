@@ -136,7 +136,7 @@ final class TakesUITests: XCTestCase {
 
     private func openTakes() -> XCUIApplication {
         let app = CueApp.launch(seeded: true)
-        let tab = app.cueTabBar.buttons["Takes"]
+        let tab = app.cueTabs["Takes"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
         return app

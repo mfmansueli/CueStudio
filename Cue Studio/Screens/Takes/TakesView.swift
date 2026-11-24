@@ -59,6 +59,10 @@ struct TakesView: View {
                 list
             }
         }
+        // A video dragged in (from Files, Photos or the Finder beside Cue) comes in as "Import video" brings one.
+        .dropHighlight(for: PickedMovie.self, isEnabled: isQuiet && !viewModel.isImporting) { movies in
+            Task { await viewModel.importDropped(movies) }
+        }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             // The first voyage's next step, 10 pt above the tab bar; the My Cue Voice question waits while it has one.
             VStack(spacing: 10) {
@@ -100,7 +104,7 @@ struct TakesView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { viewModel.refresh() }
         }
-        .sheet(item: $reminding) { video in
+        .cueSheet(item: $reminding) { video in
             if let take = video.best {
                 ReminderSheet(subject: .take(take.id), title: video.title) { ReminderFeedback.show($0, toast: services.toast) }
             }

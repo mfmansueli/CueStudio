@@ -133,7 +133,7 @@ struct UltraLabView: View {
         .cueGroupedList()
         // The keyboard would cover "Write with Ultra AI": a scroll closes it.
         .scrollDismissesKeyboard(.immediately)
-        .sheet(isPresented: $asksPermission) {
+        .cueSheet(isPresented: $asksPermission) {
             UltraConsentSheet { model.ultra.consent.grant() }
         }
     }

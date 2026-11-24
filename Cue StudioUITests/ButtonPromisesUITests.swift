@@ -98,6 +98,41 @@ final class ButtonPromisesUITests: XCTestCase {
         }
     }
 
+    /// A tool's rewrite is a step of the page's undo history, after the toast has gone too: ⌘Z (an iPad's keyboard) takes it back, ⌘⇧Z puts it
+    /// back, and with the keyboard up the cues bar's ↶ takes it back once nothing typed is left to undo; typing still undoes as typing.
+    func testAToolsRewriteIsUndoneWithCommandZAndTheCuesBarAfterTheToast() {
+        let app = CueApp.launch(seeded: true)
+        app.openScriptPage(titled: "Oat & Co. · sponsored read")
+        let original = editorText(app)
+        openImprove(app)
+        let tool = app.buttons["improve.tool.strongerCTA"]
+        scrollSheet(app, to: tool)
+        tool.tap()
+        let toastAction = app.buttons["toast.action"]
+        XCTAssertTrue(toastAction.exists(within: 10), "The tool said nothing")
+        let rewritten = editorText(app)
+        XCTAssertNotEqual(rewritten, original, "The tool didn't rewrite the script")
+        XCTAssertTrue(toastAction.isGone(within: 10), "The toast never went")
+        app.typeKey("z", modifierFlags: .command)
+        let editor = app.element("page.editor")
+        XCTAssertTrue(editor.matches(NSPredicate(format: "value == %@", original), within: 5), "⌘Z didn't take the rewrite back")
+        app.typeKey("z", modifierFlags: [.command, .shift])
+        XCTAssertTrue(editor.matches(NSPredicate(format: "value == %@", rewritten), within: 5), "⌘⇧Z didn't put the rewrite back")
+        // The keyboard up: typing is undone first, then the rewrite.
+        editor.tap()
+        let undo = app.buttons["cuesBar.undo"]
+        XCTAssertTrue(undo.exists(within: 5))
+        XCTAssertTrue(undo.isEnabled, "↶ can't take the rewrite back")
+        undo.tap()
+        XCTAssertTrue(
+            editor.matches(NSPredicate(format: "value == %@", original), within: 5), "↶ didn't put the words back as they were: \(editorText(app))"
+        )
+        editor.typeText(" Zebra")
+        XCTAssertTrue(editorText(app).contains("Zebra"))
+        undo.tap()
+        XCTAssertFalse(editorText(app).contains("Zebra"), "↶ didn't take the typing back")
+    }
+
     func testDisclosureGoesUpFrontOnceAndSaysSoTheSecondTime() {
         let app = CueApp.launch(seeded: true)
         app.openScriptPage(titled: "Oat & Co. · sponsored read")
@@ -293,7 +328,7 @@ final class ButtonPromisesUITests: XCTestCase {
     }
 
     private func goToTab(_ app: XCUIApplication, _ name: String) {
-        let tab = app.cueTabBar.buttons[name]
+        let tab = app.cueTabs[name]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
     }

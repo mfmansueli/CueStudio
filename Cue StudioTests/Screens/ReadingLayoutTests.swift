@@ -185,4 +185,54 @@ struct ReadingLayoutTests {
         }
     }
 
+    // MARK: - iPad
+
+    /// iPad Pro 13", upright, top bar to 80, toolbar from 1200.
+    private func pad13(lensSide: FrontCameraPlacement.Side? = nil) -> SelfieScreenMetrics {
+        var metrics = SelfieScreenMetrics(screen: CGSize(width: 1032, height: 1376), topInset: 24, topBarBottom: 80, toolbarTop: 1200)
+        metrics.lensSide = lensSide
+        return metrics
+    }
+
+    /// Owner, 23/11/2026: with the lens beside the screen the line goes to the lens's height and the window, at most 60% wide, to its
+    /// side, with the default window's gap to the edge.
+    @Test func besideTheLensTheWindowStandsAgainstItsSide() {
+        let right = layout(pad13(lensSide: .right), width: 0.93)
+        #expect(right.lensY == 688)
+        #expect(right.lineY == 688)
+        #expect(right.widthFraction == PrompterSettings.sideLensMaximumWidth)
+        #expect(right.windowRect.width == 619)
+        #expect(right.windowRect.maxX == 996, "36 pt from the right edge")
+        let left = layout(pad13(lensSide: .left), width: 0.93)
+        #expect(left.windowRect.minX == 36)
+        #expect(left.windowRect.width == 619)
+        // The recording's narrower box keeps its distance from the lens's side.
+        let recording = layout(pad13(lensSide: .right), width: 0.93, recording: true)
+        #expect(recording.windowRect.maxX == 996 - ReadingLayout.recordingInset)
+        // The line reaches past the text at both ends, each from its own side.
+        #expect(right.lineSpan.lowerBound == ReadingLayout.lineInset(textLeading: right.windowRect.minX))
+        #expect(right.lineSpan.upperBound == 1032 - ReadingLayout.lineInset(textLeading: 36))
+    }
+
+    @Test func aMovedLineStillMovesBesideTheLens() {
+        let moved = layout(pad13(lensSide: .right), offset: -200)
+        #expect(moved.lineY == 488)
+        #expect(!moved.isRecommended)
+    }
+
+    /// CAM-8: on a wide screen the window may be as narrow as 360 pt (about an iPhone's width); an iPhone keeps 50%.
+    @Test func aWideScreenAllowsANarrowerWindowInPoints() {
+        let narrow = layout(pad13(), width: 0.2)
+        #expect(narrow.windowRect.width == 360)
+        #expect(abs(narrow.windowRect.midX - 516) <= 1)
+        #expect(layout(width: 0.2).windowRect.width == (402 * 0.5).rounded())
+    }
+
+    /// Without a lens beside the screen (every iPhone, an iPad in landscape) nothing moves.
+    @Test func noLensSideKeepsTheCenteredWindow() {
+        let centered = layout(pad13(), width: 0.93)
+        #expect(centered.lensSide == nil)
+        #expect(abs(centered.windowRect.midX - 516) <= 1)
+        #expect(centered.lineY == 130, "118 pt under the lens")
+    }
 }

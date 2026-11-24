@@ -21,6 +21,8 @@ final class FakeCamera: CameraControlling {
     /// The format the camera "really" recorded in, when it differs from the one asked for.
     var deliveredResolution: VideoResolution?
     var deliveredFrameRate: FrameRate?
+    /// The best quality the camera in use can record (an iPad's front camera: 1080p); nil records what is asked.
+    var bestRecordable: VideoResolution?
     /// Where the next clip is (a fresh name in the temporary folder when nil).
     var clipURL: URL?
     /// Set, `start(with:)` waits until `finishStarting()`, the way the capture session takes a moment to run.
@@ -88,6 +90,11 @@ final class FakeCamera: CameraControlling {
         let clip = RecordedClip(url: url, duration: clipDuration, resolution: deliveredResolution, frameRate: deliveredFrameRate)
         if let reason = endsByItselfWhileStopping { onRecordingEnded?(clip, reason) }
         return clip
+    }
+
+    func recordableResolution(_ resolution: VideoResolution, frameRate: FrameRate) -> VideoResolution? {
+        guard let bestRecordable else { return nil }
+        return VideoResolution.allCases.firstIndex(of: resolution)! > VideoResolution.allCases.firstIndex(of: bestRecordable)! ? bestRecordable : resolution
     }
 
     func setAudioHandler(_ handler: (@Sendable (AVAudioPCMBuffer) -> Void)?) {

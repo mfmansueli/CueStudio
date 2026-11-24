@@ -159,7 +159,8 @@ violeta e um anel fino que corre para fora, 0,45 s) e, 0,12 s depois, voa em cur
 saem do campo do dock, um após o outro (0,7 s), e correm em curva até ela (1 s cada); ela **acende** onde para (clarão e anel de luz, aos 1,24 s,
 `LightBurst`). **Atrás dela o app é uma foto parada do momento do toque** (`TransitionBackdrop`), que escurece com a curva da subida (brilho −0,4,
 saturação 0,7, desfoque 10 pt, escala 0,94): a página do roteiro abre por baixo, sem o push, e a IA começa a escrever na hora, sem nada à vista;
-o app vivo fica escondido. Depois: halo, 12 partículas, as palavras sob a estrela (`StarTransitionWords`, refinamento do dono 03/11/2026) e, em volta da
+o app vivo fica escondido; se a tela muda de tamanho com a estrela no ar (iPad girado, janela redimensionada), a foto não cabe mais e se apaga em
+0,3 s sobre o fundo escuro da cena. Depois: halo, 12 partículas, as palavras sob a estrela (`StarTransitionWords`, refinamento do dono 03/11/2026) e, em volta da
 estrela, uma **órbita de progresso** (`ProgressOrbit`, cores `dockGlow`, que fecha com a porcentagem), Cancel. Dura **no mínimo 3,0 s**; quando o
 roteiro chega: frase final, capa sólida (0,3 s; a foto sai debaixo dela), anel (0,8 s, a capa é uma forma com furo, `RingCover`) abrindo para a
 página viva com uma faixa de luz descendo por ela (1,4 s, `transitionSweep`), a estrela voa até o cursor amarelo onde começa o título deixando um
@@ -327,6 +328,10 @@ não mostra número. Teste: `-uiTestWriterStalls`.
   a voz como o pedido de um roteiro a lê, sem a duração habitual, no aparelho e no Private Cloud Compute, os dois com os exemplos; na Ultra AI,
   "It gets everything but your examples"; com o interruptor desligado diz em laranja que nada disso vai; com temas, diz que
   eles só vão quando a ideia é sobre um deles; com bordões, mostra os 3 da próxima vez e diz que cada roteiro leva até 3, em rodízio).
+  **Preview**, a próxima pergunta do cartão do Profile e as dicas de pergunta aparecem com o Apple Intelligence **ou a Ultra AI permitida** (ela leva a
+  voz em todo roteiro; o Preview não usa modelo). A caixa "My Cue Voice needs Apple Intelligence · Your answers stay saved and you can still edit
+  them." só aparece quando nada usa a voz: sem Apple Intelligence, sem a Ultra AI permitida e sem o convite dela à vista (num aparelho que não roda o
+  Apple Intelligence, o cartão do convite é a resposta enquanto está lá; fechado sem permitir, a caixa volta). Regra em `AIReach` (§57).
   Não há botão de zerar a voz; "Delete my Cue data" apaga o perfil e zera as perguntas (`VoiceQuestionScheduler.reset()`), como numa instalação nova.
 - **Quando perguntar** (`VoiceQuestion`, 20 perguntas; `VoiceQuestionScheduler` com relógio injetável, `VoiceQuestionState`): depois de 2 dias de uso e
   1 roteiro, 1 dica por dia e 3 por semana; "Not now" adia 3 dias, 2 dispensas mandam a pergunta para o fim, 3 seguidas pausam 14 dias, "None of
@@ -650,8 +655,10 @@ realce de palavras. Ficam a linha de leitura, o trilho de seções e o chip de v
 **Studio** (`Screens/Prompter/Studio`): sem câmera, sem gravar, sem permissão de câmera; para ensaiar, ajustar o texto ou ler com outra câmera filmando
 (espelho e Remote continuam). Gravar é do Selfie. Texto `PrompterTextView` em tela cheia com a linha em `guidePosition`; um toque toca ou pausa.
 **Barra** (`StudioControlPanel`, Liquid Glass `.regular` tingido de vidro noturno a 15%, sem borda própria (a do vidro); decisão do dono (10/11): fica em 15% mesmo abaixo do mínimo sobre uma cena branca, o pior caso (Voice 2,3:1, Speed 2,7:1, Steady 3,0:1; 1× e a linha de setup passam), medido com `-uiTestCameraScene FFFFFF` em `RecorderCaptureTests.testTheSheetOverAWhiteScene`, como o painel do Selfie (`SheetFrame`); ela e o painel do Selfie terminam a 21 pt da borda, na faixa do indicador de início, como a tab bar de Scripts: `FloatingBottomBarPlacement`, `Metrics.floatingBarBottom`; sem indicador de início ficam onde estavam; alça que guarda e ⌃ que traz): (1) Voice | Steady, ‹‹ 3 linhas, play, 3 linhas ››; (2) velocidade ou linha
-de voz e estado; (3) chips **Size · Line · Margin · Mirror · Aa More** (`StudioAdjustBar`): um slider por vez (tamanho 12–56 pt, linha 10–70%, margens 8–40 pt; o slider
-só existe aberto, `showsSlider`), Mirror para rig, Aa abre a folha do Aa (§22). Acima do texto, "0:42 LEFT" e "1:12 · IDEAL 1:15–2:30" (`StudioTimeLine`).
+de voz e estado; (3) chips **Size · Line · Margin · Mirror · Aa More** (`StudioAdjustBar`): um slider por vez (tamanho 12–56 pt, linha 10–70%, margens 8–40 pt; numa tela de largura regular, o iPad atrás do vidro de um
+teleprompter, tamanho até 80 pt e margens até 30% da largura de cada lado, `CueSliderSpec.textSize(regularWidth:)`, `margins(screenWidth:regularWidth:)`;
+o Selfie desenha no máximo 56 pt e 40 pt, `PrompterSettings.heldToSelfie`; o slider
+só existe aberto, `showsSlider`), Mirror para rig (espelha o texto, a linha do tempo de cima e a contagem, para tudo se ler certo no vidro), Aa abre a folha do Aa (§22). Acima do texto, "0:42 LEFT" e "1:12 · IDEAL 1:15–2:30" (`StudioTimeLine`).
 **Contagem:** play do começo usa a de Settings › Prompter (Off, 3, 5, 10 s); a barra some e um toque cancela; retomar toca na hora. Voice Following ouve
 pelo medidor do microfone.
 
@@ -697,18 +704,20 @@ Apple Intelligence), aparelho sem Apple Intelligence, Apple Intelligence desliga
 ajuda um idioma, então o idioma vem antes). Escrever à mão, importar, teleprompter e legendas nunca dependem disso; o idioma nunca muda sozinho.
 - **Dock** (decisão do dono, 22/10/2026): com a **Script Language** num idioma que o modelo não escreve (ou qualquer motivo do aparelho), o dock fica no
   estado **Write it** de sempre (sem chip de voz, sem sugestão) e a nota `AIUnavailableNote` diz o motivo + "Write it yourself or import a script."
-  (só texto; modelo se preparando diz só o motivo). Em **Auto-detect** nada é julgado antes de enviar (nunca pelo idioma da interface): no toque da seta,
+  (só texto; modelo se preparando diz só o motivo). Num aparelho que **não roda** o Apple Intelligence, enquanto o convite da Ultra AI está no dock
+  (§57) a nota sai: o convite é a resposta; fechado o convite, ela volta; com a Ultra AI escolhida não há nota. Em **Auto-detect** nada é julgado antes de enviar (nunca pelo idioma da interface): no toque da seta,
   o idioma real do pedido (o detectado na ideia, ou o da interface se a ideia não diz) decide; se o modelo não escreve, a estrela não sai, nada abre, a
   ideia fica no campo e um toast dá o motivo com **Write it** (só esse toque faz o rascunho em branco com a ideia como título). O mesmo vale para o
   Logbook (a ideia continua esperando), Find inspiration, a última pergunta do My Cue Voice ("Done" em vez de "✦ Draft my script") e "+ › Let Cue draft
-  it" (some, como sem IA). O dock pergunta de novo ao voltar para o app e, enquanto o modelo se prepara, a cada 30 s.
+  it" (some, como sem IA). Com a **Ultra AI escolhida** no chip, nada disso vale para o Logbook, o "+ › Let Cue draft it" e o patrocinado: ela escreve
+  sem o Apple Intelligence e em qualquer idioma (§57). O dock pergunta de novo ao voltar para o app e, enquanto o modelo se prepara, a cada 30 s.
 - **Answer a comment:** o idioma é o do comentário (não o do inglês que o embrulha); se o modelo não escreve, o subtítulo do "Is this right?" diz o motivo
   + "Write your reply yourself." e só fica **Write it myself** (primário). O comentário vai para o Logbook **antes** de a estrela subir (decisão do
   dono, 01/11; `LogbookService.keep`), para que um Cancel, uma falha ou o Cue fechado nunca o percam (a folha já fechou): Cancel ou falha o deixam lá
   e o toast diz "Saved to Logbook" (na falha, depois do motivo), só quando ele está mesmo lá; tentar de novo o mesmo comentário é a mesma nota,
   nunca uma cópia; escrita a resposta, a nota feita para ela sai (o comentário fica no roteiro) e uma que já esperava no Logbook vira "shaped".
 - **Sponsored ad:** no idioma da ideia do dock, quando conhecido; se o modelo não escreve, o botão é **Open the draft** e a nota de baixo dá o motivo +
-  "Open the draft to write it yourself.". O roteiro guarda uma cópia do briefing da marca (`Script.brand`), também no rascunho aberto à mão e no Start
+  "Open the draft to write it yourself."; com a Ultra AI escolhida no chip, ela escreve o anúncio do briefing (sem nota), com ou sem Apple Intelligence. O roteiro guarda uma cópia do briefing da marca (`Script.brand`), também no rascunho aberto à mão e no Start
   from a format, salvo a marca ou não; Improve, ganchos, a versão para outra plataforma, a tradução e o ajuste de tamanho da Ultra AI recebem o #ad, o
   que a marca pediu e proibiu, o link e o cupom (estes dois ficam como estão). Um roteiro que deixou de ser anúncio é reescrito como o que é agora.
   **O anúncio escrito pelo Apple Intelligence é conferido** (`VoiceCheckedWriting`, `VoiceViolation.Kind.brandWording`): sem o aviso de parceria
@@ -722,7 +731,9 @@ ajuda um idioma, então o idioma vem antes). Escrever à mão, importar, telepro
   erros dão o motivo quando o criador pode agir (idioma, **par** de idiomas, modelo se preparando, resultado em outro idioma); "Couldn't draft it · Try
   again" só quando tentar de novo resolve. Parar não mostra erro. **Translate** só age com o idioma escolhido, e cada destino que o modelo não escreve
   diz embaixo "Apple Intelligence can’t draft in it yet".
-- **Notificações** de ideias, My Cue Voice e Import my writing sem IA: o toast diz o motivo real.
+- **Notificações** (`NotificationNavigator`): a de ideias abre sempre o Find inspiration (as ideias prontas e o "Draft with Ultra AI" não precisam do
+  Apple Intelligence); a do My Cue Voice abre as perguntas onde a página não diria que a voz precisa do Apple Intelligence (Apple Intelligence, Ultra AI
+  permitida ou o convite dela); a do Import my writing só com o Apple Intelligence. Quando não abre, Scripts abre e o toast diz o motivo real.
 - **Legendas** (`CaptionState.missingLanguages`): diz qual idioma ficou de fora (com **Retry**); par recusado: "This iPhone can’t translate…".
 - **Language & Region › Voice Following:** "Ready on this iPhone", "Downloads the first time you use it", "Not available on this iPhone"
   (`LanguageCapabilityService`). **Script Language:** "Apple Intelligence can’t draft in it yet" embaixo de cada idioma que o modelo não escreve (só
@@ -800,7 +811,7 @@ volta, os dois se inclinam um para o outro, a ligação se desenha em verde do c
 e luzes correm pela ligação (os comandos); o brilho de fundo passa de amarelo a verde; CONNECTED, o nome do aparelho, "Press play on …" e
 Disconnect; os ícones de "From the remote you can" acendem verdes em sequência. Desconectar recolhe a ligação para o controle. **Sem controle:**
 "No remote yet", Connect a device amarelo grande, os cartões Enter a code / Scan the code (`RemoteJoinCards`, mesmo fluxo da busca:
-`RemoteJoinFlow`; com a câmera negada, Scan the code diz "Camera access is off" com Open Settings, `QRScannerSheet`), o que o controle faz (`RemoteCapabilities`) e Keyboards and foot pedals (as teclas que já funcionam: um teclado, um pedal Bluetooth ou um passador de slides mandam ao gravador os mesmos comandos do controle, `PrompterKeyCommands`: espaço toca ou pausa, ↓/Page Down e ↑/Page Up andam três linhas, → e ← mudam a velocidade, Home volta ao topo; gravar fica no botão vermelho). Vibrações (Core Haptics, `HapticPatterns`): Connect = toque firme
+`RemoteJoinFlow`; com a câmera negada, Scan the code diz "Camera access is off" com Open Settings, `QRScannerSheet`), o que o controle faz (`RemoteCapabilities`) e Keyboards and foot pedals (as teclas que já funcionam: um teclado, um pedal Bluetooth ou um passador de slides mandam ao gravador os mesmos comandos do controle, `PrompterKeyCommands`: espaço toca ou pausa, ↓/Page Down e ↑/Page Up andam três linhas, → e ← mudam a velocidade, Home volta ao topo; gravar fica no botão vermelho; só sem folha aberta sobre o gravador; no iPad as seis estão no menu Prompter da barra de menus, §67). Vibrações (Core Haptics, `HapticPatterns`): Connect = toque firme
 e um brilho quando o primeiro anel sai; dois tiques quase imperceptíveis nos anéis seguintes; ao conectar, tique + clique + assentar junto com o
 ✓; Disconnect = queda surda. O texto não promete mais Apple Watch (o app não tem). Reduzir Movimento: mesmas posições, nada se move, estados
 trocam na hora. Cores em `Palette.Remote`. Enquanto este aparelho é o teleprompter (esperando o controle ou conectado), a tela não apaga
@@ -934,8 +945,9 @@ acima). Tudo cabe sem rolar do SE ao Pro Max (a rolagem só existe para o Dynami
   §26; o vídeo exportado nunca a tem). My Cue Voice, rascunhos de anúncio, versões de gancho e de plataforma, capas, tags de série e "Text behind me" são
   grátis e não aparecem; nada grátis é trancado para encher a lista. O Remote continua grátis.
 - **Rodapé**: planos lado a lado (1,2 : 1, 72 pt; `ProPlanRow`, `ProPlanCard`), "SAVE n%" ao lado de "Yearly" dentro do cartão; o anel amarelo desliza
-  entre eles com mola (`matchedGeometryEffect`); botão amarelo "Subscribe for $39.99/year" (ou /month) com brilho; "Renews yearly at $39.99. Cancel anytime
-  in Settings."; Restore · Redeem code · Terms · Privacy (Terms e Privacy são links: o EULA padrão da Apple e a política publicada, `AppLinks`; **Redeem code** abre a folha de código de oferta da Apple, `offerCodeRedemption`; o mesmo
+  entre eles com mola (`matchedGeometryEffect`); botão amarelo "Subscribe for $69.99/year" (ou /month) com brilho; "Renews yearly at $69.99. Cancel anytime
+  in Settings." (preços de lançamento, dono 22/11/2026: **US$ 9,99/mês e US$ 69,99/ano**, Yearly "SAVE 41%"; os da loja vêm do App Store Connect,
+  o arquivo de teste `CueStudio.storekit` repete os mesmos); Restore · Redeem code · Terms · Privacy (Terms e Privacy são links: o EULA padrão da Apple e a política publicada, `AppLinks`; **Redeem code** abre a folha de código de oferta da Apple, `offerCodeRedemption`; o mesmo
   em Settings › Pro, ao lado de Restore purchases, com o ícone `SettingsIcons/redeem`; um código que libera o Pro volta pelas atualizações da loja). Sem internet os preços não vêm: no lugar da letra miúda, "Couldn't reach the App Store. Check your
   connection and try again." sublinhado pede de novo (`StoreManager.productsFailed`; uma abertura offline nunca deixa um alerta esperando). Restore
   diz uma coisa só, num toast (`RestoreOutcome`): "Purchases restored", "No purchases to restore" quando a App Store respondeu, ou o motivo
@@ -1020,7 +1032,10 @@ identificador da Apple que ficaram guardados são apagados no primeiro lançamen
 Cada compartilhamento confirmado é um `ShareRecord` (take, data, redes, tema); um vídeo conta uma vez, cada rede confirmada soma no seu planeta; vídeos
 antigos usam data, plataforma e tema da take. `UniverseContent` (puro, testado) decide a tela: **vivo** (ano corrente; o anterior como fantasma), **selado**
 (saturação .75, brilho .92, nada se mexe, "◆ SEALED · DEC 31, {ano}", cartão "{ano} · YOUR YEAR"), **conta nova** (sem seletor, órbitas a 55%, "FIRST STAR ·
-0 / 1", "Record your first video") e **ano novo** ("FIRST STAR OF {ano}", a review fala do ano anterior). **Barra de navegação do sistema**
+0 / 1", "Record your first video") e **ano novo** ("FIRST STAR OF {ano}", a review fala do ano anterior). O ano é o **gregoriano** em todo iPhone
+(`UniverseYears.calendar`: janeiro a dezembro, com o fuso e o primeiro dia da semana do iPhone), como dizem "DEC 31" e a review aberta em 1º de dezembro:
+um iPhone na Arábia Saudita conta em 1447 (calendário islâmico) e um na Tailândia em 2569 (budista) por padrão, e as retrospectivas anuais seguem o ano
+ocidental lá também (o "2025 Wrapped" do Spotify na Tailândia). Os nomes dos meses (melhor mês da review, "SINCE {mês}") saem desse calendário. **Barra de navegação do sistema**
 (`YourUniverseView`): título grande "Your universe", o botão de voltar (voltar segue o dedo como em toda página empurrada) e o seletor de ano
 (`UniverseYearSelector`: a cápsula de vidro de 32 pt com o ano escolhido em mono entre **‹ e ›**, setas de 44 pt de toque; a que não tem ano além fica
 apagada e desligada; o ano mais antigo fica para trás) como item da barra (sem o fundo compartilhado da barra); sob o título, a linha mono amarela
@@ -1342,7 +1357,11 @@ sentir livre para escrever como quiser). **Sem dicas embaixo do texto** (gancho 
   seleção ou "In my voice" do Preview, o texto fica travado como quando a IA escreve, e a fileira de ferramentas espera. A ferramenta no roteiro
   inteiro mostra o toast de trabalho **"Rewriting the script…"** com **Stop**; a seleção mostra "Drafting…" com **Stop** na própria barra. Stop
   solta o modelo e o que ele responder depois não entra; e uma resposta só entra se o roteiro ainda tem a mesma versão e as mesmas palavras de
-  quando foi pedida (`touchingUp`), senão não entra em lugar nenhum (nunca no lugar errado). O Undo de 4 s segue como conveniência. Tradução e
+  quando foi pedida (`touchingUp`), senão não entra em lugar nenhum (nunca no lugar errado). O Undo de 4 s segue como conveniência; a reescrita do
+  roteiro inteiro (Improve, gancho, Add disclosure) também é um passo do histórico de desfazer da janela (`ScriptDetailViewModel+RewriteUndo`), com a
+  versão de antes: ⌘Z (teclado do iPad) a desfaz e ⌘⇧Z a refaz depois que o toast saiu, e com o teclado na tela o ↶ da barra das cues chega nela
+  quando não sobra nada digitado para desfazer (`ScriptEditorUndo.followPage`; cada campo de texto tem o seu próprio histórico). Só enquanto a página
+  está como a ferramenta a deixou: a próxima edição do criador ou sair da página a tira do histórico. Tradução e
   "Make a version for…" fazem uma cópia e deixam a página livre.
 - **Barra da IA sobre uma seleção** (`AISelectionBar`; dono, 02/11/2026: feita como a das cues, `ScriptCuesBar`): uma barra de Liquid Glass de largura
   toda, 52 pt, tingida de violeta noturno, cada jeito de reescrever numa etiqueta violeta própria (✦ Rewrite · Shorter · Punchier · More me), inteira numa
@@ -1403,8 +1422,44 @@ sentir livre para escrever como quiser). **Sem dicas embaixo do texto** (gancho 
 - **Desfazer e refazer** na barra das cues (`ScriptEditorUndo`), à esquerda, desativados quando não há o que desfazer.
 - **"AI can get facts wrong"** (`FactCheckBanner`): centrado na vertical, texto `ink`.
 
+**O gravador no iPad** (auditoria do iPad, 23/11/2026; o iPhone e os estados do kit do iPad 13" em pé ficam como estavam, conferidos em capturas
+antes e depois no iPhone 17 e no iPad Pro 13" (M5)):
+- **A lente ao lado da tela** (decisão do dono, 23/11/2026: SYS-2, o único que pode mudar um pouco o kit 01): nos iPads com a câmera frontal na borda
+  longa (`FrontCameraPlacement`, pela tabela de modelos: iPad 10ª geração e A16, Air M2 em diante, Pro M4 e M5, mini A20 Pro; o que não está na tabela
+  e é mais novo conta como borda longa), em pé a lente fica à direita da tela, a meia altura (Apple: "Front, to the right of display", conector embaixo);
+  de cabeça para baixo, à esquerda; deitado, em cima ou embaixo, e nada muda. Em pé, com a frontal e o app em tela cheia
+  (`SceneOrientationReader`: a orientação da cena e se ela ocupa a tela; no Split View e no Slide Over nada muda), a linha de leitura vai à altura da
+  lente (`SelfieScreenMetrics.lensSide`, `lensY` no meio da tela, sem os 118 pt de baixo da lente) e a janela do texto encosta no lado da lente, com o
+  mesmo vão da janela padrão até a borda e no máximo 60% da largura (`PrompterSettings.sideLensMaximumWidth`); o canto que redimensiona passa para o
+  canto de baixo do outro lado e a largura segue o dedo uma vez (`TextWindowResize(lensSide:)`). A linha passa do texto dos dois lados, cada ponta medida
+  do seu lado. O Aa mostra a porcentagem da linha a partir da lente.
+- **Janela mais estreita em pontos** (CAM-8): numa tela larga, a janela do Selfie pode ir abaixo de 50% até 360 pt (perto da largura de um iPhone),
+  para os olhos varrerem o mesmo que num telefone (`PrompterSettings.readingWidthRange(screenWidth:)`); no iPhone, 50–93% como antes. A largura em
+  Settings › Prompter continua 50–93%.
+- **Deitado** (CAM-1, CAM-3): a câmera grava de pé em relação à interface, então com o iPad deitado o sensor é 16:9 (`FrameGeometry(landscape:)`,
+  `sensorRect(landscape:)`, nunca preenche a tela) e o quadro é o recorte dele; o chip diz o tamanho que o arquivo vai ter quando o recorte perde pixels
+  ("606×1080 · 9:16", `PrompterViewModel.landscapeCropSize`, como Export options diz), e o nome da qualidade quando não perde. O ângulo da prévia vem do
+  `RotationCoordinator` (`SelfieScreenMetrics.previewAngle`), então o efeito de fundo e o quadro seguem a imagem que a câmera dá (CAM-5).
+- **A orientação trava da contagem ao fim da take** (CAM-4; `OrientationLockProbe`, `InterfaceOrientationLock`: `prefersInterfaceOrientationLocked`
+  do sistema, TN3192): virar o iPad no meio de uma take não gira a interface nem a gravação; destrava ao parar, ao cancelar a contagem e ao abrir a
+  revisão. O iOS só honra a trava com o app em tela cheia.
+- **O chip e a recomendação dizem o que a câmera grava** (CAM-12): a frontal de um iPad que não faz 4K (ou não faz 60 fps em 4K) mostra "1080P · 9:16"
+  em vez de prometer 4K, e uma recomendação de 4K (YouTube) vira 1080p, sem nada para mudar (`CameraControlling.recordableResolution`,
+  `CaptureFormatSelector.recordableResolution`); a recomendação ainda sem resposta é refeita quando a câmera começa e diz seus formatos.
+- **Câmera com outro app ao lado** (SYS-3): com Split View ou Slide Over, a câmera continua (`isMultitaskingCameraAccessEnabled` onde o aparelho deixa).
+  **Pressão do sistema** (PRESS-1; `CameraPressure`): em "serious" a câmera desce para 30 fps e em "critical" para 24, e volta quando alivia; em
+  "critical" sem gravar, a área da câmera diz que ela está pausada pelo calor e o Record não começa (`CameraInterruption.systemPressure`); uma take
+  que já grava segue no fps menor.
+- **TrueDepth** (CAM-10): a frontal só diz "TrueDepth" na folha da câmera quando o aparelho tem uma (`CameraLens.detail(hasTrueDepth:)`).
+- **"iPadOS Settings"** (P-1): os textos que mandam aos Ajustes do sistema ("Pair one in iOS Settings › Bluetooth", "Allow Cue in iOS Settings.", as
+  notificações, a exportação que o iOS parou) têm a variação de aparelho do String Catalog com "iPadOS" no iPad, em cada idioma que diz "iOS".
+- **Deitado no editor** (ED-1): o editor deitado continua com a prévia em cima (1376 × 674 pt num 13" com a linha do tempo recolhida); prévia e
+  ferramentas lado a lado é uma mudança maior, ainda não feita.
+
 **Revisão da take (6.3):** barra de navegação do sistema (`ReviewToolbar`, `NavigationStack` próprio, fundo escondido sobre o vídeo): voltar (‹ leva à câmera para outra take; a Takes quando a revisão foi aberta de lá ou a take já saiu do Cue, salva ou compartilhada, `PrompterView.leaveReview`), "TAKE 2 OF 3 ✦ ⌄"
 como título com menu (takes vizinhas, Suggest best) numa cápsula de vidro, estrela (`star` / `star.fill`) e lixeira numa cápsula à direita.
+A take ocupa a tela (`ReviewVideoFrame`): uma 9:16 preenche o iPhone (só os lados são cortados); numa tela mais larga que ela (iPad em pé ou deitado)
+cabe inteira, com preto ao lado, como na tela cheia do editor; os outros quadros aparecem no seu recorte, da largura da tela e nunca mais altos que ela.
 "TAKE 2 OF 3", o deslize entre takes, a ★ (uma por vídeo) e o estágio contam as takes do vídeo (o roteiro na mesma rede, `TakeVideoKey`): as takes
 do mesmo roteiro para outra rede são outro vídeo. **Pick your best take** (`PickBestTakeView`) diz sob o título o estágio real do vídeo ("TO PICK · 3
 TAKES", "SHARED · 3 TAKES" quando já foi compartilhado), nunca TO PICK fixo. Abrir a revisão de uma take leva a rede dela ao gravador (Retake grava
@@ -1576,9 +1631,10 @@ Os AirPods costumam estar conectados para ouvir, no estojo ou na mesa, e o micro
 ficava parado. Uma vez só, um toast diz "Using the iPhone mic, not AirPods Pro" com **Undo**, que usa os AirPods nesta take (nunca durante uma take ou a
 contagem, quando o microfone não pode mudar: o aviso vem depois dela); depois disso, a pílula
 do microfone diz qual está em uso. Quem quer sempre os AirPods os escolhe em Settings › Recording. A chave do Camera chama **Safe zone**, o mesmo nome de Settings e do editor.
-**Pouco espaço:** abaixo de ~2 GB livres, uma linha quieta sobre os controles do Selfie, antes de gravar (`StorageNotice`, `RecordingRoom`): "About 9 min
-left in 4K" (os minutos no formato e no codec gravados; "Less than 1 min left in 4K"). Sem alerta e sem página de armazenamento; lida ao abrir e
-depois de cada take.
+**Pouco espaço:** quando cabem menos de 10 minutos no formato gravado, uma linha quieta sobre os controles do Selfie, antes de gravar (`StorageNotice`,
+`RecordingRoom`): "About 9 min left in 4K" ("Less than 1 min left in 4K"). Os minutos vêm de uma tabela por qualidade e fps com os números que os
+Ajustes da Câmera do iOS dão em HEVC (720p 40 MB por minuto, 1080p 60, 1080p60 90, 4K24 135, 4K 170, 4K60 400), e H.264 2,1 vezes isso; então um
+4K60 avisa com uns 4 GB livres e um 720p só perto de 0,5 GB. Sem alerta e sem página de armazenamento; lida ao abrir e depois de cada take.
 
 **No Selfie, a janela do texto guarda só as palavras** (dono, 02/11/2026): sem o chip "Following your voice" sobre ela; a linha sob o Voice | Steady
 (`VoiceIndicator`, onde fica a velocidade no Steady) diz **Following your voice** em amarelo enquanto ouve e segue, "Scrolls when you talk, waits when
@@ -1611,8 +1667,9 @@ teclado o toque é do que está embaixo); digitando ou ouvindo, deslizar para ba
 (`surface`, raio 22, `cardDepth`; dono, 05/11/2026: o ✦ Write ao lado tomava o espaço das palavras): o texto em **16 medium** na largura toda, até 3
 linhas (um toque no cartão abre a ideia inteira, outro fecha), e embaixo **uma linha só**: o microfone amarelo (falada) ou o lápis (digitada), 11 pt,
 "SPOKEN · 0:06 · 2 HOURS AGO" ou "TYPED · NOW" (NOW no primeiro minuto; atualiza a cada minuto com a folha aberta) com a bolinha do tópico, e no fim
-o **✦ Write** pequeno (cápsula de 30 pt, 14 semibold, violeta; o toque tem os 44 pt; sem Apple Intelligence, "Write it", que abre um rascunho em
-branco com a ideia no título). **Deslizar** o cartão mostra **Delete** na borda (deslizar inteiro apaga) e **Edit** ao lado, no cinza do sistema;
+o **✦ Write** pequeno (cápsula de 30 pt, 14 semibold, violeta; o toque tem os 44 pt; sem IA que escreva, "Write it", que abre um rascunho em
+branco com a ideia no título). Com a Ultra AI escolhida no chip do dock, é ✦ Write e a Ultra AI escreve, com ou sem Apple Intelligence e em qualquer
+idioma (§57, `AIReach`). **Deslizar** o cartão mostra **Delete** na borda (deslizar inteiro apaga) e **Edit** ao lado, no cinza do sistema;
 segurar o cartão não abre menu (a cópia que o iOS levanta brigava com o cartão abrindo sob o toque). Edit põe as palavras no campo com
 "✎ Editing idea · Cancel" acima dele e o cartão com contorno amarelo; Return ou a seta salvam no lugar, com o mesmo dia e o mesmo jeito de entrada, e
 o tópico é refeito; falar com o campo vazio também vale; apagar o cartão ou entrar no Select cancela. **Vibração:** dois toques ao começar a ouvir (`HapticPatterns.listen`), um suave ao parar, sucesso ao salvar
@@ -1884,7 +1941,8 @@ nada de história, resultado, número ou tendência inventados).
   da IA), e **Topics** (só o ícone de ajustes num chip cinza de 44 × 34, "Topics" para o VoiceOver; sem temas, "+ Add topics" escrito) sempre à vista no fim da linha, fora do leque (o leque guarda o espaço dele, `trailingInset`, e os
   chips abertos somem num degradê antes dele; toque leve); abre o editor de temas do My Cue Voice **sem** a linha de progresso ("Essentials · 2 of 4"
   não quer dizer nada fora do My Cue Voice, `VoiceEditorSheet(showsProgress:)`). **No máximo uma nota** acima do cartão: "Starter ideas…" sem Apple
-  Intelligence ou a da Script Language; sem temas, nenhuma (o "+ Add topics" já diz o que fazer). Depois, **um cartão** violeta (TEMA ·
+  Intelligence (menos num aparelho que não o roda: "With Apple Intelligence, Cue suggests more" prometeria o que ele nunca terá, e o subtítulo já diz
+  que são ideias para começar) ou a da Script Language; sem temas, nenhuma (o "+ Add topics" já diz o que fazer). Depois, **um cartão** violeta (TEMA ·
   SUBTEMA · TIPO, título, a **linha do porquê** quando a ideia está ligada a algo do criador, YOUR POINT OF VIEW, OPENING LINE), e embaixo, fixos, **Another idea** (círculo de vidro ↻ de 54 pt à esquerda; não sobe
   e desce com o tamanho da ideia; deslizar no cartão também troca) e **Start with it** em amarelo, a linha que diz que a ideia vai para o campo, e numa
   **linha só** os caminhos diretos, em texto: "✦ Draft it now" (ou **Write it yourself**, na tinta de ação `ink`: em cinza parecia desligado) e, onde
@@ -2350,7 +2408,8 @@ auditoria: `reports/editor-award-checklist.md`.
 - **Reordenar clipes** (`ClipOrderSheet`): **segurar um clipe** na timeline (0,45 s, toque háptico) ou **Reorder** na barra do clipe abre a lista dos
   clipes com quadro, número, origem e duração, arrastados pela alça; cada mudança é um passo de desfazer e o que toca no clipe vai junto. Um clipe só:
   "Split or add a clip to reorder". Segurar só vale sobre um clipe: na régua, numa faixa ou no espaço vazio, o dedo que descansa antes de arrastar
-  continua movendo a agulha (`testAFingerThatRestsBeforeMovingStillScrubs`).
+  continua movendo a agulha (`testAFingerThatRestsBeforeMovingStillScrubs`). Com um ponteiro (iPad com mouse ou trackpad, Mac), o clique direito
+  num clipe o escolhe e abre um menu com Split, Duplicate e Delete (`TimelineClipMenu`, §66).
 - **Agulha gruda e solta:** arrastando a timeline, a agulha gruda num corte, no começo e no fim, nas pontas de legendas, textos e keyframes quando
   chega a 6 pt deles (`TimelineSnapping`, com toque háptico) e solta assim que o **dedo** passa desses 6 pt, devagar ou rápido: o encaixe vale pela
   posição do dedo, não pela da timeline que ele mesmo segurou (`testASlowDragLeavesWhereThePlayheadSnapped`).
@@ -3605,6 +3664,8 @@ Profile, Pro, celebrações) tinha tamanho fixo copiado do quadro, e várias tel
   botões redondos de tamanho fixo. A regra `loose_font_size` do SwiftLint acusa um tamanho solto.
 - **Proporção da tela** (`ScreenProportion`): de 390 a 402 pt de largura o tamanho é o do quadro; menor até ×0,96 no SE e no mini (375 pt), maior até
   ×1,08 no Pro Max (440 pt; o Air, 420 pt, fica no meio). As cenas desenhadas num quadro (1.1, 8.2) também crescem ou encolhem com a tela.
+  A largura é a da **janela** (`WindowSize`, medida na raiz): no iPhone e no iPad em tela cheia é a da tela (o iPad fica em ×1,08 nas duas
+  orientações); uma janela estreita do iPad (Split View, Stage Manager) ou do Mac segue a largura dela ao ser redimensionada.
   **O Quick edit não segue a largura** (dono, 30/10/2026): as ferramentas têm o mesmo tamanho em todo iPhone, e um controle do app dentro dele (o
   slider, um chip, as folhas dele) usa o tamanho do editor (`typeFollowsScreenWidth`); o Dynamic Type continua valendo.
 - **Papéis, não tamanhos iguais** (dono, 30/10/2026): o que tem a mesma função segue a mesma regra. Títulos de folha 22 bold (`SheetHeader`; as
@@ -3901,6 +3962,12 @@ O que já existia continua igual e não é apresentado como novo: Studio Voice e
 com volume e fades, música abaixando sob a fala, voice-over gravado, Extract audio, efeitos sonoros do Cue e Beats. Origem e licença de cada
 som, decisões técnicas e limites: `AUDIO_LIBRARY.md`.
 
+**A música de outro app volta sozinha.** Gravar e assistir interrompem o Spotify ou o Música (sessão de áudio sem mistura). Quando o gravador fecha,
+com a revisão e o Quick edit que vivem nele, o Cue solta a sessão com `.notifyOthersOnDeactivation` (`AudioSessionRelease`, chamado pelo `MainView`
+quando `presentation.prompter` vira nil), o jeito da Apple de dizer ao app interrompido que pode continuar. Espera 1 s antes e só solta se nada do
+Cue pediu a sessão nesse meio tempo (`claim()` em cada ativação: câmera, reprodução, medidor do microfone, voice-over): soltar com áudio do Cue tocando
+o pararia.
+
 - **Música sob a fala** (Volume de uma música, `VolumePanel`, `AudioViewModel+Ducking`, `MusicDuck`, `MusicEnvelope`, `SpokenSpans`):
   **Lower under voice** (interruptor) com o alcance embaixo, pelo que toca sob aquela música: "Under your voice", "Under your voice and 2
   voice-overs", "Under 2 voice-overs" ou "Nobody speaks while it plays". Ligado: **Lower by** 3–30 dB (12 por padrão) e **In pauses** (segmentado):
@@ -4021,7 +4088,9 @@ cauda curta do primeiro voo (`StarRibbon`), o ✦ respira sob uma cruz de luz le
 Reduzir Movimento: a galáxia pronta, parada). **Meet Ultra AI** (title, negrito, uma luz creme o atravessa uma vez depois do ✦) e, sob ele, os roteiros
 grátis ("Your first 3 scripts are free.", `aiText`, title3); três linhas em vidro ("Goes further with every idea", "Checks its claims as it writes",
 "Polished in your voice") que entram uma depois da outra saindo de um desfoque, cada símbolo num disco violeta que acende ao entrar. A página fica no
-meio da folha. Embaixo, fixos, **uma
+meio da folha; no iPad a folha tem o tamanho de página (`presentationSizing(.page)`), para as três linhas caberem sem rolar (a de formulário, 580 ×
+640 pt, deixava duas sob a dobra); a que abre de Find inspiration fica do tamanho da folha dele (o iPadOS não deixa uma folha aberta de outra
+ser maior que ela, e a de Find inspiration é a do quadro 03 da loja), e ali as linhas rolam; no iPhone é a folha inteira de sempre. Embaixo, fixos, **uma
 linha** do que vai e para quem ("Your idea, your choices and your My Cue Voice preferences go to Anthropic, which writes it. Turn it off any time in
 Settings.", `ink2`), **Try it free** (brilha quando a página termina de entrar) enquanto há roteiros grátis (Find inspiration, que rascunha na hora: **Write it free with Ultra AI**; sem grátis:
 **Allow Ultra AI** / **Allow and write with Ultra AI**) e **Not now**. Rola só se não couber (tamanhos grandes de texto). O detalhe do envio fica em
@@ -4151,13 +4220,22 @@ AI.", "Your 3 free scripts are written. Cue Pro adds 30 a month.", §12); no Pro
 
 **Convite** (`UltraInviteService`, `UltraInviteCard`; pedido do dono, 29/10/2026): a partir da **segunda vez** que o criador usa a IA (conta um roteiro que o
 Apple Intelligence escreveu e uma visita ao Find inspiration com o Apple Intelligence), os lugares onde a IA escreve apresentam a Ultra AI com os 3
-grátis: no **dock**, uma linha violeta sob o campo ("✦ Meet Ultra AI · 3 free scripts", **Try it**, ×), escondida enquanto o campo está aberto; no **Find
+grátis. Num aparelho que **não roda o Apple Intelligence** (iPhone 15 ou anterior, iPad antigo), esse uso nunca chega e a Ultra AI é a única IA que o Cue
+oferece: o convite vale **desde a primeira visita** (`UltraInviteService.appleCantRunHere`); a chave do Cue desligada não conta (o criador escolheu sem IA).
+Onde aparece: no **dock**, uma linha violeta sob o campo ("✦ Meet Ultra AI · 3 free scripts", **Try it**, ×), escondida enquanto o campo está aberto; no **Find
 inspiration**, nenhum cartão (ele empurrava a ideia para baixo das ações; dono, 30/10/2026): a própria ação da folha diz **✦ Draft with Ultra AI · 3 free**
 (escreve aquela ideia, passando pela permissão), e volta a "✦ Draft with Ultra AI" quando o convite se encerra; no **My Cue Voice**, um cartão
 sob a voz ("Your voice, with Ultra AI", **Try Ultra AI free**; ao permitir, a próxima ideia vai para a Ultra AI e o toast diz "Ultra AI writes your next
 idea"). Todo botão do convite passa pela folha de permissão. É **um convite só**: o × em qualquer lugar fecha em todos; permitir a Ultra AI ou gastar os
 grátis também o encerra. No Find inspiration ele é decidido ao abrir, antes de contar a visita (a primeira visita não o mostra). No dock, a linha é a última das
 sugestões de Scripts (`GuidanceGate`, §27): dobra-se quando uma dica tem o que dizer e não volta na sessão depois de um ✕ ali.
+
+**Quem pode fazer o quê** (`AIReach`, uma regra com três perguntas, para os lugares que antes só perguntavam pelo Apple Intelligence): **escrever uma
+ideia** (o ✦ Write do Logbook, o patrocinado do card, "+ › Let Cue draft it") é a Ultra AI quando ela é a escolhida, ou a conferência do Apple
+Intelligence daquele lugar; **a caixa "needs Apple Intelligence" do My Cue Voice** só aparece quando nada usa a voz (nem o convite à vista);
+**a voz em uso** (Preview, a próxima pergunta, as dicas) é Apple Intelligence ou Ultra AI permitida. A resposta a comentário e o Import my writing
+continuam do Apple Intelligence; o paywall mantém o seu `aiIsAvailable`. Num aparelho que não roda o Apple Intelligence, a nota do dock e a frase
+"With Apple Intelligence, Cue suggests more" do Find inspiration saem enquanto o convite está lá (§8, §30).
 
 **Movimento** (`UltraMotion`, padrão refinado do dono, 20/10/2026): na primeira vez que o convite aparece em cada lugar na sessão
 (`UltraInviteService.takesArrival`), ele **acende**: o ✦ entra pequeno e girado, passa do tamanho e volta (mola), com um brilho violeta que se apaga em
@@ -4605,25 +4683,128 @@ Medido numa take real no iPhone 15 Pro (09/11/2026): de 3,5–4:1 nas etiquetas 
 - **Contagens no singular**: as que chegam a 1 primeiro (vídeos compartilhados, marcos, redes do compartilhar, takes, semanas seguidas) têm a forma de
   um no String Catalog, nos idiomas em que ela muda; o árabe tem as formas de um, dois, poucos e muitos, o hindi a de um.
 - **iPad e Mac**: os textos que dizem "iPhone" têm a variação de aparelho do String Catalog ("this iPad"), com as terminações de cada idioma (turco
-  "iPad’de", coreano "iPad가", sueco e norueguês "iPaden"); o Mac mostra a do iPad. No Mac somem a seção de ícones do app (Personalize, a busca) e a
-  linha dos ícones no paywall (`ProcessInfo.isiOSAppOnMac`).
+  "iPad’de", coreano "iPad가", sueco e norueguês "iPaden"); o Mac mostra a do iPad. O que muda no Mac está no §66.
 
 ## 65. Acessibilidade: VoiceOver e Diferenciar sem Cor (23 de novembro de 2026; rótulos de acessibilidade da App Store)
 
 O dono declara no App Store Connect Interface Escura, Movimento Reduzido e Contraste Suficiente (já medidos, §21, §53), e VoiceOver e Diferenciar sem
 Cor depois desta passada. `AccessibilityAuditUITests` roda a auditoria do Xcode (descrição, detecção, traço e área de toque) nas telas das tarefas
-comuns: Scripts, página do roteiro e seu •••, gravador e gravando, revisão, Takes, Profile, paywall, Settings (raiz, Recording, Prompter) e o
+comuns: Scripts, página do roteiro e seu •••, Logbook (vazio e com ideias), Find inspiration (cartão e tópicos abertos), gravador e gravando,
+revisão, os cartões de pausa do Clean up (também contraste), Takes, Profile, Your universe (ano vivo, cartão de um planeta, ano selado) e o Year in
+review (primeiro e último slide), paywall, Settings (raiz, cada página das linhas, Input, Font, Safe zone, Permissions e a busca com o ✕) e o
 primeiro voo (welcome, universe, script, voice); o editor tem a sua (`EditorUITests`). Linhas que só mostram estado (a linha HUD, o trilho de seções do
-gravador, a barra de etapa da revisão, a marca da welcome) não são controles e ficam fora da regra de área.
+gravador, a barra de etapa da revisão, a marca da welcome) não são controles e ficam fora da regra de área. As regras puras estão em
+`AccessibilityCuesTests`, `DockFoldTests` e `FindInspirationViewModelTests`.
 
 - **Primeiro voo:** o app atrás dele sai do alcance do VoiceOver enquanto ele está aberto (`RootView`); cada parte do roteiro (`MessageWords`) é uma
-  frase, não uma palavra por gesto.
-- **Toques de 44 pt** sem mudar o desenho: Select de Scripts; Restore, Redeem code, Terms e Privacy do paywall (padding negativo em volta).
+  frase, não uma palavra por gesto; quando o roteiro de 1.4 termina de chegar e Try the teleprompter acende, o VoiceOver ouve "Your first script is
+  ready to read".
+- **Toques de 44 pt** sem mudar o desenho: Select de Scripts e do Logbook; Restore, Redeem code, Terms e Privacy do paywall (padding negativo em
+  volta); Open Settings e Cancel do Logbook; Try again sob o cartão de Find inspiration; o ✕ da busca de Settings; Edit em Personalize › Your topics.
+- **Um elemento só:** o cartão de pausa (ou palavra) do Clean up é um botão ("0.8s, 00:04.1", Remove ou Keep, que troca um pelo outro) e Listen fica
+  seu; a linha de uma ideia do Logbook diz o tópico como valor; o cartão de um planeta; cada tema da folha do núcleo com o seu anel; a prévia do
+  cartão de compartilhar o universo.
 - **O que o VoiceOver ouve:** cada número da contagem antes de gravar (acaba antes da gravação); a revisão que toma o lugar do gravador (tela mudou);
   "Couldn’t export" e Photos desligado nos cartões da revisão; por que não há legendas (sem som, sem fala, indisponível, falhou); um toast com
-  botão diz o botão ("Script deleted, Undo") e, com VoiceOver, fica pelo menos 10 s (`ToastService.voiceOverActionDuration`).
+  botão diz o botão ("Script deleted, Undo") e, com VoiceOver, fica pelo menos 10 s (`ToastService.voiceOverActionDuration`). Find inspiration diz o
+  título da ideia que chega (as primeiras, Another idea, um tópico escolhido) ou por que não há ("Couldn’t get new ideas", "No ideas here right
+  now"); uma ideia guardada no Logbook, falada ou digitada, diz "Saved to Logbook"; o aviso do ditado na dock (microfone negado, nada ouvido,
+  interrompido); a página Remote diz o estado do link (esperando, conectado com o nome do aparelho, falhou); trocar o ano em Your universe diz a
+  linha do ano ("41 VIDEOS SHARED IN 2025 · SEALED"); o cartão de um planeta recebe o foco ao abrir e o escape do VoiceOver o fecha.
+- **Year in review** com VoiceOver não avança sozinho (como com Movimento Reduzido: as barras ficam cheias); as duas metades são Back e Next (cada
+  uma só enquanto há slide daquele lado) e o slide que chega é lido.
+- **Dock de Scripts:** com VoiceOver ou Switch Control a primeira linha (Format, rede, voz, lâmpada) nunca se dobra (`DockFold`): percorrer a lista
+  a rola, e dobrada ela sumiria sem caminho de volta.
+- **Nomes:** o campo do Logbook se chama "Type, or hold to talk" (o texto de exemplo é desenhado pela página); o selo de um ano não lê o ◆; o ícone do
+  app que é do Pro diz "Pro"; setas e ✓ dentro de linhas que já dizem o estado ficam fora do VoiceOver; `CueSectionHeader` é cabeçalho (o rotor
+  acha as seções de Personalize e Remote).
 - **Pausar a revisão:** tocando, a pausa é um toque no vídeo; o VoiceOver a tem como ação Pause/Play do playhead.
-- **Diferenciar sem Cor** (`accessibilityDifferentiateWithoutColor`; o desenho padrão não muda): a linha de um roteiro diz o tópico (a barra é a
-  cor dele); o chip Remote do Studio ganha um ✓ conectado; o resumo do setup do gravador sem espaço para a origem ganha ✦ (recomendado da rede) ou
-  ajustes (só esta take); o chip Emphasize line das legendas troca o símbolo por ✓ ligado. O resto já tinha um segundo sinal (forma, ✓, texto,
-  posição, borda), conferido tela a tela.
+- **Diferenciar sem Cor** (`accessibilityDifferentiateWithoutColor`; o desenho padrão não muda): a linha de um roteiro e a de uma ideia do Logbook
+  dizem o tópico (a barra e o ponto são a cor dele); o chip Remote do Studio ganha um ✓ conectado; o resumo do setup do gravador sem espaço para a
+  origem ganha ✦ (recomendado da rede) ou ajustes (só esta take); o ponto do microfone do gravador é um anel vazio enquanto nenhuma entrada está
+  conectada (desligado, o texto já diz "Microphone off"); o chip Emphasize line das legendas troca o símbolo por ✓ ligado, a pausa marcada em Clean
+  up › Text ganha ✓ e o tópico escolhido de Find inspiration também; os dias ligados da rotina em Notifications têm a letra sublinhada. O resto já
+  tinha um segundo sinal (forma, ✓, texto, posição, borda), conferido tela a tela; os pontos do mapa de Your universe têm a cor do tema, cuja
+  contagem a legenda escreve.
+
+## 66. Mac (Designed for iPad) e câmeras externas (23 de novembro de 2026; auditoria do Mac)
+
+O Mac com Apple silicon roda o app do iPad (`SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD`); o que só vale lá pergunta `ProcessInfo.isiOSAppOnMac`, e o iPhone
+e o iPad não mudam (nem as fotos dos kits da App Store). Build para este Mac: `scripts/build.sh mac` (produto em `Debug-iphoneos`); fora do Xcode, o app
+roda embrulhado (`Wrapper/Cue Studio.app` e o link `WrappedBundle`) com `open -n … --args -uiTestInMemory -uiTestSeedSamples`.
+
+- **Apresentações** (`CuePresentation`, `CueItemPresentation`): toda sheet, cover e popover de `Screens/` usa `cueSheet`, `cueFullScreenCover` ou
+  `cuePopover`, que põem de novo os serviços do app (`AppServices`, `\.appServices`) e a sessão do gravador no que apresentam. No Mac, o SwiftUI
+  desenha uma tela apresentada sem o ambiente de quem a apresenta, e uma que lê um serviço e apresenta algo dela parava o app ("No Observable object
+  of type PresentationService found": fim do primeiro voo, gravador, take, Find inspiration, Logbook). A regra `plain_presentation` do SwiftLint
+  acusa `.sheet`, `.fullScreenCover` e `.popover` diretos nas telas.
+- **Prévia da câmera** (`CameraPreviewView`): no Mac a camada da prévia recebe a sessão logo depois da atualização do SwiftUI; dada dentro dela,
+  com a sessão já rodando, a reconstrução da captura esperava no run loop principal e o app travava com a CPU cheia quando a câmera subia.
+- **Open Settings** (`SettingsPane`, `AppSettingsLink`, `OpenURLAction.openAppSettings(_:)`): cada botão diz de que permissão é. No iPhone e no iPad abre
+  a página do Cue nos Ajustes; no Mac, a do Cue só tem Touch Alternatives, então abre o painel do Ajustes do Sistema com a chave (Privacidade e Segurança ›
+  Câmera, Microfone, Reconhecimento de Fala, Fotos; Notificações), e a página do Cue se o painel não abrir. Em Privacy & AI data › Permissions o botão
+  é "Open Settings" e abre Privacidade e Segurança.
+- **Linhas que o Mac não tem** (`SettingsEntry.isOffered`, nas páginas e na busca): ícone do app (a seção de Personalize; a linha dos ícones no
+  paywall também sai), idioma do app (não há Ajustes › Cue › Idioma) e Starts with (Recording › Camera).
+- **Tela acesa** (`ScreenAwake.keepSystemAwake`): o Mac ignora o `isIdleTimerDisabled`; enquanto o gravador, o controle remoto ou uma exportação seguram
+  a tela, uma atividade do `ProcessInfo` (`idleDisplaySleepDisabled`) não deixa a tela do Mac apagar, até o último soltar.
+- **Câmeras** (`CameraDiscovery`, para todo aparelho): a frontal é a grande-angular de sempre e, sem ela, a que uma busca na frente achar (Ultra Wide
+  frontal, TrueDepth), nunca uma traseira. **External camera** (`CameraLens.external`) é uma câmera USB-C (UVC) ligada no iPad: aparece em Lens com o
+  nome da câmera embaixo e só se escolhe ali. Ligar ou desligar uma câmera lista as lentes de novo e o gravador aberto volta à pedida ou cai para outra
+  (`CameraLens.fallback`: a frontal e a externa se substituem antes de uma traseira), sempre com o aviso "{lente} indisponível · Usando {outra}". O Mac
+  dava a câmera dele como frontal e traseira: lá há **uma lente só**, a frontal, que é a câmera preferida do sistema (`systemPreferredCamera`: o iPhone
+  como Câmera de Continuidade quando houver, senão a que o criador escolheu por último), senão a do Mac, senão uma ligada (Info.plist
+  `NSCameraUseContinuityCameraDeviceType` e `NSCameraUseExternalDeviceType`); um Mac sem câmera começa o gravador quando uma chega. No Mac a lista Lens
+  e Starts with somem e o botão de virar a câmera fica oculto (no mesmo lugar).
+- **Microfone:** o embutido se chama **Mac** no chip e na lista (`AudioRoute.builtInName`; o catálogo daria a variante do iPad, "iPad").
+- **Assinatura:** Manage (Settings › Cue Pro, Profile) abre a página de assinaturas da App Store no Mac (`ManageSubscriptions`); a Apple pede que a
+  folha do StoreKit não apareça lá.
+- **Ultra AI não existe no Mac** (`UltraAppCheck`): as frases de PROOF e de um exemplo (`AIDisclosure.namesUltra`) não falam dela.
+- **Compartilhar:** TikTok e Instagram não têm app para Mac e saem da lista de redes (`ShareNetworkLine.networks`); ficam Shorts, YouTube e LinkedIn.
+  O passo de cada rede não mostra o cartão "After posting, tap ◀ Cue Studio at the top left" (o Mac não tem esse atalho de volta), e a despedida não
+  oferece o ícone do marco (`SendOffMoment.icon(onMac:)`: o app do iPad no Mac não troca o ícone do Dock); o marco conta igual.
+- **Mouse e teclado:** a roda do mouse arrasta a timeline do editor no tempo (`TimelineScrollingView.wheelScrubbed`; o trackpad segue com as duas
+  direções, ctrl ou ⌘ + roda dá zoom); clique direito numa ideia do Logbook oferece Edit e Delete (`macContextMenu`); clique direito num clipe da timeline (no Mac e no iPad com ponteiro) o
+  escolhe e oferece Split, Duplicate e Delete (`TimelineClipMenu`: no Mac, o menu de contexto do sistema, que só o clique direito ou ctrl-clique
+  abre; no iPad, um clique secundário e o menu de edição, que não disputa o segurar de 0,45 s do Reorder); os ícones do editor sem texto
+  (Back, Undo, Redo, Full screen, play, ‹ ›) dizem o nome sob o ponteiro (`macHelp`).
+
+## 67. iPad e Mac: teclado, ponteiro, arrastar e Arquivos (23 de novembro de 2026; auditoria do iPad)
+
+Nada disso muda o iPhone nem os estados padrão das telas do kit da App Store: são teclas, ponteiro e arrastar, que só existem com um teclado, um
+trackpad ou outro app ao lado.
+
+- **Esc** (`escapeKey`; também ⌘.): fecha a folha da frente (`CueSheetChrome`, ✕; Find inspiration, Logbook, "Not now" da Ultra AI). Uma
+  folha com palavras digitadas e não guardadas fica (Import, Answer a comment, Brand brief, My words): o Esc é engolido, nada some sem aviso.
+  Com uma folha sobre outra, só a da frente responde (`PresentationProbe`). Durante a composição de um idioma (japonês, chinês, coreano) o Esc
+  cancela a composição, não a folha. O gravador não tem Esc.
+- **Dock:** ⌘Return envia (os dois botões de envio); Return continua sendo nova linha. Só com Scripts na frente, sem folha.
+- **Find inspiration:** → e ← trocam o cartão de ideia (Another idea), parados enquanto ela busca mais ou edita os tópicos.
+- **Revisão da take:** espaço toca e pausa; ← e → vão à take anterior e à seguinte (as mesmas do menu do título). Parados durante uma exportação e
+  com uma pergunta aberta.
+- **Barra de menus do iPad** (`CueCommands`): File › New script ⌘N e Start recording ⌘R (só abre Start recording; gravar continua no botão
+  vermelho, nunca numa tecla); Edit › Search ⌘F (a busca de Scripts); View › Scripts, Takes, Profile, Settings ⌘1–⌘4; Prompter (as seis teclas
+  do gravador, com o nome de cada uma); Video no editor: Play/Pause (espaço), Previous frame e Next frame (← →, parados enquanto um slider tem o
+  foco do teclado), Split ⌘B, Duplicate ⌘D e Delete ⌫ do que está escolhido (a ferramenta da barra que está à mostra). Com a barra de menus, as
+  teclas ficam só nela (sem duas teclas iguais na tela). **No Mac a barra de menus fica sem esses itens** (`KeyCommandRouting`): escolher um
+  comando com atalho de um app de iPad no Mac derruba o app (fóruns da Apple 703810 e 724027, sem correção); lá as teclas continuam nas
+  telas, como no iPhone com teclado.
+- **Teclas que o iPad guarda para si** (Esc, setas, Home, Page Up/Down e ⌘Return num campo): os atalhos do SwiftUI nunca as recebem
+  ali; o UIKit as segura (`PriorityKey`, `wantsPriorityOverSystemBehavior`) só enquanto a tela está na frente e a tecla vale; fora disso
+  ficam com o sistema. As outras (espaço, letras com ⌘) são do SwiftUI, que as deixa para um campo com o teclado. No Mac tudo é do SwiftUI.
+- **Teleprompter com trackpad ou roda do mouse:** rola o texto como o dedo (`ScrollWheelPan`).
+- **Ponteiro:** os botões do Design System ganham o realce do sistema ao passar o ponteiro (`hoverEffect(.highlight)`; os de vidro já têm o dele).
+- **Arrastar** (`dropHighlight`; nada à vista em repouso, um contorno amarelo `accText` de 2 pt só enquanto algo que serve passa por cima):
+  um vídeo em Takes entra como Import video (abre no editor); um documento (txt, md, rtf, html, pdf, fountain) em Scripts abre Import já lido,
+  para revisar; arquivos de texto em Import my writing entram como os escolhidos. As cópias que o arrastar faz somem depois de lidas.
+- **Arquivos e outros apps** (Info.plist: Viewer, `LSHandlerRank` Alternate, texto, Markdown, RTF e PDF; `LSSupportsOpeningDocumentsInPlace`
+  NO): "Abrir em Cue Studio" abre Import já lido (esperando o primeiro voo, o gravador, o controle remoto e uma folha aberta), e a cópia que o
+  iOS deixa em Documents/Inbox some depois de lida. Sem `UIFileSharingEnabled`.
+- **Janela:** a proporção do texto (§53) e a prévia de Settings › Prompter seguem o tamanho da janela ao ser redimensionada.
+- **Toasts no iPad:** entram abaixo da barra de abas, que no iPad fica em cima (`TopTabs`); no iPhone, como antes.
+- **Remote:** uma falha que não é o Local Network desligado (rede trocada, Wi-Fi que caiu e voltou) recomeça o anúncio ou a busca com o mesmo
+  código, esperando 1, 2, 4, 8 e até 15 s; o texto do Local Network só aparece para a recusa do sistema (−65570).
+- **Testes:** `IPadKeyboardUITests` (no iPad: ⌘N e ⌘., ⌘. que guarda palavras, ⌘1/⌘2, espaço e setas na revisão),
+  `WaitingDocumentTests`, `TakesImportTests` (vídeo arrastado), `EditorKeyToolTests`, `NearbyLinkFailureTests`. Precisam de um iPad de
+  verdade: o Esc (o Simulador só às vezes o entrega ao app), o ⌘Return com o campo do dock ativo (no Simulador o campo fica com a tecla) e o
+  arrastar em si; a barra de menus no Mac, de um Mac.

@@ -177,7 +177,7 @@ final class NotificationsUITests: XCTestCase {
     // MARK: - Helpers
 
     private func openNotificationSettings(_ app: XCUIApplication) {
-        let settings = app.cueTabBar.buttons["Settings"]
+        let settings = app.cueTabs["Settings"]
         XCTAssertTrue(settings.exists(within: 15))
         settings.tap()
         let row = app.element("settings.notifications")

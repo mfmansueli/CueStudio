@@ -14,7 +14,7 @@ final class CreateScriptUITests: XCTestCase {
 
     func testRecordTabOffersRecentScriptsAndFreestyle() {
         let app = CueApp.launch(seeded: true)
-        let recordTab = app.cueTabBar.buttons["Record"]
+        let recordTab = app.cueTabs["Record"]
         XCTAssertTrue(recordTab.exists(within: 15))
         recordTab.tap()
 
@@ -22,17 +22,17 @@ final class CreateScriptUITests: XCTestCase {
         XCTAssertTrue(app.buttons["startRecording.newScript"].exists)
         // Record opens the sheet without becoming the selected tab.
         XCTAssertFalse(recordTab.isSelected)
-        XCTAssertTrue(app.cueTabBar.buttons["Scripts"].isSelected, "The tab under the sheet changed")
+        XCTAssertTrue(app.cueTabs["Scripts"].isSelected, "The tab under the sheet changed")
         app.buttons["startRecording.skip"].tap()
         XCTAssertTrue(app.buttons["prompter.addScriptButton"].exists(within: 5))
         app.buttons["prompter.closeButton"].tap()
         // Record never becomes the selected tab.
-        XCTAssertTrue(app.cueTabBar.buttons["Scripts"].isSelected)
+        XCTAssertTrue(app.cueTabs["Scripts"].isSelected)
     }
 
     func testRecordTabLeadsToNewScript() {
         let app = CueApp.launch(seeded: true)
-        let recordTab = app.cueTabBar.buttons["Record"]
+        let recordTab = app.cueTabs["Record"]
         XCTAssertTrue(recordTab.exists(within: 15))
         recordTab.tap()
         let newScript = app.buttons["startRecording.newScript"]

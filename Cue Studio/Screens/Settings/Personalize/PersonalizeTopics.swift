@@ -30,7 +30,12 @@ struct PersonalizeTopics: View {
                     Haptics.light()
                     isEditing = true
                 } label: {
-                    Text("Edit").cueFont(.body, weight: .semibold).foregroundStyle(Palette.accText).frame(minHeight: Metrics.hitTarget)
+                    Text("Edit").cueFont(.body, weight: .semibold).foregroundStyle(Palette.accText)
+                        .frame(minHeight: Metrics.hitTarget)
+                        // The touch is the full 44 pt and a little past the word each side; the row lays out the word alone.
+                        .padding(.horizontal, 8)
+                        .contentShape(Rectangle())
+                        .padding(.horizontal, -8)
                 }
                 .buttonStyle(.cuePress)
                 .accessibilityIdentifier("settings.topics")
@@ -50,7 +55,7 @@ struct PersonalizeTopics: View {
             .accessibilityIdentifier("settings.autoTag")
         }
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.groupedListRadius, style: .continuous))
-        .sheet(isPresented: $isEditing) { VoiceEditorSheet(field: .topics) }
+        .cueSheet(isPresented: $isEditing) { VoiceEditorSheet(field: .topics) }
     }
 
     private func chip(_ label: String, color: Color) -> some View {

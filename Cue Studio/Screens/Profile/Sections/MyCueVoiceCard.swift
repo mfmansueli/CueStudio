@@ -17,9 +17,13 @@ struct MyCueVoiceCard: View {
     @Environment(CreatorProfileService.self) private var profile
     @Environment(VoiceQuestionScheduler.self) private var scheduler
     @Environment(AIStatus.self) private var aiStatus
+    @Environment(UltraScriptService.self) private var ultra
+    @Environment(ScriptStarter.self) private var starter
     @State private var editing: VoiceEditorField?
 
     private var isSet: Bool { profile.profile.hasMinimumVoice }
+    /// Apple Intelligence, or Ultra AI allowed: something puts the voice to work, so its next question and preview are worth showing.
+    private var usesVoice: Bool { AIReach(aiStatus: aiStatus, ultra: ultra, starter: starter).usesVoice }
 
     var body: some View {
         Group {
@@ -27,7 +31,7 @@ struct MyCueVoiceCard: View {
         }
         .padding(EdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16))
         .profileBlock(glow: RadialGradient(colors: [Palette.aiGlow, .clear], center: .topLeading, startRadius: 0, endRadius: 260))
-        .sheet(item: $editing) { VoiceEditorSheet(field: $0) }
+        .cueSheet(item: $editing) { VoiceEditorSheet(field: $0) }
     }
 
     // MARK: - Not set up
@@ -55,7 +59,7 @@ struct MyCueVoiceCard: View {
     private var setUpCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             VoiceMeter(strength: profile.profile.voiceStrength)
-            if aiStatus.isAvailable, let next = scheduler.remaining.first {
+            if usesVoice, let next = scheduler.remaining.first {
                 nextQuestion(next)
             }
             HStack(spacing: 8) {
@@ -68,7 +72,7 @@ struct MyCueVoiceCard: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("profile.editVoice")
-                if aiStatus.isAvailable {
+                if usesVoice {
                     Button(action: onPreview) {
                         Text("✦ Preview")
                             .cueFont(14, weight: .semibold)

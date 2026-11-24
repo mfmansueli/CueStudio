@@ -71,6 +71,11 @@ final class ScriptDetailViewModel {
     /// The page is on screen (it is made for the page that opens, and its view says when it leaves): a result that arrives after the creator
     /// left it names the script it was for (`sayResult`).
     var isOnScreen = true
+    /// The window's undo history (the page hands it in, `ScriptDetailView`): an AI tool's rewrite of the whole script is a step there, which ⌘Z
+    /// and the cues bar's ↶ take back (`ScriptDetailViewModel+RewriteUndo`).
+    @ObservationIgnored weak var undoManager: UndoManager?
+    /// The words the last rewrite (or its undo) left on the page, while ⌘Z can still take it back: an edit after it ends that.
+    @ObservationIgnored var undoableRewrite: String?
 
     let library: ScriptLibraryService
     let takes: TakeLibraryService
@@ -425,10 +430,11 @@ final class ScriptDetailViewModel {
     }
 
     /// What a tool wrote becomes the script's words, saved at once (a new version when takes were made
-    /// from the old ones). The toast says what happened (Cue's ★ for its own writing), and its Undo puts the old words back.
+    /// from the old ones). The toast says what happened (Cue's ★ for its own writing), and its Undo puts the old words back; so do ⌘Z and the
+    /// cues bar's ↶ while the page is as the tool left it (`registerRewrite`).
     private func adopt(_ text: String, message: String, kind: ToastKind = .cue, about title: String? = nil) {
         guard let script else { return }
-        let before = (text: script.text, version: script.version)
+        let before = RewriteState(text: script.text, version: script.version)
         let bumpsVersion = !scriptTakes.isEmpty
         library.update(scriptID) { script in
             script.text = text
@@ -436,15 +442,11 @@ final class ScriptDetailViewModel {
         }
         syncPage()
         sheet = nil
+        if let after = self.script.map({ RewriteState(text: $0.text, version: $0.version) }) {
+            registerRewrite(from: before, to: after, named: message)
+        }
         let undo = ToastAction(title: String(localized: "Undo")) { [weak self] in
-            guard let self else { return }
-            library.update(scriptID) { script in
-                script.text = before.text
-                script.version = before.version
-            }
-            library.clearFactCheckIfReviewed(scriptID)
-            syncPage()
-            toast.show(String(localized: "Undone"))
+            self?.undoRewrite(back: before)
         }
         // A tool's rewrite took a while: it never takes an Undo's place, and names the script once the page is gone.
         if let title {

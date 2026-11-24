@@ -48,6 +48,7 @@ struct RemoteEntryRow: View {
             Image(systemName: "chevron.forward")
                 .cueFont(.footnote, weight: .semibold)
                 .foregroundStyle(Palette.ink3)
+                .accessibilityHidden(true)
         }
         .frame(minHeight: Metrics.listRowContent)
         .contentShape(Rectangle())
@@ -66,8 +67,10 @@ struct RemoteEntryRow: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.successText)
+                        .accessibilityLabel(Text("Remote Connected"))
                     Text(deviceName).foregroundStyle(Palette.ink)
                 }
+                .accessibilityElement(children: .combine)
                 Button("Disconnect", role: .destructive) { remote.disconnect() }
                     .accessibilityIdentifier("remote.disconnectButton")
             }

@@ -328,9 +328,9 @@ final class LayoutAuditCaptureTests: XCTestCase {
 
     private func openTab(_ app: XCUIApplication, _ title: String) -> Bool {
         let order = ["Scripts", "Takes", "Record", "Profile", "Settings"]
-        let named = app.cueTabBar.buttons[title]
+        let named = app.cueTabs[title]
         // In another language the tab is found by its place in the bar.
-        let tab = language == nil || named.exists ? named : app.cueTabBar.buttons.element(boundBy: order.firstIndex(of: title) ?? 0)
+        let tab = language == nil || named.exists ? named : app.cueTabs.element(boundBy: order.firstIndex(of: title) ?? 0)
         guard tab.exists(within: 15) else { miss("tab \(title)"); return false }
         tab.tap()
         sleep(1)

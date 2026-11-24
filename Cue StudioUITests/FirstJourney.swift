@@ -19,7 +19,7 @@ extension XCTestCase {
             extraArguments: ["-uiTestDemoCamera", "-uiTestFakeShareSheet"] + extraArguments
         )
         // Found by its place: the bar is the same in every language.
-        let recordTab = app.cueTabBar.buttons.element(boundBy: 2)
+        let recordTab = app.cueTabs.element(boundBy: 2)
         XCTAssertTrue(recordTab.exists(within: 15), file: file, line: line)
         recordTab.tap()
         let skip = app.buttons["startRecording.skip"]

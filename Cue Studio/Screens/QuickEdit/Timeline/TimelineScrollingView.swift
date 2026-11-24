@@ -11,7 +11,8 @@ import UIKit
 /// points per second. While the video plays the player moves the content; while a finger does,
 /// the content scrubs the player (and sticks to cuts, captions, texts and keyframes within 6 pt,
 /// with a tick). A pinch zooms around the playhead (ctrl or ⌘ + scroll too). Touches go, in
-/// order: a handle, a tap (less than 4 pt) that picks or lets go, a scrub, a pinch.
+/// order: a handle, a tap (less than 4 pt) that picks or lets go, a scrub, a pinch. On a Mac a mouse wheel scrubs too
+/// (`wheelScrubbed`); a right-click on a clip (a Mac, an iPad's pointer) offers Split, Duplicate and Delete (`TimelineClipMenu`).
 ///
 /// Collapsed, the video track and the current track show; ▾ beside its icon brings every track out (`TimelineTrackChoice`).
 /// A finger dragging the timeline up or down (clearly more than across, not on a handle or the picked item) does it too: the
@@ -23,32 +24,6 @@ import UIKit
 /// itself. Scrolling up and down never scrubs.
 @MainActor
 final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecognizerDelegate {
-    /// What the timeline asks of the editor.
-    struct Actions {
-        var scrub: (TimeInterval) -> Void = { _ in }
-        var endScrub: () -> Void = {}
-        var tap: (TimelineGeometry.Hit?) -> Void = { _ in }
-        var beginHandle: (TimelineGeometry.HandleTarget, [TimeInterval]) -> Void = { _, _ in }
-        /// The edge moved by these edited seconds; returns the bubble, the content's shift and the time it stuck to, if any.
-        var moveHandle: (TimeInterval) -> (label: String, compensation: TimeInterval, snap: TimeInterval?) = { _ in ("", 0, nil) }
-        var endHandle: () -> Void = {}
-        /// A clip held still: Reorder opens (CapCut's long-press).
-        var holdClip: (UUID) -> Void = { _ in }
-        var zoom: (CGFloat) -> Void = { _ in }
-        /// VoiceOver.
-        var nudge: (TimeInterval) -> Void = { _ in }
-        var selectClipAtPlayhead: () -> Void = {}
-        /// VoiceOver: the transition of the cut nearest to the playhead.
-        var pickNearestCut: () -> Void = {}
-        /// VoiceOver: the playhead to the next cut (true) or the one before.
-        var jumpToCut: (Bool) -> Void = { _ in }
-        var accessibilityValue: () -> String = { "" }
-        /// A finger dragging the timeline up or down, or ▾ settling: how far out every track is (nil once it rests).
-        var reveal: (CGFloat?) -> Void = { _ in }
-        /// Every track out, or the current one alone: a drag let go, or ▾ (the timeline then settles there by itself).
-        var expandTracks: (Bool) -> Void = { _ in }
-    }
-
     var actions = Actions()
     /// What the timeline grows by from the current track alone to every track out (`EditorLayout`): how far a finger drags it
     /// for every track to come out.
@@ -103,6 +78,11 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
     private var touchDown: CGPoint?
     private var pinchStart: (zoom: CGFloat, time: TimeInterval)?
     private var zoom: CGFloat = 1
+    /// A Mac mouse's wheel, which scrubs (`wheelScrubbed`), and where the content was when it began.
+    private var wheelScrub: UIPanGestureRecognizer?
+    private var wheelStartX: CGFloat = 0
+    /// A right-click on a clip (a Mac's mouse, an iPad's pointer) picks it and offers Split, Duplicate and Delete.
+    private var clipMenu: TimelineClipMenu?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -190,6 +170,20 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
         zoomScroll.delegate = self
         addGestureRecognizer(zoomScroll)
         scrollView.panGestureRecognizer.require(toFail: zoomScroll)
+
+        // A mouse wheel on a Mac (Cue runs there as an iPad app) scrubs; a trackpad stays the scroll view's.
+        if ProcessInfo.processInfo.isiOSAppOnMac {
+            let wheel = UIPanGestureRecognizer(target: self, action: #selector(wheelScrubbed(_:)))
+            wheel.allowedScrollTypesMask = .discrete
+            wheel.allowedTouchTypes = []
+            wheel.delegate = self
+            addGestureRecognizer(wheel)
+            scrollView.panGestureRecognizer.require(toFail: wheel)
+            wheelScrub = wheel
+        }
+        clipMenu = TimelineClipMenu(on: scrollView) { [weak self] in self?.pickClip(at: $0) } perform: { [weak self] in
+            self?.actions.clipAction($0, $1)
+        }
 
         isAccessibilityElement = true
         accessibilityTraits = .adjustable
@@ -300,10 +294,11 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
         setOffset(for: time)
     }
 
-    /// A finger is dragging the content, or it still glides.
+    /// A finger is dragging the content, or it still glides, or a Mac's wheel turns.
     private var isContentMoving: Bool {
         let pan = scrollView.panGestureRecognizer.state
-        return pan == .began || pan == .changed || scrollView.isDragging || scrollView.isDecelerating
+        let wheel = wheelScrub?.state
+        return pan == .began || pan == .changed || scrollView.isDragging || scrollView.isDecelerating || wheel == .began || wheel == .changed
     }
 
     // MARK: - Layout
@@ -680,6 +675,9 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
             guard let point = touchDown, let geometry, touchDownOnScreen.map(isOverRuler(_:)) != true else { return false }
             return geometry.dragTarget(at: point) != nil
         }
+        if pan === wheelScrub {
+            return geometry != nil && !pan.modifierFlags.contains(.control) && !pan.modifierFlags.contains(.command)
+        }
         if pan.allowedTouchTypes.isEmpty {
             return pan.modifierFlags.contains(.control) || pan.modifierFlags.contains(.command)
         }
@@ -780,6 +778,16 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
         actions.holdClip(id)
     }
 
+    /// The clip under a right-click (a point in the scroll view), picked as a click would pick it; nil on a handle, on the ruler
+    /// over the tracks, or off a clip.
+    private func pickClip(at point: CGPoint) -> UUID? {
+        guard let geometry, handle == nil, !isOverRuler(scrollView.convert(point, to: self)) else { return nil }
+        let inContent = scrollView.convert(point, to: content)
+        guard geometry.handle(at: inContent) == nil, case .clip(let id)? = geometry.hit(at: inContent) else { return nil }
+        actions.tap(.clip(id))
+        return id
+    }
+
     @objc private func pinched(_ recognizer: UIPinchGestureRecognizer) {
         switch recognizer.state {
         case .began:
@@ -803,6 +811,29 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
             setZoom(start.zoom * exp(-recognizer.translation(in: self).y * 0.01), keeping: start.time)
         default:
             pinchStart = nil
+        }
+    }
+
+    /// A Mac mouse's wheel only turns up and down, and time runs across: each step moves the content across as a finger's drag
+    /// would, so the playhead scrubs (`scrollViewDidScroll`), down going forward as down goes further in a list. The scrub ends
+    /// with the wheel.
+    @objc private func wheelScrubbed(_ recognizer: UIPanGestureRecognizer) {
+        switch recognizer.state {
+        case .began:
+            stopTrackScroll()
+            scrollView.setContentOffset(scrollView.contentOffset, animated: false)
+            isScrubbing = true
+            hasScrubbed = false
+            wheelStartX = scrollView.contentOffset.x
+            dragStartX = wheelStartX
+            lastSnap = nil
+        case .changed:
+            guard let geometry else { return }
+            let step = recognizer.translation(in: self)
+            let x = wheelStartX - step.y - step.x
+            scrollView.contentOffset.x = min(max(x, offset(for: 0)), offset(for: geometry.input.duration))
+        default:
+            endScrub()
         }
     }
 

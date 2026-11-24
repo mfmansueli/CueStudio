@@ -15,6 +15,7 @@ nonisolated enum AudioRoute {
 
     /// Records video with sound. Bluetooth HFP lets AirPods and Bluetooth mics show up as inputs.
     static func configureForCapture() throws {
+        AudioSessionRelease.shared.claim()
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.playAndRecord, mode: .videoRecording, options: [.allowBluetoothHFP, .defaultToSpeaker])
         allowHapticsDuringRecording(true)
@@ -76,6 +77,12 @@ nonisolated enum AudioRoute {
     }
 
     private static func option(for port: AVAudioSessionPortDescription) -> MicrophoneOption {
-        MicrophoneOption(id: port.uid, name: port.portType == .builtInMic ? String(localized: "iPhone") : port.portName, port: port.portType)
+        MicrophoneOption(id: port.uid, name: port.portType == .builtInMic ? builtInName() : port.portName, port: port.portType)
+    }
+
+    /// The built-in mic is named for the device: "iPhone" or "iPad" (the catalog's device variant), and "Mac" where Cue runs as an iPad
+    /// app on a Mac, which picks the iPad variant and would read "IPAD" on the recorder's chip. "Mac" is Apple's name in every language.
+    static func builtInName(onMac: Bool = ProcessInfo.processInfo.isiOSAppOnMac) -> String {
+        onMac ? "Mac" : String(localized: "iPhone")
     }
 }

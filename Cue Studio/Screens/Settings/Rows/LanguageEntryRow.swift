@@ -27,14 +27,15 @@ struct LanguageEntryRow: View {
     private var content: some View {
         switch entry {
         case .appLanguage:
+            // Cue's own page (Settings › Cue › Language), which a Mac doesn't have: the row isn't there (`SettingsEntry.isOffered`).
             Button {
-                openURL.openAppSettings()
+                if let page = AppSettingsLink.appPage { openURL(page) }
             } label: {
                 HStack(spacing: 12) {
                     Text(entry.title).foregroundStyle(Palette.ink)
                     Spacer(minLength: 8)
                     Text(languages.appLanguage == nil ? String(localized: "iPhone Language") : languages.interfaceDisplayName).foregroundStyle(Palette.ink2)
-                    Image(systemName: "chevron.forward").cueFont(.footnote, weight: .semibold).foregroundStyle(Palette.ink3)
+                    Image(systemName: "chevron.forward").cueFont(.footnote, weight: .semibold).foregroundStyle(Palette.ink3).accessibilityHidden(true)
                 }
                 .frame(minHeight: Metrics.listRowContent)
                 .contentShape(Rectangle())
@@ -82,6 +83,7 @@ struct LanguageEntryRow: View {
                 Spacer(minLength: 8)
                 Text(verbatim: selection?.nativeName ?? automatic).foregroundStyle(Palette.ink2)
                 Image(systemName: "chevron.up.chevron.down").cueFont(.footnote, weight: .semibold).foregroundStyle(Palette.ink3)
+                    .accessibilityHidden(true)
             }
             .frame(minHeight: Metrics.listRowContent)
             .contentShape(Rectangle())

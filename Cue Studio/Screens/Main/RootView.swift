@@ -12,6 +12,8 @@ struct RootView: View {
     let services: AppServices
     /// A pairing code from a link, until it can be used (`handleRemoteLink`).
     @State private var pendingRemoteCode: String?
+    /// A document opened in Cue from Files or another app, waiting for the first flight, the camera, the remote and any sheet to be over.
+    @State private var pendingDocument: URL?
 
     @Environment(\.scenePhase) private var scenePhase
 
@@ -33,7 +35,11 @@ struct RootView: View {
             // Navigation lives in PresentationService, so the creator stays where they were.
             .id(languages.interfaceLanguage)
             // Inside the environment: the host reads ToastService from it.
-            .toastHost()
+            // On an iPad the tab bar is at the top: the toast comes in below it.
+            .toastHost(belowTopTabs: true)
+            .measuresWindow()
+            // The menu bar's app commands (`CueCommands`), once the first flight is over.
+            .focusedSceneValue(services.onboarding.isActive ? nil : services.presentation)
             .environment(services)
             .environment(\.locale, languages.interfaceLocale)
             // Dark only: the night is the identity.
@@ -81,18 +87,29 @@ struct RootView: View {
                 handleNotificationTaps()
                 handleIntent()
                 handleRemoteLink()
+                handleDocument()
             }
             .onChange(of: services.presentation.prompter == nil) {
                 handleNotificationTaps()
                 handleIntent()
                 handleRemoteLink()
+                handleDocument()
             }
-            .onChange(of: services.presentation.showsRemoteController) { handleIntent() }
+            .onChange(of: services.presentation.showsRemoteController) {
+                handleIntent()
+                handleDocument()
+            }
+            .onChange(of: services.presentation.sheet == nil) { handleDocument() }
             .modifier(NotificationTriggers(services: services, onActive: handleNotificationTaps))
             // A remote pairing code scanned with the Camera on this device.
             .onOpenURL { url in
                 // TikTok's Share Kit answers through a universal link.
                 if services.sharing.handleCallback(url) { return }
+                if url.isFileURL {
+                    pendingDocument = url
+                    handleDocument()
+                    return
+                }
                 guard let code = RemotePairing.code(from: url) else { return }
                 pendingRemoteCode = code
                 handleRemoteLink()
@@ -163,6 +180,16 @@ struct RootView: View {
         if services.remote.role == .teleprompter, services.remote.code == code { return }
         guard services.remote.join(code: code) else { return }
         presentation.openRemoteController()
+    }
+
+    /// The document opened in Cue goes into "Import" to review, as if picked in Files there; into the import sheet already open, at once.
+    private func handleDocument() {
+        let presentation = services.presentation
+        guard let url = pendingDocument, !services.onboarding.isActive, presentation.prompter == nil, !presentation.showsRemoteController,
+              presentation.sheet == nil || presentation.sheet == .importScript else { return }
+        pendingDocument = nil
+        services.importer.hold(.opened(url))
+        presentation.present(.importScript)
     }
 
     private func handleIntent() {

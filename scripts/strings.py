@@ -33,6 +33,9 @@ gives the English forms (the key is the English "other"):
 A language with one form (Japanese, Chinese, Korean, Thai, Vietnamese, Indonesian) takes a plain string. Every form keeps
 the key's placeholders.
 
+A string that names the device varies by device, the way Xcode's "Vary by Device" writes it: each language (and "en") gives
+{"__device__": {"ipad": "… this iPad …", "other": "… this iPhone …"}} (a Mac shows the iPad's).
+
 A key that isn't its English text (one English word with two meanings gets a key per meaning, LOCALIZATION.md §2: the code
 asks `LocalizedStringResource("step.next", defaultValue: "Next")`) gives its English as "en"; the translations keep the
 English's placeholders:
@@ -140,13 +143,6 @@ PLURAL_CATEGORIES.update({variant: PLURAL_CATEGORIES[base] for variant, base in 
 
 def unit(value):
     return {"stringUnit": {"state": "translated", "value": value}}
-
-
-def localization(value):
-    """A language's entry: a plain value, or its plural forms as Xcode writes them (categories in sorted order)."""
-    if isinstance(value, str):
-        return unit(value)
-    return {"variations": {"plural": {category: unit(form) for category, form in sorted(value.items())}}}
 
 
 def check_value(key, language, value, problems):
@@ -329,7 +325,7 @@ def add(name, json_path):
         for language, value in values.items():
             if language in ("comment", source) and isinstance(value, str):
                 continue
-            check_value(english or key, language, value, problems)
+            check_any(english or key, language, value, problems)
     # A regional variant takes its base's text unless the JSON gives its own (kept in its file with the base it was
     # written against); a key whose base changes or says one of the file's words needs it, and a file that "requires" the
     # variant (pt-PT) needs it for every key. en-GB's base is the source language: the key, or the JSON's "en".
@@ -383,9 +379,9 @@ def add(name, json_path):
         # A language the JSON leaves out keeps what the catalog had (the source language's own value, for one).
         localizations = dict(entry.get("localizations", {}))
         for language in wanted:
-            localizations[language] = localization(values[language])
+            localizations[language] = xcode(values[language])
         if values.get(source):
-            localizations[source] = localization(values[source])
+            localizations[source] = xcode(values[source])
         updated["localizations"] = dict(sorted(localizations.items()))
         entry.clear()
         entry.update(sorted(updated.items()))

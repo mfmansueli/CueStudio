@@ -32,7 +32,7 @@ final class CueUniverseScreenshotTests: XCTestCase {
 
     func testPersonalizeAndPrompterSettings() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestSky", "serene"])
-        app.cueTabBar.buttons["Settings"].tap()
+        app.cueTabs["Settings"].tap()
         XCTAssertTrue(app.element("settings.recording").exists(within: 10))
         capture(app, "settings-1-home")
         var personalize = app.element("settings.personalize")

@@ -294,7 +294,7 @@ struct ShareFlowTests {
         let operation = try #require(scenario.queues.queue(forTake: scenario.take.id)?.operationID)
         let counted = scenario.ledger.operation(id: operation)?.deliveries.count
         let share = ActivityShare(operationID: operation, url: URL(filePath: "/tmp/x.mov"), destination: .tiktok)
-        scenario.review.activityFinished(.wentToAnotherApp, for: share)
+        scenario.review.activityFinished(.wentToAnotherApp(activityType: nil), for: share)
         await Wait.until { scenario.flow.step == .confirm(.tiktok) }
         #expect(scenario.flow.step == .confirm(.tiktok))
         #expect(scenario.ledger.operation(id: operation)?.deliveries.count == counted, "opening an app isn't a delivery")
@@ -310,7 +310,7 @@ struct ShareFlowTests {
         #expect(scenario.flow.step == .step(.reels))
         let operation = try #require(scenario.queues.queue(forTake: scenario.take.id)?.operationID)
         let share = ActivityShare(operationID: operation, url: URL(filePath: "/tmp/x.mov"), destination: .reels)
-        scenario.review.activityFinished(.wentToAnotherApp, for: share)
+        scenario.review.activityFinished(.wentToAnotherApp(activityType: nil), for: share)
         await Wait.until { scenario.flow.step == .confirm(.reels) }
         #expect(scenario.flow.step == .confirm(.reels))
         #expect(scenario.ledger.operation(id: operation)?.deliveries.contains(.activity(type: nil)) == true)

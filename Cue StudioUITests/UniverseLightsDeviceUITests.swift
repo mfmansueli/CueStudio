@@ -45,7 +45,7 @@ final class UniverseLightsDeviceUITests: XCTestCase {
     }
 
     private func openProfileCard(_ app: XCUIApplication) -> XCUIElement {
-        let tab = app.cueTabBar.buttons["Profile"]
+        let tab = app.cueTabs["Profile"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
         let card = app.descendants(matching: .any)["profile.universeLink"].firstMatch

@@ -69,4 +69,34 @@ struct TextWindowResizeTests {
         #expect(big.height >= 3 * 70)
         #expect(big.lines >= 3)
     }
+
+    // MARK: - Beside the lens
+
+    @Test func besideALensOnTheRightOnlyTheLeftCornerMoves() {
+        // 100 pt to the left widens the window by 100 pt on a 1032 pt iPad: once, not twice.
+        let result = TextWindowResize(
+            startWidth: 0.45, startHeight: 300, translation: CGSize(width: -100, height: 0), screenWidth: 1032, lineHeight: line, lensSide: .right
+        )
+        #expect(abs(result.width - (0.45 + 100.0 / 1032)) < 0.001)
+        let left = TextWindowResize(
+            startWidth: 0.45, startHeight: 300, translation: CGSize(width: 100, height: 0), screenWidth: 1032, lineHeight: line, lensSide: .left
+        )
+        #expect(abs(left.width - (0.45 + 100.0 / 1032)) < 0.001)
+    }
+
+    @Test func besideALensTheWindowStopsAtSixtyPercentAndOnAWideScreenAt360Points() {
+        let wide = TextWindowResize(
+            startWidth: 0.5, startHeight: 300, translation: CGSize(width: -900, height: 0), screenWidth: 1032, lineHeight: line, lensSide: .right
+        )
+        #expect(wide.width == PrompterSettings.sideLensMaximumWidth)
+        let narrow = TextWindowResize(
+            startWidth: 0.5, startHeight: 300, translation: CGSize(width: 900, height: 0), screenWidth: 1032, lineHeight: line, lensSide: .right
+        )
+        #expect(abs(narrow.width - 360.0 / 1032) < 0.0001)
+        // No snap outside the range: 0.75 isn't offered beside the lens.
+        let near = TextWindowResize(
+            startWidth: 0.6, startHeight: 300, translation: CGSize(width: -150, height: 0), screenWidth: 1032, lineHeight: line, lensSide: .right
+        )
+        #expect(near.width == 0.6)
+    }
 }

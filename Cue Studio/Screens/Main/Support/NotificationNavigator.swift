@@ -95,7 +95,7 @@ struct NotificationNavigator {
             services.shareQueue.queue(forTake: takeID).map { queue in network.map { waiting(queue).contains($0) } ?? !waiting(queue).isEmpty } ?? false
         case .logbook(let entryID): entryID.map { id in services.logbook.waiting.contains { $0.id == id } } ?? true
         case .suggestedIdea(let key): services.ideaSuggestions.idea(forKey: key) != nil
-        case .ideas, .voiceSetup, .importWriting: services.aiStatus.isAvailable
+        case .ideas, .voiceSetup, .importWriting: opensWriting(destination)
         default: true
         }
     }
@@ -135,10 +135,22 @@ struct NotificationNavigator {
         services.ideaDraft.length = idea.length
     }
 
-    /// Ideas, My Cue Voice and Import my writing need Apple Intelligence; without it, Scripts opens and says why.
+    /// Whether a writing place can open now: Find inspiration always (its starters and Ultra AI's button need no Apple Intelligence); My Cue
+    /// Voice's questions where something uses the voice or Ultra AI invites (as the page itself, `AIReach.voiceNeedsApple`); Import my writing
+    /// only with Apple Intelligence (it reads the writing on this device, §57).
+    private func opensWriting(_ destination: NotificationDestination) -> Bool {
+        let reach = AIReach(aiStatus: services.aiStatus, ultra: services.ultra, starter: services.starter)
+        switch destination {
+        case .ideas: return true
+        case .voiceSetup: return !reach.voiceNeedsApple
+        default: return reach.apple
+        }
+    }
+
+    /// Ideas, My Cue Voice and Import my writing, where they can open (`opensWriting`); otherwise Scripts opens and says why.
     private func openWriting(_ destination: NotificationDestination) {
         presentation.selectedTab = .scripts
-        guard services.aiStatus.isAvailable else {
+        guard opensWriting(destination) else {
             presentation.scriptsPath = []
             // The real reason: Cue's switch, the iPhone, the iOS switch or a model getting ready.
             let reason = services.writer.drafting(in: []).reason ?? String(localized: "Apple Intelligence isn’t available on this iPhone right now")

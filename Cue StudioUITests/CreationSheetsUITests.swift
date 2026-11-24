@@ -30,7 +30,7 @@ final class CreationSheetsUITests: XCTestCase {
     /// From Start recording, "New script" is that sheet and doesn't offer recording without a script again.
     func testNewScriptFromStartRecordingDoesNotRepeatFreestyle() {
         let app = CueApp.launch(seeded: true)
-        app.cueTabBar.buttons.element(boundBy: 2).tap()
+        app.cueTabs.element(boundBy: 2).tap()
         let newScript = app.element("startRecording.newScript")
         XCTAssertTrue(newScript.exists(within: 5))
         newScript.tap()
@@ -148,6 +148,47 @@ final class CreationSheetsUITests: XCTestCase {
         XCTAssertTrue(delete.exists(within: 5))
         delete.tap()
         XCTAssertTrue(app.element("logbook.empty").exists(within: 5))
+    }
+
+    // MARK: - Ultra AI where Apple Intelligence can't run
+
+    /// The launch of a device that can't run Apple Intelligence, Ultra AI allowed and picked on the dock's chip (DESIGN_PROJECT §57).
+    private func launchWithUltraWhereAppleCantRun() -> XCUIApplication {
+        let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestAIUnavailable", "device", "-uiTestUltra", "-uiTestUltraAllowed"])
+        let chip = app.buttons["ideaCard.writerChip"]
+        XCTAssertTrue(chip.exists(within: 15), "No writer chip where Ultra AI is offered")
+        chip.tap()
+        let option = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ultra AI")).firstMatch
+        XCTAssertTrue(option.exists(within: 5), "The writer menu has no Ultra AI")
+        option.tap()
+        XCTAssertTrue(chip.matches(NSPredicate(format: "label CONTAINS %@", "Ultra AI"), within: 5), "Ultra AI isn't the writer")
+        return app
+    }
+
+    /// With Ultra AI the writer, the Logbook's idea is written (✦ Write, Ultra AI's page), not opened as a blank draft.
+    func testWithUltraAIChosenWhereAppleIntelligenceCantRunTheLogbookWrites() {
+        let app = launchWithUltraWhereAppleCantRun()
+        app.buttons["scripts.logbookButton"].tap()
+        let field = app.element("logbook.field")
+        XCTAssertTrue(field.exists(within: 5))
+        field.tap()
+        field.typeText("A day in my studio\n")
+        let write = app.buttons["logbook.write"].firstMatch
+        XCTAssertTrue(write.exists(within: 5))
+        XCTAssertFalse(write.label.contains("Write it"), "The Logbook offers to write it by hand: \(write.label)")
+        write.tap()
+        let editor = app.element("page.editor")
+        XCTAssertTrue(editor.matches(NSPredicate(format: "value CONTAINS %@", "Ultra polished opening"), within: 30), "Ultra AI didn't write the idea")
+    }
+
+    /// With Ultra AI the writer, "+" offers "Let Cue draft it", which leaves the creator on the dock's field.
+    func testWithUltraAIChosenWhereAppleIntelligenceCantRunNewScriptOffersLetCueDraftIt() {
+        let app = launchWithUltraWhereAppleCantRun()
+        app.buttons["scripts.newButton"].tap()
+        let letCue = app.element("newScript.letCue")
+        XCTAssertTrue(letCue.exists(within: 5), "\"Let Cue draft it\" is hidden while Ultra AI writes")
+        letCue.tap()
+        XCTAssertTrue(app.element("ideaCard.field").exists(within: 5))
     }
 
     // MARK: - Helpers

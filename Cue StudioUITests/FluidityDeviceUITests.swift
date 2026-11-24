@@ -193,7 +193,7 @@ final class FluidityDeviceUITests: XCTestCase {
     private func tab(_ app: XCUIApplication, _ name: String) {
         let index = ["Scripts", "Takes", "Record", "Profile", "Settings"].firstIndex(of: name) ?? 0
         XCTAssertTrue(app.cueTabBar.exists(within: 20), "No tab bar")
-        let button = app.cueTabBar.buttons.element(boundBy: index)
+        let button = app.cueTabs.element(boundBy: index)
         XCTAssertTrue(button.exists(within: 5), "No \(name) tab")
         button.tap()
     }

@@ -21,6 +21,9 @@
 #                                    MediaLibraryStoreTests, TextEffectDeviceTests, UltraDeviceTests, UltraCostDeviceTests, IdeaLibraryDeviceTests,
 #                                    ScriptToolsQualityDeviceTests)
 #   scripts/test.sh device-ui <class>  a UI test class (or Class/test) on that iPhone (opt-in classes skip without their flag)
+#   scripts/test.sh device-smoke     the UISmoke plan on the iPhone or iPad named by CUE_DEVICE: every flow in memory, the device's own
+#                                    takes, scripts and settings untouched (an iPad, or a device without Apple Intelligence, sees what the
+#                                    Simulator doesn't)
 #
 # After the mode: --no-build reuses the last build; --repeat N runs until a failure, at most N times (for flaky tests);
 # --parallel N spreads the test classes over N simulator clones (ui and full use 2 unless given; --parallel 1 runs one at a time);
@@ -150,6 +153,21 @@ case "$mode" in
         fi
         # A new iPhone in the team (the app's profile has it) still needs the test runner's wildcard profile made again.
         extra+=(-only-testing:"Cue StudioTests/${ids[0]}" -allowProvisioningUpdates)
+        ;;
+    device-smoke)
+        [ ${#ids[@]} -eq 0 ] || usage
+        if [ -z "${CUE_DEVICE:-}" ]; then
+            echo "Set CUE_DEVICE to the device's name or id (xcrun devicectl list devices)." >&2
+            exit 64
+        fi
+        require_unlocked
+        if [[ "$CUE_DEVICE" =~ ^[0-9A-Fa-f-]{20,}$ ]]; then
+            destination="platform=iOS,id=$CUE_DEVICE"
+        else
+            destination="platform=iOS,name=$CUE_DEVICE"
+        fi
+        plan=(-testPlan UISmoke)
+        extra+=(-allowProvisioningUpdates)
         ;;
     device-ui)
         # A UI test class (or one test) on a real iPhone, e.g. RealTakeWorkflowUITests (opt-in through its own TEST_RUNNER_ flag).

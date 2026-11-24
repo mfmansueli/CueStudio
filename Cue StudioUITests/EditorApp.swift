@@ -28,8 +28,8 @@ enum EditorApp {
         )
         // Takes is the second tab; its label is "Takes" only in some languages (`-uiTestAppLanguage`).
         XCTAssertTrue(app.cueTabBar.exists(within: 15))
-        let named = app.cueTabBar.buttons["Takes"]
-        let tab = named.exists ? named : app.cueTabBar.buttons.element(boundBy: 1)
+        let named = app.cueTabs["Takes"]
+        let tab = named.exists ? named : app.cueTabs.element(boundBy: 1)
         XCTAssertTrue(tab.exists(within: 5))
         tab.tap()
         let row = app.takeRow()

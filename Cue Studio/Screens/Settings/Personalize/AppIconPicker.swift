@@ -34,7 +34,7 @@ struct AppIconPicker: View {
             shape: RoundedRectangle(cornerRadius: AppIconArt.radius(for: Self.size) + 4, style: .continuous), reduceMotion: reduceMotion
         )
         .animation(reduceMotion ? CueMotion.fade : .spring(duration: 0.4, bounce: 0.12), value: appIcon.current)
-        .fullScreenCover(item: $paywall) { PaywallView(context: $0) }
+        .cueFullScreenCover(item: $paywall) { PaywallView(context: $0) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("settings.appIcon")
         // Five icons share one row: past the largest standard size their names no longer fit a fifth of it.
@@ -85,7 +85,11 @@ struct AppIconPicker: View {
         .buttonStyle(.cuePress)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(icon.title))
-        .accessibilityValue(Text(isUnlocked ? "" : String(localized: "Unlocks at \(icon.milestone) videos shared")))
+        // What the note under it says: when it opens, and that it is Pro's.
+        .accessibilityValue(Text(verbatim: [
+            isUnlocked ? nil : String(localized: "Unlocks at \(icon.milestone) videos shared"),
+            icon.needsPro && !store.tier.isPro ? String(localized: "Pro") : nil,
+        ].compactMap(\.self).joined(separator: ", ")))
         .accessibilityAddTraits(isCurrent ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier("settings.appIcon.\(icon.rawValue)")
     }

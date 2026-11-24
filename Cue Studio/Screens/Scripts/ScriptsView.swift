@@ -21,8 +21,11 @@ struct ScriptsView: View {
     @Environment(ScriptStarter.self) private var starter
     @Environment(LogbookService.self) private var logbook
     @Environment(ToastService.self) private var toast
+    @Environment(DocumentImportService.self) private var importer
     @Environment(FirstVoyageService.self) private var voyage
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
     @Environment(\.scenePhase) private var scenePhase
 
     /// Goes up when Apple Intelligence may have changed outside Cue (back to the front, or a model getting ready): the dock asks again.
@@ -73,6 +76,13 @@ struct ScriptsView: View {
             .blur(radius: isDockEditing ? 3 : 0)
             .animation(reduceMotion ? .easeOut(duration: 0.15) : CueMotion.dockDim, value: isDockEditing)
             .overlay { if isDockEditing { Color.clear.contentShape(Rectangle()).onTapGesture { endEditing() } } }
+            // A document dragged in (from Files or the Finder beside Cue) opens in "Import" to review, as if picked in Files there.
+            .dropHighlight(for: DroppedDocument.self, isEnabled: presentation.isAtTabs && !viewModel.isSelecting) { documents in
+                guard let first = documents.first else { return }
+                documents.dropFirst().forEach { $0.discard() }
+                importer.hold(.dropped(first))
+                presentation.present(.importScript)
+            }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 // Selecting has the screen to itself (its bar takes the dock's place). The search keeps the dock: its field is at the top of
                 // the list (the owner's call, 6/10/2026).
@@ -113,6 +123,10 @@ struct ScriptsView: View {
                 try? await Task.sleep(for: .seconds(30))
                 if !Task.isCancelled { availabilityCheck += 1 }
             }
+            // Find with no list to search (the empty Scripts): nothing to open, and nothing left waiting for a list to come.
+            .onChange(of: presentation.wantsScriptsSearch, initial: true) { _, wants in
+                if wants, emptyState != .list { presentation.wantsScriptsSearch = false }
+            }
             .navigationTitle("Scripts")
             .toolbarTitleDisplayMode(.inlineLarge)
             .toolbar { toolbarItems }
@@ -121,7 +135,7 @@ struct ScriptsView: View {
                 Button("Cancel", role: .cancel) {}
                 Button("Create") { viewModel.confirmNewFolder() }
             }
-            .sheet(item: $viewModel.shareTarget) { script in
+            .cueSheet(item: $viewModel.shareTarget) { script in
                 ActivityView(items: [script.shareText])
                     .presentationDetents([.medium, .large])
             }
@@ -320,12 +334,15 @@ struct ScriptsView: View {
                     end: geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom - geometry.containerSize.height
                 )
             } action: { _, position in
-                foldDock(dockFold.update(position, isEditing: isDockEditing))
+                foldDock(dockFold.update(position, isEditing: isDockEditing, assistiveTechnology: voiceOver || switchControl))
             }
             .onScrollPhaseChange { _, phase in dockFold.phase = "\(phase)" }
             .foldsFilterFan($filterFan)
             .onChange(of: isDockEditing) { _, editing in
                 if editing { foldDock(dockFold.unfold()) }
+            }
+            .onChange(of: voiceOver || switchControl) { _, assisted in
+                if assisted { foldDock(dockFold.unfold()) }
             }
             .safeAreaInset(edge: .bottom) {
                 if viewModel.isSelecting {
@@ -350,6 +367,12 @@ struct ScriptsView: View {
                 if open { withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) { proxy.scrollTo(Self.listTop, anchor: .top) } }
             }
             .onChange(of: isSearchFocused) { closeSearchIfDone() }
+            // Find in the iPad's menu bar (⌘F): the magnifier's search, with the keyboard.
+            .onChange(of: presentation.wantsScriptsSearch, initial: true) { _, wants in
+                guard wants else { return }
+                presentation.wantsScriptsSearch = false
+                openSearch()
+            }
             .onChange(of: viewModel.query) { closeSearchIfDone() }
         }
     }
@@ -408,7 +431,7 @@ struct ScriptsView: View {
             }
         }
         // More (from the swipe): every action in a menu-like popover on this row. What opens something else waits until it is gone.
-        .popover(
+        .cuePopover(
             isPresented: Binding(
                 get: { viewModel.actionsTarget?.id == script.id },
                 set: { if !$0 { viewModel.actionsTarget = nil } }

@@ -114,7 +114,7 @@ final class AudioMixUITests: XCTestCase {
         let add = app.buttons["tts.add"]
         XCTAssertTrue(add.isEnabled, "Add stays off with text and a voice")
         EditorApp.capture(app, "audio-text-to-speech")
-        add.tap()
+        add.tapAfterTyping()
         XCTAssertTrue(text.isGone(within: 60), "The voice-over wasn't made")
         XCTAssertTrue(EditorApp.toastSays(app, "Voice-over added", timeout: 5))
         XCTAssertTrue(app.buttons["edit.toolbar.editSpoken"].exists(within: 5), "The new voice-over isn't picked with Edit text")

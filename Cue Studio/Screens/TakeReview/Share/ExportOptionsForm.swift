@@ -60,7 +60,7 @@ struct ExportOptionsForm: View {
         } message: {
             Text("Without Pro, this video exports in 1080p. Your recording and edit stay as they are.")
         }
-        .fullScreenCover(isPresented: $showsPro) {
+        .cueFullScreenCover(isPresented: $showsPro) {
             PaywallView(context: .profile) { review.fourKProPurchased() }
         }
     }

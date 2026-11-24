@@ -3,7 +3,6 @@
 //  Cue Studio
 //
 
-import StoreKit
 import SwiftUI
 
 /// 9.1 · Profile, on the night sky (owner's redesign, 21/10/2026, kept short): who this is (Edit in the card), "Your universe" live, "My Cue
@@ -78,14 +77,14 @@ struct ProfileView: View {
         .navigationTitle("Profile")
         .toolbarTitleDisplayMode(.inlineLarge)
         .task { await store.loadProducts() }
-        .sheet(isPresented: $showsEditProfile) { EditProfileSheet() }
-        .sheet(isPresented: $showsVoicePreview) { VoicePreviewSheet() }
-        .sheet(isPresented: $showsInvites) { InviteFriendsSheet(place: .profile) }
-        .sheet(item: $voiceSetup) { setup in
+        .cueSheet(isPresented: $showsEditProfile) { EditProfileSheet() }
+        .cueSheet(isPresented: $showsVoicePreview) { VoicePreviewSheet() }
+        .cueSheet(isPresented: $showsInvites) { InviteFriendsSheet(place: .profile) }
+        .cueSheet(item: $voiceSetup) { setup in
             VoiceSetupSheet(mode: setup.mode, profile: profile.profile, startAt: setup.startAt)
         }
-        .fullScreenCover(item: $paywall) { PaywallView(context: $0) }
-        .manageSubscriptionsSheet(isPresented: $showsManageSubscriptions)
+        .cueFullScreenCover(item: $paywall) { PaywallView(context: $0) }
+        .cueManageSubscriptions(isPresented: $showsManageSubscriptions)
     }
 }
 

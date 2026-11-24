@@ -135,7 +135,7 @@ struct NewScriptSheet: View {
 
 #if DEBUG
 #Preview {
-    Color.black.sheet(isPresented: .constant(true)) {
+    Color.black.cueSheet(isPresented: .constant(true)) {
         NewScriptSheet(mode: .new, onWrite: {}, onImport: {})
     }
 }

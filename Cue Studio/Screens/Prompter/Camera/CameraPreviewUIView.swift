@@ -18,6 +18,8 @@ final class CameraPreviewUIView: UIView {
 
     /// Reports the angle recordings must use to come out upright.
     var onCaptureRotationChange: ((CGFloat) -> Void)?
+    /// Reports the angle the preview turns the image by (90° upright, 0° or 180° in landscape): how the image lies on screen.
+    var onPreviewRotationChange: ((CGFloat) -> Void)?
     /// Reports where the camera image sits, in window coordinates.
     var onVideoRectChange: ((CGRect) -> Void)?
 
@@ -76,6 +78,7 @@ final class CameraPreviewUIView: UIView {
                 Task { @MainActor in
                     guard let connection = self?.previewLayer.connection, connection.isVideoRotationAngleSupported(angle) else { return }
                     connection.videoRotationAngle = angle
+                    self?.onPreviewRotationChange?(angle)
                     self?.reportVideoRect()
                 }
             },

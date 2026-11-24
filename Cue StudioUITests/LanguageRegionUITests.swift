@@ -110,21 +110,21 @@ final class LanguageRegionUITests: XCTestCase {
         XCTAssertTrue(row(app, "settings.appLanguage").label.contains("Português (Brasil)"))
         XCTAssertTrue(row(app, "settings.scriptLanguage").label.contains("Español (México)"))
         XCTAssertTrue(row(app, "settings.voiceFollowingLanguage").label.contains("English (United Kingdom)"))
-        XCTAssertTrue(app.cueTabBar.buttons["Roteiros"].exists)
-        XCTAssertTrue(app.cueTabBar.buttons["Ajustes"].exists)
+        XCTAssertTrue(app.cueTabs["Roteiros"].exists)
+        XCTAssertTrue(app.cueTabs["Ajustes"].exists)
     }
 
     /// Portugal's and Britain's interfaces speak their own words from the first screen: "Guiões" and "Definições", "Personalise".
     func testRegionalInterfacesUseTheirOwnWords() {
         let portugal = CueApp.launch(seeded: true, appLanguage: "pt-PT")
-        XCTAssertTrue(portugal.cueTabBar.buttons["Guiões"].exists(within: 15))
-        XCTAssertTrue(portugal.cueTabBar.buttons["Definições"].exists)
+        XCTAssertTrue(portugal.cueTabs["Guiões"].exists(within: 15))
+        XCTAssertTrue(portugal.cueTabs["Definições"].exists)
         openLanguageRegion(portugal)
         XCTAssertTrue(row(portugal, "settings.appLanguage").label.contains("Português (Portugal)"))
         portugal.terminate()
 
         let britain = CueApp.launch(seeded: true, appLanguage: "en-GB")
-        let settings = britain.cueTabBar.buttons["Settings"]
+        let settings = britain.cueTabs["Settings"]
         XCTAssertTrue(settings.exists(within: 15))
         settings.tap()
         let personalize = row(britain, "settings.personalize")
@@ -135,7 +135,7 @@ final class LanguageRegionUITests: XCTestCase {
     /// Cue in Japanese with English scripts: the scripts stay in English.
     func testJapaneseInterfaceKeepsEnglishScripts() {
         let app = CueApp.launch(seeded: true, appLanguage: "ja")
-        XCTAssertTrue(app.cueTabBar.buttons["台本"].exists(within: 15))
+        XCTAssertTrue(app.cueTabs["台本"].exists(within: 15))
         XCTAssertTrue(app.staticTexts[Self.sampleTitle].exists(within: 5))
     }
 
@@ -164,7 +164,7 @@ final class LanguageRegionUITests: XCTestCase {
 
         // The tab bar folds away while a list scrolls down: bring it back.
         app.swipeDown()
-        app.cueTabBar.buttons["Takes"].tap()
+        app.cueTabs["Takes"].tap()
         let row = app.takeRow()
         XCTAssertTrue(row.exists(within: 5))
         row.tap()
@@ -189,7 +189,7 @@ final class LanguageRegionUITests: XCTestCase {
 
     private func openLanguageRegion(_ app: XCUIApplication) {
         // Settings is the fifth tab in any language.
-        let settings = app.cueTabBar.buttons.element(boundBy: 4)
+        let settings = app.cueTabs.element(boundBy: 4)
         XCTAssertTrue(settings.exists(within: 15))
         settings.tap()
         let page = row(app, "settings.languageRegion")

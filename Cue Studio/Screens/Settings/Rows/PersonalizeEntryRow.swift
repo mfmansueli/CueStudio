@@ -39,13 +39,13 @@ struct PersonalizeEntryRow: View {
                     }
                     Spacer(minLength: 8)
                     Text("\(topicCount)").foregroundStyle(Palette.ink2)
-                    Image(systemName: "chevron.forward").cueFont(.footnote, weight: .semibold).foregroundStyle(Palette.ink3)
+                    Image(systemName: "chevron.forward").cueFont(.footnote, weight: .semibold).foregroundStyle(Palette.ink3).accessibilityHidden(true)
                 }
                 .frame(minHeight: Metrics.listRowContent)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .sheet(isPresented: $showsTopics) {
+            .cueSheet(isPresented: $showsTopics) {
                 VoiceEditorSheet(field: .topics)
             }
         case .autoTag:

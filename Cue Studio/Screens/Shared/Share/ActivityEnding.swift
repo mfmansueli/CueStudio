@@ -78,14 +78,14 @@ final class ActivityEnding {
     private func closeSheetThenFinish() {
         guard !finished, !closing else { return }
         guard let presenter = controller?.presentingViewController, presenter.presentedViewController != nil else {
-            return finish(.wentToAnotherApp)
+            return finish(.wentToAnotherApp(activityType: nil))
         }
         closing = true
         // Held until the sheet is gone: SwiftUI lets go of the coordinator as its sheet leaves.
         presenter.dismiss(animated: true) { [self] in
             MainActor.assumeIsolated {
                 closing = false
-                finish(.wentToAnotherApp)
+                finish(.wentToAnotherApp(activityType: nil))
             }
         }
     }

@@ -145,7 +145,7 @@ final class HandoffCaptureTests: XCTestCase {
         _ = try requireFolder()
         for second in [0.6, 1.2, 1.6, 2.1, 2.4, 2.7, 3.0, 3.5] {
             let app = CueApp.launch(seeded: false, extraArguments: ["-uiTestProAt", String(second)])
-            app.cueTabBar.buttons["Profile"].tap()
+            app.cueTabs["Profile"].tap()
             let upgrade = app.element("profile.upgradeButton")
             app.scroll(to: upgrade)
             upgrade.tap()
@@ -154,7 +154,7 @@ final class HandoffCaptureTests: XCTestCase {
             app.terminate()
         }
         let calm = CueApp.launch(seeded: true, extraArguments: ["-uiTestExportsLeft", "0"])
-        calm.cueTabBar.buttons["Takes"].tap()
+        calm.cueTabs["Takes"].tap()
         let row = calm.takeRow()
         XCTAssertTrue(row.exists(within: 5))
         row.tap()
@@ -174,7 +174,7 @@ final class HandoffCaptureTests: XCTestCase {
         _ = try requireFolder()
         func open(_ data: String) -> XCUIApplication {
             let app = CueApp.launch(seeded: false, extraArguments: ["-uiTestUniverse", data])
-            app.cueTabBar.buttons["Profile"].tap()
+            app.cueTabs["Profile"].tap()
             let link = app.element("profile.universeLink")
             XCTAssertTrue(link.exists(within: 10))
             link.tap()
@@ -224,7 +224,7 @@ final class HandoffCaptureTests: XCTestCase {
     func test6_2_Takes() throws {
         _ = try requireFolder()
         let app = CueApp.launch(seeded: true, sampleVideo: true)
-        app.cueTabBar.buttons["Takes"].tap()
+        app.cueTabs["Takes"].tap()
         let row = app.takeRow()
         XCTAssertTrue(row.exists(within: 15))
         try shot(app, "6.2_takes", wait: 2)
@@ -235,7 +235,7 @@ final class HandoffCaptureTests: XCTestCase {
     func test9_1_Profile() throws {
         _ = try requireFolder()
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUniverse", "sample"])
-        app.cueTabBar.buttons["Profile"].tap()
+        app.cueTabs["Profile"].tap()
         let identity = app.element("profile.creatorCard")
         XCTAssertTrue(identity.exists(within: 10))
         try shot(app, "9.1_default", wait: 2)
@@ -247,7 +247,7 @@ final class HandoffCaptureTests: XCTestCase {
         try shot(app, "9.1_edit-profile", wait: 1)
         app.buttons["editProfile.cancelButton"].tap()
         let empty = CueApp.launch(seeded: false, extraArguments: ["-uiTestUniverse", "newAccount"])
-        empty.cueTabBar.buttons["Profile"].tap()
+        empty.cueTabs["Profile"].tap()
         XCTAssertTrue(empty.element("profile.creatorCard").exists(within: 10))
         try shot(empty, "9.1_new-account", wait: 2)
     }
@@ -293,7 +293,7 @@ final class HandoffCaptureTests: XCTestCase {
         _ = try requireFolder()
         // Real animations: the networks' sheet only comes back after the share sheet has animated away.
         let app = CueApp.launch(seeded: true, sampleVideo: true, animations: true, extraArguments: ["-uiTestFakeShareSheet", "-uiTestUniverse", "sample"])
-        app.cueTabBar.buttons["Takes"].tap()
+        app.cueTabs["Takes"].tap()
         let row = app.takeRow()
         XCTAssertTrue(row.exists(within: 10))
         row.tap()
@@ -338,7 +338,7 @@ final class HandoffCaptureTests: XCTestCase {
         _ = try requireFolder()
         for (name, left) in [("save-video-share-icon", "3"), ("last-free-export", "1")] {
             let app = CueApp.launch(seeded: true, sampleVideo: true, extraArguments: ["-uiTestExportsLeft", left, "-uiTestFakeShareSheet"])
-            app.cueTabBar.buttons["Takes"].tap()
+            app.cueTabs["Takes"].tap()
             let row = app.takeRow()
             XCTAssertTrue(row.exists(within: 10))
             row.tap()
@@ -358,7 +358,7 @@ final class HandoffCaptureTests: XCTestCase {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestShareQueue"])
         XCTAssertTrue(app.element("continuePosting.card").exists(within: 15))
         try shot(app, "3.2_continue-posting-card", wait: 1)
-        app.cueTabBar.buttons["Takes"].tap()
+        app.cueTabs["Takes"].tap()
         XCTAssertTrue(app.element("continuePosting.card").exists(within: 5))
         try shot(app, "6.2_continue-posting-card", wait: 1)
     }
@@ -368,14 +368,14 @@ final class HandoffCaptureTests: XCTestCase {
     func test7_LinkedScreens() throws {
         _ = try requireFolder()
         let voice = CueApp.launch(seeded: true, extraArguments: ["-uiTestUniverse", "sample"])
-        voice.cueTabBar.buttons["Profile"].tap()
+        voice.cueTabs["Profile"].tap()
         let edit = voice.buttons["Edit voice"]
         XCTAssertTrue(edit.exists(within: 10))
         edit.tap()
         XCTAssertTrue(voice.element("voicePage").exists(within: 10))
         try shot(voice, "9.3_my-cue-voice", wait: 1)
         let takes = CueApp.launch(seeded: true, extraArguments: ["-uiTestUniverse", "sample"])
-        takes.cueTabBar.buttons["Profile"].tap()
+        takes.cueTabs["Profile"].tap()
         takes.element("profile.universeLink").tap()
         XCTAssertTrue(takes.element("universe.planet.tiktok").exists(within: 10))
         takes.element("universe.planet.tiktok").tap()
@@ -400,7 +400,7 @@ final class HandoffCaptureTests: XCTestCase {
         left.buttons["review.backButton"].tap()
         XCTAssertTrue(left.buttons["prompter.closeButton"].exists(within: 10))
         left.buttons["prompter.closeButton"].tap()
-        left.cueTabBar.buttons["Takes"].tap()
+        left.cueTabs["Takes"].tap()
         let card = left.takeRow(titled: "First star")
         XCTAssertTrue(card.exists(within: 10))
         // The list is the layout a new library opens in; the grid puts the pill over the poster.
@@ -417,7 +417,7 @@ final class HandoffCaptureTests: XCTestCase {
                     seeded: true, sampleVideo: true, animations: true,
                     extraArguments: ["-uiTestFakeShareSheet", "-uiTestUniverse", "sample", "-uiTestSendOffAt", String(second)]
                 )
-                app.cueTabBar.buttons["Takes"].tap()
+                app.cueTabs["Takes"].tap()
                 let row = app.takeRow()
                 XCTAssertTrue(row.exists(within: 10))
                 row.tap()
@@ -519,7 +519,7 @@ final class HandoffCaptureTests: XCTestCase {
     }
 
     private func settings(_ app: XCUIApplication) {
-        let tab = app.cueTabBar.buttons["Settings"]
+        let tab = app.cueTabs["Settings"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
         XCTAssertTrue(app.navigationBars["Settings"].exists(within: 5))

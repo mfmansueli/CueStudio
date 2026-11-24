@@ -60,20 +60,23 @@ struct MainView: View {
             }
             // The first voyage counts each step done (said in place, never as a toast).
             .background { VoyageProgressWatcher() }
-            .sheet(item: $presentation.sheet) { sheet in
+            .cueSheet(item: $presentation.sheet) { sheet in
                 sheetContent(sheet)
             }
-            .fullScreenCover(item: $presentation.prompter) { launch in
+            .cueFullScreenCover(item: $presentation.prompter) { launch in
                 PrompterView(launch: launch, services: services)
             }
-            .fullScreenCover(isPresented: $presentation.showsRemoteController) {
+            .cueFullScreenCover(isPresented: $presentation.showsRemoteController) {
                 RemoteControllerView()
             }
-            .fullScreenCover(item: $presentation.paywall) { PaywallView(context: $0) }
+            .cueFullScreenCover(item: $presentation.paywall) { PaywallView(context: $0) }
             // Back from the teleprompter or the editor: a tool's introduction may fit now (one a session at most). Not after the first
             // flight's practice: the voyage is still guiding, and a second voice in that moment is one interruption too many.
             .onChange(of: presentation.prompter) { closing, opened in
-                if opened == nil, let closing, !closing.isPractice { offerIntroduction() }
+                guard opened == nil, let closing else { return }
+                // The recorder (with its review and editor) closed: the music a take or playback interrupted plays on by itself.
+                Task { await AudioSessionRelease.shared.releaseWhenIdle() }
+                if !closing.isPractice { offerIntroduction() }
             }
             // The My Cue Voice tip waits until the app has been opened on two different days.
             .task { voiceQuestions.registerAppOpen() }
@@ -144,12 +147,14 @@ struct MainView: View {
                             ScriptDetailView(route: route, services: services)
                         }
                 }
+                .reportsTopTabs(isSelected: presentation.selectedTab == .scripts)
             } label: {
                 Label { Text("Scripts") } icon: { Image(uiImage: CueTabImage.template(.scripts)) }
             }
             Tab(value: AppTab.takes) {
                 NavigationStack { TakesView(services: services) }
                     .toolbarVisibility(barVisibility, for: .tabBar)
+                    .reportsTopTabs(isSelected: presentation.selectedTab == .takes)
             } label: {
                 Label { Text("Takes") } icon: { Image(uiImage: CueTabImage.template(.takes)) }
             }
@@ -170,12 +175,14 @@ struct MainView: View {
                         }
                 }
                 .toolbarVisibility(barVisibility, for: .tabBar)
+                .reportsTopTabs(isSelected: presentation.selectedTab == .profile)
             } label: {
                 Label { Text("Profile") } icon: { Image(uiImage: CueTabImage.template(.profile)) }
             }
             Tab(value: AppTab.settings) {
                 NavigationStack(path: $presentation.settingsPath) { SettingsView() }
                 .toolbarVisibility(barVisibility, for: .tabBar)
+                .reportsTopTabs(isSelected: presentation.selectedTab == .settings)
             } label: {
                 Label { Text("Settings") } icon: { Image(uiImage: CueTabImage.template(.settings)) }
             }
@@ -197,10 +204,14 @@ struct MainView: View {
     // MARK: - Sheets
 
     /// The sponsored ad's draft, in the dock idea's language when that is known: what Apple Intelligence can't draft in opens the draft to
-    /// write instead.
+    /// write instead, unless Ultra AI is the dock's writer (it writes the ad from the brief without Apple Intelligence, in any language).
     private var adDrafting: DraftingAvailability { services.starter.drafting(before: services.ideaDraft.submission) }
 
-    private var canDraftAd: Bool { services.aiStatus.isAvailable && adDrafting.isAvailable }
+    private var adReach: AIReach {
+        AIReach(apple: services.aiStatus.isAvailable, writesWithUltra: services.starter.writesWithUltra)
+    }
+
+    private var canDraftAd: Bool { adReach.writes(appleCan: services.aiStatus.isAvailable && adDrafting.isAvailable) }
 
     /// A brand brief filled in: the card's ad is written from it (by hand, for the card's platform, without Apple Intelligence); "Draft" opens
     /// the ad's sections to write.
@@ -221,7 +232,7 @@ struct MainView: View {
 
     /// Why the ad opens as a draft to write, when the language is the reason (without Apple Intelligence the sheet simply has no AI).
     private var adDraftingNotice: String? {
-        guard let cause = adDrafting.cause, cause.isLanguage else { return nil }
+        guard !adReach.writesWithUltra, let cause = adDrafting.cause, cause.isLanguage else { return nil }
         return cause.reason + " " + String(localized: "Open the draft to write it yourself.")
     }
 
@@ -253,8 +264,9 @@ struct MainView: View {
                     presentation.sheet = nil
                     presentation.openPrompter(scriptID: nil, mode: .selfie)
                 },
-                // A Script Language Apple Intelligence can't draft in is the same as no Apple Intelligence here.
-                hasAI: services.aiStatus.isAvailable && services.starter.dockDrafting.isAvailable
+                // The dock's writer decides: Ultra AI when it is picked (with or without Apple Intelligence), otherwise Apple Intelligence in
+                // the Script Language (one it can't draft in is the same as no Apple Intelligence here).
+                hasAI: services.starter.dockDrafting.isAvailable
             )
         case .startRecording:
             StartRecordingSheet(

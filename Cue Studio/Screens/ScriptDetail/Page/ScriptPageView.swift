@@ -35,6 +35,8 @@ struct ScriptPageView: View {
     @State private var showsBarTitle = false
     /// The editor's undo history, for Undo and Redo on the cues bar over the keyboard.
     @State private var editorUndo = ScriptEditorUndo()
+    /// The window's undo history, where a tool's rewrite is a step: the cues bar's ↶ reaches it after the editor's own.
+    @Environment(\.undoManager) private var undoManager
     /// How far the editor has taken over from the arriving words, 0 → 1 (1 at rest).
     @State private var handOver: Double = 1
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -154,8 +156,8 @@ struct ScriptPageView: View {
         // A bar of the scroll view's own: the words that scroll under it blur, as under the system's bars.
         .safeAreaBar(edge: .bottom, spacing: 0) { bottom }
         .toolbar { toolbarItems }
-        .sheet(isPresented: $viewModel.page.showsLengthNudge) { nudge }
-        .sheet(isPresented: $viewModel.page.showsVoiceAdjust) {
+        .cueSheet(isPresented: $viewModel.page.showsLengthNudge) { nudge }
+        .cueSheet(isPresented: $viewModel.page.showsVoiceAdjust) {
             VoiceAdjustSheet { adjustments, keepsInProfile, cause in
                 Task { await viewModel.rewriteVoice(adjustments: adjustments, keepsInProfile: keepsInProfile, cause: cause) }
             }
@@ -187,6 +189,7 @@ struct ScriptPageView: View {
                 focus = .text
             }
         }
+        .onChange(of: undoManager, initial: true) { _, manager in editorUndo.followPage(manager) }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { viewModel.commitPage() }
         }

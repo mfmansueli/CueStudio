@@ -94,7 +94,7 @@ struct HooksSheet: View {
 
 #if DEBUG
 #Preview {
-    Color.black.sheet(isPresented: .constant(true)) {
+    Color.black.cueSheet(isPresented: .constant(true)) {
         HooksSheet(
             currentHook: "Okay, real talk. [pause] Three tiny habits completely changed my mornings.",
             options: ScriptStructure.generic.hooks.prefix(3).map { $0 },

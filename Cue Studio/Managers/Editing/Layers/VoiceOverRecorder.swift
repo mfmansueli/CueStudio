@@ -31,6 +31,7 @@ final class VoiceOverRecorder: VoiceOverRecording {
         guard !isRecording else { return }
         // Setting up the session blocks, so never on the main thread.
         try await Task.detached {
+            AudioSessionRelease.shared.claim()
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playAndRecord, mode: .default, options: [.allowBluetoothHFP, .defaultToSpeaker])
             try session.setActive(true)

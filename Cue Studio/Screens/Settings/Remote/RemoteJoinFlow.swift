@@ -28,7 +28,7 @@ struct RemoteJoinFlow: ViewModifier {
             } message: {
                 Text("The six letters and numbers under the QR code on the teleprompter.")
             }
-            .sheet(isPresented: $isScanning) {
+            .cueSheet(isPresented: $isScanning) {
                 QRScannerSheet { payload in
                     isScanning = false
                     join(payload)

@@ -36,6 +36,8 @@ struct UniverseCoreSheet: View {
                         .cueFont(17)
                         .padding(.horizontal, 16)
                         .frame(minHeight: 48)
+                        // One line for VoiceOver: the theme and its ring.
+                        .accessibilityElement(children: .combine)
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Milestones").foregroundStyle(Palette.ink).cueFont(17)
@@ -63,7 +65,10 @@ struct UniverseCoreSheet: View {
 
     private var subtitle: String {
         guard snapshot.total > 0 else { return String(localized: "NO VIDEOS SHARED YET") }
-        let month = snapshot.firstShare.map { $0.formatted(.dateTime.month(.wide).locale(.interface)).uppercased() } ?? ""
+        // The month of the universe's year (`UniverseYears.calendar`), never a month of the calendar the iPhone's region counts in.
+        var monthStyle = Date.FormatStyle.dateTime.month(.wide).locale(.interface)
+        monthStyle.calendar = UniverseYears.calendar
+        let month = snapshot.firstShare.map { $0.formatted(monthStyle).uppercased() } ?? ""
         return String(localized: "\(snapshot.total) VIDEOS SHARED · SINCE \(month)")
     }
 

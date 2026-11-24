@@ -57,7 +57,7 @@ final class PerformanceDeviceUITests: XCTestCase {
     /// A take's review, Edit, the editor ready (its tools on), and back: how long, and the memory the editor keeps.
     func testOpeningATakeInTheEditor() {
         let app = CueApp.launch(seeded: true, sampleVideo: true, animations: true)
-        let tab = app.cueTabBar.buttons["Takes"]
+        let tab = app.cueTabs["Takes"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
         let row = app.takeRow()
@@ -82,7 +82,7 @@ final class PerformanceDeviceUITests: XCTestCase {
     /// Only the wait the creator sees after Edit ("Getting your take ready"): from the tap to the editor's tools turning on.
     func testTheEditorGettingReady() {
         let app = CueApp.launch(seeded: true, sampleVideo: true, animations: true)
-        let tab = app.cueTabBar.buttons["Takes"]
+        let tab = app.cueTabs["Takes"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
         let row = app.takeRow()
@@ -111,8 +111,8 @@ final class PerformanceDeviceUITests: XCTestCase {
     /// Profile with the year's universe drawn, from the tab: time, memory and CPU while it draws.
     func testOpeningTheUniverse() {
         let app = CueApp.launch(seeded: true, animations: true, extraArguments: ["-uiTestUniverse", "sample"])
-        let profile = app.cueTabBar.buttons["Profile"]
-        let scripts = app.cueTabBar.buttons["Scripts"]
+        let profile = app.cueTabs["Profile"]
+        let scripts = app.cueTabs["Scripts"]
         XCTAssertTrue(profile.exists(within: 15))
         // XCTest runs the block on the main thread.
         measure(metrics: [XCTClockMetric(), XCTMemoryMetric(application: app), XCTCPUMetric(application: app)], options: options) {

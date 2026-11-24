@@ -180,7 +180,7 @@ final class ShareToUITests: XCTestCase {
         XCTAssertTrue(app.buttons["review.postLater"].exists(within: 5), "The network still waits for later")
         app.buttons["review.backButton"].tap()
         // The reminder is listed in Settings › Notifications, for that network.
-        app.cueTabBar.buttons["Settings"].tap()
+        app.cueTabs["Settings"].tap()
         let notifications = app.descendants(matching: .any)["settings.notifications"].firstMatch
         app.scroll(to: notifications)
         notifications.tap()
@@ -240,7 +240,7 @@ final class ShareToUITests: XCTestCase {
         let card = app.element("continuePosting.card")
         XCTAssertTrue(card.exists(within: 15))
         XCTAssertTrue(app.staticTexts["CONTINUE POSTING · 1 OF 2"].exists)
-        app.cueTabBar.buttons["Takes"].tap()
+        app.cueTabs["Takes"].tap()
         XCTAssertTrue(app.element("continuePosting.card").exists(within: 5))
         app.element("continuePosting.close").tap()
         XCTAssertTrue(app.staticTexts["Saved · post when you’re ready"].exists(within: 5))

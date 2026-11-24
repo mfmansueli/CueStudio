@@ -11,7 +11,7 @@ extension PrompterViewModel {
     /// Studio text is read from further away, so it is bigger.
     var fontSize: Double {
         let size = session.prompter.size
-        return mode == .studio ? (size * PrompterSettings.studioScale).rounded() : size
+        return mode == .studio ? (size * PrompterSettings.studioScale).rounded() : session.prompter.heldToSelfie.size
     }
 
     var lineHeight: Double { fontSize * session.prompter.lineSpacing }

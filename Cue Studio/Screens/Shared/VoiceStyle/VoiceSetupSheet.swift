@@ -82,7 +82,7 @@ struct VoiceSetupSheet: View {
         .presentationDragIndicator(.visible)
         .cueSheetSurface()
         // A container of its own: the sheet's identifier would otherwise replace its controls' (Continue's).
-        .sheet(isPresented: $showsExample) { VoiceEditorSheet(field: .examples) }
+        .cueSheet(isPresented: $showsExample) { VoiceEditorSheet(field: .examples) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("voiceSetup.sheet")
     }
@@ -223,7 +223,7 @@ struct VoiceSetupSheet: View {
 
 #if DEBUG
 #Preview {
-    Color.black.sheet(isPresented: .constant(true)) {
+    Color.black.cueSheet(isPresented: .constant(true)) {
         VoiceSetupSheet(mode: .missing, profile: CreatorProfile())
     }
     .previewEnvironment()

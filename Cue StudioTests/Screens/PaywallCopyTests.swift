@@ -11,13 +11,13 @@ import Testing
 struct PaywallCopyTests {
     /// No free trial (owner, 30/10/2026): the button and the small print say the price.
     @Test func theButtonSubscribesAtThePrice() {
-        #expect(PaywallCopy.callToAction(for: .annual, displayPrice: "$39.99") == "Subscribe for $39.99/year")
-        #expect(PaywallCopy.callToAction(for: .monthly, displayPrice: "$7.99") == "Subscribe for $7.99/month")
+        #expect(PaywallCopy.callToAction(for: .annual, displayPrice: "$69.99") == "Subscribe for $69.99/year")
+        #expect(PaywallCopy.callToAction(for: .monthly, displayPrice: "$9.99") == "Subscribe for $9.99/month")
     }
 
     @Test func finePrintSaysWhenItRenews() {
-        #expect(PaywallCopy.finePrint(for: .annual, displayPrice: "$39.99") == "Renews yearly at $39.99. Cancel anytime in Settings.")
-        #expect(PaywallCopy.finePrint(for: .monthly, displayPrice: "$7.99") == "Renews monthly at $7.99. Cancel anytime in Settings.")
+        #expect(PaywallCopy.finePrint(for: .annual, displayPrice: "$69.99") == "Renews yearly at $69.99. Cancel anytime in Settings.")
+        #expect(PaywallCopy.finePrint(for: .monthly, displayPrice: "$9.99") == "Renews monthly at $9.99. Cancel anytime in Settings.")
     }
 
     @Test func missingPricesShowAPlaceholder() {
@@ -25,7 +25,7 @@ struct PaywallCopyTests {
     }
 
     @Test func savingsBadgeOnlyForRealSavings() {
-        #expect(PaywallCopy.savingsBadge(percent: 58) == "SAVE 58%")
+        #expect(PaywallCopy.savingsBadge(percent: 41) == "SAVE 41%")
         #expect(PaywallCopy.savingsBadge(percent: 0) == nil)
         #expect(PaywallCopy.savingsBadge(percent: nil) == nil)
     }
@@ -54,8 +54,8 @@ struct PaywallCopyTests {
     }
 
     @Test func theCalmProSubscribesAndExportsTogether() {
-        #expect(PaywallCopy.callToAction(for: .annual, displayPrice: "$39.99", context: .export) == "Subscribe · export now")
-        #expect(PaywallCopy.callToAction(for: .annual, displayPrice: "$39.99", context: .profile) == "Subscribe for $39.99/year")
+        #expect(PaywallCopy.callToAction(for: .annual, displayPrice: "$69.99", context: .export) == "Subscribe · export now")
+        #expect(PaywallCopy.callToAction(for: .annual, displayPrice: "$69.99", context: .profile) == "Subscribe for $69.99/year")
         #expect(PaywallCopy.welcome(for: .export) == "Welcome to Cue Pro · video exported")
         #expect(PaywallCopy.welcome(for: .ultra) == "Welcome to Cue Pro · 30 Ultra AI scripts this month")
     }

@@ -8,7 +8,9 @@ import Foundation
 /// The invitation to try Ultra AI (owner, 29/10/2026): from the second time the creator uses Cue's AI (a script Apple Intelligence wrote, a visit to
 /// Find inspiration), the places where AI writes (the Scripts dock, Find inspiration, My Cue Voice) offer Ultra AI and its free scripts. One
 /// invitation for all of them: closed in one place, it is closed everywhere. `UltraScriptService.showsInvite` adds the rest (Ultra offered, not
-/// allowed yet, scripts left).
+/// allowed yet, scripts left). On a device that can't run Apple Intelligence (an iPhone 15 or older, an older iPad), no use of it ever comes, and
+/// Ultra AI is the only AI Cue can offer: the invitation is due from the start there (`appleCantRunHere`). Cue's own AI switch turned off
+/// isn't that: the creator chose no AI.
 @MainActor
 @Observable
 final class UltraInviteService {
@@ -22,6 +24,8 @@ final class UltraInviteService {
     @ObservationIgnored private let defaults: UserDefaults
     /// Where the invitation has already lit up in this session (`UltraInviteCard`): it lights up once per place, not each time it comes back.
     @ObservationIgnored private var arrivals: Set<String> = []
+    /// Whether this device can never run Apple Intelligence (`DraftingAvailability.Cause.deviceNotSupported`), asked each time.
+    @ObservationIgnored var appleCantRunHere: () -> Bool = { false }
 
     init(defaults: UserDefaults) {
         self.defaults = defaults
@@ -29,8 +33,8 @@ final class UltraInviteService {
         isClosed = defaults.bool(forKey: Self.closedKey)
     }
 
-    /// The creator has used the AI before, and hasn't closed the invitation.
-    var isDue: Bool { !isClosed && aiUses >= Self.usesBefore }
+    /// The creator has used the AI before, or the device can't run Apple Intelligence, and the invitation isn't closed.
+    var isDue: Bool { !isClosed && (aiUses >= Self.usesBefore || appleCantRunHere()) }
 
     /// Apple Intelligence wrote something for the creator. Counted up to the point where it matters.
     func noteAIUse() {

@@ -32,7 +32,7 @@ nonisolated struct UniverseVideo: Hashable, Identifiable, Sendable {
         self.hasTake = hasTake
     }
 
-    func isIn(year: Int, calendar: Calendar = .current) -> Bool { calendar.component(.year, from: date) == year }
+    func isIn(year: Int, calendar: Calendar = UniverseYears.calendar) -> Bool { calendar.component(.year, from: date) == year }
 
     /// Every record of the shared videos, with the blanks read from the takes and scripts that are still in the library.
     static func resolve(records: [ShareRecord], takes: [Take], scripts: [Script], fallbackDate: Date) -> [UniverseVideo] {

@@ -92,9 +92,13 @@ struct PrompterView: View {
                         StudioModeView(viewModel: viewModel, onClose: presentation.closePrompter)
                     }
                 }
-                .background { PrompterKeyCommands { viewModel.handle($0) } }
+                // The keys and the menu bar's Prompter menu drive the text only while no sheet is over the recorder (Space behind Aa).
+                .background { if viewModel.sheet == nil { PrompterKeyCommands { viewModel.handle($0) } } }
+                .focusedSceneValue(viewModel.sheet == nil ? viewModel : nil)
             }
         }
+        // A take keeps the orientation it started in, from the countdown to its end, however it ends (CAM-4).
+        .background { OrientationLockProbe(isLocked: viewModel.locksOrientation).accessibilityHidden(true) }
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { safeAreaBottom = $0 }
         // Where the status bar ends, measured outside the navigation stack (its bar would count too): the lens is estimated from it.
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { top in
@@ -139,7 +143,7 @@ struct PrompterView: View {
             viewModel.cameraInterruptionChanged()
         }
         // What Aa (or any sheet) changed in the prompter is kept as Settings keeps it, as soon as the sheet closes.
-        .sheet(item: $viewModel.sheet, onDismiss: viewModel.rememberPrompterSettings) { sheet in
+        .cueSheet(item: $viewModel.sheet, onDismiss: viewModel.rememberPrompterSettings) { sheet in
             sheetContent(sheet)
         }
         // After the sheets, so they read the same session.
@@ -165,7 +169,8 @@ struct PrompterView: View {
                 mode: viewModel.mode,
                 maxHeight: sheetMaxHeight,
                 screen: ReadingLinePercent(
-                    screenHeight: Double(viewModel.screenMetrics.screen.height), lensY: Double(viewModel.screenMetrics.lensY)
+                    screenHeight: Double(viewModel.screenMetrics.screen.height), lensY: Double(viewModel.readingMetrics.lensY),
+                    recommendedOffset: viewModel.readingMetrics.lensSide == nil ? Double(ReadingLayout.recommendedFrontOffset) : 0
                 ),
                 networkZone: viewModel.networkSafeZone,
                 hasSafeZone: viewModel.session.camera.aspect != .landscape

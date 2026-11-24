@@ -27,7 +27,7 @@ struct QRScannerSheet: View {
                     } description: {
                         Text("Scan the code with the Camera app, or enter the letters under it.")
                     } actions: {
-                        Button("Open Settings") { openURL.openAppSettings() }
+                        Button("Open Settings") { openURL.openAppSettings(.camera) }
                             .buttonStyle(.cueSecondary(.compact, expands: false))
                             .accessibilityIdentifier("qrScanner.openSettings")
                     }

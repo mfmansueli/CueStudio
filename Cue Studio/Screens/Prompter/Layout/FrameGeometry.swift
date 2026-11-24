@@ -9,11 +9,11 @@ import CoreGraphics
 /// frame) to ScreenSpace (points on this screen). Every overlay on the camera — the frame mask and
 /// the safe zone — goes through it, never through numbers drawn for one iPhone.
 ///
-/// The camera records the whole portrait sensor (9:16); 4:5, 1:1 and 16:9 are a centered crop of it
-/// on export (`CropMath`). So the preview shows the sensor image as it is, and the frame is that
-/// image cropped the same way. Nothing drawn on screen is ever part of the video.
+/// The camera records the whole sensor upright: 9:16 in portrait, 16:9 with the interface in landscape (an iPad on a stand or a
+/// keyboard: `landscape`). 4:5, 1:1, 16:9 or 9:16 are a centered crop of it on export (`CropMath`). So the preview shows the sensor
+/// image as it is, and the frame is that image cropped the same way. Nothing drawn on screen is ever part of the video.
 nonisolated struct FrameGeometry: Equatable, Sendable {
-    /// The sensor's aspect (width / height) in portrait.
+    /// The sensor's aspect (width / height) in portrait (its inverse in landscape).
     static let sensorAspect: CGFloat = 9.0 / 16.0
     /// The sensor image sits a little above the middle of the screen, as in the design (centered at
     /// 401 of 874 pt), so the toolbar at the bottom covers less of it.
@@ -26,11 +26,18 @@ nonisolated struct FrameGeometry: Equatable, Sendable {
     /// Pixel size of the exported frame (1080 × 1920 for 9:16 at 1080p, 1080 × 1350 for 4:5).
     let videoSize: CGSize
 
-    init(sensorRect: CGRect, aspect: AspectRatio, resolution: VideoResolution) {
+    /// `landscape`: the take is recorded with the interface in landscape, its file wider than tall (1920 × 1080 at 1080p).
+    init(sensorRect: CGRect, aspect: AspectRatio, resolution: VideoResolution, landscape: Bool = false) {
         self.sensorRect = sensorRect
         frameRect = Self.centeredCrop(of: sensorRect, aspect: aspect.widthOverHeight)
-        let sensorPixels = CGSize(width: resolution.landscapeHeight, height: resolution.landscapeWidth)
-        videoSize = CropMath.centeredCrop(in: sensorPixels, aspect: aspect.widthOverHeight).size
+        videoSize = CropMath.centeredCrop(in: Self.sensorPixels(resolution, landscape: landscape), aspect: aspect.widthOverHeight).size
+    }
+
+    /// The recording's upright size: 1080 × 1920 at 1080p, 1920 × 1080 in landscape.
+    static func sensorPixels(_ resolution: VideoResolution, landscape: Bool) -> CGSize {
+        landscape
+            ? CGSize(width: resolution.landscapeWidth, height: resolution.landscapeHeight)
+            : CGSize(width: resolution.landscapeHeight, height: resolution.landscapeWidth)
     }
 
     /// Where the preview goes on a screen: as wide as the screen and 16:9 tall (on wider screens,
@@ -39,15 +46,17 @@ nonisolated struct FrameGeometry: Equatable, Sendable {
     /// as tall as the screen and centered instead: the sides that don't fit stay in the recording
     /// and run past the screen's edges. A screen wider than 9:16 (an iPad) always shows the whole image.
     /// The real preview layer then reports where the image actually landed (`SelfieScreenMetrics.videoRect`).
-    static func sensorRect(in screen: CGSize, fillsScreen: Bool = false) -> CGRect {
+    /// `landscape`: the image is 16:9, as wide as the screen; it is never filled.
+    static func sensorRect(in screen: CGSize, fillsScreen: Bool = false, landscape: Bool = false) -> CGRect {
         guard screen.width > 0, screen.height > 0 else { return .zero }
-        if fillsScreen, screen.width / screen.height < sensorAspect {
-            let width = screen.height * sensorAspect
+        let aspect = landscape ? 1 / sensorAspect : sensorAspect
+        if fillsScreen, !landscape, screen.width / screen.height < aspect {
+            let width = screen.height * aspect
             return CGRect(x: (screen.width - width) / 2, y: 0, width: width, height: screen.height)
         }
-        var size = CGSize(width: screen.width, height: screen.width / sensorAspect)
+        var size = CGSize(width: screen.width, height: screen.width / aspect)
         if size.height > screen.height {
-            size = CGSize(width: screen.height * sensorAspect, height: screen.height)
+            size = CGSize(width: screen.height * aspect, height: screen.height)
         }
         let top = min(max(0, screen.height * sensorCenter - size.height / 2), screen.height - size.height)
         return CGRect(x: (screen.width - size.width) / 2, y: top, width: size.width, height: size.height)

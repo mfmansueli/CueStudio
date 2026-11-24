@@ -3,6 +3,7 @@
 //  Cue StudioUITests
 //
 
+import UIKit
 import XCTest
 
 /// Writing from an idea: the arrow on the card, "Need an idea?" and "Format", the fact check, and a
@@ -60,7 +61,10 @@ final class GenerateScriptUITests: XCTestCase {
         XCTAssertTrue(sheet.exists(within: 5))
         XCTAssertTrue(app.buttons["format.auto"].exists)
         // Full height, like the dock's other sheets (the platform, My Cue Voice, Find inspiration): no half-height stop.
-        XCTAssertLessThan(sheet.frame.minY, app.windows.firstMatch.frame.height * 0.2, "The format sheet opens at full height")
+        // On iPad a sheet is a form sheet in the middle of the window, whatever its height.
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            XCTAssertLessThan(sheet.frame.minY, app.windows.firstMatch.frame.height * 0.2, "The format sheet opens at full height")
+        }
         for type in ["talking", "ad", "review", "tutorial", "list", "story", "opinion", "launch", "apology", "mythFact", "pov"] {
             XCTAssertTrue(app.buttons["format.\(type)"].exists, type)
         }

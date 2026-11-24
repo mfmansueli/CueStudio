@@ -37,7 +37,8 @@ struct AnswerCommentSheet: View {
             Spacer(minLength: 0)
         }
         .padding(EdgeInsets(top: 20, leading: Metrics.gutter, bottom: 24, trailing: Metrics.gutter))
-        .cueSheetChrome()
+        // The comment read or typed is the creator's until they use it: Esc keeps it.
+        .cueSheetChrome(holdsUnsavedWords: model.step == .confirm && !(model.text + model.author).isEmpty)
         .onChange(of: picked) { _, item in
             guard let item else { return }
             Task {

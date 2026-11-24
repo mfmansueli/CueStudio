@@ -85,18 +85,27 @@ struct ImportScriptSheet: View {
             .padding(EdgeInsets(top: 20, leading: Metrics.gutter, bottom: 28, trailing: Metrics.gutter))
         }
         .scrollDismissesKeyboard(.interactively)
-        .cueSheetChrome()
+        // The text in the box (typed, pasted, read) isn't a script until "Use this script": Esc keeps it.
+        .cueSheetChrome(holdsUnsavedWords: !text.isEmpty)
         // What the sheet says ("Copy your script first") shows in front of it, not under it.
         .toastHost(inSheet: true)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
+        // A document opened from Files or another app, or dropped on Scripts: read into the box like one picked in Files.
+        .onChange(of: importer.waitingDocument, initial: true) {
+            guard let waiting = importer.takeWaitingDocument() else { return }
+            source = .file
+            cameraIsOff = false
+            pagesNote = nil
+            importFile(at: waiting.url, then: waiting.discard)
+        }
         .fileImporter(isPresented: $showsFilePicker, allowedContentTypes: importer.supportedTypes) { result in
             switch result {
             case .success(let url): importFile(at: url)
             case .failure(let error): errorMessage = error.localizedDescription
             }
         }
-        .fullScreenCover(isPresented: $showsScanner) {
+        .cueFullScreenCover(isPresented: $showsScanner) {
             DocumentScannerView(
                 onScanned: { images in
                     showsScanner = false
@@ -177,7 +186,7 @@ struct ImportScriptSheet: View {
                 .foregroundStyle(Palette.ink)
             Spacer(minLength: 8)
             Button("Open Settings") {
-                openURL.openAppSettings()
+                openURL.openAppSettings(.camera)
             }
             .cueFont(.subheadline, weight: .semibold)
             .foregroundStyle(Palette.accText)
@@ -223,9 +232,11 @@ struct ImportScriptSheet: View {
         }
     }
 
-    private func importFile(at url: URL) {
+    /// `done` runs once the file has been read (or couldn't be): the copy of a document handed to Cue goes then.
+    private func importFile(at url: URL, then done: @escaping () -> Void = {}) {
         isReading = true
         Task {
+            defer { done() }
             do {
                 let document = try await importer.importDocument(at: url)
                 isReading = false
@@ -288,7 +299,7 @@ struct ImportScriptSheet: View {
 
 #if DEBUG
 #Preview {
-    Color.black.sheet(isPresented: .constant(true)) {
+    Color.black.cueSheet(isPresented: .constant(true)) {
         ImportScriptSheet(onImported: { _ in })
     }
     .previewEnvironment()

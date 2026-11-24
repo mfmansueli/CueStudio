@@ -17,7 +17,7 @@ struct ExportPresentations: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .sheet(isPresented: Binding(
+            .cueSheet(isPresented: Binding(
                 get: { isActive && viewModel.activity != nil },
                 set: { if !$0 { viewModel.activity = nil } }
             )) {
@@ -25,7 +25,7 @@ struct ExportPresentations: ViewModifier {
                     shareSheet(for: share)
                 }
             }
-            .sheet(isPresented: Binding(
+            .cueSheet(isPresented: Binding(
                 get: { isActive && viewModel.showsExportReady },
                 set: { if !$0 { viewModel.declineExport() } }
             )) {
@@ -37,13 +37,13 @@ struct ExportPresentations: ViewModifier {
                     .onAppear { if inviteLink != nil { referral.note(.offered, at: .exportReady) } }
                 }
             }
-            .sheet(isPresented: Binding(
+            .cueSheet(isPresented: Binding(
                 get: { isActive && viewModel.showsInvites },
                 set: { viewModel.showsInvites = $0 }
             )) {
                 InviteFriendsSheet(place: .exportReady)
             }
-            .fullScreenCover(item: Binding(
+            .cueFullScreenCover(item: Binding(
                 get: { isActive ? viewModel.paywall : nil },
                 set: { viewModel.paywall = $0 }
             )) { context in

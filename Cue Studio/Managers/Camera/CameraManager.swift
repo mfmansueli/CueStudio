@@ -13,12 +13,29 @@ final class CameraManager: CameraControlling {
     private(set) var status: CameraStatus = .idle
     private(set) var isRecording = false
     private(set) var availableLenses: [CameraLens] = []
+    /// The name of each lens's camera, for the lens list (`detail(of:)`).
+    private(set) var cameraNames: [CameraLens: String] = [:]
     private(set) var activeLens: CameraLens?
     /// Unique ID of the camera in use.
     private(set) var activeDeviceID: String?
+    /// The front camera is a TrueDepth one (Face ID): most iPads without Face ID have a plain one.
+    private(set) var hasFrontTrueDepth = true
 
     /// Rotation for recorded video, kept current by the preview's rotation coordinator.
     var captureRotationAngle: CGFloat = 90
+    /// Rotation the preview layer shows the image with (90° upright, 0° or 180° with an iPad in landscape), kept current by the
+    /// preview's rotation coordinator: the background effect's frames follow it.
+    var previewRotationAngle: CGFloat = 90 {
+        didSet {
+            guard previewRotationAngle != oldValue else { return }
+            let angle = previewRotationAngle
+            Task { await engine.setPreviewRotationAngle(angle) }
+        }
+    }
+    /// The formats of the camera in use, once it runs: what it can really record (`recordableResolution`).
+    private(set) var formatCandidates: [CaptureFormatCandidate] = []
+    /// The camera's system pressure (`CameraPressure`): at `critical` the camera area says it needs to cool down.
+    private(set) var pressure = CameraPressure.normal
 
     /// The background effect for this session's takes.
     private(set) var background = BackgroundEffect()
@@ -28,11 +45,15 @@ final class CameraManager: CameraControlling {
     private(set) var showsBackgroundLive = true
     /// The camera stopped for a while (a call, another app, Split View, heat): the camera area says so, and the record button waits.
     private(set) var interruption: CameraInterruption?
+    /// The session itself is interrupted (not only Cue saying the device is hot): only its end clears the message.
+    @ObservationIgnored private var sessionInterrupted = false
     /// The session's interruption and error notices; the manager lives as long as the app.
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
     /// A stop still finishing (a prompter closing): a start waits for it, or the closing one's stop would end the session the next prompter
     /// just started (a queued "Record" shortcut opens one as the last one leaves).
     @ObservationIgnored private var stopping: Task<Void, Never>?
+    /// What the open prompter asked the camera for, until it stops: a camera plugged in or out is applied to it (`camerasChanged`).
+    @ObservationIgnored private var wantedSettings: CameraSettings?
 
     private let engine = CaptureEngine()
 
@@ -48,10 +69,17 @@ final class CameraManager: CameraControlling {
         observers = [
             center.addObserver(forName: AVCaptureSession.wasInterruptedNotification, object: session, queue: .main) { [weak self] note in
                 let reason = (note.userInfo?[AVCaptureSessionInterruptionReasonKey] as? Int).flatMap(AVCaptureSession.InterruptionReason.init)
-                MainActor.assumeIsolated { self?.interruption = CameraInterruption(reason: reason) }
+                MainActor.assumeIsolated {
+                    self?.sessionInterrupted = true
+                    self?.interruption = CameraInterruption(reason: reason)
+                }
             },
             center.addObserver(forName: AVCaptureSession.interruptionEndedNotification, object: session, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.interruption = nil }
+                MainActor.assumeIsolated {
+                    self?.sessionInterrupted = false
+                    self?.interruption = nil
+                    self?.updatePressureInterruption()
+                }
             },
             center.addObserver(forName: AVCaptureSession.runtimeErrorNotification, object: session, queue: .main) { [weak self] note in
                 let error = note.userInfo?[AVCaptureSessionErrorKey] as? AVError
@@ -62,6 +90,41 @@ final class CameraManager: CameraControlling {
                 }
             },
         ]
+        for name in [AVCaptureDevice.wasConnectedNotification, AVCaptureDevice.wasDisconnectedNotification] {
+            observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
+                guard (note.object as? AVCaptureDevice)?.hasMediaType(.video) == true else { return }
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    Task { await self.camerasChanged() }
+                }
+            })
+        }
+    }
+
+    /// A camera was plugged in or out (a USB-C camera on an iPad; Continuity Camera or a USB one on a Mac, whose one lens is then the
+    /// camera the system prefers): the lenses are listed again, and the open prompter's camera takes the lens it asked for, or another
+    /// when its camera went away (`CaptureEngine.useLens`). A camera that stopped when its own went away, or a Mac that had none, starts
+    /// with the one there is now. Not during a take: one whose camera goes away ends by itself.
+    private func camerasChanged() async {
+        availableLenses = await engine.availableLenses()
+        cameraNames = await engine.cameraNames()
+        guard let settings = wantedSettings, !isRecording else { return }
+        switch status {
+        case .running:
+            await apply(settings)
+        case .unavailable, .failed:
+            guard !availableLenses.isEmpty else { return }
+            status = .idle
+            await start(with: settings)
+        case .idle, .starting, .unauthorized:
+            break
+        }
+    }
+
+    /// The lens list's second line: an external camera's own name ("USB Camera"), "TrueDepth" only under a front camera that is one.
+    func detail(of lens: CameraLens) -> String? {
+        if lens == .external, let name = cameraNames[lens] { return name }
+        return lens.detail(hasTrueDepth: hasFrontTrueDepth)
     }
 
     /// The session stopped on an error (the media services were reset, mostly after a call): it starts again once, and only if that
@@ -88,8 +151,11 @@ final class CameraManager: CameraControlling {
             break
         }
         status = .starting
+        wantedSettings = settings
         // No point asking for permission on a device without a camera.
         availableLenses = await engine.availableLenses()
+        hasFrontTrueDepth = AVCaptureDevice.default(.builtInTrueDepthCamera, for: .video, position: .front) != nil
+        cameraNames = await engine.cameraNames()
         guard !availableLenses.isEmpty else {
             status = .unavailable
             return
@@ -99,9 +165,13 @@ final class CameraManager: CameraControlling {
             return
         }
         let hasAudio = await Self.requestAccess(for: .audio)
+        await engine.setPressureHandler { [weak self] pressure in
+            Task { @MainActor in self?.pressureChanged(to: pressure) }
+        }
         do {
             activeLens = try await engine.start(settings: settings, includeAudio: hasAudio)
             activeDeviceID = await engine.activeDeviceID
+            formatCandidates = await engine.formatCandidates
             status = .running
             // A background chosen before the camera ran shows now.
             if background.isActive { await showBackground() }
@@ -111,10 +181,12 @@ final class CameraManager: CameraControlling {
     }
 
     func apply(_ settings: CameraSettings) async {
+        if wantedSettings != nil { wantedSettings = settings }
         guard status == .running, !isRecording else { return }
         let lens = activeLens
         activeLens = await engine.apply(settings: settings)
         activeDeviceID = await engine.activeDeviceID
+        formatCandidates = await engine.formatCandidates
         // The front camera's preview is mirrored; the effect's frames follow.
         if activeLens != lens, background.isActive { await showBackground() }
     }
@@ -154,11 +226,13 @@ final class CameraManager: CameraControlling {
     }
 
     private func stopNow() async {
+        wantedSettings = nil
         if isRecording { _ = await stopRecording() }
         _ = await engine.setBackgroundPreview(nil, mirrored: false, handler: nil)
         backgroundFrame = nil
         await engine.stop()
         interruption = nil
+        sessionInterrupted = false
         if status == .running || status == .starting { status = .idle }
     }
 
@@ -182,7 +256,30 @@ final class CameraManager: CameraControlling {
     func stopRecording() async -> RecordedClip? {
         let clip = await engine.stopRecording()
         isRecording = false
+        updatePressureInterruption()
         return clip
+    }
+
+    /// What the camera in use records when `resolution` at `frameRate` is asked; nil until it runs.
+    func recordableResolution(_ resolution: VideoResolution, frameRate: FrameRate) -> VideoResolution? {
+        CaptureFormatSelector.recordableResolution(in: formatCandidates, resolution: resolution, frameRate: frameRate)
+    }
+
+    // MARK: - System pressure
+
+    private func pressureChanged(to newPressure: CameraPressure) {
+        pressure = newPressure
+        updatePressureInterruption()
+    }
+
+    /// At `critical` the camera area says it needs to cool down and no new take starts, as when the system interrupts the camera for
+    /// heat; a take recording keeps going at the slower rate. It goes once the pressure eases (or the take stops at `critical`).
+    private func updatePressureInterruption() {
+        if pressure == .critical, !isRecording {
+            if interruption == nil { interruption = .systemPressure }
+        } else if pressure != .critical, interruption == .systemPressure, !sessionInterrupted {
+            interruption = nil
+        }
     }
 
     func setAudioHandler(_ handler: (@Sendable (AVAudioPCMBuffer) -> Void)?) {

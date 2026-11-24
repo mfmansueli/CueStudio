@@ -160,7 +160,7 @@ struct VoiceSendsSheet: View {
 
 #if DEBUG
 #Preview {
-    Color.black.sheet(isPresented: .constant(true)) { VoiceSendsSheet(onAnswerAgain: {}) }
+    Color.black.cueSheet(isPresented: .constant(true)) { VoiceSendsSheet(onAnswerAgain: {}) }
         .previewEnvironment()
 }
 #endif

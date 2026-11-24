@@ -21,26 +21,31 @@ struct ShareModelsTests {
     /// Cue went to the background while the sheet was up: a sheet dismissed after that is the creator coming back from an app (Instagram's
     /// extension never finishes). A finished activity or an error still say what they are.
     @Test func aSheetLeftForAnAppIsToldFromACancelledOne() {
-        #expect(ActivityResult(activityType: nil, completed: false, error: nil, leftCue: true) == .wentToAnotherApp)
+        #expect(ActivityResult(activityType: nil, completed: false, error: nil, leftCue: true) == .wentToAnotherApp(activityType: nil))
         let instagram = "com.burbn.instagram.shareextension"
-        #expect(ActivityResult(activityType: instagram, completed: false, error: nil, leftCue: true) == .wentToAnotherApp)
+        #expect(ActivityResult(activityType: instagram, completed: false, error: nil, leftCue: true) == .wentToAnotherApp(activityType: instagram))
         #expect(ActivityResult(activityType: "a", completed: true, error: nil, leftCue: true) == .completed(activityType: "a"))
         #expect(ActivityResult(activityType: nil, completed: false, error: CocoaError(.fileReadUnknown), leftCue: true) == .failed)
     }
 
     /// In a queue, coming back from an app the sheet opened is a hand-off: Cue asks "Posted on …?".
     @Test func aQueueAsksAfterAnAppTheSheetOpened() {
-        #expect(ShareHandoffResult(.wentToAnotherApp) == .handedOff)
+        #expect(ShareHandoffResult(.wentToAnotherApp(activityType: nil)) == .handedOff)
         #expect(ShareHandoffResult(.cancelled) == .cancelled)
         #expect(ShareHandoffResult(.completed(activityType: "com.apple.UIKit.activity.AirDrop")) == .elsewhere)
     }
 
-    /// Only a finished activity, or Instagram's extension (it never finishes) taking the creator into Instagram, is a delivery.
+    /// Only a finished activity, or Instagram's extension (it never finishes) taking the creator into Instagram, is a delivery: asked for as
+    /// Reels, or picked in the plain share sheet ("Share to universe" › Ready to travel › the share icon).
     @Test func whatTheLedgerCountsFromASheet() {
+        let wentAway = ActivityResult.wentToAnotherApp(activityType: nil)
+        let instagram = "com.burbn.instagram.shareextension"
         #expect(ActivityResult.completed(activityType: "a").deliveryEvidence(to: .tiktok) == .activity(type: "a"))
-        #expect(ActivityResult.wentToAnotherApp.deliveryEvidence(to: .reels) == .activity(type: nil))
-        #expect(ActivityResult.wentToAnotherApp.deliveryEvidence(to: .tiktok) == nil)
-        #expect(ActivityResult.wentToAnotherApp.deliveryEvidence(to: nil) == nil)
+        #expect(wentAway.deliveryEvidence(to: .reels) == .activity(type: nil))
+        #expect(wentAway.deliveryEvidence(to: .tiktok) == nil)
+        #expect(wentAway.deliveryEvidence(to: nil) == nil)
+        #expect(ActivityResult.wentToAnotherApp(activityType: instagram).deliveryEvidence(to: nil) == .activity(type: instagram))
+        #expect(ActivityResult.wentToAnotherApp(activityType: "com.zhiliaoapp.musically.share").deliveryEvidence(to: nil) == nil)
         #expect(ActivityResult.cancelled.deliveryEvidence(to: .reels) == nil)
     }
 

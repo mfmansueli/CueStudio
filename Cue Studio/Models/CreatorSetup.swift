@@ -113,7 +113,11 @@ nonisolated struct CreatorSetup: Hashable, Sendable {
     func label(for field: SetupField) -> String {
         switch field {
         case .camera:
-            return lens.isFront ? String(localized: "Front") : String(localized: "Rear")
+            return switch lens {
+            case .front: String(localized: "Front")
+            case .external: lens.label
+            case .wide, .ultraWide, .telephoto: String(localized: "Rear")
+            }
         case .microphone:
             return microphone.label
         case .format:

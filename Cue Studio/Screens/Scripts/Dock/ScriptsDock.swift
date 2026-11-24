@@ -153,7 +153,8 @@ struct ScriptsDock: View {
                         .transition(.opacity)
                 }
                 field
-                if let unavailableReason {
+                // On a device that can't run Apple Intelligence, Ultra AI's invitation is the answer while it is there: no second line.
+                if let unavailableReason, !(showsUltraInvite && starter.appleDrafting.cause == .deviceNotSupported) {
                     AIUnavailableNote(reason: unavailableReason)
                 }
                 // From the second time the AI was used: Ultra AI and its free scripts, until it is tried or closed (here or elsewhere).
@@ -233,6 +234,11 @@ struct ScriptsDock: View {
             isEditing = isFocused || dictation.isActive
             if state == .idle { finishDictation() }
             if state == .listening { AccessibilityNotification.Announcement(String(localized: "Listening…")).post() }
+        }
+        // Why the dictation stopped or couldn't start shows over the field with nothing said (and the passing ones go by themselves): VoiceOver
+        // hears it. Not under the Logbook, which says its own.
+        .onChange(of: dictation.notice) { _, notice in
+            if let notice, !isCovered { AccessibilityNotification.Announcement(notice.message).post() }
         }
         .onChange(of: ideaDraft.text) {
             // Editing is a fresh start: an old "didn't catch anything" is no longer news. While it
@@ -704,6 +710,15 @@ struct ScriptsDock: View {
         return Text(hasAI ? "Say it or type your idea…" : "Type or say a title…").foregroundStyle(Palette.ink2)
     }
 
+    /// ⌘Return sends, from the field too (Return stays a new line; held by UIKit, which the field would keep it from otherwise): only while
+    /// the dock is the screen in front, never from a sheet, a page or a cover over it.
+    private var sendKey: some View {
+        let isEnabled = !isCovered && presentation.scriptsPath.isEmpty && presentation.paywall == nil
+        return KeyCommandButton(title: String(localized: "Write it"), key: .return, modifiers: .command, isEnabled: isEnabled) {
+            if canSend { submit() }
+        }
+    }
+
     /// The arrow that sends the idea (`DockSendArrow`: yellow, or violet while Ultra AI writes the next idea); "Write it" when Apple
     /// Intelligence can't write.
     @ViewBuilder
@@ -716,6 +731,7 @@ struct ScriptsDock: View {
             }
             .buttonStyle(.plain)
             .disabled(!canSend)
+            .background { sendKey }
             .onGeometryChange(for: CGPoint.self) { proxy in
                 let frame = proxy.frame(in: .global)
                 return CGPoint(x: frame.midX, y: frame.midY)
@@ -739,6 +755,7 @@ struct ScriptsDock: View {
             }
             .buttonStyle(.plain)
             .disabled(!canSend)
+            .background { sendKey }
             .accessibilityIdentifier("ideaCard.submit")
         }
     }

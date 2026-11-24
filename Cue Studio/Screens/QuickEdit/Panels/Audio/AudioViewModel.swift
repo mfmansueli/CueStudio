@@ -48,7 +48,7 @@ final class AudioViewModel: EditorPart {
     /// Beats › Cut on: every beat, every second or every fourth.
     var beatCutEvery = 2
     /// Opens Cue's page in the Settings app (a toast's "Settings" when the microphone is off for Cue); tests count it.
-    @ObservationIgnored var opensSettings: @MainActor () -> Void = { AppSettingsLink.open() }
+    @ObservationIgnored var opensSettings: @MainActor () -> Void = { AppSettingsLink.open(.microphone) }
 
     let session: EditorSession
     let editing: TakeEditing

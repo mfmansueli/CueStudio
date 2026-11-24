@@ -70,7 +70,7 @@ final class RecorderDeviceUITests: XCTestCase {
         app.buttons["review.backButton"].tap()
         XCTAssertTrue(app.buttons["prompter.closeButton"].exists(within: 10))
         app.buttons["prompter.closeButton"].tap()
-        let takes = app.cueTabBar.buttons["Takes"]
+        let takes = app.cueTabs["Takes"]
         XCTAssertTrue(takes.exists(within: 10))
         takes.tap()
         let shorts = app.descendants(matching: .any)

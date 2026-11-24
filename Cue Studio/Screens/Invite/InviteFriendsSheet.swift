@@ -51,7 +51,7 @@ struct InviteFriendsSheet: View {
         .presentationDetents([.large])
         .presentationBackground(Palette.sheetNight)
         .accessibilityIdentifier("invite.sheet")
-        .sheet(isPresented: $isSharing) {
+        .cueSheet(isPresented: $isSharing) {
             if let status = referral.status {
                 let message = InviteCopy.message(code: status.code, link: AppStoreLink.app())
                 ActivityView(items: [InviteShareItem(message: message, title: InviteCopy.shareTitle)])
@@ -112,7 +112,7 @@ struct InviteFriendsSheet: View {
 
 #if DEBUG
 #Preview {
-    Text(verbatim: "").sheet(isPresented: .constant(true)) { InviteFriendsSheet(place: .profile) }
+    Text(verbatim: "").cueSheet(isPresented: .constant(true)) { InviteFriendsSheet(place: .profile) }
         .previewEnvironment()
 }
 #endif

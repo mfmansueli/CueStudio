@@ -201,8 +201,8 @@ final class ScriptLibraryUITests: XCTestCase {
         // The page hides the tab bar (`hidesTabBar`): back on the list it is there again, still on Scripts.
         app.pageBackButton.tap()
         XCTAssertTrue(app.element("scripts.promptCard").exists(within: 5))
-        XCTAssertTrue(app.cueTabBar.buttons["Scripts"].exists(within: 5))
-        XCTAssertTrue(app.cueTabBar.buttons["Scripts"].isSelected, "the row didn't leave Scripts")
+        XCTAssertTrue(app.cueTabs["Scripts"].exists(within: 5))
+        XCTAssertTrue(app.cueTabs["Scripts"].isSelected, "the row didn't leave Scripts")
 
         let count = app.buttons["row.takes"].firstMatch
         XCTAssertTrue(count.exists(within: 5), "a recorded row has its ×n button")

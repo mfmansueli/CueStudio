@@ -35,6 +35,13 @@ struct WritingImportCollectView: View {
             guard case .success(let urls) = result else { return }
             Task { await model.addFiles(urls) }
         }
+        // Files dragged in (from Files or the Finder beside Cue) come in like the ones picked; the copies the drop made go once read.
+        .dropHighlight(for: DroppedDocument.self) { documents in
+            Task {
+                await model.addFiles(documents.map(\.url))
+                documents.forEach { $0.discard() }
+            }
+        }
     }
 
     // MARK: - Pasting

@@ -105,6 +105,15 @@ nonisolated enum SettingsEntry: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// Whether the row is on this device. A Mac, where Cue runs as an iPad app, can't change Cue's icon, has no Settings › Cue ›
+    /// Language to open, and gives Cue one camera (`CaptureEngine`): those rows are neither on its pages nor found by its search.
+    func isOffered(onMac: Bool = ProcessInfo.processInfo.isiOSAppOnMac) -> Bool {
+        switch self {
+        case .appIcon, .appLanguage, .startsWith: !onMac
+        default: true
+        }
+    }
+
     /// The second line some rows have under the title.
     var detail: String? {
         switch self {

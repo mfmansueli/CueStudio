@@ -5,7 +5,7 @@
 
 import UIKit
 
-/// How the interface's type follows the iPhone's width: the boards are drawn 390–402 pt wide, and there it is drawn at their sizes; a
+/// How the interface's type follows the window's width: the boards are drawn 390–402 pt wide, and there it is drawn at their sizes; a
 /// little smaller on the narrowest iPhones (SE, mini, 375 pt) and a little bigger on the widest (Air, Pro Max, 420–440 pt), so a screen
 /// keeps the proportions of its board instead of looking small on a big screen and cramped on a small one (the owner's call, 26/10/2026).
 /// Dynamic Type scales on top of it (`InterfaceType`).
@@ -29,15 +29,13 @@ nonisolated enum ScreenProportion {
         return 1
     }
 
-    /// The factor for this iPhone (portrait only, so its width never changes); 1 until a window exists.
+    /// The factor for this window: its width (`WindowSize`), which on an iPhone (portrait only) and an iPad in full screen gives the
+    /// screen's own factor, and follows an iPad window in Split View or Stage Manager, or one on the Mac, as it is resized; before the
+    /// window has been measured, the screen's shorter side; 1 until a window exists.
     @MainActor static var current: CGFloat {
-        if let cached { return cached }
+        if let window = WindowSize.shared.size { return factor(forWidth: window.width) }
         let screens = UIApplication.shared.connectedScenes.lazy.compactMap { ($0 as? UIWindowScene)?.screen.bounds }
         guard let bounds = screens.first else { return 1 }
-        let factor = factor(forWidth: min(bounds.width, bounds.height))
-        cached = factor
-        return factor
+        return factor(forWidth: min(bounds.width, bounds.height))
     }
-
-    @MainActor private static var cached: CGFloat?
 }

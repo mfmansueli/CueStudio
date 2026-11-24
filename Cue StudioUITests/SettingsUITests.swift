@@ -264,7 +264,7 @@ final class SettingsUITests: XCTestCase {
         let first = tab(app, label: labels[0], index: 0)
         XCTAssertTrue(first.exists(within: 15))
         let hasBottomBar = app.cueTabBar.exists
-        if hasBottomBar { XCTAssertEqual(app.cueTabBar.buttons.count, 5) }
+        if hasBottomBar { XCTAssertEqual(app.cueTabs.count, 5) }
         var previousCenter: CGFloat?
         for (index, label) in labels.enumerated() {
             let item = tab(app, label: label, index: index)
@@ -283,7 +283,7 @@ final class SettingsUITests: XCTestCase {
     }
 
     private func tab(_ app: XCUIApplication, label: String, index: Int? = nil) -> XCUIElement {
-        if app.cueTabBar.exists { return app.cueTabBar.buttons[label] }
+        if app.cueTabBar.exists { return app.cueTabs[label] }
         // On iPad the native top bar exposes nested Buttons instead of a TabBar.
         let labels = ["Scripts", "Takes", "Record", "Profile", "Settings"]
         let symbols = ["doc.text", "film.stack", "", "person.crop.circle", "gearshape"]

@@ -53,7 +53,7 @@ final class InviteFriendsUITests: XCTestCase {
     /// The message itself is checked line for line in `ReferralModelsTests` (the sheet runs in another process and shows no text to read).
     func testShareInviteOpensTheSheetInCuesLanguage() {
         let app = CueApp.launch(seeded: true, appLanguage: "pt", extraArguments: ["-uiTestReferral", "-uiTestReferralFriends", "0"])
-        let tab = app.cueTabBar.buttons["Perfil"]
+        let tab = app.cueTabs["Perfil"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
         let row = app.buttons["profile.inviteRow"]
@@ -106,7 +106,7 @@ final class InviteFriendsUITests: XCTestCase {
     /// Without Cue's server (no Firebase, or a UI test without the stub) nothing about invites shows.
     func testWithoutTheServerNoInviteIsOffered() {
         let app = CueApp.launch(seeded: true)
-        let tab = app.cueTabBar.buttons["Profile"]
+        let tab = app.cueTabs["Profile"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
         XCTAssertTrue(app.buttons["profile.upgradeButton"].exists(within: 5))
@@ -117,7 +117,7 @@ final class InviteFriendsUITests: XCTestCase {
 
     private func openInvites(friends: Int = 0, extra: [String] = []) -> XCUIApplication {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestReferral", "-uiTestReferralFriends", "\(friends)"] + extra)
-        let tab = app.cueTabBar.buttons["Profile"]
+        let tab = app.cueTabs["Profile"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
         let row = app.buttons["profile.inviteRow"]

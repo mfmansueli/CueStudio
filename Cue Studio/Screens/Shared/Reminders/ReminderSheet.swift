@@ -191,7 +191,7 @@ struct ReminderSheet: View {
 
 #if DEBUG
 #Preview {
-    Color.clear.sheet(isPresented: .constant(true)) {
+    Color.clear.cueSheet(isPresented: .constant(true)) {
         ReminderSheet(subject: .script(UUID()), title: "3 morning habits")
     }
     .previewEnvironment()

@@ -64,6 +64,8 @@ final class ScriptTextView: UITextView {
         style.apply(to: styled, in: NSRange(location: 0, length: styled.length))
         attributedText = styled
         typingAttributes = style.bodyAttributes
+        // What the text view remembered of the words before is history no more: its steps would land on other words.
+        undoManager?.removeAllActions()
     }
 
     /// New words from outside while the creator edits (a cue from the bar, a tool): only the part that changed is replaced, as an edit

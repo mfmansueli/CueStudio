@@ -6,6 +6,24 @@
 	<array>
 		<string>com.cuestudioteleprompter.export.*</string>
 	</array>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Script</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.plain-text</string>
+				<string>net.daringfireball.markdown</string>
+				<string>public.rtf</string>
+				<string>com.adobe.pdf</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -49,6 +67,10 @@
 	<array>
 		<string>_cue-remote._tcp</string>
 	</array>
+	<key>NSCameraUseContinuityCameraDeviceType</key>
+	<true/>
+	<key>NSCameraUseExternalDeviceType</key>
+	<true/>
 	<key>TikTokClientKey</key>
 	<string>$(CUE_TIKTOK_CLIENT_KEY)</string>
 	<key>TikTokShareRedirectURI</key>

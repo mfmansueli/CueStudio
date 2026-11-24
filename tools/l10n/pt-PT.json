@@ -737,8 +737,18 @@
         "pt-PT": "Permita Câmara e Microfone nas Definições para gravar."
       },
       "Allow Cue in iOS Settings.": {
-        "pt": "Permita o Cue nos Ajustes do iOS.",
-        "pt-PT": "Permita o Cue nas Definições do iOS."
+        "pt": {
+          "__device__": {
+            "ipad": "Permita o Cue nos Ajustes do iPadOS.",
+            "other": "Permita o Cue nos Ajustes do iOS."
+          }
+        },
+        "pt-PT": {
+          "__device__": {
+            "ipad": "Permita o Cue nas Definições do iPadOS.",
+            "other": "Permita o Cue nas Definições do iOS."
+          }
+        }
       },
       "Allow camera in Settings": {
         "pt": "Permita a câmera em Ajustes",
@@ -2578,6 +2588,10 @@
         "pt": "Exportando seu vídeo",
         "pt-PT": "A exportar o seu vídeo"
       },
+      "External camera": {
+        "pt": "Câmera externa",
+        "pt-PT": "Câmara externa"
+      },
       "Extracting the sound…": {
         "pt": "Extraindo o som…",
         "pt-PT": "A extrair o som…"
@@ -4205,8 +4219,8 @@
         "pt-PT": "Ainda sem guiões de %@"
       },
       "No %@ · Using %@": {
-        "pt": "Sem %1$@ · Usando %2$@",
-        "pt-PT": "Sem %1$@ · A usar %2$@"
+        "pt": "%1$@ indisponível · Usando %2$@",
+        "pt-PT": "%1$@ indisponível · A usar %2$@"
       },
       "No Cue mark on screen recordings · exported videos never have one": {
         "pt": "Sem a marca do Cue em gravações de tela · vídeos exportados nunca têm",
@@ -4393,8 +4407,18 @@
         "pt-PT": "Nada foi cortado aqui, por isso %@ não vai aparecer"
       },
       "Notifications are off for Cue in iOS Settings. The reminder is kept here in Cue.": {
-        "pt": "As notificações do Cue estão desligadas nos Ajustes do iOS. O lembrete fica guardado aqui no Cue.",
-        "pt-PT": "As notificações do Cue estão desligadas nas Definições do iOS. O lembrete fica guardado aqui no Cue."
+        "pt": {
+          "__device__": {
+            "ipad": "As notificações do Cue estão desligadas nos Ajustes do iPadOS. O lembrete fica guardado aqui no Cue.",
+            "other": "As notificações do Cue estão desligadas nos Ajustes do iOS. O lembrete fica guardado aqui no Cue."
+          }
+        },
+        "pt-PT": {
+          "__device__": {
+            "ipad": "As notificações do Cue estão desligadas nas Definições do iPadOS. O lembrete fica guardado aqui no Cue.",
+            "other": "As notificações do Cue estão desligadas nas Definições do iOS. O lembrete fica guardado aqui no Cue."
+          }
+        }
       },
       "Now and then, something new for you.": {
         "pt": "De vez em quando, algo novo para você.",
@@ -4619,8 +4643,18 @@
         "pt-PT": "PRÉ-VISUALIZAÇÃO · PRONTO A 1 DE DEZ."
       },
       "Pair one in iOS Settings › Bluetooth. Space plays or pauses, ↓ and ↑ move three lines, → and ← change the speed.": {
-        "pt": "Pareie nos Ajustes do iOS › Bluetooth. Espaço toca ou pausa, ↓ e ↑ andam três linhas, → e ← mudam a velocidade.",
-        "pt-PT": "Emparelhe um nas Definições do iOS › Bluetooth. A tecla Espaço reproduz ou pausa, ↓ e ↑ andam três linhas, → e ← mudam a velocidade."
+        "pt": {
+          "__device__": {
+            "ipad": "Pareie nos Ajustes do iPadOS › Bluetooth. Espaço toca ou pausa, ↓ e ↑ andam três linhas, → e ← mudam a velocidade.",
+            "other": "Pareie nos Ajustes do iOS › Bluetooth. Espaço toca ou pausa, ↓ e ↑ andam três linhas, → e ← mudam a velocidade."
+          }
+        },
+        "pt-PT": {
+          "__device__": {
+            "ipad": "Emparelhe um nas Definições do iPadOS › Bluetooth. A tecla Espaço reproduz ou pausa, ↓ e ↑ andam três linhas, → e ← mudam a velocidade.",
+            "other": "Emparelhe um nas Definições do iOS › Bluetooth. A tecla Espaço reproduz ou pausa, ↓ e ↑ andam três linhas, → e ← mudam a velocidade."
+          }
+        }
       },
       "Pairing QR code": {
         "pt": "QR code de pareamento",
@@ -6447,6 +6481,10 @@
       "Teach a quick everyday look, step by step.": {
         "pt": "Ensine um visual rápido do dia a dia, passo a passo.",
         "pt-PT": "Ensine um look rápido do dia a dia, passo a passo."
+      },
+      "Teaches how you talk. Never reused for stories, opinions or results.": {
+        "pt": "Ensina como você fala. Nunca é reaproveitado para histórias, opiniões ou resultados.",
+        "pt-PT": "Ensina como fala. Nunca é reaproveitado para histórias, opiniões ou resultados."
       },
       "Teaches how you talk. Never reused for stories, opinions or results. Never sent to Ultra AI.": {
         "pt": "Ensina como você fala. Nunca é reaproveitado para histórias, opiniões ou resultados. Nunca vai para o Ultra AI.",
@@ -8307,8 +8345,18 @@
         "pt-PT": "todos os meses"
       },
       "iOS stopped the export before it finished. Your edit is safe.": {
-        "pt": "O iOS interrompeu a exportação antes do fim. Sua edição está salva.",
-        "pt-PT": "O iOS interrompeu a exportação antes do fim. A sua edição está guardada."
+        "pt": {
+          "__device__": {
+            "ipad": "O iPadOS interrompeu a exportação antes do fim. Sua edição está salva.",
+            "other": "O iOS interrompeu a exportação antes do fim. Sua edição está salva."
+          }
+        },
+        "pt-PT": {
+          "__device__": {
+            "ipad": "O iPadOS interrompeu a exportação antes do fim. A sua edição está guardada.",
+            "other": "O iOS interrompeu a exportação antes do fim. A sua edição está guardada."
+          }
+        }
       },
       "iPhone settings I change on day one": {
         "pt": "Ajustes do iPhone que mudo no primeiro dia",

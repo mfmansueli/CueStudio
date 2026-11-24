@@ -65,7 +65,7 @@ final class BugHuntUITests: XCTestCase {
         let hideKeyboard = app.buttons["page.hideKeyboard"]
         if hideKeyboard.exists(within: 3) { hideKeyboard.tap() }
         app.pageBackButton.tap()
-        app.cueTabBar.buttons["Takes"].tap()
+        app.cueTabs["Takes"].tap()
         dump("takes")
         let video = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.'")).firstMatch
         if video.exists(within: 5) { video.tap(); dump("review") }

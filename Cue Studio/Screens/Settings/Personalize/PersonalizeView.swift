@@ -26,7 +26,7 @@ struct PersonalizeView: View {
                 PersonalizeHero(icon: appIcon.current, sky: personalization.sky, light: personalization.coreColor)
                     .padding(.top, 4)
                 // A Mac running Cue can't change its icon: no icons to pick there.
-                if !ProcessInfo.processInfo.isiOSAppOnMac {
+                if SettingsEntry.appIcon.isOffered() {
                     section("App icon", footer: "Aurora opens with your first shared video. The others open as you share more, with Pro.") {
                         AppIconPicker()
                     }

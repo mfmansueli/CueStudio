@@ -175,7 +175,7 @@ struct VoicePreviewSheet: View {
 
 #if DEBUG
 #Preview {
-    Color.black.sheet(isPresented: .constant(true)) { VoicePreviewSheet() }
+    Color.black.cueSheet(isPresented: .constant(true)) { VoicePreviewSheet() }
         .previewEnvironment()
 }
 #endif

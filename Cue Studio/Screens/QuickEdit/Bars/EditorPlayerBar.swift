@@ -6,8 +6,8 @@
 import SwiftUI
 
 /// Under the preview: "00:01.2 / 00:21.6", play / pause in the middle between ‹ › (one frame back or forward, held to repeat),
-/// and undo, redo and full screen, always within reach (also space, ⌘Z and ⇧⌘Z on a keyboard). It reads the player's
-/// clock, so it redraws while the video plays and the rest of the screen doesn't.
+/// and undo, redo and full screen, always within reach (also space, ⌘Z and ⇧⌘Z on a keyboard; on a Mac each icon names itself
+/// under the pointer). It reads the player's clock, so it redraws while the video plays and the rest of the screen doesn't.
 struct EditorPlayerBar: View {
     let viewModel: QuickEditViewModel
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -48,18 +48,32 @@ struct EditorPlayerBar: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(!viewModel.isReady || viewModel.audio.isRecordingVoiceOver)
-                // Space plays, unless a field could be taking the keyboard.
-                .keyboardShortcut(viewModel.acceptsSpaceToPlay ? KeyboardShortcut(.space, modifiers: []) : nil)
+                // Space plays, unless a field could be taking the keyboard. On the iPad the menu bar's Video menu carries it (`CueCommands`).
+                .keyboardShortcut(
+                    viewModel.acceptsSpaceToPlay && !KeyCommandRouting.menuBarCarriesKeys ? KeyboardShortcut(.space, modifiers: []) : nil
+                )
                 .accessibilityLabel(isPlaying ? Text("Pause") : Text("Play"))
+                .macHelp(isPlaying ? Text("Pause") : Text("Play"))
                 .accessibilityIdentifier("edit.playButton")
                 if showsFrameSteps { frameStep(1) }
             }
             // Time runs left to right in every language (media never mirrors): ‹ back a frame stays on the left in Arabic too.
             .environment(\.layoutDirection, .leftToRight)
+            .background { frameKeys }
         }
         .padding(.leading, 16)
         .padding(.trailing, 10)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    /// ← and → step a frame on a keyboard, unless a field or a focused slider takes them. On the iPad the Video menu names them.
+    private var frameKeys: some View {
+        let isEnabled = viewModel.acceptsEditorKeys && !KeyboardFocus.shared.holdsItem
+        let named = !KeyCommandRouting.menuBarCarriesKeys
+        return ZStack {
+            KeyCommandButton(title: named ? String(localized: "Previous frame") : nil, key: .leftArrow, isEnabled: isEnabled) { viewModel.stepFrame(-1) }
+            KeyCommandButton(title: named ? String(localized: "Next frame") : nil, key: .rightArrow, isEnabled: isEnabled) { viewModel.stepFrame(1) }
+        }
     }
 
     /// ‹ › one frame (`QuickEditViewModel.stepFrame`), while there is room beside the time and the undo buttons.
@@ -78,6 +92,7 @@ struct EditorPlayerBar: View {
         .buttonRepeatBehavior(.enabled)
         .disabled(!viewModel.isReady || viewModel.audio.isRecordingVoiceOver)
         .accessibilityLabel(direction < 0 ? Text("Previous frame") : Text("Next frame"))
+        .macHelp(direction < 0 ? Text("Previous frame") : Text("Next frame"))
         .accessibilityIdentifier(direction < 0 ? "edit.previousFrame" : "edit.nextFrame")
     }
 
@@ -102,6 +117,7 @@ struct EditorPlayerBar: View {
         .buttonStyle(.plain)
         .disabled(!enabled)
         .accessibilityLabel(label)
+        .macHelp(label)
         .accessibilityIdentifier(id)
     }
 }

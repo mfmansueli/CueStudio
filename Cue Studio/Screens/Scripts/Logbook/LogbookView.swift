@@ -13,7 +13,7 @@ import SwiftUI
 /// "✦ Write", which turns it into a script on the script page (Shape is only for adding cues). Without Apple Intelligence the card says
 /// "Write it" and opens a blank draft titled with the idea. Speaking is on-device recognition: only the words are kept, never the sound.
 /// Swipe an idea to delete it (or hold it), or Select (beside the first day, as on Scripts) to pick several and delete them together; a
-/// deletion has Undo for 4 s, shown in the sheet, and is then for good.
+/// deletion has Undo for 4 s, shown in the sheet, and is then for good. On a Mac a right-click on an idea offers Edit and Delete.
 struct LogbookView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(LogbookService.self) private var logbook
@@ -27,6 +27,7 @@ struct LogbookView: View {
     /// The note a notification was about: brought into view and outlined in yellow.
     @State private var focused: UUID?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
 
@@ -91,6 +92,17 @@ struct LogbookView: View {
                                         }
                                         .tint(.gray)
                                         .accessibilityIdentifier("logbook.edit")
+                                    }
+                                }
+                                // A Mac's mouse can't swipe: a right-click offers the same two.
+                                .macContextMenu {
+                                    if !isSelecting {
+                                        Button { startEdit(entry) } label: {
+                                            Label("Edit", systemImage: "pencil")
+                                        }
+                                        Button(role: .destructive) { delete(entry) } label: {
+                                            Label("Delete", systemImage: "trash")
+                                        }
                                     }
                                 }
                         }
@@ -158,6 +170,10 @@ struct LogbookView: View {
         // While typing or listening, a swipe down doesn't close the sheet with the idea half caught: a tap on the page puts the keyboard
         // away first, the button ends the listening.
         .interactiveDismissDisabled(typing || isHolding)
+        // Esc on a keyboard: ends a selection, else is Done; held while an idea is half caught (words typed or listening).
+        .escapeKey(isEnabled: isSelecting || (typed.isEmpty && !isHolding)) {
+            if isSelecting { isSelecting = false } else { dismiss() }
+        }
         .onChange(of: logbook.waiting.isEmpty) { _, empty in
             if empty { isSelecting = false }
         }
@@ -222,11 +238,16 @@ struct LogbookView: View {
                         .multilineTextAlignment(.center)
                         .accessibilityIdentifier(status.identifier)
                     if status.offersSettings {
-                        Button("Open Settings") { openURL.openAppSettings() }
-                            .cueFont(.footnote, weight: .semibold)
-                            .foregroundStyle(Palette.accText)
-                            .frame(minHeight: Metrics.hitTarget)
-                            .accessibilityIdentifier("logbook.openSettings")
+                        Button { openURL.openAppSettings(.microphone) } label: {
+                            Text("Open Settings")
+                                .cueFont(.footnote, weight: .semibold)
+                                .foregroundStyle(Palette.accText)
+                                // The touch is the full 44 pt, not the word's line.
+                                .frame(minHeight: Metrics.hitTarget)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("logbook.openSettings")
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -270,6 +291,8 @@ struct LogbookView: View {
                             addTyped()
                         }
                     }
+                    // Its prompt is drawn by the page and hidden from VoiceOver, and an empty one leaves the field unnamed: the prompt names it.
+                    .accessibilityLabel(Text("Type, or hold to talk"))
                     .accessibilityIdentifier("logbook.field")
                     // While it listens the heard words run over the empty field, never sizing it: the field keeps its line.
                     .overlay(alignment: .leading) {
@@ -303,11 +326,18 @@ struct LogbookView: View {
                 .cueFont(.footnote, weight: .semibold)
                 .foregroundStyle(Palette.ink2)
             Spacer(minLength: 8)
-            Button("Cancel", action: cancelEdit)
-                .cueFont(.footnote, weight: .semibold)
-                .foregroundStyle(Palette.accText)
-                .frame(minHeight: Metrics.hitTarget)
-                .accessibilityIdentifier("logbook.cancelEdit")
+            Button(action: cancelEdit) {
+                Text("Cancel")
+                    .cueFont(.footnote, weight: .semibold)
+                    .foregroundStyle(Palette.accText)
+                    // The touch is the full 44 pt and a little past the word each side, not the word's line.
+                    .frame(minHeight: Metrics.hitTarget)
+                    .padding(.horizontal, 8)
+                    .contentShape(Rectangle())
+                    .padding(.horizontal, -8)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("logbook.cancelEdit")
         }
         .padding(.horizontal, 8)
         .padding(.bottom, -8)
@@ -417,14 +447,20 @@ struct LogbookView: View {
                 .accessibilityIdentifier("logbook.day")
             Spacer()
             if showsSelect {
-                Button(isSelecting ? "Done" : "Select") { isSelecting.toggle() }
-                    .monoFont(size: 10, weight: .semibold)
-                    .textCase(.uppercase)
-                    .tracking(1.2)
-                    .foregroundStyle(Palette.ink2)
-                    .frame(minHeight: Metrics.hitTarget)
-                    .padding(.vertical, -16)
-                    .accessibilityIdentifier("logbook.selectButton")
+                Button { isSelecting.toggle() } label: {
+                    Text(isSelecting ? "Done" : "Select")
+                        .monoFont(size: 10, weight: .semibold)
+                        .textCase(.uppercase)
+                        .tracking(1.2)
+                        .foregroundStyle(Palette.ink2)
+                        // The touch reaches 44 pt and a little past the word each side; the header lays out the word alone.
+                        .frame(minHeight: Metrics.hitTarget)
+                        .padding(.horizontal, 8)
+                        .contentShape(Rectangle())
+                        .padding(.horizontal, -8)
+                }
+                .padding(.vertical, -16)
+                .accessibilityIdentifier("logbook.selectButton")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -533,35 +569,49 @@ struct LogbookView: View {
     }
 
     /// "🎙 SPOKEN · 0:06 · 2 HR. AGO" (the microphone yellow) or "✎ TYPED · NOW", and the topic's dot. "NOW" becomes "1 MIN. AGO" while the
-    /// sheet stays open.
+    /// sheet stays open. The dot is only seen: VoiceOver says the topic after the line, and with Differentiate Without Color on its name
+    /// ends the line too.
     private func entryMeta(_ entry: LogbookEntry) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
+        let topic = topic(for: entry)
+        return HStack(alignment: .firstTextBaseline, spacing: 6) {
             Image(systemName: entry.isSpoken ? "mic.fill" : "pencil")
                 .font(.fixed(11, weight: .semibold))
                 .foregroundStyle(entry.isSpoken ? Palette.accText : Palette.ink2)
                 .accessibilityHidden(true)
             TimelineView(.everyMinute) { context in
-                Text(verbatim: LogbookDays.meta(for: entry, now: context.date)).hudFont().interfaceTracking(0.8).foregroundStyle(Palette.ink2)
+                let meta = LogbookDays.meta(for: entry, now: context.date)
+                let named = differentiateWithoutColor ? topic.map { "\(meta) · \($0.name.uppercased(with: .interface))" } : nil
+                Text(verbatim: named ?? meta).hudFont().interfaceTracking(0.8).foregroundStyle(Palette.ink2)
             }
-            if let color = color(for: entry) {
-                Circle().fill(color).frame(width: 8, height: 8).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
+            if let topic {
+                Circle().fill(topic.color).frame(width: 8, height: 8).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
+                    .accessibilityHidden(true)
             }
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(Text(verbatim: topic?.name ?? ""))
     }
 
-    /// ✦ Write, small at the end of the card's last line; its touch is the full 44 pt (without Apple Intelligence, "Write it").
+    /// The card's idea is written by the AI: Apple Intelligence, or Ultra AI when the dock's chip picked it (it writes without Apple
+    /// Intelligence, §57).
+    private var drafts: Bool {
+        AIReach(apple: aiStatus.isAvailable, writesWithUltra: starter.writesWithUltra).writes(appleCan: aiStatus.isAvailable)
+    }
+
+    /// ✦ Write, small at the end of the card's last line; its touch is the full 44 pt (with no AI to write it, "Write it").
     private func writeButton(_ entry: LogbookEntry) -> some View {
-        Button { writeIdea(entry) } label: {
+        let drafts = drafts
+        return Button { writeIdea(entry) } label: {
             HStack(spacing: 4) {
-                if aiStatus.isAvailable { Text(verbatim: "✦") }
-                Text(aiStatus.isAvailable ? "Write" : "Write it")
+                if drafts { Text(verbatim: "✦").accessibilityHidden(true) }
+                Text(drafts ? "Write" : "Write it")
             }
             .cueFont(14, weight: .semibold)
-            .foregroundStyle(aiStatus.isAvailable ? Palette.aiTextStrong : Palette.ink)
+            .foregroundStyle(drafts ? Palette.aiTextStrong : Palette.ink)
             .padding(.horizontal, 12)
             .frame(height: 30)
-            .background(aiStatus.isAvailable ? Palette.aiFill : Palette.fill, in: Capsule())
-            .overlay { if aiStatus.isAvailable { Capsule().strokeBorder(Palette.aiBorder, lineWidth: 0.5) } }
+            .background(drafts ? Palette.aiFill : Palette.fill, in: Capsule())
+            .overlay { if drafts { Capsule().strokeBorder(Palette.aiBorder, lineWidth: 0.5) } }
             .frame(minHeight: Metrics.hitTarget)
             .contentShape(Rectangle())
         }
@@ -575,9 +625,10 @@ struct LogbookView: View {
         .accessibilityIdentifier("logbook.write")
     }
 
-    private func color(for entry: LogbookEntry) -> Color? {
+    /// The idea's topic, its name and its world's colour; nil until it has one.
+    private func topic(for entry: LogbookEntry) -> (name: String, color: Color)? {
         guard let id = entry.topic, let index = tagging.topics.firstIndex(where: { $0.id == id }) else { return nil }
-        return OnboardingTopic.color(at: index)
+        return (tagging.topics[index].label, OnboardingTopic.color(at: index))
     }
 
     // MARK: - Capturing
@@ -700,6 +751,8 @@ struct LogbookView: View {
         justSaved = entry.id
         land(entry)
         tag(entry)
+        // The card lands with nothing said: VoiceOver hears the idea was kept.
+        AccessibilityNotification.Announcement(String(localized: "Saved to Logbook")).post()
     }
 
     private func addTyped() {
@@ -712,6 +765,7 @@ struct LogbookView: View {
         justSaved = entry.id
         land(entry)
         tag(entry)
+        AccessibilityNotification.Announcement(String(localized: "Saved to Logbook")).post()
     }
 
     /// Edit, on holding a card: its words go into the field to be corrected, the keyboard comes up and the card is outlined while it waits.
@@ -793,13 +847,15 @@ struct LogbookView: View {
     private func writeIdea(_ entry: LogbookEntry) {
         // One star at a time: a second tap while the first card lights would start a second script.
         guard writingID == nil else { return }
-        guard aiStatus.isAvailable else {
+        guard drafts else {
             logbook.markShaped(entry.id, as: starter.writeByHand(idea: entry.text))
             dismiss()
             return
         }
         // An idea in a language Apple Intelligence can't draft in doesn't light up: the toast says why (with "Write it"), the idea waits.
-        guard starter.drafting(before: entry.text).isAvailable else {
+        // Ultra AI writes any language.
+        guard AIReach(apple: aiStatus.isAvailable, writesWithUltra: starter.writesWithUltra)
+            .writes(appleCan: starter.drafting(before: entry.text).isAvailable) else {
             starter.write(idea: entry.text) { [logbook] scriptID in logbook.markShaped(entry.id, as: scriptID) }
             dismiss()
             return

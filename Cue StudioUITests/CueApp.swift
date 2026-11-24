@@ -3,6 +3,7 @@
 //  Cue StudioUITests
 //
 
+import UIKit
 import XCTest
 
 /// Launches Cue from a known state: in-memory storage, optionally seeded with the sample scripts,
@@ -57,7 +58,7 @@ enum CueApp {
     static func openTake(
         _ app: XCUIApplication, titled title: String = "3 morning habits", file: StaticString = #filePath, line: UInt = #line
     ) {
-        let tab = app.cueTabBar.buttons["Takes"]
+        let tab = app.cueTabs["Takes"]
         XCTAssertTrue(tab.exists(within: 15), "No Takes tab", file: file, line: line)
         tab.tap()
         let row = app.takeRow(titled: title)
@@ -132,8 +133,51 @@ extension XCUIApplication {
         return field
     }
 
-    /// The system tab bar: its buttons are the five tabs, in order Scripts, Takes, Record, Profile, Settings.
-    var cueTabBar: XCUIElement { tabBars.firstMatch }
+    /// The system tab bar: its buttons are the five tabs, in order Scripts, Takes, Record, Profile, Settings. On iPad (iPadOS 18 and
+    /// later) the tabs sit at the top of the window with no tab bar element: their row is the deepest element holding its first and its
+    /// last tab, named as one snapshot of the window shows them, in whatever language the app speaks.
+    var cueTabBar: XCUIElement {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return tabBars.firstMatch }
+        let deadline = Date.now.addingTimeInterval(10)
+        repeat {
+            if let (first, last) = topTabNames() ?? Self.seenTabNames {
+                let rows = otherElements.containing(.button, identifier: first).containing(.button, identifier: last)
+                if let row = rows.allElementsBoundByIndex.last { return row }
+            }
+            RunLoop.current.run(until: .now.addingTimeInterval(0.5))
+        } while Date.now < deadline
+        return tabBars.firstMatch
+    }
+
+    /// The five tabs. On iPad each tab is a button holding a copy of itself: only the row's own buttons count.
+    var cueTabs: XCUIElementQuery {
+        UIDevice.current.userInterfaceIdiom == .pad ? cueTabBar.children(matching: .button) : tabBars.firstMatch.buttons
+    }
+
+    /// The names the last snapshot with the tabs in it gave. With a sheet over the window a real iPad's snapshot holds the sheet
+    /// alone, while queries still reach the tabs under it (24/11/2026, iPad Pro 11", Start recording): the names read before the
+    /// sheet came find them. Names from another launch (another language) find no row, and the wait goes on.
+    @MainActor private static var seenTabNames: (String, String)?
+
+    /// The first and last of the iPad's top tabs: the row whose own children are all buttons (four or more), each holding a button
+    /// with its own name.
+    private func topTabNames() -> (String, String)? {
+        guard let root = try? snapshot() else { return nil }
+        var pending = [root]
+        while let node = pending.popLast() {
+            let children = node.children
+            let tabs = children.filter { child in
+                child.elementType == .button && child.children.count == 1
+                    && child.children[0].elementType == .button && child.children[0].label == child.label
+            }
+            if tabs.count >= 4, tabs.count == children.count, let first = tabs.first?.label, let last = tabs.last?.label {
+                Self.seenTabNames = (first, last)
+                return (first, last)
+            }
+            pending.append(contentsOf: children)
+        }
+        return nil
+    }
 
     /// Opens Find inspiration from the dock's lightbulb ("+" › Let Cue draft it opens the dock's field instead).
     func openIdeas() {

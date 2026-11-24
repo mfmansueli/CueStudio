@@ -78,6 +78,9 @@ struct YourUniverseView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     UniverseYearSelector(years: content.years, selected: content.selectedYear) { year in
                         withAnimation(.easeInOut(duration: 0.25)) { chosenYear = year }
+                        // The arrow's value is the year it goes to: VoiceOver hears the year now shown ("41 VIDEOS SHARED IN 2025 · SEALED").
+                        let shown = UniverseContent(videos: videos, topics: tagging.topics, selectedYear: year)
+                        AccessibilityNotification.Announcement(shown.headline).post()
                     }
                 }
                 .sharedBackgroundVisibility(.hidden)
@@ -91,15 +94,15 @@ struct YourUniverseView: View {
             openedYearInReview = true
             openReview(content)
         }
-        .sheet(isPresented: $showsCore) { UniverseCoreSheet(snapshot: snapshot) }
-        .sheet(item: $shareRequest) { request in
+        .cueSheet(isPresented: $showsCore) { UniverseCoreSheet(snapshot: snapshot) }
+        .cueSheet(item: $shareRequest) { request in
             UniverseShareSheet(viewModel: UniverseShareViewModel(
                 snapshot: UniverseSnapshot(videos: videos, year: request.year, topics: tagging.topics),
                 handle: profile.profile.handle, coreColor: personalization.coreColor, photos: photos
             ))
         }
         // The story is a full-screen cover (it hides the tab bar too) that fades in over 0.3 s; "Share my {year}" opens its sheet once it has gone.
-        .fullScreenCover(item: $story, onDismiss: {
+        .cueFullScreenCover(item: $story, onDismiss: {
             guard let pending = pendingShare else { return }
             pendingShare = nil
             shareRequest = pending

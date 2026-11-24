@@ -7,11 +7,17 @@ import SwiftUI
 
 /// The slider of the quick adjustment chosen in Studio's bar (`StudioAdjustBar`): Size, Line or Margin, the system's slider with its name and
 /// value above it. It takes the place of the speed slider while an adjustment is chosen (`StudioControlPanel`), so choosing one changes nothing
-/// of the bar's size.
+/// of the bar's size. On a regular-width screen (an iPad, often behind a teleprompter's glass) the text grows to 80 points and the margins
+/// to 30% of the width a side, so the column can be as narrow as the eyes want; elsewhere 12–56 and 8–40, the defaults unchanged.
 struct StudioAdjustSlider: View {
     let adjustment: StudioAdjustment
+    /// The width the text has, for how wide the margins may get.
+    var screenWidth: CGFloat = 0
 
     @Environment(SessionSetupService.self) private var session
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    private var isRegularWidth: Bool { sizeClass == .regular }
 
     var body: some View {
         switch adjustment {
@@ -21,9 +27,10 @@ struct StudioAdjustSlider: View {
         }
     }
 
-    /// The text size in Selfie points, 12 to 56 in whole points, written as Settings › Prompter writes it (Studio draws it 1.35× bigger).
+    /// The text size in Selfie points, 12 to 56 in whole points (80 on a regular-width screen), written as Settings › Prompter writes it
+    /// (Studio draws it 1.35× bigger).
     private var sizeSlider: some View {
-        let spec = CueSliderSpec.textSize
+        let spec = CueSliderSpec.textSize(regularWidth: isRegularWidth)
         return LabeledSlider(
             label: String(localized: "Size"), valueText: String(localized: "\(Int(session.prompter.size.rounded())) pt"),
             value: Binding(
@@ -51,13 +58,14 @@ struct StudioAdjustSlider: View {
     }
 
     private var marginSlider: some View {
-        let spec = CueSliderSpec.margins
+        let spec = CueSliderSpec.margins(screenWidth: Double(screenWidth), regularWidth: isRegularWidth)
+        let range = spec.range
         return LabeledSlider(
             label: String(localized: "Margin"), valueText: String(localized: "\(Int(session.prompter.margin)) pt"),
-            valueSamples: [String(localized: "\(Int(PrompterSettings.marginRange.upperBound)) pt")],
+            valueSamples: [String(localized: "\(Int(range.upperBound)) pt")],
             value: Binding(
-                get: { session.prompter.margin },
-                set: { session.prompter.margin = min(PrompterSettings.marginRange.upperBound, max(PrompterSettings.marginRange.lowerBound, $0)) }
+                get: { min(range.upperBound, session.prompter.margin) },
+                set: { session.prompter.margin = min(range.upperBound, max(range.lowerBound, $0)) }
             ),
             range: spec.range, step: spec.step,
             accessibilityIdentifier: "studio.slider.margin"

@@ -82,3 +82,12 @@ custom_rules:
     excluded_match_kinds: [comment, doccomment, string]
     message: "A keyed string follows Cue's language only through String(inInterfaceLanguage: LocalizedStringResource(…)); String(localized:) with a resource uses the iPhone's."
     severity: warning
+  # On a Mac (Cue runs there as an iPad app) a presented screen that reads a service and presents something of its own stops
+  # the app, unless the presentation hands the services on (`CuePresentation`, DESIGN_PROJECT §66).
+  plain_presentation:
+    name: "Plain presentation"
+    included: ".*/Cue Studio/Screens/.*\\.swift"
+    regex: "\\.(sheet|fullScreenCover|popover)\\(\\s*(isPresented|item):"
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Present with cueSheet, cueFullScreenCover or cuePopover (CuePresentation): they hand the app's services on, which a Mac needs."
+    severity: warning

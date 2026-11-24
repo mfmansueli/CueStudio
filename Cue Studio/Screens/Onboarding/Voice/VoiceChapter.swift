@@ -97,7 +97,7 @@ struct VoiceChapter: View {
             row(
                 Permission(
                     symbol: "mic", title: String(localized: "Microphone"), detail: String(localized: "So the teleprompter follows your voice"),
-                    tint: Palette.accText, identifier: "microphone"
+                    tint: Palette.accText, identifier: "microphone", pane: .microphone
                 ),
                 state: model.microphone, isNext: model.microphone == .notAsked
             ) { Task { await model.askMicrophone() } }
@@ -105,7 +105,7 @@ struct VoiceChapter: View {
             row(
                 Permission(
                     symbol: "camera", title: String(localized: "Camera"), detail: String(localized: "So you can see yourself while you read"),
-                    tint: Palette.aiText, identifier: "camera"
+                    tint: Palette.aiText, identifier: "camera", pane: .camera
                 ),
                 state: model.camera, isNext: model.microphone != .notAsked && model.camera == .notAsked
             ) { Task { await model.askCamera() } }
@@ -145,6 +145,8 @@ struct VoiceChapter: View {
         let detail: String
         let tint: Color
         let identifier: String
+        /// Where its switch is once refused (System Settings on a Mac).
+        let pane: SettingsPane
     }
 
     @ViewBuilder
@@ -178,7 +180,7 @@ struct VoiceChapter: View {
             Button {
                 Haptics.selection()
                 if state == .denied {
-                    openURL.openAppSettings()
+                    openURL.openAppSettings(permission.pane)
                 } else {
                     ask()
                 }

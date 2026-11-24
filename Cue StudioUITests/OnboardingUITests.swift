@@ -55,7 +55,7 @@ final class OnboardingUITests: XCTestCase {
         XCTAssertTrue(app.element("practice.chip").exists(within: 10))
         shot(app, "6-practice")
         app.buttons["practice.notNow"].tap()
-        XCTAssertTrue(app.tabBars.buttons["Scripts"].exists(within: 10))
+        XCTAssertTrue(app.cueTabs["Scripts"].exists(within: 10))
         XCTAssertFalse(app.element("onboarding.root").exists)
         // The practice script is in the library, and the platform stuck.
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'scripts.row.'")).firstMatch.exists(within: 5))

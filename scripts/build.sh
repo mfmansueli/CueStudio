@@ -5,6 +5,8 @@
 #   scripts/build.sh app        the app only, for the simulator
 #   scripts/build.sh device     app + tests for a generic iPhone, unsigned (the device SDK flags concurrency differently)
 #   scripts/build.sh release    the app in Release for the simulator (Release has to compile too)
+#   scripts/build.sh mac        the app for this Mac, as the iPad app a Mac with Apple silicon runs (Debug-iphoneos; signed with the
+#                               team's profiles, which already hold this Mac: nothing is registered)
 #   scripts/build.sh install    the signed app on the iPhone named in CUE_DEVICE (xcrun devicectl list devices): builds, installs, launches
 #                               (Debug; CUE_CONFIGURATION=Release for what ships, e.g. to judge work that is slow without optimization;
 #                               CUE_REGISTER_DEVICE=1 also adds a new iPhone to the team's devices, which changes the developer account)
@@ -17,6 +19,7 @@ case "$mode" in
     app) xcb "build-app" -destination "$SIMULATOR_DESTINATION" build ;;
     device) xcb "build-device" -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO build-for-testing ;;
     release) xcb "build-release" -configuration Release -destination "$SIMULATOR_DESTINATION" ONLY_ACTIVE_ARCH=YES build ;;
+    mac) xcb "build-mac" -destination 'platform=macOS,arch=arm64,variant=Designed for iPad' build ;;
     install)
         if [ -z "${CUE_DEVICE:-}" ]; then
             echo "Set CUE_DEVICE to the iPhone's name or id (xcrun devicectl list devices)." >&2
@@ -41,7 +44,7 @@ case "$mode" in
             echo "Installed, but it could not be opened: unlock the iPhone and open Cue Studio."
         ;;
     *)
-        sed -n '2,9p' "$0"
+        sed -n '2,11p' "$0"
         exit 64
         ;;
 esac

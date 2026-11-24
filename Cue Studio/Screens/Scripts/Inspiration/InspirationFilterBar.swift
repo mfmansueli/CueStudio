@@ -7,8 +7,8 @@ import SwiftUI
 
 /// Find inspiration's topics: "All my topics" and one chip per topic (its world's bar, its name) in the row that folds into the chosen one, as
 /// in Scripts and Takes (`FilterFan`, owner 05/11/2026), and "Topics" at the end of the line, always in sight, which opens the topics editor
-/// of My Cue Voice ("Add topics" while there are none). The chosen chip is violet with white words (the ideas are the AI's). Chips the
-/// open row runs under "Topics" fade out before it.
+/// of My Cue Voice ("Add topics" while there are none). The chosen chip is violet with white words (the ideas are the AI's); with
+/// Differentiate Without Color on, a check says it too. Chips the open row runs under "Topics" fade out before it.
 struct InspirationFilterBar: View {
     let options: [InspirationFilterOption]
     let selectedID: String
@@ -21,6 +21,7 @@ struct InspirationFilterBar: View {
     private static let fadeWidth: CGFloat = 18
 
     @State private var topicsWidth: CGFloat = 0
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 
     var body: some View {
         // "Topics" lies over the row's end, the row keeps room for it (`trailingInset`), and the open chips fade out before it.
@@ -30,7 +31,7 @@ struct InspirationFilterBar: View {
             peekColor: { option in option.worldIndex.map(OnboardingTopic.color(at:)) ?? Palette.ink },
             identifier: { "inspiration.filter.\($0.id)" }, label: label(of:), selectedFill: Palette.Scripts.inspirationChipOn,
             trailingInset: reserved,
-            chip: { option, _ in chip(option) }
+            chip: { option, isSelected in chip(option, isSelected: isSelected) }
         )
         .mask {
             HStack(spacing: 0) {
@@ -64,8 +65,11 @@ struct InspirationFilterBar: View {
     }
 
     /// The world's bar and the name, 14 semibold as Scripts' chips; white on the violet when chosen.
-    private func chip(_ option: InspirationFilterOption) -> some View {
+    private func chip(_ option: InspirationFilterOption, isSelected: Bool) -> some View {
         HStack(spacing: 7) {
+            if isSelected, differentiateWithoutColor {
+                Image(systemName: "checkmark").cueFont(12, weight: .bold)
+            }
             if let index = option.worldIndex {
                 ThemeRail(color: OnboardingTopic.color(at: index), size: .chip)
             }

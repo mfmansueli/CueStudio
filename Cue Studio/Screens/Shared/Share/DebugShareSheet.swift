@@ -20,7 +20,7 @@ struct DebugShareSheet: View {
             Button { onFinish(.cancelled) } label: { Text(verbatim: "Cancel") }
                 .buttonStyle(.cueSecondary(.large))
                 .accessibilityIdentifier("debug.share.cancel")
-            Button { onFinish(.wentToAnotherApp) } label: { Text(verbatim: "Went to the app") }
+            Button { onFinish(.wentToAnotherApp(activityType: nil)) } label: { Text(verbatim: "Went to the app") }
                 .buttonStyle(.cueSecondary(.large))
                 .accessibilityIdentifier("debug.share.wentToApp")
         }

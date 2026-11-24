@@ -76,7 +76,9 @@ fundo com a folha aberta, a folha que termina sem concluir é `ActivityResult.we
 (`ShareHandoffResult.handedOff`). Para o Instagram (`ShareDestination.keepsItsExtensionOpen`) a folha se fecha sozinha 0,6 s depois que o Cue volta para a frente,
 se a extensão não concluiu nesse meio tempo: o Cue a tira inteira (com a extensão aberta nela) e só conta o fim depois que ela saiu, como uma folha que
 conclui faz (dita enquanto a folha saía, a pergunta abria em tela cheia no iPhone 15 Pro). Ir ao Instagram por ela conta a exportação, como o hand-off direto (`ActivityResult.deliveryEvidence`); as outras
-folhas ficam abertas, porque a extensão do LinkedIn, por exemplo, escreve o post dentro da folha, e voltar de outro app por elas não conta nada.
+folhas ficam abertas, porque a extensão do LinkedIn, por exemplo, escreve o post dentro da folha, e voltar de outro app por elas não conta nada, a não ser
+o Instagram escolhido nelas: na folha comum (o ícone de compartilhar de "Ready to travel"), a folha diz a atividade escolhida
+(`com.burbn.instagram.shareextension`), e ir ao Instagram por ela conta a exportação como pela fila (`ActivityResult.wentToAnotherApp(activityType:)`).
 "Post to {rede} later" na revisão abre essa rede, mesmo com a fila pausada em outra.
 Sem exportações grátis, "Share to N networks" abre "Your video is ready"; o Pro comprado dali segue com a fila (`TakeReviewViewModel.queueResumes` chama
 `ShareFlow.start` de novo: uma cópia em Fotos, o passo da primeira rede), nunca um salvamento solto que deixaria as redes esperando.

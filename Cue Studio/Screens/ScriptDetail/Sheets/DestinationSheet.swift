@@ -88,7 +88,7 @@ struct DestinationSheet: View {
 
 #if DEBUG
 #Preview {
-    Color.black.sheet(isPresented: .constant(true)) {
+    Color.black.cueSheet(isPresented: .constant(true)) {
         DestinationSheet(current: .tiktok, onPick: { _ in })
     }
     .previewEnvironment()

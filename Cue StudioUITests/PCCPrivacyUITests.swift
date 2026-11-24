@@ -10,7 +10,7 @@ final class PCCPrivacyUITests: XCTestCase {
     func testPrivacySaysTheVoiceAndItsExamplesMayGoToPrivateCloudCompute() throws {
         continueAfterFailure = false
         let app = CueApp.launch(seeded: true)
-        let settings = app.cueTabBar.buttons["Settings"]
+        let settings = app.cueTabs["Settings"]
         XCTAssertTrue(settings.exists(within: 10))
         settings.tap()
         let privacy = app.descendants(matching: .any)["settings.privacy"].firstMatch

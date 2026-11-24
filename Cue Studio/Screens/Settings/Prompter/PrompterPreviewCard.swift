@@ -35,10 +35,11 @@ struct PrompterPreviewCard: View {
         String(localized: "Three: I write down the one thing that matters today."),
     ]
 
-    /// This iPhone's screen and its top inset (the Dynamic Island or the notch), as the recorder measures them.
+    /// This window (the screen on an iPhone and an iPad in full screen) and its top inset (the Dynamic Island or the notch), as the
+    /// recorder measures them; a resized iPad or Mac window redraws it.
     private var metrics: SelfieScreenMetrics {
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
-        let size = scene?.screen.bounds.size ?? SelfieScreenMetrics().screen
+        let size = WindowSize.shared.size ?? scene?.screen.bounds.size ?? SelfieScreenMetrics().screen
         let top = scene?.windows.first?.safeAreaInsets.top ?? SelfieScreenMetrics().topInset
         let design = SelfieScreenMetrics()
         return SelfieScreenMetrics(
@@ -55,7 +56,7 @@ struct PrompterPreviewCard: View {
         )
     }
 
-    private var fontSize: Double { settings.size }
+    private var fontSize: Double { settings.heldToSelfie.size }
     private var lineHeight: CGFloat { CGFloat(fontSize * settings.lineSpacing) }
     private var gap: CGFloat { CGFloat(fontSize * settings.lineSpacing * 0.75) }
 
@@ -140,9 +141,9 @@ struct PrompterPreviewCard: View {
         let shape = RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
         return TimelineView(.animation(paused: reduceMotion)) { context in
             VStack(spacing: gap) {
-                PrompterParagraphs(paragraphs: Self.sample, settings: settings, fontSize: fontSize)
+                PrompterParagraphs(paragraphs: Self.sample, settings: settings.heldToSelfie, fontSize: fontSize)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { copyHeight = $0 }
-                PrompterParagraphs(paragraphs: Self.sample, settings: settings, fontSize: fontSize)
+                PrompterParagraphs(paragraphs: Self.sample, settings: settings.heldToSelfie, fontSize: fontSize)
             }
             .shadow(color: Palette.textShadow, radius: 1.5, x: 0, y: 1)
             .offset(y: lead - lineHeight / 2 - scrolled(at: context.date))

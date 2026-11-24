@@ -281,7 +281,7 @@ final class FirstRunUITests: XCTestCase {
         XCTAssertTrue(app.element("voicePage").exists(within: 5))
         XCTAssertTrue(app.element("voicePage.status").exists)
         EditorApp.capture(app, "voice-page-status")
-        XCTAssertTrue(app.cueTabBar.buttons["Profile"].isSelected)
+        XCTAssertTrue(app.cueTabs["Profile"].isSelected)
     }
 
     /// The first idea sent with questions open invites to finish them (the owner, 03/11/2026): "Continue answering" goes on from where the
@@ -393,8 +393,8 @@ final class FirstRunUITests: XCTestCase {
         XCTAssertTrue(field.exists(within: 15))
         app.buttons["ideaCard.dictate"].tap()
         XCTAssertTrue(dictatedWords(app, saying: "long idea").exists(within: 10))
-        app.cueTabBar.buttons.element(boundBy: 1).tap()
-        app.cueTabBar.buttons.element(boundBy: 0).tap()
+        app.cueTabs.element(boundBy: 1).tap()
+        app.cueTabs.element(boundBy: 0).tap()
         XCTAssertTrue(field.exists(within: 10))
         XCTAssertEqual(app.buttons["ideaCard.dictate"].label, "Dictate your idea")
         XCTAssertFalse(app.element("ideaCard.dictationStatus").exists)

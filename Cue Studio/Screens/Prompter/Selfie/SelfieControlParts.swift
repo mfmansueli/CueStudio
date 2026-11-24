@@ -150,11 +150,19 @@ struct SelfieControlParts {
         .opacity(!audio.isMicrophoneAllowed && !viewModel.isRecording ? 0.4 : 1)
     }
 
+    /// On a Mac, no back camera (`CameraLens.hasBackCameras`): nothing to switch to. The button keeps its place, hidden, so the record
+    /// button stays in the middle of the row.
+    @ViewBuilder
     var flipButton: some View {
-        Button { viewModel.flipCamera() } label: { Image(systemName: "arrow.triangle.2.circlepath.camera") }
+        let button = Button { viewModel.flipCamera() } label: { Image(systemName: "arrow.triangle.2.circlepath.camera") }
             .glassIconButton()
             .disabled(viewModel.isRecording)
             .accessibilityLabel(Text("Switch camera"))
+        if !CameraLens.hasBackCameras {
+            button.hidden()
+        } else {
+            button
+        }
     }
 
     var moreMenu: some View {

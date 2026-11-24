@@ -12,6 +12,7 @@ struct NotificationRoutineEditor: View {
     let onChange: (CreationRoutine) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     @State private var arrived = false
 
     private var calendar: Calendar { .current }
@@ -71,6 +72,8 @@ struct NotificationRoutineEditor: View {
             }
         } label: {
             Text(calendar.veryShortStandaloneWeekdaySymbols[weekday - 1])
+                // A day on is the circle's yellow; with Differentiate Without Color on, its letter is underlined too.
+                .underline(isOn && differentiateWithoutColor)
                 .cueFont(.subheadline, weight: .semibold)
                 .frame(maxWidth: .infinity, minHeight: Metrics.hitTarget)
                 .foregroundStyle(isOn ? Palette.accInk : Palette.ink)

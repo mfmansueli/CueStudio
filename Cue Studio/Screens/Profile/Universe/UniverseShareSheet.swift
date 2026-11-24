@@ -35,6 +35,8 @@ struct UniverseShareSheet: View {
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.2), lineWidth: 0.5))
                 .shadow(color: .black.opacity(0.5), radius: 20, y: 16)
+                // One element: the card's words and map are the image, named once.
+                .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text("Preview of your universe card"))
                 .accessibilityIdentifier("universeShare.preview")
             Picker(String(inInterfaceLanguage: LocalizedStringResource(
@@ -77,7 +79,7 @@ struct UniverseShareSheet: View {
         .fittedSheet()
         // "Saved to Photos" shows on this short sheet, not under it.
         .toastHost(inSheet: true)
-        .sheet(item: $viewModel.sharedFile) { file in ActivityView(items: [file.url]).presentationDetents([.medium, .large]) }
+        .cueSheet(item: $viewModel.sharedFile) { file in ActivityView(items: [file.url]).presentationDetents([.medium, .large]) }
         .onChange(of: viewModel.phase) { _, phase in
             if phase == .saved { toast.show(String(localized: "Saved to Photos")) }
             if phase == .failed { toast.show(String(localized: "Couldn't save · Try again"), kind: .problem) }

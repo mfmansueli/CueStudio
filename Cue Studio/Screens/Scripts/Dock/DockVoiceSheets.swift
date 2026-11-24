@@ -36,12 +36,12 @@ struct DockVoiceSheets: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .sheet(item: $setup, onDismiss: questionsGone) { mode in
+            .cueSheet(item: $setup, onDismiss: questionsGone) { mode in
                 VoiceSetupSheet(mode: mode, profile: profile.profile, ideaText: resumesSend ? waitingIdea() : typedIdea()) { writesScript in
                     if resumesSend { keepsIdeaWaiting = !writesScript } else if writesScript { write() }
                 }
             }
-            .sheet(isPresented: $showsInvite, onDismiss: invitationGone) {
+            .cueSheet(isPresented: $showsInvite, onDismiss: invitationGone) {
                 VoiceInviteSheet(onAnswer: { answersFirst = true }, onWrite: { answersFirst = false })
             }
     }

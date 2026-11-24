@@ -54,7 +54,8 @@ struct ShareQueueStep: View {
                     .padding(.horizontal, Metrics.gutter)
             }
             checklist
-            reminder
+            // A Mac has no "◀ Cue Studio" in another app's corner: the way back the card draws is the iPhone's and the iPad's.
+            if !ProcessInfo.processInfo.isiOSAppOnMac { reminder }
             VStack(spacing: 4) {
                 Button { Task { await flow.send(to: network) } } label: { Text("Send to \(network.platform.label)").frame(maxWidth: .infinity) }
                     .buttonStyle(.cuePrimary(.large))

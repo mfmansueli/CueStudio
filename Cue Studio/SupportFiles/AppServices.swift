@@ -204,6 +204,9 @@ struct AppServices {
             writer: options.writer, ultra: ultra, toast: toast
         )
         writer = options.writer
+        // An iPhone or iPad that can't run Apple Intelligence never uses it: Ultra AI's invitation is due from the start there.
+        let draftingWriter = options.writer
+        ultra.invite?.appleCantRunHere = { draftingWriter.drafting(in: nil as CueLanguage?) == .unavailable(.deviceNotSupported) }
         let busyWriter = options.writer
         styleReader = options.styleReader ?? AppleWritingStyleReader(isBusy: { busyWriter.isBusyForeground }, isEnabled: { busyWriter.isEnabled })
         scriptRevealPause = options.scriptRevealPause
@@ -579,5 +582,7 @@ extension View {
             .environment(\.forcesLowPowerMode, services.forcesLowPowerMode)
             .environment(\.previewStandInFrame, services.previewStandInFrame)
             .environment(\.logsDockMotion, services.logsDockMotion)
+            // All of them at once, for a presentation to hand on (`CuePresentation`).
+            .environment(\.appServices, services)
     }
 }

@@ -44,7 +44,12 @@ final class ScreenCaptureUITests: XCTestCase {
 
     // MARK: - Take review
 
-    func testOnTheFreePlanCaptureSignsTheReviewAndItKeepsPlaying() {
+    func testOnTheFreePlanCaptureSignsTheReviewAndItKeepsPlaying() throws {
+        #if !targetEnvironment(simulator)
+        // On a device under a UI test the system already counts the screen as captured (23 and 24/11/2026 on the iPad, with and
+        // without the test's own recording): the mark is there from the start, so the clear review can't be seen there.
+        throw XCTSkip("On a device under a UI test the screen already counts as captured: this runs in the Simulator.")
+        #else
         let app = launch(captured: false)
         openReview(app)
         XCTAssertFalse(watermark(app).exists)
@@ -63,6 +68,7 @@ final class ScreenCaptureUITests: XCTestCase {
 
         capture(false)
         XCTAssertTrue(watermark(app).isGone(within: 5))
+        #endif
     }
 
     func testOnProCaptureChangesNothing() {
