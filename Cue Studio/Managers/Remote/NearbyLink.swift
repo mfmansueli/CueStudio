@@ -19,7 +19,14 @@ nonisolated final class NearbyLink: @unchecked Sendable {
     /// Also listed under NSBonjourServices in Info.plist.
     static let serviceType = "_cue-remote._tcp"
     /// `kDNSServiceErr_PolicyDenied`: Local Network is off for Cue.
-    private static let localNetworkDenied: Int32 = -65_570
+    static let localNetworkDenied: Int32 = -65_570
+
+    /// What a listener or browser that failed leads to: the Local Network message only when the system refused it (Local Network off for
+    /// Cue); anything else (Wi-Fi changed, the network went and came back) starts it again with the same code, after a short wait.
+    nonisolated enum FailureReaction: Equatable {
+        case sayLocalNetworkOff
+        case restart(after: TimeInterval)
+    }
 
     private nonisolated enum Frame: Codable {
         /// Teleprompter → remote first, with a fresh challenge; the remote answers with its own
@@ -43,6 +50,8 @@ nonisolated final class NearbyLink: @unchecked Sendable {
     /// Remote: the connection being set up, before the teleprompter says hello.
     private var joining: NWConnection?
     private var isStopped = false
+    /// Restarts of the listener or browser since it last was ready, for the wait before the next one.
+    private var restarts = 0
 
     /// `hosting`: the teleprompter side. Otherwise the remote.
     init(hosting: Bool, code: String, deviceName: String, onEvent: @escaping @Sendable (RemoteTransportEvent) -> Void) {
@@ -84,7 +93,7 @@ nonisolated final class NearbyLink: @unchecked Sendable {
         do {
             listener = try NWListener(using: Self.parameters())
         } catch {
-            onEvent(.failed(Self.localNetworkMessage))
+            react(to: error as? NWError) { [weak self] in self?.listen() }
             return
         }
         listener.service = NWListener.Service(name: cipher.serviceName, type: Self.serviceType)
@@ -100,8 +109,12 @@ nonisolated final class NearbyLink: @unchecked Sendable {
 
     private func listenerChanged(_ state: NWListener.State) {
         switch state {
-        case .failed:
-            onEvent(.failed(Self.localNetworkMessage))
+        case .ready:
+            restarts = 0
+        case .failed(let error):
+            listener?.cancel()
+            listener = nil
+            react(to: error) { [weak self] in self?.listen() }
         case .waiting(let error) where Self.isLocalNetworkDenied(error):
             onEvent(.failed(Self.localNetworkMessage))
         default:
@@ -155,8 +168,12 @@ nonisolated final class NearbyLink: @unchecked Sendable {
 
     private func browserChanged(_ state: NWBrowser.State) {
         switch state {
-        case .failed:
-            onEvent(.failed(Self.localNetworkMessage))
+        case .ready:
+            restarts = 0
+        case .failed(let error):
+            browser?.cancel()
+            browser = nil
+            react(to: error) { [weak self] in self?.browse() }
         case .waiting(let error) where Self.isLocalNetworkDenied(error):
             onEvent(.failed(Self.localNetworkMessage))
         default:
@@ -250,6 +267,29 @@ nonisolated final class NearbyLink: @unchecked Sendable {
         connection.send(content: sealed, contentContext: context, isComplete: true, completion: .idempotent)
     }
 
+    // MARK: - Failures
+
+    /// The message when Local Network is off; otherwise `start` again, on `queue`, once the wait is over (unless stopped meanwhile).
+    private func react(to error: NWError?, start: @escaping @Sendable () -> Void) {
+        switch Self.reaction(to: error, restarts: restarts) {
+        case .sayLocalNetworkOff:
+            onEvent(.failed(Self.localNetworkMessage))
+        case .restart(let wait):
+            restarts += 1
+            queue.asyncAfter(deadline: .now() + wait) { [weak self] in
+                guard let self, !self.isStopped else { return }
+                start()
+            }
+        }
+    }
+
+    /// What a failure (`error`, nil when there is none to read) leads to after `restarts` restarts: 1 s, then twice as long each time,
+    /// up to 15 s.
+    static func reaction(to error: NWError?, restarts: Int) -> FailureReaction {
+        if let error, isLocalNetworkDenied(error) { return .sayLocalNetworkOff }
+        return .restart(after: TimeInterval(min(15, 1 << min(restarts, 4))))
+    }
+
     // MARK: - Setup
 
     /// TCP with WebSocket messages on top (each frame arrives whole), peer to peer allowed.
@@ -262,7 +302,7 @@ nonisolated final class NearbyLink: @unchecked Sendable {
         return parameters
     }
 
-    private static func isLocalNetworkDenied(_ error: NWError) -> Bool {
+    static func isLocalNetworkDenied(_ error: NWError) -> Bool {
         if case .dns(let code) = error { code == localNetworkDenied } else { false }
     }
 

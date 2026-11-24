@@ -18,6 +18,21 @@ final class DocumentImportService: DocumentImporting {
         UTType(filenameExtension: "fountain") ?? .plainText,
     ]
 
+    /// A document opened from Files or another app, or dropped on Scripts, until the import sheet reads it (`takeWaitingDocument()`).
+    private(set) var waitingDocument: WaitingDocument?
+
+    /// `document` waits for the import sheet; one that was still waiting goes.
+    func hold(_ document: WaitingDocument) {
+        waitingDocument?.discard()
+        waitingDocument = document
+    }
+
+    /// The waiting document, taken once.
+    func takeWaitingDocument() -> WaitingDocument? {
+        defer { waitingDocument = nil }
+        return waitingDocument
+    }
+
     /// Read off the main thread (a long PDF's text layer takes seconds), except HTML: WebKit reads it, on the main thread only.
     func importDocument(at url: URL) async throws -> ImportedDocument {
         let ext = url.pathExtension.lowercased()

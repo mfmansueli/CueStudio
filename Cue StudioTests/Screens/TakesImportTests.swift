@@ -23,6 +23,15 @@ struct TakesImportTests {
             guard let video else { throw EditMediaImportError.unreadable }
             return video
         }
+
+        func readVideo(copiedTo url: URL) async throws -> ImportedTakeVideo {
+            if let error { throw error }
+            guard let video else {
+                try? FileManager.default.removeItem(at: url)
+                throw EditMediaImportError.unreadable
+            }
+            return ImportedTakeVideo(url: url, duration: video.duration, uprightSize: video.uprightSize, frameRate: video.frameRate)
+        }
     }
 
     private func makeViewModel(
@@ -55,6 +64,35 @@ struct TakesImportTests {
         #expect(viewModel.allVideos.first?.title == "Imported video")
         #expect(presentation.prompter?.reviewTakeID == take.id)
         #expect(presentation.prompter?.reviewAction == .edit)
+    }
+
+    @Test func aDroppedVideoComesInLikeAnImportedOneAndTheRestGo() async throws {
+        let importer = FakeImporter()
+        importer.video = ImportedTakeVideo(
+            url: URL.temporaryDirectory.appending(path: "ignored.mov"), duration: 12, uprightSize: CGSize(width: 1080, height: 1920), frameRate: 30
+        )
+        let (viewModel, takes, presentation, _) = makeViewModel(importer)
+        let first = try EditMediaFiles.newFile(pathExtension: "mov")
+        let second = try EditMediaFiles.newFile(pathExtension: "mov")
+        try Data([0]).write(to: first.url)
+        try Data([0]).write(to: second.url)
+        defer { EditMediaFiles.discardPartial(first.url) }
+        await viewModel.importDropped([PickedMovie(url: first.url), PickedMovie(url: second.url)])
+        let take = try #require(takes.takes.first)
+        #expect(takes.takes.count == 1)
+        #expect(take.isImported && take.duration == 12)
+        #expect(presentation.prompter?.reviewTakeID == take.id)
+        #expect(!FileManager.default.fileExists(atPath: second.url.path))
+    }
+
+    @Test func aDroppedVideoThatCantBeReadIsSaidAndLeavesNoCopy() async throws {
+        let (viewModel, takes, _, toast) = makeViewModel(FakeImporter())
+        let dropped = try EditMediaFiles.newFile(pathExtension: "mov")
+        try Data([0]).write(to: dropped.url)
+        await viewModel.importDropped([PickedMovie(url: dropped.url)])
+        #expect(takes.takes.isEmpty)
+        #expect(toast.message == "Can't import this video")
+        #expect(!FileManager.default.fileExists(atPath: dropped.url.path))
     }
 
     @Test func aVideoThatCantBeReadIsSaidAndAddsNothing() async {

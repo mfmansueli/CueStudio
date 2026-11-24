@@ -50,7 +50,8 @@ struct MyWordsSheet: View {
             .padding(.bottom, 8)
         }
         .padding(.top, 8)
-        .cueSheetChrome()
+        // A word typed and not added yet stays on Esc.
+        .cueSheetChrome(holdsUnsavedWords: !typed.isEmpty)
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .onChange(of: typed) { note = nil }

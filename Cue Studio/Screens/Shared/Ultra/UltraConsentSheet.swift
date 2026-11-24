@@ -151,6 +151,8 @@ struct UltraConsentSheet: View {
             Button { dismiss() } label: { Text("Not now") }
                 .buttonStyle(.cueSecondary(.large))
                 .accessibilityIdentifier("ultra.consent.decline")
+                // Esc on a keyboard is "Not now".
+                .escapeKey { dismiss() }
         }
         .padding(EdgeInsets(top: 8, leading: Metrics.gutter, bottom: 12, trailing: Metrics.gutter))
     }

@@ -811,7 +811,7 @@ volta, os dois se inclinam um para o outro, a ligação se desenha em verde do c
 e luzes correm pela ligação (os comandos); o brilho de fundo passa de amarelo a verde; CONNECTED, o nome do aparelho, "Press play on …" e
 Disconnect; os ícones de "From the remote you can" acendem verdes em sequência. Desconectar recolhe a ligação para o controle. **Sem controle:**
 "No remote yet", Connect a device amarelo grande, os cartões Enter a code / Scan the code (`RemoteJoinCards`, mesmo fluxo da busca:
-`RemoteJoinFlow`; com a câmera negada, Scan the code diz "Camera access is off" com Open Settings, `QRScannerSheet`), o que o controle faz (`RemoteCapabilities`) e Keyboards and foot pedals (as teclas que já funcionam: um teclado, um pedal Bluetooth ou um passador de slides mandam ao gravador os mesmos comandos do controle, `PrompterKeyCommands`: espaço toca ou pausa, ↓/Page Down e ↑/Page Up andam três linhas, → e ← mudam a velocidade, Home volta ao topo; gravar fica no botão vermelho). Vibrações (Core Haptics, `HapticPatterns`): Connect = toque firme
+`RemoteJoinFlow`; com a câmera negada, Scan the code diz "Camera access is off" com Open Settings, `QRScannerSheet`), o que o controle faz (`RemoteCapabilities`) e Keyboards and foot pedals (as teclas que já funcionam: um teclado, um pedal Bluetooth ou um passador de slides mandam ao gravador os mesmos comandos do controle, `PrompterKeyCommands`: espaço toca ou pausa, ↓/Page Down e ↑/Page Up andam três linhas, → e ← mudam a velocidade, Home volta ao topo; gravar fica no botão vermelho; só sem folha aberta sobre o gravador; no iPad as seis estão no menu Prompter da barra de menus, §67). Vibrações (Core Haptics, `HapticPatterns`): Connect = toque firme
 e um brilho quando o primeiro anel sai; dois tiques quase imperceptíveis nos anéis seguintes; ao conectar, tique + clique + assentar junto com o
 ✓; Disconnect = queda surda. O texto não promete mais Apple Watch (o app não tem). Reduzir Movimento: mesmas posições, nada se move, estados
 trocam na hora. Cores em `Palette.Remote`. Enquanto este aparelho é o teleprompter (esperando o controle ou conectado), a tela não apaga
@@ -3664,6 +3664,8 @@ Profile, Pro, celebrações) tinha tamanho fixo copiado do quadro, e várias tel
   botões redondos de tamanho fixo. A regra `loose_font_size` do SwiftLint acusa um tamanho solto.
 - **Proporção da tela** (`ScreenProportion`): de 390 a 402 pt de largura o tamanho é o do quadro; menor até ×0,96 no SE e no mini (375 pt), maior até
   ×1,08 no Pro Max (440 pt; o Air, 420 pt, fica no meio). As cenas desenhadas num quadro (1.1, 8.2) também crescem ou encolhem com a tela.
+  A largura é a da **janela** (`WindowSize`, medida na raiz): no iPhone e no iPad em tela cheia é a da tela (o iPad fica em ×1,08 nas duas
+  orientações); uma janela estreita do iPad (Split View, Stage Manager) ou do Mac segue a largura dela ao ser redimensionada.
   **O Quick edit não segue a largura** (dono, 30/10/2026): as ferramentas têm o mesmo tamanho em todo iPhone, e um controle do app dentro dele (o
   slider, um chip, as folhas dele) usa o tamanho do editor (`typeFollowsScreenWidth`); o Dynamic Type continua valendo.
 - **Papéis, não tamanhos iguais** (dono, 30/10/2026): o que tem a mesma função segue a mesma regra. Títulos de folha 22 bold (`SheetHeader`; as
@@ -4766,3 +4768,43 @@ roda embrulhado (`Wrapper/Cue Studio.app` e o link `WrappedBundle`) com `open -n
   escolhe e oferece Split, Duplicate e Delete (`TimelineClipMenu`: no Mac, o menu de contexto do sistema, que só o clique direito ou ctrl-clique
   abre; no iPad, um clique secundário e o menu de edição, que não disputa o segurar de 0,45 s do Reorder); os ícones do editor sem texto
   (Back, Undo, Redo, Full screen, play, ‹ ›) dizem o nome sob o ponteiro (`macHelp`).
+
+## 67. iPad e Mac: teclado, ponteiro, arrastar e Arquivos (23 de novembro de 2026; auditoria do iPad)
+
+Nada disso muda o iPhone nem os estados padrão das telas do kit da App Store: são teclas, ponteiro e arrastar, que só existem com um teclado, um
+trackpad ou outro app ao lado.
+
+- **Esc** (`escapeKey`; também ⌘.): fecha a folha da frente (`CueSheetChrome`, ✕; Find inspiration, Logbook, "Not now" da Ultra AI). Uma
+  folha com palavras digitadas e não guardadas fica (Import, Answer a comment, Brand brief, My words): o Esc é engolido, nada some sem aviso.
+  Com uma folha sobre outra, só a da frente responde (`PresentationProbe`). Durante a composição de um idioma (japonês, chinês, coreano) o Esc
+  cancela a composição, não a folha. O gravador não tem Esc.
+- **Dock:** ⌘Return envia (os dois botões de envio); Return continua sendo nova linha. Só com Scripts na frente, sem folha.
+- **Find inspiration:** → e ← trocam o cartão de ideia (Another idea), parados enquanto ela busca mais ou edita os tópicos.
+- **Revisão da take:** espaço toca e pausa; ← e → vão à take anterior e à seguinte (as mesmas do menu do título). Parados durante uma exportação e
+  com uma pergunta aberta.
+- **Barra de menus do iPad** (`CueCommands`): File › New script ⌘N e Start recording ⌘R (só abre Start recording; gravar continua no botão
+  vermelho, nunca numa tecla); Edit › Search ⌘F (a busca de Scripts); View › Scripts, Takes, Profile, Settings ⌘1–⌘4; Prompter (as seis teclas
+  do gravador, com o nome de cada uma); Video no editor: Play/Pause (espaço), Previous frame e Next frame (← →, parados enquanto um slider tem o
+  foco do teclado), Split ⌘B, Duplicate ⌘D e Delete ⌫ do que está escolhido (a ferramenta da barra que está à mostra). Com a barra de menus, as
+  teclas ficam só nela (sem duas teclas iguais na tela). **No Mac a barra de menus fica sem esses itens** (`KeyCommandRouting`): escolher um
+  comando com atalho de um app de iPad no Mac derruba o app (fóruns da Apple 703810 e 724027, sem correção); lá as teclas continuam nas
+  telas, como no iPhone com teclado.
+- **Teclas que o iPad guarda para si** (Esc, setas, Home, Page Up/Down e ⌘Return num campo): os atalhos do SwiftUI nunca as recebem
+  ali; o UIKit as segura (`PriorityKey`, `wantsPriorityOverSystemBehavior`) só enquanto a tela está na frente e a tecla vale; fora disso
+  ficam com o sistema. As outras (espaço, letras com ⌘) são do SwiftUI, que as deixa para um campo com o teclado. No Mac tudo é do SwiftUI.
+- **Teleprompter com trackpad ou roda do mouse:** rola o texto como o dedo (`ScrollWheelPan`).
+- **Ponteiro:** os botões do Design System ganham o realce do sistema ao passar o ponteiro (`hoverEffect(.highlight)`; os de vidro já têm o dele).
+- **Arrastar** (`dropHighlight`; nada à vista em repouso, um contorno amarelo `accText` de 2 pt só enquanto algo que serve passa por cima):
+  um vídeo em Takes entra como Import video (abre no editor); um documento (txt, md, rtf, html, pdf, fountain) em Scripts abre Import já lido,
+  para revisar; arquivos de texto em Import my writing entram como os escolhidos. As cópias que o arrastar faz somem depois de lidas.
+- **Arquivos e outros apps** (Info.plist: Viewer, `LSHandlerRank` Alternate, texto, Markdown, RTF e PDF; `LSSupportsOpeningDocumentsInPlace`
+  NO): "Abrir em Cue Studio" abre Import já lido (esperando o primeiro voo, o gravador, o controle remoto e uma folha aberta), e a cópia que o
+  iOS deixa em Documents/Inbox some depois de lida. Sem `UIFileSharingEnabled`.
+- **Janela:** a proporção do texto (§53) e a prévia de Settings › Prompter seguem o tamanho da janela ao ser redimensionada.
+- **Toasts no iPad:** entram abaixo da barra de abas, que no iPad fica em cima (`TopTabs`); no iPhone, como antes.
+- **Remote:** uma falha que não é o Local Network desligado (rede trocada, Wi-Fi que caiu e voltou) recomeça o anúncio ou a busca com o mesmo
+  código, esperando 1, 2, 4, 8 e até 15 s; o texto do Local Network só aparece para a recusa do sistema (−65570).
+- **Testes:** `IPadKeyboardUITests` (no iPad: ⌘N e ⌘., ⌘. que guarda palavras, ⌘1/⌘2, espaço e setas na revisão),
+  `WaitingDocumentTests`, `TakesImportTests` (vídeo arrastado), `EditorKeyToolTests`, `NearbyLinkFailureTests`. Precisam de um iPad de
+  verdade: o Esc (o Simulador só às vezes o entrega ao app), o ⌘Return com o campo do dock ativo (no Simulador o campo fica com a tecla) e o
+  arrastar em si; a barra de menus no Mac, de um Mac.

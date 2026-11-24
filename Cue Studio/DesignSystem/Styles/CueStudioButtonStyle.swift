@@ -77,6 +77,8 @@ struct CueStudioButtonStyle: ButtonStyle {
                 }
                 .glassEffect(glass, in: shape)
                 .contentShape(shape)
+                // A pointer (trackpad, mouse) lights the solid ones softly; glass answers it itself.
+                .hoverEffect(.highlight, isEnabled: !usesGlass)
                 // Glass answers the touch itself (`.interactive()`); the solid ones sink and darken (`PressResponse`).
                 .pressResponse(configuration.isPressed && !usesGlass, depth: pressDepth)
                 .opacity(isEnabled ? 1 : 0.4)

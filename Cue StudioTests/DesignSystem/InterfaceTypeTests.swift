@@ -71,6 +71,9 @@ struct InterfaceTypeTests {
         #expect(abs(ScreenProportion.factor(forWidth: 440) - 1.08) < 0.001, "Pro Max")
         #expect(ScreenProportion.factor(forWidth: 420) > 1 && ScreenProportion.factor(forWidth: 420) < 1.08, "Air, in between")
         #expect(ScreenProportion.factor(forWidth: 320) == 0.96)
+        // An iPad in full screen, either way round (its window's width, 1032 or 1376 pt on the 13-inch): the widest factor, as from its
+        // screen's shorter side before; a narrow window in Split View is drawn like a narrow iPhone.
+        #expect(ScreenProportion.factor(forWidth: 1032) == 1.08 && ScreenProportion.factor(forWidth: 1376) == 1.08)
         #expect(ScreenProportion.factor(forWidth: 500) == 1.08)
     }
 

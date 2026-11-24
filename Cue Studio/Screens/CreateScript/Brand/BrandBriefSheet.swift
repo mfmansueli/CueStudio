@@ -77,7 +77,7 @@ struct BrandBriefSheet: View {
             .padding(EdgeInsets(top: 20, leading: Metrics.gutter, bottom: 28, trailing: Metrics.gutter))
         }
         .scrollDismissesKeyboard(.interactively)
-        .cueSheetChrome()
+        .cueSheetChrome(holdsUnsavedWords: model.holdsUnsavedWords)
         // What the sheet says ("Add brand and product") shows in front of it, not under it.
         .toastHost(inSheet: true)
         .presentationDetents([.large])

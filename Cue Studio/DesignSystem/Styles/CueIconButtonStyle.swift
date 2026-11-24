@@ -38,6 +38,8 @@ struct CueIconButtonStyle: ButtonStyle {
             }
             .glassEffect(variant == .glass ? .regular.interactive() : .identity, in: shape)
             .contentShape(shape)
+            // A pointer (trackpad, mouse) lights the solid ones softly; glass answers it itself.
+            .hoverEffect(.highlight, isEnabled: variant != .glass)
             // Glass answers the touch itself (`.interactive()`); the solid ones sink and darken (`PressResponse`).
             .pressResponse(configuration.isPressed && variant != .glass, depth: PressResponse.iconDepth)
             // Keeps the touch target at 44pt even for smaller visuals.

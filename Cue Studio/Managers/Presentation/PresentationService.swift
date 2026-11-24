@@ -33,6 +33,8 @@ final class PresentationService {
     var paywall: PaywallContext?
     /// This device is the remote of a teleprompter on another one.
     var showsRemoteController = false
+    /// Find (⌘F in the iPad's menu bar) asked for Scripts' search: Scripts opens it and clears this.
+    var wantsScriptsSearch = false
     /// How many screens ask for the tab bar to be out of the way (the script page, a list in selection mode).
     private(set) var tabBarHiders = 0
 
@@ -121,6 +123,19 @@ final class PresentationService {
         } else {
             selectedTab = tab
         }
+    }
+
+    /// The tabs are the screen in front: no sheet, recorder, remote or Cue Pro over them. The menu bar's app commands (New script, Find,
+    /// the tabs, Start recording) work only then, so a key never replaces a sheet holding the creator's words.
+    var isAtTabs: Bool {
+        sheet == nil && prompter == nil && !showsRemoteController && paywall == nil
+    }
+
+    /// Find: Scripts' list, with its search field open and the keyboard in it.
+    func openScriptsSearch() {
+        selectedTab = .scripts
+        scriptsPath = []
+        wantsScriptsSearch = true
     }
 
     func closePrompter() {

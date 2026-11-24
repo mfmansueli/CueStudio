@@ -710,6 +710,15 @@ struct ScriptsDock: View {
         return Text(hasAI ? "Say it or type your idea…" : "Type or say a title…").foregroundStyle(Palette.ink2)
     }
 
+    /// ⌘Return sends, from the field too (Return stays a new line; held by UIKit, which the field would keep it from otherwise): only while
+    /// the dock is the screen in front, never from a sheet, a page or a cover over it.
+    private var sendKey: some View {
+        let isEnabled = !isCovered && presentation.scriptsPath.isEmpty && presentation.paywall == nil
+        return KeyCommandButton(title: String(localized: "Write it"), key: .return, modifiers: .command, isEnabled: isEnabled) {
+            if canSend { submit() }
+        }
+    }
+
     /// The arrow that sends the idea (`DockSendArrow`: yellow, or violet while Ultra AI writes the next idea); "Write it" when Apple
     /// Intelligence can't write.
     @ViewBuilder
@@ -722,6 +731,7 @@ struct ScriptsDock: View {
             }
             .buttonStyle(.plain)
             .disabled(!canSend)
+            .background { sendKey }
             .onGeometryChange(for: CGPoint.self) { proxy in
                 let frame = proxy.frame(in: .global)
                 return CGPoint(x: frame.midX, y: frame.midY)
@@ -745,6 +755,7 @@ struct ScriptsDock: View {
             }
             .buttonStyle(.plain)
             .disabled(!canSend)
+            .background { sendKey }
             .accessibilityIdentifier("ideaCard.submit")
         }
     }

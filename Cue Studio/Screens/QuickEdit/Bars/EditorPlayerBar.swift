@@ -48,8 +48,10 @@ struct EditorPlayerBar: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(!viewModel.isReady || viewModel.audio.isRecordingVoiceOver)
-                // Space plays, unless a field could be taking the keyboard.
-                .keyboardShortcut(viewModel.acceptsSpaceToPlay ? KeyboardShortcut(.space, modifiers: []) : nil)
+                // Space plays, unless a field could be taking the keyboard. On the iPad the menu bar's Video menu carries it (`CueCommands`).
+                .keyboardShortcut(
+                    viewModel.acceptsSpaceToPlay && !KeyCommandRouting.menuBarCarriesKeys ? KeyboardShortcut(.space, modifiers: []) : nil
+                )
                 .accessibilityLabel(isPlaying ? Text("Pause") : Text("Play"))
                 .macHelp(isPlaying ? Text("Pause") : Text("Play"))
                 .accessibilityIdentifier("edit.playButton")
@@ -57,10 +59,21 @@ struct EditorPlayerBar: View {
             }
             // Time runs left to right in every language (media never mirrors): ‹ back a frame stays on the left in Arabic too.
             .environment(\.layoutDirection, .leftToRight)
+            .background { frameKeys }
         }
         .padding(.leading, 16)
         .padding(.trailing, 10)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    /// ← and → step a frame on a keyboard, unless a field or a focused slider takes them. On the iPad the Video menu names them.
+    private var frameKeys: some View {
+        let isEnabled = viewModel.acceptsEditorKeys && !KeyboardFocus.shared.holdsItem
+        let named = !KeyCommandRouting.menuBarCarriesKeys
+        return ZStack {
+            KeyCommandButton(title: named ? String(localized: "Previous frame") : nil, key: .leftArrow, isEnabled: isEnabled) { viewModel.stepFrame(-1) }
+            KeyCommandButton(title: named ? String(localized: "Next frame") : nil, key: .rightArrow, isEnabled: isEnabled) { viewModel.stepFrame(1) }
+        }
     }
 
     /// ‹ › one frame (`QuickEditViewModel.stepFrame`), while there is room beside the time and the undo buttons.

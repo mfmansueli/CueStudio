@@ -93,6 +93,8 @@ struct QuickEditView: View {
                 }
         }
         .environment(\.brandColors, viewModel.edit.brandKit?.colors ?? [])
+        // The iPad menu bar's Video menu (`CueCommands`): it asks `acceptsEditorKeys` before each key.
+        .focusedSceneValue(viewModel)
         .modifier(CaptionTranslationRunner(viewModel: viewModel))
         .editorPhotoPicker(viewModel)
         .task {

@@ -35,10 +35,11 @@ struct PrompterPreviewCard: View {
         String(localized: "Three: I write down the one thing that matters today."),
     ]
 
-    /// This iPhone's screen and its top inset (the Dynamic Island or the notch), as the recorder measures them.
+    /// This window (the screen on an iPhone and an iPad in full screen) and its top inset (the Dynamic Island or the notch), as the
+    /// recorder measures them; a resized iPad or Mac window redraws it.
     private var metrics: SelfieScreenMetrics {
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
-        let size = scene?.screen.bounds.size ?? SelfieScreenMetrics().screen
+        let size = WindowSize.shared.size ?? scene?.screen.bounds.size ?? SelfieScreenMetrics().screen
         let top = scene?.windows.first?.safeAreaInsets.top ?? SelfieScreenMetrics().topInset
         let design = SelfieScreenMetrics()
         return SelfieScreenMetrics(

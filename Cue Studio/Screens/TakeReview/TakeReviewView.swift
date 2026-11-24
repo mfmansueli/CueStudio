@@ -161,6 +161,7 @@ struct TakeReviewView: View {
                     ContentUnavailableView("This take was deleted", systemImage: "film")
                 }
             }
+            .background { reviewKeys }
             .overlay(alignment: .top) {
                 if showsPlace, let take = viewModel.take {
                     placeChip(for: take)
@@ -363,6 +364,17 @@ struct TakeReviewView: View {
             }
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.72), value: playback.isPlaying)
+    }
+
+    /// Space, ← and → on a keyboard (`ReviewKeyCommands`): off while anything the review holds open is up (an export, the editor, a question).
+    private var reviewKeys: some View {
+        let isEnabled = viewModel.take != nil && !holdsWork && exitDuringExport == nil && exportPastUnfinishedEdit == nil
+            && exportPastMissingMedia == nil
+        return ReviewKeyCommands(
+            isPlaying: playback.isPlaying, isEnabled: isEnabled, onTogglePlay: tapVideo,
+            onPrevious: viewModel.neighbor(-1) == nil ? nil : { leave(.neighbor(-1)) },
+            onNext: viewModel.neighbor(1) == nil ? nil : { leave(.neighbor(1)) }
+        )
     }
 
     /// A tap on the video plays it, or pauses it and blinks the pause sign.

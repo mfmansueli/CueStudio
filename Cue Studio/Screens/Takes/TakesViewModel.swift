@@ -55,6 +55,22 @@ final class TakesViewModel {
     /// and opens straight in the editor. One that can't come in leaves nothing of its copy behind, and says the iPhone is full only when that
     /// is what stopped it.
     func importVideo(_ item: PhotosPickerItem) async {
+        await bringIn { [importer] in try await importer.importVideo(item) { _ in } }
+    }
+
+    /// A video dropped on Takes (from Files, Photos or the Finder beside Cue), already copied by the drop: in as "Import video" brings one.
+    /// Only the first of several comes in; one arriving while another comes in goes.
+    func importDropped(_ movies: [PickedMovie]) async {
+        guard let first = movies.first else { return }
+        movies.dropFirst().forEach { EditMediaFiles.discardPartial($0.url) }
+        guard !isImporting else {
+            EditMediaFiles.discardPartial(first.url)
+            return
+        }
+        await bringIn { [importer] in try await importer.readVideo(copiedTo: first.url) }
+    }
+
+    private func bringIn(_ load: () async throws -> ImportedTakeVideo) async {
         guard !isImporting else { return }
         isImporting = true
         // The ring turns while the video comes in; the review it opens in (or why it couldn't) ends it.
@@ -64,7 +80,7 @@ final class TakesViewModel {
             toast.endWorking(work)
         }
         do {
-            let video = try await importer.importVideo(item) { _ in }
+            let video = try await load()
             let take: Take
             do {
                 take = try takes.importVideo(
