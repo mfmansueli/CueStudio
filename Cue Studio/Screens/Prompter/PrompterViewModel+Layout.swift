@@ -14,18 +14,29 @@ extension PrompterViewModel {
     /// The recorded frame on screen. Follows the real preview layer once the camera runs.
     var frameGeometry: FrameGeometry {
         let camera = session.camera
+        let landscape = screenMetrics.cameraImageIsLandscape
         return FrameGeometry(
-            sensorRect: screenMetrics.videoRect ?? FrameGeometry.sensorRect(in: screenMetrics.screen, fillsScreen: session.fillsScreen),
+            sensorRect: screenMetrics.videoRect
+                ?? FrameGeometry.sensorRect(in: screenMetrics.screen, fillsScreen: session.fillsScreen, landscape: landscape),
             aspect: camera.aspect,
-            resolution: camera.resolution
+            resolution: camera.resolution,
+            landscape: landscape
         )
+    }
+
+    /// What the screen measured, with the lens beside the screen only while the front camera is the one in use: the rear camera reads
+    /// under the top bar, wherever the front lens is.
+    var readingMetrics: SelfieScreenMetrics {
+        var metrics = screenMetrics
+        if !session.camera.lens.isFront { metrics.lensSide = nil }
+        return metrics
     }
 
     var readingLayout: ReadingLayout {
         if isPractice { return ReadingLayout(practiceScreen: screenMetrics.screen) }
         let prompter = session.prompter
         return ReadingLayout(
-            metrics: screenMetrics,
+            metrics: readingMetrics,
             lineOffset: prompter.readingLineOffset,
             windowHeight: prompter.textWindowHeight,
             readingWidth: prompter.readingWidth,
@@ -78,6 +89,14 @@ extension PrompterViewModel {
         session.camera.showsSafeZones && safeZone != nil
     }
 
+    // MARK: - Orientation
+
+    /// From the countdown to the end of the take the interface keeps its orientation: the file keeps the one the take started in
+    /// (`InterfaceOrientationLock`). Studio's countdown only plays the text, so it doesn't hold it.
+    var locksOrientation: Bool {
+        mode == .selfie && reviewingTake == nil && (countdown != nil || isStartingTake || isRecording)
+    }
+
     // MARK: - Recording bar
 
     /// Recording with the compact bar: the whole one is back for a few seconds after a tap.
@@ -113,13 +132,14 @@ extension PrompterViewModel {
     /// Like the rest of the layout it changes for this take only; Creator Setup keeps the defaults.
     @discardableResult
     func resizeTextWindow(from start: (width: Double, height: Double), by translation: CGSize) -> TextWindowResize {
-        let prompter = session.prompter
+        let prompter = session.prompter.heldToSelfie
         let resize = TextWindowResize(
             startWidth: start.width,
             startHeight: start.height,
             translation: translation,
             screenWidth: screenMetrics.screen.width,
-            lineHeight: CGFloat(prompter.size * prompter.lineSpacing)
+            lineHeight: CGFloat(prompter.size * prompter.lineSpacing),
+            lensSide: readingLayout.lensSide
         )
         session.prompter.readingWidth = resize.width
         session.prompter.textWindowHeight = resize.height
@@ -128,7 +148,7 @@ extension PrompterViewModel {
 
     /// One line taller or shorter, from VoiceOver.
     func nudgeTextWindowHeight(byLines lines: Int) {
-        let prompter = session.prompter
+        let prompter = session.prompter.heldToSelfie
         let range = PrompterSettings.textWindowHeightRange
         let line = prompter.size * prompter.lineSpacing
         session.prompter.textWindowHeight = min(range.upperBound, max(range.lowerBound, prompter.textWindowHeight + Double(lines) * line))

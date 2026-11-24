@@ -32,6 +32,17 @@ nonisolated struct CueSliderSpec: Equatable, Sendable {
     /// Points on each side of the text.
     static let margins = CueSliderSpec(8...40, step: 2, default: 20)
 
+    /// Selfie points on a screen of that width class: up to 80 on a regular-width one (Studio on an iPad, `PrompterSettings`).
+    static func textSize(regularWidth: Bool) -> CueSliderSpec {
+        regularWidth ? CueSliderSpec(PrompterSettings.sizeRange(regularWidth: true), step: 1, default: textSize.defaultValue) : textSize
+    }
+
+    /// Margins on a screen `screenWidth` wide: up to 30% of it a side on a regular-width one (Studio on an iPad behind glass).
+    static func margins(screenWidth: Double, regularWidth: Bool) -> CueSliderSpec {
+        guard regularWidth else { return margins }
+        return CueSliderSpec(PrompterSettings.marginRange(screenWidth: screenWidth, regularWidth: true), step: 2, default: margins.defaultValue)
+    }
+
     // MARK: - Editor
 
     /// Text size on the video, in points.

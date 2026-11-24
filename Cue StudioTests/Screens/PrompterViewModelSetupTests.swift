@@ -3,6 +3,7 @@
 //  Cue StudioTests
 //
 
+import CoreGraphics
 import Foundation
 import Testing
 @testable import Cue_Studio
@@ -105,6 +106,52 @@ struct PrompterViewModelSetupTests {
         // Shown, not applied.
         #expect(scenario.camera.startedSettings.last?.resolution == .uhd4K)
         await scenario.viewModel.disappear()
+    }
+
+    /// CAM-12: a camera that can't record 4K (an iPad's front camera) is never promised 4K: the chip says 1080p, and a network's 4K
+    /// recommendation asks nothing.
+    @Test func theChipAndTheRecommendationSayWhatTheCameraRecords() async {
+        // The setup asks 4K; the camera records 1080p.
+        let capped = makeScenario(script: nil)
+        capped.camera.bestRecordable = .hd1080
+        defer { capped.defaults.tearDown() }
+        await capped.viewModel.appear()
+        #expect(capped.viewModel.captureSummary == BidiText.list(["1080p", "9:16"]))
+        await capped.viewModel.disappear()
+
+        // YouTube recommends 4K over a 1080p setup: with that camera, nothing to change in quality.
+        let youtube = makeScenario(script: TestData.script(text: TestData.words(2000), platform: .youtube), setup: {
+            var setup = CreatorSetupTests.usual()
+            setup.resolution = .hd1080
+            return setup
+        }())
+        youtube.camera.bestRecordable = .hd1080
+        defer { youtube.defaults.tearDown() }
+        await youtube.viewModel.appear()
+        #expect(youtube.viewModel.session.recommendation?.values.resolution == .hd1080)
+        #expect(!youtube.viewModel.recommendationChanges.contains { $0.item == .field(.quality) })
+        await youtube.viewModel.disappear()
+    }
+
+    /// CAM-3: with the camera's image across the screen (an iPad in landscape), the chip says the file's size: 9:16 cut from 1080p.
+    @Test func inLandscapeTheChipSaysTheCroppedSize() async {
+        let scenario = makeScenario(setup: {
+            var setup = CreatorSetupTests.usual()
+            setup.resolution = .hd1080
+            return setup
+        }())
+        defer { scenario.defaults.tearDown() }
+        await scenario.viewModel.appear()
+        scenario.viewModel.measured { $0.previewAngle = 0 }
+        #expect(scenario.viewModel.captureSummary == BidiText.list(["606×1080", "9:16"]))
+        scenario.viewModel.measured { $0.previewAngle = 90 }
+        #expect(scenario.viewModel.captureSummary == BidiText.list(["1080p", "9:16"]))
+        await scenario.viewModel.disappear()
+    }
+
+    @Test func aLandscapeCropIsNamedOnlyWhenItLosesPixels() {
+        #expect(PrompterViewModel.landscapeCropSize(resolution: .hd1080, aspect: .portrait) == CGSize(width: 606, height: 1080))
+        #expect(PrompterViewModel.landscapeCropSize(resolution: .hd1080, aspect: .landscape) == nil)
     }
 
     /// Test 4: Use Recommended → this session in 1080p; the default stays 4K.

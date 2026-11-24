@@ -23,11 +23,23 @@ nonisolated struct SelfieScreenMetrics: Equatable, Sendable {
     var cardTop: CGFloat?
     /// Where the preview layer draws the camera image, once the camera runs.
     var videoRect: CGRect?
+    /// The angle the preview layer turns the camera's image by (90° upright, 0° or 180° in landscape), once the camera runs.
+    var previewAngle: CGFloat?
+    /// The front camera is beside the screen, at mid-height, on this side: an iPad whose camera is on the long edge, upright
+    /// (`FrontCameraPlacement`). Nil when the lens is above the screen, as on every iPhone.
+    var lensSide: FrontCameraPlacement.Side?
 
-    /// Where the front camera sits. It's in the Dynamic Island or the notch, centered in the status
-    /// bar area on every iPhone that has one; there is no API for the lens position, so this is the
-    /// estimate the reading line is measured from.
-    var lensY: CGFloat { topInset / 2 }
+    /// Where the front camera sits. On an iPhone it's in the Dynamic Island or the notch, centered in the status bar area; beside the
+    /// screen (`lensSide`) it's at mid-height. There is no API for the lens position, so this is the estimate the reading line is
+    /// measured from.
+    var lensY: CGFloat { lensSide == nil ? topInset / 2 : (screen.height / 2).rounded() }
+
+    /// The camera's image is wider than tall: the interface is in landscape, where the sensor's long side lies across the screen. Read
+    /// from the preview's angle once the camera runs, from the screen's shape before (and with no camera, in the Simulator).
+    var cameraImageIsLandscape: Bool {
+        guard let previewAngle else { return screen.width > screen.height }
+        return Int(previewAngle.rounded()).isMultiple(of: 180)
+    }
 
     /// The height of the top bar's buttons (Liquid Glass, 44 pt), around the bar's middle.
     static let topBarButtonHeight: CGFloat = 44

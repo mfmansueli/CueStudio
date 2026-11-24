@@ -3,6 +3,7 @@
 //  Cue Studio
 //
 
+import CoreGraphics
 import Foundation
 
 /// The recording setup on the Selfie screen — the platform recommendation card, the setup pill and
@@ -37,8 +38,25 @@ extension PrompterViewModel {
     /// A new recommendation for this recording (a script, another network): asked only when something on screen would change;
     /// otherwise it is settled at once, so a later change of frame never brings the card up by itself.
     func offerRecommendation() {
-        session.recommend(recommendation)
+        session.recommend(recordableRecommendation)
         if session.choice == .undecided, session.recommendation != nil, recommendationChanges.isEmpty { session.keepAsIs() }
+    }
+
+    /// The recommendation held to what the camera in use can record: a network's 4K on an iPad's front camera, which tops out at 1080p,
+    /// is recommended as 1080p (nothing to change), never promised and corrected after the take.
+    var recordableRecommendation: SetupRecommendation? {
+        guard var recommendation else { return nil }
+        if let asked = recommendation.values.resolution,
+           let recordable = camera.recordableResolution(asked, frameRate: recommendation.values.frameRate ?? session.current.frameRate) {
+            recommendation.values.resolution = recordable
+        }
+        return recommendation
+    }
+
+    /// The camera started and said what it can record: a recommendation still waiting for an answer is held to it.
+    func cameraStarted() {
+        guard session.choice == .undecided else { return }
+        offerRecommendation()
     }
 
     /// "Use Recommended": exactly the lines the card lists, safe zone included, for this session only; Creator Setup stays as it is.
@@ -63,7 +81,26 @@ extension PrompterViewModel {
     // MARK: - Setup pill
 
     /// "4K · 9:16", next to the microphone on the recording screen.
-    var captureSummary: String { session.current.captureSummary }
+    /// The chip's "1080P · 9:16": the quality the camera in use really records (an iPad's front camera stays at 1080p when 4K is asked),
+    /// and, when the frame is cut from a recording lying across the screen (an iPad in landscape), the file's size instead: "606×1080 · 9:16",
+    /// as Export options will say it (`ExportFrameSize`).
+    var captureSummary: String {
+        let setup = session.current
+        let resolution = camera.recordableResolution(setup.resolution, frameRate: setup.frameRate) ?? setup.resolution
+        if screenMetrics.cameraImageIsLandscape, let reduced = Self.landscapeCropSize(resolution: resolution, aspect: setup.aspect) {
+            return BidiText.list([ExportFrameSize.label(reduced), setup.aspect.label])
+        }
+        guard resolution != setup.resolution else { return setup.captureSummary }
+        return BidiText.list([resolution.label, setup.aspect.label])
+    }
+
+    /// The file's size when `aspect` is cut from a recording across the screen at `resolution` and leaves fewer pixels than the quality's
+    /// name (9:16 from 1920 × 1080: 606 × 1080); nil when the name is true.
+    static func landscapeCropSize(resolution: VideoResolution, aspect: AspectRatio) -> CGSize? {
+        let upright = FrameGeometry.sensorPixels(resolution, landscape: true)
+        let shortSide = CGFloat(resolution.landscapeHeight)
+        return ExportFrameSize.reducedByCrop(uprightSize: upright, aspect: aspect, shortSide: shortSide, nominalShortSide: shortSide)
+    }
 
     /// Nothing to change while a take runs or counts down.
     var canChangeSetup: Bool { !isRecording && countdown == nil }

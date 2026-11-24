@@ -174,4 +174,24 @@ struct FrameGeometryTests {
         #expect(isClose(geometry.frameRect.height, reported.height))
         #expect(isClose(geometry.toScreen(.zero).minY, 60))
     }
+
+    // MARK: - Landscape (an iPad on a stand)
+
+    @Test func inLandscapeTheSensorIsSixteenByNineAndNeverFilled() {
+        let screen = CGSize(width: 1376, height: 1032)
+        let sensor = FrameGeometry.sensorRect(in: screen, landscape: true)
+        #expect(isClose(sensor.width / sensor.height, 16.0 / 9.0))
+        #expect(isClose(sensor.width, 1376))
+        #expect(FrameGeometry.sensorRect(in: screen, fillsScreen: true, landscape: true) == sensor)
+    }
+
+    @Test func aLandscapeRecordingIsWiderThanTallAndNineBySixteenIsItsCrop() {
+        #expect(FrameGeometry.sensorPixels(.hd1080, landscape: true) == CGSize(width: 1920, height: 1080))
+        #expect(FrameGeometry.sensorPixels(.hd1080, landscape: false) == CGSize(width: 1080, height: 1920))
+        let sensor = FrameGeometry.sensorRect(in: CGSize(width: 1376, height: 1032), landscape: true)
+        let portrait = FrameGeometry(sensorRect: sensor, aspect: .portrait, resolution: .hd1080, landscape: true)
+        #expect(isClose(portrait.frameRect.height, sensor.height))
+        #expect(isClose(portrait.frameRect.width / portrait.frameRect.height, 9.0 / 16.0))
+        #expect(portrait.videoSize.height == 1080 && portrait.videoSize.width < 1080)
+    }
 }

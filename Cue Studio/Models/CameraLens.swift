@@ -19,9 +19,11 @@ nonisolated enum CameraLens: String, Codable, CaseIterable, Identifiable, Sendab
         }
     }
 
-    var detail: String {
+    /// "TrueDepth" under Front only where the front camera is one (Face ID): iPads without it have a plain front camera, said by
+    /// its name alone (nil).
+    func detail(hasTrueDepth: Bool) -> String? {
         switch self {
-        case .front: String(localized: "TrueDepth")
+        case .front: hasTrueDepth ? String(localized: "TrueDepth") : nil
         case .wide: "1×"
         case .ultraWide: "0.5×"
         case .telephoto: String(localized: "Zoom")

@@ -95,6 +95,8 @@ struct PrompterView: View {
                 .background { PrompterKeyCommands { viewModel.handle($0) } }
             }
         }
+        // A take keeps the orientation it started in, from the countdown to its end, however it ends (CAM-4).
+        .background { OrientationLockProbe(isLocked: viewModel.locksOrientation).accessibilityHidden(true) }
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { safeAreaBottom = $0 }
         // Where the status bar ends, measured outside the navigation stack (its bar would count too): the lens is estimated from it.
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { top in
@@ -165,7 +167,8 @@ struct PrompterView: View {
                 mode: viewModel.mode,
                 maxHeight: sheetMaxHeight,
                 screen: ReadingLinePercent(
-                    screenHeight: Double(viewModel.screenMetrics.screen.height), lensY: Double(viewModel.screenMetrics.lensY)
+                    screenHeight: Double(viewModel.screenMetrics.screen.height), lensY: Double(viewModel.readingMetrics.lensY),
+                    recommendedOffset: viewModel.readingMetrics.lensSide == nil ? Double(ReadingLayout.recommendedFrontOffset) : 0
                 ),
                 networkZone: viewModel.networkSafeZone,
                 hasSafeZone: viewModel.session.camera.aspect != .landscape

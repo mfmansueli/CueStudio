@@ -311,7 +311,7 @@ struct TakeReviewView: View {
 
     private func video(for take: Take) -> some View {
         GeometryReader { proxy in
-            let frame = frameSize(for: take.outputAspect, in: proxy.size)
+            let frame = ReviewVideoFrame.size(for: take.outputAspect, in: proxy.size)
             PlayerView(player: playback.player)
                 .frame(width: frame.width, height: frame.height)
                 .clipped()
@@ -389,13 +389,6 @@ struct TakeReviewView: View {
             .background(Color.black.opacity(0.55), in: Capsule())
             .overlay(Capsule().stroke(Color.white.opacity(0.16), lineWidth: 1))
             .allowsHitTesting(false)
-    }
-
-    /// Portrait takes fill the screen; other frames are shown at their crop, letterboxed.
-    private func frameSize(for aspect: AspectRatio, in size: CGSize) -> CGSize {
-        guard aspect != .portrait else { return size }
-        let height = size.width / aspect.widthOverHeight
-        return CGSize(width: size.width, height: min(size.height, height))
     }
 
     // MARK: - Chrome

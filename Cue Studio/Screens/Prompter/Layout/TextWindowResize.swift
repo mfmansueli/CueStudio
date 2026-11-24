@@ -6,8 +6,9 @@
 import CoreGraphics
 import Foundation
 
-/// What dragging the corner of the Selfie text window does: the window stays centered, so the
-/// width follows the finger twice over; the height follows it too, scaled for the reading line
+/// What dragging the corner of the Selfie text window does: a centered window stays centered, so the
+/// width follows the finger twice over; a window against the side of a lens beside the screen (`lensSide`) keeps that edge, and its
+/// width follows the finger once, from the corner on the other side. The height follows it too, scaled for the reading line
 /// (the window's top moves with its height, see `ReadingLayout.leadFraction`). Both settle on
 /// the usual widths and on whole lines of text, so a quick drag lands on tidy sizes.
 nonisolated struct TextWindowResize: Equatable, Sendable {
@@ -30,12 +31,19 @@ nonisolated struct TextWindowResize: Equatable, Sendable {
         startHeight: Double,
         translation: CGSize,
         screenWidth: CGFloat,
-        lineHeight: CGFloat
+        lineHeight: CGFloat,
+        lensSide: FrontCameraPlacement.Side? = nil
     ) {
-        let widthRange = PrompterSettings.readingWidthRange
-        var fraction = startWidth + Double(2 * translation.width / max(1, screenWidth))
+        let widthRange = ReadingLayout.widthRange(screenWidth: screenWidth, lensSide: lensSide)
+        // Centered, both edges move; against the lens's side, only the corner the finger holds (the other side's).
+        let reach: CGFloat = switch lensSide {
+        case nil: 2 * translation.width
+        case .right?: -translation.width
+        case .left?: translation.width
+        }
+        var fraction = startWidth + Double(reach / max(1, screenWidth))
         fraction = min(widthRange.upperBound, max(widthRange.lowerBound, fraction))
-        if let snap = Self.widthSnaps.first(where: { abs($0 - fraction) < Self.widthSnapReach }) {
+        if let snap = Self.widthSnaps.first(where: { abs($0 - fraction) < Self.widthSnapReach && widthRange.contains($0) }) {
             fraction = snap
         }
         width = fraction

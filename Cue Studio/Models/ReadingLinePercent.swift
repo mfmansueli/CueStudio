@@ -14,6 +14,8 @@ nonisolated struct ReadingLinePercent: Equatable, Sendable {
     var screenHeight: Double
     /// Where the lens is, from the top of the screen (`SelfieScreenMetrics.lensY`: half the top safe area).
     var lensY: Double
+    /// Where Cue puts the line, below the lens: just under it, or (a lens beside the screen, `SelfieScreenMetrics.lensSide`) at its height.
+    var recommendedOffset = Double(ReadingLayout.recommendedFrontOffset)
 
     /// A typical iPhone, for the moment before the view has measured the screen.
     static let standard = ReadingLinePercent(screenHeight: 874, lensY: 31)
@@ -21,7 +23,7 @@ nonisolated struct ReadingLinePercent: Equatable, Sendable {
     /// Where a placement sits, as a percent of the screen, held to the slider's range.
     func percent(for placement: ReadingLinePlacement) -> Double {
         guard screenHeight > 0 else { return CueSliderSpec.readingLine.defaultValue }
-        let offset = placement.offset ?? Double(ReadingLayout.recommendedFrontOffset)
+        let offset = placement.offset ?? recommendedOffset
         let percent = ((lensY + offset) / screenHeight * 100).rounded()
         return min(CueSliderSpec.readingLine.range.upperBound, max(CueSliderSpec.readingLine.range.lowerBound, percent))
     }

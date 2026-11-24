@@ -35,4 +35,12 @@ nonisolated enum CaptureFormatSelector {
         guard let largest = smaller.map({ candidates[$0].width * candidates[$0].height }).max() else { return nil }
         return best(smaller.filter { candidates[$0].width * candidates[$0].height == largest })
     }
+
+    /// The quality a camera with these formats really records when `resolution` at `frameRate` is asked: the format `bestIndex` picks,
+    /// named by its short side (an iPad's front camera answers 1080p to 4K). Nil when it can't record at that frame rate, or has no formats.
+    static func recordableResolution(in candidates: [CaptureFormatCandidate], resolution: VideoResolution, frameRate: FrameRate) -> VideoResolution? {
+        guard let index = bestIndex(in: candidates, resolution: resolution, frameRate: frameRate) else { return nil }
+        let format = candidates[index]
+        return VideoResolution.nearest(shortSide: CGFloat(min(format.width, format.height)))
+    }
 }

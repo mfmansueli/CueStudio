@@ -27,6 +27,8 @@ struct StudioModeView: View {
                     ProgressLine(viewModel: viewModel)
                     StudioTimeLine(viewModel: viewModel)
                 }
+                // Through a teleprompter's glass the time reads the right way round with the text.
+                .scaleEffect(x: settings.isMirrored ? -1 : 1)
                 .padding(.horizontal, 20)
                 .padding(.top, 10)
                 // The text uses the room the bar leaves; the reading line is a fraction of it.
@@ -65,7 +67,8 @@ struct StudioModeView: View {
             .floatingBottomBarPlacement()
             if let countdown = viewModel.countdown {
                 CountdownOverlay(value: countdown, onCancel: { viewModel.cancelCountdown() })
-                .transition(.opacity)
+                    .scaleEffect(x: settings.isMirrored ? -1 : 1)
+                    .transition(.opacity)
             }
         }
         .navigationBarTitleDisplayMode(.inline)

@@ -6,7 +6,8 @@
 import SwiftUI
 
 /// The corner of the Selfie text window: drag it to make the window wider, narrower, taller or
-/// shorter (it stays centered), double-tap to put the original size back. While the finger is
+/// shorter (it stays centered, or against the side of a lens beside the screen, with the handle on the other corner), double-tap to put
+/// the original size back. While the finger is
 /// down the window gets a yellow outline, and nothing else: the window's own size says it (owner, 02/11/2026: the
 /// "WIDTH · LINES" label above it hid under the top bar). The mark is a thick arc around the outside of the window's
 /// rounded corner, following its curve.
@@ -35,10 +36,16 @@ struct TextWindowResizeHandle: View {
                     .position(x: rect.midX, y: rect.midY)
                     .allowsHitTesting(false)
             }
-            // The touch target is centered on the arc's middle, at 45° around the corner.
-            let center = CGPoint(x: rect.maxX - Metrics.cardRadius, y: rect.maxY - Metrics.cardRadius)
+            // The touch target is centered on the arc's middle, at 45° around the corner: the bottom-right one, or the bottom-left one
+            // when the window stands against a lens on the right.
+            let onLeft = layout.lensSide == .right
+            let center = CGPoint(
+                x: onLeft ? rect.minX + Metrics.cardRadius : rect.maxX - Metrics.cardRadius, y: rect.maxY - Metrics.cardRadius
+            )
             let reach = Self.arcRadius * CGFloat(0.5).squareRoot()
-            handle.position(x: center.x + reach, y: center.y + reach)
+            handle
+                .scaleEffect(x: onLeft ? -1 : 1)
+                .position(x: center.x + (onLeft ? -reach : reach), y: center.y + reach)
         }
         .ignoresSafeArea()
     }
@@ -69,7 +76,8 @@ struct TextWindowResizeHandle: View {
     private var drag: some Gesture {
         DragGesture(minimumDistance: 2, coordinateSpace: .global)
             .onChanged { value in
-                let from = start ?? (viewModel.session.prompter.readingWidth, viewModel.session.prompter.textWindowHeight)
+                // The width as drawn: the screen may hold the stored one narrower (beside a lens).
+                let from = start ?? (layout.widthFraction, viewModel.session.prompter.textWindowHeight)
                 if start == nil {
                     start = from
                     isResizing = true
@@ -84,9 +92,9 @@ struct TextWindowResizeHandle: View {
     }
 
     private var accessibilityValue: String {
-        let prompter = viewModel.session.prompter
+        let prompter = viewModel.session.prompter.heldToSelfie
         let lines = max(1, Int((prompter.textWindowHeight / (prompter.size * prompter.lineSpacing)).rounded()))
-        return String(localized: "\(Int((prompter.readingWidth * 100).rounded())) percent wide, \(lines) lines")
+        return String(localized: "\(Int((layout.widthFraction * 100).rounded())) percent wide, \(lines) lines")
     }
 }
 

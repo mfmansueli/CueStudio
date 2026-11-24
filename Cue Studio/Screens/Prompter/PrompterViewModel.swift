@@ -353,6 +353,7 @@ final class PrompterViewModel {
             // ✕ while the camera was starting: `disappear` already stopped everything, and nothing starts again behind it.
             guard !hasLeft else { return }
             noticeCaptureFallbacks()
+            cameraStarted()
         case .studio:
             // Studio is only the prompter (v30): to rehearse, to set where the text sits for the eyes and how fast it goes, or to
             // read from while another camera films. No camera, no recording, no camera permission; Voice Following listens
