@@ -64,10 +64,19 @@ final class YourUniverseUITests: XCTestCase {
     /// The map has no swipe of its own: a swipe across it is iOS's back swipe, which goes back to Profile (the owner, 31/10/2026).
     func testASwipeOnTheMapGoesBack() {
         let app = openUniverse("sample")
-        // From the core in the middle of the map (far from the edge) to the right, the length of a thumb's swipe.
-        let core = app.element("universe.core").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        core.press(forDuration: 0.05, thenDragTo: core.withOffset(CGVector(dx: 220, dy: 0)), withVelocity: .fast, thenHoldForDuration: 0)
-        XCTAssertTrue(app.element("profile.universeLink").exists(within: 5))
+        let profile = app.element("profile.universeLink")
+        let core = app.element("universe.core")
+        // From the core in the middle of the map (far from the edge) to the right, the length of a thumb's swipe. It ends about half the
+        // screen on, so the back swipe finishes on the finger's speed: on a loaded Simulator (a Full's two clones, 24/11/2026) the touches
+        // arrived late, the page followed a few points and slid back. Then the page is let settle and swiped again, as a person would; a map
+        // that took the swipe for itself keeps both.
+        for attempt in 0..<2 {
+            let start = core.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 220, dy: 0)), withVelocity: .fast, thenHoldForDuration: 0)
+            if profile.exists(within: 3) || attempt > 0 || !core.exists { break }
+            core.waitUntilStill()
+        }
+        XCTAssertTrue(profile.exists(within: 5))
         XCTAssertFalse(app.element("universe.screen").exists)
     }
 
