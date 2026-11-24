@@ -13,6 +13,12 @@ struct MicrophoneOptionTests {
     private let dji = MicrophoneOption(id: "dji-usb", name: "DJI Mic", port: .usbAudio)
     private let airPods = MicrophoneOption(id: "airpods", name: "AirPods Pro", port: .bluetoothHFP)
 
+    /// On a Mac the iPad app's built-in mic is the Mac's, not "iPad".
+    @Test func theBuiltInMicIsNamedForTheDevice() {
+        #expect(AudioRoute.builtInName(onMac: true) == "Mac")
+        #expect(AudioRoute.builtInName(onMac: false) == String(localized: "iPhone"))
+    }
+
     @Test func describesThePort() {
         #expect(iPhone.isBuiltIn)
         #expect(iPhone.detail == "Built-in")

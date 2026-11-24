@@ -4754,6 +4754,7 @@ roda embrulhado (`Wrapper/Cue Studio.app` e o link `WrappedBundle`) com `open -n
   como Câmera de Continuidade quando houver, senão a que o criador escolheu por último), senão a do Mac, senão uma ligada (Info.plist
   `NSCameraUseContinuityCameraDeviceType` e `NSCameraUseExternalDeviceType`); um Mac sem câmera começa o gravador quando uma chega. No Mac a lista Lens
   e Starts with somem e o botão de virar a câmera fica oculto (no mesmo lugar).
+- **Microfone:** o embutido se chama **Mac** no chip e na lista (`AudioRoute.builtInName`; o catálogo daria a variante do iPad, "iPad").
 - **Assinatura:** Manage (Settings › Cue Pro, Profile) abre a página de assinaturas da App Store no Mac (`ManageSubscriptions`); a Apple pede que a
   folha do StoreKit não apareça lá.
 - **Ultra AI não existe no Mac** (`UltraAppCheck`): as frases de PROOF e de um exemplo (`AIDisclosure.namesUltra`) não falam dela.
