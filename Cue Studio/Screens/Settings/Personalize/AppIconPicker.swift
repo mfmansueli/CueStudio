@@ -85,7 +85,11 @@ struct AppIconPicker: View {
         .buttonStyle(.cuePress)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(icon.title))
-        .accessibilityValue(Text(isUnlocked ? "" : String(localized: "Unlocks at \(icon.milestone) videos shared")))
+        // What the note under it says: when it opens, and that it is Pro's.
+        .accessibilityValue(Text(verbatim: [
+            isUnlocked ? nil : String(localized: "Unlocks at \(icon.milestone) videos shared"),
+            icon.needsPro && !store.tier.isPro ? String(localized: "Pro") : nil,
+        ].compactMap(\.self).joined(separator: ", ")))
         .accessibilityAddTraits(isCurrent ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier("settings.appIcon.\(icon.rawValue)")
     }

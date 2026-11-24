@@ -239,6 +239,8 @@ struct UniverseMap: View {
                 onSeeInTakes(platform)
             }
             .frame(width: width)
+            // VoiceOver's escape (the two-finger scrub) closes it, as a tap outside it does.
+            .accessibilityAction(.escape) { withAnimation(.easeOut(duration: 0.2)) { openPlanet = nil } }
             .position(x: x, y: point.y + 22 + 54)
             .transition(.scale(scale: 0.94, anchor: .top).combined(with: .opacity))
         }

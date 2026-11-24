@@ -234,6 +234,11 @@ struct ScriptsDock: View {
             if state == .idle { finishDictation() }
             if state == .listening { AccessibilityNotification.Announcement(String(localized: "Listening…")).post() }
         }
+        // Why the dictation stopped or couldn't start shows over the field with nothing said (and the passing ones go by themselves): VoiceOver
+        // hears it. Not under the Logbook, which says its own.
+        .onChange(of: dictation.notice) { _, notice in
+            if let notice, !isCovered { AccessibilityNotification.Announcement(notice.message).post() }
+        }
         .onChange(of: ideaDraft.text) {
             // Editing is a fresh start: an old "didn't catch anything" is no longer news. While it
             // listens, the view follows the newest words.

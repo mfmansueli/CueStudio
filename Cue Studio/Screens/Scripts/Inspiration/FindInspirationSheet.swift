@@ -99,6 +99,7 @@ struct FindInspirationSheet: View {
             VStack(alignment: .leading, spacing: 0) {
                 SheetHeader(title: String(localized: "Find inspiration"), subtitle: String(localized: "Ideas to start from."))
                     .padding(.horizontal, Metrics.gutter)
+                    .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isHeader)
                 InspirationFilterBar(
                     options: viewModel.options, selectedID: viewModel.selectedOptionID, fan: $topicsFan,
@@ -141,6 +142,13 @@ struct FindInspirationSheet: View {
         .onChange(of: contentKey) { old, _ in
             // The ideas the creator waited for are here: a soft tap with the card.
             if old == "waiting", viewModel.idea != nil { Haptics.soft() }
+        }
+        // The card changes away from VoiceOver's focus (the chips, Another idea): it hears the new idea, or why there is none.
+        .onChange(of: viewModel.content) { old, _ in
+            if let spoken = viewModel.spokenChange(from: old) { AccessibilityNotification.Announcement(spoken).post() }
+        }
+        .onChange(of: viewModel.couldNotFindMore) { _, failed in
+            if failed { AccessibilityNotification.Announcement(String(localized: "Couldn’t get new ideas")).post() }
         }
         .onDisappear {
             if focusesComposer { ideaDraft.wantsFocus = true }
@@ -366,14 +374,19 @@ struct FindInspirationSheet: View {
                 .accessibilityHidden(true)
             Text("Couldn’t get new ideas")
                 .foregroundStyle(Palette.ink2)
-            Button("Try again") {
+            Button {
                 Haptics.selection()
                 viewModel.retry()
+            } label: {
+                Text("Try again")
+                    .foregroundStyle(Palette.aiText)
+                    .fontWeight(.semibold)
+                    // The touch is the full 44 pt, not the word's line.
+                    .frame(minHeight: Metrics.hitTarget)
+                    .contentShape(Rectangle())
             }
-                .foregroundStyle(Palette.aiText)
-                .fontWeight(.semibold)
-                .frame(minHeight: Metrics.hitTarget)
-                .accessibilityIdentifier("inspiration.retryMore")
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("inspiration.retryMore")
         }
         .cueFont(.footnote)
         .frame(maxWidth: .infinity, alignment: .leading)

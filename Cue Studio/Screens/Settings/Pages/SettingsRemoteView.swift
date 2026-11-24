@@ -63,6 +63,12 @@ struct SettingsRemoteView: View {
         .skyBackground()
         .navigationTitle("Remote")
         .navigationBarTitleDisplayMode(.inline)
+        // The page's middle changes with the link (waiting, connected, failed) and the button VoiceOver was on goes: it hears where the link
+        // is. Disconnecting says its own (`RemoteControlService.disconnect`).
+        .onChange(of: remote.state) { _, state in
+            guard state != .off else { return }
+            AccessibilityNotification.Announcement([state.label, state.deviceName].compactMap(\.self).joined(separator: ", ")).post()
+        }
         .accessibilityIdentifier("settings.remotePage")
     }
 

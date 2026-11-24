@@ -19,6 +19,8 @@ struct UniverseSealedBadge: View {
             .frame(minHeight: 28)
             .glassEffect(.regular, in: Capsule())
             .frame(maxWidth: .infinity)
+            // The ◆ is only seen: VoiceOver would name the symbol.
+            .accessibilityLabel(Text(verbatim: text.replacingOccurrences(of: "◆", with: "").trimmingCharacters(in: .whitespaces)))
             .accessibilityIdentifier("universe.sealedBadge")
     }
 }

@@ -66,6 +66,7 @@ struct SettingsMicrophoneView: View {
                 Spacer(minLength: 8)
                 if isSelected {
                     Image(systemName: "checkmark").cueFont(.body, weight: .semibold).foregroundStyle(Palette.accText)
+                        .accessibilityHidden(true)
                 }
             }
             .frame(minHeight: Metrics.listRowContent)
