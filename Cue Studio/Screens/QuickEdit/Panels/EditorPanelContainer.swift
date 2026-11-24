@@ -199,7 +199,9 @@ struct EditorPanelContainer<Fixed: View, Content: View, Footer: View>: View {
                 .font(.system(.body, weight: .bold))
                 .lineLimit(titleLines)
                 .minimumScaleFactor(titleLines == 1 ? 1 : 0.8)
-                .fixedSize(horizontal: false, vertical: true)
+                // On one line it is only beside the buttons when it fits whole there (`header`). At the accessibility sizes it keeps its own
+                // width in every measure of the row too (one at 393 pt wide offered less, and the audit took the title, drawn whole, for cut).
+                .fixedSize(horizontal: titleLines == 1 && typeSize.isAccessibilitySize, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused($titleIsFocused)
             if let subtitleChoice {

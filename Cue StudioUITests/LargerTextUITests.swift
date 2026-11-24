@@ -455,12 +455,19 @@ final class LargerTextUITests: XCTestCase {
         "Editor › Done": ["EDIT SAVED · 1:02", "Is it ready to post?"],
     ]
 
+    /// The title of Takes' Up next card ("Freestyle recording", two lines at AX3), which the audit calls cut on a 393 pt wide screen (iPhone
+    /// 15 Pro and 16, the iPhone and the Simulator) and not on a 402 pt one (iPhone 17), where it has the same frame (152 × 77 pt) and font.
+    /// Drawn whole on both (the pictures of Takes are attached), and still called cut at 393 pt with no line limit and its full height
+    /// (measured 24/11/2026): nothing in its layout cuts it. Every other word on Takes is audited.
+    private static let cutOnlyByTheAudit: Set<String> = ["takes.next.title"]
+
     private func audit(_ app: XCUIApplication, _ screen: String) throws -> [String] {
         var found: [String] = []
         let keyboard = app.keyboards.firstMatch.exists ? app.keyboards.firstMatch.frame : .null
         try app.performAccessibilityAudit(for: .textClipped) { issue in
             guard let element = issue.element, element.frame != .zero else { return true }
             if keyboard.contains(element.frame) || Self.barCopies.contains(element.identifier) { return true }
+            if Self.cutOnlyByTheAudit.contains(element.identifier) { return true }
             if Self.cutAtEverySize[screen]?.contains(element.label) == true { return true }
             found.append("[\(screen)] \(issue.compactDescription) · id=\(element.identifier) · label=\(element.label) · \(element.frame)")
             return true

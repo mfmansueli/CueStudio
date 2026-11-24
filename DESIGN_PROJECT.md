@@ -3679,7 +3679,8 @@ Profile, Pro, celebrações) tinha tamanho fixo copiado do quadro, e várias tel
   do corpo passa de 200% (40 pt sobre 17), o mínimo do rótulo Larger Text da App Store, nas tarefas comuns (primeiro voo, Scripts e a página do
   roteiro, gravador, Quick edit e os painéis dele, revisão, Ready to travel, 8.2, paywall, Settings). O texto do roteiro, no Aa Medium, vai ao
   dobro no 3º (`ScriptTextSize`). Os rótulos mono pequenos (REC, os chips de estado, nome e valor do slider, o leque de filtros, o selo da zona
-  segura) e a legenda "16:9 · Only the frame is recorded" do gravador (9 pt até xxxLarge) vão até o 2º, mais que o dobro na curva deles. Ficam
+  segura), os nomes dos chips do Studio (Size, Line, Margin, Mirror, Remote, More: no 3º, Remote não caberia inteiro num terço de uma tela de 393 pt) e a
+  legenda "16:9 · Only the frame is recorded" do gravador (9 pt até xxxLarge) vão até o 2º, mais que o dobro na curva deles. Ficam
   do tamanho delas, com o nome grande ao segurar (Large Content Viewer, como a barra de abas do sistema), as barras de altura fixa: a de
   ferramentas, o tempo e os botões do player e o chip de status do Quick edit, a barra da IA na página do roteiro, os tópicos do Find
   inspiration, as etapas de Takes, o menu da take na revisão, a fileira de chips do dock de Scripts (o chip da plataforma) e o chip de My Cue
@@ -3726,10 +3727,13 @@ Profile, Pro, celebrações) tinha tamanho fixo copiado do quadro, e várias tel
   tocada, e uma linha de cada tela no 3º tem pelo menos o dobro da altura que tem no padrão. A regra `dynamicType` da auditoria só é anexada
   (ela não distingue o `cueFont`, que cresce pelo app, de um tamanho fixo). A auditoria acusa como cortadas, também no tamanho padrão, onde
   aparecem inteiras, as palavras do Export options da revisão e o cabeçalho de "Is it ready to post?": o teste não as conta (as fotos ficam
-  anexadas), nem o título da barra da página do roteiro (uma linha, como os do sistema). No SE (`CUE_SIMULATOR="Cue v10 iPhone SE"`) a
-  auditoria ainda acusa textos que as fotos mostram inteiros: Remote nos ajustes do Studio (encolhe um pouco, para Voice | Steady e o play
-  caberem na tela) e textos com espaçamento entre letras quebrados em mais de uma linha (o total do tempo do Studio, o título do Up next em
-  Takes, a categoria do cartão do Find inspiration).
+  anexadas), nem o título da barra da página do roteiro (uma linha, como os do sistema), nem o título do Up next de Takes numa tela de 393 pt
+  (iPhone 15 Pro e 16: duas linhas inteiras, com a mesma moldura e a mesma fonte que no iPhone 17, de 402 pt, onde a auditoria não o acusa;
+  sem limite de linhas e com a altura toda ela ainda o acusa). Nos tamanhos de acessibilidade, o título de um painel do Quick edit numa linha só e o nome de um chip
+  do Studio guardam a própria largura em toda medida da linha (`fixedSize`; o nome do chip encolhe só quando não cabe inteiro): a 393 pt a auditoria
+  lia como cortado o que uma medida mais estreita tinha cortado, desenhado inteiro. No SE (`CUE_SIMULATOR="Cue v10 iPhone SE"`) a
+  auditoria ainda acusa textos com espaçamento entre letras quebrados em mais de uma linha, que as fotos mostram inteiros (o total do tempo do
+  Studio, o título do Up next em Takes, a categoria do cartão do Find inspiration).
 
 ## 54. Máscara e Desfocar área (Fase 6 do refinamento, 26 de outubro de 2026; pedido do dono)
 
