@@ -22,7 +22,8 @@ struct TakeVideoRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(video.title)
                     .cueFont(16, weight: .medium)
-                    .lineLimit(2)
+                    // Two lines; four at the accessibility text sizes, where two hold a few words.
+                    .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
                     .foregroundStyle(Palette.ink)
                 HStack(spacing: 6) {
                     ColorDot(color: video.platform?.tint ?? Palette.Platform.neutral, size: 6)

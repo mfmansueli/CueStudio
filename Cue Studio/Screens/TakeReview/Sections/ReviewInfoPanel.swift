@@ -51,8 +51,9 @@ struct ReviewInfoPanel: View {
             Text(take.scriptTitle)
                 .cueFont(19, weight: .semibold)
                 .foregroundStyle(Palette.ink)
-                // One line beside the dot; at the accessibility text sizes the title wraps, so it is read whole.
-                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
+                // One line beside the dot; at the accessibility text sizes the title wraps on as many lines as it needs, read whole.
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
             if take.isEdited {
                 Text("Edited")
                     .textCase(.uppercase)
