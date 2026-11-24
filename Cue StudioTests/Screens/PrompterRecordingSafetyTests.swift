@@ -141,6 +141,48 @@ struct PrompterRecordingSafetyTests {
         #expect(!viewModel.isSavingTake)
     }
 
+    // MARK: - VoiceOver's escape
+
+    /// Escape (VoiceOver's two-finger Z) mid-take does nothing: the take keeps recording, and Stop is the way to end it.
+    @Test func escapeMidTakeLeavesTheTakeRecording() async {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        let viewModel = scenario.viewModel
+        await viewModel.appear()
+        await viewModel.recordButtonTapped()
+        #expect(viewModel.escape() == false, "the recorder doesn't close mid-take")
+        #expect(viewModel.isRecording)
+        #expect(scenario.camera.isRecording, "the camera still records")
+        await viewModel.stopAnyway()
+        #expect(scenario.takes.takes.count == 1)
+    }
+
+    /// Escape during the 3-2-1 cancels it before anything records, and leaves the recorder open.
+    @Test func escapeDuringTheCountdownCancelsItAndRecordsNothing() async {
+        let scenario = makeScenario(countdownTick: .milliseconds(20))
+        defer { scenario.defaults.tearDown() }
+        let viewModel = scenario.viewModel
+        await viewModel.appear()
+        viewModel.session.camera.countdown = .three
+        await viewModel.recordButtonTapped()
+        #expect(viewModel.countdown == 3)
+        #expect(viewModel.escape() == false, "the recorder stays open")
+        #expect(viewModel.countdown == nil)
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(scenario.camera.recordingsStarted == 0)
+        #expect(!viewModel.isRecording)
+        await viewModel.disappear()
+    }
+
+    /// With nothing recording, escape closes the recorder, as ✕ does.
+    @Test func escapeWithNothingRecordingClosesTheRecorder() async {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        await scenario.viewModel.appear()
+        #expect(scenario.viewModel.escape())
+        await scenario.viewModel.disappear()
+    }
+
     // MARK: - Nothing recorded unseen
 
     /// Last take during the 3-2-1 (reachable with VoiceOver, Full Keyboard Access or Switch Control): its review opens and the countdown

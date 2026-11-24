@@ -241,7 +241,8 @@ struct TakeReviewView: View {
                 .presentationDetents([.medium])
                 .presentationBackground(Palette.sheetNight)
         }
-        .cueFullScreenCover(item: $editingTake, onDismiss: handleEditorOutcome) { take in
+        // The editor, Pick best and the celebrations answer VoiceOver's escape themselves (Back; Close; Done, which counts the milestone told).
+        .cueFullScreenCover(item: $editingTake, onDismiss: handleEditorOutcome, escape: .screenDecides) { take in
             QuickEditView(
                 take: take, services: services, opening: editingTool, exportNote: { viewModel.doneExportNote(for: $0) },
                 review: viewModel,
@@ -252,7 +253,7 @@ struct TakeReviewView: View {
                 }
             )
         }
-        .cueFullScreenCover(item: $proposal) { proposal in
+        .cueFullScreenCover(item: $proposal, escape: .screenDecides) { proposal in
             PickBestTakeView(
                 proposal: proposal,
                 onUse: { chosen in
@@ -271,7 +272,7 @@ struct TakeReviewView: View {
                 onClose: { self.proposal = nil }
             )
         }
-        .cueFullScreenCover(item: $viewModel.celebration) { celebration in
+        .cueFullScreenCover(item: $viewModel.celebration, escape: .screenDecides) { celebration in
             celebrationView(celebration)
                 // What is said while it is up ("Shared with TikTok", a failure) shows in front of it, not under it.
                 .toastHost(inSheet: true)
@@ -306,6 +307,8 @@ struct TakeReviewView: View {
             if presentation.reviewOnScreen == viewModel.takeID { presentation.reviewOnScreen = nil }
         }
         .modifier(ExportPresentations(viewModel: viewModel, isActive: viewModel.celebration == nil))
+        // VoiceOver's escape is Back (asking first while the video exports, as Back does).
+        .screenEscape { leave(.back) }
     }
 
     // MARK: - Video

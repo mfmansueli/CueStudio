@@ -7,7 +7,8 @@ import SwiftUI
 
 /// The confirmation the board draws (11.1 "reset confirm"): the page dims, and at the bottom a card with the question in grey and the one action in red,
 /// and under it a separate **Cancel** card in bold. iOS 27's `confirmationDialog` opens as a bubble with no Cancel, so this one is Cue's own; it comes up
-/// over the tab bar like the system's would, and a tap outside cancels. A `note` under the question, smaller, says what the action can't reach.
+/// over the tab bar like the system's would, and a tap outside (or VoiceOver's escape) cancels. A `note` under the question, smaller, says what
+/// the action can't reach.
 struct CueActionSheet: ViewModifier {
     @Binding var isPresented: Bool
     let message: LocalizedStringKey
@@ -59,6 +60,8 @@ struct CueActionSheet: ViewModifier {
             // A container of its own: an identifier on the stack alone would replace the identifiers of the buttons in it.
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("actionSheet")
+            // VoiceOver's escape is Cancel, as a tap outside is.
+            .accessibilityAction(.escape) { isPresented = false }
         }
     }
 }

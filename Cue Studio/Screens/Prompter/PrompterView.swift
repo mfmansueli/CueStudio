@@ -97,6 +97,12 @@ struct PrompterView: View {
                 .focusedSceneValue(viewModel.sheet == nil ? viewModel : nil)
             }
         }
+        // VoiceOver's escape closes the recorder as ✕ does, cancels a countdown, and never touches a take (`PrompterViewModel.escape`); a take's
+        // review answers it itself (its Back), nearer the focus.
+        .screenEscape {
+            guard viewModel.reviewingTake == nil, viewModel.escape() else { return }
+            presentation.closePrompter()
+        }
         // A take keeps the orientation it started in, from the countdown to its end, however it ends (CAM-4).
         .background { OrientationLockProbe(isLocked: viewModel.locksOrientation).accessibilityHidden(true) }
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { safeAreaBottom = $0 }

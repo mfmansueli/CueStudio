@@ -61,6 +61,8 @@ struct PickBestTakeView: View {
         .task { await play() }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("pick.sheet")
+        // VoiceOver's escape closes it, as ✕ does.
+        .accessibilityAction(.escape, onClose)
     }
 
     // MARK: - Parts

@@ -106,7 +106,7 @@ struct YourUniverseView: View {
             guard let pending = pendingShare else { return }
             pendingShare = nil
             shareRequest = pending
-        }, content: { request in
+        }, escape: .screenDecides, content: { request in
             YearInReviewView(
                 stats: YearStats(videos: videos, year: request.year, topics: tagging.topics),
                 isSealed: UniverseYears.isSealed(request.year),

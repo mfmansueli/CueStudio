@@ -68,6 +68,13 @@ struct CoverStudioView: View {
             Text("The video is exported without a cover image.")
         }
         .accessibilityIdentifier("cover.studio")
+        // VoiceOver's escape is Cancel, which asks first when there are changes to discard.
+        .screenEscape(perform: cancel)
+    }
+
+    /// Cancel: asks first when there are changes to discard.
+    private func cancel() {
+        if viewModel.canUndo { confirmsDiscard = true } else { onCancel(viewModel) }
     }
 
     /// The controls get about 38% of the height (more with larger text), never so much the cover gets small.
@@ -178,11 +185,9 @@ struct CoverStudioView: View {
             }
         }
         ToolbarItem(placement: .topBarLeading) {
-            Button(role: .close) {
-                if viewModel.canUndo { confirmsDiscard = true } else { onCancel(viewModel) }
-            }
-            .accessibilityLabel(Text("Cancel"))
-            .accessibilityIdentifier("cover.cancel")
+            Button(role: .close, action: cancel)
+                .accessibilityLabel(Text("Cancel"))
+                .accessibilityIdentifier("cover.cancel")
         }
         ToolbarItemGroup(placement: .topBarTrailing) {
             Button { viewModel.undo() } label: { Image(systemName: "arrow.uturn.backward") }
