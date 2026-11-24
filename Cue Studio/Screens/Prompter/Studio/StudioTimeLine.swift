@@ -11,12 +11,16 @@ struct StudioTimeLine: View {
     let viewModel: PrompterViewModel
 
     @Environment(SessionSetupService.self) private var session
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         let total = ReadTime.seconds(for: viewModel.script?.text ?? "", speed: session.prompter.speed)
-        HStack(spacing: 8) {
+        // One line; at the accessibility text sizes the time left over the total, each on as many lines as it needs, never shrunk.
+        let large = dynamicTypeSize.isAccessibilitySize
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
+        layout {
             StudioTimeLeft(viewModel: viewModel, total: total)
-            Spacer(minLength: 6)
+            if !large { Spacer(minLength: 6) }
             Text(totalText(total))
                 .foregroundStyle(Palette.ink2)
                 .accessibilityIdentifier("studio.timeTotal")
@@ -24,8 +28,10 @@ struct StudioTimeLine: View {
         .hudFont()
         .monospacedDigit()
         .tracking(0.6)
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
+        .lineLimit(large ? nil : 1)
+        .minimumScaleFactor(large ? 1 : 0.8)
+        .fixedSize(horizontal: false, vertical: large)
+        .frame(maxWidth: large ? .infinity : nil, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 

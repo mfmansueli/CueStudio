@@ -25,6 +25,7 @@ struct SelfieControlSheet: View {
     /// The capture row with its room (what is left of the sheet while recording) and its width, which the record button crosses.
     @State private var rowRegionHeight: CGFloat = 96
     @State private var rowWidth: CGFloat = 340
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private static let recordSize: CGFloat = 78
     /// Room above the capture row that the recording row keeps once the chevron is gone, so the stop button does not touch the sheet's top edge:
@@ -61,13 +62,18 @@ struct SelfieControlSheet: View {
     private func reading(_ progress: CGFloat) -> some View {
         VStack(spacing: 10) {
             if parts.viewModel.hasScript {
-                HStack(spacing: 8) {
+                if dynamicTypeSize.isAccessibilitySize {
+                    // At the accessibility text sizes Voice | Steady has a row of its own, over the three buttons.
                     parts.modePicker.sheetReveal(progress, from: 0.55, to: 0.95)
-                    parts.rewindButton.sheetReveal(progress, from: 0.60, to: 0.97)
-                    parts.playButton.sheetReveal(progress, from: 0.66, to: 0.99)
-                    parts.displayButton.sheetReveal(progress, from: 0.72, to: 1.0)
+                    HStack(spacing: 8) { playbackButtons(progress) }
+                        .frame(height: Metrics.hitTarget)
+                } else {
+                    HStack(spacing: 8) {
+                        parts.modePicker.sheetReveal(progress, from: 0.55, to: 0.95)
+                        playbackButtons(progress)
+                    }
+                    .frame(height: Metrics.hitTarget)
                 }
-                .frame(height: Metrics.hitTarget)
                 parts.speedBlock.sheetReveal(progress, from: 0.08, to: 0.6)
             } else {
                 parts.freestyleRow.sheetReveal(progress, from: 0.1, to: 0.9)
@@ -77,12 +83,19 @@ struct SelfieControlSheet: View {
         .padding(.bottom, 10)
     }
 
+    @ViewBuilder
+    private func playbackButtons(_ progress: CGFloat) -> some View {
+        parts.rewindButton.sheetReveal(progress, from: 0.60, to: 0.97)
+        parts.playButton.sheetReveal(progress, from: 0.66, to: 0.99)
+        parts.displayButton.sheetReveal(progress, from: 0.72, to: 1.0)
+    }
+
     // MARK: - Capture and recording
 
     /// What is always there: the microphone and setup line, then the capture row, which becomes the recording row.
     private func capture(_ recording: CGFloat) -> some View {
         VStack(spacing: 10) {
-            parts.hudLine
+            parts.hudLine(stacked: dynamicTypeSize.isAccessibilitySize)
                 .opacity(1 - SheetReveal.smoothstep(recording, from: 0, to: 0.4))
                 .allowsHitTesting(recording < 0.1)
             row(recording)
@@ -156,11 +169,14 @@ struct SelfieControlSheet: View {
                     }
                 }
             }
-            Text("Tap the screen for controls")
-                .cueFont(.footnote)
-                .foregroundStyle(Palette.ink2)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
+            // Beside the stop button there is no room for it at the accessibility text sizes: the card still says it to VoiceOver.
+            if !dynamicTypeSize.isAccessibilitySize {
+                Text("Tap the screen for controls")
+                    .cueFont(.footnote)
+                    .foregroundStyle(Palette.ink2)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .accessibilityElement(children: .combine)
     }

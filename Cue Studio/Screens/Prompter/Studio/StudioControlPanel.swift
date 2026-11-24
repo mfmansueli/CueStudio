@@ -16,6 +16,7 @@ struct StudioControlPanel: View {
     @Binding var isOut: Bool
 
     @Environment(SessionSetupService.self) private var session
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// The blocks' own heights, measured; until then, guesses. The slider of the chosen adjustment is measured on its own (what it adds), apart from
     /// what the screen reserves for the sheet (the chips and the speed), so choosing one never changes that.
@@ -129,26 +130,45 @@ struct StudioControlPanel: View {
         .accessibilityHidden(selected == nil)
     }
 
+    /// Voice | Steady and the three buttons in one row; at the accessibility text sizes Voice | Steady has a row of its own above them.
+    @ViewBuilder
     private var transport: some View {
-        HStack(spacing: 8) {
-            ScrollModePicker(selection: session.prompter.scrollMode) { viewModel.setScrollMode($0) }
-            Button { viewModel.jump(lines: -3) } label: { Image(systemName: "chevron.backward.2") }
-                .glassIconButton()
-                .accessibilityLabel(Text("Back three lines"))
-                .accessibilityIdentifier("prompter.backButton")
-            Button { viewModel.togglePlay() } label: {
-                Image(systemName: viewModel.isPlaying ? "pause.fill" : "play.fill")
-                    .symbolSwap(value: viewModel.isPlaying)
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(spacing: 10) {
+                modePicker
+                HStack(spacing: 8) { transportButtons }
+                    .frame(height: Metrics.hitTarget)
             }
-            .glassIconButton()
-            .accessibilityLabel(Text(viewModel.isPlaying ? "Pause" : "Play"))
-            .accessibilityIdentifier("prompter.playButton")
-            Button { viewModel.jump(lines: 3) } label: { Image(systemName: "chevron.forward.2") }
-                .glassIconButton()
-                .accessibilityLabel(Text("Forward three lines"))
-                .accessibilityIdentifier("prompter.forwardButton")
+        } else {
+            HStack(spacing: 8) {
+                modePicker
+                transportButtons
+            }
+            .frame(height: Metrics.hitTarget)
         }
-        .frame(height: Metrics.hitTarget)
+    }
+
+    private var modePicker: some View {
+        ScrollModePicker(selection: session.prompter.scrollMode) { viewModel.setScrollMode($0) }
+    }
+
+    @ViewBuilder
+    private var transportButtons: some View {
+        Button { viewModel.jump(lines: -3) } label: { Image(systemName: "chevron.backward.2") }
+            .glassIconButton()
+            .accessibilityLabel(Text("Back three lines"))
+            .accessibilityIdentifier("prompter.backButton")
+        Button { viewModel.togglePlay() } label: {
+            Image(systemName: viewModel.isPlaying ? "pause.fill" : "play.fill")
+                .symbolSwap(value: viewModel.isPlaying)
+        }
+        .glassIconButton()
+        .accessibilityLabel(Text(viewModel.isPlaying ? "Pause" : "Play"))
+        .accessibilityIdentifier("prompter.playButton")
+        Button { viewModel.jump(lines: 3) } label: { Image(systemName: "chevron.forward.2") }
+            .glassIconButton()
+            .accessibilityLabel(Text("Forward three lines"))
+            .accessibilityIdentifier("prompter.forwardButton")
     }
 
     /// Steady: the speed slider. Voice: the live voice line and what recognition is doing.

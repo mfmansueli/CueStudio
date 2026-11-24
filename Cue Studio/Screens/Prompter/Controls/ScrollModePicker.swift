@@ -17,6 +17,7 @@ struct ScrollModePicker: View {
     let onSelect: (ScrollMode) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private static let modes: [ScrollMode] = [.voice, .steady]
 
@@ -26,7 +27,10 @@ struct ScrollModePicker: View {
             segments(showsSymbols: false)
         }
         .padding(3)
-        .frame(height: Metrics.hitTarget)
+        // 44 pt high; at the accessibility text sizes, where it has a row of its own, as tall as its words (at least 44).
+        .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
+        .frame(minHeight: dynamicTypeSize.isAccessibilitySize ? Metrics.hitTarget : nil)
+        .frame(height: dynamicTypeSize.isAccessibilitySize ? nil : Metrics.hitTarget)
         .background(Palette.overlayFill, in: Capsule())
         .overlay(Capsule().strokeBorder(Palette.glassBorder, lineWidth: 0.5))
         .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: selection)
