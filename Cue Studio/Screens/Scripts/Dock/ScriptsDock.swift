@@ -102,6 +102,9 @@ struct ScriptsDock: View {
     /// The field is being edited: it can open to show the whole idea (up to five lines). At rest it is back to its two.
     private var isExpanded: Bool { isFocused || dictation.isActive }
 
+    /// Edited, the field opens to five lines; to three at the accessibility text sizes, where five would push it past an SE's keyboard.
+    private var expandedLines: Int { dynamicTypeSize.isAccessibilitySize ? 3 : Self.maxLines }
+
     /// Apple Intelligence can write: the arrow sends the idea.
     private var hasAI: Bool { unavailableReason == nil }
 
@@ -142,6 +145,8 @@ struct ScriptsDock: View {
             // The fold is animated by whoever folds it (`ScriptsView`), so the glass moves with the row. The chips stay where they are
             // while the glass closes over them, and fade a little sooner. The row takes its spacing with it (`foldHeight` in all).
             topRow
+                // Past xxxLarge the chips keep the row's height (and the fold its size); held, each shows large. The field grows on.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.2)) { $0.opacity(isFolded ? 0 : 1) }
                 .frame(height: isFolded ? 0 : Self.topRowHeight, alignment: .bottom)
                 .clipped()
@@ -558,6 +563,7 @@ struct ScriptsDock: View {
         .overlay { chipLight(platformFlip, platform.glow) }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Platform, \(platform.label)"))
+        .accessibilityShowsLargeContentViewer { Text("For \(platform.label)") }
         .accessibilityIdentifier("ideaCard.platformChip")
     }
 
@@ -586,31 +592,42 @@ struct ScriptsDock: View {
 
     // MARK: - Row 2
 
-    /// The idea in a dark box with "another idea", the microphone and the arrow at its end (their places never move).
+    /// The idea in a dark box with "another idea", the microphone and the arrow at its end (their places never move). At the accessibility
+    /// text sizes the buttons go on a row of their own under the words, at its end, so the idea has the field's whole width.
     private var field: some View {
-        HStack(alignment: .bottom, spacing: 6) {
-            VStack(alignment: .leading, spacing: 0) {
-                textArea
-                if isExpanded, ideaDraft.draft.showsCounter { counter }
-            }
-            .padding(.leading, 14)
+        let large = dynamicTypeSize.isAccessibilitySize
+        let layout = large ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 2)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: 6))
+        return layout {
+            ideaWords.frame(maxWidth: large ? .infinity : nil, alignment: .leading)
             // At the bottom, by the last line, as the field grows (5 pt up: centred, as they were, while it is two lines).
-            HStack(spacing: 6) {
-                if suggestion != nil {
-                    DockAnotherIdeaButton(isWaiting: suggestions.isWaiting) { suggestions.another() }
-                } else if hasAI, !dictation.isActive, ideaDraft.holdsUntouchedIdea {
-                    // An idea from Find inspiration not yet changed is a suggestion still: ↻ passes it for the next one (with any change
-                    // of the creator's it is theirs, and ↻ goes, as with typed words).
-                    DockAnotherIdeaButton(isWaiting: false) { ideaDraft.dropIdea() }
-                }
-                DictationButton(state: dictation.state, style: .plain, action: toggleDictation)
-                sendButton
-            }
-            .padding(.bottom, 5)
+            fieldButtons.padding(.bottom, large ? 0 : 5)
         }
         .padding(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 6))
         .frame(minHeight: 56)
         .background(Palette.Scripts.dockField, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    /// The idea (typed, dictated or suggested) and, near the limit, its count.
+    private var ideaWords: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            textArea
+            if isExpanded, ideaDraft.draft.showsCounter { counter }
+        }
+        .padding(.leading, 14)
+    }
+
+    private var fieldButtons: some View {
+        HStack(spacing: 6) {
+            if suggestion != nil {
+                DockAnotherIdeaButton(isWaiting: suggestions.isWaiting) { suggestions.another() }
+            } else if hasAI, !dictation.isActive, ideaDraft.holdsUntouchedIdea {
+                // An idea from Find inspiration not yet changed is a suggestion still: ↻ passes it for the next one (with any change
+                // of the creator's it is theirs, and ↻ goes, as with typed words).
+                DockAnotherIdeaButton(isWaiting: false) { ideaDraft.dropIdea() }
+            }
+            DictationButton(state: dictation.state, style: .plain, action: toggleDictation)
+            sendButton
+        }
     }
 
     /// The field to type in; while dictating, the same words read-only over it, which keeps the newest in view as they grow (a field
@@ -650,7 +667,7 @@ struct ScriptsDock: View {
                     text: suggestion, font: .cue(16, weight: .medium, for: dynamicTypeSize), color: Palette.ink, stagger: Self.suggestionStagger,
                     playsFirst: false
                 )
-                    .lineLimit(isExpanded ? Self.maxLines : Self.minLines)
+                    .lineLimit(isExpanded ? expandedLines : Self.minLines)
                     .padding(.vertical, 6)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
@@ -663,7 +680,7 @@ struct ScriptsDock: View {
         TextField(text: textBinding, selection: $selection, prompt: placeholder, axis: .vertical) {
             Text("Your idea")
         }
-        .lineLimit(Self.minLines...(isExpanded ? Self.maxLines : Self.minLines))
+        .lineLimit(Self.minLines...(isExpanded ? expandedLines : Self.minLines))
         // Folded to two lines, the third of a longer idea peeked under the second (05/11/2026): the field shows its two lines only.
         .mask { Rectangle().padding(.vertical, isExpanded ? -400 : 0).padding(.horizontal, -12) }
         .focused($isFocused)

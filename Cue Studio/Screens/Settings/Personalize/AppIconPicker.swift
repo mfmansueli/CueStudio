@@ -15,6 +15,7 @@ struct AppIconPicker: View {
     @Environment(StoreManager.self) private var store
     @Environment(ToastService.self) private var toast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @Namespace private var tiles
     @State private var paywall: PaywallContext?
@@ -24,9 +25,20 @@ struct AppIconPicker: View {
     private static let size: CGFloat = 58
 
     var body: some View {
-        HStack(alignment: .top, spacing: 0) {
-            ForEach(AppIconChoice.allCases) { icon in
-                tile(icon).frame(maxWidth: .infinity)
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                // Three to a row at the accessibility text sizes, where a fifth of the row holds no name.
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 3), spacing: 18) {
+                    ForEach(AppIconChoice.allCases) { icon in tile(icon) }
+                }
+            } else {
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(AppIconChoice.allCases) { icon in
+                        tile(icon).frame(maxWidth: .infinity)
+                    }
+                }
+                // Five icons share one row: past the largest standard size their names no longer fit a fifth of it.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
         }
         .selectionRing(
@@ -37,8 +49,6 @@ struct AppIconPicker: View {
         .cueFullScreenCover(item: $paywall) { PaywallView(context: $0) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("settings.appIcon")
-        // Five icons share one row: past the largest standard size their names no longer fit a fifth of it.
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private func tile(_ icon: AppIconChoice) -> some View {
