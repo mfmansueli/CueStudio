@@ -4785,8 +4785,12 @@ gravador, a barra de etapa da revisão, a marca da welcome) não são controles 
   checked, a rede e o formato da dock, o roteirista, Cues, ‹ do editor, o idioma e o Style das legendas, Record e Stop da narração, o botão de
   gravar (Record, Stop recording, Cancel countdown), o plano do Pro, a rede do Share, o título de uma take, as linhas de New script e as respostas do
   Done; uma barra da timeline responde pelo que diz e pelo que é. Gravar começa e para por voz.
-- **Área de toque:** o Reset dos painéis, o ✕ de "The last export stopped" e o Hide guide da primeira viagem respondem nos 44 pt em volta da
-  palavra ou do ✕, para o dedo e para o contorno do VoiceOver (o desenho é só a palavra ou o ✕).
+- **Área de toque:** o Reset dos painéis, o ✕ de "The last export stopped", o Hide guide da primeira viagem, Not now (e o convite) de "Your video
+  is ready" e Copy again, Edit first e Post later do passo de uma rede do Share respondem nos 44 pt em volta da palavra ou do ✕, para o dedo e para
+  o contorno do VoiceOver (o desenho é só a palavra ou o ✕). Um botão de texto sem `contentShape` só responde onde a letra é desenhada: o iOS
+  27.2 do iPhone acusa isso na auditoria; o 27.0 do Simulador, não. O contorno é a moldura do botão, não a forma de toque: Copy again, numa
+  linha da altura do texto ao lado, tem o botão de 44 pt desenhado sobre as palavras (`overlay`), e a linha não muda. `AccessibilityAuditUITests`
+  confere a moldura desses botões (44 pt; 42 numa folha flutuante, que o sistema desenha a 96%).
 - **Dock de Scripts:** com VoiceOver ou Switch Control a primeira linha (Format, rede, voz, lâmpada) nunca se dobra (`DockFold`): percorrer a lista
   a rola, e dobrada ela sumiria sem caminho de volta. As luzes do chip do roteirista (o anel, as duas voltas de luz, as faíscas) e o ✦ que voa até
   ele não existem para o VoiceOver: o que um `keyframeAnimator` desenha `accessibilityHidden` sozinho não esconde (vira elemento sem nome), então

@@ -251,6 +251,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         app.buttons["shareFlow.explainerStart"].tap()
         XCTAssertTrue(app.element("shareFlow.step").exists(within: 5))
         found += try audit(app, "Share › network step")
+        for id in ["shareFlow.copyAgain", "shareFlow.editFirst", "shareFlow.postLater"] { assertReach(app.buttons[id], id) }
         app.buttons["shareFlow.send"].tap()
         XCTAssertTrue(app.buttons["debug.share.complete"].exists(within: 20))
         app.buttons["debug.share.complete"].tap()
@@ -279,6 +280,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         app.buttons["review.saveButton"].tap()
         XCTAssertTrue(app.buttons["exportReady.pro"].exists(within: 5))
         found += try audit(app, "Your video is ready")
+        assertReach(app.buttons["exportReady.notNow"], "Not now")
         app.buttons["exportReady.pro"].tap()
         XCTAssertTrue(app.buttons["paywall.closeButton"].exists(within: 8))
         // The paywall's lines arrive one by one, and only then have words to read.
@@ -446,6 +448,14 @@ final class AccessibilityAuditUITests: XCTestCase {
             return true
         }
         return found
+    }
+
+    /// A word drawn as a button answers in its 44 pt (in a sheet that floats a little smaller than the screen, 96% of it): the audit of
+    /// the Simulator's iOS doesn't say when only the letters take a finger, an iPhone's does.
+    private func assertReach(_ element: XCUIElement, _ name: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(element.exists, "\(name) isn't there", file: file, line: line)
+        let frame = element.frame
+        XCTAssertGreaterThanOrEqual(min(frame.width, frame.height), 42, "\(name) answers in \(frame.size) only", file: file, line: line)
     }
 
     /// The open panel's ✓.

@@ -61,7 +61,7 @@ struct ShareQueueStep: View {
                     .buttonStyle(.cuePrimary(.large))
                     .accessibilityIdentifier("shareFlow.send")
                 HStack {
-                    Button("Edit first") { flow.editFirst() }.accessibilityIdentifier("shareFlow.editFirst")
+                    Button { flow.editFirst() } label: { Self.rowWord("Edit first") }.accessibilityIdentifier("shareFlow.editFirst")
                     Spacer()
                     postLater
                 }
@@ -94,9 +94,16 @@ struct ShareQueueStep: View {
             Button { flow.postLater(network) } label: { Label("No reminder", systemImage: "bell.slash") }
                 .accessibilityIdentifier("shareFlow.noReminder")
         } label: {
-            Text("Post later")
+            Self.rowWord("Post later")
         }
         .accessibilityIdentifier("shareFlow.postLater")
+    }
+
+    /// Edit first and Post later: the words are what shows; a finger (and VoiceOver's outline) gets the 44 pt row they sit in.
+    private static func rowWord(_ title: LocalizedStringKey) -> some View {
+        Text(title)
+            .frame(minHeight: Metrics.hitTarget)
+            .contentShape(Rectangle())
     }
 
     private func clock(_ time: LocalDateTime) -> String {
@@ -132,9 +139,17 @@ struct ShareQueueStep: View {
                     Text("Caption copied · paste it in \(network.platform.label)").cueFont(16).foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
-                    Button("Copy again") { flow.copy() }
-                        .cueFont(15).foregroundStyle(Palette.aiText)
-                        .accessibilityIdentifier("shareFlow.copyAgain")
+                    // The words keep their place in the row (it is as tall as the line beside them); the button drawn over them is 44 pt
+                    // tall round them, for a finger and for VoiceOver's outline.
+                    Text("Copy again").hidden()
+                        .overlay {
+                            Button { flow.copy() } label: {
+                                Text("Copy again").frame(minHeight: Metrics.hitTarget).contentShape(Rectangle())
+                            }
+                            .foregroundStyle(Palette.aiText)
+                            .accessibilityIdentifier("shareFlow.copyAgain")
+                        }
+                        .cueFont(15)
                 }
             }
             TextField("Post caption", text: $flow.caption, axis: .vertical)

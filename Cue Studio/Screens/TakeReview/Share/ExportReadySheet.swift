@@ -54,11 +54,13 @@ struct ExportReadySheet: View {
                         .foregroundStyle(Palette.accText)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity, minHeight: Metrics.hitTarget)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("exportReady.invite")
             }
-            Button(action: onDecline) { Text("Not now").frame(maxWidth: .infinity, minHeight: Metrics.hitTarget) }
+            // The words are what shows; a finger (and VoiceOver's outline) gets the 44 pt row they sit in, as the invite's above.
+            Button(action: onDecline) { Text("Not now").frame(maxWidth: .infinity, minHeight: Metrics.hitTarget).contentShape(Rectangle()) }
                 .buttonStyle(.plain)
                 .foregroundStyle(Palette.ink2)
                 .accessibilityIdentifier("exportReady.notNow")
