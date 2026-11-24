@@ -91284,6 +91284,24 @@
             }
           }
         },
+        "en-GB" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS stopped the export before it finished. Your edit is safe."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS stopped the export before it finished. Your edit is safe."
+                }
+              }
+            }
+          }
+        },
         "es" : {
           "variations" : {
             "device" : {
@@ -121795,6 +121813,24 @@
           }
         },
         "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pair one in iPadOS Settings › Bluetooth. Space plays or pauses, ↓ and ↑ move three lines, → and ← change the speed."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pair one in iOS Settings › Bluetooth. Space plays or pauses, ↓ and ↑ move three lines, → and ← change the speed."
+                }
+              }
+            }
+          }
+        },
+        "en-GB" : {
           "variations" : {
             "device" : {
               "ipad" : {
@@ -259720,6 +259756,24 @@
           }
         },
         "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Allow Cue in iPadOS Settings."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Allow Cue in iOS Settings."
+                }
+              }
+            }
+          }
+        },
+        "en-GB" : {
           "variations" : {
             "device" : {
               "ipad" : {
@@ -500072,6 +500126,24 @@
             }
           }
         },
+        "en-GB" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Notifications are off for Cue in iPadOS Settings. The reminder is kept here in Cue."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Notifications are off for Cue in iOS Settings. The reminder is kept here in Cue."
+                }
+              }
+            }
+          }
+        },
         "es" : {
           "variations" : {
             "device" : {
@@ -500724,6 +500796,24 @@
           }
         },
         "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Notifications are off in iPadOS"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Notifications are off in iOS"
+                }
+              }
+            }
+          }
+        },
+        "en-GB" : {
           "variations" : {
             "device" : {
               "ipad" : {

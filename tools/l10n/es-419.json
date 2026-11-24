@@ -604,8 +604,18 @@
         "es-419": "Permite el acceso a la cámara y al micrófono en Configuración para grabar."
       },
       "Allow Cue in iOS Settings.": {
-        "es": "Dale permiso a Cue en Ajustes de iOS.",
-        "es-419": "Dale permiso a Cue en Configuración de iOS."
+        "es": {
+          "__device__": {
+            "ipad": "Dale permiso a Cue en Ajustes de iPadOS.",
+            "other": "Dale permiso a Cue en Ajustes de iOS."
+          }
+        },
+        "es-419": {
+          "__device__": {
+            "ipad": "Dale permiso a Cue en Configuración de iPadOS.",
+            "other": "Dale permiso a Cue en Configuración de iOS."
+          }
+        }
       },
       "Allow camera in Settings": {
         "es": "Permite el acceso a la cámara en Ajustes",
@@ -1782,8 +1792,18 @@
         "es-419": "Aquí no se quitó nada, así que %@ no se verá"
       },
       "Notifications are off for Cue in iOS Settings. The reminder is kept here in Cue.": {
-        "es": "Las notificaciones de Cue están desactivadas en Ajustes de iOS. El recordatorio se guarda aquí, en Cue.",
-        "es-419": "Las notificaciones de Cue están desactivadas en Configuración de iOS. El recordatorio se guarda aquí, en Cue."
+        "es": {
+          "__device__": {
+            "ipad": "Las notificaciones de Cue están desactivadas en Ajustes de iPadOS. El recordatorio se guarda aquí, en Cue.",
+            "other": "Las notificaciones de Cue están desactivadas en Ajustes de iOS. El recordatorio se guarda aquí, en Cue."
+          }
+        },
+        "es-419": {
+          "__device__": {
+            "ipad": "Las notificaciones de Cue están desactivadas en Configuración de iPadOS. El recordatorio se guarda aquí, en Cue.",
+            "other": "Las notificaciones de Cue están desactivadas en Configuración de iOS. El recordatorio se guarda aquí, en Cue."
+          }
+        }
       },
       "Okay, real talk. [pause] Three tiny habits completely changed my mornings.": {
         "es": "Bueno, hablemos claro. [pausa] Tres pequeños hábitos han cambiado por completo mis mañanas.",
@@ -1894,8 +1914,18 @@
         "es-419": "POV: tu primer video sale mejor de lo planeado."
       },
       "Pair one in iOS Settings › Bluetooth. Space plays or pauses, ↓ and ↑ move three lines, → and ← change the speed.": {
-        "es": "Vincúlalo en Ajustes de iOS › Bluetooth. Espacio reproduce o pausa, ↓ y ↑ mueven tres líneas, → y ← cambian la velocidad.",
-        "es-419": "Vincúlalo en Configuración de iOS › Bluetooth. Espacio reproduce o pausa, ↓ y ↑ mueven tres líneas, → y ← cambian la velocidad."
+        "es": {
+          "__device__": {
+            "ipad": "Vincúlalo en Ajustes de iPadOS › Bluetooth. Espacio reproduce o pausa, ↓ y ↑ mueven tres líneas, → y ← cambian la velocidad.",
+            "other": "Vincúlalo en Ajustes de iOS › Bluetooth. Espacio reproduce o pausa, ↓ y ↑ mueven tres líneas, → y ← cambian la velocidad."
+          }
+        },
+        "es-419": {
+          "__device__": {
+            "ipad": "Vincúlalo en Configuración de iPadOS › Bluetooth. Espacio reproduce o pausa, ↓ y ↑ mueven tres líneas, → y ← cambian la velocidad.",
+            "other": "Vincúlalo en Configuración de iOS › Bluetooth. Espacio reproduce o pausa, ↓ y ↑ mueven tres líneas, → y ← cambian la velocidad."
+          }
+        }
       },
       "Part of the video": {
         "es": "Parte del vídeo",
