@@ -50,9 +50,11 @@ struct EditorDoneSheet<Options: View>: View {
             content
         }
         .scrollBounceBehavior(.basedOnSize)
-        // Centered in the sheet while it fits (as the sheet is a little taller than the answers); from the top when it scrolls.
-        .defaultScrollAnchor(.center, for: .alignment)
+        // Centered in the sheet while it fits (as the sheet is a little taller than the answers); from the top when it scrolls. At the
+        // accessibility sizes always from the top, even while the sheet grows to the height it measured (it started a line scrolled).
+        .defaultScrollAnchor(typeSize.isAccessibilitySize ? .top : .center, for: .alignment)
         .defaultScrollAnchor(.top, for: .initialOffset)
+        .defaultScrollAnchor(typeSize.isAccessibilitySize ? .top : nil, for: .sizeChanges)
         .scrollIndicators(.hidden)
         .accessibilityIdentifier("edit.doneSheet")
     }

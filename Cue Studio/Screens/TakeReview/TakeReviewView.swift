@@ -238,7 +238,8 @@ struct TakeReviewView: View {
         .task { await viewModel.loadRecordingFrame() }
         .cueSheet(isPresented: $showsExportOptions) {
             ShareExportOptions(review: viewModel, edit: viewModel.take?.edit)
-                .presentationDetents([.medium])
+                // At the accessibility sizes the options can be taller than half the screen: the sheet also goes to full height.
+                .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.medium, .large] : [.medium])
                 .presentationBackground(Palette.sheetNight)
         }
         .cueFullScreenCover(item: $editingTake, onDismiss: handleEditorOutcome) { take in
