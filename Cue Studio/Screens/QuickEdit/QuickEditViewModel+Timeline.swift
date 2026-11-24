@@ -364,7 +364,7 @@ extension QuickEditViewModel {
                 clipSpan: segment.span, clipSpeed: segment.speed, bar: nil, snapTimes: snapTimes
             )
         case .item(let kind, let id, let edge):
-            guard let bar = layerBar(kind, id) else { return }
+            guard let bar = timelineBar(kind, id) else { return }
             let own = [bar.span.start, bar.span.end]
             handleDrag = TimelineHandleDrag(
                 target: target, playhead: playhead, edgeTime: edge == .start ? bar.span.start : bar.span.end,
@@ -372,7 +372,7 @@ extension QuickEditViewModel {
                 snapTimes: snapTimes.filter { time in !own.contains { abs($0 - time) < 0.000_1 } }
             )
         case .move(let kind, let id):
-            guard let bar = layerBar(kind, id) else { return }
+            guard let bar = timelineBar(kind, id) else { return }
             let own = [bar.span.start, bar.span.end]
             handleDrag = TimelineHandleDrag(
                 target: target, playhead: playhead, edgeTime: bar.span.start, clipSpan: nil, clipSpeed: 1, bar: bar,
@@ -480,7 +480,8 @@ extension QuickEditViewModel {
         return (DurationText.editor(now.span.start), 0)
     }
 
-    private func layerBar(_ kind: TimelineGeometry.ItemKind, _ id: UUID) -> LayerBar? {
+    /// The bar of a timeline item (`TimelineGeometry.Item`), as it is now; nil for the voice-over being recorded.
+    func timelineBar(_ kind: TimelineGeometry.ItemKind, _ id: UUID) -> LayerBar? {
         switch kind {
         case .text: textBars.first { $0.id == id }
         case .media: mediaBars.first { $0.id == id }

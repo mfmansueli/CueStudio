@@ -1567,7 +1567,7 @@ tique do encaixe. Só o passo do criador mexe: mais de 3 itens de uma vez (legen
 Reduzir Movimento: nada cresce, afunda, sobe, gira ou desliza; o que entra esmaece, o que sai esmaece, a linha do encaixe continua. O que não couber (painel aberto com
 todas para fora, janela muito curta no iPad ou no Mac) rola na vertical sob a régua, que fica fixa (sobre preto quando há faixas por baixo), com um degradê no
 pé enquanto parte de uma faixa está escondida; arrastar para cima ou para baixo nunca mexe no tempo, e a faixa do item escolhido (ou a das ferramentas abertas) entra
-sozinha na tela. VoiceOver não escolhe faixas (as faixas nunca foram elementos próprios; os itens sim). Testes: `TimelineTrackChoiceTests`,
+sozinha na tela. Com VoiceOver, ▾ é o botão All tracks e cada barra das faixas à vista é um elemento seu (§65); a faixa em si não é. Testes: `TimelineTrackChoiceTests`,
 `QuickEditTrackChoiceTests`, `EditorLayoutTracksTests`, `TimelineRevealTests`, `TimelineLaneLookTests`, `TimelineChangeTests`,
 `TimelineTracksUITests` (o arraste para cima e para baixo e a barra Media pela faixa também), `TrackBarsUITests` (Show das legendas, Sound
 effects), `QuickEditToolbarTests` (o conteúdo de cada barra, Show, Translate, Compare), `QuickEditCopyLookTests`
@@ -3096,7 +3096,8 @@ O editor por dentro, para milhares de criadores: nada se perde, nada some, nada 
   velocidade, quadros da capa, passos de linha, keyframe e quadro); voltar é `chevron.backward`; toasts e escolhas segmentadas usam duas linhas antes de
   cortar.
 - **VoiceOver:** textos e fotos sobre o vídeo são ativados como um toque e têm Move up/down/left/right, Bigger, Smaller; a linha do tempo anda 1 s por
-  gesto e tem Next cut / Previous cut; Desfazer e Refazer são anunciados pelo toast; o título do painel recebe o foco e o escape (Z com dois dedos) fecha o painel;
+  gesto e tem Next cut / Previous cut, e cada barra da timeline é um elemento que se escolhe e se move (§65); Desfazer e Refazer são anunciados pelo
+  toast; o título do painel recebe o foco e o escape (Z com dois dedos) fecha o painel;
   um contador é um valor ajustável. `EditorUITests.testTheEditorPassesTheAccessibilityAudit` roda a auditoria do Xcode (tamanhos de texto limitados de
   propósito e o esmaecimento da borda da barra à parte).
 - **Desfazer diz o quê** (`QuickEditViewModel+Undo`, `EditStepSummary`): o histórico guarda estados, então o nome sai da diferença entre os dois,
@@ -4689,10 +4690,14 @@ Medido numa take real no iPhone 15 Pro (09/11/2026): de 3,5–4:1 nas etiquetas 
 
 O dono declara no App Store Connect Interface Escura, Movimento Reduzido e Contraste Suficiente (já medidos, §21, §53), e VoiceOver e Diferenciar sem
 Cor depois desta passada. `AccessibilityAuditUITests` roda a auditoria do Xcode (descrição, detecção, traço e área de toque) nas telas das tarefas
-comuns: Scripts, página do roteiro e seu •••, Logbook (vazio e com ideias), Find inspiration (cartão e tópicos abertos), gravador e gravando,
-revisão, os cartões de pausa do Clean up (também contraste), Takes, Profile, Your universe (ano vivo, cartão de um planeta, ano selado) e o Year in
-review (primeiro e último slide), paywall, Settings (raiz, cada página das linhas, Input, Font, Safe zone, Permissions e a busca com o ✕) e o
-primeiro voo (welcome, universe, script, voice); o editor tem a sua (`EditorUITests`). Linhas que só mostram estado (a linha HUD, o trilho de seções do
+comuns: Scripts, página do roteiro e seu •••, criar um roteiro (New script, Format, Import, Answer a comment, o convite e a permissão do Ultra AI,
+a estrela enquanto a IA escreve, a página com as palavras chegando, Hooks, Improve e a rede), Logbook (vazio e com ideias), Find inspiration (cartão
+e tópicos abertos), gravador, contagem e gravando, revisão, Pick your best take, a exportação (rodando, parada, "Your video is ready" e seu Pro), o
+Share to universe (redes, Export options, explicação, passo de uma rede, "foi ao ar?"), o editor e seus painéis (todas as faixas, a música escolhida e
+seu Volume, Captions, Caption style, Text style e suas abas, Voice-over, Speed, Done, tela cheia), os cartões de pausa do Clean up (também contraste),
+Takes, Profile, Your universe (ano vivo, cartão de um planeta, ano selado) e o Year in review (primeiro e último slide), paywall, Settings (raiz, cada
+página das linhas, Input, Font, Safe zone, Permissions e a busca com o ✕) e o primeiro voo (welcome, universe, voyage, script, voice, a dica da
+primeira viagem e seus passos); o editor tem mais a sua (`EditorUITests`). Linhas que só mostram estado (a linha HUD, o trilho de seções do
 gravador, a barra de etapa da revisão, a marca da welcome) não são controles e ficam fora da regra de área. As regras puras estão em
 `AccessibilityCuesTests`, `DockFoldTests` e `FindInspirationViewModelTests`.
 
@@ -4713,11 +4718,39 @@ gravador, a barra de etapa da revisão, a marca da welcome) não são controles 
   linha do ano ("41 VIDEOS SHARED IN 2025 · SEALED"); o cartão de um planeta recebe o foco ao abrir e o escape do VoiceOver o fecha.
 - **Year in review** com VoiceOver não avança sozinho (como com Movimento Reduzido: as barras ficam cheias); as duas metades são Back e Next (cada
   uma só enquanto há slide daquele lado) e o slide que chega é lido.
+- **Escape** (Z com dois dedos; também o do Switch Control e do Teclado Completo): toda capa de tela cheia fecha com ele (`cueFullScreenCover`,
+  `ScreenEscape`), e a tela cujo jeito de sair é mais que fechar decide (`CoverEscape.screenDecides`). O gravador nunca mexe numa take: gravando,
+  começando, sendo guardada ou no treino do primeiro voo não faz nada (Stop é o caminho); na contagem a cancela, sem gravar nada; parado fecha como ✕.
+  O editor volta um degrau por vez: tela cheia, painel aberto, ferramentas de um item ou menu (como ‹), e então Back (nada enquanto grava uma
+  narração). Cover Studio é Cancel (pergunta antes de descartar), o Remote desconecta e fecha, a revisão é ‹; Pick your best take, Ready to travel, o
+  Send-off, o Year in review e `CueActionSheet` fecham; a estrela cancela enquanto espera a IA.
+- **Tela que troca no lugar:** cada capítulo do primeiro voo, a página que a estrela revela e cada passo do Share to universe dizem ao VoiceOver que a
+  tela mudou. A estrela fala a primeira frase e a de "demorando", não uma a cada 1,9 s (as fases do Ultra AI continuam ditas).
+- **Gravando:** quando a contagem acaba, o foco vai para o botão de gravar, que já diz Stop recording (se já estava nele, ouve "Recording"); o selo
+  de gravação tem o tempo como valor; com VoiceOver ou Switch Control a barra inteira, uma vez aberta, não se dobra até a take acabar
+  (`RecordingBarState.staysOpen`); a área que a traz se chama "Show controls".
+- **Timeline do editor** (`TimelineScrollingView+Accessibility`): cada barra das faixas à vista (texto, foto ou vídeo, Blur area, legenda, música,
+  narração) é um elemento seu (`TimelineBar`), "Music, Quiet Hours, 00:04.0 to 00:21.0", com Selected quando escolhida e Locked como valor. Toque
+  duplo a escolhe como um toque (suas ferramentas: Volume, Replace, Delete…); suas ações a movem como o dedo (`TimelineBarMove`,
+  `QuickEditViewModel+BarMoves`): Move to playhead, Start at playhead, End at playhead, Move earlier e Move later (um décimo de segundo); a Blur
+  area só apara, travada não tem nenhuma. Cada uma é um passo de desfazer e o novo intervalo é dito. A Timeline continua ajustável (o playhead 1 s
+  por gesto) e o toque duplo nela escolhe o clipe no playhead; ▾ é "All tracks" (Selected com todas as faixas para fora); a dica de uma faixa vazia
+  é botão. Uma barra rolada para fora fica alcançável (uma fresta na borda da faixa) e toda parte tem pelo menos 44 pt. Starts e Ends −/+
+  (`nudgeLayerEdge`) valem também para música e narração.
+- **Voice Control:** onde o nome dito difere do que se vê, o rótulo de entrada é a palavra da tela (`accessibilityInputLabels`): REC e Record, I
+  checked, a rede e o formato da dock, o roteirista, Cues, ‹ do editor, o idioma e o Style das legendas, Record e Stop da narração, o botão de
+  gravar (Record, Stop recording, Cancel countdown), o plano do Pro, a rede do Share, o título de uma take, as linhas de New script e as respostas do
+  Done; uma barra da timeline responde pelo que diz e pelo que é. Gravar começa e para por voz.
+- **Área de toque:** o Reset dos painéis, o ✕ de "The last export stopped" e o Hide guide da primeira viagem respondem nos 44 pt em volta da
+  palavra ou do ✕, para o dedo e para o contorno do VoiceOver (o desenho é só a palavra ou o ✕).
 - **Dock de Scripts:** com VoiceOver ou Switch Control a primeira linha (Format, rede, voz, lâmpada) nunca se dobra (`DockFold`): percorrer a lista
-  a rola, e dobrada ela sumiria sem caminho de volta.
-- **Nomes:** o campo do Logbook se chama "Type, or hold to talk" (o texto de exemplo é desenhado pela página); o selo de um ano não lê o ◆; o ícone do
-  app que é do Pro diz "Pro"; setas e ✓ dentro de linhas que já dizem o estado ficam fora do VoiceOver; `CueSectionHeader` é cabeçalho (o rotor
-  acha as seções de Personalize e Remote).
+  a rola, e dobrada ela sumiria sem caminho de volta. As luzes do chip do roteirista (o anel, as duas voltas de luz, as faíscas) e o ✦ que voa até
+  ele não existem para o VoiceOver: o que um `keyframeAnimator` desenha `accessibilityHidden` sozinho não esconde (vira elemento sem nome), então
+  cada uma tem uma representação vazia (`accessibilityRepresentation`).
+- **Nomes:** o campo do Logbook se chama "Type, or hold to talk" (o texto de exemplo é desenhado pela página); o título da página do roteiro é
+  "Title" (não o "Untitled" do exemplo, que o Voice Control também aceita); o lixo da revisão é "Delete take"; o selo de um ano não lê o ◆; o ícone
+  do app que é do Pro diz "Pro"; setas, ✓ e o "·" do rodapé da exportação ficam fora do VoiceOver; `CueSectionHeader` é cabeçalho (o rotor acha as
+  seções de Personalize e Remote); a exportação diz "Exporting" ao começar e cada etapa.
 - **Pausar a revisão:** tocando, a pausa é um toque no vídeo; o VoiceOver a tem como ação Pause/Play do playhead.
 - **Diferenciar sem Cor** (`accessibilityDifferentiateWithoutColor`; o desenho padrão não muda): a linha de um roteiro e a de uma ideia do Logbook
   dizem o tópico (a barra e o ponto são a cor dele); o chip Remote do Studio ganha um ✓ conectado; o resumo do setup do gravador sem espaço para a

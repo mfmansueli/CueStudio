@@ -39,7 +39,11 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
     private let fade = UIView()
     private let fadeGradient = CAGradientLayer()
     private var input: TimelineGeometry.Input?
-    private var geometry: TimelineGeometry?
+    private(set) var geometry: TimelineGeometry? {
+        didSet { accessibilityBars = nil }
+    }
+    /// The bars VoiceOver reaches, worked out once for each geometry (`TimelineScrollingView+Accessibility`).
+    var accessibilityBars: [TimelineBar]?
     /// The time under the playhead, as the timeline shows it.
     private var time: TimeInterval = 0
     /// A finger (or the inertia after it) is moving the content.
@@ -83,6 +87,9 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
     private var wheelStartX: CGFloat = 0
     /// A right-click on a clip (a Mac's mouse, an iPad's pointer) picks it and offers Split, Duplicate and Delete.
     private var clipMenu: TimelineClipMenu?
+    /// What VoiceOver, Switch Control and Voice Control reach, kept by what each is so the focus stays on it as the timeline changes
+    /// (`TimelineScrollingView+Accessibility`).
+    var accessibilityParts: [String: TimelineAccessibilityElement] = [:]
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -185,36 +192,8 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
             self?.actions.clipAction($0, $1)
         }
 
-        isAccessibilityElement = true
-        accessibilityTraits = .adjustable
-        accessibilityIdentifier = "edit.timeline"
-        accessibilityLabel = String(localized: "Timeline")
-        accessibilityCustomActions = [
-            UIAccessibilityCustomAction(name: String(localized: "Next cut")) { [weak self] _ in
-                self?.actions.jumpToCut(true)
-                return true
-            },
-            UIAccessibilityCustomAction(name: String(localized: "Previous cut")) { [weak self] _ in
-                self?.actions.jumpToCut(false)
-                return true
-            },
-            UIAccessibilityCustomAction(name: String(localized: "Select this clip")) { [weak self] _ in
-                self?.actions.selectClipAtPlayhead()
-                return true
-            },
-            UIAccessibilityCustomAction(name: String(localized: "Transition at the nearest cut")) { [weak self] _ in
-                self?.actions.pickNearestCut()
-                return true
-            },
-            UIAccessibilityCustomAction(name: String(localized: "Zoom in")) { [weak self] _ in
-                self?.zoomStep(by: 1.6)
-                return true
-            },
-            UIAccessibilityCustomAction(name: String(localized: "Zoom out")) { [weak self] _ in
-                self?.zoomStep(by: 1 / 1.6)
-                return true
-            },
-        ]
+        // The playhead's adjustable timeline, ▾ and every bar, each its own element (`TimelineScrollingView+Accessibility`).
+        isAccessibilityElement = false
     }
 
     @available(*, unavailable)
@@ -837,7 +816,7 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
         }
     }
 
-    private func zoomStep(by factor: CGFloat) {
+    func zoomStep(by factor: CGFloat) {
         setZoom(zoom * factor, keeping: time)
         UIAccessibility.post(notification: .announcement, argument: String(localized: "Zoom \(Double(zoom).formatted(.number.precision(.fractionLength(1)).locale(.interface)))×"))
     }
@@ -863,20 +842,10 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
         content.currentSources ?? TimelineContentView.Sources(take: URL(fileURLWithPath: "/"))
     }
 
-    // MARK: - Accessibility
+    // MARK: - Where things are shown
 
-    override var accessibilityValue: String? {
-        get { actions.accessibilityValue() }
-        set { _ = newValue }
-    }
-
-    /// A swipe up or down moves the playhead a second (a frame's precision is ‹ › under the preview); Next cut and Previous
-    /// cut jump between clips.
-    override func accessibilityIncrement() {
-        actions.nudge(1)
-    }
-
-    override func accessibilityDecrement() {
-        actions.nudge(-1)
+    /// `rect` of the content (a bar, a track), in the timeline's own points as it is scrolled now.
+    func shownFrame(ofContent rect: CGRect) -> CGRect {
+        content.convert(rect, to: self)
     }
 }

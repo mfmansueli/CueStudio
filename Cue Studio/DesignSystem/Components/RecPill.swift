@@ -34,6 +34,8 @@ struct RecPill: View {
         .buttonStyle(.plain)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityLabel(Text("Record"))
+        // Voice Control answers to the word on the pill too.
+        .accessibilityInputLabels([Text("Record"), Text("REC")])
         .accessibilityIdentifier(accessibilityIdentifier ?? "recPill")
     }
 }

@@ -66,6 +66,8 @@ struct SendOffView: View {
         // A scene with its words placed in it: the text grows up to the first accessibility size.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityIdentifier("sendoff.sheet")
+        // VoiceOver's escape is Done (the milestone it told counts as told).
+        .accessibilityAction(.escape, onDone)
     }
 
     /// Everything of the board, placed as the board places it.

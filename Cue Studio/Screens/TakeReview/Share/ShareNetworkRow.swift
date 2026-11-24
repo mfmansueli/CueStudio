@@ -42,6 +42,8 @@ struct ShareNetworkRow: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isPicked ? [.isButton, .isSelected] : .isButton)
+        // Voice Control answers to the network's name alone.
+        .accessibilityInputLabels([Text(verbatim: network.platform.label)])
         .accessibilityIdentifier("shareFlow.network.\(network.rawValue)")
     }
 }

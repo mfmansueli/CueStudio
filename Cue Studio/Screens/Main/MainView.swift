@@ -63,10 +63,11 @@ struct MainView: View {
             .cueSheet(item: $presentation.sheet) { sheet in
                 sheetContent(sheet)
             }
-            .cueFullScreenCover(item: $presentation.prompter) { launch in
+            // The recorder and the remote decide what VoiceOver's escape does (never during a take; the remote disconnects first).
+            .cueFullScreenCover(item: $presentation.prompter, escape: .screenDecides) { launch in
                 PrompterView(launch: launch, services: services)
             }
-            .cueFullScreenCover(isPresented: $presentation.showsRemoteController) {
+            .cueFullScreenCover(isPresented: $presentation.showsRemoteController, escape: .screenDecides) {
                 RemoteControllerView()
             }
             .cueFullScreenCover(item: $presentation.paywall) { PaywallView(context: $0) }

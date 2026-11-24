@@ -44,6 +44,8 @@ struct DockChipLight: View {
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+            // Decorative: `accessibilityHidden` alone doesn't reach what a keyframe animator draws, so VoiceOver gets a representation of nothing.
+            .accessibilityRepresentation { EmptyView() }
     }
 
     /// The rim on the chip's edge and its halo: the same colours in wider, fainter strokes spilling a little past the edge without taking

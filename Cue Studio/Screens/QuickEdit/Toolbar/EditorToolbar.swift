@@ -154,6 +154,8 @@ struct EditorToolbar: View {
         .accessibilityShowsLargeContentViewer { Label(context, systemImage: "chevron.backward") }
         .accessibilityLabel(Text("Back to all tools"))
         .accessibilityValue(Text(context))
+        // Voice Control answers to the name the button shows, and to "Back".
+        .accessibilityInputLabels([Text(verbatim: context), Text("Back"), Text("Back to all tools")])
         .accessibilityIdentifier("edit.toolbar.back")
     }
 

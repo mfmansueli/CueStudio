@@ -226,14 +226,18 @@ struct EditorPanelContainer<Fixed: View, Content: View, Footer: View>: View {
     /// Reset, ◐, ▶, expand, the panel's own and ✓, in that order: ✓ never moves when Reset appears.
     @ViewBuilder private var headerButtons: some View {
         if let onReset {
-            Button("Reset", action: onReset)
-                .font(.system(.subheadline, weight: .semibold))
-                .foregroundStyle(Palette.ink2)
-                .lineLimit(1)
-                .fixedSize()
-                .frame(minWidth: Metrics.hitTarget, minHeight: Metrics.hitTarget)
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("edit.panel.reset")
+            Button(action: onReset) {
+                Text("Reset")
+                    .font(.system(.subheadline, weight: .semibold))
+                    .foregroundStyle(Palette.ink2)
+                    .lineLimit(1)
+                    .fixedSize()
+                    // The word is what shows; a finger (and VoiceOver's outline) gets the 44 pt around it.
+                    .frame(minWidth: Metrics.hitTarget, minHeight: Metrics.hitTarget)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("edit.panel.reset")
         }
         if let compare { PanelCompareButton(compare: compare) }
         if let play { playButton(play) }

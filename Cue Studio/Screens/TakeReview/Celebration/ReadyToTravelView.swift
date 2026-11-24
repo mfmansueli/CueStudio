@@ -71,6 +71,8 @@ struct ReadyToTravelView: View {
         // A scene with its words placed in it: the text grows up to the first accessibility size.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityIdentifier("ready.sheet")
+        // VoiceOver's escape closes it, as ✕ does.
+        .accessibilityAction(.escape, onClose)
         .cueSheet(item: $invites) { InviteFriendsSheet(place: $0) }
         .cueFullScreenCover(item: $paywall) { PaywallView(context: $0) }
     }

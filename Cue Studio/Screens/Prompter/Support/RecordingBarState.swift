@@ -3,11 +3,12 @@
 //  Cue Studio
 //
 
-import Foundation
+import UIKit
 
 /// While a take records, the controls shrink to a compact bar (so the text and the frame are what
 /// the creator sees). Tapping the screen shows the whole bar for a few seconds, and every use of
-/// it starts the count again.
+/// it starts the count again. With VoiceOver or Switch Control the whole bar stays until the take
+/// ends: they move through it at their own pace, and a control going away under them loses their place.
 @MainActor
 @Observable
 final class RecordingBarState {
@@ -19,6 +20,8 @@ final class RecordingBarState {
     private(set) var lastArmed = ContinuousClock.now
     /// A touch sooner than this after the count started doesn't restart it.
     static let rearmThreshold: Duration = .milliseconds(500)
+    /// VoiceOver or Switch Control is on: the whole bar, once out, stays out.
+    var staysOpen: () -> Bool = { UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning }
 
     private var collapseTask: Task<Void, Never>?
 
@@ -27,6 +30,8 @@ final class RecordingBarState {
         isExpanded = true
         lastArmed = now
         collapseTask?.cancel()
+        collapseTask = nil
+        guard !staysOpen() else { return }
         collapseTask = Task { [weak self] in
             guard let duration = self?.expandedDuration else { return }
             try? await Task.sleep(for: duration)

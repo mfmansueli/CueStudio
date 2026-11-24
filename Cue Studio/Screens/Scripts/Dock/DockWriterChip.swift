@@ -63,6 +63,8 @@ struct DockWriterChip: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Writer, \(writer.wrappedValue == .ultra ? ultraItem : String(localized: "Apple Intelligence"))"))
+        // Voice Control answers to the writer's name the chip shows.
+        .accessibilityInputLabels([Text(showsUltra ? String(localized: "Ultra AI") : String(localized: "Apple Intelligence"))])
         .accessibilityShowsLargeContentViewer {
             if showsUltra { Text(verbatim: "✦") } else { Image(systemName: Self.appleIntelligenceSymbol) }
             Text(showsUltra ? String(localized: "Ultra AI") : String(localized: "Apple Intelligence"))

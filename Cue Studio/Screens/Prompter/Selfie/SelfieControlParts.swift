@@ -143,7 +143,7 @@ struct SelfieControlParts {
 
     /// No microphone, no recording: the card above the panel says why.
     var recordButton: some View {
-        RecordButton(isRecording: viewModel.isRecording, isCountingDown: viewModel.countdown != nil) {
+        RecordButton(isRecording: viewModel.isRecording, isCountingDown: viewModel.countdown != nil, followsTheTake: true) {
             Task { await viewModel.recordButtonTapped() }
         }
         .disabled(!audio.isMicrophoneAllowed && !viewModel.isRecording)

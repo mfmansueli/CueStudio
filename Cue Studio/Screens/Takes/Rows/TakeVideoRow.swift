@@ -52,6 +52,8 @@ struct TakeVideoRow: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(accessibilityText))
+        // Voice Control answers to the video's title alone.
+        .accessibilityInputLabels([Text(verbatim: video.title)])
         .accessibilityAddTraits(.isButton)
     }
 
