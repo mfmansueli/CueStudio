@@ -16,10 +16,11 @@ struct FiltersPanel: View {
 
     @Environment(VideoThumbnailService.self) private var thumbnails
     @State private var previews: [VideoFilter: UIImage] = [:]
-    /// The cards widen with the text size (to 96 pt), so a name like "Editorial" fits whole on its line.
+    /// The cards widen with the text size (to 96 pt; 128 at the accessibility sizes), so a name like "Editorial" fits whole on its line.
     @ScaledMetric(relativeTo: .caption) private var scaledCardWidth: CGFloat = 62
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var cardWidth: CGFloat { min(max(62, scaledCardWidth), 96) }
+    private var cardWidth: CGFloat { min(max(62, scaledCardWidth), typeSize.isAccessibilitySize ? 128 : 96) }
     /// The thumbnail's height (owner, canvas 2 F8: the panel stays compact): 64 pt, down from 88.
     static let thumbnailHeight: CGFloat = 64
 

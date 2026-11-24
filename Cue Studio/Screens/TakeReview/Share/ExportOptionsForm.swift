@@ -18,6 +18,7 @@ struct ExportOptionsForm: View {
 
     /// The regular Pro, from "4K export is Cue Pro" › Go Pro.
     @State private var showsPro = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(spacing: 14) {
@@ -81,12 +82,14 @@ struct ExportOptionsForm: View {
         })
     }
 
-    /// A 4K recording: 1080p or 4K (4K is Pro).
+    /// A 4K recording: 1080p or 4K (4K is Pro). At the accessibility text sizes the choice goes under its name, which it left no room.
     private var qualityPicker: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
+        let large = dynamicTypeSize.isAccessibilitySize
+        let row = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout())
+        return VStack(alignment: .leading, spacing: 6) {
+            row {
                 Text("Quality")
-                Spacer()
+                if !large { Spacer() }
                 Picker("Quality", selection: Binding(get: { review.exportQuality }, set: { review.setQuality($0) })) {
                     ForEach(ExportQuality.allCases) { Text(label(for: $0)).tag($0) }
                 }

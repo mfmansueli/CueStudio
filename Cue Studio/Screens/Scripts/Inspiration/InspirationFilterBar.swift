@@ -117,6 +117,10 @@ struct InspirationFilterBar: View {
         .buttonStyle(.cuePress)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityLabel(hasTopics ? Text("Topics") : Text("Add topics"))
+        // A chip of the row's height: held at an accessibility text size, it shows large.
+        .accessibilityShowsLargeContentViewer {
+            Label { hasTopics ? Text("Topics") : Text("Add topics") } icon: { Image(systemName: hasTopics ? "slider.horizontal.3" : "plus") }
+        }
         .accessibilityHint(Text("Choose the topics you make videos about."))
         .accessibilityIdentifier("inspiration.editTopics")
     }

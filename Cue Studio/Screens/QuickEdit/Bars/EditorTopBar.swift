@@ -64,6 +64,8 @@ struct EditorTopBar: ToolbarContent {
         // Words to read, not a control (the bar would otherwise offer it like one of its buttons).
         .accessibilityAddTraits(.isStaticText)
         .accessibilityRemoveTraits(.isButton)
+        // In the bar it stops at AX Medium; held at an accessibility text size, the whole line shows large.
+        .accessibilityShowsLargeContentViewer { Text(words.long) }
         .accessibilityIdentifier("edit.statusChip")
     }
 

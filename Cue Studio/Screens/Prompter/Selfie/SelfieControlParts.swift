@@ -120,11 +120,21 @@ struct SelfieControlParts {
         }
     }
 
-    /// "● IPHONE MIC · 1080P 30 · 9:16 ›" as a line of its own.
-    var hudLine: some View {
-        hudPills
+    /// "● IPHONE MIC · 1080P 30 · 9:16 ›" as a line of its own; `stacked` (the accessibility text sizes, where one line holds neither): the
+    /// microphone over the setup.
+    @ViewBuilder
+    func hudLine(stacked: Bool) -> some View {
+        if stacked {
+            VStack(spacing: 0) {
+                audioPill
+                setupPill
+            }
             .frame(maxWidth: .infinity)
-            .frame(height: 28)
+        } else {
+            hudPills
+                .frame(maxWidth: .infinity)
+                .frame(height: 28)
+        }
     }
 
     // MARK: - Capture

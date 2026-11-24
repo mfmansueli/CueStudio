@@ -8,7 +8,9 @@ import SwiftUI
 /// The card of 1.4 (09 §16, made quieter with the owner 02/11/2026): a clean glass card with a thin edge, the platform on top with a ring of
 /// progress and the reading time counting up as the script arrives word by word under HOOK, BODY and CTA, all in the same ink; when it is
 /// all there a soft line of light runs down it once. No brackets, turning ring, rising specks or "PRACTICE SCRIPT · READY" header (the
-/// script is fixed, no AI: no ✦).
+/// script is fixed, no AI: no ✦). At the accessibility text sizes it is the card as it ends, standing still: the platform, the ring full with
+/// its check and the reading time, and HOOK, BODY and CTA as plain paragraphs that grow with the text (the words arriving one by one are
+/// typed into rows of the board's height, which no larger text fits).
 struct MessageCard: View {
     let script: OnboardingScript?
     let platform: Platform
@@ -18,11 +20,21 @@ struct MessageCard: View {
     /// The words' size: the chapter picks the largest that lets the page fit above its button (`MessageWordFit`).
     var wordSize: CGFloat = MessageWordFit.sizes[0]
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     private static let clip = MotionLibrary.clip("1.4_first-message")
 
     var body: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            stillCard
+        } else {
+            animatedCard
+        }
+    }
+
+    private var animatedCard: some View {
         let outer = Self.clip.pose(of: "L1", at: board)
-        content
+        return content
             // Its lines are typed into rows of the board's height: past the largest standard size they would run into each other.
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.glassBorder, lineWidth: 0.75) }
@@ -129,6 +141,65 @@ struct MessageCard: View {
                 .foregroundStyle(Palette.Flight.quietInk)
                 .motion(Self.clip.pose(of: labelLayer, at: board))
             MessageWords(text: text, part: part, color: Palette.ink, board: board, caret: caret, ambient: ambient, size: size)
+        }
+    }
+
+    // MARK: - Standing still (accessibility text sizes)
+
+    private var stillCard: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            stillDestination
+            if let script {
+                VStack(alignment: .leading, spacing: 18) {
+                    stillPart("HOOK", text: script.hook)
+                    if !script.body.isEmpty { stillPart("BODY", text: script.body) }
+                    stillPart("CTA", text: script.cta)
+                }
+                .padding(.top, 18)
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.top, 18)
+        .padding(.bottom, 20)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .background { AuroraCardBackground(base: Palette.Universe.nightIndigo, cornerRadius: 22, isActive: false) }
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.glassBorder, lineWidth: 0.75) }
+        .shadow(color: Palette.Flight.cardShadow.opacity(0.45), radius: 25, y: 20)
+    }
+
+    /// "● VIDEO FOR · TIKTOK", and the full ring with the reading time on the line under it.
+    private var stillDestination: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Circle().fill(platform.tint).frame(width: 7, height: 7).shadow(color: platform.tint, radius: 4)
+                Text("VIDEO FOR · \(platform.label.uppercased())")
+                    .monoFont(size: 10, weight: .semibold)
+                    .interfaceTracking(1)
+                    .foregroundStyle(Palette.Flight.quietInk)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack(spacing: 8) {
+                progressRing
+                Text(durationLabel)
+                    .monoFont(size: 10, weight: .semibold)
+                    .interfaceTracking(1)
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.ink2)
+            }
+        }
+    }
+
+    private func stillPart(_ label: LocalizedStringKey, text: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label)
+                .monoFont(size: 10, weight: .semibold)
+                .interfaceTracking(1)
+                .foregroundStyle(Palette.Flight.quietInk)
+            Text(verbatim: MessageWords.displayed(text).split(whereSeparator: \.isWhitespace).joined(separator: " "))
+                .cueFont(wordSize, weight: .semibold)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

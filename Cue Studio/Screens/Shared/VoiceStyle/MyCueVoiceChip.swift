@@ -67,6 +67,8 @@ struct MyCueVoiceChip: View {
         .accessibilityHint(Text(
             profile.profile.answeredEverySetupStep ? "Opens My Cue Voice to change your answers." : "Answer a few questions so scripts sound like you."
         ))
+        // The dock's row stops growing at the largest standard size: held at an accessibility text size, the chip shows large.
+        .accessibilityShowsLargeContentViewer { Text(verbatim: "✦ " + String(localized: "My Cue Voice") + " \(profile.profile.voiceStrength)%") }
         .accessibilityIdentifier("ideaCard.voiceChip")
         // The dictation wrote its last words (or let go): the setup asked for meanwhile opens now.
         .onChange(of: dictation.isActive) { _, isActive in

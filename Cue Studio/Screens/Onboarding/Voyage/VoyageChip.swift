@@ -17,6 +17,9 @@ struct VoyageChip: View {
     let action: () -> Void
 
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var isLargeText: Bool { dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
         Button(action: action) {
@@ -39,7 +42,10 @@ struct VoyageChip: View {
             .foregroundStyle(isPicked ? Palette.ink : Palette.ink2)
             .padding(.leading, 11)
             .padding(.trailing, 13)
-            .frame(height: 38)
+            // At the accessibility text sizes as tall as its name needs, at least the board's 38 pt.
+            .padding(.vertical, isLargeText ? 5 : 0)
+            .frame(minHeight: isLargeText ? 38 : nil)
+            .frame(height: isLargeText ? nil : 38)
             .background { Capsule().fill(Palette.fill) }
             .background { Capsule().fill(platform.tint.opacity(isPicked ? 0.22 : 0)) }
             .overlay { Capsule().strokeBorder(isPicked ? platform.tint.opacity(0.7) : Palette.glassBorder, lineWidth: isPicked ? 1 : 0.75) }

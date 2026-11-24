@@ -31,6 +31,7 @@ struct ProPlansScreen: View {
     @Environment(UltraScriptService.self) private var ultra
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Namespace private var selection
     @State private var selectedPlan: ProPlan = .annual
     @State private var ring = ProGalaxyArt.RingLight(lit: 12, was: 12, since: .distantPast)
@@ -39,12 +40,16 @@ struct ProPlansScreen: View {
     /// Apple's sheet for an offer code (a launch or a creator's code); a code that unlocks Pro comes back through the store's updates.
     @State private var redeemsCode = false
 
+    /// At the accessibility text sizes the plans, the button and the small print grow with the text and scroll with the rest, under it.
+    private var isLargeText: Bool { dynamicTypeSize.isAccessibilitySize }
+
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
                 ProMarketing(context: context, layout: layout, aiIsAvailable: aiStatus.isAvailable, ultraIsOffered: ultra.isAvailable, time: time)
                     .padding(.top, max(0, layout.contentY - topInset))
                     .padding(.bottom, 12)
+                if isLargeText { footer }
             }
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
@@ -55,8 +60,11 @@ struct ProPlansScreen: View {
                     .frame(height: height)
                     .offset(y: layout.galaxyY - topInset - height / 2)
             }
-            // The footer (the plans, the button and the small print) stops growing at a large size: at the biggest it left no room above it.
-            footer.dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            // The footer (the plans, the button and the small print) stays under the scroll up to the largest standard size, where it stops
+            // growing: at a bigger size it left no room above it, so there it scrolls with the rest.
+            if !isLargeText {
+                footer.dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            }
         }
         .task { await store.loadProducts() }
         .onChange(of: selectedPlan) { _, plan in light(for: plan) }
@@ -84,8 +92,10 @@ struct ProPlansScreen: View {
 
     private var footer: some View {
         let price = store.displayPrice(for: selectedPlan)
+        // Side by side; one above the other at the accessibility text sizes, each as wide as the screen.
+        let plans = isLargeText ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(ProPlanRow())
         return VStack(spacing: 0) {
-            ProPlanRow {
+            plans {
                 ForEach(ProPlan.allCases) { plan in
                     ProPlanCard(
                         plan: plan,
@@ -135,7 +145,7 @@ struct ProPlansScreen: View {
             .multilineTextAlignment(.center)
             .padding(.top, layout.fineGap)
             .revealed(.finePrint, at: time)
-            HStack(spacing: 28) {
+            linksLayout {
                 Button { Task { await restore() } } label: { footerLabel("Restore") }
                     .padding(.horizontal, -8)
                     .disabled(isRestoring)
@@ -160,6 +170,11 @@ struct ProPlansScreen: View {
             .offerCodeRedemption(options: [], isPresented: $redeemsCode) { _ in }
         }
         .padding(.horizontal, 16)
+    }
+
+    /// Restore · Redeem code · Terms · Privacy on one line; on as many as they need at the accessibility text sizes.
+    private var linksLayout: AnyLayout {
+        isLargeText ? AnyLayout(FlowLayout(spacing: 28, lineSpacing: 0, alignment: .center)) : AnyLayout(HStackLayout(spacing: 28))
     }
 
     /// A footer word whose touch reaches 44 pt each way; the negative padding around it keeps the words where they were.

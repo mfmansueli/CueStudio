@@ -19,6 +19,7 @@ struct VoiceChapter: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// When the camera became allowed (long ago if it already was), for the art's unlock.
     @State private var cameraAllowedAt: Date?
 
@@ -46,40 +47,69 @@ struct VoiceChapter: View {
 
     private func content(_ time: MotionTime) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            VoicePermissionsArt(unlockAge: unlockAge(time), time: reduceMotion ? 0 : time.ambient)
-                .frame(maxWidth: .infinity)
-                .ignoresSafeArea(edges: .horizontal)
-            OnboardingHeading(
-                label: OnboardingStep.voice.chapterLabel, title: Self.twoLines(String(localized: "Let the text follow your voice.")),
-                subtitle: String(localized: "The microphone lets the teleprompter follow your words, on this iPhone. The camera shows you while you read."),
-                poses: [MotionPose(), MotionPose(), MotionPose()]
-            )
-            .padding(.horizontal, 24)
-            .padding(.top, 10)
-            Spacer(minLength: 24)
-            rows
-                .padding(.horizontal, 16)
-            footnote
-                .cueFont(12.5)
-                .foregroundStyle(Palette.ink2)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, 28)
-                .padding(.top, 19)
-            Spacer(minLength: 12)
-            OnboardingPrimaryButton(
-                title: String(localized: "Continue"), isEnabled: !model.isAskingPermissions,
-                identifier: "onboarding.continue"
-            ) {
-                Task {
-                    if !model.hasAnsweredEverything { await model.askPermissions() }
-                    try? await Task.sleep(for: .milliseconds(600))
-                    onDone()
+            if dynamicTypeSize.isAccessibilitySize {
+                // At the accessibility text sizes the art, the words and the two rows scroll, and Continue stays at the bottom, in reach.
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        story(time)
+                        Spacer(minLength: 0).frame(height: 24)
+                        permissions
+                    }
+                    .padding(.bottom, 12)
                 }
+                .scrollBounceBehavior(.basedOnSize)
+            } else {
+                story(time)
+                Spacer(minLength: 24)
+                permissions
+                Spacer(minLength: 12)
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 6)
+            continueButton
         }
+    }
+
+    /// The art and the heading.
+    @ViewBuilder
+    private func story(_ time: MotionTime) -> some View {
+        VoicePermissionsArt(unlockAge: unlockAge(time), time: reduceMotion ? 0 : time.ambient)
+            .frame(maxWidth: .infinity)
+            .ignoresSafeArea(edges: .horizontal)
+        OnboardingHeading(
+            label: OnboardingStep.voice.chapterLabel, title: Self.twoLines(String(localized: "Let the text follow your voice.")),
+            subtitle: String(localized: "The microphone lets the teleprompter follow your words, on this iPhone. The camera shows you while you read."),
+            poses: [MotionPose(), MotionPose(), MotionPose()]
+        )
+        .padding(.horizontal, 24)
+        .padding(.top, 10)
+    }
+
+    /// The two rows and the line under them.
+    @ViewBuilder
+    private var permissions: some View {
+        rows
+            .padding(.horizontal, 16)
+        footnote
+            .cueFont(12.5)
+            .foregroundStyle(Palette.ink2)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 28)
+            .padding(.top, 19)
+    }
+
+    private var continueButton: some View {
+        OnboardingPrimaryButton(
+            title: String(localized: "Continue"), isEnabled: !model.isAskingPermissions,
+            identifier: "onboarding.continue"
+        ) {
+            Task {
+                if !model.hasAnsweredEverything { await model.askPermissions() }
+                try? await Task.sleep(for: .milliseconds(600))
+                onDone()
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 6)
     }
 
     /// The board sets the title as two lines, one sentence each; the first sentence's end ends the line (in any language's full stop).
@@ -161,14 +191,21 @@ struct VoiceChapter: View {
                     permission.tint.opacity(permission.identifier == "camera" ? 0.18 : 0.14),
                     in: RoundedRectangle(cornerRadius: 12, style: .continuous)
                 )
-            VStack(alignment: .leading, spacing: 1) {
-                Text(permission.title).cueFont(16, weight: .semibold).foregroundStyle(Palette.ink)
-                Text(permission.detail).cueFont(12.5).foregroundStyle(Palette.ink2)
+            if dynamicTypeSize.isAccessibilitySize {
+                // The words have the row's width; what to do goes under them.
+                VStack(alignment: .leading, spacing: 8) {
+                    permissionWords(permission)
+                    stateBadge(state, isNext: isNext, isFollowUp: permission.identifier == "camera" && model.microphone != .notAsked)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                permissionWords(permission)
+                Spacer(minLength: 8)
+                stateBadge(state, isNext: isNext, isFollowUp: permission.identifier == "camera" && model.microphone != .notAsked)
             }
-            Spacer(minLength: 8)
-            stateBadge(state, isNext: isNext, isFollowUp: permission.identifier == "camera" && model.microphone != .notAsked)
         }
         .padding(.horizontal, 14)
+        .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 12 : 0)
         .frame(minHeight: 64)
         .contentShape(Rectangle())
         if state == .allowed {
@@ -189,6 +226,13 @@ struct VoiceChapter: View {
                 .disabled(model.isAskingPermissions)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("onboarding.permission.\(identifier)")
+        }
+    }
+
+    private func permissionWords(_ permission: Permission) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(permission.title).cueFont(16, weight: .semibold).foregroundStyle(Palette.ink)
+            Text(permission.detail).cueFont(12.5).foregroundStyle(Palette.ink2)
         }
     }
 

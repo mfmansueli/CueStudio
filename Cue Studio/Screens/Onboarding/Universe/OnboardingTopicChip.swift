@@ -22,6 +22,9 @@ struct OnboardingTopicChip: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var isLargeText: Bool { dynamicTypeSize.isAccessibilitySize }
 
     private var isPicked: Bool { color != nil }
 
@@ -47,7 +50,10 @@ struct OnboardingTopicChip: View {
             .foregroundStyle(isPicked ? Palette.ink : Palette.ink2)
             .padding(.leading, 10)
             .padding(.trailing, 12)
-            .frame(height: 32)
+            // At the accessibility text sizes as tall as its name needs, at least the board's 32 pt.
+            .padding(.vertical, isLargeText ? 5 : 0)
+            .frame(minHeight: isLargeText ? 32 : nil)
+            .frame(height: isLargeText ? nil : 32)
             .background { Capsule().fill(Palette.fill) }
             .background { Capsule().fill((color ?? .clear).opacity(0.22)) }
             .overlay { Capsule().strokeBorder(color.map { $0.opacity(0.7) } ?? Palette.glassBorder, lineWidth: isPicked ? 1 : 0.75) }

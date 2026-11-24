@@ -12,6 +12,7 @@ struct AutoCaptionsPanel: View {
     @Bindable var viewModel: QuickEditViewModel
     /// The languages opened in place, under their row, the way Captions opens them.
     @State private var showsLanguages = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         PanelFrame(viewModel: viewModel, panel: .autoCaptions) {
@@ -53,14 +54,20 @@ struct AutoCaptionsPanel: View {
             showsLanguages.toggle()
         } label: {
             HStack(spacing: 8) {
-                Text("Spoken language").font(.system(.subheadline, weight: .semibold))
-                Spacer(minLength: 8)
-                // A language with its region ("English (United Kingdom)") reads whole on a small iPhone: on two lines, not cut.
-                Text(verbatim: viewModel.edit.captionLanguage?.nativeName ?? String(localized: "Automatic"))
-                    .font(.system(.subheadline))
-                    .foregroundStyle(Palette.ink2)
-                    .multilineTextAlignment(.trailing)
-                    .lineLimit(2)
+                if dynamicTypeSize.isAccessibilitySize {
+                    // At the accessibility text sizes the language goes under the name: side by side both broke mid-word.
+                    VStack(alignment: .leading, spacing: 2) {
+                        languageName
+                        languageValue.multilineTextAlignment(.leading).lineLimit(nil)
+                    }
+                    .padding(.vertical, 8)
+                    Spacer(minLength: 8)
+                } else {
+                    languageName
+                    Spacer(minLength: 8)
+                    // A language with its region ("English (United Kingdom)") reads whole on a small iPhone: on two lines, not cut.
+                    languageValue.multilineTextAlignment(.trailing).lineLimit(2)
+                }
                 Image(systemName: "chevron.down")
                     .font(.editorGlyph(EditorGlyph.chip, weight: .bold))
                     .foregroundStyle(Palette.ink2)
@@ -75,6 +82,16 @@ struct AutoCaptionsPanel: View {
         .accessibilityValue(Text(verbatim: viewModel.edit.captionLanguage?.nativeName ?? String(localized: "Automatic")))
         .accessibilityAddTraits(showsLanguages ? .isSelected : [])
         .accessibilityIdentifier("edit.autoCaptions.languageRow")
+    }
+
+    private var languageName: some View {
+        Text("Spoken language").font(.system(.subheadline, weight: .semibold))
+    }
+
+    private var languageValue: some View {
+        Text(verbatim: viewModel.edit.captionLanguage?.nativeName ?? String(localized: "Automatic"))
+            .font(.system(.subheadline))
+            .foregroundStyle(Palette.ink2)
     }
 
     /// Nothing could be heard: the lines can still be written.

@@ -67,8 +67,8 @@ struct OnboardingView: View {
             }
         }
         .animation(.easeInOut(duration: 0.45), value: onboarding.step)
-        // The chapters are scenes with their words placed in them: the text grows up to the first accessibility size.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        // The text grows as far as the app's (the third accessibility size, `RootView`): the chapters are scenes with their words placed in
+        // them up to the largest standard size, and at the accessibility sizes they stand still and scroll, their buttons in reach.
         .environment(skyDirector)
         .task { HeroDiscCache.prewarm() }
         .accessibilityElement(children: .contain)

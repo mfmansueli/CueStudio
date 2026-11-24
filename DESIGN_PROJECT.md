@@ -112,7 +112,7 @@ amarelo), o aviso de Pouca Energia e a dica da barra de ferramentas vestem a mes
   A ordem nunca muda. Dobra a partir de 2 opções (All e mais uma também, igual em toda tela, decisão do dono, 05/11/2026); com 1 opção, ou com VoiceOver ou Controle Assistivo, a linha fica aberta, lado a lado. Um nome comprido só corta
   com "…" passando da largura da tela menos margens e pontinhos (sem pontinhos numa linha que nunca dobra); a largura de cada chip é a natural,
   medida sem limite e cortada na caixa (medida na caixa, numa folha ficava a de um primeiro desenho estreito). O mesmo leque está nos temas do Find
-  inspiration (§30); letra até accessibility1; em árabe e hebraico tudo espelha; com Reduzir Movimento
+  inspiration (§30); letra até accessibility2; em árabe e hebraico tudo espelha; com Reduzir Movimento
   os chips só aparecem e somem no lugar. Criar uma pasta escolhe ela (o chip troca); apagar a escolhida volta para All. Segurar o chip de uma pasta
   (ou a ação do VoiceOver) mostra
   **Delete folder**: a pasta sai, os roteiros ficam (em All), e "Folder deleted" tem Undo por 4 s (volta no mesmo lugar, com os seus roteiros, sem ser
@@ -876,7 +876,7 @@ with captions and posting to all your networks.") e **Get started**, o único bo
 título, subtítulo, cápsulas) e o botão guardam seus tamanhos e o espaço do quadro entre eles; o botão fica 82 pt acima da borda (48 pt num iPhone
 sem Home Indicator) e a cena da estrela é desenhada maior ou menor para caber no que sobra acima das palavras (×0,6 a ×1,15; ×1 no quadro, ≈ ×0,63
 num SE, ≈ ×1,13 num Pro Max), com o que sobra dividido acima e abaixo das palavras; a estrela voa até onde as cápsulas realmente estão. O texto
-cresce até o maior tamanho padrão (xxxLarge). O brilho decorativo dos botões primários é desenhado em um `Canvas` com os limites do botão, recortado pela cápsula; a faixa em movimento não amplia o retângulo de acessibilidade. A faixa branca chega a 35% de opacidade para preservar o contraste da tinta também no pico do brilho; PaletteContrastTests mede o componente renderizado nesse instante, com e sem Aumentar Contraste.
+cresce até o maior tamanho padrão (xxxLarge); nos tamanhos de acessibilidade a 1.1 é o fim da abertura parado e rolando, com o texto crescendo até o 3º (§53). O brilho decorativo dos botões primários é desenhado em um `Canvas` com os limites do botão, recortado pela cápsula; a faixa em movimento não amplia o retângulo de acessibilidade. A faixa branca chega a 35% de opacidade para preservar o contraste da tinta também no pico do brilho; PaletteContrastTests mede o componente renderizado nesse instante, com e sem Aumentar Contraste.
 
 **1.2 Topics become worlds:** três órbitas tracejadas vazias em volta do núcleo são o contador (uma por tema que cabe). Os chips são de vidro
 (`OnboardingTopicChip`), em linhas equilibradas, entram em cascata, e trazem uma barra vazia de 3 × 14 pt antes do nome (nunca bolinha) que se enche da cor
@@ -1403,7 +1403,7 @@ sentir livre para escrever como quiser). **Sem dicas embaixo do texto** (gancho 
   altura digitando é a de uma medida inteira.
 - **Ferramentas:** Hook (`text.quote`), ✦ Improve, Cues e o Aa redondo, todos com ícone, numa linha só: quando não cabem (SE, texto grande) a
   linha rola de lado em vez de quebrar uma palavra. Inserir uma cue pela barra do teclado dá um tick. O texto da página cresce com o Dynamic Type
-  sobre o tamanho do Aa (até o 2º tamanho de acessibilidade, `ScriptTextSize.points(for:)`).
+  sobre o tamanho do Aa (até o 3º tamanho de acessibilidade, `ScriptTextSize.points(for:)`: o Medium vai ao dobro).
 - **Record preso ao pé** (`ScriptRecordButton`, no `safeAreaBar`): cápsula de largura toda (`CueStudioButtonStyle` grande, Liquid Glass amarelo,
   igual em Record e Retake: decisão do dono, 30/10/2026) sobre o efeito de borda do sistema. Sempre visível (sobe com o teclado do título); o teclado do texto põe as cues
   no lugar dele; apagado enquanto a IA escreve. (A barra de baixo do sistema não dá largura toda.)
@@ -1660,7 +1660,7 @@ palavras digitadas ele vira a **seta ↑ que salva** (troca `replace` do sistema
 o dedo no botão (ele não cresce nem ondula fingindo ouvir; um toque de aviso), com **Open Settings** (`accText`) quando o microfone está desligado
 para o Cue. Uma escuta que para sozinha (uma ligação, o microfone some) salva o que ouviu, diz "Dictation stopped. What you said so far is kept." e o
 botão volta a descansar; o aviso some quando o criador volta a digitar, e um aviso antigo de outro lugar não aparece ao abrir. **O que ficou no campo**
-(digitado ou ouvido) ao fechar a folha volta na próxima vez, como no Mensagens (`LogbookService.draft`; "Delete my Cue data" apaga). O compositor fica no tamanho até o 1º tamanho de acessibilidade (o campo cresce pelas linhas).
+(digitado ou ouvido) ao fechar a folha volta na próxima vez, como no Mensagens (`LogbookService.draft`; "Delete my Cue data" apaga). O compositor cresce com o texto até o 3º tamanho de acessibilidade; o campo vai a 4 linhas (3 nos tamanhos de acessibilidade).
 **Teclado** (dono, 30/10/2026): rolar não o fecha; segurar o microfone com o teclado aberto não o fecha (o botão fica sob o dedo), e ele desce quando a fala termina; um toque em qualquer lugar da página fecha (esse primeiro toque só fecha, mesmo num Delete à mostra; sem
 teclado o toque é do que está embaixo); digitando ou ouvindo, deslizar para baixo não fecha a folha
 (`interactiveDismissDisabled`). Return é uma quebra de linha no fim, mesmo que chegue com outras letras ou com o corretor trocando a palavra. Uma ideia salva, digitada ou falada, entra no topo da lista, a lista rola até ela e ela fica com contorno amarelo por 1,4 s. **Cartão**
@@ -2158,7 +2158,7 @@ completa e o roteiro estão em `ONBOARDING_COPY_MEMORY.md`), e a prática passou
   (21, 19, 17, 15 ou 13 pt, `MessageWordFit`): a coluna (título, cartão, cápsula, "It’s just practice") é medida parada, com o roteiro inteiro, em cada
   tamanho, fora do relógio da cena (não mede de novo a cada quadro nem muda enquanto as palavras chegam), e o maior que cabe acima do botão vence. Assim
   título, cartão, cápsula, nota e **Try the teleprompter** ficam numa tela **sem rolar em todo iPhone menos o SE** (regra do dono, 30/10/2026), também em
-  alemão; só quando nem 13 pt cabe (SE, tamanhos de acessibilidade) a coluna rola, em 13 pt, com o botão fixo embaixo; japonês, chinês e tailandês chegam por
+  alemão; só quando nem 13 pt cabe (SE) a coluna rola, em 13 pt, com o botão fixo embaixo; nos tamanhos de acessibilidade o roteiro já está escrito, parado, em 21 pt crescendo com o texto, e a coluna rola (§53); japonês, chinês e tailandês chegam por
   palavra do dicionário (`OnboardingWords`, que também quebra o título da 1.1 nessas línguas). A duração é medida
   (`readingSeconds`, 150 palavras por minuto): **24 s** em inglês. O cartão não mostra o tema (o roteiro não é sobre ele).
 - **Voice Following na prática** (`PrompterViewModel+Practice`): ao abrir, com o microfone liberado a sessão passa para **Voice Following**; sem ele, Steady.
@@ -3011,8 +3011,9 @@ iguais ou melhores; o fundo e o recorte num painel só, de propósito.
   Reset no cabeçalho aparece enquanto há um filtro à vista e volta a Original no que o painel muda: o vídeo inteiro, ou o clipe, seja o filtro
   dele ou o do vídeo inteiro (Original próprio quando o vídeo inteiro tem filtro; `LookViewModel.resetFilter`). Reset clip também.
 - **Texto do tamanho do iPhone:** painéis, folhas, avisos, o tempo do player, o chip de status, as palavras da capa e os chips crescem com o
-  Dynamic Type (estilos de texto, ou `@ScaledMetric` onde o tamanho do desenho fica entre dois); o tempo para em xxLarge (a barra mantém a
-  altura). A barra de ferramentas mantém a altura: com os maiores tamanhos, segurar mostra o nome grande
+  Dynamic Type (estilos de texto, ou `@ScaledMetric` onde o tamanho do desenho fica entre dois); os painéis até o 3º tamanho de acessibilidade,
+  como o app (o conteúdo rola). O tempo para em xxLarge, os botões do player e o chip de status no 1º (as barras mantêm a altura). A barra de
+  ferramentas mantém a altura. Nas três, com os maiores tamanhos, segurar mostra o nome grande
   (Large Content Viewer), como a barra de abas do sistema. As etiquetas da timeline (desenhadas em UIKit, faixas de altura fixa) não crescem.
 - **Modo de Pouca Energia** (`QuickEditViewModel+LowPower`, `LowPowerNotice`, `LowPowerNoticeBanner`): enquanto ligado, um aviso no pé da prévia
   diz que a tela fica em 60 quadros e editar e exportar ficam mais lentos, e onde desligar (Central de Controle; nenhum app desliga nem abre a
@@ -3674,18 +3675,61 @@ Profile, Pro, celebrações) tinha tamanho fixo copiado do quadro, e várias tel
   Títulos de item de lista em medium: Scripts 15,5 (a referência), Takes (lista) e Logbook 16; as músicas do editor ficam 15 semibold (lista
   compacta) e os cartões da grade de Takes 14 bold sobre a miniatura. Nome e valor de um slider em 15 semibold, o valor branco com dígitos fixos
   (o amarelo fica na trilha, nos chips mexidos e no ✓). Texto secundário, dicas e rótulos mono em `ink2` (não há um segundo cinza).
-- **Até onde cresce:** o app inteiro até o 3º tamanho de acessibilidade (`RootView`; além dele uma linha guarda uma ou duas palavras). Cenas com as
-  palavras dentro (primeiro voo, 8.2, Your year, Ready to travel) até o 1º; a 1.1, o capítulo dos tópicos, o cartão do roteiro de prática, a
-  fileira de ícones do app, o dock de Scripts e o cartão de etapas de Takes até o maior tamanho padrão (xxxLarge; o dock fica por cima da
-  lista); os chips de plataforma até o 1º. O Quick edit e o gravador seguem como estavam (§44).
+- **Até onde cresce:** o app inteiro até o 3º tamanho de acessibilidade (`RootView`; além dele uma linha guarda uma ou duas palavras): o texto
+  do corpo passa de 200% (40 pt sobre 17), o mínimo do rótulo Larger Text da App Store, nas tarefas comuns (primeiro voo, Scripts e a página do
+  roteiro, gravador, Quick edit e os painéis dele, revisão, Ready to travel, 8.2, paywall, Settings). O texto do roteiro, no Aa Medium, vai ao
+  dobro no 3º (`ScriptTextSize`). Os rótulos mono pequenos (REC, os chips de estado, nome e valor do slider, o leque de filtros, o selo da zona
+  segura) e a legenda "16:9 · Only the frame is recorded" do gravador (9 pt até xxxLarge) vão até o 2º, mais que o dobro na curva deles. Ficam
+  do tamanho delas, com o nome grande ao segurar (Large Content Viewer, como a barra de abas do sistema), as barras de altura fixa: a de
+  ferramentas, o tempo e os botões do player e o chip de status do Quick edit, a barra da IA na página do roteiro, os tópicos do Find
+  inspiration, as etapas de Takes, o menu da take na revisão, a fileira de chips do dock de Scripts (o chip da plataforma) e o chip de My Cue
+  Voice. As palavras do teleprompter são o controle Aa (12 a 56 pt); Your year fica no 1º (não é tarefa comum).
 - **Nos tamanhos de acessibilidade** o que ficava lado a lado empilha (`ReflowStack`): a foto e o nome no Profile (a seta › no canto), o universo e o
   texto em "Your universe", o nome e o valor nas linhas de Settings, "Ready to record" e as informações na página do roteiro, a ação embaixo do
   "Up next" de Takes, a força da voz. Os formatos e os vídeos de Takes ficam um por linha; o título de um roteiro na lista vai a 4 linhas e a
-  linha mono a 2. Chips com texto têm altura mínima (com 2–4 pt em cima e embaixo), não fixa: no tamanho padrão ficam iguais.
+  linha mono a 2. Chips com texto têm altura mínima (com 2–4 pt em cima e embaixo), não fixa: no tamanho padrão ficam iguais. Só nesses tamanhos
+  (`dynamicTypeSize.isAccessibilitySize`; até xxxLarge cada tela é a de sempre, a das imagens da App Store):
+  - **Primeiro voo:** a 1.1 é o fim da abertura parado (`WelcomeStillLayout`: o C aceso com a luz atrás, CUE STUDIO, a promessa, a linha de baixo e
+    as três cápsulas, que quebram em linhas), rolando, com Get started embaixo; o capítulo 3 (1.4) é o roteiro já escrito, parado e rolando
+    (`MessageCard` sem a máquina de escrever), com Try the teleprompter embaixo. Os capítulos dos tópicos, da viagem e da voz rolam: o universo e
+    as galáxias numa faixa de altura fixa, os chips embaixo, as permissões com o selo sob as palavras; Continue fica embaixo, sempre ao alcance.
+  - **Scripts:** a fileira de chips do dock fica no xxxLarge e o campo da ideia cresce até o 3º, em até 3 linhas (rolando dentro), com o microfone
+    e Write it embaixo das palavras. No Find inspiration o cartão e as ações rolam juntos: arrastar o cartão rola (o gesto de deslizar para
+    outra ideia fica desligado nesses tamanhos; Another idea é o botão ao lado de Start with it).
+  - **Revisão:** o painel de baixo rola quando não cabe (`review.controls`), Edit · Retake · Save · Script em 2 × 2, o título em até 3
+    linhas e as etapas em duas linhas de duas.
+  - **Ready to travel:** a capa menor, as palavras, os avisos, as exportações e o convite rolam; Share e Save ficam embaixo. O rótulo das
+    exportações grátis quebra e as barras vão embaixo dele.
+  - **8.2 On its way:** o fim da história parado (o universo com as estrelas novas, um pouco menor), a fileira do ícone, as palavras rolando,
+    e Share again e Done um sobre o outro embaixo; sem os toques das chegadas.
+  - **Paywall:** os planos um sobre o outro (o detalhe em até 2 linhas, sem encolher), os destaques em coluna, e Buy, Restore e os textos legais
+    rolando com o resto.
+  - **Share to universe (8.1) e Export options:** o título da take em até 4 linhas, "· from your script" na linha de baixo da rede, Options
+    em até 2 linhas; no Export options a escolha da qualidade (gravação em 4K) vai embaixo do nome, e a folha dele na revisão também vai à
+    altura toda. **Takes:** o título de um vídeo em até 4
+    linhas. **Scripts:** Select embaixo do nome do grupo com os seus 44 pt (não encosta no nome).
+  - **Settings › Personalize › App icon:** um ícone por linha, o nome e a nota ao lado. **Logbook:** o campo vai ao 3º em até 3 linhas.
+  - **Gravador:** Voice | Steady numa linha só dele, acima dos três botões (Selfie e Studio), na altura das palavras; o microfone sobre o
+    formato na linha de baixo do Selfie; o tempo do Studio ("0:19 LEFT" e o total com o ideal) um sobre o outro, sem encolher; a legenda do
+    quadro em até 2 linhas.
+    "Tap the screen for controls", ao lado do botão de parar, sai (não cabe; o cartão ainda diz ao VoiceOver).
+  - **Quick edit:** em Auto captions, o idioma falado embaixo de "Spoken language"; os cartões de Filters vão a 128 pt de largura (o nome
+    inteiro, sem encolher); "Is it ready to post?" começa do topo (EDIT SAVED e a pergunta à vista) e rola.
+  - **Página do roteiro:** o título na barra (quando o da página sai de vista) fica numa linha, como os do sistema, com o nome inteiro ao segurar.
 - **iPhone SE (375 × 667):** a 1.1 cabe inteira acima dos botões; o capítulo 3 (1.4) rola acima do botão só quando nem as palavras em 13 pt
   cabem; em todo outro iPhone ele cabe sem rolar (`MessageWordFit`, §35).
 - **Conferido** com `LayoutAuditCaptureTests` (cada tela num lançamento próprio, opt-in: `TEST_RUNNER_CUE_AUDIT_DIR`, `TEST_RUNNER_CUE_AUDIT_NAME`,
   `TEST_RUNNER_CUE_AUDIT_SIZE`, `CUE_SIMULATOR`) no SE com texto padrão, no SE com o maior tamanho de acessibilidade e no Pro Max.
+  `LargerTextUITests` roda as tarefas comuns no 3º tamanho (Scripts com uma ideia digitada, Find inspiration, a página do roteiro, Takes, revisão,
+  Export options, Ready to travel, paywall, Settings, gravador e Studio, o primeiro voo capítulo a capítulo, o Quick edit com painéis e Done, e
+  a 1.1 e a revisão em alemão e árabe): a auditoria do Xcode não acha texto cortado, a ação principal de cada tela está na janela e pode ser
+  tocada, e uma linha de cada tela no 3º tem pelo menos o dobro da altura que tem no padrão. A regra `dynamicType` da auditoria só é anexada
+  (ela não distingue o `cueFont`, que cresce pelo app, de um tamanho fixo). A auditoria acusa como cortadas, também no tamanho padrão, onde
+  aparecem inteiras, as palavras do Export options da revisão e o cabeçalho de "Is it ready to post?": o teste não as conta (as fotos ficam
+  anexadas), nem o título da barra da página do roteiro (uma linha, como os do sistema). No SE (`CUE_SIMULATOR="Cue v10 iPhone SE"`) a
+  auditoria ainda acusa textos que as fotos mostram inteiros: Remote nos ajustes do Studio (encolhe um pouco, para Voice | Steady e o play
+  caberem na tela) e textos com espaçamento entre letras quebrados em mais de uma linha (o total do tempo do Studio, o título do Up next em
+  Takes, a categoria do cartão do Find inspiration).
 
 ## 54. Máscara e Desfocar área (Fase 6 do refinamento, 26 de outubro de 2026; pedido do dono)
 

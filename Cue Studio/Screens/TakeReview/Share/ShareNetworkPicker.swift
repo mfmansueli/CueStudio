@@ -13,6 +13,7 @@ struct ShareNetworkPicker: View {
     let take: Take
 
     @Environment(FirstVoyageService.self) private var voyage
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// The script's network is one of the list, so it came ticked.
     private var scriptNetworkIsTicked: Bool {
@@ -89,10 +90,11 @@ struct ShareNetworkPicker: View {
     private var optionsButton: some View {
         Button { flow.step = .options } label: {
             Label(String(localized: "Options · \(review.outputSizeLabel(for: review.take?.edit))"), systemImage: "slider.horizontal.3")
-                .lineLimit(1)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
         }
         .buttonStyle(.cueGlass(.compact, expands: false))
-        .fixedSize()
+        // Its own width; at the accessibility text sizes at most the screen's, on two lines if it needs them.
+        .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
         .accessibilityIdentifier("shareFlow.options")
     }
 
@@ -102,7 +104,7 @@ struct ShareNetworkPicker: View {
                 .frame(width: 40, height: 70)
                 .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
             VStack(alignment: .leading, spacing: 4) {
-                Text(take.scriptTitle).cueFont(19, weight: .semibold).lineLimit(2)
+                Text(take.scriptTitle).cueFont(19, weight: .semibold).lineLimit(dynamicTypeSize.isAccessibilitySize ? 4 : 2)
                 Text("✓ CLEAN FILE FOR EVERY NETWORK · NO WATERMARKS")
                     .monoFont(size: 10, weight: .semibold).interfaceTracking(0.6).foregroundStyle(Palette.successText)
             }

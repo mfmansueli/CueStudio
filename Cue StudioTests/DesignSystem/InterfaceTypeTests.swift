@@ -77,9 +77,12 @@ struct InterfaceTypeTests {
         #expect(ScreenProportion.factor(forWidth: 500) == 1.08)
     }
 
-    @Test func thePagesTextGrowsWithTheTextSizeButStopsAtTheSecondAccessibilitySize() {
+    /// Larger Text (Apple's Accessibility Nutrition Labels): the page's text at least doubles by the third accessibility size, where the app stops.
+    @Test func thePagesTextGrowsWithTheTextSizeToTwiceItsSizeAndStopsAtTheThirdAccessibilitySize() {
         let size = ScriptTextSize.medium
         #expect(size.points(for: .xxxLarge) > size.points(for: .large))
-        #expect(size.points(for: .accessibility5) == size.points(for: .accessibility2))
+        #expect(size.points(for: .accessibility3) > size.points(for: .accessibility2))
+        #expect(size.points(for: .accessibility3) >= size.points(for: .large) * 2, "Medium reaches 200% at AX3")
+        #expect(size.points(for: .accessibility5) == size.points(for: .accessibility3))
     }
 }

@@ -18,6 +18,7 @@ struct ReviewInfoPanel: View {
     var dotColor: Color = Palette.World.warm
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showsDetails = false
     /// How much of the current stage's bar is drawn: it fills as the review opens and when the stage moves on.
     @State private var stageFill: CGFloat = 0
@@ -50,7 +51,9 @@ struct ReviewInfoPanel: View {
             Text(take.scriptTitle)
                 .cueFont(19, weight: .semibold)
                 .foregroundStyle(Palette.ink)
-                .lineLimit(1)
+                // One line beside the dot; at the accessibility text sizes the title wraps on as many lines as it needs, read whole.
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
             if take.isEdited {
                 Text("Edited")
                     .textCase(.uppercase)
@@ -132,35 +135,51 @@ struct ReviewInfoPanel: View {
 
     private var stageBar: some View {
         let labels = TakeStage.allCases.map { $0 == .shared ? "\($0.stepLabel.uppercased()) ✦" : $0.stepLabel.uppercased() }
-        return HStack(spacing: 6) {
-            ForEach(Array(labels.enumerated()), id: \.offset) { index, label in
-                let isDone = index < stage.rawValue
-                let isCurrent = index == stage.rawValue
-                VStack(spacing: 6) {
-                    Capsule()
-                        .fill(isDone ? Color.white.opacity(0.85) : Palette.fill)
-                        .overlay(alignment: .leading) {
-                            if isCurrent {
-                                GeometryReader { proxy in
-                                    Capsule().fill(stage.pillTint).frame(width: proxy.size.width * stageFill)
-                                }
-                            }
+        return Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                // Two by two at the accessibility text sizes, where a quarter of the width holds no word.
+                VStack(spacing: 10) {
+                    ForEach(Array(stride(from: 0, to: labels.count, by: 2)), id: \.self) { first in
+                        HStack(alignment: .top, spacing: 6) {
+                            ForEach(first..<min(first + 2, labels.count), id: \.self) { index in stageStep(labels[index], index: index) }
                         }
-                        .frame(height: 3)
-                    Text(label)
-                        .monoFont(size: 10, weight: .semibold)
-                        .interfaceTracking(0.6)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .foregroundStyle(isCurrent ? stage.pillTint : Palette.ink2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
-                .frame(maxWidth: .infinity)
+            } else {
+                HStack(spacing: 6) {
+                    ForEach(Array(labels.enumerated()), id: \.offset) { index, label in stageStep(label, index: index) }
+                }
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Stage"))
         .accessibilityValue(Text(labels.indices.contains(stage.rawValue) ? labels[stage.rawValue] : ""))
         .accessibilityIdentifier("review.stageBar")
+    }
+
+    /// One stage: its bar (white once passed, filling in the stage's colour while current) and its name.
+    private func stageStep(_ label: String, index: Int) -> some View {
+        let isDone = index < stage.rawValue
+        let isCurrent = index == stage.rawValue
+        return VStack(spacing: 6) {
+            Capsule()
+                .fill(isDone ? Color.white.opacity(0.85) : Palette.fill)
+                .overlay(alignment: .leading) {
+                    if isCurrent {
+                        GeometryReader { proxy in
+                            Capsule().fill(stage.pillTint).frame(width: proxy.size.width * stageFill)
+                        }
+                    }
+                }
+                .frame(height: 3)
+            Text(label)
+                .monoFont(size: 10, weight: .semibold)
+                .interfaceTracking(0.6)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundStyle(isCurrent ? stage.pillTint : Palette.ink2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxWidth: .infinity)
     }
 }

@@ -83,7 +83,10 @@ struct ReviewToolbar: ToolbarContent {
             .contentShape(Capsule())
         }
         .disabled(!hasChoices)
+        // The bar's title keeps to the bar past the largest standard size; held at an accessibility text size, it shows large.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityLabel(Text(placeLabel))
+        .accessibilityShowsLargeContentViewer { Text(verbatim: placeLabel) }
         .accessibilityIdentifier("review.takeLabel")
     }
 

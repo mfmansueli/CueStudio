@@ -27,6 +27,7 @@ struct LogbookView: View {
     /// The note a notification was about: brought into view and outlined in yellow.
     @State private var focused: UUID?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
@@ -145,8 +146,6 @@ struct LogbookView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else {
                     composer
-                        // The field and its button keep their size past the first accessibility size (the field grows by its lines).
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
@@ -271,7 +270,8 @@ struct LogbookView: View {
                 TextField(text: $typed, prompt: Text(verbatim: ""), axis: .vertical) {
                     Text("Type, or hold to talk")
                 }
-                    .lineLimit(1...4)
+                    // Up to four lines; three at the accessibility text sizes, where a line holds a few words and the keyboard is up.
+                    .lineLimit(1...(dynamicTypeSize.isAccessibilitySize ? 3 : 4))
                     .cueFont(17)
                     .tint(Palette.accText)
                     .focused($typing)

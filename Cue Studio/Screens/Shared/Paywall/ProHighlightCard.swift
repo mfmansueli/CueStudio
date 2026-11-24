@@ -18,6 +18,7 @@ struct ProHighlightCard: View {
     var time = ProOpeningScript.settled
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private static let lap = 4.0
 
@@ -33,9 +34,10 @@ struct ProHighlightCard: View {
                 .cueFont(isCompact ? 12.5 : 13)
                 .foregroundStyle(Palette.ink2)
         }
-        .lineLimit(1)
-        // "30 manuskripter" in a half-width card: smaller, never cut (owner, 02/11/2026).
-        .minimumScaleFactor(0.7)
+        // "30 manuskripter" in a half-width card: smaller, never cut (owner, 02/11/2026). At the accessibility text sizes the card has the
+        // whole width and its lines wrap instead.
+        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
+        .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.7)
         .padding(.horizontal, isCompact ? 12 : 14)
         .padding(.vertical, isCompact ? 7 : 12)
         .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
