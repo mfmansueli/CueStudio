@@ -30,6 +30,9 @@ struct KeyCommandButton: View {
                     if let title { Text(title) } else { EmptyView() }
                 }
                 .keyboardShortcut(isEnabled ? KeyboardShortcut(key, modifiers: modifiers) : nil)
+                // `accessibilityHidden` alone left the button in the accessibility tree (seen 24/11/2026: a second "Play" in the review,
+                // beside the real one): nothing stands for it there, and its key still works.
+                .accessibilityRepresentation { Color.clear.accessibilityHidden(true) }
             }
         }
         .frame(width: 0, height: 0)

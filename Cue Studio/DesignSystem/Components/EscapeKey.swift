@@ -25,6 +25,8 @@ struct EscapeKey: ViewModifier {
                 KeyCommandButton(title: String(localized: "Close"), key: .escape, action: close)
                 Button(action: close) { EmptyView() }
                     .keyboardShortcut(.cancelAction)
+                    // Out of the accessibility tree, which `accessibilityHidden` alone doesn't do (`KeyCommandButton`).
+                    .accessibilityRepresentation { Color.clear.accessibilityHidden(true) }
             }
             .frame(width: 0, height: 0)
             .opacity(0)
