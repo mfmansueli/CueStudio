@@ -63,6 +63,8 @@ struct TakePipelineCard: View {
         .accessibilityLabel(Text(stage.pipelineLabel))
         .accessibilityValue(Text("\(count)"))
         .accessibilityAddTraits(isOn ? AccessibilityTraits.isSelected : [])
+        // The card stops growing at the largest standard size: held at an accessibility text size, the step shows large.
+        .accessibilityShowsLargeContentViewer { Text(verbatim: "\(stage.pipelineLabel) · \(count)") }
         .accessibilityIdentifier("takes.stage.\(stage.stepKey)")
     }
 
