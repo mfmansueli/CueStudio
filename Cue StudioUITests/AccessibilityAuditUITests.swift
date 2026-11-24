@@ -7,8 +7,9 @@ import XCTest
 
 /// Xcode's accessibility audit on the screens of Cue's common tasks (Apple's Accessibility Nutrition Labels: a creator can do them with
 /// VoiceOver): Scripts, a script's page and its menu, the Logbook, Find inspiration, creating a script (its ways in, Ultra AI's permission,
-/// the star while the AI writes, the page as the words arrive and its tools), the recorder and its countdown, a take's review, Pick your best
-/// take, the export (running, stopped, "Your video is ready"), sharing to the universe, the editor and its panels (each timeline bar an
+/// the star while the AI writes, the page as the words arrive and its tools), the recorder, its countdown and the warning before a short
+/// take stops, a take's review, Pick your best take, the export (running, stopped, "Your video is ready"), sharing to the universe, the
+/// editor and its panels (each timeline bar an
 /// element of its own), Clean up's pauses, Takes, Profile, Your universe and its year in review, the paywall, Settings and its pages, and the
 /// first flight with the first voyage's tip. What VoiceOver needs
 /// is audited: every control named, found as one element, with the right trait and a reachable size. Contrast and text sizes have
@@ -48,6 +49,14 @@ final class AccessibilityAuditUITests: XCTestCase {
         XCTAssertTrue(app.element("prompter.recordingBadge").exists(within: 12))
         found += try audit(app, "Recording")
         app.buttons["prompter.recordButton"].tap()
+        // The script is a TikTok one with Creator Rewards' one-minute minimum: a stop seconds in asks first (Stop anyway · Keep going).
+        // Unanswered, the take ran on to the script's end (0:45) and its review came after the waits below had given up (iPhone 17
+        // Simulator, 24/11/2026); a faster run made it in time.
+        let stopAnyway = app.buttons["prompter.stopAnywayButton"]
+        if stopAnyway.exists(within: 3) {
+            found += try audit(app, "Stop warning")
+            stopAnyway.tap()
+        }
         XCTAssertTrue(app.buttons["review.shareButton"].exists(within: 20) || app.element("review.takeLabel").exists(within: 20))
         found += try audit(app, "Review")
         assertNone(found)

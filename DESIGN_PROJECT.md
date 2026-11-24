@@ -4740,7 +4740,8 @@ O dono declara no App Store Connect Interface Escura, Movimento Reduzido e Contr
 Cor depois desta passada. `AccessibilityAuditUITests` roda a auditoria do Xcode (descrição, detecção, traço e área de toque) nas telas das tarefas
 comuns: Scripts, página do roteiro e seu •••, criar um roteiro (New script, Format, Import, Answer a comment, o convite e a permissão do Ultra AI,
 a estrela enquanto a IA escreve, a página com as palavras chegando, Hooks, Improve e a rede), Logbook (vazio e com ideias), Find inspiration (cartão
-e tópicos abertos), gravador, contagem e gravando, revisão, Pick your best take, a exportação (rodando, parada, "Your video is ready" e seu Pro), o
+e tópicos abertos), gravador, contagem e gravando, o aviso ao parar uma take curta (Stop anyway · Keep going), revisão, Pick your best take,
+a exportação (rodando, parada, "Your video is ready" e seu Pro), o
 Share to universe (redes, Export options, explicação, passo de uma rede, "foi ao ar?"), o editor e seus painéis (todas as faixas, a música escolhida e
 seu Volume, Captions, Caption style, Text style e suas abas, Voice-over, Speed, Done, tela cheia), os cartões de pausa do Clean up (também contraste),
 Takes, Profile, Your universe (ano vivo, cartão de um planeta, ano selado) e o Year in review (primeiro e último slide), paywall, Settings (raiz, cada
