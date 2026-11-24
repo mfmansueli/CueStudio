@@ -4672,8 +4672,10 @@ roda embrulhado (`Wrapper/Cue Studio.app` e o link `WrappedBundle`) com `open -n
   folha do StoreKit não apareça lá.
 - **Ultra AI não existe no Mac** (`UltraAppCheck`): as frases de PROOF e de um exemplo (`AIDisclosure.namesUltra`) não falam dela.
 - **Compartilhar:** TikTok e Instagram não têm app para Mac e saem da lista de redes (`ShareNetworkLine.networks`); ficam Shorts, YouTube e LinkedIn.
+  O passo de cada rede não mostra o cartão "After posting, tap ◀ Cue Studio at the top left" (o Mac não tem esse atalho de volta), e a despedida não
+  oferece o ícone do marco (`SendOffMoment.icon(onMac:)`: o app do iPad no Mac não troca o ícone do Dock); o marco conta igual.
 - **Mouse e teclado:** a roda do mouse arrasta a timeline do editor no tempo (`TimelineScrollingView.wheelScrubbed`; o trackpad segue com as duas
   direções, ctrl ou ⌘ + roda dá zoom); clique direito numa ideia do Logbook oferece Edit e Delete (`macContextMenu`); clique direito num clipe da timeline (no Mac e no iPad com ponteiro) o
-  escolhe e oferece Split, Duplicate e Delete (`TimelineClipMenu`, um clique secundário e o menu de edição, que não disputa o segurar de 0,45 s do
-  Reorder); os ícones do editor sem texto
+  escolhe e oferece Split, Duplicate e Delete (`TimelineClipMenu`: no Mac, o menu de contexto do sistema, que só o clique direito ou ctrl-clique
+  abre; no iPad, um clique secundário e o menu de edição, que não disputa o segurar de 0,45 s do Reorder); os ícones do editor sem texto
   (Back, Undo, Redo, Full screen, play, ‹ ›) dizem o nome sob o ponteiro (`macHelp`).

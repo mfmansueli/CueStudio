@@ -43,6 +43,13 @@ struct FirstCelebrationTests {
         #expect(FirstCelebration.sendOff(firstStarShown: true, isFirstVideo: true, confirmedPosts: 50, dueMilestone: 50).icon == .constellation)
     }
 
+    @Test func aMacIsOfferedNoIconButKeepsTheMilestone() {
+        // An iPad app on a Mac can't change its Dock icon: no "Use it" that would say "In use" for nothing.
+        let moment = FirstCelebration.sendOff(firstStarShown: false, isFirstVideo: true, confirmedPosts: 1, dueMilestone: 1)
+        #expect(moment.icon(onMac: true) == nil)
+        #expect(moment.icon(onMac: false) == .aurora && moment.milestone == 1)
+    }
+
     @Test func aSecondPostWithTheStarUntoldIsNotTheFirstStar() {
         #expect(!FirstCelebration.sendOff(firstStarShown: false, isFirstVideo: true, confirmedPosts: 2, dueMilestone: nil).isFirstStar)
     }
