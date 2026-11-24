@@ -113,7 +113,7 @@ final class AccessibilityAuditUITests: XCTestCase {
             for id in path { openRow(app, id) }
             sleep(1)
             found += try audit(app, "Settings › \(name)")
-            app.cueTabBar.buttons["Settings"].tap()
+            app.cueTabs["Settings"].tap()
             XCTAssertTrue(app.navigationBars["Settings"].exists(within: 5), "Settings › \(name) didn't go back to the list")
         }
         app.terminate()
@@ -130,7 +130,7 @@ final class AccessibilityAuditUITests: XCTestCase {
     /// Profile › Your universe: the live year, a planet's card, a sealed year and its story, first and last slide.
     func testYourUniverseAndItsYearInReview() throws {
         let app = CueApp.launch(seeded: false, extraArguments: ["-uiTestUniverse", "sample"])
-        let tab = app.cueTabBar.buttons["Profile"]
+        let tab = app.cueTabs["Profile"]
         XCTAssertTrue(tab.exists(within: 15))
         tab.tap()
         let link = app.element("profile.universeLink")
@@ -488,7 +488,7 @@ final class AccessibilityAuditUITests: XCTestCase {
     }
 
     private func openSettings(_ app: XCUIApplication) {
-        let settings = app.cueTabBar.buttons["Settings"]
+        let settings = app.cueTabs["Settings"]
         XCTAssertTrue(settings.exists(within: 15))
         settings.tap()
         XCTAssertTrue(app.element("settings.recording").exists(within: 8))

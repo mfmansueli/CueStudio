@@ -188,7 +188,7 @@ final class LargerTextUITests: XCTestCase {
 
     func testSettings() throws {
         let app = CueApp.launch(seeded: true, contentSize: Self.ax3)
-        let settings = app.cueTabBar.buttons["Settings"]
+        let settings = app.cueTabs["Settings"]
         XCTAssertTrue(settings.exists(within: 15))
         settings.tap()
         XCTAssertTrue(app.element("settings.recording").exists(within: 8))
