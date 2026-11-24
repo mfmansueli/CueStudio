@@ -82,6 +82,7 @@ struct EditorTimelineView: UIViewRepresentable {
                 pickNearestCut: { viewModel.pickNearestJoin() },
                 jumpToCut: { viewModel.jumpToCut(forward: $0) },
                 accessibilityValue: { viewModel.clips.timelineAccessibilityValue },
+                moveBar: { viewModel.move($0, $1, $2) },
                 reveal: { viewModel.timelineReveal = $0 },
                 expandTracks: { viewModel.expandTracks($0) }
             )
