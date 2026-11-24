@@ -45,6 +45,7 @@ struct CleanUpFooter: View {
             .font(.system(.body, weight: .bold).monospacedDigit())
             .foregroundStyle(Palette.accText)
             .lineLimit(1)
+            .accessibilityLabel(Text(viewModel.clips.cleanUpSavingSpokenLabel))
             .accessibilityIdentifier("edit.pauses.saving")
     }
 

@@ -9,7 +9,8 @@ import SwiftUI
 /// card (`MessageCard`) with the board's timing, a soft tap for each part and a success when it is all there; a quiet line says it is just
 /// practice, and the button, glass while the words arrive, lights up then and takes it to the teleprompter for a practice run (09 §16). A
 /// tap anywhere jumps to the end. Nothing is written here and nothing waits for Apple Intelligence: the script is there when the chapter
-/// opens.
+/// opens. At the accessibility text sizes the chapter is its end, standing still: the heading and the whole card scroll (`MessageCard`), with
+/// the note and the lit button under them.
 struct ScriptChapter: View {
     let model: OnboardingViewModel
     /// The opening plays (it does not in UI tests that don't ask for it, nor with Reduce Motion).
@@ -23,14 +24,39 @@ struct ScriptChapter: View {
     /// (`MessageWordFit`), and the height there is for it.
     @State private var columnHeights: [CGFloat: CGFloat] = [:]
     @State private var available: CGFloat = 0
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private static let hold = 12.0
     /// The board's seconds at which HOOK, BODY and CTA come in and the check closes the script (`1.4_first-message` L25, L29, L41, L23).
     private static let arrivals = [1.45, 2.4, 4.6, 5.5]
 
     var body: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            stillContent
+                .onAppear(perform: model.prepareScript)
+        } else {
+            animatedBody
+        }
+    }
+
+    /// The chapter as it ends, scrolling: every word is there and the button is lit as soon as the script is.
+    private var stillContent: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                ScriptChapterColumn(
+                    script: model.script, platform: model.onboarding.platform, board: MessageTimeline.end, ambient: 0,
+                    wordSize: MessageWordFit.sizes[0]
+                )
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .accessibilityIdentifier("onboarding.scriptPage")
+            footer(ready: model.script != nil)
+        }
+    }
+
+    private var animatedBody: some View {
         let fit = MessageWordFit.choice(heights: columnHeights, available: available)
-        MotionScreen(hold: Self.hold, loops: true, skippable: true, frozenAt: frozenAt, plays: plays) { time in
+        return MotionScreen(hold: Self.hold, loops: true, skippable: true, frozenAt: frozenAt, plays: plays) { time in
             content(time, fit: fit)
         }
         // Measured outside the clock, so the page that redraws every frame never measures the script again; the size is chosen from the
@@ -53,6 +79,24 @@ struct ScriptChapter: View {
         .hidden()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    /// The quiet line that it is only practice, and "Try the teleprompter", glass until the script is all there.
+    @ViewBuilder
+    private func footer(ready: Bool) -> some View {
+        Text("It’s just practice. Nothing is recorded.")
+            .cueFont(12.5)
+            .foregroundStyle(Palette.ink2)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 12)
+            .accessibilityIdentifier("onboarding.scriptNote")
+        OnboardingPrimaryButton(
+            title: String(localized: "Try the teleprompter"), disabledStyle: .glass, isEnabled: ready, shines: ready,
+            identifier: "onboarding.useScript", action: onUse
+        )
+        .padding(.horizontal, 16)
     }
 
     // MARK: - Time
@@ -82,19 +126,7 @@ struct ScriptChapter: View {
             .scrollDisabled(!fit.scrolls)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { available = $0 }
             .accessibilityIdentifier("onboarding.scriptPage")
-            Text("It’s just practice. Nothing is recorded.")
-                .cueFont(12.5)
-                .foregroundStyle(Palette.ink2)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 12)
-                .accessibilityIdentifier("onboarding.scriptNote")
-            OnboardingPrimaryButton(
-                title: String(localized: "Try the teleprompter"), disabledStyle: .glass, isEnabled: ready, shines: ready,
-                identifier: "onboarding.useScript", action: onUse
-            )
-            .padding(.horizontal, 16)
+            footer(ready: ready)
         }
         .onChange(of: arrived) { before, now in
             guard now > before else { return }

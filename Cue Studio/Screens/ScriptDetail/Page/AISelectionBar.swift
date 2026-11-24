@@ -87,6 +87,7 @@ struct AISelectionBar: View {
         }
         .padding(.leading, 18)
         .accessibilityElement(children: .combine)
+        .accessibilityShowsLargeContentViewer { Text("Drafting…") }
         .accessibilityIdentifier("page.selection.writing")
     }
 
@@ -127,6 +128,10 @@ struct AISelectionBar: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        // The bar keeps its height past the largest standard size: held at an accessibility text size, the tag shows large.
+        .accessibilityShowsLargeContentViewer {
+            Label { title } icon: { if let icon { Image(systemName: icon) } }
+        }
         .accessibilityIdentifier("page.selection.\(id)")
     }
 
@@ -141,6 +146,7 @@ struct AISelectionBar: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
+        .accessibilityShowsLargeContentViewer { Label { label } icon: { Image(systemName: symbol) } }
         .accessibilityIdentifier("page.selection.\(id)")
     }
 }

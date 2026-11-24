@@ -55,6 +55,9 @@ struct TakeReviewView: View {
     @Environment(StoreManager.self) private var store
     @Environment(PresentationService.self) private var presentation
     @Environment(\.requestReview) private var requestReview
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// The controls' height under the video at the accessibility text sizes, where they scroll when they don't fit (nil until measured).
+    @State private var largeTextPanelHeight: CGFloat?
     /// What the send-off on screen tells besides the networks: the first star, the milestone icon (D4, `FirstCelebration`).
     @State private var sendOff = SendOffMoment()
     /// Pauses by a tap on the video: the pause sign blinks at each (`ReviewPauseFlash`).
@@ -213,9 +216,6 @@ struct TakeReviewView: View {
                 .padding(.bottom, 104)
             }
         }
-        // A video player's controls: they stop growing at a large text size, or the actions land on
-        // top of each other and the stage names turn into "ESC…".
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .alert(
             "Cancel export?",
             isPresented: Binding(get: { exitDuringExport != nil }, set: { if !$0 { exitDuringExport = nil } }),
@@ -238,10 +238,12 @@ struct TakeReviewView: View {
         .task { await viewModel.loadRecordingFrame() }
         .cueSheet(isPresented: $showsExportOptions) {
             ShareExportOptions(review: viewModel, edit: viewModel.take?.edit)
-                .presentationDetents([.medium])
+                // At the accessibility sizes the options can be taller than half the screen: the sheet also goes to full height.
+                .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.medium, .large] : [.medium])
                 .presentationBackground(Palette.sheetNight)
         }
-        .cueFullScreenCover(item: $editingTake, onDismiss: handleEditorOutcome) { take in
+        // The editor, Pick best and the celebrations answer VoiceOver's escape themselves (Back; Close; Done, which counts the milestone told).
+        .cueFullScreenCover(item: $editingTake, onDismiss: handleEditorOutcome, escape: .screenDecides) { take in
             QuickEditView(
                 take: take, services: services, opening: editingTool, exportNote: { viewModel.doneExportNote(for: $0) },
                 review: viewModel,
@@ -252,7 +254,7 @@ struct TakeReviewView: View {
                 }
             )
         }
-        .cueFullScreenCover(item: $proposal) { proposal in
+        .cueFullScreenCover(item: $proposal, escape: .screenDecides) { proposal in
             PickBestTakeView(
                 proposal: proposal,
                 onUse: { chosen in
@@ -271,7 +273,7 @@ struct TakeReviewView: View {
                 onClose: { self.proposal = nil }
             )
         }
-        .cueFullScreenCover(item: $viewModel.celebration) { celebration in
+        .cueFullScreenCover(item: $viewModel.celebration, escape: .screenDecides) { celebration in
             celebrationView(celebration)
                 // What is said while it is up ("Shared with TikTok", a failure) shows in front of it, not under it.
                 .toastHost(inSheet: true)
@@ -306,6 +308,8 @@ struct TakeReviewView: View {
             if presentation.reviewOnScreen == viewModel.takeID { presentation.reviewOnScreen = nil }
         }
         .modifier(ExportPresentations(viewModel: viewModel, isActive: viewModel.celebration == nil))
+        // VoiceOver's escape is Back (asking first while the video exports, as Back does).
+        .screenEscape { leave(.back) }
     }
 
     // MARK: - Video
@@ -430,6 +434,9 @@ struct TakeReviewView: View {
         )
     }
 
+    /// The video's free space with Play in it, and the controls under it. At the accessibility text sizes the controls grow with the text
+    /// (the tiles two by two, the title and the stages on more lines) and scroll, over their scrim, when they are taller than the screen leaves
+    /// them; the free space keeps at least its 80 pt.
     private func chrome(for take: Take) -> some View {
         _ = editorVisits
         return VStack(spacing: 0) {
@@ -437,75 +444,94 @@ struct TakeReviewView: View {
             Color.clear
                 .frame(minHeight: 80)
                 .overlay { playButton }
-            VStack(alignment: .leading, spacing: 0) {
-                ReviewScrubber(readProgress: { playback.progress }, duration: take.duration, onSeek: { playback.seek(to: $0, of: take.duration) })
-                    // Playing, the pause is a tap on the video, which VoiceOver doesn't reach: the playhead offers it.
-                    .accessibilityAction(named: playback.isPlaying ? Text("Pause") : Text("Play")) { tapVideo() }
-                Rectangle().fill(Color.white.opacity(0.1)).frame(height: 0.5).padding(.top, 14)
-                ReviewInfoPanel(
-                    take: take, stage: viewModel.stage, lengthFit: viewModel.lengthFit, scriptVersion: viewModel.scriptVersionLabel,
-                    dotColor: themeColor(of: take)
-                )
-                    .padding(.top, 20)
-                ReviewActionBar(
-                    runningAction: viewModel.runningAction,
-                    glowsShare: glowsShare,
-                    justSaved: justSaved,
-                    editTitle: viewModel.hasOpenEdit ? String(localized: "Continue") : String(localized: "Edit"),
-                    onEdit: {
-                        playback.pause()
-                        editingTake = take
-                    },
-                    // An imported video wasn't recorded here: nothing to record again.
-                    onRetake: take.isImported ? nil : onRetake,
-                    onSave: { export(.save) },
-                    onScript: take.scriptID.map { id in { playback.pause(); onOpenScript(id) } },
-                    onShare: { export(.share) }
-                )
-                .padding(.top, 22)
-                if let progress = viewModel.exportProgress {
-                    ExportProgressCard(progress: progress, mode: viewModel.exportMode).padding(.top, 10)
-                } else if let failure = viewModel.exportFailure {
-                    ExportFailedCard(
-                        failure: failure, onRetry: { Task { await viewModel.retryFailedExport() } }, onClose: viewModel.dismissExportFailure
-                    )
-                    .padding(.top, 10)
-                } else if viewModel.exportStopped {
-                    ExportStoppedCard(onSave: { export(.save) }, onClose: viewModel.dismissStoppedExport).padding(.top, 10)
+            if dynamicTypeSize.isAccessibilitySize {
+                ScrollView {
+                    controls(for: take)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { largeTextPanelHeight = $0 }
                 }
-                if viewModel.photosDenied {
-                    PhotosDeniedCard { viewModel.photosDenied = false }.padding(.top, 10)
-                }
-                ReviewExportFooter(
-                    label: viewModel.exportLabel, showsGoPro: viewModel.exportsLeft != nil,
-                    later: services.shareQueue.later(forTake: viewModel.takeID).first?.network,
-                    onLater: { continueQueue(services.shareQueue.later(forTake: viewModel.takeID).first?.network) },
-                    left: viewModel.exportsLeft, total: viewModel.freeExportLimit,
-                    // The calm Pro is for when the free exports are gone; with some left it is just browsing.
-                    onGoPro: { viewModel.paywall = viewModel.exportsExhausted ? .export : .profile }
-                )
-                .padding(.top, 4)
-                // Save goes straight to Photos: what it is made with is one quiet tap away, the same options as Share's (D11).
-                ExportOptionsLine(summary: viewModel.outputSummary(for: take.edit), identifier: "review.exportOptions") {
-                    playback.pause()
-                    showsExportOptions = true
-                }
-                .frame(maxWidth: .infinity)
-                .disabled(viewModel.runningAction != nil)
-            }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.bottom, 6)
-            // The panel reads over any video: the scrim is full under it and fades out above it, over the free space.
-            .background {
-                VStack(spacing: 0) {
-                    LinearGradient(colors: [.clear, Palette.Takes.reviewPanelScrim], startPoint: .top, endPoint: .bottom).frame(height: 56)
-                    Palette.Takes.reviewPanelScrim
-                }
-                .padding(.top, -56)
-                .ignoresSafeArea(edges: .bottom)
-                .allowsHitTesting(false)
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(maxHeight: largeTextPanelHeight ?? .infinity)
+                .layoutPriority(1)
+                .background { controlsScrim }
+                .accessibilityIdentifier("review.controls")
+            } else {
+                controls(for: take)
+                    .background { controlsScrim }
             }
         }
+    }
+
+    /// The panel reads over any video: the scrim is full under it and fades out above it, over the free space.
+    private var controlsScrim: some View {
+        VStack(spacing: 0) {
+            LinearGradient(colors: [.clear, Palette.Takes.reviewPanelScrim], startPoint: .top, endPoint: .bottom).frame(height: 56)
+            Palette.Takes.reviewPanelScrim
+        }
+        .padding(.top, -56)
+        .ignoresSafeArea(edges: .bottom)
+        .allowsHitTesting(false)
+    }
+
+    /// The scrubber, what the take is, the actions, the export's cards and the line under Share.
+    private func controls(for take: Take) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ReviewScrubber(readProgress: { playback.progress }, duration: take.duration, onSeek: { playback.seek(to: $0, of: take.duration) })
+                // Playing, the pause is a tap on the video, which VoiceOver doesn't reach: the playhead offers it.
+                .accessibilityAction(named: playback.isPlaying ? Text("Pause") : Text("Play")) { tapVideo() }
+            Rectangle().fill(Color.white.opacity(0.1)).frame(height: 0.5).padding(.top, 14)
+            ReviewInfoPanel(
+                take: take, stage: viewModel.stage, lengthFit: viewModel.lengthFit, scriptVersion: viewModel.scriptVersionLabel,
+                dotColor: themeColor(of: take)
+            )
+                .padding(.top, 20)
+            ReviewActionBar(
+                runningAction: viewModel.runningAction,
+                glowsShare: glowsShare,
+                justSaved: justSaved,
+                editTitle: viewModel.hasOpenEdit ? String(localized: "Continue") : String(localized: "Edit"),
+                onEdit: {
+                    playback.pause()
+                    editingTake = take
+                },
+                // An imported video wasn't recorded here: nothing to record again.
+                onRetake: take.isImported ? nil : onRetake,
+                onSave: { export(.save) },
+                onScript: take.scriptID.map { id in { playback.pause(); onOpenScript(id) } },
+                onShare: { export(.share) }
+            )
+            .padding(.top, 22)
+            if let progress = viewModel.exportProgress {
+                ExportProgressCard(progress: progress, mode: viewModel.exportMode).padding(.top, 10)
+            } else if let failure = viewModel.exportFailure {
+                ExportFailedCard(
+                    failure: failure, onRetry: { Task { await viewModel.retryFailedExport() } }, onClose: viewModel.dismissExportFailure
+                )
+                .padding(.top, 10)
+            } else if viewModel.exportStopped {
+                ExportStoppedCard(onSave: { export(.save) }, onClose: viewModel.dismissStoppedExport).padding(.top, 10)
+            }
+            if viewModel.photosDenied {
+                PhotosDeniedCard { viewModel.photosDenied = false }.padding(.top, 10)
+            }
+            ReviewExportFooter(
+                label: viewModel.exportLabel, showsGoPro: viewModel.exportsLeft != nil,
+                later: services.shareQueue.later(forTake: viewModel.takeID).first?.network,
+                onLater: { continueQueue(services.shareQueue.later(forTake: viewModel.takeID).first?.network) },
+                left: viewModel.exportsLeft, total: viewModel.freeExportLimit,
+                // The calm Pro is for when the free exports are gone; with some left it is just browsing.
+                onGoPro: { viewModel.paywall = viewModel.exportsExhausted ? .export : .profile }
+            )
+            .padding(.top, 4)
+            // Save goes straight to Photos: what it is made with is one quiet tap away, the same options as Share's (D11).
+            ExportOptionsLine(summary: viewModel.outputSummary(for: take.edit), identifier: "review.exportOptions") {
+                playback.pause()
+                showsExportOptions = true
+            }
+            .frame(maxWidth: .infinity)
+            .disabled(viewModel.runningAction != nil)
+        }
+        .padding(.horizontal, Metrics.gutter)
+        .padding(.bottom, 6)
     }
 
     /// The colour of the take's theme (the dot before its title), amber without one.

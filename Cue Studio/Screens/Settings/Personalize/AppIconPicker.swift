@@ -15,6 +15,7 @@ struct AppIconPicker: View {
     @Environment(StoreManager.self) private var store
     @Environment(ToastService.self) private var toast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @Namespace private var tiles
     @State private var paywall: PaywallContext?
@@ -24,9 +25,21 @@ struct AppIconPicker: View {
     private static let size: CGFloat = 58
 
     var body: some View {
-        HStack(alignment: .top, spacing: 0) {
-            ForEach(AppIconChoice.allCases) { icon in
-                tile(icon).frame(maxWidth: .infinity)
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                // One to a row at the accessibility text sizes, the name beside the icon: a fifth of the row, or a third, holds no name
+                // there ("Constellation" broke in two).
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(AppIconChoice.allCases) { icon in tile(icon) }
+                }
+            } else {
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(AppIconChoice.allCases) { icon in
+                        tile(icon).frame(maxWidth: .infinity)
+                    }
+                }
+                // Five icons share one row: past the largest standard size their names no longer fit a fifth of it.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
         }
         .selectionRing(
@@ -37,15 +50,15 @@ struct AppIconPicker: View {
         .cueFullScreenCover(item: $paywall) { PaywallView(context: $0) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("settings.appIcon")
-        // Five icons share one row: past the largest standard size their names no longer fit a fifth of it.
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private func tile(_ icon: AppIconChoice) -> some View {
         let isUnlocked = milestones.isUnlocked(icon)
         let isCurrent = appIcon.current == icon
+        let large = dynamicTypeSize.isAccessibilitySize
+        let layout = large ? AnyLayout(HStackLayout(spacing: 14)) : AnyLayout(VStackLayout(spacing: 7))
         return Button { choose(icon, isUnlocked: isUnlocked) } label: {
-            VStack(spacing: 7) {
+            layout {
                 AppIconArt(icon: icon, size: Self.size)
                     .opacity(isUnlocked ? 1 : 0.42)
                     .scaleEffect(isCurrent ? 1 : 0.94)
@@ -66,18 +79,11 @@ struct AppIconPicker: View {
                                 }
                         }
                     }
-                // Two lines under the icon when one is too short ("Không gian sâu thẳm"): never cut (owner, 02/11/2026).
-                Text(icon.title)
-                    .cueFont(.caption)
-                    .foregroundStyle(isCurrent ? Palette.ink : Palette.ink2)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.85)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let note = note(icon, isUnlocked: isUnlocked) {
-                    Text(verbatim: note)
-                        .cueFont(.caption2)
-                        .foregroundStyle(Palette.ink2)
+                if large {
+                    VStack(alignment: .leading, spacing: 2) { words(icon, isCurrent: isCurrent, isUnlocked: isUnlocked) }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    words(icon, isCurrent: isCurrent, isUnlocked: isUnlocked)
                 }
             }
             .contentShape(Rectangle())
@@ -92,6 +98,25 @@ struct AppIconPicker: View {
         ].compactMap(\.self).joined(separator: ", ")))
         .accessibilityAddTraits(isCurrent ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier("settings.appIcon.\(icon.rawValue)")
+    }
+
+    /// The icon's name and, when it isn't open yet, its note: under the icon, or beside it at the accessibility text sizes.
+    @ViewBuilder
+    private func words(_ icon: AppIconChoice, isCurrent: Bool, isUnlocked: Bool) -> some View {
+        let large = dynamicTypeSize.isAccessibilitySize
+        // Two lines under the icon when one is too short ("Không gian sâu thẳm"): never cut (owner, 02/11/2026).
+        Text(icon.title)
+            .cueFont(.caption)
+            .foregroundStyle(isCurrent ? Palette.ink : Palette.ink2)
+            .multilineTextAlignment(large ? .leading : .center)
+            .lineLimit(large ? nil : 2)
+            .minimumScaleFactor(large ? 1 : 0.85)
+            .fixedSize(horizontal: false, vertical: true)
+        if let note = note(icon, isUnlocked: isUnlocked) {
+            Text(verbatim: note)
+                .cueFont(.caption2)
+                .foregroundStyle(Palette.ink2)
+        }
     }
 
     /// "10 · Pro" under an icon that isn't open yet (and under Aurora, "1 video"); nothing under the open ones past that.

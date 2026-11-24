@@ -24,6 +24,8 @@ struct EditorPlayerBar: View {
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     .accessibilityLabel(Text("Time"))
                     .accessibilityValue(Text(viewModel.timeLabel))
+                    // Held at an accessibility text size, the time shows large (the bar keeps its height).
+                    .accessibilityShowsLargeContentViewer { Text(verbatim: viewModel.currentTimeLabel + " / " + viewModel.durationLabel) }
                     .accessibilityIdentifier("edit.timeLabel")
                 Spacer(minLength: 0)
                 iconButton("arrow.uturn.backward", label: Text("Undo"), id: "edit.undoButton", enabled: viewModel.canUndo, action: viewModel.undo)
@@ -53,6 +55,9 @@ struct EditorPlayerBar: View {
                     viewModel.acceptsSpaceToPlay && !KeyCommandRouting.menuBarCarriesKeys ? KeyboardShortcut(.space, modifiers: []) : nil
                 )
                 .accessibilityLabel(isPlaying ? Text("Pause") : Text("Play"))
+                .accessibilityShowsLargeContentViewer {
+                    Label { isPlaying ? Text("Pause") : Text("Play") } icon: { Image(systemName: isPlaying ? "pause.fill" : "play.fill") }
+                }
                 .macHelp(isPlaying ? Text("Pause") : Text("Play"))
                 .accessibilityIdentifier("edit.playButton")
                 if showsFrameSteps { frameStep(1) }
@@ -92,6 +97,11 @@ struct EditorPlayerBar: View {
         .buttonRepeatBehavior(.enabled)
         .disabled(!viewModel.isReady || viewModel.audio.isRecordingVoiceOver)
         .accessibilityLabel(direction < 0 ? Text("Previous frame") : Text("Next frame"))
+        .accessibilityShowsLargeContentViewer {
+            Label { direction < 0 ? Text("Previous frame") : Text("Next frame") } icon: {
+                Image(systemName: direction < 0 ? "chevron.left" : "chevron.right")
+            }
+        }
         .macHelp(direction < 0 ? Text("Previous frame") : Text("Next frame"))
         .accessibilityIdentifier(direction < 0 ? "edit.previousFrame" : "edit.nextFrame")
     }
@@ -117,6 +127,7 @@ struct EditorPlayerBar: View {
         .buttonStyle(.plain)
         .disabled(!enabled)
         .accessibilityLabel(label)
+        .accessibilityShowsLargeContentViewer { Label { label } icon: { Image(systemName: systemImage) } }
         .macHelp(label)
         .accessibilityIdentifier(id)
     }

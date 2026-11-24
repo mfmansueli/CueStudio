@@ -77,6 +77,14 @@ nonisolated enum DurationText {
         return String(localized: "\(value.formatted(.number.precision(.fractionLength(1)).locale(.interface)))s")
     }
 
+    /// `tenths` in words, for VoiceOver: "4.1 seconds", "−4.1 seconds" ("4,1 segundos"): Foundation's unit names, in every language.
+    static func spokenTenths(_ seconds: TimeInterval, locale: Locale = .interface) -> String {
+        let value = seconds.isFinite ? seconds : 0
+        return Measurement(value: value, unit: UnitDuration.seconds).formatted(
+            .measurement(width: .wide, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(1))).locale(locale)
+        )
+    }
+
     /// A ruler label: "00:04", "01:12".
     static func ruler(_ seconds: TimeInterval) -> String {
         let whole = max(0, Int(seconds.rounded()))

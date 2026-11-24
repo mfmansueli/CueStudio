@@ -221,6 +221,10 @@ struct ScriptPageView: View {
             .frame(maxWidth: 210)
             .opacity(showsBarTitle ? 1 : 0)
             .accessibilityHidden(!showsBarTitle)
+            // One line in the bar at every size, like the system's titles: whole in the Large Content Viewer (and on the page).
+            .accessibilityShowsLargeContentViewer {
+                Text(script.title.isEmpty ? String(localized: "Untitled") : script.title)
+            }
             .accessibilityIdentifier("page.barTitle")
         }
         if focus != nil {

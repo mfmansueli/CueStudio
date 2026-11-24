@@ -28,6 +28,7 @@ struct TakeUpNextCard: View {
                             .foregroundStyle(Palette.ink)
                             .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
                             .truncationMode(.tail)
+                            .accessibilityIdentifier("takes.next.title")
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }

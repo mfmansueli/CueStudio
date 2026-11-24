@@ -234,7 +234,9 @@ struct FindInspirationSheet: View {
                 }
                     .id(idea.id)
                     .transition(cardTransition)
-                    .simultaneousGesture(swipe)
+                    // At the accessibility sizes the card and its actions scroll, and a drag on the card has to scroll them: the swipe would
+                    // take it (on an SE "Start with it" stayed under the screen). Another idea is its button there.
+                    .simultaneousGesture(swipe, including: typeSize.isAccessibilitySize ? .subviews : .all)
                     .accessibilityAction(named: Text("Another idea")) { another() }
             case .waiting:
                 InspirationCardSkeleton(topic: chosenTopicLabel)

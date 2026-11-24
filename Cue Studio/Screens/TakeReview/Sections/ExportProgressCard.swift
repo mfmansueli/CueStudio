@@ -63,6 +63,9 @@ struct ExportProgressCard: View {
         .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("review.export.progress")
+        // VoiceOver hears the export start and each stage, as the card shows them.
+        .onAppear { AccessibilityNotification.Announcement(String(localized: "Exporting")).post() }
+        .onChange(of: progress.stage) { AccessibilityNotification.Announcement(stage).post() }
         .task {
             for await _ in NotificationCenter.default.notifications(named: ProcessInfo.thermalStateDidChangeNotification) {
                 heat = ProcessInfo.processInfo.thermalState

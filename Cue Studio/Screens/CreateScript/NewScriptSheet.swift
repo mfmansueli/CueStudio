@@ -129,6 +129,8 @@ struct NewScriptSheet: View {
             .contentShape(shape)
         }
         .buttonStyle(.plain)
+        // Voice Control answers to the row's title alone.
+        .accessibilityInputLabels([Text(title)])
         .accessibilityIdentifier(identifier)
     }
 }

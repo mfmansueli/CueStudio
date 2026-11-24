@@ -58,6 +58,8 @@ struct UltraStarHop: View {
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+            // Decorative: `accessibilityHidden` alone doesn't reach what a keyframe animator draws, so VoiceOver gets a representation of nothing.
+            .accessibilityRepresentation { EmptyView() }
     }
 
     /// A quadratic arc that rises above the straight line between the two, leaning towards where it goes.

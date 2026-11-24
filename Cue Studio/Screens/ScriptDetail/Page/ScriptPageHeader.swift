@@ -28,6 +28,9 @@ struct ScriptPageHeader: View {
                 .foregroundStyle(Palette.ink)
                 .tint(Palette.accText)
                 .focused(focus, equals: .title)
+                // VoiceOver says what the field is, not its placeholder; Voice Control also answers to the placeholder it shows.
+                .accessibilityLabel(Text("Title"))
+                .accessibilityInputLabels([Text("Title"), Text("Untitled")])
                 .submitLabel(.next)
                 .onSubmit(onSubmitTitle)
                 .disabled(isWriting)

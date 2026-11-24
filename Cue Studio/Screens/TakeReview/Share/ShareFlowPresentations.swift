@@ -14,7 +14,15 @@ struct ShareFlowPresentations: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .onChange(of: flow.step) { old, new in if old != nil, new != nil { Haptics.selection() } }
+            .onChange(of: flow.step) { old, new in
+                guard old != nil, new != nil else { return }
+                Haptics.selection()
+                // The sheet's content changes in place: once the next step is in, VoiceOver starts on it.
+                Task {
+                    try? await Task.sleep(for: .milliseconds(300))
+                    AccessibilityNotification.ScreenChanged(nil).post()
+                }
+            }
             .cueSheet(isPresented: Binding(get: { flow.step != nil }, set: { if !$0 { flow.sheetDismissed() } })) {
                 sheetContent
                     .cueSheetChrome()

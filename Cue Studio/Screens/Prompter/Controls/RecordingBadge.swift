@@ -37,6 +37,9 @@ struct RecordingBadge: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(String(inInterfaceLanguage: LocalizedStringResource("status.recording", defaultValue: "Recording"))))
+        // The take's clock, read when VoiceOver comes to it.
+        .accessibilityValue(Text(verbatim: DurationText.recording(seconds)))
+        .accessibilityAddTraits(.updatesFrequently)
         .accessibilityIdentifier("prompter.recordingBadge")
     }
 }

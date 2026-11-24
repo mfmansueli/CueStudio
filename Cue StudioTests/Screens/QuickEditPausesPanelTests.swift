@@ -39,6 +39,7 @@ struct QuickEditPausesPanelTests {
         #expect(viewModel.clips.cleanUpApplyLabel == "Remove 4 pauses")
         // 0.96 + 0.86 + 1.36 + 0.88 s.
         #expect(viewModel.clips.cleanUpSavingLabel == "−\(TestData.decimal("4.1"))s")
+        #expect(viewModel.clips.cleanUpSavingSpokenLabel == DurationText.spokenTenths(-4.1))
         #expect(viewModel.clips.cleanUpResultLabel == "00:21.6 → 00:17.5")
     }
 

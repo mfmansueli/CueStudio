@@ -66,6 +66,21 @@ struct PanelSegmented<Value: Hashable>: View {
         .opacity(option.isEnabled ? 1 : Metrics.disabledOpacity)
         .accessibilityAddTraits(isOn ? .isSelected : [])
         .accessibilityLabel(Text(option.accessibilityLabel ?? option.label))
+        .spokenValue(of: option)
         .accessibilityIdentifier("\(identifier).\(option.key)")
+    }
+}
+
+private extension View {
+    /// A choice that is a value of what its label names ("Speed", "0.75×"): VoiceOver hears the name and then the value, and Voice
+    /// Control answers to the words on the button. Other choices are left as they are.
+    @ViewBuilder
+    func spokenValue<Value: Hashable>(of option: PanelOption<Value>) -> some View {
+        if let value = option.accessibilityValue {
+            accessibilityValue(Text(value))
+                .accessibilityInputLabels([Text(option.label), Text(option.accessibilityLabel ?? option.label)])
+        } else {
+            self
+        }
     }
 }

@@ -27,6 +27,7 @@ struct StudioAdjustBar: View {
 
     @Environment(SessionSetupService.self) private var session
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         BalancedRowsLayout(spacing: 8, minimumScale: Self.minimumScale) {
@@ -57,7 +58,7 @@ struct StudioAdjustBar: View {
         } label: {
             VStack(spacing: 3) {
                 CueIconView(adjustment.icon, size: 20)
-                Text(adjustment.title).cueFont(.caption2, weight: .semibold).lineLimit(1).minimumScaleFactor(Self.minimumScale)
+                chipName(Text(adjustment.title))
             }
         }
         .accessibilityLabel(Text(adjustment.spokenName))
@@ -72,7 +73,7 @@ struct StudioAdjustBar: View {
         } label: {
             VStack(spacing: 3) {
                 CueIconView(.mirrorText, size: 20)
-                Text("Mirror").cueFont(.caption2, weight: .semibold).lineLimit(1).minimumScaleFactor(Self.minimumScale)
+                chipName(Text("Mirror"))
             }
         }
         .accessibilityLabel(Text("Mirror text"))
@@ -94,11 +95,10 @@ struct StudioAdjustBar: View {
                                 .offset(x: 7, y: -3)
                         }
                     }
-                Text(LocalizedStringResource(
+                chipName(Text(LocalizedStringResource(
                     "studio.remote", defaultValue: "Remote",
                     comment: "Studio's bar: the short name under the Remote Control chip's icon (one short word; Settings keeps the full name)."
-                ))
-                .cueFont(.caption2, weight: .semibold).lineLimit(1).minimumScaleFactor(Self.minimumScale)
+                )))
             }
             .foregroundStyle(isRemoteConnected ? Palette.accText : Palette.ink)
         }
@@ -111,11 +111,27 @@ struct StudioAdjustBar: View {
         chipButton(isOn: false, action: onMore) {
             VStack(spacing: 3) {
                 Text("Aa").cueFont(17, weight: .semibold).frame(height: 20)
-                Text("More").cueFont(.caption2, weight: .semibold).lineLimit(1).minimumScaleFactor(Self.minimumScale)
+                chipName(Text("More"))
             }
         }
         .accessibilityLabel(Text("Display settings"))
         .accessibilityIdentifier("prompter.displayButton")
+    }
+
+    /// A chip's name, on one line, shrunk when it doesn't fit (to `minimumScale` at most: past that the bar takes two rows). At the
+    /// accessibility sizes a name that fits whole keeps its own width in every measure of the bar, so a narrower one never leaves it marked
+    /// as cut (Xcode's audit read "Remote" so on a 393 pt screen, drawn whole).
+    @ViewBuilder
+    private func chipName(_ name: Text) -> some View {
+        if typeSize.isAccessibilitySize {
+            ViewThatFits(in: .horizontal) {
+                name.fixedSize()
+                name.lineLimit(1).minimumScaleFactor(Self.minimumScale)
+            }
+            .cueFont(.caption2, weight: .semibold)
+        } else {
+            name.cueFont(.caption2, weight: .semibold).lineLimit(1).minimumScaleFactor(Self.minimumScale)
+        }
     }
 
     /// One chip: the system's Liquid Glass button, prominent and white when on (a chip is never yellow: yellow is the screen's action).
@@ -123,6 +139,9 @@ struct StudioAdjustBar: View {
     private func chipButton(isOn: Bool, action: @escaping () -> Void, @ViewBuilder label: () -> some View) -> some View {
         let content = label()
             .foregroundStyle(isOn ? Palette.chipOnInk : Palette.ink)
+            // A chip's name is a small label: it grows to the second accessibility size, more than twice its size, as the other small
+            // labels do (§53). At the third, "Remote" would shrink below what reads whole in a third of a 6.1-inch screen.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .frame(maxWidth: .infinity, minHeight: 40)
             .padding(.horizontal, -Self.labelReach)
         Group {

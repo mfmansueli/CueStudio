@@ -135,8 +135,6 @@ struct EditorPanelContainer<Fixed: View, Content: View, Footer: View>: View {
         // VoiceOver's escape (a two-finger Z) closes the panel like ✓: its changes are already on the video.
         .accessibilityAction(.escape, onApply)
         .onAppear { titleIsFocused = true }
-        // Controls grow up to AX Medium; past it the panel's content scrolls.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     /// The title and subtitle beside Reset, ◐, ▶, expand and ✓ while the title fits whole on one line there (with room for the
@@ -201,7 +199,9 @@ struct EditorPanelContainer<Fixed: View, Content: View, Footer: View>: View {
                 .font(.system(.body, weight: .bold))
                 .lineLimit(titleLines)
                 .minimumScaleFactor(titleLines == 1 ? 1 : 0.8)
-                .fixedSize(horizontal: false, vertical: true)
+                // On one line it is only beside the buttons when it fits whole there (`header`). At the accessibility sizes it keeps its own
+                // width in every measure of the row too (one at 393 pt wide offered less, and the audit took the title, drawn whole, for cut).
+                .fixedSize(horizontal: titleLines == 1 && typeSize.isAccessibilitySize, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused($titleIsFocused)
             if let subtitleChoice {
@@ -226,14 +226,18 @@ struct EditorPanelContainer<Fixed: View, Content: View, Footer: View>: View {
     /// Reset, ◐, ▶, expand, the panel's own and ✓, in that order: ✓ never moves when Reset appears.
     @ViewBuilder private var headerButtons: some View {
         if let onReset {
-            Button("Reset", action: onReset)
-                .font(.system(.subheadline, weight: .semibold))
-                .foregroundStyle(Palette.ink2)
-                .lineLimit(1)
-                .fixedSize()
-                .frame(minWidth: Metrics.hitTarget, minHeight: Metrics.hitTarget)
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("edit.panel.reset")
+            Button(action: onReset) {
+                Text("Reset")
+                    .font(.system(.subheadline, weight: .semibold))
+                    .foregroundStyle(Palette.ink2)
+                    .lineLimit(1)
+                    .fixedSize()
+                    // The word is what shows; a finger (and VoiceOver's outline) gets the 44 pt around it.
+                    .frame(minWidth: Metrics.hitTarget, minHeight: Metrics.hitTarget)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("edit.panel.reset")
         }
         if let compare { PanelCompareButton(compare: compare) }
         if let play { playButton(play) }

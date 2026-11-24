@@ -47,7 +47,9 @@ struct ReviewToolbar: ToolbarContent {
             .accessibilityIdentifier("review.bestButton")
             .disabled(isExporting)
             Button(action: onDelete) { Image(systemName: "trash") }
-                .accessibilityLabel(Text("Delete"))
+                .accessibilityLabel(Text("Delete take"))
+                // Voice Control: "Delete" is enough by voice.
+                .accessibilityInputLabels([Text("Delete"), Text("Delete take")])
                 .accessibilityIdentifier("review.deleteButton")
                 .disabled(isExporting)
         }
@@ -81,7 +83,10 @@ struct ReviewToolbar: ToolbarContent {
             .contentShape(Capsule())
         }
         .disabled(!hasChoices)
+        // The bar's title keeps to the bar past the largest standard size; held at an accessibility text size, it shows large.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityLabel(Text(placeLabel))
+        .accessibilityShowsLargeContentViewer { Text(verbatim: placeLabel) }
         .accessibilityIdentifier("review.takeLabel")
     }
 

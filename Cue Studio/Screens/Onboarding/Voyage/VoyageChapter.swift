@@ -22,6 +22,7 @@ struct VoyageChapter: View {
     @Environment(PlatformRulesService.self) private var rules
     @Environment(SkyDirector.self) private var sky
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var picked: Platform?
     @State private var pickedAt = Date.now
     @State private var firstPickedAt: Date?
@@ -67,17 +68,26 @@ struct VoyageChapter: View {
             VoyageScene(time: time, picked: picked, pickAge: age, fit: fit, onTapGalaxy: choose)
                 .ignoresSafeArea()
             VStack(alignment: .leading, spacing: 0) {
-                OnboardingHeading(
-                    label: OnboardingStep.voyage.chapterLabel, title: String(localized: "Where will you share your videos?"),
-                    subtitle: String(localized: "Cue sets the frame, the ideal length and the safe zones for that platform."),
-                    poses: ["L2", "L3", "L4"].map { pose($0, clock) }
-                )
-                .padding(.horizontal, 20)
-                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { headingBottom = $0 }
-                Spacer(minLength: 0)
-                destination(time, age: age)
-                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { chipsTop = $0 }
-                Spacer(minLength: 0).frame(height: 36)
+                if dynamicTypeSize.isAccessibilitySize {
+                    // At the accessibility text sizes the words grow with the text and scroll, the galaxies between them as on the board (the
+                    // chips pick the destination), and the button stays at the bottom, in reach.
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 0) {
+                            heading(clock)
+                            Color.clear.frame(height: Self.largeTextGalaxiesHeight)
+                            destination(time, age: age)
+                                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { chipsTop = $0 }
+                        }
+                        .padding(.bottom, 12)
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                } else {
+                    heading(clock)
+                    Spacer(minLength: 0)
+                    destination(time, age: age)
+                        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { chipsTop = $0 }
+                    Spacer(minLength: 0).frame(height: 36)
+                }
                 OnboardingPrimaryButton(
                     title: String(localized: "Continue with \(picked?.label ?? onboarding.platform.label)"),
                     disabledTitle: String(localized: "Choose a platform"), disabledStyle: .glass, isEnabled: picked != nil, shines: true,
@@ -89,6 +99,19 @@ struct VoyageChapter: View {
         }
         .onChange(of: skyClock) { _, second in sky.pose = Self.clip.pose(of: "L1", at: second) }
         .onAppear { sky.pose = Self.clip.pose(of: "L1", at: skyClock) }
+    }
+
+    /// The room the galaxies get between the heading and the chips at the accessibility text sizes (they fit it, `VoyageFit`).
+    private static let largeTextGalaxiesHeight: CGFloat = 300
+
+    private func heading(_ clock: Double) -> some View {
+        OnboardingHeading(
+            label: OnboardingStep.voyage.chapterLabel, title: String(localized: "Where will you share your videos?"),
+            subtitle: String(localized: "Cue sets the frame, the ideal length and the safe zones for that platform."),
+            poses: ["L2", "L3", "L4"].map { pose($0, clock) }
+        )
+        .padding(.horizontal, 20)
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { headingBottom = $0 }
     }
 
     /// The galaxies between the heading and the chips, 14 pt from each.
@@ -134,9 +157,11 @@ struct VoyageChapter: View {
         .accessibilityElement(children: .combine)
         .monoFont(size: 12, weight: .semibold)
         .interfaceTracking(1.2)
-        .lineLimit(1)
+        // One line of the board's 18 pt; at the accessibility text sizes as tall as its words, on up to two lines.
+        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
         .minimumScaleFactor(0.7)
-        .frame(height: 18)
+        .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
+        .frame(height: dynamicTypeSize.isAccessibilitySize ? nil : 18)
         .opacity(arrived)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: picked)
         .accessibilityIdentifier("onboarding.formatLine")
@@ -151,8 +176,9 @@ struct VoyageChapter: View {
             .monoFont(size: 10, weight: .semibold)
             .interfaceTracking(1)
             .foregroundStyle(Palette.ink2)
-            .lineLimit(1)
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
             .minimumScaleFactor(0.7)
+            .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
             .mask(alignment: .leading) { GeometryReader { Rectangle().frame(width: $0.size.width * revealed) } }
             .frame(minHeight: 14)
             .accessibilityHidden(picked == nil)

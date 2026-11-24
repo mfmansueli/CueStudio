@@ -72,6 +72,8 @@ struct VoiceOverPanel: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(isRecording ? Text("Stop recording") : Text("Record a voice-over"))
+        // Voice Control answers to the word under the button ("Record", "Stop") as well as the name.
+        .accessibilityInputLabels(isRecording ? [Text("Stop"), Text("Stop recording")] : [Text("Record"), Text("Record a voice-over")])
         .accessibilityIdentifier(isRecording ? "edit.stopVoiceOverButton" : "edit.recordVoiceOverButton")
     }
 

@@ -33,13 +33,17 @@ struct VoyageStepsSheet: View {
             }
             .padding(.top, 18)
             VStack(spacing: 2) {
-                Button("Hide guide") {
+                Button {
                     voyage.setOn(false)
                     dismiss()
+                } label: {
+                    // The words are what shows; a finger (and VoiceOver's outline) gets the 44 pt row they sit in.
+                    Text("Hide guide")
+                        .frame(minHeight: Metrics.hitTarget)
+                        .contentShape(Rectangle())
                 }
                 .cueFont(.body, weight: .semibold)
                 .foregroundStyle(Palette.ink2)
-                .frame(minHeight: Metrics.hitTarget)
                 .accessibilityIdentifier("voyage.hide")
                 Text("You can bring it back in Settings › Personalize.")
                     .cueFont(.caption)

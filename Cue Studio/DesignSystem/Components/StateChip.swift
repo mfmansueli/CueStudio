@@ -49,7 +49,7 @@ struct StateChip: View {
             .padding(.vertical, 2)
             .frame(minHeight: Metrics.stateChipHeight)
             .background(kind.fill, in: Capsule())
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }
 

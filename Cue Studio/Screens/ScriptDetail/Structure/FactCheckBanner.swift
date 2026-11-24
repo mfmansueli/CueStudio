@@ -31,6 +31,8 @@ struct FactCheckBanner: View {
                 .foregroundStyle(Palette.accText)
                 .frame(minHeight: Metrics.hitTarget)
                 .accessibilityLabel(Text("I reviewed the claims"))
+                // Voice Control answers to the words on the button.
+                .accessibilityInputLabels([Text("I checked"), Text("I reviewed the claims")])
                 .accessibilityHint(Text("Records that you reviewed this version"))
                 .accessibilityIdentifier("detail.factCheckedButton")
         }

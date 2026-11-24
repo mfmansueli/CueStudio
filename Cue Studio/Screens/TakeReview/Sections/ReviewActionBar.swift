@@ -6,7 +6,8 @@
 import SwiftUI
 
 /// Edit (or Continue, when an edit is open) · Retake · Save · Script as four glass tiles (icon over name, 54 pt high), and below, the screen's one yellow
-/// action: **Share to universe**. Save turns, while it works, and shows a green ✓ "Saved" for a moment once the video is in Photos.
+/// action: **Share to universe**. Save turns, while it works, and shows a green ✓ "Saved" for a moment once the video is in Photos. At the
+/// accessibility text sizes the tiles go two by two and grow with their names (up to two lines each).
 struct ReviewActionBar: View {
     let runningAction: TakeReviewViewModel.ExportAction?
     /// Share glows for a moment after "Ready, I'll post later": it is the next step.
@@ -23,21 +24,16 @@ struct ReviewActionBar: View {
     var onScript: (() -> Void)?
     let onShare: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var isLargeText: Bool { dynamicTypeSize.isAccessibilitySize }
+
     var body: some View {
         VStack(spacing: 14) {
-            HStack(spacing: 8) {
-                tile(editTitle, systemImage: "scissors", identifier: "review.editButton", isEnabled: onEdit != nil, action: onEdit ?? {})
-                if let onRetake {
-                    tile(String(localized: "Retake"), systemImage: "arrow.clockwise", identifier: "review.retakeButton", action: onRetake)
-                }
-                tile(
-                    justSaved ? String(localized: "Saved") : String(localized: "Save"), systemImage: "arrow.down.to.line", identifier: "review.saveButton",
-                    isRunning: runningAction == .save, isDone: justSaved, action: onSave
-                )
-                tile(
-                    String(localized: "Script"), systemImage: "doc.text", identifier: "review.scriptButton",
-                    isEnabled: onScript != nil, action: onScript ?? {}
-                )
+            if isLargeText {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) { tiles }
+            } else {
+                HStack(spacing: 8) { tiles }
             }
             Button(action: onShare) {
                 HStack(spacing: 8) {
@@ -55,6 +51,21 @@ struct ReviewActionBar: View {
             .accessibilityIdentifier("review.shareButton")
         }
         .disabled(runningAction != nil)
+    }
+
+    @ViewBuilder private var tiles: some View {
+        tile(editTitle, systemImage: "scissors", identifier: "review.editButton", isEnabled: onEdit != nil, action: onEdit ?? {})
+        if let onRetake {
+            tile(String(localized: "Retake"), systemImage: "arrow.clockwise", identifier: "review.retakeButton", action: onRetake)
+        }
+        tile(
+            justSaved ? String(localized: "Saved") : String(localized: "Save"), systemImage: "arrow.down.to.line", identifier: "review.saveButton",
+            isRunning: runningAction == .save, isDone: justSaved, action: onSave
+        )
+        tile(
+            String(localized: "Script"), systemImage: "doc.text", identifier: "review.scriptButton",
+            isEnabled: onScript != nil, action: onScript ?? {}
+        )
     }
 
     private func tile(
@@ -76,14 +87,18 @@ struct ReviewActionBar: View {
                         Image(systemName: systemImage).cueFont(17, weight: .semibold)
                     }
                 }
-                .frame(height: 20)
+                .frame(height: isLargeText ? nil : 20)
                 Text(title)
                     .cueFont(12.5, weight: .semibold)
+                    .lineLimit(isLargeText ? 2 : nil)
+                    .multilineTextAlignment(isLargeText ? .center : .leading)
                     .contentTransition(.opacity)
             }
             .foregroundStyle(Palette.ink)
             .frame(maxWidth: .infinity)
-            .frame(height: 54)
+            .padding(.vertical, isLargeText ? 8 : 0)
+            .frame(minHeight: isLargeText ? 54 : nil)
+            .frame(height: isLargeText ? nil : 54)
             .glassEffect(.regular.interactive(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .opacity(isEnabled ? 1 : 0.4)
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))

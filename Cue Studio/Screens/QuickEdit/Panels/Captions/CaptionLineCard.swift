@@ -5,7 +5,8 @@
 
 import SwiftUI
 
-/// A line in Captions: when it plays ("00:05.2 → 00:07.1 · 1.9s") and what it says, yellow while it plays. Picked, it opens for working
+/// A line in Captions: when it plays ("00:05.2 → 00:07.1 · 1.9s") and what it says, yellow while it plays (with Differentiate Without
+/// Color on, a ▶ before its time says it too; VoiceOver hears "Playing"). Picked, it opens for working
 /// line by line: the words in a field outlined in yellow (Return goes on to the next line, with the keyboard still up), ‹ 3/12 › to step
 /// between lines, Play and delete; More opens Start and End −/+ in tenths, Split, Join next, Line break (a new line where the cursor is, in
 /// the same caption) and each word's time (`WordTimingStrip`), and opens by itself on a line whose timing needs a look. A long press on any
@@ -26,6 +27,7 @@ struct CaptionLineCard: View {
     @State private var moreOverride: Bool?
     /// Where the cursor is in the field: Line break goes there.
     @State private var cursor: TextSelection?
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 
     /// Open by itself on a line whose timing needs a look or with a suggested word to review.
     private var showsMore: Bool {
@@ -75,6 +77,7 @@ struct CaptionLineCard: View {
         }
         .accessibilityElement(children: isSelected && isPicked == nil ? .contain : .combine)
         .accessibilityAddTraits(isSelected || isPicked == true ? .isSelected : .isButton)
+        .accessibilityValue(isActive ? Text("Playing") : Text(verbatim: ""))
         .accessibilityIdentifier("edit.captionLine.\(index)")
     }
 
@@ -85,6 +88,12 @@ struct CaptionLineCard: View {
 
     private var header: some View {
         HStack(spacing: 8) {
+            // The line under the playhead is the header's yellow; with Differentiate Without Color on, a ▶ says it too.
+            if isActive, differentiateWithoutColor {
+                Image(systemName: "play.fill")
+                    .imageScale(.small)
+                    .accessibilityHidden(true)
+            }
             // The arrow follows the reading ("←" in Arabic).
             Text(String(
                 localized: "\(DurationText.editor(line.start)) → \(DurationText.editor(line.end))",

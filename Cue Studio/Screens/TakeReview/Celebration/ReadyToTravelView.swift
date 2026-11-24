@@ -14,65 +14,115 @@ struct ReadyToTravelView: View {
     let onClose: () -> Void
 
     @Environment(ReferralService.self) private var referral
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var invites: ReferralTelemetryEvent.Place?
     @State private var paywall: PaywallContext?
 
     var body: some View {
-        VStack(spacing: 0) {
-            topBar
-            poster
-                .padding(.top, 18)
-            Text("Ready to travel.")
-                .cueFont(36, weight: .bold)
-                .foregroundStyle(Palette.ink)
-                .padding(.top, 24)
-                .accessibilityAddTraits(.isHeader)
-            Text(video.take.scriptTitle)
-                .cueFont(19)
-                .foregroundStyle(Palette.ink2)
-                .multilineTextAlignment(.center)
-                .padding(.top, 6)
-                .padding(.horizontal, 24)
-            Text(detailLine)
-                .hudFont()
-                .interfaceTracking(1)
-                .foregroundStyle(Palette.ink2)
-                .padding(.top, 8)
-            Spacer(minLength: 12)
-            if let reason = video.missingCaptions {
-                missingCaptions(reason).padding(.horizontal, 16).padding(.bottom, 10)
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                largeTextLayout
+            } else {
+                VStack(spacing: 0) {
+                    topBar
+                    poster
+                        .padding(.top, 18)
+                    words
+                    Spacer(minLength: 12)
+                    notices
+                    exportsCard(left: review.exportsLeft).padding(.horizontal, 16)
+                    invite
+                    buttons
+                        .padding(.horizontal, 16)
+                        .padding(.top, 14)
+                        .padding(.bottom, 8)
+                }
             }
-            if let fallback = video.fontFallback {
-                systemFont(fallback).padding(.horizontal, 16).padding(.bottom, 10)
-            }
-            // An export from here failed (Save, the queue's file): the card with Try again stays on this cover, where it was asked for.
-            if let failure = review.exportFailure {
-                ExportFailedCard(
-                    failure: failure, onRetry: { Task { await review.retryFailedExport() } }, onClose: review.dismissExportFailure
-                )
-                .padding(.horizontal, 16)
-                .padding(.bottom, 10)
-            }
-            // Save video with Photos refused: the way to turn it on, here where it was asked (the review under this cover has the same card).
-            if review.photosDenied {
-                PhotosDeniedCard { review.photosDenied = false }
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 10)
-            }
-            exportsCard(left: review.exportsLeft).padding(.horizontal, 16)
-            invite
-            buttons
-                .padding(.horizontal, 16)
-                .padding(.top, 14)
-                .padding(.bottom, 8)
         }
         .skyBackground(wash: BgWash.share)
         .accessibilityElement(children: .contain)
-        // A scene with its words placed in it: the text grows up to the first accessibility size.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityIdentifier("ready.sheet")
+        // VoiceOver's escape closes it, as ✕ does.
+        .accessibilityAction(.escape, onClose)
         .cueSheet(item: $invites) { InviteFriendsSheet(place: $0) }
         .cueFullScreenCover(item: $paywall) { PaywallView(context: $0) }
+    }
+
+    /// At the accessibility text sizes the words grow with the text and scroll between the top bar and the two buttons, which stay in reach;
+    /// the poster is smaller, to leave the words the room.
+    private var largeTextLayout: some View {
+        VStack(spacing: 0) {
+            topBar
+            ScrollView {
+                VStack(spacing: 0) {
+                    poster
+                        .frame(maxHeight: Self.largeTextPosterHeight)
+                        .padding(.top, 18)
+                    words
+                        .padding(.bottom, 16)
+                    notices
+                    exportsCard(left: review.exportsLeft).padding(.horizontal, 16)
+                    invite
+                }
+                .padding(.bottom, 8)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .accessibilityIdentifier("ready.scroll")
+            buttons
+                .padding(.horizontal, 16)
+                .padding(.top, 10)
+                .padding(.bottom, 8)
+        }
+    }
+
+    private static let largeTextPosterHeight: CGFloat = 240
+
+    /// "Ready to travel.", the script's title and the line under it.
+    @ViewBuilder private var words: some View {
+        Text("Ready to travel.")
+            .cueFont(36, weight: .bold)
+            .foregroundStyle(Palette.ink)
+            .multilineTextAlignment(dynamicTypeSize.isAccessibilitySize ? .center : .leading)
+            .padding(.top, 24)
+            .accessibilityAddTraits(.isHeader)
+        Text(video.take.scriptTitle)
+            .cueFont(19)
+            .foregroundStyle(Palette.ink2)
+            .multilineTextAlignment(.center)
+            .padding(.top, 6)
+            .padding(.horizontal, 24)
+        Text(detailLine)
+            .hudFont()
+            .interfaceTracking(1)
+            .foregroundStyle(Palette.ink2)
+            .multilineTextAlignment(dynamicTypeSize.isAccessibilitySize ? .center : .leading)
+            .padding(.horizontal, dynamicTypeSize.isAccessibilitySize ? 24 : 0)
+            .padding(.top, 8)
+    }
+
+    /// What the video holds that the creator should know (no captions, the system font), and an export from here that failed or that
+    /// Photos refused.
+    @ViewBuilder private var notices: some View {
+        if let reason = video.missingCaptions {
+            missingCaptions(reason).padding(.horizontal, 16).padding(.bottom, 10)
+        }
+        if let fallback = video.fontFallback {
+            systemFont(fallback).padding(.horizontal, 16).padding(.bottom, 10)
+        }
+        // An export from here failed (Save, the queue's file): the card with Try again stays on this cover, where it was asked for.
+        if let failure = review.exportFailure {
+            ExportFailedCard(
+                failure: failure, onRetry: { Task { await review.retryFailedExport() } }, onClose: review.dismissExportFailure
+            )
+            .padding(.horizontal, 16)
+            .padding(.bottom, 10)
+        }
+        // Save video with Photos refused: the way to turn it on, here where it was asked (the review under this cover has the same card).
+        if review.photosDenied {
+            PhotosDeniedCard { review.photosDenied = false }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 10)
+        }
     }
 
     /// One free export left, or none: the invite (with Cue Pro first at none). Before this iPhone's first export: a friend's code.
@@ -112,6 +162,10 @@ struct ReadyToTravelView: View {
                 .hudFont()
                 .interfaceTracking(1.5)
                 .foregroundStyle(Palette.successText)
+                // At the accessibility text sizes it wraps between the two buttons instead of running under them.
+                .multilineTextAlignment(dynamicTypeSize.isAccessibilitySize ? .center : .leading)
+                .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
+                .padding(.horizontal, dynamicTypeSize.isAccessibilitySize ? 48 : 0)
             HStack {
                 Button(action: onClose) { Image(systemName: "xmark") }
                     .buttonStyle(.cueIcon(.glass, diameter: 40))
@@ -216,17 +270,34 @@ struct ReadyToTravelView: View {
         case .last: Palette.accText
         case .exhausted: Palette.warnText
         }
-        return HStack {
-            // "FREE EXPORTS · 0 OF 3 LEFT · EXPORT WITH PRO" where it fits, the state alone where it doesn't: never a cut word (owner,
-            // 02/11/2026).
-            ViewThatFits(in: .horizontal) {
-                exportsLabel(label.text, tint: tint, named: left != nil)
-                exportsLabel(label.text, tint: tint, named: false)
-            }
-            .animation(.easeOut(duration: 0.25), value: label.tone)
-            Spacer(minLength: 8)
-            if let left {
-                FreeExportBars(left: left, total: total, width: 22, height: 7, spacing: 5)
+        return Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                // At the accessibility text sizes the state wraps (no line holds it), and the bars go under it.
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(label.text)
+                        .hudFont()
+                        .interfaceTracking(1)
+                        .foregroundStyle(tint)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let left {
+                        FreeExportBars(left: left, total: total, width: 22, height: 7, spacing: 5)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack {
+                    // "FREE EXPORTS · 0 OF 3 LEFT · EXPORT WITH PRO" where it fits, the state alone where it doesn't: never a cut word (owner,
+                    // 02/11/2026).
+                    ViewThatFits(in: .horizontal) {
+                        exportsLabel(label.text, tint: tint, named: left != nil)
+                        exportsLabel(label.text, tint: tint, named: false)
+                    }
+                    .animation(.easeOut(duration: 0.25), value: label.tone)
+                    Spacer(minLength: 8)
+                    if let left {
+                        FreeExportBars(left: left, total: total, width: 22, height: 7, spacing: 5)
+                    }
+                }
             }
         }
         .padding(18)

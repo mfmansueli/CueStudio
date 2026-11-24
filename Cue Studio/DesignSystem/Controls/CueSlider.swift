@@ -115,7 +115,7 @@ struct CueSlider: View {
                     Text(maxCaption ?? "")
                 }
                 .hudFont()
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .foregroundStyle(Palette.ink2)
                 .textCase(.uppercase)
             }
@@ -138,7 +138,7 @@ struct CueSlider: View {
         HStack(spacing: 10) {
             Text(label)
                 .hudFont()
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .textCase(.uppercase)
                 .foregroundStyle(Palette.ink2)
             track.frame(width: 110)
@@ -160,7 +160,7 @@ struct CueSlider: View {
                     if style == .compact {
                         SteadyValueText(text: valueText, samples: valueSamples)
                             .hudFont()
-                            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                             .foregroundStyle(isHeld ? Palette.ink : Palette.accText)
                     } else {
                         SteadyValueText(text: valueText, samples: valueSamples)

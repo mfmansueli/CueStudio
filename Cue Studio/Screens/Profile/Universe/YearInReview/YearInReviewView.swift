@@ -83,6 +83,8 @@ struct YearInReviewView: View {
         // A scene with its words placed in it: the text grows up to the first accessibility size.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityIdentifier("yearInReview.screen")
+        // VoiceOver's escape closes it, as ✕ does.
+        .accessibilityAction(.escape, close)
     }
 
     // MARK: - Pieces

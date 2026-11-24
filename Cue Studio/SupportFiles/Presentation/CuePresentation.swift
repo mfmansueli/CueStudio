@@ -17,10 +17,13 @@ import SwiftUI
 /// setting them inside the presentation does. They are the objects the screen would inherit, so the iPhone and the iPad see no
 /// difference. Reproduced in a 30-line app (an `@Observable` model set with `.environment` on the root; a sheet whose view reads it
 /// and has `.sheet` or `.alert`), kept for a report to Apple.
+///
+/// A full-screen cover also closes with VoiceOver's escape, unless the screen decides (`CoverEscape`, `ScreenEscape`).
 struct CuePresentation<Presented: View>: ViewModifier {
     let style: CuePresentationStyle
     @Binding var isPresented: Bool
     let onDismiss: (() -> Void)?
+    var escape: CoverEscape = .dismisses
     let presented: () -> Presented
 
     @Environment(\.appServices) private var services
@@ -31,7 +34,12 @@ struct CuePresentation<Presented: View>: ViewModifier {
         case .sheet:
             content.sheet(isPresented: $isPresented, onDismiss: onDismiss) { handedOn }
         case .fullScreenCover:
-            content.fullScreenCover(isPresented: $isPresented, onDismiss: onDismiss) { handedOn }
+            content.fullScreenCover(isPresented: $isPresented, onDismiss: onDismiss) {
+                switch escape {
+                case .dismisses: handedOn.screenEscape { isPresented = false }
+                case .screenDecides: handedOn
+                }
+            }
         case .popover(let anchor, let edge):
             content.popover(isPresented: $isPresented, attachmentAnchor: anchor, arrowEdge: edge) { handedOn }
         }
@@ -50,11 +58,13 @@ extension View {
         modifier(CuePresentation(style: .sheet, isPresented: isPresented, onDismiss: onDismiss, presented: content))
     }
 
-    /// `fullScreenCover(isPresented:onDismiss:content:)`, with the app's services handed on (`CuePresentation`).
+    /// `fullScreenCover(isPresented:onDismiss:content:)`, with the app's services handed on (`CuePresentation`); VoiceOver's escape closes it
+    /// unless `escape` says the screen decides.
     func cueFullScreenCover<Content: View>(
-        isPresented: Binding<Bool>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping () -> Content
+        isPresented: Binding<Bool>, onDismiss: (() -> Void)? = nil, escape: CoverEscape = .dismisses,
+        @ViewBuilder content: @escaping () -> Content
     ) -> some View {
-        modifier(CuePresentation(style: .fullScreenCover, isPresented: isPresented, onDismiss: onDismiss, presented: content))
+        modifier(CuePresentation(style: .fullScreenCover, isPresented: isPresented, onDismiss: onDismiss, escape: escape, presented: content))
     }
 
     /// `popover(isPresented:attachmentAnchor:arrowEdge:content:)`, with the app's services handed on (`CuePresentation`).

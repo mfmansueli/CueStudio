@@ -61,13 +61,17 @@ struct PickBestTakeView: View {
         .task { await play() }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("pick.sheet")
+        // VoiceOver's escape closes it, as ✕ does.
+        .accessibilityAction(.escape, onClose)
     }
 
     // MARK: - Parts
 
     private func carousel(cardWidth: CGFloat, screenWidth: CGFloat) -> some View {
         ScrollView(.horizontal) {
-            LazyHStack(spacing: 14) {
+            // Every card built at once (a video's takes are a handful): a lazy stack built the suggested one only once `play()` had scrolled
+            // to it, past the first screen on an iPad, and VoiceOver never got it, its badge or its Watch (iPad Pro 11", 24/11/2026).
+            HStack(spacing: 14) {
                 ForEach(proposal.takes) { take in
                     card(take, width: cardWidth)
                         .id(take.id)

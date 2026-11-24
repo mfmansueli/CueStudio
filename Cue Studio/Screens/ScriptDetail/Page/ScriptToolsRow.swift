@@ -65,6 +65,8 @@ struct ScriptToolsRow: View {
         .toggleStyle(.button)
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Show cues"))
+        // Voice Control answers to the word on the pill.
+        .accessibilityInputLabels([Text("Cues"), Text("Show cues")])
         .accessibilityIdentifier("page.cuesToggle")
     }
 

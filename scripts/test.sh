@@ -79,6 +79,13 @@ while [ $# -gt 0 ]; do
 done
 
 destination="$SIMULATOR_DESTINATION"
+# Opt-in UI classes that run in the Simulator as well as on the iPhone (`only` and `device-ui`) turn their own flag on, as `device` does.
+for id in ${ids[@]+"${ids[@]}"}; do
+    case "$id" in
+        # Differentiate Without Color: each state as Cue looks by default and with the setting on (tools/contrast/color_cues.py).
+        *ColorCuesDeviceUITests*) export TEST_RUNNER_CUE_DWC_UI=1 ;;
+    esac
+done
 # The UI tests take turns on one simulator otherwise (~113 min); two clones measured 1.5–2.5× faster on an 8-core M3 with 16 GB.
 case "$mode" in ui | full) workers="${workers:-2}" ;; esac
 plan=(-testPlan Full)

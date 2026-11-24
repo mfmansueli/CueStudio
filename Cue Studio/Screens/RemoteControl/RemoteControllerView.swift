@@ -38,16 +38,21 @@ struct RemoteControllerView: View {
         .onDisappear {
             ScreenAwake.shared.release("remote")
         }
+        // VoiceOver's escape does what ✕ does.
+        .screenEscape(perform: close)
+    }
+
+    /// ✕: the link to the teleprompter ends, and the remote goes.
+    private func close() {
+        remote.disconnect()
+        dismiss()
     }
 
     // MARK: - Sections
 
     private var header: some View {
         HStack {
-            Button {
-                remote.disconnect()
-                dismiss()
-            } label: {
+            Button(action: close) {
                 Image(systemName: "xmark")
             }
             .buttonStyle(.cueIcon(.surface, diameter: 40))

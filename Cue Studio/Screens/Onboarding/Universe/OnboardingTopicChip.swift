@@ -8,7 +8,7 @@ import SwiftUI
 /// A topic on 1.2: a quiet glass chip, 32 pt tall, 12.5 pt semibold, with an empty bar before its name (3 × 14 pt, never a dot). Picked,
 /// the bar fills with its world's colour (popping in with a spring), the chip takes a tint and an edge of that colour and its name turns
 /// bright; an oval of the colour crosses it once, clipped by its own radius. The bar is there picked or not, so a pick never moves the
-/// chips around it.
+/// chips around it. With Differentiate Without Color on, a ✓ takes the picked bar's place, in a slot as wide picked or not.
 struct OnboardingTopicChip: View {
     let title: String
     /// The colour of the world it became, when picked.
@@ -21,13 +21,28 @@ struct OnboardingTopicChip: View {
     let action: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var isLargeText: Bool { dynamicTypeSize.isAccessibilitySize }
 
     private var isPicked: Bool { color != nil }
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 7) {
-                bar
+                if differentiateWithoutColor {
+                    ZStack {
+                        if isPicked {
+                            Image(systemName: "checkmark").cueFont(10, weight: .bold)
+                        } else {
+                            bar
+                        }
+                    }
+                    .frame(width: 11)
+                } else {
+                    bar
+                }
                 Text(title)
             }
             // 32 pt tall, 12.5 pt (09 §14b); the 44 pt target is the chip with 6 pt above and below, which the rows overlap.
@@ -35,7 +50,10 @@ struct OnboardingTopicChip: View {
             .foregroundStyle(isPicked ? Palette.ink : Palette.ink2)
             .padding(.leading, 10)
             .padding(.trailing, 12)
-            .frame(height: 32)
+            // At the accessibility text sizes as tall as its name needs, at least the board's 32 pt.
+            .padding(.vertical, isLargeText ? 5 : 0)
+            .frame(minHeight: isLargeText ? 32 : nil)
+            .frame(height: isLargeText ? nil : 32)
             .background { Capsule().fill(Palette.fill) }
             .background { Capsule().fill((color ?? .clear).opacity(0.22)) }
             .overlay { Capsule().strokeBorder(color.map { $0.opacity(0.7) } ?? Palette.glassBorder, lineWidth: isPicked ? 1 : 0.75) }

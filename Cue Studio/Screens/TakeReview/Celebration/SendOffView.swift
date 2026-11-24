@@ -9,7 +9,9 @@ import SwiftUI
 /// the universe; each planet lights and grows by one ("+1"), and a new small star lights beside YOU. The text and the buttons are there from the first
 /// frame, as on the board. The scene is the board's 390 × 844 frame, scaled to the screen (`SendOffLayout`, `SendOffScript`). Under Reduce Motion it
 /// simply arrives. It is the only celebration of a post (D4, owner 09/11/2026): the creator's first one says "FIRST VIDEO · FIRST STAR", and the
-/// milestone icon the post opened rises in the card's place once the stars have landed (`SendOffIconRow`).
+/// milestone icon the post opened rises in the card's place once the stars have landed (`SendOffIconRow`). At the accessibility text sizes it
+/// is the story's end standing still: the universe with its new stars, then the words and the icon's row growing with the text and scrolling,
+/// and the buttons at the bottom, in reach.
 struct SendOffView: View {
     let video: ExportedVideo
     let networks: [ShareDestination]
@@ -28,6 +30,7 @@ struct SendOffView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.sendOffFrozenAt) private var frozenAt
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Read here, inside the cover: "Use it" turns into "In use" as the icon changes, with the send-off on screen.
     @Environment(AppIconService.self) private var appIcon: AppIconService?
     @State private var start = Date.now
@@ -41,6 +44,21 @@ struct SendOffView: View {
     }
 
     var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                largeTextLayout
+            } else {
+                scene
+            }
+        }
+        .task { await play() }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("sendoff.sheet")
+        // VoiceOver's escape is Done (the milestone it told counts as told).
+        .accessibilityAction(.escape, onDone)
+    }
+
+    private var scene: some View {
         GeometryReader { proxy in
             let fit = min(proxy.size.width / SendOffLayout.board.width, proxy.size.height / SendOffLayout.board.height)
             TimelineView(.animation(
@@ -61,19 +79,55 @@ struct SendOffView: View {
         }
         .ignoresSafeArea()
         .skyBackground(wash: BgWash.sendOff)
-        .task { await play() }
-        .accessibilityElement(children: .contain)
-        // A scene with its words placed in it: the text grows up to the first accessibility size.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .accessibilityIdentifier("sendoff.sheet")
     }
+
+    // MARK: - Standing still (accessibility text sizes)
+
+    /// The universe as the story leaves it (its middle band, a little smaller), the words and the icon's row under it, scrolling; the buttons
+    /// one above the other at the bottom.
+    private var largeTextLayout: some View {
+        let scale = Self.largeTextMapScale
+        return VStack(spacing: 0) {
+            ScrollView {
+                VStack(spacing: 18) {
+                    SendOffMap(networks: networks, counts: counts, time: SendOffScript.end(networks: networks.count) + 1)
+                        .scaleEffect(scale)
+                        .frame(minWidth: 0, maxWidth: .infinity)
+                        .frame(height: Self.largeTextMapHeight)
+                        .clipped()
+                        .accessibilityHidden(true)
+                    if let icon = moment.icon, let milestone = moment.milestone {
+                        SendOffIconRow(
+                            icon: icon, milestone: milestone, isInUse: appIcon?.current == icon, isAvailable: iconAvailable, onUse: onUseIcon
+                        )
+                        .padding(.horizontal, 16)
+                    }
+                    texts(width: nil)
+                }
+                .padding(.bottom, 12)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            VStack(spacing: 10) {
+                shareAgainButton
+                doneButton
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 10)
+            .padding(.bottom, 8)
+        }
+        .skyBackground(wash: BgWash.sendOff)
+    }
+
+    /// The map's middle (YOU, the orbits and the planets) drawn at this scale, in this much height.
+    private static let largeTextMapScale: CGFloat = 0.9
+    private static let largeTextMapHeight: CGFloat = 270
 
     /// Everything of the board, placed as the board places it.
     private func board(time: Double) -> some View {
         ZStack(alignment: .topLeading) {
             SendOffMap(networks: networks, counts: counts, time: time)
             card(time: time)
-            texts.offset(y: SendOffLayout.textsTop)
+            texts(width: SendOffLayout.board.width - 48).offset(y: SendOffLayout.textsTop)
             VStack(spacing: 0) {
                 Spacer()
                 buttons.padding(.bottom, SendOffLayout.buttonsBottom)
@@ -119,7 +173,8 @@ struct SendOffView: View {
 
     // MARK: - Words
 
-    private var texts: some View {
+    /// The headline, "On its way.", the details and the link to the universe, `width` wide (the board's) or as wide as the screen gives.
+    private func texts(width: CGFloat?) -> some View {
         VStack(spacing: 8) {
             Text(moment.isFirstStar ? String(localized: "FIRST VIDEO · FIRST STAR") : headline)
                 .monoFont(size: 11, weight: .semibold)
@@ -148,7 +203,7 @@ struct SendOffView: View {
             .padding(.top, -6)
             .accessibilityIdentifier("sendoff.universeLink")
         }
-        .frame(width: SendOffLayout.board.width - 48)
+        .frame(width: width)
         .padding(.horizontal, 24)
     }
 
@@ -174,14 +229,22 @@ struct SendOffView: View {
 
     private var buttons: some View {
         HStack(spacing: 10) {
-            Button(action: onShareAgain) { Text("Share again") }
-                .buttonStyle(.cueSecondary(.large))
-                .accessibilityIdentifier("sendoff.shareAgain")
-            Button(action: onDone) { Text("Done") }
-                .buttonStyle(.cuePrimary(.large))
-                .accessibilityIdentifier("sendoff.done")
+            shareAgainButton
+            doneButton
         }
         .padding(.horizontal, 16)
+    }
+
+    private var shareAgainButton: some View {
+        Button(action: onShareAgain) { Text("Share again") }
+            .buttonStyle(.cueSecondary(.large))
+            .accessibilityIdentifier("sendoff.shareAgain")
+    }
+
+    private var doneButton: some View {
+        Button(action: onDone) { Text("Done") }
+            .buttonStyle(.cuePrimary(.large))
+            .accessibilityIdentifier("sendoff.done")
     }
 
     // MARK: - Haptics
@@ -190,7 +253,8 @@ struct SendOffView: View {
     /// landing, and a `.soft` one as the milestone's icon rises.
     private func play() async {
         let end = SendOffScript.end(networks: networks.count)
-        guard !reduceMotion, frozenAt == nil else {
+        // Standing still at the accessibility text sizes: nothing lands, so the hand feels nothing.
+        guard !reduceMotion, frozenAt == nil, !dynamicTypeSize.isAccessibilitySize else {
             showsIconRow = (frozenAt ?? end) >= end
             return
         }

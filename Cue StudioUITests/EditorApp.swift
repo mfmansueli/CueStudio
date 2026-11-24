@@ -36,6 +36,11 @@ enum EditorApp {
         XCTAssertTrue(row.exists(within: 5))
         row.tap()
         let edit = app.buttons["review.editButton"]
+        // At the accessibility text sizes the review's controls grow and scroll (`review.controls`, DESIGN_PROJECT §53): at the largest
+        // one Edit, in their lazy 2 × 2 grid, starts below the fold and is only drawn once they scroll to it.
+        let controls = app.element("review.controls")
+        XCTAssertTrue(waitUntil(5) { edit.exists || controls.exists }, "No review")
+        if controls.exists { app.scroll(to: edit, in: controls) }
         XCTAssertTrue(edit.exists(within: 5))
         edit.tap()
         waitUntilReady(app)

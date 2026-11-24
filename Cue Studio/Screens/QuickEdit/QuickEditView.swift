@@ -92,6 +92,10 @@ struct QuickEditView: View {
                     )
                 }
         }
+        // VoiceOver's escape goes back a step: full screen, a panel, an item's tools, then Back (`QuickEditViewModel.escape`).
+        .screenEscape {
+            if let left = viewModel.escape() { onClose(left) }
+        }
         .environment(\.brandColors, viewModel.edit.brandKit?.colors ?? [])
         // The iPad menu bar's Video menu (`CueCommands`): it asks `acceptsEditorKeys` before each key.
         .focusedSceneValue(viewModel)
@@ -213,7 +217,7 @@ struct QuickEditView: View {
         .cueSheet(isPresented: Bindable(viewModel.look).showsPasteLook) {
             PasteLookSheet(viewModel: viewModel)
         }
-        .cueFullScreenCover(item: Bindable(viewModel.cover).coverStudio) { studio in
+        .cueFullScreenCover(item: Bindable(viewModel.cover).coverStudio, escape: .screenDecides) { studio in
             CoverStudioView(
                 viewModel: studio, frameRate: Double(viewModel.take.frameRate.rawValue),
                 onDone: { viewModel.cover.finishCoverStudio($0) }, onCancel: { viewModel.cover.cancelCoverStudio($0) }

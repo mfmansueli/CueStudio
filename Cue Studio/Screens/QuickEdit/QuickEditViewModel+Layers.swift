@@ -159,9 +159,9 @@ extension QuickEditViewModel {
         }
     }
 
-    /// Starts or Ends −/+: the picked text (or photo or video) a tenth earlier or later.
+    /// Starts or Ends −/+: the picked text, photo or video, music or voice-over a tenth earlier or later.
     func nudgeLayerEdge(_ edge: LayerEdge, by seconds: TimeInterval) {
-        guard let bar = selectedLayer, bar.kind == .text || bar.kind == .media else { return }
+        guard let bar = selectedLayer, [.text, .media, .music, .voiceOver].contains(bar.kind) else { return }
         resizeBar(bar, edge: edge, to: (edge == .start ? bar.span.start : bar.span.end) + seconds)
     }
 }
