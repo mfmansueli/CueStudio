@@ -134,6 +134,8 @@ struct CaptionsPanel: View {
         }
         .accessibilityLabel(Text("Spoken language"))
         .accessibilityValue(Text(viewModel.captions.captionLanguageLabel))
+        // Voice Control answers to the language the chip shows.
+        .accessibilityInputLabels([Text(verbatim: viewModel.captions.captionLanguageLabel), Text("Spoken language")])
     }
 
     private var translationChip: some View {
@@ -167,6 +169,8 @@ struct CaptionsPanel: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(returns ? Text("Back to Caption style") : Text("Style"))
+        // Voice Control answers to the word on the button.
+        .accessibilityInputLabels(returns ? [Text("Style"), Text("Back to Caption style")] : [Text("Style")])
         .accessibilityIdentifier("edit.captionsStyleButton")
     }
 

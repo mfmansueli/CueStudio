@@ -164,6 +164,8 @@ struct EditorDoneSheet<Options: View>: View {
             .contentShape(shape)
         }
         .buttonStyle(.plain)
+        // Voice Control answers to the answer's title alone.
+        .accessibilityInputLabels([Text(title)])
         .accessibilityIdentifier("edit.done.\(outcome.rawValue)")
     }
 

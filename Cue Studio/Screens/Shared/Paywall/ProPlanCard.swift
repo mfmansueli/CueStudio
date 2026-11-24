@@ -76,6 +76,8 @@ struct ProPlanCard: View {
         }
         .buttonStyle(.cuePressCard)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+        // Voice Control answers to the plan's name alone.
+        .accessibilityInputLabels([Text(plan == .annual ? String(localized: "Yearly") : plan.label)])
         .accessibilityIdentifier("paywall.plan.\(plan.rawValue)")
     }
 }

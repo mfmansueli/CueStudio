@@ -558,6 +558,8 @@ struct ScriptsDock: View {
         .overlay { chipLight(platformFlip, platform.glow) }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Platform, \(platform.label)"))
+        // Voice Control answers to what the chip shows ("TikTok", "For TikTok").
+        .accessibilityInputLabels([Text(verbatim: platform.label), Text("For \(platform.label)")])
         .accessibilityIdentifier("ideaCard.platformChip")
     }
 
@@ -574,6 +576,10 @@ struct ScriptsDock: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Format, \(isAuto ? String(localized: "Auto") : ideaDraft.formatChoice.title)"))
+        // Voice Control answers to what the chip shows ("Format", or the format's name).
+        .accessibilityInputLabels(isAuto
+            ? [Text(verbatim: FormatChoice.formatLabel)]
+            : [Text(verbatim: ideaDraft.formatChoice.title), Text(verbatim: FormatChoice.formatLabel)])
         .accessibilityShowsLargeContentViewer {
             Image(systemName: Self.formatSymbol)
             Text(isAuto ? FormatChoice.formatLabel : ideaDraft.formatChoice.title)
