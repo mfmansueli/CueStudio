@@ -51,5 +51,7 @@ struct UltraChipSparks: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+        // Decorative: `accessibilityHidden` alone doesn't reach what a keyframe animator draws, so VoiceOver gets a representation of nothing.
+        .accessibilityRepresentation { EmptyView() }
     }
 }
