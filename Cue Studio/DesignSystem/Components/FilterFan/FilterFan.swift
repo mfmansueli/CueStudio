@@ -83,7 +83,7 @@ struct FilterFan<Option: Hashable, Chip: View, Leading: View>: View {
         // Folded, nothing to scroll to: the open row's width stays, so a fold that starts scrolled never jumps.
         .scrollDisabled(!plan.isOpen)
         .scrollPosition($scroll)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: { frame in
             if rowWidth > 0, frame.width != rowWidth { state.isOpen = false }
             if rowWidth != frame.width { rowWidth = frame.width }

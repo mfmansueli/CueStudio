@@ -135,8 +135,6 @@ struct EditorPanelContainer<Fixed: View, Content: View, Footer: View>: View {
         // VoiceOver's escape (a two-finger Z) closes the panel like ✓: its changes are already on the video.
         .accessibilityAction(.escape, onApply)
         .onAppear { titleIsFocused = true }
-        // Controls grow up to AX Medium; past it the panel's content scrolls.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     /// The title and subtitle beside Reset, ◐, ▶, expand and ✓ while the title fits whole on one line there (with room for the

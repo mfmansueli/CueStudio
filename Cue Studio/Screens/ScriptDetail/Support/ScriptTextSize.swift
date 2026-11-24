@@ -17,9 +17,9 @@ nonisolated enum ScriptTextSize: Int, CaseIterable, Identifiable, Sendable {
     /// Points at the default Dynamic Type size, on a board-wide iPhone.
     var points: Double { Double(rawValue) }
 
-    /// The text size the page draws for `dynamicTypeSize`: grown as the body text grows, up to the second accessibility size (past it a
-    /// line holds two or three words and editing stops working), and following the iPhone's width (`ScreenProportion`).
+    /// The text size the page draws for `dynamicTypeSize`: grown as the body text grows, up to the third accessibility size (the app's own
+    /// limit, `RootView`: Medium is then 45 pt, more than twice its 19), and following the iPhone's width (`ScreenProportion`).
     @MainActor func points(for dynamicTypeSize: DynamicTypeSize) -> Double {
-        InterfaceType.size(points, relativeTo: .body, for: min(dynamicTypeSize, .accessibility2), proportion: ScreenProportion.current)
+        InterfaceType.size(points, relativeTo: .body, for: min(dynamicTypeSize, .accessibility3), proportion: ScreenProportion.current)
     }
 }

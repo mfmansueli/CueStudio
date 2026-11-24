@@ -32,7 +32,7 @@ struct RecPill: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .accessibilityLabel(Text("Record"))
         .accessibilityIdentifier(accessibilityIdentifier ?? "recPill")
     }
