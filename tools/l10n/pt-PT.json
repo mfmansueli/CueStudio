@@ -2588,6 +2588,10 @@
         "pt": "Exportando seu vídeo",
         "pt-PT": "A exportar o seu vídeo"
       },
+      "External camera": {
+        "pt": "Câmera externa",
+        "pt-PT": "Câmara externa"
+      },
       "Extracting the sound…": {
         "pt": "Extraindo o som…",
         "pt-PT": "A extrair o som…"
@@ -4215,8 +4219,8 @@
         "pt-PT": "Ainda sem guiões de %@"
       },
       "No %@ · Using %@": {
-        "pt": "Sem %1$@ · Usando %2$@",
-        "pt-PT": "Sem %1$@ · A usar %2$@"
+        "pt": "%1$@ indisponível · Usando %2$@",
+        "pt-PT": "%1$@ indisponível · A usar %2$@"
       },
       "No Cue mark on screen recordings · exported videos never have one": {
         "pt": "Sem a marca do Cue em gravações de tela · vídeos exportados nunca têm",
@@ -6477,6 +6481,10 @@
       "Teach a quick everyday look, step by step.": {
         "pt": "Ensine um visual rápido do dia a dia, passo a passo.",
         "pt-PT": "Ensine um look rápido do dia a dia, passo a passo."
+      },
+      "Teaches how you talk. Never reused for stories, opinions or results.": {
+        "pt": "Ensina como você fala. Nunca é reaproveitado para histórias, opiniões ou resultados.",
+        "pt-PT": "Ensina como fala. Nunca é reaproveitado para histórias, opiniões ou resultados."
       },
       "Teaches how you talk. Never reused for stories, opinions or results. Never sent to Ultra AI.": {
         "pt": "Ensina como você fala. Nunca é reaproveitado para histórias, opiniões ou resultados. Nunca vai para o Ultra AI.",

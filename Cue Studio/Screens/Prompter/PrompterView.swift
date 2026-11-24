@@ -141,7 +141,7 @@ struct PrompterView: View {
             viewModel.cameraInterruptionChanged()
         }
         // What Aa (or any sheet) changed in the prompter is kept as Settings keeps it, as soon as the sheet closes.
-        .sheet(item: $viewModel.sheet, onDismiss: viewModel.rememberPrompterSettings) { sheet in
+        .cueSheet(item: $viewModel.sheet, onDismiss: viewModel.rememberPrompterSettings) { sheet in
             sheetContent(sheet)
         }
         // After the sheets, so they read the same session.

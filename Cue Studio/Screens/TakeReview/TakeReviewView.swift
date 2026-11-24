@@ -235,12 +235,12 @@ struct TakeReviewView: View {
         .task(id: PlayerKey(takeID: viewModel.takeID, edit: viewModel.take?.edit)) { await runPlayer() }
         // The recording's frame, for the quiet lines and the editor's Done to say the file's real size (606×1080) when a crop makes it smaller.
         .task { await viewModel.loadRecordingFrame() }
-        .sheet(isPresented: $showsExportOptions) {
+        .cueSheet(isPresented: $showsExportOptions) {
             ShareExportOptions(review: viewModel, edit: viewModel.take?.edit)
                 .presentationDetents([.medium])
                 .presentationBackground(Palette.sheetNight)
         }
-        .fullScreenCover(item: $editingTake, onDismiss: handleEditorOutcome) { take in
+        .cueFullScreenCover(item: $editingTake, onDismiss: handleEditorOutcome) { take in
             QuickEditView(
                 take: take, services: services, opening: editingTool, exportNote: { viewModel.doneExportNote(for: $0) },
                 review: viewModel,
@@ -251,7 +251,7 @@ struct TakeReviewView: View {
                 }
             )
         }
-        .fullScreenCover(item: $proposal) { proposal in
+        .cueFullScreenCover(item: $proposal) { proposal in
             PickBestTakeView(
                 proposal: proposal,
                 onUse: { chosen in
@@ -270,7 +270,7 @@ struct TakeReviewView: View {
                 onClose: { self.proposal = nil }
             )
         }
-        .fullScreenCover(item: $viewModel.celebration) { celebration in
+        .cueFullScreenCover(item: $viewModel.celebration) { celebration in
             celebrationView(celebration)
                 // What is said while it is up ("Shared with TikTok", a failure) shows in front of it, not under it.
                 .toastHost(inSheet: true)

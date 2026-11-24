@@ -6,7 +6,7 @@
 import SwiftUI
 
 /// Settings › Privacy & AI data › Permissions: what the creator allowed. Cue asks only when a feature needs it; changing an answer
-/// is the iPhone's Settings to do.
+/// is the iPhone's Settings to do (System Settings on a Mac).
 struct PermissionsView: View {
     @Environment(PermissionsService.self) private var permissions
     @Environment(\.openURL) private var openURL
@@ -23,10 +23,11 @@ struct PermissionsView: View {
                 Text("Cue asks only when a feature needs it.")
             }
             Section {
+                // On a Mac the switches are in System Settings › Privacy & Security, which the button opens (`SettingsPane`).
                 Button {
-                    openURL.openAppSettings()
+                    openURL.openAppSettings(.privacy)
                 } label: {
-                    Text("Open iPhone Settings")
+                    (ProcessInfo.processInfo.isiOSAppOnMac ? Text("Open Settings") : Text("Open iPhone Settings"))
                         .foregroundStyle(Palette.accText)
                         .frame(minHeight: Metrics.listRowContent)
                 }

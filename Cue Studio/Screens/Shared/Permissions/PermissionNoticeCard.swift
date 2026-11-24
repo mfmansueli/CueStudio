@@ -17,8 +17,16 @@ struct PermissionNoticeCard: View {
     var body: some View {
         NoticeCard(
             title: notice.title, line: notice.line, actionTitle: String(localized: "Open Settings"), actionIdentifier: settingsIdentifier,
-            onAction: { openURL.openAppSettings() }, onClose: onClose
+            onAction: { openURL.openAppSettings(pane) }, onClose: onClose
         )
+    }
+
+    /// Where its switch is on a Mac (the iPhone and the iPad open Cue's page either way).
+    private var pane: SettingsPane {
+        switch notice {
+        case .photos: .photos
+        case .microphone: .microphone
+        }
     }
 }
 

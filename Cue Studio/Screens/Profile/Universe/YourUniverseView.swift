@@ -94,15 +94,15 @@ struct YourUniverseView: View {
             openedYearInReview = true
             openReview(content)
         }
-        .sheet(isPresented: $showsCore) { UniverseCoreSheet(snapshot: snapshot) }
-        .sheet(item: $shareRequest) { request in
+        .cueSheet(isPresented: $showsCore) { UniverseCoreSheet(snapshot: snapshot) }
+        .cueSheet(item: $shareRequest) { request in
             UniverseShareSheet(viewModel: UniverseShareViewModel(
                 snapshot: UniverseSnapshot(videos: videos, year: request.year, topics: tagging.topics),
                 handle: profile.profile.handle, coreColor: personalization.coreColor, photos: photos
             ))
         }
         // The story is a full-screen cover (it hides the tab bar too) that fades in over 0.3 s; "Share my {year}" opens its sheet once it has gone.
-        .fullScreenCover(item: $story, onDismiss: {
+        .cueFullScreenCover(item: $story, onDismiss: {
             guard let pending = pendingShare else { return }
             pendingShare = nil
             shareRequest = pending

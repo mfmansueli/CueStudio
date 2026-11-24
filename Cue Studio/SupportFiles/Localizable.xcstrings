@@ -25685,6 +25685,443 @@
         }
       }
     },
+    "Apple Intelligence writes like these, ideas included, on this iPhone or in Private Cloud Compute." : {
+      "comment" : "My Cue Voice, under Proof, on a Mac (Cue runs there as an iPad app, without Ultra AI): examples, imported writing and approved scripts guide Apple Intelligence on both routes",
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "يكتب Apple Intelligence على نهجها، بما في ذلك الأفكار، على هذا الـ iPad أو في Private Cloud Compute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "يكتب Apple Intelligence على نهجها، بما في ذلك الأفكار، على هذا الـ iPhone أو في Private Cloud Compute."
+                }
+              }
+            }
+          }
+        },
+        "da" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence skriver som dem, også idéer, på denne iPad eller i Private Cloud Compute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence skriver som dem, også idéer, på denne iPhone eller i Private Cloud Compute."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence schreibt wie sie, Ideen eingeschlossen, auf diesem iPad oder in Private Cloud Compute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence schreibt wie sie, Ideen eingeschlossen, auf diesem iPhone oder in Private Cloud Compute."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence writes like these, ideas included, on this iPad or in Private Cloud Compute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence writes like these, ideas included, on this iPhone or in Private Cloud Compute."
+                }
+              }
+            }
+          }
+        },
+        "en-GB" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence writes like these, ideas included, on this iPad or in Private Cloud Compute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence writes like these, ideas included, on this iPhone or in Private Cloud Compute."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence escribe como ellos, ideas incluidas, en este iPad o en Private Cloud Compute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence escribe como ellos, ideas incluidas, en este iPhone o en Private Cloud Compute."
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence escribe como ellos, ideas incluidas, en este iPad o en Private Cloud Compute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence escribe como ellos, ideas incluidas, en este iPhone o en Private Cloud Compute."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence écrit comme eux, idées comprises, sur cet iPad ou dans Private Cloud Compute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence écrit comme eux, idées comprises, sur cet iPhone ou dans Private Cloud Compute."
+                }
+              }
+            }
+          }
+        },
+        "fr-CA" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence écrit comme eux, idées comprises, sur cet iPad ou dans Private Cloud Compute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence écrit comme eux, idées comprises, sur cet iPhone ou dans Private Cloud Compute."
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence इन्हीं की तरह लिखता है, आइडिया भी, इस iPad पर या Private Cloud Compute में।"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence इन्हीं की तरह लिखता है, आइडिया भी, इस iPhone पर या Private Cloud Compute में।"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence menulis seperti ini, termasuk ide, di iPad ini atau di Private Cloud Compute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence menulis seperti ini, termasuk ide, di iPhone ini atau di Private Cloud Compute."
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence scrive come loro, idee comprese, su questo iPad o in Private Cloud Compute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence scrive come loro, idee comprese, su questo iPhone o in Private Cloud Compute."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligenceは、このiPadまたはPrivate Cloud Computeで、これらを手本に書きます（アイデアも含む）。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligenceは、このiPhoneまたはPrivate Cloud Computeで、これらを手本に書きます（アイデアも含む）。"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence는 이 iPad나 Private Cloud Compute에서 이것들처럼 써요. 아이디어도 포함돼요."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence는 이 iPhone이나 Private Cloud Compute에서 이것들처럼 써요. 아이디어도 포함돼요."
+                }
+              }
+            }
+          }
+        },
+        "nb" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence skriver som dem, også ideer, på denne iPaden eller i Private Cloud Compute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence skriver som dem, også ideer, på denne iPhonen eller i Private Cloud Compute."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence schrijft zoals deze, ideeën inbegrepen, op deze iPad of in Private Cloud Compute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence schrijft zoals deze, ideeën inbegrepen, op deze iPhone of in Private Cloud Compute."
+                }
+              }
+            }
+          }
+        },
+        "pt" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "O Apple Intelligence escreve como eles, ideias incluídas, neste iPad ou no Private Cloud Compute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "O Apple Intelligence escreve como eles, ideias incluídas, neste iPhone ou no Private Cloud Compute."
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "O Apple Intelligence escreve como eles, ideias incluídas, neste iPad ou no Private Cloud Compute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "O Apple Intelligence escreve como eles, ideias incluídas, neste iPhone ou no Private Cloud Compute."
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence skriver som dem, idéer inräknade, på den här iPaden eller i Private Cloud Compute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence skriver som dem, idéer inräknade, på den här iPhonen eller i Private Cloud Compute."
+                }
+              }
+            }
+          }
+        },
+        "th" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence เขียนตามแบบเหล่านี้ รวมถึงไอเดีย บน iPad เครื่องนี้หรือใน Private Cloud Compute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence เขียนตามแบบเหล่านี้ รวมถึงไอเดีย บน iPhone เครื่องนี้หรือใน Private Cloud Compute"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence, fikirler dahil, bu iPad’de veya Private Cloud Compute’ta bunlar gibi yazar."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence, fikirler dahil, bu iPhone’da veya Private Cloud Compute’ta bunlar gibi yazar."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence viết giống những mục này, kể cả ý tưởng, trên iPad này hoặc trong Private Cloud Compute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence viết giống những mục này, kể cả ý tưởng, trên iPhone này hoặc trong Private Cloud Compute."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence 会在这台 iPad 上或 Private Cloud Compute 中照着它们来写，包括点子。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence 会在这台 iPhone 上或 Private Cloud Compute 中照着它们来写，包括点子。"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence 會在這部 iPad 上或 Private Cloud Compute 中照著它們來寫，包括點子。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence 會在這部 iPhone 上或 Private Cloud Compute 中照著它們來寫，包括點子。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Apple Intelligence writes like these, ideas included, on this iPhone or in Private Cloud Compute. Ultra AI never gets them." : {
       "comment" : "My Cue Voice, under Proof: examples, imported writing and approved scripts guide Apple Intelligence on both routes, never Ultra AI",
       "localizations" : {
@@ -68917,6 +69354,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用 Cue Pro 匯出"
+          }
+        }
+      }
+    },
+    "External camera" : {
+      "comment" : "Camera settings › Lens: a USB-C camera plugged into an iPad, in the list beside Front and Back · Wide, with the camera's own name under it. Also the value of Camera in the setup summary, and in the toast No %1$@ · Using %2$@.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كاميرا خارجية"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksternt kamera"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Externe Kamera"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cámara externa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cámara externa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caméra externe"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caméra externe"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बाहरी कैमरा"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamera eksternal"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotocamera esterna"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外部カメラ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "외장 카메라"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksternt kamera"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Externe camera"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Câmera externa"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Câmara externa"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extern kamera"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กล้องภายนอก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harici kamera"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera ngoài"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外接相机"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外接相機"
           }
         }
       }
@@ -161224,6 +161798,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "稅法"
+          }
+        }
+      }
+    },
+    "Teaches how you talk. Never reused for stories, opinions or results." : {
+      "comment" : "My Cue Voice, under an example or an import's excerpts, on a Mac (Cue runs there as an iPad app, without Ultra AI): what it is for. No dashes in any language.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعلّم Cue طريقة كلامك، ولا يُعاد استخدامه أبدًا في القصص أو الآراء أو النتائج."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lærer, hvordan du taler. Bruges aldrig til historier, holdninger eller resultater."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt Cue, wie du sprichst. Wird nie für Geschichten, Meinungen oder Ergebnisse wiederverwendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enseña cómo hablas; nunca se reutiliza para historias, opiniones ni resultados."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enseña cómo hablas; nunca se reutiliza para historias, opiniones ni resultados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apprend à Cue votre façon de parler, sans jamais servir pour des histoires, des opinions ou des résultats."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apprend à Cue votre façon de parler, sans jamais servir pour des histoires, des opinions ou des résultats."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह सिखाता है कि आप कैसे बोलते हैं; कहानियों, राय या नतीजों के लिए दोबारा इस्तेमाल नहीं होता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mengajarkan caramu bicara, tidak pernah dipakai ulang untuk cerita, opini, atau hasil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insegna come parli: non viene mai riusato per storie, opinioni o risultati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "話し方を学ぶためのもので、体験談・意見・実績には使い回しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "말하는 방식을 알려 주는 용도로만 쓰이며, 이야기·의견·결과에는 다시 쓰이지 않아요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lærer Cue hvordan du snakker. Brukes aldri om igjen til historier, meninger eller resultater."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leert Cue hoe je praat. Wordt nooit hergebruikt voor verhalen, meningen of resultaten."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensina como você fala. Nunca é reaproveitado para histórias, opiniões ou resultados."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensina como fala. Nunca é reaproveitado para histórias, opiniões ou resultados."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lär Cue hur du pratar. Återanvänds aldrig till berättelser, åsikter eller resultat."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สอนว่าคุณพูดอย่างไร ไม่นำไปใช้ซ้ำกับเรื่องเล่า ความเห็น หรือผลลัพธ์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nasıl konuştuğunu öğretir; hikâyeler, görüşler veya sonuçlar için asla yeniden kullanılmaz."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dạy Cue cách bạn nói, không bao giờ dùng lại cho câu chuyện, ý kiến hay kết quả."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用来了解你的说话方式，绝不会被挪用到故事、观点或成果上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用來學習你的說話方式，絕不會挪用到故事、觀點或成果上。"
           }
         }
       }
@@ -484482,23 +485193,24 @@
       }
     },
     "No %@ · Using %@" : {
+      "comment" : "Toast when the camera or microphone asked for isn't there: %1$@ is the one asked for (a lens such as Back · Telephoto or External camera, or a microphone's name), %2$@ the one used instead.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يوجد %1$@ · يُستخدم %2$@"
+            "value" : "تعذّر استخدام %1$@ · جارٍ استخدام %2$@"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingen %1$@ · Bruger %2$@"
+            "value" : "%1$@ mangler · Bruger %2$@"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kein %1$@ · %2$@ wird verwendet"
+            "value" : "%1$@ nicht verfügbar · %2$@ wird verwendet"
           }
         },
         "en" : {
@@ -484516,37 +485228,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin %1$@ · Usando %2$@"
+            "value" : "%1$@ no disponible · Usando %2$@"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin %1$@ · Usando %2$@"
+            "value" : "%1$@ no disponible · Usando %2$@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas de %1$@ · %2$@ utilisé"
+            "value" : "%1$@ indisponible · %2$@ à la place"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas de %1$@ · %2$@ utilisé"
+            "value" : "%1$@ indisponible · %2$@ à la place"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ नहीं · %2$@ इस्तेमाल हो रहा है"
+            "value" : "%1$@ उपलब्ध नहीं · %2$@ इस्तेमाल हो रहा है"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tanpa %1$@ · Memakai %2$@"
+            "value" : "%1$@ tidak tersedia · Memakai %2$@"
           }
         },
         "it" : {
@@ -484570,37 +485282,37 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingen %1$@ · Bruker %2$@"
+            "value" : "%1$@ mangler · Bruker %2$@"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geen %1$@ · %2$@ wordt gebruikt"
+            "value" : "%1$@ niet beschikbaar · %2$@ wordt gebruikt"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sem %1$@ · Usando %2$@"
+            "value" : "%1$@ indisponível · Usando %2$@"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sem %1$@ · A usar %2$@"
+            "value" : "%1$@ indisponível · A usar %2$@"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingen %1$@ · Använder %2$@"
+            "value" : "%1$@ saknas · Använder %2$@"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ไม่มี%1$@ · ใช้%2$@ แทน"
+            "value" : "ใช้ %1$@ ไม่ได้ · ใช้ %2$@ แทน"
           }
         },
         "tr" : {
@@ -484612,7 +485324,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không có %1$@ · Dùng %2$@"
+            "value" : "%1$@ không khả dụng · Dùng %2$@"
           }
         },
         "zh-Hans" : {

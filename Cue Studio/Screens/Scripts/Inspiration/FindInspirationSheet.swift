@@ -160,9 +160,9 @@ struct FindInspirationSheet: View {
                 )
             }
         }
-        .sheet(isPresented: $editsTopics) { VoiceEditorSheet(field: .topics, showsProgress: false) }
-        .fullScreenCover(item: $paywall) { PaywallView(context: $0) }
-        .sheet(item: $ultraConsentFor, onDismiss: writeAllowedUltra) { idea in
+        .cueSheet(isPresented: $editsTopics) { VoiceEditorSheet(field: .topics, showsProgress: false) }
+        .cueFullScreenCover(item: $paywall) { PaywallView(context: $0) }
+        .cueSheet(item: $ultraConsentFor, onDismiss: writeAllowedUltra) { idea in
             UltraConsentSheet(writesNow: true) {
                 ultra.consent.grant()
                 allowedUltraIdea = idea
@@ -628,7 +628,7 @@ struct FindInspirationSheet: View {
 #if DEBUG
 #Preview {
     Color.clear
-        .sheet(isPresented: .constant(true)) { FindInspirationSheet(services: .preview) }
+        .cueSheet(isPresented: .constant(true)) { FindInspirationSheet(services: .preview) }
         .previewEnvironment()
 }
 #endif

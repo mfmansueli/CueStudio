@@ -14,5 +14,11 @@ nonisolated struct SendOffMoment: Equatable, Sendable {
     var milestone: Int?
 
     /// The icon the milestone opens.
-    var icon: AppIconChoice? { milestone.flatMap(AppIconChoice.init(milestone:)) }
+    var icon: AppIconChoice? { icon(onMac: ProcessInfo.processInfo.isiOSAppOnMac) }
+
+    /// None on a Mac: an iPad app there can't change its Dock icon, so "Use it" would say "In use" for nothing (the Settings row is hidden
+    /// there too, `SettingsEntry.isOffered`). The milestone still counts.
+    func icon(onMac: Bool) -> AppIconChoice? {
+        onMac ? nil : milestone.flatMap(AppIconChoice.init(milestone:))
+    }
 }

@@ -55,7 +55,7 @@ struct PersonalizeTopics: View {
             .accessibilityIdentifier("settings.autoTag")
         }
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.groupedListRadius, style: .continuous))
-        .sheet(isPresented: $isEditing) { VoiceEditorSheet(field: .topics) }
+        .cueSheet(isPresented: $isEditing) { VoiceEditorSheet(field: .topics) }
     }
 
     private func chip(_ label: String, color: Color) -> some View {

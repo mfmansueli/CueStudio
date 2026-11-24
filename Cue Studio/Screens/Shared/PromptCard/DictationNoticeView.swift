@@ -23,7 +23,7 @@ struct DictationNoticeView: View {
             .cueFont(.footnote)
             .foregroundStyle(Palette.ink2)
             if notice.offersSettings {
-                Button("Open Settings") { openURL.openAppSettings() }
+                Button("Open Settings") { openURL.openAppSettings(.microphone) }
                     .buttonStyle(.cueSecondary(.compact, expands: false))
             }
         }

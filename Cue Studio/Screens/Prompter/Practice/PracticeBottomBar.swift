@@ -76,7 +76,7 @@ struct PracticeBottomBar: View {
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             Button("Open Settings") {
-                openURL.openAppSettings()
+                openURL.openAppSettings(.microphone)
             }
             .buttonStyle(.cueGlass(.compact, expands: false))
             .accessibilityIdentifier("practice.openSettings")

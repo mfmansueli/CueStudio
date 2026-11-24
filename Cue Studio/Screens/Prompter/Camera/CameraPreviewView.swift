@@ -19,7 +19,14 @@ struct CameraPreviewView: UIViewRepresentable {
     func makeUIView(context: Context) -> CameraPreviewUIView {
         let view = CameraPreviewUIView()
         view.fillsFrame = fillsFrame
-        view.attach(session)
+        if ProcessInfo.processInfo.isiOSAppOnMac {
+            // On a Mac (Cue runs there as an iPad app) giving the layer a running session rebuilds the capture graph and waits for
+            // it on the main run loop, which draws SwiftUI again from inside this update: the app hung at full CPU as the camera
+            // came up (macOS 27.2.1, 23/11/2026). There the layer gets its session right after this update.
+            DispatchQueue.main.async { [weak view, session] in view?.attach(session) }
+        } else {
+            view.attach(session)
+        }
         view.onCaptureRotationChange = onCaptureRotationChange
         view.onPreviewRotationChange = onPreviewRotationChange
         view.onVideoRectChange = onVideoRectChange

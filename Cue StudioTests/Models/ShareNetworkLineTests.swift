@@ -30,5 +30,11 @@ struct ShareNetworkLineTests {
 
     @Test func theFiveNetworksArePickable() {
         #expect(ShareNetworkLine.networks == [.tiktok, .reels, .shorts, .youtube, .linkedin])
+        #expect(ShareNetworkLine.networks(onMac: false) == ShareNetworkLine.networks)
+    }
+
+    /// TikTok and Instagram have no app for a Mac: the picker there lists the networks Cue can reach.
+    @Test func aMacListsOnlyTheNetworksItCanReach() {
+        #expect(ShareNetworkLine.networks(onMac: true) == [.shorts, .youtube, .linkedin])
     }
 }

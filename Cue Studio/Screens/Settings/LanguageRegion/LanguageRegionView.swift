@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// Settings › Language & Region: the three languages Cue keeps apart. The app language is the interface's (the iPhone's to change);
+/// Settings › Language & Region: the three languages Cue keeps apart. The app language is the interface's (the iPhone's to change; no row on a Mac);
 /// the Voice Following language is what Cue listens for; the script language is what new scripts are written in. Changing one never
 /// changes another or translates anything.
 struct LanguageRegionView: View {
@@ -26,10 +26,13 @@ struct LanguageRegionView: View {
 
     var body: some View {
         List {
-            Section {
-                SettingsEntryRow(entry: .appLanguage, bindings: bindings)
-            } footer: {
-                Text("Opens iPhone Settings › Cue › Language.")
+            // A Mac has no Settings › Cue › Language: the row isn't there.
+            if SettingsEntry.appLanguage.isOffered() {
+                Section {
+                    SettingsEntryRow(entry: .appLanguage, bindings: bindings)
+                } footer: {
+                    Text("Opens iPhone Settings › Cue › Language.")
+                }
             }
             Section {
                 SettingsEntryRow(entry: .voiceFollowingLanguage, bindings: bindings)

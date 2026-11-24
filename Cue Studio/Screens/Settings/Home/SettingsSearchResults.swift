@@ -12,8 +12,8 @@ struct SettingsSearchResults: View {
     let bindings: SettingsBindings
 
     var body: some View {
-        // A Mac running Cue can't change its icon: the app icon row isn't found there.
-        let groups = SettingsSearchGroup.results(for: query) { $0 != .appIcon || !ProcessInfo.processInfo.isiOSAppOnMac }
+        // A row this device doesn't have (the app icon on a Mac) isn't found.
+        let groups = SettingsSearchGroup.results(for: query) { $0.isOffered() }
         if groups.isEmpty {
             Section {
                 ContentUnavailableView {

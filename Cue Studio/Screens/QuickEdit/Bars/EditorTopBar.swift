@@ -18,6 +18,7 @@ struct EditorTopBar: ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Button(action: onBack) { Image(systemName: "chevron.backward") }
                 .accessibilityLabel(Text("Back"))
+                .macHelp(Text("Back"))
                 .accessibilityHint(Text("Keeps your edit as a draft"))
                 .accessibilityIdentifier("edit.backButton")
         }

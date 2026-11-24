@@ -30,7 +30,7 @@ struct NotificationInviteSheet: View {
 
 #if DEBUG
 #Preview {
-    Color.clear.sheet(isPresented: .constant(true)) {
+    Color.clear.cueSheet(isPresented: .constant(true)) {
         NotificationInviteSheet(reason: .firstRecording, onAllow: {}, onNotNow: {})
     }
     .previewEnvironment()

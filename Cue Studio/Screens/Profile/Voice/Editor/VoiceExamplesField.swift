@@ -78,7 +78,7 @@ struct VoiceExamplesField: View {
                 .accessibilityIdentifier("voice.import.excerpts")
             }
         }
-        .sheet(isPresented: $showsImport) { WritingImportSheet() }
+        .cueSheet(isPresented: $showsImport) { WritingImportSheet() }
     }
 
     private var moreButton: some View {

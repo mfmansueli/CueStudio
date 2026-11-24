@@ -13,6 +13,8 @@ final class CameraManager: CameraControlling {
     private(set) var status: CameraStatus = .idle
     private(set) var isRecording = false
     private(set) var availableLenses: [CameraLens] = []
+    /// The name of each lens's camera, for the lens list (`detail(of:)`).
+    private(set) var cameraNames: [CameraLens: String] = [:]
     private(set) var activeLens: CameraLens?
     /// Unique ID of the camera in use.
     private(set) var activeDeviceID: String?
@@ -50,6 +52,8 @@ final class CameraManager: CameraControlling {
     /// A stop still finishing (a prompter closing): a start waits for it, or the closing one's stop would end the session the next prompter
     /// just started (a queued "Record" shortcut opens one as the last one leaves).
     @ObservationIgnored private var stopping: Task<Void, Never>?
+    /// What the open prompter asked the camera for, until it stops: a camera plugged in or out is applied to it (`camerasChanged`).
+    @ObservationIgnored private var wantedSettings: CameraSettings?
 
     private let engine = CaptureEngine()
 
@@ -86,6 +90,41 @@ final class CameraManager: CameraControlling {
                 }
             },
         ]
+        for name in [AVCaptureDevice.wasConnectedNotification, AVCaptureDevice.wasDisconnectedNotification] {
+            observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
+                guard (note.object as? AVCaptureDevice)?.hasMediaType(.video) == true else { return }
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    Task { await self.camerasChanged() }
+                }
+            })
+        }
+    }
+
+    /// A camera was plugged in or out (a USB-C camera on an iPad; Continuity Camera or a USB one on a Mac, whose one lens is then the
+    /// camera the system prefers): the lenses are listed again, and the open prompter's camera takes the lens it asked for, or another
+    /// when its camera went away (`CaptureEngine.useLens`). A camera that stopped when its own went away, or a Mac that had none, starts
+    /// with the one there is now. Not during a take: one whose camera goes away ends by itself.
+    private func camerasChanged() async {
+        availableLenses = await engine.availableLenses()
+        cameraNames = await engine.cameraNames()
+        guard let settings = wantedSettings, !isRecording else { return }
+        switch status {
+        case .running:
+            await apply(settings)
+        case .unavailable, .failed:
+            guard !availableLenses.isEmpty else { return }
+            status = .idle
+            await start(with: settings)
+        case .idle, .starting, .unauthorized:
+            break
+        }
+    }
+
+    /// The lens list's second line: an external camera's own name ("USB Camera"), "TrueDepth" only under a front camera that is one.
+    func detail(of lens: CameraLens) -> String? {
+        if lens == .external, let name = cameraNames[lens] { return name }
+        return lens.detail(hasTrueDepth: hasFrontTrueDepth)
     }
 
     /// The session stopped on an error (the media services were reset, mostly after a call): it starts again once, and only if that
@@ -112,9 +151,11 @@ final class CameraManager: CameraControlling {
             break
         }
         status = .starting
+        wantedSettings = settings
         // No point asking for permission on a device without a camera.
         availableLenses = await engine.availableLenses()
         hasFrontTrueDepth = AVCaptureDevice.default(.builtInTrueDepthCamera, for: .video, position: .front) != nil
+        cameraNames = await engine.cameraNames()
         guard !availableLenses.isEmpty else {
             status = .unavailable
             return
@@ -140,6 +181,7 @@ final class CameraManager: CameraControlling {
     }
 
     func apply(_ settings: CameraSettings) async {
+        if wantedSettings != nil { wantedSettings = settings }
         guard status == .running, !isRecording else { return }
         let lens = activeLens
         activeLens = await engine.apply(settings: settings)
@@ -184,6 +226,7 @@ final class CameraManager: CameraControlling {
     }
 
     private func stopNow() async {
+        wantedSettings = nil
         if isRecording { _ = await stopRecording() }
         _ = await engine.setBackgroundPreview(nil, mirrored: false, handler: nil)
         backgroundFrame = nil

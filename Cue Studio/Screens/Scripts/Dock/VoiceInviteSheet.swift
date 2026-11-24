@@ -123,7 +123,7 @@ struct VoiceInviteSheet: View {
 
 #if DEBUG
 #Preview {
-    Color.black.sheet(isPresented: .constant(true)) {
+    Color.black.cueSheet(isPresented: .constant(true)) {
         VoiceInviteSheet(onAnswer: {}, onWrite: {})
     }
     .previewEnvironment(seeded: false)

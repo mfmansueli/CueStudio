@@ -46,7 +46,8 @@ Toda tela, componente ou cor nova **precisa passar** no contraste antes de ser e
 - **Build e testes pelos scripts** (`scripts/`), não por `xcodebuild` solto: um derivedData por checkout (`build/`), pacotes
   compartilhados, **um `xcodebuild` por vez no Mac** (o próximo espera o que está rodando, de outra sessão ou worktree) e só
   erros, warnings e falhas no terminal (o log inteiro fica em `build/logs/`).
-  - `scripts/build.sh [tests|app|device|release]` (padrão `tests`: o app e os pacotes de teste no simulador).
+  - `scripts/build.sh [tests|app|device|release|mac]` (padrão `tests`: o app e os pacotes de teste no simulador; `mac`: o app para este Mac,
+    como o app de iPad que um Mac com Apple silicon roda, DESIGN_PROJECT §66).
   - `scripts/test.sh [fast|smoke|unit|exports|ui|full]`, `scripts/test.sh only "Cue StudioTests/DockFoldTests"`, com
     `--no-build` e `--repeat N`. Durante o trabalho, `fast`, `smoke` (um teste de UI por fluxo, plano `UISmoke`) ou `only`;
     `full` no fim. Se o Xcode matar o processo de teste no meio (um teste passou do tempo), o script acusa: os testes que esperavam

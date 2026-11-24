@@ -59,6 +59,9 @@ struct CameraSettingsSheet: View {
         .onAppear { audio.refreshInputs() }
     }
 
+    /// A Mac has one lens, the camera the system prefers (`CameraDiscovery`): nothing to pick there.
+    private var showsLenses: Bool { CameraLens.hasBackCameras }
+
     private var detents: Set<PresentationDetent> {
         maxHeight.map { [.height($0)] } ?? [.fraction(0.75), .large]
     }
@@ -68,23 +71,26 @@ struct CameraSettingsSheet: View {
     @ViewBuilder
     private var cameraTab: some View {
         @Bindable var session = session
-        SectionHeading(text: String(localized: "Lens")).padding(EdgeInsets(top: 8, leading: 4, bottom: 0, trailing: 4))
-        if camera.availableLenses.isEmpty {
-            Text("Cameras appear here once the camera is running.")
-                .cueFont(.footnote)
-                .foregroundStyle(Palette.ink2)
-                .padding(.horizontal, 4)
-        } else {
-            GroupedCard(background: Palette.surface2, radius: 22) {
-                ForEach(camera.availableLenses) { lens in
-                    checkRow(title: lens.label, detail: lens.detail(hasTrueDepth: camera.hasFrontTrueDepth), isSelected: session.camera.lens == lens) {
-                        session.camera.lens = lens
+        if showsLenses {
+            SectionHeading(text: String(localized: "Lens")).padding(EdgeInsets(top: 8, leading: 4, bottom: 0, trailing: 4))
+            if camera.availableLenses.isEmpty {
+                Text("Cameras appear here once the camera is running.")
+                    .cueFont(.footnote)
+                    .foregroundStyle(Palette.ink2)
+                    .padding(.horizontal, 4)
+            } else {
+                GroupedCard(background: Palette.surface2, radius: 22) {
+                    ForEach(camera.availableLenses) { lens in
+                        checkRow(title: lens.label, detail: camera.detail(of: lens), isSelected: session.camera.lens == lens) {
+                            session.camera.lens = lens
+                        }
                     }
                 }
             }
         }
 
-        SectionHeading(text: String(localized: "Frame")).padding(EdgeInsets(top: 12, leading: 4, bottom: 0, trailing: 4))
+        SectionHeading(text: String(localized: "Frame"))
+            .padding(EdgeInsets(top: showsLenses ? 12 : 8, leading: 4, bottom: 0, trailing: 4))
         HStack(spacing: 8) {
             ForEach(AspectRatio.allCases) { aspect in
                 Button {
@@ -261,7 +267,7 @@ struct CameraSettingsSheet: View {
 
 #if DEBUG
 #Preview {
-    Color.black.sheet(isPresented: .constant(true)) {
+    Color.black.cueSheet(isPresented: .constant(true)) {
         CameraSettingsSheet()
     }
     .environment(SessionSetupService(preferences: AppServices.preview.preferences))

@@ -154,8 +154,8 @@ struct ScriptPageView: View {
         // A bar of the scroll view's own: the words that scroll under it blur, as under the system's bars.
         .safeAreaBar(edge: .bottom, spacing: 0) { bottom }
         .toolbar { toolbarItems }
-        .sheet(isPresented: $viewModel.page.showsLengthNudge) { nudge }
-        .sheet(isPresented: $viewModel.page.showsVoiceAdjust) {
+        .cueSheet(isPresented: $viewModel.page.showsLengthNudge) { nudge }
+        .cueSheet(isPresented: $viewModel.page.showsVoiceAdjust) {
             VoiceAdjustSheet { adjustments, keepsInProfile, cause in
                 Task { await viewModel.rewriteVoice(adjustments: adjustments, keepsInProfile: keepsInProfile, cause: cause) }
             }

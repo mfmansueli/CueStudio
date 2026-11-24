@@ -123,7 +123,7 @@ struct ScriptsView: View {
                 Button("Cancel", role: .cancel) {}
                 Button("Create") { viewModel.confirmNewFolder() }
             }
-            .sheet(item: $viewModel.shareTarget) { script in
+            .cueSheet(item: $viewModel.shareTarget) { script in
                 ActivityView(items: [script.shareText])
                     .presentationDetents([.medium, .large])
             }
@@ -413,7 +413,7 @@ struct ScriptsView: View {
             }
         }
         // More (from the swipe): every action in a menu-like popover on this row. What opens something else waits until it is gone.
-        .popover(
+        .cuePopover(
             isPresented: Binding(
                 get: { viewModel.actionsTarget?.id == script.id },
                 set: { if !$0 { viewModel.actionsTarget = nil } }

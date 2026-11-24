@@ -582,5 +582,7 @@ extension View {
             .environment(\.forcesLowPowerMode, services.forcesLowPowerMode)
             .environment(\.previewStandInFrame, services.previewStandInFrame)
             .environment(\.logsDockMotion, services.logsDockMotion)
+            // All of them at once, for a presentation to hand on (`CuePresentation`).
+            .environment(\.appServices, services)
     }
 }

@@ -184,6 +184,7 @@ extension PrompterViewModel {
 
     /// Lens and the rest change for this take; Creator Setup keeps the defaults.
     func flipCamera() {
+        guard CameraLens.hasBackCameras else { return }
         session.camera.lens = session.camera.lens.isFront ? .wide : .front
     }
 

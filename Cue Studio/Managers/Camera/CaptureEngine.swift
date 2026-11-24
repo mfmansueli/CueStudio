@@ -59,17 +59,14 @@ actor CaptureEngine {
 
     // MARK: - Devices
 
+    /// The lenses this device has now (`CameraDiscovery`).
     func availableLenses() -> [CameraLens] {
-        CameraLens.allCases.filter { Self.device(for: $0) != nil }
+        CameraDiscovery.cameras().map(\.lens)
     }
 
-    private static func device(for lens: CameraLens) -> AVCaptureDevice? {
-        switch lens {
-        case .front: AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front)
-        case .wide: AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back)
-        case .ultraWide: AVCaptureDevice.default(.builtInUltraWideCamera, for: .video, position: .back)
-        case .telephoto: AVCaptureDevice.default(.builtInTelephotoCamera, for: .video, position: .back)
-        }
+    /// The name of each lens's camera ("FaceTime HD Camera", a USB camera's own).
+    func cameraNames() -> [CameraLens: String] {
+        Dictionary(uniqueKeysWithValues: CameraDiscovery.cameras().map { ($0.lens, $0.device.localizedName) })
     }
 
     // MARK: - Session
@@ -211,11 +208,14 @@ actor CaptureEngine {
         }
     }
 
-    /// Switches the video input, falling back to any available camera.
+    /// Switches the video input, falling back to another camera when this device doesn't have the lens now (`CameraLens.fallback`).
+    /// The same lens can be another camera than before (another one plugged in), which is switched to like a lens.
     private func useLens(_ lens: CameraLens) throws -> CameraLens {
-        let target = Self.device(for: lens) != nil ? lens : (availableLenses().first ?? lens)
-        if target == activeLens, videoInput != nil { return target }
-        guard let device = Self.device(for: target) else { throw CaptureEngineError.noCamera }
+        let cameras = CameraDiscovery.cameras()
+        let available = cameras.map(\.lens)
+        let target = available.contains(lens) ? lens : (lens.fallback(among: available) ?? lens)
+        guard let device = cameras.first(where: { $0.lens == target })?.device else { throw CaptureEngineError.noCamera }
+        if target == activeLens, videoInput?.device.uniqueID == device.uniqueID { return target }
         let input = try AVCaptureDeviceInput(device: device)
         if let videoInput { session.removeInput(videoInput) }
         guard session.canAddInput(input) else {

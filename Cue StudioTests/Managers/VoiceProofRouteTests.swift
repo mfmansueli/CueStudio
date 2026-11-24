@@ -177,4 +177,15 @@ struct VoiceProofRouteTests {
             #expect(!text.contains("never sent to Private Cloud Compute"), "\(text)")
         }
     }
+
+    /// A Mac has no Ultra AI (`UltraAppCheck`): its lines say where the proof goes without naming it.
+    @Test func onAMacTheProofLinesDontNameUltraAI() {
+        #expect(AIDisclosure.namesUltra)
+        let proof = AIDisclosure.proof(namesUltra: false)
+        let example = AIDisclosure.example(namesUltra: false)
+        #expect(proof.contains("Private Cloud Compute") && !proof.contains("Ultra"))
+        #expect(example.hasPrefix("Teaches how you talk") && !example.contains("Ultra"))
+        #expect(AIDisclosure.proof(namesUltra: true) == AIDisclosure.proof)
+        #expect(AIDisclosure.example(namesUltra: true) == AIDisclosure.example)
+    }
 }

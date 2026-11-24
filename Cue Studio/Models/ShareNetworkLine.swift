@@ -22,5 +22,12 @@ nonisolated enum ShareNetworkLine {
     }
 
     /// The networks the picker lists: the five that people post to.
-    static let networks: [ShareDestination] = [.tiktok, .reels, .shorts, .youtube, .linkedin]
+    static var networks: [ShareDestination] { networks(onMac: ProcessInfo.processInfo.isiOSAppOnMac) }
+
+    /// On a Mac, where Cue runs as an iPad app, the three it can reach: TikTok and Instagram have no app for a Mac (their App Store
+    /// pages list none; Cue's hand-off to either never opens there, 23/11/2026).
+    static func networks(onMac: Bool) -> [ShareDestination] {
+        let all: [ShareDestination] = [.tiktok, .reels, .shorts, .youtube, .linkedin]
+        return onMac ? all.filter { $0 != .tiktok && $0 != .reels } : all
+    }
 }

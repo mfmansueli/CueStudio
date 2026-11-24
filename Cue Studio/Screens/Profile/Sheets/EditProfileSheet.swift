@@ -180,7 +180,7 @@ struct EditProfileSheet: View {
 
 #if DEBUG
 #Preview {
-    Color.black.sheet(isPresented: .constant(true)) { EditProfileSheet() }
+    Color.black.cueSheet(isPresented: .constant(true)) { EditProfileSheet() }
         .previewEnvironment()
 }
 #endif

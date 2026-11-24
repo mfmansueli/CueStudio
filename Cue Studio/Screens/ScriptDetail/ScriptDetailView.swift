@@ -69,7 +69,7 @@ struct ScriptDetailView: View {
             Button("Cancel", role: .cancel) {}
             Button("Create") { viewModel.confirmNewFolder() }
         }
-        .sheet(item: $viewModel.sheet) { sheet in
+        .cueSheet(item: $viewModel.sheet) { sheet in
             switch sheet {
             case .destination:
                 DestinationSheet(current: viewModel.script?.platform ?? .tiktok) { viewModel.setPlatform($0) }

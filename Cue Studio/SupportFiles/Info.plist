@@ -49,6 +49,10 @@
 	<array>
 		<string>_cue-remote._tcp</string>
 	</array>
+	<key>NSCameraUseContinuityCameraDeviceType</key>
+	<true/>
+	<key>NSCameraUseExternalDeviceType</key>
+	<true/>
 	<key>TikTokClientKey</key>
 	<string>$(CUE_TIKTOK_CLIENT_KEY)</string>
 	<key>TikTokShareRedirectURI</key>

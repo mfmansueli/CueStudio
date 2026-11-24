@@ -60,16 +60,16 @@ struct MainView: View {
             }
             // The first voyage counts each step done (said in place, never as a toast).
             .background { VoyageProgressWatcher() }
-            .sheet(item: $presentation.sheet) { sheet in
+            .cueSheet(item: $presentation.sheet) { sheet in
                 sheetContent(sheet)
             }
-            .fullScreenCover(item: $presentation.prompter) { launch in
+            .cueFullScreenCover(item: $presentation.prompter) { launch in
                 PrompterView(launch: launch, services: services)
             }
-            .fullScreenCover(isPresented: $presentation.showsRemoteController) {
+            .cueFullScreenCover(isPresented: $presentation.showsRemoteController) {
                 RemoteControllerView()
             }
-            .fullScreenCover(item: $presentation.paywall) { PaywallView(context: $0) }
+            .cueFullScreenCover(item: $presentation.paywall) { PaywallView(context: $0) }
             // Back from the teleprompter or the editor: a tool's introduction may fit now (one a session at most). Not after the first
             // flight's practice: the voyage is still guiding, and a second voice in that moment is one interruption too many.
             .onChange(of: presentation.prompter) { closing, opened in
