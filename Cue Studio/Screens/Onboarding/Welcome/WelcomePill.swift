@@ -20,6 +20,8 @@ struct WelcomePill: View {
     /// Where the mark is, so the star lands on it.
     let onMark: (CGPoint) -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     private static let sparkle = "✦"
 
     var body: some View {
@@ -45,7 +47,8 @@ struct WelcomePill: View {
             Text(words)
                 .monoFont(size: 10, weight: .semibold)
                 .interfaceTracking(0.8)
-                .lineLimit(1)
+                // On one line in the opening; on up to two in its still layout at the accessibility text sizes (`WelcomeStillLayout`).
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                 .foregroundStyle(isAI ? Palette.aiTextStrong : Palette.ink2.mix(with: Palette.ink, by: lit))
         }
         .padding(.leading, 10)

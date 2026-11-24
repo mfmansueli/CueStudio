@@ -22,6 +22,7 @@ struct UniverseChapter: View {
     let onContinue: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var isNamingTopic = false
     @State private var customName = ""
     /// What the typed topic got wrong (04 · F9, 1.2): a refused word, or a "did you mean".
@@ -91,41 +92,33 @@ struct UniverseChapter: View {
     }
 
     private func content(_ time: MotionTime) -> some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                largeTextLayout(time)
+            } else {
+                standardLayout(time)
+            }
+        }
+        .coordinateSpace(name: Self.space)
+        .overlay { TopicBirthOverlay(births: births, frozenAge: birthFrozenAge) }
+        .overlay { openingStar(at: time.clock) }
+        .alert("Your own topic", isPresented: $isNamingTopic) {
+            TextField("Budget travel", text: $customName)
+            Button("Add") { addCustom() }
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+
+    /// The heading, the universe, the chips (scrolling under it when they don't all fit) and Continue, on one screen.
+    private func standardLayout(_ time: MotionTime) -> some View {
         let clock = time.clock
         return VStack(alignment: .leading, spacing: 0) {
-            OnboardingHeading(
-                label: OnboardingStep.universe.chapterLabel, title: String(localized: "What do you usually talk about?"),
-                // Firm (the owner, 03/11/2026): the AI's ideas and scripts come from these, so they are worth choosing well.
-                subtitle: String(localized: "Choose up to 3, and choose well: the AI writes your ideas and scripts from them."),
-                poses: ["L1", "L2", "L3"].map { Self.clip.pose(of: $0, at: clock) }
-            )
-            .padding(.horizontal, 20)
-            OnboardingUniverseCanvas(topics: onboarding.topics, born: born, opening: time, frozenBirthAge: birthFrozenAge, showsEmptyOrbits: true)
-                .frame(maxWidth: .infinity)
-                // Up to 260 pt (300 on the board, made for eleven chips): the room left goes to the themes.
-                .frame(minHeight: 96, maxHeight: 260)
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { canvasFrame = $0 }
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { canvasOnScreen = $0 }
-                .motion(Self.clip.pose(of: "L4", at: clock))
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text("Your universe"))
-                .accessibilityValue(Text(onboarding.topics.map(\.label).joined(separator: ", ")))
+            heading(clock)
+            // Up to 260 pt (300 on the board, made for eleven chips): the room left goes to the themes.
+            universe(time, height: 96...260)
             ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
-                    // Rows about as long as each other; the chips arrive one after another (`chipEntry`).
-                    FlowLayout(spacing: 8, lineSpacing: -4, balanced: true) {
-                        ForEach(Array(chips.enumerated()), id: \.element.id) { order, topic in
-                            let entry = Self.chipEntry(order, of: chips.count + 1).pose(at: clock)
-                            chip(topic).opacity(entry.opacity).offset(y: entry.y).blur(radius: entry.blur)
-                        }
-                        let entry = Self.chipEntry(chips.count, of: chips.count + 1).pose(at: clock)
-                        yourOwnChip.opacity(entry.opacity).offset(y: entry.y).blur(radius: entry.blur)
-                    }
-                    if let customFeedback { feedbackView(customFeedback) }
-                }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 8)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { chipsHeight = $0 }
+                chipList(clock)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { chipsHeight = $0 }
             }
             // As tall as the chips, so the universe keeps what they leave; shorter, they scroll, and each edge fades while there is more past
             // it (the owner, 03/11/2026: the top edge cut the chips sharply), so the cut reads as "more", not as the end.
@@ -152,25 +145,81 @@ struct UniverseChapter: View {
                 .animation(.easeOut(duration: 0.2), value: hasMoreBelow)
             }
             Spacer(minLength: 12)
-            OnboardingPrimaryButton(
-                title: String(localized: "Continue"), disabledTitle: String(localized: "Pick a topic"), disabledStyle: .glass,
-                isEnabled: onboarding.canContinueFromTopics, shines: true, identifier: "onboarding.continue", action: onContinue
-            )
-            .overlay { TopicContinuePulse(since: births.last?.tap).padding(.horizontal, -1) }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 8)
-            .motion(Self.clip.pose(of: "L91", at: clock))
+            continueButton(clock)
         }
-        .coordinateSpace(name: Self.space)
         // The chips, the universe and the button share one screen: past the largest standard size the button left an iPhone SE.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .overlay { TopicBirthOverlay(births: births, frozenAge: birthFrozenAge) }
-        .overlay { openingStar(at: clock) }
-        .alert("Your own topic", isPresented: $isNamingTopic) {
-            TextField("Budget travel", text: $customName)
-            Button("Add") { addCustom() }
-            Button("Cancel", role: .cancel) {}
+    }
+
+    /// At the accessibility text sizes the heading, the universe and the chips scroll together, their words growing with the text, and
+    /// Continue stays at the bottom, in reach.
+    private func largeTextLayout(_ time: MotionTime) -> some View {
+        let clock = time.clock
+        return VStack(alignment: .leading, spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    heading(clock)
+                    universe(time, height: Self.largeTextUniverseHeight...Self.largeTextUniverseHeight)
+                    chipList(clock)
+                }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            continueButton(clock)
+                .padding(.top, 10)
         }
+    }
+
+    /// The universe's height at the accessibility text sizes, where it scrolls with the words.
+    private static let largeTextUniverseHeight: CGFloat = 220
+
+    private func heading(_ clock: Double) -> some View {
+        OnboardingHeading(
+            label: OnboardingStep.universe.chapterLabel, title: String(localized: "What do you usually talk about?"),
+            // Firm (the owner, 03/11/2026): the AI's ideas and scripts come from these, so they are worth choosing well.
+            subtitle: String(localized: "Choose up to 3, and choose well: the AI writes your ideas and scripts from them."),
+            poses: ["L1", "L2", "L3"].map { Self.clip.pose(of: $0, at: clock) }
+        )
+        .padding(.horizontal, 20)
+    }
+
+    private func universe(_ time: MotionTime, height: ClosedRange<CGFloat>) -> some View {
+        OnboardingUniverseCanvas(topics: onboarding.topics, born: born, opening: time, frozenBirthAge: birthFrozenAge, showsEmptyOrbits: true)
+            .frame(maxWidth: .infinity)
+            .frame(minHeight: height.lowerBound, maxHeight: height.upperBound)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { canvasFrame = $0 }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { canvasOnScreen = $0 }
+            .motion(Self.clip.pose(of: "L4", at: time.clock))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Your universe"))
+            .accessibilityValue(Text(onboarding.topics.map(\.label).joined(separator: ", ")))
+    }
+
+    /// The topics as chips, in rows about as long as each other, arriving one after another (`chipEntry`), with "+ Your own" last.
+    private func chipList(_ clock: Double) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            FlowLayout(spacing: 8, lineSpacing: -4, balanced: true) {
+                ForEach(Array(chips.enumerated()), id: \.element.id) { order, topic in
+                    let entry = Self.chipEntry(order, of: chips.count + 1).pose(at: clock)
+                    chip(topic).opacity(entry.opacity).offset(y: entry.y).blur(radius: entry.blur)
+                }
+                let entry = Self.chipEntry(chips.count, of: chips.count + 1).pose(at: clock)
+                yourOwnChip.opacity(entry.opacity).offset(y: entry.y).blur(radius: entry.blur)
+            }
+            if let customFeedback { feedbackView(customFeedback) }
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 8)
+    }
+
+    private func continueButton(_ clock: Double) -> some View {
+        OnboardingPrimaryButton(
+            title: String(localized: "Continue"), disabledTitle: String(localized: "Pick a topic"), disabledStyle: .glass,
+            isEnabled: onboarding.canContinueFromTopics, shines: true, identifier: "onboarding.continue", action: onContinue
+        )
+        .overlay { TopicContinuePulse(since: births.last?.tap).padding(.horizontal, -1) }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 8)
+        .motion(Self.clip.pose(of: "L91", at: clock))
     }
 
     /// The star of 1.1 comes in from the top right, crosses the title and lands on the core with a soft tap of the hand (09 §14b), leaving

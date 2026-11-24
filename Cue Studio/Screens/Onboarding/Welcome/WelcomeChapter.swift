@@ -10,7 +10,8 @@ import SwiftUI
 /// on the C's axis. It plays once and holds, the lit dots still shining
 /// (their clock keeps running past the end). With Reduce Motion it is the final state only, nothing shining: the C lit, the three words,
 /// the wordmark, the title and the button. Its clock stops off screen and while the app is not active (`MotionClock`), and the haptics are
-/// beats of that clock, so a call or Control Center in the middle never skips the story ahead.
+/// beats of that clock, so a call or Control Center in the middle never skips the story ahead. At the accessibility text sizes it is that
+/// final state standing still, scrolling, its words growing with the text (`WelcomeStillLayout`).
 struct WelcomeChapter: View {
     let plays: Bool
     /// A second of the timeline to stand still at (UI tests taking pictures); nil plays.
@@ -19,6 +20,7 @@ struct WelcomeChapter: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var clock = MotionClock()
     @State private var isOnScreen = false
     /// The centres of the three words in the board's frame, once laid out; the star's last flights go to them.
@@ -33,6 +35,14 @@ struct WelcomeChapter: View {
     private func runs(onScreen: Bool, phase: ScenePhase) -> Bool { animates && onScreen && phase == .active }
 
     var body: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            WelcomeStillLayout(onStart: onStart)
+        } else {
+            opening
+        }
+    }
+
+    private var opening: some View {
         TimelineView(.animation(paused: !runs(onScreen: isOnScreen, phase: scenePhase))) { context in
             let elapsed = clock.elapsed(at: context.date)
             let time = frozenAt ?? (animates ? min(WelcomeScript.finalTime, elapsed) : WelcomeScript.finalTime)
