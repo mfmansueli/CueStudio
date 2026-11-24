@@ -441,6 +441,10 @@ final class AccessibilityAuditUITests: XCTestCase {
         var found: [String] = []
         // The system keyboard (its word suggestions are unnamed buttons) isn't the app's.
         let keyboard = app.keyboards.firstMatch.exists ? app.keyboards.firstMatch.frame : .null
+        // Cue's mark over a video while the screen is recorded or mirrored (`CaptureWatermark`): on an iPhone under a UI test the system
+        // already counts the screen as captured, so the free plan's previews carry it there (never in the Simulator: `ScreenCaptureUITests`).
+        // It is the brand's name, a logotype, which WCAG 1.4.3 leaves out of the contrast minimum; every other text over the video is audited.
+        let marks = app.descendants(matching: .any).matching(identifier: "captureWatermark").allElementsBoundByIndex.map { $0.frame.insetBy(dx: -1, dy: -1) }
         try app.performAccessibilityAudit(for: types) { issue in
             let element = issue.element
             // Lines that only show where things stand (the screen's HUD line, the recorder's section rail, the review's stage bar, the
@@ -448,6 +452,7 @@ final class AccessibilityAuditUITests: XCTestCase {
             if issue.auditType == .hitRegion, let element, !Self.controls.contains(element.elementType) { return true }
             if element == nil || element?.frame == .zero { return true }
             if let element, keyboard.contains(element.frame) { return true }
+            if issue.auditType == .contrast, let element, marks.contains(where: { $0.contains(element.frame) }) { return true }
             found.append("[\(screen)] \(issue.compactDescription) · id=\(element?.identifier ?? "") · label=\(element?.label ?? "") · type=\(element?.elementType.rawValue ?? 0) · \(element?.frame ?? .zero)")
             return true
         }

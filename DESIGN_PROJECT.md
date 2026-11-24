@@ -4742,7 +4742,9 @@ seu Volume, Captions, Caption style, Text style e suas abas, Voice-over, Speed, 
 Takes, Profile, Your universe (ano vivo, cartão de um planeta, ano selado) e o Year in review (primeiro e último slide), paywall, Settings (raiz, cada
 página das linhas, Input, Font, Safe zone, Permissions e a busca com o ✕) e o primeiro voo (welcome, universe, voyage, script, voice, a dica da
 primeira viagem e seus passos); o editor tem mais a sua (`EditorUITests`). Linhas que só mostram estado (a linha HUD, o trilho de seções do
-gravador, a barra de etapa da revisão, a marca da welcome) não são controles e ficam fora da regra de área. As regras puras estão em
+gravador, a barra de etapa da revisão, a marca da welcome) não são controles e ficam fora da regra de área. No iPhone, sob um teste de UI, o
+sistema conta a tela como gravada e as prévias do plano grátis levam a marca do Cue (`CaptureWatermark`, nunca no Simulador): é o nome da marca,
+um logotipo, que a WCAG 1.4.3 deixa fora do mínimo de contraste, e a auditoria de contraste não a conta. As regras puras estão em
 `AccessibilityCuesTests`, `DockFoldTests`, `FindInspirationViewModelTests`, `DurationTextTests` e `QuickEditSpeedViewTests`.
 
 - **Primeiro voo:** o app atrás dele sai do alcance do VoiceOver enquanto ele está aberto (`RootView`); cada parte do roteiro (`MessageWords`) é uma
