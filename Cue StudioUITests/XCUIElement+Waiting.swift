@@ -49,6 +49,17 @@ extension XCUIElement {
         } while Date() < deadline
     }
 
+    /// A button that takes what was just typed (and turns off or goes once it has), tapped again when it is still there and on 3 s
+    /// later. On a device the test runner's typing counts as a hardware keyboard and puts the on-screen one away; the next touch
+    /// brings it back and moves the sheet under that touch, so the button only lit up (24/11/2026 on the iPad: Import my writing's
+    /// Add text, Text to speech's Add). A person would tap again.
+    func tapAfterTyping() {
+        tap()
+        guard !waitUntil(3, { !exists || !isEnabled }), isHittable else { return }
+        waitUntilStill()
+        tap()
+    }
+
     /// A menu's item, tapped once it stops moving, until `result` (what it opens) shows. A tap while the menu was still opening is
     /// lost (the menu stays open, the item with it) and the item is tapped again; never once the item has gone or `result` is there:
     /// what it opened then sits where the item was (a second tap closed Script details from its ✕, 30/10/2026). On a loaded Simulator

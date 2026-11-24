@@ -191,7 +191,7 @@ final class WritingImportUITests: XCTestCase {
         XCTAssertTrue(field.exists(within: 5))
         field.tap()
         field.typeText(writing)
-        app.buttons["import.add"].tap()
+        app.buttons["import.add"].tapAfterTyping()
         XCTAssertTrue(app.element("import.count").exists(within: 5))
     }
 }
