@@ -782,8 +782,9 @@ desligado, o Info.plist deixa as duas coletas desligadas desde o primeiro lança
 `FirebaseCrashlyticsCollectionEnabled`) e o IDFV fora do Analytics sempre (`GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED`), e a chave as liga e desliga no lançamento e a cada mudança (`TelemetryCollecting` → `TelemetryManager`);
 os non-fatal do Cue (`AIFailureReport`, `EditorFailureReport`, MetricKit, `VoiceCheckReport`) e os eventos só saem com ela ligada; desligar apaga os
 relatórios de falha ainda não enviados e os dados do Analytics no aparelho (id novo); o Firebase continua configurado porque o App Check da Ultra AI
-roda nele. **Privacy policy** (aqui, em Settings › About e no Privacy do paywall) abre a política publicada,
-https://appoliumlabs.web.app/cue/privacy (`AppLinks.privacyPolicy`; a fonte é `AppoliumLabs/site/src/cue/privacy.html`, e
+roda nele. **Privacy policy** (aqui, em Settings › About, no Privacy do paywall e na permissão da Ultra AI) abre a política publicada
+no idioma do app, https://appoliumlabs.web.app/cue/privacy em inglês e `/<pasta do idioma>/cue-privacy` nos outros 22
+(`AppLinks.privacyPolicy`, `AppLinksTests`; a fonte é `AppoliumLabs/site/src/cue/privacy.html`, e
 `PrivacyInfo.xcprivacy` e `legal/app-store-connect.md` dizem o mesmo que ela, conferidos em `PrivacyDisclosureTests`);
 **Delete my Cue data**, `DataEraserService`, apaga do iPhone roteiros e pastas, tomadas com vídeos e edições, vídeos exportados à espera
 e a fila de compartilhamento, Logbook, marcas, My Cue Voice, ideias e o gosto aprendido, meus estilos, o setup, as marcas da

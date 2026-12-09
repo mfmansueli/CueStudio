@@ -13,7 +13,7 @@ import Testing
 @Suite("Privacy disclosure")
 struct PrivacyDisclosureTests {
     @MainActor @Test func thePolicyLinkIsTheOnePublished() {
-        #expect(AppLinks.privacyPolicy?.absoluteString == "https://appoliumlabs.web.app/cue/privacy")
+        #expect(AppLinks.privacyPolicy(localization: "en")?.absoluteString == "https://appoliumlabs.web.app/cue/privacy")
     }
 
     /// Off from the first launch: `TelemetryManager` turns Analytics and Crashlytics on only with the switch; the IDFV never goes.
