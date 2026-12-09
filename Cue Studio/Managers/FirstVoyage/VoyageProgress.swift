@@ -13,7 +13,8 @@ import Foundation
 /// - Practice: the teleprompter really read a script (`VoyageMarks.practiced`), or a take was recorded (that reads it too).
 /// - Record: a take recorded with Cue. A video imported from Photos is never a recording, a practice or a script.
 /// - Pick: a best take marked, or a video with a single take (nothing to choose between).
-/// - Polish: captions turned on, or a pause or word cut by Clean Up. The captions an export makes for itself aren't the creator's.
+/// - Polish: captions turned on, or a pause or word cut by Clean Up, in a take's edit or in the editor before Done (`VoyageMarks.polished`).
+///   Skip or ✕ on its tip puts it away for good (it is optional). The captions an export makes for itself aren't the creator's.
 ///
 /// A step once done stays done (`VoyageMarks.announced`): a second take of the first video doesn't take Pick back.
 ///
@@ -32,7 +33,7 @@ nonisolated struct VoyageProgress: Equatable, Sendable {
         if marks.practiced || recorded || shared { done.insert(.practice) }
         if recorded || shared { done.insert(.record) }
         if shared || takes.contains(where: \.isBest) || Self.hasSingleTake(takes) { done.insert(.pick) }
-        if shared || marks.skippedPolish || takes.contains(where: { Self.isPolished($0.edit) }) { done.insert(.polish) }
+        if shared || marks.skippedPolish || marks.polished || takes.contains(where: { Self.isPolished($0.edit) }) { done.insert(.polish) }
         if shared { done.insert(.share) }
         done.formUnion(marks.announced)
         self.done = done

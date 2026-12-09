@@ -108,6 +108,10 @@ struct QuickEditView: View {
         }
         .onChange(of: services.motion.completed) { viewModel.motionAnalysisDidChange() }
         .onChange(of: services.fontPacks.generation) { viewModel.fontPacksChanged() }
+        // The first voyage's Polish step is done by what the video shows, Done or not: the edit lives in the draft until Done.
+        .onChange(of: VoyageProgress.isPolished(viewModel.edit), initial: true) { _, polished in
+            if polished { services.voyage.markPolished() }
+        }
         // Paused on a picked item that a Motion hides in its way in or out, the preview shows it whole (`PreviewMotionHold`).
         .onChange(of: viewModel.overlays.previewHold, initial: true) { viewModel.overlays.holdPickedWhole() }
         .cueSheet(item: $viewModel.sheet) { sheet in

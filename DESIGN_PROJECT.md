@@ -2065,7 +2065,9 @@ nem faixa (o dono pediu algo orgânico).
   primeiro que falta; o primeiro compartilhamento conclui. Um vídeo importado do Fotos não conta como roteiro, treino nem gravação. **Treino** só quando
   aconteceu: cinco segundos tocando com o texto andando (`PracticeEvidence`; vale também para a prática do primeiro voo). **Pick** se cumpre sozinho quando
   só há um take do vídeo (ou um importado); com dois ou mais, a estrela ("Mark the one you'll post with a star"). **Polish** só com legendas ligadas pelo
-  criador (as que a exportação guarda para si não contam). Marcas próprias em `VoyageMarks` (`DefaultsKey.firstVoyage`).
+  criador ou um corte do Clean Up (as que a exportação guarda para si não contam), no take salvo ou já no editor antes do Done: o editor guarda o trabalho no
+  rascunho, e o que a prévia mostra marca o passo (`VoyageMarks.polished`), também ao reabrir um rascunho. Skip ou ✕ na dica do Polish (passo opcional) o
+  guardam para sempre (`skippedPolish`). Marcas próprias em `VoyageMarks` (`DefaultsKey.firstVoyage`).
 - **Para quem:** só quem ainda não compartilhou (`VoyageStage.notNeeded` para os outros). "Hide guide" guarda até Settings › Personalize › Getting started ›
   "First video guide". "Delete my Cue data" recomeça.
 - **A forma da dica** (`TipCard`, a única do app, também a do My Cue Voice): vidro do sistema em canto de 22 pt, o disco do sinal com as cores do toast (★
@@ -2079,14 +2081,15 @@ nem faixa (o dono pediu algo orgânico).
   draft. Yours to change." · **Edit**; depois a do treino com a duração: **Try it**), na revisão (**Compare** com mais de um take), no editor acima das
   ferramentas (**Add captions** · Skip) e no "Share to universe". **Feito ali**, a dica vira: o disco troca ★ por ✓ (que se desenha), o rótulo diz "2 OF 6
   · DONE" em `successText`, os botões saem, e ela vai embora em 1,4 s; o VoiceOver ouve "Step 2 done". Não há toast de passo feito.
-- **O ✕ vale pela sessão** (a do primeiro rascunho, uma vez só), e nada toma o lugar da dica fechada naquela tela (§27).
+- **O ✕ vale pela sessão** (a do primeiro rascunho, uma vez só; a do Polish, opcional, para sempre, como Skip, sem o "DONE"), e nada toma o lugar da dica
+  fechada naquela tela (§27).
 - **Telemetria** (`VoyageTelemetryEvent`, `cue_voyage`, só com "Help improve Cue"): dica vista, botão, ✕, passo feito (`noteStepsDone`); nunca texto.
 - Vistas do Cue, não TipKit (a ordem e o estado são da viagem; TipKit duplicaria e atrapalha os testes).
 - Contraste: `PaletteContrastTests.theFirstVoyageReadsOnItsTipsAndItsCard` (os tokens) e, na imagem renderizada sobre o céu (`FirstVoyageUITests`,
   `VoiceTipUITests` com `TEST_RUNNER_CUE_SCREENSHOT_DIR`, 30/10/2026): título 14,5:1 e 11,7:1, linha 9,9:1 e 8,1:1, "1 OF 6" 10,3:1, botão 9,2:1, ✕ 5,0:1
   e 4,6:1, ✦ no disco 4,6:1. O estado feito (✓ preto no verde do toast) usa os tokens do toast, já medidos.
 - Testes: `VoyageProgressTests`, `FirstVoyageServiceTests` (passos contados sem aviso, visto no lugar, um take só, importado, legendas da exportação,
-  `PracticeEvidence`), `FirstVoyageUITests` (UISmoke); só com `-uiTestVoyage`.
+  `PracticeEvidence`, legendas no rascunho do editor, Skip e ✕ do Polish depois de reabrir), `FirstVoyageUITests` (UISmoke); só com `-uiTestVoyage`.
 
 ## 33. Você cria. O Cue facilita (pedido do dono)
 
