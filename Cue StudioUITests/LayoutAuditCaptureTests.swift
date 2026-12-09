@@ -234,6 +234,24 @@ final class LayoutAuditCaptureTests: XCTestCase {
 
     /// The editor's sound on the demo edit: the music's Volume (how far it goes down under the voice), Voice effects on the
     /// voice-over, Cue's music library with a track's ⓘ open down to Browse Files, the sound effects, and Text to speech.
+    /// Ultra AI's permission (§57), closed and with everything sent open: the summary of what is sent has to be above Allow without
+    /// scrolling on every iPhone up to xxxLarge (written to the misses when it isn't; at the accessibility sizes it may scroll, the card right
+    /// after the title).
+    func testUltraConsent() throws {
+        try begin()
+        let app = launch(seeded: true, extra: ["-uiTestUltra", "-uiTestUltraInvite"])
+        guard tap(app, "ultra.invite.try"), wait(app, "ultra.consent") else { return }
+        sleep(2)
+        shot(app, "ultra-consent")
+        let never = app.descendants(matching: .any)["ultra.consent.neverSent"].firstMatch
+        let allow = app.buttons["ultra.consent.allow"]
+        if !never.isHittable || never.frame.maxY > allow.frame.minY { miss("the summary is under the fold (\(never.frame.maxY) over Allow at \(allow.frame.minY))") }
+        guard tap(app, "ultra.consent.detailsToggle") else { return }
+        shot(app, "ultra-consent-open")
+        scrollDown(app)
+        shot(app, "ultra-consent-open-scrolled")
+    }
+
     func testEditorSound() throws {
         try begin()
         var app = openEditor()

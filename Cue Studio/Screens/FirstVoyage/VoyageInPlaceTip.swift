@@ -7,8 +7,8 @@ import SwiftUI
 
 /// A first voyage tip in the place its step happens (Practice on the page, Pick in the review, Polish in the editor, Share in the networks'
 /// sheet): it shows while its step is the next one and the place allows it. When the step gets done while it is on screen, the same tip
-/// says so (the disc turns into a ✓, the eyebrow reads "· DONE") for a moment and goes; no toast. A tip seen here doesn't float on
-/// Scripts or Takes again this session (`FirstVoyageService.tipShown`).
+/// says so (the disc turns into a ✓, the eyebrow reads "· DONE") for a moment and goes; no toast. Closed with ✕, it just goes. A tip
+/// seen here doesn't float on Scripts or Takes again this session (`FirstVoyageService.tipShown`).
 struct VoyageInPlaceTip<Card: View>: View {
     let step: VoyageStep
     let place: VoyageTipPlace
@@ -44,7 +44,7 @@ struct VoyageInPlaceTip<Card: View>: View {
         }
         // Read together, so "it was on screen" and "now it's done" are the same change.
         .onChange(of: Moment(isVisible: isVisible, isDone: voyage.progress.done.contains(step))) { old, new in
-            guard old.isVisible, !old.isDone, new.isDone else { return }
+            guard old.isVisible, !old.isDone, new.isDone, !voyage.closedThisSession.contains(step) else { return }
             showsDone = true
             AccessibilityNotification.Announcement(String(localized: "Step \(step.number) done")).post()
             Task {

@@ -415,6 +415,40 @@ final class ScriptLibraryUITests: XCTestCase {
         XCTAssertTrue(app.otherElements["ActivityListView"].exists(within: 5))
     }
 
+    /// More on the list's last row, right above the dock: the row's own menu, the system's, opens whole on the screen (above the button,
+    /// not down under the dock and the tab bar), with every action of the long press in sight and tappable.
+    func testMoreOnTheLastRowOpensTheWholeMenuOnScreen() {
+        let app = CueApp.launch(seeded: true)
+        XCTAssertTrue(app.buttons["scripts.selectButton"].exists(within: 15))
+        for _ in 0..<4 { app.swipeUp() }
+        let dock = app.element("scripts.promptCard")
+        XCTAssertTrue(dock.exists(within: 5), "No dock")
+        dock.waitUntilStill()
+        let rows = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'scripts.row.'"))
+        let above = rows.allElementsBoundByIndex.filter { $0.frame.maxY <= dock.frame.minY && $0.isHittable }
+        guard let row = above.max(by: { $0.frame.minY < $1.frame.minY }) else { return XCTFail("No row above the dock") }
+        let id = row.identifier
+
+        row.swipeLeft()
+        let more = app.buttons["More"]
+        XCTAssertTrue(more.exists(within: 5), "No More in the swipe")
+        more.tap()
+        let menu = app.collectionViews.containing(NSPredicate(format: "label == 'Studio mode'")).firstMatch
+        XCTAssertTrue(menu.exists(within: 5), "More didn't open the menu")
+        let window = app.windows.firstMatch.frame
+        let tabBarTop = app.cueTabBar.frame.minY
+        for action in ["Record", "Studio mode", "Edit", "Duplicate", "Move to folder", "Script Language", "Share", "Delete"] {
+            let item = menu.buttons[action]
+            XCTAssertTrue(item.exists, "No \(action) in the menu")
+            XCTAssertTrue(item.isHittable, "\(action) can't be tapped")
+            XCTAssertTrue(window.contains(item.frame), "\(action) is off the screen: \(item.frame)")
+            XCTAssertLessThanOrEqual(item.frame.maxY, tabBarTop, "\(action) is down at the tab bar")
+        }
+        // The last item answers like the others: the row goes.
+        menu.buttons["Delete"].tap()
+        XCTAssertTrue(app.element(id).isGone(within: 5), "Delete from the menu left the row")
+    }
+
     func testSelectingAndDeleting() {
         let app = CueApp.launch(seeded: true)
         let select = app.buttons["scripts.selectButton"]

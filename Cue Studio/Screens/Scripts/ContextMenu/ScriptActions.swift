@@ -6,7 +6,7 @@
 import Foundation
 
 /// What can be done to a script from a menu. Built once by the screen and shared by the context
-/// menu, the "More" dialog and the detail toolbar.
+/// menu, the swipe's "More" menu and the detail toolbar.
 struct ScriptActions {
     var record: (Script) -> Void
     var studio: (Script) -> Void

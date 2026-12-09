@@ -12,9 +12,9 @@ import Foundation
 /// voyage's own marks, on this iPhone.
 ///
 /// Only for creators who haven't shared a video yet: one who had (before the guide existed) never sees it. ✕ on a tip puts that step's
-/// tip away for the session; it comes back next time while the step is still ahead. A step whose tip was seen in its place this session
-/// doesn't float again on Scripts or Takes. "Hide guide" puts the voyage away until Settings › Personalize brings it back, and the first
-/// video shared ends it.
+/// tip away for the session; it comes back next time while the step is still ahead (Polish, optional, takes ✕ as Skip: for good). A
+/// step whose tip was seen in its place this session doesn't float again on Scripts or Takes. "Hide guide" puts the voyage away until
+/// Settings › Personalize brings it back, and the first video shared ends it.
 @MainActor
 @Observable
 final class FirstVoyageService {
@@ -106,6 +106,12 @@ final class FirstVoyageService {
         update { $0.skippedPolish = true }
     }
 
+    /// The editor shows the video polished (captions on, or a Clean Up cut), saved with Done or only in its draft.
+    func markPolished() {
+        guard !marks.polished else { return }
+        update { $0.polished = true }
+    }
+
     /// A tip came into view (counted once per session and place). In the step's own place, it won't float again this session.
     func tipShown(_ step: VoyageStep, at place: VoyageTipPlace) {
         if place.isInPlace { seenInPlaceThisSession.insert(step) }
@@ -118,10 +124,11 @@ final class FirstVoyageService {
         report(.step(step, .acted, at: place))
     }
 
-    /// ✕ on a step's tip: away until the next session.
+    /// ✕ on a step's tip: away until the next session. Polish, optional, is put away for good (as Skip).
     func closeTip(_ step: VoyageStep, at place: VoyageTipPlace) {
         report(.step(step, .closed, at: place))
         closedThisSession.insert(step)
+        if step == .polish { update { $0.skippedPolish = true } }
     }
 
     /// The first draft's tip came into view.

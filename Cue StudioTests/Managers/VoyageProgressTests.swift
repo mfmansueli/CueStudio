@@ -51,6 +51,14 @@ struct VoyageProgressTests {
         #expect(progress.current == .polish)
     }
 
+    @Test func captionsMadeInTheEditorPolishBeforeDone() {
+        var polished = marks
+        polished.polished = true
+        let takes = [take(best: true), take(number: 2)]
+        #expect(VoyageProgress(scripts: 1, takes: takes, shares: 0, marks: marks).current == .polish)
+        #expect(VoyageProgress(scripts: 1, takes: takes, shares: 0, marks: polished).current == .share)
+    }
+
     @Test func aStarOrASingleTakePicksTheBestTakeButAnEditDoesNot() {
         #expect(VoyageProgress(scripts: 1, takes: [take(best: true), take(number: 2)], shares: 0, marks: marks).current == .polish)
         #expect(VoyageProgress(scripts: 1, takes: [take()], shares: 0, marks: marks).current == .polish, "nothing to choose between")

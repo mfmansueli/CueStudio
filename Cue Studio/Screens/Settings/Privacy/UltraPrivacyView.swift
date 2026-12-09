@@ -5,10 +5,10 @@
 
 import SwiftUI
 
-/// Settings › Privacy & AI data › What Ultra AI sends: everything the one-line consent leaves out (App Review 5.1.2(i): where personal data goes,
-/// to which third party, for what, and how to stop it). What goes to Anthropic and when, what never does, what Cue's server keeps to count the
-/// creator's scripts (DESIGN_PROJECT §57), what Anthropic does with it, and the requests exactly as they go out (`UltraPayloadView`). The
-/// consent stays one line (the owner, 31/10/2026); this page is the detail it points to.
+/// Settings › Privacy & AI data › What Ultra AI sends (App Review 5.1.2(i): where personal data goes, to which third party, for what, and how
+/// to stop it). What goes to Anthropic and when, what never does, what Cue's server keeps to count the creator's scripts (DESIGN_PROJECT §57),
+/// what Anthropic does with it, and the requests exactly as they go out (`UltraPayloadView`). The permission sheet's card says the same facts
+/// (`UltraConsentCard`, `UltraConsentDetails`) before Allow.
 struct UltraPrivacyView: View {
     @Environment(ScriptStarter.self) private var starter
 

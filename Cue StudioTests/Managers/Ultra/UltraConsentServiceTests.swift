@@ -25,4 +25,19 @@ struct UltraConsentServiceTests {
         #expect(!UltraConsentService(defaults: defaults.defaults).isGranted)
         #expect(privacy.usesOnDeviceAI == appleWas)
     }
+
+    /// The disclosure changed (App Review, 09/12/2026): a permission given to the one-line version allows nothing, and its key is erased at
+    /// launch, so every creator sees what is sent before the next request.
+    @Test func aPermissionGivenToTheOldDisclosureAsksAgain() {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        defaults.defaults.set(TestData.now, forKey: "ultra.consent.v1")
+        let consent = UltraConsentService(defaults: defaults.defaults)
+        #expect(!consent.isGranted)
+        #expect(defaults.defaults.object(forKey: "ultra.consent.v1") == nil)
+        #expect(UltraConsentService.key == "ultra.consent.v2")
+        consent.grant()
+        #expect(defaults.defaults.object(forKey: "ultra.consent.v2") is Date)
+        #expect(UltraConsentService(defaults: defaults.defaults).isGranted)
+    }
 }

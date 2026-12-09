@@ -100,6 +100,38 @@ struct FirstVoyageServiceTests {
         #expect(!service.showsTip(for: .polish))
     }
 
+    @Test func captionsInTheEditorsDraftPolishBeforeDoneAndStayAfterTheAppIsClosed() {
+        // The editor keeps its work in an autosaved draft; the take's own edit (what the steps read) only changes with Done.
+        let script = TestData.script()
+        let take = TestData.take(scriptID: script.id, isBest: true)
+        let defaults = UserDefaults(suiteName: "voyage-\(UUID().uuidString)")!
+        let today = makeScenario(scripts: [script], takes: [take], defaults: defaults).service
+        #expect(today.showsTip(for: .polish))
+        today.markPolished()
+        #expect(today.progress.current == .share)
+        #expect(!today.showsTip(for: .polish))
+        let relaunched = makeScenario(scripts: [script], takes: [take], defaults: defaults).service
+        #expect(relaunched.progress.done.contains(.polish), "the take still has no edit: the mark is what keeps it done")
+        #expect(relaunched.progress.current == .share)
+        #expect(!relaunched.showsTip(for: .polish) && relaunched.floatingStep == .share)
+    }
+
+    @Test func skippingOrClosingPolishPutsItAwayForGood() {
+        let script = TestData.script()
+        let take = TestData.take(scriptID: script.id, isBest: true)
+        let ways: [(FirstVoyageService) -> Void] = [{ $0.skipPolish(at: .editor) }, { $0.closeTip(.polish, at: .editor) }]
+        for putsAway in ways {
+            let defaults = UserDefaults(suiteName: "voyage-\(UUID().uuidString)")!
+            let today = makeScenario(scripts: [script], takes: [take], defaults: defaults).service
+            putsAway(today)
+            #expect(!today.showsTip(for: .polish))
+            let relaunched = makeScenario(scripts: [script], takes: [take], defaults: defaults).service
+            #expect(!relaunched.showsTip(for: .polish), "an optional step put away doesn't come back")
+            #expect(relaunched.progress.current == .share)
+            #expect(relaunched.showsTip(for: .share))
+        }
+    }
+
     @Test func theFirstDraftsTipShowsOnceForACueDraftBeforeTheFirstTake() {
         let script = TestData.script()
         let defaults = UserDefaults(suiteName: "voyage-\(UUID().uuidString)")!
@@ -227,6 +259,14 @@ struct FirstVoyageServiceTests {
         #expect(marks.practiced)
         #expect(marks.announced == [.write, .practice])
         #expect(!marks.sawDraftTip)
+        #expect(!marks.polished)
+    }
+
+    @Test func thePolishMarkIsKept() throws {
+        var marks = VoyageMarks(stage: .active)
+        marks.polished = true
+        let decoded = try JSONDecoder().decode(VoyageMarks.self, from: JSONEncoder().encode(marks))
+        #expect(decoded.polished)
     }
 
     @Test func deletingTheDataStartsTheVoyageOver() {

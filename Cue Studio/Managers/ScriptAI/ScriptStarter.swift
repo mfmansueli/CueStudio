@@ -72,13 +72,13 @@ final class ScriptStarter {
 
     // MARK: - Ultra
 
-    /// Ultra is offered on this iPhone (Debug, with the lab set up): the dock shows its chip.
+    /// Ultra is offered on this iPhone (`LaunchOptions.ultraAvailable`): the dock shows its chip.
     var offersUltra: Bool { ultra?.isAvailable == true }
 
-    /// The creator allowed Google processing for Ultra.
+    /// The creator allowed Ultra to send their request to Anthropic (`UltraConsentService`).
     var ultraAllowed: Bool { ultra?.isReady == true }
 
-    /// The dock's next idea goes to Ultra: the creator picked it and allowed Google processing.
+    /// The dock's next idea goes to Ultra: the creator picked it and allowed it.
     var writesWithUltra: Bool { ideaDraft.engine == .ultra && ultraAllowed }
 
     /// Ultra AI scripts the creator may still write; nil when nothing is counted.

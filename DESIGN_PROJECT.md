@@ -126,9 +126,10 @@ amarelo), o aviso de Pouca Energia e a dica da barra de ferramentas vestem a mes
   card (`PaletteContrastTests+Scripts`).
 - **Linhas:** um toque abre a página do roteiro em qualquer estado (rascunho já abre escrevendo); a ponta direita é a ação do estado: **● REC** grava,
   um **›** no rascunho é só sinal (o VoiceOver diz "Continue"), **×3 ›** (com takes) é botão para Takes; em árabe os dois apontam para a esquerda
-  (« ‹ 3× », `BidiText`). Deslizar mostra **Record** (vermelho) e **More** (cinza), sem deslize longo; More abre
-  `ScriptActionsPopover` na linha (Record, Studio mode, Edit · Duplicate, Move to folder, Script Language, Share · Delete); o que abre outra coisa fecha
-  o menu primeiro.
+  (« ‹ 3× », `BidiText`). Deslizar mostra **Record** (vermelho) e **More** (cinza), botões nativos do sistema (o tamanho deles e do
+  nome mudando durante o arraste é a animação do iOS 27), sem deslize longo; More abre o **menu nativo** da linha, o mesmo do toque longo sem a prévia
+  (`ScriptActionsMenu` num `Menu` dentro do `.swipeActions`: Record, Studio mode, Edit · Duplicate, Move to folder, Script Language, Share · Delete,
+  ícones no amarelo do app, Delete em vermelho). O sistema acha o lugar dele: nas últimas linhas abre para cima, nunca sob o dock ou a tab bar.
 - **Select** (no cabeçalho do primeiro grupo; vira **Done**): cada linha mostra a sua marca **dentro do card**, 16 pt da borda e centrada na altura
   (`ScriptSelectionMark`: anel `ink2` ou o círculo amarelo com ✓, 22 pt), no lugar da ação do estado; um toque na linha marca ou desmarca (não abre o
   roteiro), sem deslize. Não usa o modo de edição da `List`: o sistema punha o círculo na borda do card. A barra de seleção substitui o dock e a tab bar:
@@ -781,8 +782,9 @@ desligado, o Info.plist deixa as duas coletas desligadas desde o primeiro lança
 `FirebaseCrashlyticsCollectionEnabled`) e o IDFV fora do Analytics sempre (`GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED`), e a chave as liga e desliga no lançamento e a cada mudança (`TelemetryCollecting` → `TelemetryManager`);
 os non-fatal do Cue (`AIFailureReport`, `EditorFailureReport`, MetricKit, `VoiceCheckReport`) e os eventos só saem com ela ligada; desligar apaga os
 relatórios de falha ainda não enviados e os dados do Analytics no aparelho (id novo); o Firebase continua configurado porque o App Check da Ultra AI
-roda nele. **Privacy policy** (aqui, em Settings › About e no Privacy do paywall) abre a política publicada,
-https://appoliumlabs.web.app/cue/privacy (`AppLinks.privacyPolicy`; a fonte é `AppoliumLabs/site/src/cue/privacy.html`, e
+roda nele. **Privacy policy** (aqui, em Settings › About, no Privacy do paywall e na permissão da Ultra AI) abre a política publicada
+no idioma do app, https://appoliumlabs.web.app/cue/privacy em inglês e `/<pasta do idioma>/cue-privacy` nos outros 22
+(`AppLinks.privacyPolicy`, `AppLinksTests`; a fonte é `AppoliumLabs/site/src/cue/privacy.html`, e
 `PrivacyInfo.xcprivacy` e `legal/app-store-connect.md` dizem o mesmo que ela, conferidos em `PrivacyDisclosureTests`);
 **Delete my Cue data**, `DataEraserService`, apaga do iPhone roteiros e pastas, tomadas com vídeos e edições, vídeos exportados à espera
 e a fila de compartilhamento, Logbook, marcas, My Cue Voice, ideias e o gosto aprendido, meus estilos, o setup, as marcas da
@@ -2065,7 +2067,9 @@ nem faixa (o dono pediu algo orgânico).
   primeiro que falta; o primeiro compartilhamento conclui. Um vídeo importado do Fotos não conta como roteiro, treino nem gravação. **Treino** só quando
   aconteceu: cinco segundos tocando com o texto andando (`PracticeEvidence`; vale também para a prática do primeiro voo). **Pick** se cumpre sozinho quando
   só há um take do vídeo (ou um importado); com dois ou mais, a estrela ("Mark the one you'll post with a star"). **Polish** só com legendas ligadas pelo
-  criador (as que a exportação guarda para si não contam). Marcas próprias em `VoyageMarks` (`DefaultsKey.firstVoyage`).
+  criador ou um corte do Clean Up (as que a exportação guarda para si não contam), no take salvo ou já no editor antes do Done: o editor guarda o trabalho no
+  rascunho, e o que a prévia mostra marca o passo (`VoyageMarks.polished`), também ao reabrir um rascunho. Skip ou ✕ na dica do Polish (passo opcional) o
+  guardam para sempre (`skippedPolish`). Marcas próprias em `VoyageMarks` (`DefaultsKey.firstVoyage`).
 - **Para quem:** só quem ainda não compartilhou (`VoyageStage.notNeeded` para os outros). "Hide guide" guarda até Settings › Personalize › Getting started ›
   "First video guide". "Delete my Cue data" recomeça.
 - **A forma da dica** (`TipCard`, a única do app, também a do My Cue Voice): vidro do sistema em canto de 22 pt, o disco do sinal com as cores do toast (★
@@ -2079,14 +2083,15 @@ nem faixa (o dono pediu algo orgânico).
   draft. Yours to change." · **Edit**; depois a do treino com a duração: **Try it**), na revisão (**Compare** com mais de um take), no editor acima das
   ferramentas (**Add captions** · Skip) e no "Share to universe". **Feito ali**, a dica vira: o disco troca ★ por ✓ (que se desenha), o rótulo diz "2 OF 6
   · DONE" em `successText`, os botões saem, e ela vai embora em 1,4 s; o VoiceOver ouve "Step 2 done". Não há toast de passo feito.
-- **O ✕ vale pela sessão** (a do primeiro rascunho, uma vez só), e nada toma o lugar da dica fechada naquela tela (§27).
+- **O ✕ vale pela sessão** (a do primeiro rascunho, uma vez só; a do Polish, opcional, para sempre, como Skip, sem o "DONE"), e nada toma o lugar da dica
+  fechada naquela tela (§27).
 - **Telemetria** (`VoyageTelemetryEvent`, `cue_voyage`, só com "Help improve Cue"): dica vista, botão, ✕, passo feito (`noteStepsDone`); nunca texto.
 - Vistas do Cue, não TipKit (a ordem e o estado são da viagem; TipKit duplicaria e atrapalha os testes).
 - Contraste: `PaletteContrastTests.theFirstVoyageReadsOnItsTipsAndItsCard` (os tokens) e, na imagem renderizada sobre o céu (`FirstVoyageUITests`,
   `VoiceTipUITests` com `TEST_RUNNER_CUE_SCREENSHOT_DIR`, 30/10/2026): título 14,5:1 e 11,7:1, linha 9,9:1 e 8,1:1, "1 OF 6" 10,3:1, botão 9,2:1, ✕ 5,0:1
   e 4,6:1, ✦ no disco 4,6:1. O estado feito (✓ preto no verde do toast) usa os tokens do toast, já medidos.
 - Testes: `VoyageProgressTests`, `FirstVoyageServiceTests` (passos contados sem aviso, visto no lugar, um take só, importado, legendas da exportação,
-  `PracticeEvidence`), `FirstVoyageUITests` (UISmoke); só com `-uiTestVoyage`.
+  `PracticeEvidence`, legendas no rascunho do editor, Skip e ✕ do Polish depois de reabrir), `FirstVoyageUITests` (UISmoke); só com `-uiTestVoyage`.
 
 ## 33. Você cria. O Cue facilita (pedido do dono)
 
@@ -4129,21 +4134,41 @@ teste de UI (`-uiTestUltra`). O Apple Intelligence continua o padrão e nunca é
 Ultra AI* (§30). Uma resposta a comentário fica com o Apple Intelligence. Com a Ultra AI escolhida, a disponibilidade do Apple Intelligence não importa
 (nem o idioma que ele não escreve).
 
-**Permissão** (`UltraConsentSheet`, `UltraConsentService`, chave `ultra.consent.v1`, separada do interruptor do Apple Intelligence): antes do primeiro envio,
-como um convite (dono, 31/10/2026: curta, convidativa, o teste grátis em primeiro lugar; sem as seções de etapas, do que fica no iPhone e do que o Google
-guarda, nem o *What Cue sends*; 02/11/2026: mais rica, para dar vontade de experimentar). No topo, o ✦ da Ultra AI numa galáxia que se abre com a folha
-(`UltraConsentHero`: uma nebulosa violeta com um calor ao lado, três órbitas inclinadas nas cores `ultraGlow` que se desenham, e o ✦ que acende pequeno e
-girado, passa do tamanho e volta, com clarão, anel, seis faíscas e o toque `HapticPatterns.ultraIgnite`; depois duas luas correm as órbitas com a
-cauda curta do primeiro voo (`StarRibbon`), o ✦ respira sob uma cruz de luz lenta e as estrelas piscam; a luz sempre cabe no desenho; decorativo;
+**Permissão** (`UltraConsentSheet`, `UltraConsentService`, chave `ultra.consent.v2`, separada do interruptor do Apple Intelligence): antes do primeiro envio,
+como um convite que também é a permissão que a App Review pede (5.1.1(i) e 5.1.2(i): o que vai, para quem, e o sim do criador antes de qualquer envio;
+a 1.0 foi recusada com a versão de uma linha; desenho aprovado pelo dono em 09/12/2026). A chave subiu de `v1` para `v2` com a divulgação nova: a `v1` é
+apagada ao abrir o app (`retiredKeys`), então quem já tinha permitido vê a folha de novo antes do próximo envio. No topo, o ✦ da Ultra AI na galáxia
+(`UltraConsentHero`), com a altura que sobra acima do resumo sem passar da dobra (`UltraConsentLayout`: de uma faixa de 64 pt até 168 pt, deixando 20 pt
+antes da dobra; num iPhone de 6,1" no tamanho padrão, uns 120 pt) e sempre no próprio formato (largura até 1,6 × a altura, no meio; só as estrelas ocupam a
+largura toda: esticada numa faixa ela ficava espremida, dono, 09/12/2026): a nebulosa violeta com um calor ao lado, três órbitas nas cores `ultraGlow` que se desenham,
+o ✦ (de 38 pt na faixa a 54 pt na galáxia inteira) que acende pequeno e girado, passa do tamanho e volta, com clarão, anel, seis faíscas e o toque `HapticPatterns.ultraIgnite`; depois duas
+luas correm as órbitas, o ✦ respira sob uma cruz de luz lenta e as estrelas piscam; a luz encolhe com a altura e sempre cabe no desenho; decorativo;
 Reduzir Movimento: a galáxia pronta, parada). **Meet Ultra AI** (title, negrito, uma luz creme o atravessa uma vez depois do ✦) e, sob ele, os roteiros
-grátis ("Your first 3 scripts are free.", `aiText`, title3); três linhas em vidro ("Goes further with every idea", "Checks its claims as it writes",
-"Polished in your voice") que entram uma depois da outra saindo de um desfoque, cada símbolo num disco violeta que acende ao entrar. A página fica no
-meio da folha; no iPad a folha tem o tamanho de página (`presentationSizing(.page)`), para as três linhas caberem sem rolar (a de formulário, 580 ×
-640 pt, deixava duas sob a dobra); a que abre de Find inspiration fica do tamanho da folha dele (o iPadOS não deixa uma folha aberta de outra
-ser maior que ela, e a de Find inspiration é a do quadro 03 da loja), e ali as linhas rolam; no iPhone é a folha inteira de sempre. Embaixo, fixos, **uma
-linha** do que vai e para quem ("Your idea, your choices and your My Cue Voice preferences go to Anthropic, which writes it. Turn it off any time in
-Settings.", `ink2`), **Try it free** (brilha quando a página termina de entrar) enquanto há roteiros grátis (Find inspiration, que rascunha na hora: **Write it free with Ultra AI**; sem grátis:
-**Allow Ultra AI** / **Allow and write with Ultra AI**) e **Not now**. Rola só se não couber (tamanhos grandes de texto). O detalhe do envio fica em
+grátis ("Your first 3 scripts are free.", `aiText`, title3); três linhas em vidro de 44 pt, 6 pt entre elas ("Goes further with every idea", "Checks its
+claims as it writes", "Polished in your voice", callout), que entram uma depois da outra saindo de um desfoque, cada símbolo num disco violeta de 34 pt que
+acende ao entrar. Depois, o **cartão do que vai** (`UltraConsentCard`, vidro violeta `aiFill`/`aiBorder`, cantos de 20, 16 pt por dentro): um disco
+com ↗ e **What Ultra AI sends** (cabeçalho para o VoiceOver); "Your idea, your choices and your My Cue Voice preferences go to **Anthropic**, the company
+whose AI model writes the script." (`inkSoft`, o nome em `ink` e negrito); "Never your name, videos, photos or other scripts. Anthropic doesn’t train on
+it and deletes it within 30 days." (`ink2`); um separador e, numa linha, **See everything sent ⌄** (`aiText`) à esquerda e o link **Privacy policy**
+(`AppLinks.privacyPolicy`, o mesmo de Settings) à direita, as duas em linhas separadas quando não cabem lado a lado. O controle é um `DisclosureGroup`
+com estilo próprio (`UltraDetailsDisclosureStyle`; o VoiceOver ouve Expanded/Collapsed): aberto, vira **Hide details ⌃**, o próprio cartão cresce na mola
+dos cartões (`CueMotion.card`; Reduzir Movimento: um fade) com quatro blocos (`UltraConsentDetails`, títulos `aiText`, texto `inkSoft`): *What is sent*
+(a ideia como foi digitada ou as respostas a um formato; idioma, rede, formato e duração; as preferências do My Cue Voice: quem é, o público e como fala;
+a inspiração da ideia, os dados da marca de um patrocinado e as palavras pedidas; o rascunho entre as etapas, para polir e encaixar na duração), *Never
+sent* (nome ou usuário; exemplos de escrita e trechos importados; outros roteiros; vídeos, áudio e fotos), *Who receives it* (passa pelo servidor do Cue,
+que não guarda texto, até a Anthropic, PBC, que roda o modelo e devolve o roteiro; não treina com isso e apaga em até 30 dias, até 2 anos se os sistemas
+de segurança marcarem um pedido) e *You’re in control* (até 3 pedidos por roteiro, nunca em segundo plano; desligar em Settings › Privacy & AI data,
+com os nomes das telas como o app os diz, e nada mais sai). A folha rola até o topo do cartão ao abrir; não há caixa com rolagem dentro dele.
+**O resumo sempre à vista** (`UltraConsentLayout`, medido: cada pedaço tem a altura medida no próprio lugar): as duas frases do cartão ficam acima dos
+botões sem rolar. Na ordem de sempre (galáxia, título, linhas, cartão) quando cabe com a galáxia ao menos na faixa (iPhone 17 e maiores no tamanho padrão; o iPad, na folha de página);
+quando não cabe (iPhone pequeno, texto grande), o cartão sobe para logo depois do título, antes das linhas, com a galáxia na faixa, e se nem assim couber a galáxia sai. Nos
+tamanhos de acessibilidade, num iPhone, o cartão vem sempre logo depois do título (ali a folha pode rolar). No iPhone a página começa no topo (o cartão
+cresce para baixo); no iPad (`presentationSizing(.page)`) fica no meio da folha; a que abre de Find inspiration fica do tamanho da folha dele (o iPadOS não
+deixa uma folha aberta de outra ser maior que ela) e ali a mesma regra sobe o cartão quando precisa. Embaixo, fixos, o botão amarelo, que diz que é uma
+permissão: **Allow and try free** enquanto há roteiros grátis (Find inspiration, que rascunha na hora: **Allow and write it free**), sem grátis ou no Pro
+**Allow Ultra AI** / **Allow and write with Ultra AI** (brilha quando a página termina de entrar), **Not now** e, só quando o Apple Intelligence escreve
+neste aparelho (`AIStatus`, o interruptor do Cue incluído), "Apple Intelligence still drafts your scripts without it." (footnote, `ink2`). Nada sai do
+aparelho antes do toque em Allow. O detalhe do envio fica em
 Settings › Privacy & AI data e no *What Cue sends* do My Cue Voice (`UltraPayloadView`). Settings › Privacy & AI
 data tem o interruptor **Ultra AI** (ligar abre a folha; desligar revoga e nada mais sai, nem a próxima chamada de um roteiro em andamento), a página
 **What Ultra AI sends** (`UltraPrivacyView`, o detalhe que a App Review pede em 5.1.2(i) sem aumentar o consentimento: *Sent to Anthropic* (a ideia como foi
