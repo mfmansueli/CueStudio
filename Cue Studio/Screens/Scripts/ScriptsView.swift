@@ -423,6 +423,8 @@ struct ScriptsView: View {
                 Menu {
                     ScriptActionsMenu(script: script, folders: library.folders, actions: actions)
                         .tint(Palette.accText)
+                        // Swipe actions fill their symbols; the menu keeps the long press's outlined ones.
+                        .symbolVariant(.none)
                 } label: {
                     Label("More", systemImage: "ellipsis.circle")
                 }
