@@ -11,17 +11,19 @@ import SwiftUI
 /// its size and back) with a flash, a ring and six sparks, and Core Haptics' `ultraIgnite`; then two moons ride the orbits with the first
 /// flight's short tail (`StarRibbon`), the ✦ breathes its glow under a slow cross of light and the stars twinkle. The light always fits
 /// inside the drawing, so nothing is cut. Decorative. Under Reduce Motion it shows the settled galaxy and nothing moves. The permission sheet
-/// draws it as a band (`compactHeight`, owner, 09/12/2026: the room goes to what is sent): the same galaxy, its light scaled to the band.
+/// gives it the room left above what is sent (`UltraConsentLayout`, down to a 64 pt band): the galaxy keeps its own shape at any height
+/// (`aspect`; owner, 09/12/2026: stretched across a band it looked squeezed), its light and ✦ scaled to it, and only the stars spread over the
+/// whole width.
 struct UltraConsentHero: View {
-    /// The drawing's height: `height` for the full galaxy, `compactHeight` for the band over the permission sheet's title.
+    /// The drawing's height: `height` for the full galaxy, less where the permission sheet has less room.
     var height: CGFloat = UltraConsentHero.height
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var appearedAt = Date.now
 
     static let height: CGFloat = 232
-    /// The band the permission sheet keeps for it, so what Ultra AI sends is on screen without scrolling.
-    static let compactHeight: CGFloat = 64
+    /// The galaxy's shape, width over height, as it is drawn full size on an iPhone's page: lower, it is narrower, never flatter.
+    static let aspect: CGFloat = 1.6
     /// The second the ✦ ignites (the sheet has come up by then).
     static let ignition = 0.55
     /// The opening is over: everything from here is the galaxy's own slow motion.
@@ -58,13 +60,19 @@ struct UltraConsentHero: View {
         let breath = time > Self.settled ? (sin((time - Self.settled) * 1.6 - .pi / 2) + 1) / 2 : 0
         let light = Self.lightScale(height: height)
         return Text(verbatim: "✦")
-            .cueFont(height < Self.height ? 38 : 54, weight: .bold)
+            .cueFont(Self.starSize(height: height), weight: .bold)
             .foregroundStyle(Palette.aiTextStrong)
             .shadow(color: Palette.aiText.opacity(0.6 + 0.25 * breath), radius: (16 + 10 * breath) * light)
             .shadow(color: Palette.Universe.starGold.opacity(0.18 * breath), radius: 30 * light)
             .scaleEffect(0.2 + 0.8 * lit)
             .rotationEffect(.degrees(-70 * (1 - lit)))
             .opacity(min(1, max(0, (time - Self.ignition) / 0.12)))
+    }
+
+    /// The ✦'s size: 54 pt in the full galaxy, down to 38 pt in the band.
+    private static func starSize(height: CGFloat) -> CGFloat {
+        let share = min(1, max(0, (height - UltraConsentLayout.band) / (Self.height - UltraConsentLayout.band)))
+        return 38 + 16 * share
     }
 
     /// A spring from 0 to 1 that passes 1 once and settles (`seconds` since it started; 0 before).
@@ -114,11 +122,11 @@ struct UltraConsentHero: View {
     ]
 
     private static func draw(in canvas: inout GraphicsContext, size: CGSize, time: Double, light: CGFloat) {
-        // In the band the orbits lie flatter, so a tilted ellipse as wide as the band still fits its height.
-        let flatten = min(1, size.height / Self.height)
+        // The galaxy keeps its shape in the middle of a lower drawing; the stars use the whole width.
+        let galaxy = CGSize(width: min(size.width, size.height * aspect), height: size.height)
         let center = CGPoint(x: size.width / 2, y: size.height / 2)
         let opening = smooth(time / 0.8)
-        drawNebula(in: &canvas, size: size, center: center, time: time, opening: opening)
+        drawNebula(in: &canvas, size: galaxy, center: center, time: time, opening: opening)
         for sparkle in sparkles {
             let twinkle = (sin(time * 2.2 + sparkle.phase) + 1) / 2
             let point = CGPoint(x: size.width * sparkle.x, y: size.height * sparkle.y)
@@ -134,8 +142,8 @@ struct UltraConsentHero: View {
                 glow: Palette.aiText.opacity(0.8), in: &canvas
             )
         }
-        for orbit in orbits { drawOrbit(orbit, in: &canvas, size: size, center: center, time: time, flatten: flatten) }
-        drawIgnition(in: &canvas, size: size, center: center, time: time, light: light)
+        for orbit in orbits { drawOrbit(orbit, in: &canvas, size: galaxy, center: center, time: time) }
+        drawIgnition(in: &canvas, size: galaxy, center: center, time: time, light: light)
     }
 
     /// A violet glow round the centre and a faint warm one drifting beside it, each small enough to fade out inside the drawing.
@@ -158,25 +166,23 @@ struct UltraConsentHero: View {
         )
     }
 
-    /// Where `orbit`'s ellipse is at `angle` (radians), on the canvas, its tilt times `flatten`.
-    private static func point(on orbit: Orbit, at angle: Double, size: CGSize, center: CGPoint, flatten: CGFloat) -> CGPoint {
+    /// Where `orbit`'s ellipse is at `angle` (radians), in a galaxy `size` big round `center`.
+    private static func point(on orbit: Orbit, at angle: Double, size: CGSize, center: CGPoint) -> CGPoint {
         let x = size.width * orbit.width * cos(angle)
         let y = size.height * orbit.height * sin(angle)
-        let tilt = orbit.tilt * flatten * .pi / 180
+        let tilt = orbit.tilt * .pi / 180
         return CGPoint(x: center.x + x * cos(tilt) - y * sin(tilt), y: center.y + x * sin(tilt) + y * cos(tilt))
     }
 
     /// The orbit draws itself round in 0.75 s from `drawsFrom` with a bright tip, its colours turning slowly; its moon comes in once it is
     /// whole, nearer (bigger, brighter) on the lower half.
-    private static func drawOrbit(
-        _ orbit: Orbit, in canvas: inout GraphicsContext, size: CGSize, center: CGPoint, time: Double, flatten: CGFloat
-    ) {
+    private static func drawOrbit(_ orbit: Orbit, in canvas: inout GraphicsContext, size: CGSize, center: CGPoint, time: Double) {
         let drawn = smooth((time - orbit.drawsFrom) / 0.75)
         guard drawn > 0.001 else { return }
         let steps = max(2, Int(120 * drawn))
         var path = Path()
         for step in 0...steps {
-            let point = point(on: orbit, at: 2 * .pi * drawn * Double(step) / Double(steps), size: size, center: center, flatten: flatten)
+            let point = point(on: orbit, at: 2 * .pi * drawn * Double(step) / Double(steps), size: size, center: center)
             if step == 0 { path.move(to: point) } else { path.addLine(to: point) }
         }
         let faint = orbit.moon == nil ? 0.28 : 0.55
@@ -188,7 +194,7 @@ struct UltraConsentHero: View {
             lineWidth: orbit.moon == nil ? 0.8 : 1.2
         )
         if drawn < 0.999 {
-            let tip = point(on: orbit, at: 2 * .pi * drawn, size: size, center: center, flatten: flatten)
+            let tip = point(on: orbit, at: 2 * .pi * drawn, size: size, center: center)
             canvas.fill(LightFX.disc(tip, 2.2), with: .color(Palette.aiTextStrong.opacity(0.9)))
             canvas.fill(
                 LightFX.disc(tip, 9),
@@ -200,11 +206,11 @@ struct UltraConsentHero: View {
         guard shows > 0.01 else { return }
         let angle = { (second: Double) in orbit.phase + 2 * .pi * orbit.speed * second }
         let trail = StarRibbon.trail(at: time, length: 0.9) { second in
-            (point(on: orbit, at: angle(second), size: size, center: center, flatten: flatten), shows)
+            (point(on: orbit, at: angle(second), size: size, center: center), shows)
         }
         StarRibbon.draw(trail, colors: colors, width: 2.4, in: &canvas)
         let near = (sin(angle(time)) + 1) / 2
-        let moon = point(on: orbit, at: angle(time), size: size, center: center, flatten: flatten)
+        let moon = point(on: orbit, at: angle(time), size: size, center: center)
         let radius = 2.6 + 1.2 * near
         let halo = colors[1]
         canvas.fill(
@@ -255,7 +261,8 @@ struct UltraConsentHero: View {
 #Preview {
     VStack {
         UltraConsentHero()
-        UltraConsentHero(height: UltraConsentHero.compactHeight)
+        UltraConsentHero(height: 120)
+        UltraConsentHero(height: UltraConsentLayout.band)
     }
     .background(Palette.bg)
 }

@@ -4137,10 +4137,12 @@ Ultra AI* (§30). Uma resposta a comentário fica com o Apple Intelligence. Com 
 **Permissão** (`UltraConsentSheet`, `UltraConsentService`, chave `ultra.consent.v2`, separada do interruptor do Apple Intelligence): antes do primeiro envio,
 como um convite que também é a permissão que a App Review pede (5.1.1(i) e 5.1.2(i): o que vai, para quem, e o sim do criador antes de qualquer envio;
 a 1.0 foi recusada com a versão de uma linha; desenho aprovado pelo dono em 09/12/2026). A chave subiu de `v1` para `v2` com a divulgação nova: a `v1` é
-apagada ao abrir o app (`retiredKeys`), então quem já tinha permitido vê a folha de novo antes do próximo envio. No topo, uma faixa de 64 pt com o ✦ da
-Ultra AI na galáxia (`UltraConsentHero(height: compactHeight)`: a nebulosa violeta com um calor ao lado, três órbitas nas cores `ultraGlow` que se desenham,
-o ✦ (38 pt) que acende pequeno e girado, passa do tamanho e volta, com clarão, anel, seis faíscas e o toque `HapticPatterns.ultraIgnite`; depois duas
-luas correm as órbitas, o ✦ respira sob uma cruz de luz lenta e as estrelas piscam; a luz encolhe com a faixa e sempre cabe no desenho; decorativo;
+apagada ao abrir o app (`retiredKeys`), então quem já tinha permitido vê a folha de novo antes do próximo envio. No topo, o ✦ da Ultra AI na galáxia
+(`UltraConsentHero`), com a altura que sobra acima do resumo sem passar da dobra (`UltraConsentLayout`: de uma faixa de 64 pt até 168 pt, deixando 20 pt
+antes da dobra; num iPhone de 6,1" no tamanho padrão, uns 120 pt) e sempre no próprio formato (largura até 1,6 × a altura, no meio; só as estrelas ocupam a
+largura toda: esticada numa faixa ela ficava espremida, dono, 09/12/2026): a nebulosa violeta com um calor ao lado, três órbitas nas cores `ultraGlow` que se desenham,
+o ✦ (de 38 pt na faixa a 54 pt na galáxia inteira) que acende pequeno e girado, passa do tamanho e volta, com clarão, anel, seis faíscas e o toque `HapticPatterns.ultraIgnite`; depois duas
+luas correm as órbitas, o ✦ respira sob uma cruz de luz lenta e as estrelas piscam; a luz encolhe com a altura e sempre cabe no desenho; decorativo;
 Reduzir Movimento: a galáxia pronta, parada). **Meet Ultra AI** (title, negrito, uma luz creme o atravessa uma vez depois do ✦) e, sob ele, os roteiros
 grátis ("Your first 3 scripts are free.", `aiText`, title3); três linhas em vidro de 44 pt, 6 pt entre elas ("Goes further with every idea", "Checks its
 claims as it writes", "Polished in your voice", callout), que entram uma depois da outra saindo de um desfoque, cada símbolo num disco violeta de 34 pt que
@@ -4158,8 +4160,8 @@ que não guarda texto, até a Anthropic, PBC, que roda o modelo e devolve o rote
 de segurança marcarem um pedido) e *You’re in control* (até 3 pedidos por roteiro, nunca em segundo plano; desligar em Settings › Privacy & AI data,
 com os nomes das telas como o app os diz, e nada mais sai). A folha rola até o topo do cartão ao abrir; não há caixa com rolagem dentro dele.
 **O resumo sempre à vista** (`UltraConsentLayout`, medido: cada pedaço tem a altura medida no próprio lugar): as duas frases do cartão ficam acima dos
-botões sem rolar. Na ordem de sempre (faixa, título, linhas, cartão) quando cabe (iPhone 17 e maiores no tamanho padrão; o iPad, na folha de página);
-quando não cabe (iPhone pequeno, texto grande), o cartão sobe para logo depois do título, antes das linhas, e se nem assim couber a faixa do ✦ sai. Nos
+botões sem rolar. Na ordem de sempre (galáxia, título, linhas, cartão) quando cabe com a galáxia ao menos na faixa (iPhone 17 e maiores no tamanho padrão; o iPad, na folha de página);
+quando não cabe (iPhone pequeno, texto grande), o cartão sobe para logo depois do título, antes das linhas, com a galáxia na faixa, e se nem assim couber a galáxia sai. Nos
 tamanhos de acessibilidade, num iPhone, o cartão vem sempre logo depois do título (ali a folha pode rolar). No iPhone a página começa no topo (o cartão
 cresce para baixo); no iPad (`presentationSizing(.page)`) fica no meio da folha; a que abre de Find inspiration fica do tamanho da folha dele (o iPadOS não
 deixa uma folha aberta de outra ser maior que ela) e ali a mesma regra sobe o cartão quando precisa. Embaixo, fixos, o botão amarelo, que diz que é uma

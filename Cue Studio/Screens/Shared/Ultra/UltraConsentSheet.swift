@@ -6,11 +6,11 @@
 import SwiftUI
 
 /// Asked before Ultra sends anything: an invitation that is also the permission App Review asks for (5.1.1(i), 5.1.2(i): what goes, to
-/// whom, and the creator's yes before anything leaves; owner, 09/12/2026). Ultra AI's ✦ igniting in a band of its galaxy
-/// (`UltraConsentHero`), "Meet Ultra AI" with a light that crosses it once, the scripts it may write, three glass rows on what it does that come
-/// in one after the other as their symbols light, and the card of what it sends (`UltraConsentCard`): Anthropic named, what never goes, the
-/// whole detail behind "See everything sent" and the privacy policy. Up to the largest non-accessibility text size the summary is
-/// above the buttons without scrolling: on a small iPhone or with large text the card comes right after the title (`UltraConsentLayout`).
+/// whom, and the creator's yes before anything leaves; owner, 09/12/2026). Ultra AI's ✦ igniting in its galaxy (`UltraConsentHero`, as tall
+/// as the room above the fold lets it be), "Meet Ultra AI" with a light that crosses it once, the scripts it may write, three glass rows on what
+/// it does that come in one after the other as their symbols light, and the card of what it sends (`UltraConsentCard`): Anthropic named, what
+/// never goes, the whole detail behind "See everything sent" and the privacy policy. Up to the largest non-accessibility text size the summary
+/// is above the buttons without scrolling: on a small iPhone or with large text the card comes right after the title (`UltraConsentLayout`).
 /// Allow and Not now stay at the bottom, and under them, where Apple Intelligence writes on this device, that it still drafts without Ultra
 /// AI. Allowing it is separate from the Apple Intelligence switch, saying no changes nothing else in Cue, and nothing leaves the device before
 /// Allow.
@@ -29,7 +29,7 @@ struct UltraConsentSheet: View {
     /// The page has come in (the title's light, the rows, the button's shine follow it).
     @State private var opened = false
     @State private var showsDetails = false
-    @State private var measures = UltraConsentLayout.Measures(top: Self.top, hero: UltraConsentHero.compactHeight, spacing: Self.spacing)
+    @State private var measures = UltraConsentLayout.Measures(top: Self.top, spacing: Self.spacing)
 
     /// When the title's light crosses it and when the first row comes in, after the ✦ ignites (`UltraConsentHero.ignition`).
     private static let titleLight = 0.85
@@ -81,7 +81,7 @@ struct UltraConsentSheet: View {
 
     private var page: some View {
         VStack(spacing: Self.spacing) {
-            if layout.showsHero { UltraConsentHero(height: UltraConsentHero.compactHeight) }
+            if layout.showsHero { UltraConsentHero(height: layout.heroHeight) }
             header
             if layout.order == .summaryFirst { card }
             benefits
