@@ -20,10 +20,6 @@ final class ScriptsViewModel {
     }
     /// What is picked while selecting: scripts, and the Logbook's ideas shown at the end of the list.
     var selection = Set<UUID>()
-    /// Script whose actions are shown after swiping "More".
-    var actionsTarget: Script?
-    /// Script being shared from the "More" actions.
-    var shareTarget: Script?
     var isNamingFolder = false
     var newFolderName = ""
     /// Scripts to move into the folder being created, if any.

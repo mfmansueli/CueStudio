@@ -126,9 +126,10 @@ amarelo), o aviso de Pouca Energia e a dica da barra de ferramentas vestem a mes
   card (`PaletteContrastTests+Scripts`).
 - **Linhas:** um toque abre a página do roteiro em qualquer estado (rascunho já abre escrevendo); a ponta direita é a ação do estado: **● REC** grava,
   um **›** no rascunho é só sinal (o VoiceOver diz "Continue"), **×3 ›** (com takes) é botão para Takes; em árabe os dois apontam para a esquerda
-  (« ‹ 3× », `BidiText`). Deslizar mostra **Record** (vermelho) e **More** (cinza), sem deslize longo; More abre
-  `ScriptActionsPopover` na linha (Record, Studio mode, Edit · Duplicate, Move to folder, Script Language, Share · Delete); o que abre outra coisa fecha
-  o menu primeiro.
+  (« ‹ 3× », `BidiText`). Deslizar mostra **Record** (vermelho) e **More** (cinza), botões nativos do sistema (o tamanho deles e do
+  nome mudando durante o arraste é a animação do iOS 27), sem deslize longo; More abre o **menu nativo** da linha, o mesmo do toque longo sem a prévia
+  (`ScriptActionsMenu` num `Menu` dentro do `.swipeActions`: Record, Studio mode, Edit · Duplicate, Move to folder, Script Language, Share · Delete,
+  ícones no amarelo do app, Delete em vermelho). O sistema acha o lugar dele: nas últimas linhas abre para cima, nunca sob o dock ou a tab bar.
 - **Select** (no cabeçalho do primeiro grupo; vira **Done**): cada linha mostra a sua marca **dentro do card**, 16 pt da borda e centrada na altura
   (`ScriptSelectionMark`: anel `ink2` ou o círculo amarelo com ✓, 22 pt), no lugar da ação do estado; um toque na linha marca ou desmarca (não abre o
   roteiro), sem deslize. Não usa o modo de edição da `List`: o sistema punha o círculo na borda do card. A barra de seleção substitui o dock e a tab bar:

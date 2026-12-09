@@ -33,8 +33,6 @@ struct ScriptsView: View {
     @State private var availabilityCheck = 0
     /// The dock's field has the keyboard: the list dims.
     @State private var isDockEditing = false
-    /// An action picked in the More menu, run once its popover has gone (it may open the prompter, a page or another sheet).
-    @State private var pendingAction: (() -> Void)?
     /// The search field at the top of the list has the keyboard.
     @FocusState private var isSearchFocused: Bool
     /// The magnifier opened the search field; it goes again once it has neither the keyboard nor words.
@@ -133,10 +131,6 @@ struct ScriptsView: View {
                 TextField("Folder name", text: $viewModel.newFolderName)
                 Button("Cancel", role: .cancel) {}
                 Button("Create") { viewModel.confirmNewFolder() }
-            }
-            .cueSheet(item: $viewModel.shareTarget) { script in
-                ActivityView(items: [script.shareText])
-                    .presentationDetents([.medium, .large])
             }
     }
 
@@ -415,37 +409,25 @@ struct ScriptsView: View {
                     .navigationLinkIndicatorVisibility(.hidden)
             }
         }
-        // The system's swipe actions: Record in the record red, More in the system's grey (it opens the actions sheet). No full swipe:
-        // a long swipe must never start a recording by itself. None while selecting.
+        // The system's swipe actions: Record in the record red, More in the system's grey. No full swipe: a long swipe must never start a
+        // recording by itself. None while selecting.
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             if !viewModel.isSelecting {
                 Button { actions.record(script) } label: {
                     Label("Record", systemImage: "record.circle")
                 }
                 .tint(Palette.record)
-                Button { viewModel.actionsTarget = script } label: {
+                // More opens the row's own menu (the long press's, without the preview) as the system's menu, which finds its room on the
+                // screen by itself: above the button on the last rows, never under the dock or the tab bar. Its items keep the app's
+                // tint (the grey is only the button's).
+                Menu {
+                    ScriptActionsMenu(script: script, folders: library.folders, actions: actions)
+                        .tint(Palette.accText)
+                } label: {
                     Label("More", systemImage: "ellipsis.circle")
                 }
                 .tint(.gray)
             }
-        }
-        // More (from the swipe): every action in a menu-like popover on this row. What opens something else waits until it is gone.
-        .cuePopover(
-            isPresented: Binding(
-                get: { viewModel.actionsTarget?.id == script.id },
-                set: { if !$0 { viewModel.actionsTarget = nil } }
-            ),
-            arrowEdge: .top
-        ) {
-            ScriptActionsPopover(
-                script: script, folders: library.folders, actions: actions,
-                onShare: { viewModel.shareTarget = script },
-                perform: { action in
-                    pendingAction = action
-                    viewModel.actionsTarget = nil
-                }
-            )
-            .onDisappear(perform: runPendingAction)
         }
         .contextMenu {
             ScriptActionsMenu(script: script, folders: library.folders, actions: actions)
@@ -555,13 +537,6 @@ struct ScriptsView: View {
         .padding(.vertical, 24)
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
-    }
-
-    /// What the More menu was asked to do, once its popover has gone.
-    private func runPendingAction() {
-        let action = pendingAction
-        pendingAction = nil
-        action?()
     }
 
     // MARK: - Actions
