@@ -64,7 +64,8 @@ extension XCUIElement {
     /// lost (the menu stays open, the item with it) and the item is tapped again; never once the item has gone or `result` is there:
     /// what it opened then sits where the item was (a second tap closed Script details from its ✕, 30/10/2026). On a loaded Simulator
     /// the script page's ••• menu, open and still, has also let both taps go by (two Fulls, 30/10/2026): then it is closed with a tap
-    /// beside it and opened again from `menu`, as a person would.
+    /// beside it and opened again from `menu`, as a person would. The item is tapped on its symbol and first words, not its middle: the
+    /// middle of the ••• menu's first row sits over the page's platform chip, and iOS 27 lets a tap there go by (09/12/2026).
     func tapMenuItem(opening result: XCUIElement, reopening menu: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         for attempt in 0..<2 {
             if attempt > 0 {
@@ -74,13 +75,21 @@ extension XCUIElement {
                 guard exists(within: 5) else { break }
             }
             waitUntilStill()
-            tap()
+            tapWhereItsWordsStart()
             let deadline = Date().addingTimeInterval(3)
             while !result.exists, exists, Date() < deadline { Thread.sleep(forTimeInterval: 0.1) }
-            if !result.exists, exists, isHittable { tap() }
+            if !result.exists, exists, isHittable { tapWhereItsWordsStart() }
             if result.exists(within: attempt > 0 ? 10 : 3) || !exists { break }
         }
         XCTAssertTrue(result.exists(within: 10), "\(self) didn't open \(result)", file: file, line: line)
+    }
+
+    /// A menu item tapped a quarter of the way in from its leading side, where its symbol and first words are (the symbol says which
+    /// side leads: the right one in Arabic).
+    private func tapWhereItsWordsStart() {
+        let symbol = images.firstMatch
+        let rightToLeft = symbol.exists && symbol.frame.midX > frame.midX
+        coordinate(withNormalizedOffset: CGVector(dx: rightToLeft ? 0.75 : 0.25, dy: 0.5)).tap()
     }
 }
 
