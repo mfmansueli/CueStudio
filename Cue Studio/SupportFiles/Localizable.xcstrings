@@ -22802,6 +22802,280 @@
         }
       }
     },
+    "Allow and write it free" : {
+      "comment" : "Ultra AI's permission sheet opened from an idea in Find inspiration, the main button while the free scripts last: gives permission and writes that idea's script now, for free. Short (a button).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسمح واكتبه مجانًا"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillad og skriv den gratis"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlauben und kostenlos schreiben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir y escribirlo gratis"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir y escribirlo gratis"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser et l’écrire gratuitement"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser et l’écrire gratuitement"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनुमति दें और मुफ़्त लिखें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izinkan dan tulis gratis"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti e scrivilo gratis"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可して無料で書く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허용하고 무료로 쓰기"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillat og skriv det gratis"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toestaan en gratis schrijven"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir e escrever grátis"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir e escrever grátis"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillåt och skriv det gratis"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อนุญาตและเขียนฟรี"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İzin ver ve ücretsiz yaz"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép và viết miễn phí"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许并免费撰写"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許並免費撰寫"
+          }
+        }
+      }
+    },
+    "Allow and try free" : {
+      "comment" : "Ultra AI's permission sheet, the main button while the free scripts last: gives permission to send to Anthropic and picks Ultra AI to try for free. Short (a button).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسمح وجرّبه مجانًا"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillad og prøv gratis"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlauben und kostenlos testen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir y probar gratis"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir y probar gratis"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser et essayer gratuitement"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser et essayer gratuitement"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनुमति दें और मुफ़्त आज़माएँ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izinkan dan coba gratis"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti e prova gratis"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可して無料で試す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허용하고 무료로 써 보기"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillat og prøv gratis"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toestaan en gratis proberen"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir e testar grátis"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir e experimentar grátis"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillåt och prova gratis"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อนุญาตและลองใช้ฟรี"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İzin ver ve ücretsiz dene"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép và dùng thử miễn phí"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许并免费试用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許並免費試用"
+          }
+        }
+      }
+    },
     "Allow it to record your voice." : {
       "comment" : "Line of the notice when the microphone is off for Cue in Settings.",
       "localizations" : {
@@ -25818,6 +26092,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Intelligence · Private Cloud Compute"
+          }
+        }
+      }
+    },
+    "Apple Intelligence still drafts your scripts without it." : {
+      "comment" : "Ultra AI's permission sheet, a footnote under the Allow and Not now buttons (shown only when Apple Intelligence works on this device): saying no keeps the built-in AI.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يواصل Apple Intelligence كتابة مسودات نصوصك من دونه."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uden Ultra AI laver Apple Intelligence stadig udkast til dine manuskripter."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Ultra AI entwirft Apple Intelligence deine Skripte weiterhin."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin él, Apple Intelligence sigue redactando tus guiones."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin él, Apple Intelligence sigue redactando tus guiones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans lui, Apple Intelligence continue de rédiger vos scripts."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans lui, Apple Intelligence continue de rédiger vos scripts."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultra AI के बिना भी Apple Intelligence आपकी स्क्रिप्ट ड्राफ़्ट करता रहेगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanpa Ultra AI, Apple Intelligence tetap membuat draf naskahmu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senza Ultra AI, Apple Intelligence continua a creare le bozze dei tuoi copioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultra AIを使わなくても、Apple Intelligenceで台本の下書きを作成できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultra AI 없이도 Apple Intelligence가 대본 초안을 써 줘요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uten Ultra AI lager Apple Intelligence fortsatt utkast til manusene dine."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zonder Ultra AI blijft Apple Intelligence concepten voor je scripts maken."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem ele, o Apple Intelligence continua rascunhando seus roteiros."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem ele, o Apple Intelligence continua a rascunhar os seus guiões."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utan Ultra AI gör Apple Intelligence fortfarande utkast till dina manus."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence ยังร่างสคริปต์ให้คุณได้แม้ไม่ใช้ Ultra AI"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence, Ultra AI olmadan da senaryolarının taslağını hazırlar."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có Ultra AI, Apple Intelligence vẫn soạn nháp kịch bản cho bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不使用 Ultra AI，Apple Intelligence 也能为你起草脚本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不使用 Ultra AI，Apple Intelligence 也能為你起草腳本。"
           }
         }
       }
@@ -83825,6 +84236,143 @@
         }
       }
     },
+    "Hide details" : {
+      "comment" : "Ultra AI's permission sheet: the same control once the details are open; it closes them.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إخفاء التفاصيل"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skjul detaljer"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details ausblenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar detalles"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar detalles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquer les détails"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquer les détails"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विवरण छिपाएँ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sembunyikan detail"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nascondi dettagli"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細を隠す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세부사항 가리기"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skjul detaljer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details verbergen"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar detalhes"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar detalhes"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dölj detaljer"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ซ่อนรายละเอียด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayrıntıları gizle"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ẩn chi tiết"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏详细信息"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱藏詳細資訊"
+          }
+        }
+      }
+    },
     "Hide safe zone" : {
       "comment" : "Video editor, the safe zone guide's menu on the preview",
       "localizations" : {
@@ -113475,6 +114023,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "從不傳送"
+          }
+        }
+      }
+    },
+    "Never your name, videos, photos or other scripts. Anthropic doesn’t train on it and deletes it within 30 days." : {
+      "comment" : "Ultra AI's permission sheet, second sentence of the summary card: what never goes to Anthropic and what Anthropic does with what it gets.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يُرسل أبدًا اسمك أو فيديوهاتك أو صورك أو نصوصك الأخرى. لا تستخدم Anthropic ما يُرسل لتدريب نماذجها وتحذفه خلال 30 يومًا."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aldrig dit navn, dine videoer, fotos eller andre manuskripter. Anthropic bruger det ikke til træning og sletter det inden for 30 dage."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie dein Name, deine Videos, Fotos oder anderen Skripte. Anthropic nutzt die Daten nicht zum Training und löscht sie innerhalb von 30 Tagen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nunca tu nombre, tus vídeos, fotos ni otros guiones. Anthropic no lo usa para entrenar sus modelos y lo elimina en un plazo de 30 días."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nunca tu nombre, tus videos, fotos ni otros guiones. Anthropic no lo usa para entrenar sus modelos y lo elimina en un plazo de 30 días."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jamais votre nom, vos vidéos, vos photos ni vos autres scripts. Anthropic ne l’utilise pas pour entraîner ses modèles et le supprime sous 30 jours."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jamais votre nom, vos vidéos, vos photos ni vos autres scripts. Anthropic ne l’utilise pas pour entraîner ses modèles et le supprime sous 30 jours."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका नाम, वीडियो, फ़ोटो या दूसरी स्क्रिप्ट कभी नहीं भेजी जातीं। Anthropic इससे अपने मॉडल प्रशिक्षित नहीं करता और इसे 30 दिनों के भीतर मिटा देता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nama, video, foto, atau naskahmu yang lain tidak pernah dikirim. Anthropic tidak melatih modelnya dengan data ini dan menghapusnya dalam 30 hari."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mai il tuo nome, i tuoi video, le foto o gli altri copioni. Anthropic non lo usa per addestrare i suoi modelli e lo elimina entro 30 giorni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前、動画、写真、ほかの台本は送られません。Anthropicはこれをモデルのトレーニングに使わず、30日以内に削除します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름, 영상, 사진, 다른 대본은 절대 보내지 않아요. Anthropic은 이를 모델 학습에 사용하지 않으며 30일 이내에 삭제해요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aldri navnet ditt, videoer, bilder eller andre manus. Anthropic bruker det ikke til trening og sletter det innen 30 dager."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nooit je naam, video’s, foto’s of andere scripts. Anthropic gebruikt het niet voor training en verwijdert het binnen 30 dagen."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nunca seu nome, seus vídeos, fotos ou outros roteiros. A Anthropic não usa isso para treinar modelos e apaga em até 30 dias."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nunca o seu nome, vídeos, fotos ou outros guiões. A Anthropic não usa isto para treinar modelos e apaga-o no prazo de 30 dias."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aldrig ditt namn, dina videor, bilder eller andra manus. Anthropic använder det inte för träning och raderar det inom 30 dagar."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่ส่งชื่อ วิดีโอ รูปภาพ หรือสคริปต์อื่นของคุณเลย Anthropic ไม่นำข้อมูลไปฝึกโมเดล และจะลบภายใน 30 วัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adın, videoların, fotoğrafların ya da diğer senaryoların asla gitmez. Anthropic gönderilenlerle model eğitmez ve onları 30 gün içinde siler."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không bao giờ gửi tên, video, ảnh hay các kịch bản khác của bạn. Anthropic không dùng dữ liệu này để huấn luyện mô hình và xóa trong vòng 30 ngày."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "绝不发送你的名字、视频、照片或其他脚本。Anthropic 不会用它训练模型，并会在 30 天内删除。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "絕不傳送你的名字、影片、照片或其他腳本。Anthropic 不會用它訓練模型，並會在 30 天內刪除。"
           }
         }
       }
@@ -146958,6 +147643,143 @@
         }
       }
     },
+    "See everything sent" : {
+      "comment" : "Ultra AI's permission sheet: a short control (with a chevron) that opens the full details of what is sent, inside the card.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض كل ما يُرسل"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se alt, der sendes"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles Gesendete ansehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver todo lo que se envía"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver todo lo que se envía"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir tout ce qui est envoyé"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir tout ce qui est envoyé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भेजी जाने वाली हर चीज़ देखें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lihat semua yang dikirim"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vedi tutto ciò che viene inviato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送信内容をすべて見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보내는 내용 모두 보기"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se alt som sendes"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles bekijken wat er wordt verstuurd"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver tudo o que é enviado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver tudo o que é enviado"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se allt som skickas"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ดูทุกอย่างที่ส่งไป"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gönderilen her şeyi gör"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem mọi thứ được gửi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看发送的全部内容"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看傳送的全部內容"
+          }
+        }
+      }
+    },
     "See the requests, word for word" : {
       "comment" : "What Ultra AI sends: row that opens the requests exactly as they go out",
       "localizations" : {
@@ -165775,6 +166597,143 @@
         }
       }
     },
+    "The draft between writing steps, to polish it and fit it to length." : {
+      "comment" : "Ultra AI's permission sheet, a bullet under 'What is sent'.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المسودة بين خطوات الكتابة، لتحسينها وضبطها على المدة."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udkastet mellem skrivetrinene, for at finpudse det og tilpasse det til længden."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Entwurf zwischen den Schreibschritten, um ihn zu verfeinern und auf Länge zu bringen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El borrador entre un paso de redacción y otro, para pulirlo y ajustarlo a la duración."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El borrador entre un paso de redacción y otro, para pulirlo y ajustarlo a la duración."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le brouillon entre les étapes de rédaction, pour le peaufiner et l’ajuster à la durée."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le brouillon entre les étapes de rédaction, pour le peaufiner et l’ajuster à la durée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लिखने के चरणों के बीच का ड्राफ़्ट, उसे निखारने और सही लंबाई में लाने के लिए।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draf di antara langkah penulisan, untuk memolesnya dan menyesuaikannya dengan durasi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La bozza tra una fase di scrittura e l’altra, per rifinirla e adattarla alla durata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仕上げて長さを合わせるための、執筆ステップ間の下書き。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작성 단계 사이의 초안(다듬고 길이를 맞추기 위해)."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utkastet mellom skrivestegene, for å finpusse det og tilpasse det til lengden."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het concept tussen de schrijfstappen, om het bij te schaven en op lengte te brengen."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O rascunho entre as etapas da escrita, para refiná-lo e ajustá-lo à duração."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O rascunho entre as etapas da escrita, para o aperfeiçoar e ajustar à duração."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utkastet mellan skrivstegen, för att putsa det och anpassa det till längden."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ฉบับร่างระหว่างขั้นตอนการเขียน เพื่อขัดเกลาและปรับให้พอดีความยาว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazma adımları arasındaki taslak; cilalamak ve süreye sığdırmak için."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bản nháp giữa các bước viết, để trau chuốt và chỉnh cho vừa thời lượng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各撰写步骤之间的草稿，用于润色并调整到合适的长度。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各撰寫步驟之間的草稿，用於潤飾並調整到合適的長度。"
+          }
+        }
+      }
+    },
     "The effect makes its own light and shadow. Pick a style without it to use a background or an outline." : {
       "comment" : "Text style › Color note for a text wearing an animated effect",
       "localizations" : {
@@ -166182,6 +167141,280 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "想法來源的靈感、贊助腳本的品牌資訊，以及你要求說出的話"
+          }
+        }
+      }
+    },
+    "The inspiration the idea came from, and a sponsored script’s brand details and the words you ask it to say." : {
+      "comment" : "Ultra AI's permission sheet, a bullet under 'What is sent'.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مصدر الإلهام الذي جاءت منه الفكرة، وفي النص المموّل، بيانات العلامة التجارية والكلمات التي تطلب أن يقولها."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den inspiration, idéen kom fra, og for et sponsoreret manuskript brandets oplysninger og de ord, du beder det om at sige."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Inspiration, aus der die Idee stammt, und bei einem gesponserten Skript die Angaben zur Marke und die Worte, die es auf deinen Wunsch sagen soll."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La inspiración de la que surgió la idea y, en un guion patrocinado, los datos de la marca y las palabras que le pides que diga."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La inspiración de la que surgió la idea y, en un guion patrocinado, los datos de la marca y las palabras que le pides que diga."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’inspiration dont provient l’idée et, pour un script sponsorisé, les informations sur la marque et les mots que vous lui demandez de dire."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’inspiration dont provient l’idée et, pour un script commandité, les informations sur la marque et les mots que vous lui demandez de dire."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वह प्रेरणा जिससे आइडिया आया, और किसी स्पॉन्सर्ड स्क्रिप्ट के ब्रांड की जानकारी और वे शब्द जो आप उससे कहलवाना चाहते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inspirasi asal ide, serta detail merek naskah bersponsor dan kata-kata yang kamu minta untuk diucapkan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ispirazione da cui è nata l’idea e, per un copione sponsorizzato, i dati del brand e le parole che gli chiedi di dire."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイデアのもとになったインスピレーション、およびスポンサー台本のブランド情報と、台本に入れてほしい言葉。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이디어의 출처가 된 영감, 그리고 스폰서 대본의 브랜드 정보와 넣어 달라고 한 말."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inspirasjonen ideen kom fra, og for et sponset manus merkeopplysningene og ordene du vil at det skal si."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De inspiratie waaruit het idee voortkwam, en bij een gesponsord script de merkgegevens en de woorden die het op jouw verzoek moet zeggen."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A inspiração que deu origem à ideia e, num roteiro patrocinado, os dados da marca e as palavras que você quer que o roteiro diga."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A inspiração que deu origem à ideia e, num guião patrocinado, os dados da marca e as palavras que pede ao guião para dizer."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inspirationen som idén kom från, och för ett sponsrat manus varumärkets uppgifter och de ord du vill att det ska säga."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แรงบันดาลใจที่เป็นที่มาของไอเดีย รวมถึงรายละเอียดแบรนด์ของสคริปต์ที่มีสปอนเซอร์ และถ้อยคำที่คุณขอให้สคริปต์พูด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fikrin çıktığı ilham ile sponsorlu bir senaryonun marka bilgileri ve senaryoda söylenmesini istediğin sözler."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nguồn cảm hứng của ý tưởng, cùng thông tin thương hiệu của kịch bản được tài trợ và những câu chữ bạn yêu cầu kịch bản phải nói."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "想法来源的灵感，以及赞助脚本的品牌信息和你要求它说出的话。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "想法來源的靈感，以及贊助腳本的品牌資訊和你要求它說出的話。"
+          }
+        }
+      }
+    },
+    "The language, network, format and length." : {
+      "comment" : "Ultra AI's permission sheet, a bullet under 'What is sent'. 'network' = the social network the video is for (TikTok, YouTube…), the word the app uses for it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اللغة والمنصة والقالب والمدة."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprog, platform, format og længde."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprache, Plattform, Format und Länge."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El idioma, la plataforma, el formato y la duración."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El idioma, la plataforma, el formato y la duración."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La langue, la plateforme, le format et la durée."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La langue, la plateforme, le format et la durée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भाषा, प्लेटफ़ॉर्म, फ़ॉर्मैट और लंबाई।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bahasa, platform, format, dan durasi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lingua, la piattaforma, il formato e la durata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語、SNS、フォーマット、長さ。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언어, 플랫폼, 형식, 길이."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Språk, plattform, format og lengde."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De taal, het platform, het format en de lengte."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O idioma, a plataforma, o formato e a duração."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O idioma, a plataforma, o formato e a duração."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Språk, plattform, format och längd."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ภาษา แพลตฟอร์ม รูปแบบ และความยาว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dil, platform, format ve uzunluk."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngôn ngữ, nền tảng, định dạng và thời lượng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语言、平台、格式和时长。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "語言、平台、格式和時長。"
           }
         }
       }
@@ -174737,143 +175970,6 @@
         }
       }
     },
-    "Try it free" : {
-      "comment" : "Ultra AI's permission sheet: the main button while the first free scripts are left; it allows Ultra AI",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "جرّبه مجانًا"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prøv gratis"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kostenlos testen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pruébalo gratis"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pruébalo gratis"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Essayer gratuitement"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Essayer gratuitement"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "मुफ़्त आज़माएँ"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Coba gratis"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Provalo gratis"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無料で試す"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "무료로 써 보기"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prøv gratis"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Probeer het gratis"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Testar grátis"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Experimentar grátis"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prova gratis"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ลองใช้ฟรี"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ücretsiz dene"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dùng thử miễn phí"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "免费试用"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "免費試用"
-          }
-        }
-      }
-    },
     "Try this %@ challenge with me for the next seven days." : {
       "comment" : "Find inspiration: the opening line of a starter made from the creator's own topic, said on camera (%@ is the topic, as they typed it)",
       "localizations" : {
@@ -181811,6 +182907,143 @@
         }
       }
     },
+    "Up to 3 requests per script, never in the background. Turn Ultra AI off any time in %@, and nothing more is sent." : {
+      "comment" : "Ultra AI's permission sheet, the paragraph under 'You’re in control'. %@ is the path to the setting, already translated, e.g. 'Settings › Privacy & AI data'.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حتى 3 طلبات لكل نص، ولا شيء في الخلفية أبدًا. أوقف Ultra AI في أي وقت من «%@»، ولن يُرسل أي شيء بعد ذلك."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op til 3 anmodninger pr. manuskript, aldrig i baggrunden. Slå Ultra AI fra når som helst under %@, så sendes der ikke mere."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis zu 3 Anfragen pro Skript, nie im Hintergrund. Schalte Ultra AI jederzeit unter %@ aus, dann wird nichts mehr gesendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta 3 solicitudes por guion, nunca en segundo plano. Desactiva Ultra AI cuando quieras en %@ y no se enviará nada más."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta 3 solicitudes por guion, nunca en segundo plano. Desactiva Ultra AI cuando quieras en %@ y no se enviará nada más."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’à 3 requêtes par script, jamais en arrière-plan. Désactivez Ultra AI à tout moment dans %@ et plus rien n’est envoyé."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’à 3 requêtes par script, jamais en arrière-plan. Désactivez Ultra AI à tout moment dans %@ et plus rien n’est envoyé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर स्क्रिप्ट के लिए ज़्यादा से ज़्यादा 3 अनुरोध, बैकग्राउंड में कभी नहीं। %@ में Ultra AI को कभी भी बंद करें, फिर कुछ और नहीं भेजा जाता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hingga 3 permintaan per naskah, tidak pernah di latar belakang. Matikan Ultra AI kapan saja di %@, dan tidak ada lagi yang dikirim."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fino a 3 richieste per copione, mai in background. Disattiva Ultra AI quando vuoi in %@ e non viene inviato più nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1本の台本につき最大3回のリクエストで、バックグラウンドでは送信しません。「%@」でいつでもUltra AIをオフにでき、それ以降は何も送られません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대본 하나에 최대 3번 요청하며, 백그라운드에서는 절대 보내지 않아요. %@에서 언제든 Ultra AI를 끌 수 있고, 그 뒤로는 아무것도 보내지 않아요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opptil 3 forespørsler per manus, aldri i bakgrunnen. Slå av Ultra AI når som helst under %@, så sendes ingenting mer."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximaal 3 verzoeken per script, nooit op de achtergrond. Zet Ultra AI op elk moment uit in %@, dan wordt er niets meer verstuurd."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até 3 pedidos por roteiro, nunca em segundo plano. Desligue o Ultra AI quando quiser em %@ e nada mais é enviado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até 3 pedidos por guião, nunca em segundo plano. Desligue o Ultra AI quando quiser em %@ e nada mais é enviado."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upp till 3 förfrågningar per manus, aldrig i bakgrunden. Stäng av Ultra AI när som helst i %@, så skickas inget mer."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สูงสุด 3 คำขอต่อสคริปต์ และไม่ส่งในเบื้องหลังเลย ปิด Ultra AI ได้ทุกเมื่อใน %@ แล้วจะไม่มีการส่งอะไรอีก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senaryo başına en fazla 3 istek; hiçbiri arka planda gönderilmez. Ultra AI’ı istediğin zaman %@ bölümünden kapatırsan artık hiçbir şey gönderilmez."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tối đa 3 yêu cầu cho mỗi kịch bản, không bao giờ ở chế độ nền. Tắt Ultra AI bất cứ lúc nào trong %@ thì không gửi thêm gì nữa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个脚本最多 3 次请求，绝不在后台发送。你随时可以在“%@”中关闭 Ultra AI，之后不会再发送任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每個腳本最多 3 次請求，絕不在背景傳送。你隨時可以在「%@」中關閉 Ultra AI，之後不會再傳送任何內容。"
+          }
+        }
+      }
+    },
     "up to 4K" : {
       "comment" : "Cue Pro's exports highlight, small line under “Unlimited”",
       "localizations" : {
@@ -187718,6 +188951,143 @@
         }
       }
     },
+    "What is sent" : {
+      "comment" : "Ultra AI's permission sheet, opened details: heading of the list of what goes to Anthropic.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما يُرسل"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad der sendes"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was gesendet wird"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué se envía"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué se envía"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui est envoyé"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui est envoyé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्या भेजा जाता है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apa yang dikirim"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa viene inviato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送信するもの"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보내는 것"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hva som sendes"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat er wordt verstuurd"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que é enviado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que é enviado"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vad som skickas"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สิ่งที่ส่งไป"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gönderilenler"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Những gì được gửi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送的内容"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳送的內容"
+          }
+        }
+      }
+    },
     "What was too long?" : {
       "comment" : "Adjust sheet: question shown when Too long is kept in the profile",
       "localizations" : {
@@ -189769,6 +191139,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "說話時和停頓時：%lld%%"
+          }
+        }
+      }
+    },
+    "Who receives it" : {
+      "comment" : "Ultra AI's permission sheet, opened details: heading of the paragraph on Cue's server and Anthropic.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من يتلقاه"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvem der modtager det"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wer die Daten erhält"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quién lo recibe"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quién lo recibe"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qui le reçoit"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qui le reçoit"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे कौन प्राप्त करता है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siapa yang menerimanya"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chi lo riceve"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受け取る相手"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받는 곳"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvem som mottar det"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie het ontvangt"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quem recebe"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quem recebe"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vem som tar emot det"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ผู้ที่ได้รับข้อมูล"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kime gider"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ai nhận dữ liệu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接收方"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接收者"
           }
         }
       }
@@ -192656,143 +194163,6 @@
         }
       }
     },
-    "Write it free with Ultra AI" : {
-      "comment" : "Ultra AI's permission sheet from Find inspiration, while free scripts are left: allows Ultra AI and writes the idea at once",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اكتبه مجانًا مع Ultra AI"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skriv den gratis med Ultra AI"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kostenlos mit Ultra AI schreiben"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escríbelo gratis con Ultra AI"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escríbelo gratis con Ultra AI"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’écrire gratuitement avec Ultra AI"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’écrire gratuitement avec Ultra AI"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ultra AI से मुफ़्त लिखें"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tulis gratis dengan Ultra AI"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scrivilo gratis con Ultra AI"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ultra AIで無料で書く"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ultra AI로 무료로 쓰기"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skriv det gratis med Ultra AI"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gratis schrijven met Ultra AI"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escrever grátis com o Ultra AI"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escrever grátis com o Ultra AI"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skriv det gratis med Ultra AI"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "เขียนฟรีด้วย Ultra AI"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ultra AI ile ücretsiz yaz"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Viết miễn phí với Ultra AI"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用 Ultra AI 免费写"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用 Ultra AI 免費寫"
-          }
-        }
-      }
-    },
     "Write my script now" : {
       "comment" : "My Cue Voice invitation: the secondary button, sends the idea as it is without answering more",
       "localizations" : {
@@ -195396,6 +196766,143 @@
         }
       }
     },
+    "You’re in control" : {
+      "comment" : "Ultra AI's permission sheet, opened details: heading of the paragraph on limits and how to turn it off.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "القرار لك"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du bestemmer"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du entscheidest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú tienes el control"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú tienes el control"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous gardez le contrôle"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous gardez le contrôle"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नियंत्रण आपके हाथ में"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamu yang pegang kendali"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il controllo è tuo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "決めるのはあなた"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내가 직접 관리해요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du bestemmer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jij beslist"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você tem o controle"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O controlo é seu"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du bestämmer"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณควบคุมได้เอง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrol sende"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn toàn quyền kiểm soát"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由你掌控"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由你掌控"
+          }
+        }
+      }
+    },
     "You've heard this forever. It's wrong. [pause]" : {
       "comment" : "A ready-made opening line or tone of a script format, shown as an example the creator can pick and read to camera. No dashes in any language. Keep the cue in square brackets, named in the language.",
       "localizations" : {
@@ -197326,6 +198833,143 @@
         }
       }
     },
+    "Your idea as you typed it, or your answers to a format." : {
+      "comment" : "Ultra AI's permission sheet, a bullet under 'What is sent'.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فكرتك كما كتبتها، أو إجاباتك عن أحد القوالب."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din idé, som du skrev den, eller dine svar på et format."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Idee so, wie du sie eingegeben hast, oder deine Antworten zu einem Format."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu idea tal como la escribiste, o tus respuestas a un formato."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu idea tal como la escribiste, o tus respuestas a un formato."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre idée telle que vous l’avez saisie, ou vos réponses à un format."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre idée telle que vous l’avez saisie, ou vos réponses à un format."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका आइडिया, जैसा आपने उसे टाइप किया, या किसी फ़ॉर्मैट के लिए आपके जवाब।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idemu sebagaimana kamu mengetiknya, atau jawabanmu untuk sebuah format."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua idea così come l’hai scritta, oppure le tue risposte a un formato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力したとおりのアイデア、またはフォーマットへの回答。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "입력한 그대로의 아이디어 또는 형식에 대한 답변."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ideen din slik du skrev den, eller svarene dine på et format."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je idee zoals je het hebt getypt, of je antwoorden voor een format."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua ideia como você a digitou, ou suas respostas a um formato."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua ideia tal como a escreveu, ou as suas respostas a um formato."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din idé så som du skrev den, eller dina svar på ett format."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไอเดียของคุณตามที่คุณพิมพ์ หรือคำตอบของคุณสำหรับรูปแบบ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fikrin, yazdığın hâliyle ya da bir formata verdiğin yanıtlar."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ý tưởng của bạn đúng như bạn đã gõ, hoặc câu trả lời của bạn cho một định dạng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你输入的想法原文，或你对某个格式的回答。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你輸入的想法原文，或你對某個格式的回答。"
+          }
+        }
+      }
+    },
     "Your idea, exactly as you type it, or a format’s answers" : {
       "comment" : "What Ultra AI sends › Sent to Google: a row",
       "localizations" : {
@@ -197463,139 +199107,276 @@
         }
       }
     },
-    "Your idea, your choices and your My Cue Voice preferences go to Anthropic, which writes it. Turn it off any time in Settings." : {
-      "comment" : "Ultra AI's permission sheet: the one line over the buttons that says what is sent and to whom (keep 'Anthropic' and 'My Cue Voice')",
+    "Your idea, your choices and your My Cue Voice preferences go to **Anthropic**, the company whose AI model writes the script." : {
+      "comment" : "Ultra AI's permission sheet, first sentence of the summary card (always visible). **Anthropic** is shown in bold: keep the two asterisks on each side of the name, and keep the name as is.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تُرسل فكرتك واختياراتك وتفضيلاتك في My Cue Voice إلى Anthropic، التي تكتب النص. أوقفه في أي وقت من الإعدادات."
+            "value" : "تُرسل فكرتك واختياراتك وتفضيلاتك في My Cue Voice إلى **Anthropic**، الشركة التي يكتب نموذج الذكاء الاصطناعي الخاص بها النص."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Din idé, dine valg og dine præferencer i My Cue Voice sendes til Anthropic, som skriver den. Slå det fra når som helst i Indstillinger."
+            "value" : "Din idé, dine valg og dine præferencer i My Cue Voice sendes til **Anthropic**, virksomheden, hvis AI-model skriver manuskriptet."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Idee, deine Auswahl und deine Einstellungen in My Cue Voice gehen an Anthropic, das das Skript schreibt. Du kannst es jederzeit in den Einstellungen ausschalten."
+            "value" : "Deine Idee, deine Auswahl und deine Einstellungen in My Cue Voice gehen an **Anthropic**, das Unternehmen, dessen KI-Modell das Skript schreibt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu idea, tus elecciones y tus preferencias de My Cue Voice se envían a Anthropic, que lo escribe. Desactívalo cuando quieras en Ajustes."
+            "value" : "Tu idea, tus elecciones y tus preferencias de My Cue Voice se envían a **Anthropic**, la empresa cuyo modelo de IA escribe el guion."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu idea, tus elecciones y tus preferencias de My Cue Voice se envían a Anthropic, que lo escribe. Desactívalo cuando quieras en Configuración."
+            "value" : "Tu idea, tus elecciones y tus preferencias de My Cue Voice se envían a **Anthropic**, la empresa cuyo modelo de IA escribe el guion."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre idée, vos choix et vos préférences My Cue Voice sont envoyés à Anthropic, qui rédige le script. Désactivez-le à tout moment dans Réglages."
+            "value" : "Votre idée, vos choix et vos préférences My Cue Voice sont envoyés à **Anthropic**, l’entreprise dont le modèle d’IA rédige le script."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre idée, vos choix et vos préférences My Cue Voice sont envoyés à Anthropic, qui rédige le script. Désactivez-le à tout moment dans Réglages."
+            "value" : "Votre idée, vos choix et vos préférences My Cue Voice sont envoyés à **Anthropic**, l’entreprise dont le modèle d’IA rédige le script."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपका आइडिया, आपकी पसंद और आपकी My Cue Voice प्राथमिकताएँ Anthropic को जाती हैं, जो इसे लिखता है। सेटिंग्ज़ में कभी भी बंद करें।"
+            "value" : "आपका आइडिया, आपकी पसंद और आपकी My Cue Voice प्राथमिकताएँ **Anthropic** को जाती हैं, वह कंपनी जिसका AI मॉडल स्क्रिप्ट लिखता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Idemu, pilihanmu, dan preferensimu di My Cue Voice dikirim ke Anthropic, yang menuliskannya. Matikan kapan saja di Pengaturan."
+            "value" : "Idemu, pilihanmu, dan preferensimu di My Cue Voice dikirim ke **Anthropic**, perusahaan yang model AI-nya menulis naskahmu."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tua idea, le tue scelte e le tue preferenze di My Cue Voice vanno ad Anthropic, che scrive il copione. Puoi disattivarlo quando vuoi in Impostazioni."
+            "value" : "La tua idea, le tue scelte e le tue preferenze di My Cue Voice vanno ad **Anthropic**, l’azienda il cui modello di IA scrive il copione."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アイデア、選んだ内容、My Cue Voiceの設定はAnthropicに送られ、Anthropicが台本を書きます。設定でいつでもオフにできます。"
+            "value" : "アイデア、選んだ内容、My Cue Voiceの設定は、台本を書くAIモデルの提供元である**Anthropic**に送られます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "아이디어, 선택한 내용, My Cue Voice 설정이 Anthropic으로 보내지고 Anthropic이 대본을 써요. 설정에서 언제든 끌 수 있어요."
+            "value" : "아이디어, 선택한 내용, My Cue Voice 설정이 대본을 쓰는 AI 모델의 개발사인 **Anthropic**으로 보내져요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ideen din, valgene dine og preferansene dine i My Cue Voice sendes til Anthropic, som skriver manuset. Slå det av når som helst i Innstillinger."
+            "value" : "Ideen din, valgene dine og preferansene dine i My Cue Voice sendes til **Anthropic**, selskapet bak KI-modellen som skriver manuset."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je idee, je keuzes en je voorkeuren uit My Cue Voice gaan naar Anthropic, dat het script schrijft. Zet het op elk moment uit in Instellingen."
+            "value" : "Je idee, je keuzes en je voorkeuren uit My Cue Voice gaan naar **Anthropic**, het bedrijf waarvan het AI-model het script schrijft."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sua ideia, suas escolhas e suas preferências do My Cue Voice vão para a Anthropic, que escreve o roteiro. Desligue quando quiser em Ajustes."
+            "value" : "Sua ideia, suas escolhas e suas preferências do My Cue Voice vão para a **Anthropic**, a empresa cujo modelo de IA escreve o roteiro."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A sua ideia, as suas escolhas e as suas preferências do My Cue Voice vão para a Anthropic, que escreve o guião. Desligue quando quiser nas Definições."
+            "value" : "A sua ideia, as suas escolhas e as suas preferências do My Cue Voice vão para a **Anthropic**, a empresa cujo modelo de IA escreve o guião."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Din idé, dina val och dina inställningar i My Cue Voice skickas till Anthropic, som skriver manuset. Stäng av det när som helst i Inställningar."
+            "value" : "Din idé, dina val och dina inställningar i My Cue Voice skickas till **Anthropic**, företaget vars AI-modell skriver manuset."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ไอเดีย ตัวเลือก และการตั้งค่า My Cue Voice ของคุณจะถูกส่งไปยัง Anthropic ซึ่งเป็นผู้เขียนสคริปต์ ปิดได้ทุกเมื่อในการตั้งค่า"
+            "value" : "ไอเดีย ตัวเลือก และการตั้งค่า My Cue Voice ของคุณจะถูกส่งไปยัง **Anthropic** บริษัทเจ้าของโมเดล AI ที่เขียนสคริปต์ให้คุณ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fikrin, seçimlerin ve My Cue Voice tercihlerin metni yazan Anthropic’e gider. İstediğin zaman Ayarlar’dan kapatabilirsin."
+            "value" : "Fikrin, seçimlerin ve My Cue Voice tercihlerin, yapay zekâ modeli senaryonu yazan şirket olan **Anthropic**’e gider."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ý tưởng, lựa chọn và tùy chọn My Cue Voice của bạn được gửi đến Anthropic để viết kịch bản. Tắt bất cứ lúc nào trong Cài đặt."
+            "value" : "Ý tưởng, lựa chọn và tùy chọn My Cue Voice của bạn được gửi đến **Anthropic**, công ty có mô hình AI viết kịch bản cho bạn."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的想法、你的选择和你的 My Cue Voice 偏好会发送给 Anthropic，由它来写。你随时可以在设置中关闭。"
+            "value" : "你的想法、你的选择和你的 My Cue Voice 偏好会发送给 **Anthropic**，也就是用其 AI 模型撰写脚本的公司。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的想法、你的選擇和你的 My Cue Voice 偏好會傳送給 Anthropic，由它來寫。你隨時可以在設定中關閉。"
+            "value" : "你的想法、你的選擇和你的 My Cue Voice 偏好會傳送給 **Anthropic**，也就是以其 AI 模型撰寫腳本的公司。"
+          }
+        }
+      }
+    },
+    "Your My Cue Voice preferences: who you are, your audience and how you speak." : {
+      "comment" : "Ultra AI's permission sheet, a bullet under 'What is sent'. My Cue Voice is a feature name (keep it in English as the app does).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تفضيلاتك في My Cue Voice: من أنت، وجمهورك، وطريقة كلامك."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dine præferencer i My Cue Voice: hvem du er, dit publikum, og hvordan du taler."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Einstellungen in My Cue Voice: wer du bist, dein Publikum und wie du sprichst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus preferencias de My Cue Voice: quién eres, tu público y cómo hablas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus preferencias de My Cue Voice: quién eres, tu público y cómo hablas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos préférences My Cue Voice : qui vous êtes, votre public et votre façon de parler."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos préférences My Cue Voice : qui vous êtes, votre public et votre façon de parler."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी My Cue Voice प्राथमिकताएँ: आप कौन हैं, आपके दर्शक और आप कैसे बोलते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferensimu di My Cue Voice: siapa kamu, penontonmu, dan cara kamu bicara."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue preferenze di My Cue Voice: chi sei, il tuo pubblico e come parli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Cue Voiceの設定：あなたについて、視聴者、話し方。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Cue Voice 설정: 나에 대한 정보, 시청자, 말하는 방식."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferansene dine i My Cue Voice: hvem du er, publikummet ditt og hvordan du snakker."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je voorkeuren uit My Cue Voice: wie je bent, je publiek en hoe je praat."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas preferências do My Cue Voice: quem você é, seu público e como você fala."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As suas preferências do My Cue Voice: quem é, o seu público e como fala."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dina inställningar i My Cue Voice: vem du är, din publik och hur du pratar."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การตั้งค่า My Cue Voice ของคุณ: คุณเป็นใคร ผู้ชมของคุณ และวิธีพูดของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Cue Voice tercihlerin: kim olduğun, kitlen ve nasıl konuştuğun."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tùy chọn My Cue Voice của bạn: bạn là ai, khán giả của bạn và cách bạn nói."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 My Cue Voice 偏好：你是谁、你的受众以及你的说话方式。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 My Cue Voice 偏好：你是誰、你的觀眾以及你的說話方式。"
           }
         }
       }
@@ -197874,6 +199655,280 @@
         }
       }
     },
+    "Your other scripts." : {
+      "comment" : "Ultra AI's permission sheet, a bullet under 'Never sent'.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نصوصك الأخرى."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dine andre manuskripter."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine anderen Skripte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus otros guiones."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus otros guiones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos autres scripts."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos autres scripts."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी दूसरी स्क्रिप्ट।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naskahmu yang lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli altri tuoi copioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかの台本。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 대본."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De andre manusene dine."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je andere scripts."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus outros roteiros."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os seus outros guiões."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dina andra manus."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สคริปต์อื่น ๆ ของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer senaryoların."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các kịch bản khác của bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的其他脚本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的其他腳本。"
+          }
+        }
+      }
+    },
+    "Your name or username." : {
+      "comment" : "Ultra AI's permission sheet, a bullet under 'Never sent'.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسمك أو اسم المستخدم."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit navn eller brugernavn."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Name oder Nutzername."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu nombre o usuario."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu nombre o usuario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre nom ou identifiant."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre nom ou identifiant."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका नाम या यूज़रनेम।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nama atau nama penggunamu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo nome o nome utente."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前またはユーザー名。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름 또는 사용자 이름."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navnet eller brukernavnet ditt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je naam of gebruikersnaam."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu nome ou usuário."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu nome ou nome de utilizador."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ditt namn eller användarnamn."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ชื่อหรือชื่อผู้ใช้ของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adın ya da kullanıcı adın."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tên hoặc tên người dùng của bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的名字或用户名。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的名字或使用者名稱。"
+          }
+        }
+      }
+    },
     "Your preferences: what you talk about and how scripts speak of you" : {
       "comment" : "My Cue Voice invitation: third of three rows on what the answers give the AI",
       "localizations" : {
@@ -198007,6 +200062,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的偏好：你聊什麼，以及腳本如何稱呼你"
+          }
+        }
+      }
+    },
+    "Your request goes through Cue’s server, which keeps no text, to Anthropic, PBC, which runs the AI model and sends the script back. Anthropic doesn’t use it to train its models and deletes it within 30 days (up to 2 years if its safety systems flag a request)." : {
+      "comment" : "Ultra AI's permission sheet, the paragraph under 'Who receives it'. 'Anthropic, PBC' is the company's legal name: keep it as is.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمر طلبك عبر خادم Cue، الذي لا يحتفظ بأي نص، إلى Anthropic, PBC، التي تشغّل نموذج الذكاء الاصطناعي وتعيد النص. لا تستخدمه Anthropic لتدريب نماذجها وتحذفه خلال 30 يومًا (وتحتفظ به حتى سنتين إذا صنّفت أنظمة السلامة لديها الطلب كمخالف)."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din anmodning går via Cues server, som ikke gemmer nogen tekst, til Anthropic, PBC, som kører AI-modellen og sender manuskriptet tilbage. Anthropic bruger den ikke til at træne sine modeller og sletter den inden for 30 dage (eller opbevarer den i op til 2 år, hvis Anthropics sikkerhedssystemer markerer en anmodning)."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Anfrage geht über den Server von Cue, der keinen Text speichert, an die Anthropic, PBC, die das KI-Modell betreibt und das Skript zurückschickt. Anthropic nutzt sie nicht, um ihre Modelle zu trainieren, und löscht sie innerhalb von 30 Tagen (oder bewahrt sie bis zu 2 Jahre auf, wenn ihre Sicherheitssysteme eine Anfrage kennzeichnen)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu solicitud pasa por el servidor de Cue, que no guarda ningún texto, hasta Anthropic, PBC, que ejecuta el modelo de IA y devuelve el guion. Anthropic no la usa para entrenar sus modelos y la elimina en un plazo de 30 días (hasta 2 años si sus sistemas de seguridad marcan una solicitud)."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu solicitud pasa por el servidor de Cue, que no guarda ningún texto, hasta Anthropic, PBC, que ejecuta el modelo de IA y devuelve el guion. Anthropic no la usa para entrenar sus modelos y la elimina en un plazo de 30 días (hasta 2 años si sus sistemas de seguridad marcan una solicitud)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre requête passe par le serveur de Cue, qui ne garde aucun texte, jusqu’à Anthropic, PBC, qui exécute le modèle d’IA et renvoie le script. Anthropic ne l’utilise pas pour entraîner ses modèles et la supprime sous 30 jours (jusqu’à 2 ans si ses systèmes de sécurité signalent une requête)."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre requête passe par le serveur de Cue, qui ne garde aucun texte, jusqu’à Anthropic, PBC, qui exécute le modèle d’IA et renvoie le script. Anthropic ne l’utilise pas pour entraîner ses modèles et la supprime sous 30 jours (jusqu’à 2 ans si ses systèmes de sécurité signalent une requête)."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका अनुरोध Cue के सर्वर से होकर, जो कोई टेक्स्ट नहीं रखता, Anthropic, PBC तक जाता है, जो AI मॉडल चलाता है और स्क्रिप्ट वापस भेजता है। Anthropic इसका उपयोग अपने मॉडल प्रशिक्षित करने के लिए नहीं करता और इसे 30 दिनों के भीतर मिटा देता है (अगर उसके सुरक्षा सिस्टम किसी अनुरोध को चिह्नित करें, तो 2 साल तक रख सकता है)।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permintaanmu dikirim melalui server Cue, yang tidak menyimpan teks apa pun, ke Anthropic, PBC, yang menjalankan model AI dan mengirim naskahnya kembali. Anthropic tidak menggunakannya untuk melatih modelnya dan menghapusnya dalam 30 hari (hingga 2 tahun jika sistem keamanannya menandai suatu permintaan)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua richiesta passa dal server di Cue, che non conserva alcun testo, ad Anthropic, PBC, che esegue il modello di IA e restituisce il copione. Anthropic non la usa per addestrare i suoi modelli e la elimina entro 30 giorni (fino a 2 anni se i suoi sistemi di sicurezza segnalano una richiesta)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リクエストは、テキストを保存しないCueのサーバーを経由して、AIモデルを実行し台本を返すAnthropic, PBCに送られます。Anthropicはこれをモデルのトレーニングに使わず、30日以内に削除します（安全システムがリクエストを問題として検知した場合は最長2年間保持）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "요청은 텍스트를 저장하지 않는 Cue 서버를 거쳐, AI 모델을 실행하고 대본을 돌려주는 Anthropic, PBC로 전달돼요. Anthropic은 이를 모델 학습에 사용하지 않으며 30일 이내에 삭제해요(안전 시스템이 요청을 문제로 감지하면 최대 2년 보관)."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forespørselen din går via Cues server, som ikke lagrer noen tekst, til Anthropic, PBC, som kjører KI-modellen og sender manuset tilbake. Anthropic bruker den ikke til å trene modellene sine, og sletter den innen 30 dager (eller oppbevarer den i opptil 2 år hvis Anthropics sikkerhetssystemer markerer en forespørsel)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je verzoek gaat via de server van Cue, die geen tekst bewaart, naar Anthropic, PBC, dat het AI-model uitvoert en het script terugstuurt. Anthropic gebruikt het niet om zijn modellen te trainen en verwijdert het binnen 30 dagen (of bewaart het maximaal 2 jaar als zijn veiligheidssystemen een verzoek markeren)."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu pedido passa pelo servidor do Cue, que não guarda nenhum texto, até a Anthropic, PBC, que executa o modelo de IA e devolve o roteiro. A Anthropic não usa o pedido para treinar os próprios modelos e o apaga em até 30 dias (até 2 anos se os sistemas de segurança dela sinalizarem um pedido)."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu pedido passa pelo servidor do Cue, que não guarda nenhum texto, até à Anthropic, PBC, que executa o modelo de IA e devolve o guião. A Anthropic não o utiliza para treinar os seus modelos e elimina-o no prazo de 30 dias (até 2 anos, se os seus sistemas de segurança assinalarem um pedido)."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din förfrågan går via Cues server, som inte sparar någon text, till Anthropic, PBC, som kör AI-modellen och skickar tillbaka manuset. Anthropic använder den inte för att träna sina modeller och raderar den inom 30 dagar (eller behåller den i upp till 2 år om Anthropics säkerhetssystem flaggar en förfrågan)."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คำขอของคุณจะผ่านเซิร์ฟเวอร์ของ Cue ซึ่งไม่เก็บข้อความใด ๆ ไว้ ไปยัง Anthropic, PBC ซึ่งเป็นผู้ดำเนินการโมเดล AI และส่งสคริปต์กลับมา Anthropic ไม่นำคำขอไปใช้ฝึกโมเดลของตน และจะลบภายใน 30 วัน (เก็บไว้ได้นานสูงสุด 2 ปี หากระบบความปลอดภัยของ Anthropic ทำเครื่องหมายคำขอนั้น)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İsteğin, hiçbir metin saklamayan Cue’nun sunucusu üzerinden, yapay zekâ modelini çalıştırıp senaryoyu geri gönderen Anthropic, PBC’ye gider. Anthropic bunu modellerini eğitmek için kullanmaz ve 30 gün içinde siler (güvenlik sistemleri bir isteği işaretlerse 2 yıla kadar saklayabilir)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yêu cầu của bạn đi qua máy chủ của Cue, nơi không lưu văn bản nào, đến Anthropic, PBC, bên chạy mô hình AI và gửi lại kịch bản. Anthropic không dùng yêu cầu này để huấn luyện mô hình và xóa trong vòng 30 ngày (tối đa 2 năm nếu hệ thống an toàn của họ gắn cờ một yêu cầu)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的请求经由 Cue 的服务器（不保留任何文本）发送给 Anthropic, PBC，由其运行 AI 模型并返回脚本。Anthropic 不会用它训练其模型，并会在 30 天内删除（如果其安全系统标记了该请求，最长保留 2 年）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的請求會經由 Cue 的伺服器（不保留任何文字）傳送至 Anthropic, PBC，由其執行 AI 模型並傳回腳本。Anthropic 不會用它訓練其模型，並會在 30 天內刪除（如果其安全系統標記了該次請求，最長保留 2 年）。"
           }
         }
       }
@@ -200576,6 +202768,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的影片還有下一站"
+          }
+        }
+      }
+    },
+    "Your videos, audio and photos." : {
+      "comment" : "Ultra AI's permission sheet, a bullet under 'Never sent'.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فيديوهاتك وتسجيلاتك الصوتية وصورك."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dine videoer, lyd og fotos."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Videos, Audioaufnahmen und Fotos."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus vídeos, audios y fotos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus videos, audios y fotos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos vidéos, enregistrements audio et photos."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos vidéos, enregistrements audio et photos."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके वीडियो, ऑडियो और फ़ोटो।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video, audio, dan fotomu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi video, audio e foto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "動画、音声、写真。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "영상, 오디오, 사진."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videoene, lyden og bildene dine."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je video’s, audio en foto’s."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus vídeos, áudios e fotos."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os seus vídeos, áudio e fotos."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dina videor, ditt ljud och dina bilder."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "วิดีโอ เสียง และรูปภาพของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videoların, ses kayıtların ve fotoğrafların."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video, âm thanh và ảnh của bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的视频、音频和照片。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的影片、音訊和照片。"
           }
         }
       }
@@ -735033,6 +737362,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的話，你的方式。"
+          }
+        }
+      }
+    },
+    "Your writing samples and imported excerpts." : {
+      "comment" : "Ultra AI's permission sheet, a bullet under 'Never sent' (the examples of their writing the creator pasted or imported into My Cue Voice).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نماذج كتابتك والمقتطفات المستوردة."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dine skriveeksempler og importerede uddrag."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Schreibbeispiele und importierten Auszüge."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus ejemplos de escritura y fragmentos importados."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus ejemplos de escritura y fragmentos importados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos exemples d’écriture et les extraits importés."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos exemples d’écriture et les extraits importés."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके लेखन के उदाहरण और इंपोर्ट किए गए अंश।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contoh tulisan dan kutipan yang kamu impor."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi esempi di scrittura e gli estratti importati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文章の例と読み込んだ抜粋。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "글쓰기 예시와 가져온 발췌문."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriveeksemplene og de importerte utdragene dine."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je schrijfvoorbeelden en geïmporteerde fragmenten."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus exemplos de escrita e trechos importados."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os seus exemplos de escrita e trechos importados."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dina skrivexempel och importerade utdrag."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตัวอย่างงานเขียนและข้อความที่ตัดตอนมาซึ่งคุณนำเข้า"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazı örneklerin ve içe aktardığın alıntılar."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Văn bản mẫu và các đoạn trích bạn đã nhập."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的写作示例和导入的摘录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的寫作範例和匯入的摘錄。"
           }
         }
       }

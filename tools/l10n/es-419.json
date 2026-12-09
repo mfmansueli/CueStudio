@@ -1683,6 +1683,10 @@
         "es": "Necesita un corte en el vídeo",
         "es-419": "Necesita un corte en el video"
       },
+      "Never your name, videos, photos or other scripts. Anthropic doesn’t train on it and deletes it within 30 days.": {
+        "es": "Nunca tu nombre, tus vídeos, fotos ni otros guiones. Anthropic no lo usa para entrenar sus modelos y lo elimina en un plazo de 30 días.",
+        "es-419": "Nunca tu nombre, tus videos, fotos ni otros guiones. Anthropic no lo usa para entrenar sus modelos y lo elimina en un plazo de 30 días."
+      },
       "New captions from your voice replace the lines you corrected or wrote.": {
         "es": "Los nuevos subtítulos de tu voz reemplazan las líneas que has corregido o escrito.",
         "es-419": "Los nuevos subtítulos de tu voz reemplazan las líneas que corregiste o escribiste."
@@ -2907,10 +2911,6 @@
           }
         }
       },
-      "Your idea, your choices and your My Cue Voice preferences go to Anthropic, which writes it. Turn it off any time in Settings.": {
-        "es": "Tu idea, tus elecciones y tus preferencias de My Cue Voice se envían a Anthropic, que lo escribe. Desactívalo cuando quieras en Ajustes.",
-        "es-419": "Tu idea, tus elecciones y tus preferencias de My Cue Voice se envían a Anthropic, que lo escribe. Desactívalo cuando quieras en Configuración."
-      },
       "Your light. It grows with every video you share. No photo needed.": {
         "es": "Tu luz. Crece con cada vídeo que compartes, sin necesidad de foto.",
         "es-419": "Tu luz. Crece con cada video que compartes, sin necesidad de foto."
@@ -2946,6 +2946,10 @@
       "Your video is ready for the platforms you picked. Tap for the next one.": {
         "es": "Tu vídeo está listo para las plataformas que has elegido. Toca para ir a la siguiente.",
         "es-419": "Tu video está listo para las plataformas que elegiste. Toca para ir a la siguiente."
+      },
+      "Your videos, audio and photos.": {
+        "es": "Tus vídeos, audios y fotos.",
+        "es-419": "Tus videos, audios y fotos."
       },
       "Your year in review is here": {
         "es": "Ya está aquí tu resumen del año",

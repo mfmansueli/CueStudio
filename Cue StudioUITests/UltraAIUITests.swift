@@ -96,7 +96,7 @@ final class UltraAIUITests: XCTestCase {
     }
 
     /// Settings › Privacy & AI data › What Ultra AI sends: what goes to Anthropic, what never does, what Anthropic does with it, and the requests
-    /// word for word (App Review 5.1.2(i)); the consent stays one line.
+    /// word for word (App Review 5.1.2(i)), the same facts the permission's card opens to.
     func testPrivacyHasEverythingUltraAISends() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra", "-uiTestUltraAllowed"])
         let settings = app.cueTabs["Settings"]
@@ -216,6 +216,51 @@ final class UltraAIUITests: XCTestCase {
         XCTAssertEqual(field.value as? String, idea, "The idea sent left the card although nothing was written")
     }
 
+    /// The permission says what goes and to whom before Allow (App Review 5.1.1(i), 5.1.2(i)): the card names Anthropic and what never goes,
+    /// above the buttons without scrolling; "See everything sent" opens the whole detail in the card and "Hide details" closes it; the privacy
+    /// policy opens in Safari; and the button says it is a permission.
+    func testThePermissionSaysWhatIsSentBeforeAllow() {
+        let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra"])
+        pickUltra(app)
+        XCTAssertTrue(app.element("ultra.consent").exists(within: 5), "Ultra AI was picked without asking")
+        let disclosure = app.element("ultra.consent.disclosure")
+        let never = app.element("ultra.consent.neverSent")
+        let allow = app.buttons["ultra.consent.allow"]
+        XCTAssertTrue(disclosure.exists(within: 5), "The permission doesn't say what is sent")
+        XCTAssertTrue(disclosure.label.contains("Anthropic"), disclosure.label)
+        XCTAssertTrue(never.label.contains("30 days"), never.label)
+        XCTAssertEqual(allow.label, "Allow and try free")
+        // The summary is on screen, above the buttons, without scrolling.
+        XCTAssertTrue(never.isHittable, "The summary is under the fold")
+        XCTAssertLessThanOrEqual(never.frame.maxY, allow.frame.minY, "The summary is behind the buttons")
+        let toggle = app.buttons["ultra.consent.detailsToggle"]
+        XCTAssertTrue(toggle.exists)
+        XCTAssertEqual(toggle.value as? String, "Collapsed")
+        XCTAssertFalse(app.element("ultra.consent.details").exists, "The details are open before they were asked for")
+        toggle.tap()
+        let details = app.element("ultra.consent.details")
+        XCTAssertTrue(details.exists(within: 5), "See everything sent opened nothing")
+        XCTAssertTrue(toggle.matches(NSPredicate(format: "value == 'Expanded'"), within: 5))
+        XCTAssertTrue(toggle.label.contains("Hide details"), toggle.label)
+        for line in ["Your name or username.", "Anthropic, PBC", "Up to 3 requests per script"] {
+            let shown = text(app, containing: line)
+            app.scroll(to: shown)
+            XCTAssertTrue(shown.exists, "The details don't say “\(line)”")
+        }
+        app.scroll(to: toggle)
+        toggle.tap()
+        XCTAssertTrue(details.waitForNonExistence(timeout: 5), "Hide details left them open")
+        XCTAssertTrue(toggle.label.contains("See everything sent"), toggle.label)
+        let policy = app.links["ultra.consent.privacyPolicy"]
+        app.scroll(to: policy)
+        XCTAssertTrue(policy.exists, "No privacy policy on the permission")
+        policy.tap()
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 10), "The privacy policy didn't open")
+        app.activate()
+        XCTAssertTrue(app.element("ultra.consent").exists(within: 5), "The permission closed while the policy was open")
+    }
+
     /// "Keep Apple Intelligence" on the disclosure: nothing is allowed, and the chip stays on Apple Intelligence.
     func testSayingNoKeepsAppleIntelligence() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra"])
@@ -294,6 +339,9 @@ final class UltraAIUITests: XCTestCase {
         pickUltra(app)
         XCTAssertTrue(app.element("ultra.consent").exists(within: 5))
         try shot(app, "ultra_01_consent")
+        app.buttons["ultra.consent.detailsToggle"].tap()
+        XCTAssertTrue(app.element("ultra.consent.details").exists(within: 5))
+        try shot(app, "ultra_02_consent-open")
         app.buttons["ultra.consent.allow"].tap()
         try shot(app, "ultra_04_dock-chip")
         app.buttons["ideaCard.submit"].tap()

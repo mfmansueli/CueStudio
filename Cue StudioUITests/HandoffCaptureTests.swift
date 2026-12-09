@@ -266,7 +266,8 @@ final class HandoffCaptureTests: XCTestCase {
         try shot(app, "4.2_cues-bar", wait: 1)
     }
 
-    /// The AI bar over a selection (4.2), and Ultra AI's permission sheet from the dock's invitation (§57), for their text over the glass.
+    /// The AI bar over a selection (4.2), and Ultra AI's permission sheet from the dock's invitation (§57), closed and with everything sent open,
+    /// for their text over the glass.
     func test4_3_AIBarAndUltraConsent() throws {
         _ = try requireFolder()
         let app = CueApp.launch(seeded: true)
@@ -285,6 +286,10 @@ final class HandoffCaptureTests: XCTestCase {
         tryIt.tap()
         XCTAssertTrue(ultra.element("ultra.consent").exists(within: 5))
         try shot(ultra, "57_ultra-consent", wait: 3)
+        // Everything sent, open in the card (its text over the violet glass).
+        ultra.buttons["ultra.consent.detailsToggle"].tap()
+        XCTAssertTrue(ultra.element("ultra.consent.details").exists(within: 5))
+        try shot(ultra, "57_ultra-consent-open", wait: 1)
     }
 
     // MARK: - 6 · Share to universe (8.1, 8.2, 6.3)

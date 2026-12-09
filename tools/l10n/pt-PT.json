@@ -750,6 +750,10 @@
           }
         }
       },
+      "Allow and try free": {
+        "pt": "Permitir e testar grátis",
+        "pt-PT": "Permitir e experimentar grátis"
+      },
       "Allow camera in Settings": {
         "pt": "Permita a câmera em Ajustes",
         "pt-PT": "Permita a câmara nas Definições"
@@ -887,6 +891,10 @@
       "Apple Intelligence needs a short break. Try again in a few minutes.": {
         "pt": "A Apple Intelligence precisa de uma pausa. Tente de novo em alguns minutos.",
         "pt-PT": "A Apple Intelligence precisa de uma pausa. Tente de novo dentro de alguns minutos."
+      },
+      "Apple Intelligence still drafts your scripts without it.": {
+        "pt": "Sem ele, o Apple Intelligence continua rascunhando seus roteiros.",
+        "pt-PT": "Sem ele, o Apple Intelligence continua a rascunhar os seus guiões."
       },
       "Apple Intelligence won’t work on this text. Try rewording it, or use another tool.": {
         "pt": "A Apple Intelligence não trabalha com este texto. Tente reformular ou use outra ferramenta.",
@@ -4146,6 +4154,10 @@
         "pt": "Perto da câmera",
         "pt-PT": "Perto da câmara"
       },
+      "Never your name, videos, photos or other scripts. Anthropic doesn’t train on it and deletes it within 30 days.": {
+        "pt": "Nunca seu nome, seus vídeos, fotos ou outros roteiros. A Anthropic não usa isso para treinar modelos e apaga em até 30 dias.",
+        "pt-PT": "Nunca o seu nome, vídeos, fotos ou outros guiões. A Anthropic não usa isto para treinar modelos e apaga-o no prazo de 30 dias."
+      },
       "New captions from your voice replace the lines you corrected or wrote.": {
         "pt": "As novas legendas da sua voz substituem as linhas que você corrigiu ou escreveu.",
         "pt-PT": "As novas legendas da sua voz substituem as linhas que corrigiu ou escreveu."
@@ -6618,6 +6630,10 @@
         "pt": "O mito da cozinha que estraga sua massa",
         "pt-PT": "O mito da cozinha que estraga a tua massa"
       },
+      "The draft between writing steps, to polish it and fit it to length.": {
+        "pt": "O rascunho entre as etapas da escrita, para refiná-lo e ajustá-lo à duração.",
+        "pt-PT": "O rascunho entre as etapas da escrita, para o aperfeiçoar e ajustar à duração."
+      },
       "The effect keeps its finish; this Motion plays instead of its own way in and out.": {
         "pt": "O efeito mantém o acabamento; este Movimento toca no lugar da entrada e saída dele.",
         "pt-PT": "O efeito mantém o acabamento; este Movimento é reproduzido no lugar da entrada e saída dele."
@@ -6659,6 +6675,10 @@
       "The inspiration the idea came from, a sponsored script’s brand details and words you ask it to say": {
         "pt": "A inspiração de onde a ideia veio, os dados da marca de um roteiro patrocinado e as palavras que você pede para dizer",
         "pt-PT": "A inspiração de onde a ideia veio, os dados da marca de um guião patrocinado e as palavras que pede para dizer"
+      },
+      "The inspiration the idea came from, and a sponsored script’s brand details and the words you ask it to say.": {
+        "pt": "A inspiração que deu origem à ideia e, num roteiro patrocinado, os dados da marca e as palavras que você quer que o roteiro diga.",
+        "pt-PT": "A inspiração que deu origem à ideia e, num guião patrocinado, os dados da marca e as palavras que pede ao guião para dizer."
       },
       "The language Cue listens for while you speak.": {
         "pt": "O idioma que o Cue escuta enquanto você fala.",
@@ -7110,10 +7130,6 @@
         "pt": "Teste e me conte",
         "pt-PT": "Experimenta e conta-me"
       },
-      "Try it free": {
-        "pt": "Testar grátis",
-        "pt-PT": "Experimentar grátis"
-      },
       "Try one tomorrow and tell me how it felt.": {
         "pt": "Teste uma amanhã e me conte como foi.",
         "pt-PT": "Experimenta uma amanhã e conta-me como foi."
@@ -7295,6 +7311,10 @@
       "Untitled script": {
         "pt": "Roteiro sem título",
         "pt-PT": "Guião sem título"
+      },
+      "Up to 3 requests per script, never in the background. Turn Ultra AI off any time in %@, and nothing more is sent.": {
+        "pt": "Até 3 pedidos por roteiro, nunca em segundo plano. Desligue o Ultra AI quando quiser em %@ e nada mais é enviado.",
+        "pt-PT": "Até 3 pedidos por guião, nunca em segundo plano. Desligue o Ultra AI quando quiser em %@ e nada mais é enviado."
       },
       "Update with this look": {
         "pt": "Atualizar com este visual",
@@ -7956,6 +7976,10 @@
         "pt": "Suas preferências do My Cue Voice: quem você é, seu público e como você fala",
         "pt-PT": "As suas preferências do My Cue Voice: quem é, o seu público e como fala"
       },
+      "Your My Cue Voice preferences: who you are, your audience and how you speak.": {
+        "pt": "Suas preferências do My Cue Voice: quem você é, seu público e como você fala.",
+        "pt-PT": "As suas preferências do My Cue Voice: quem é, o seu público e como fala."
+      },
       "Your Ultra AI scripts are used up": {
         "pt": "Seus roteiros do Ultra AI acabaram",
         "pt-PT": "Os seus guiões do Ultra AI acabaram"
@@ -8076,6 +8100,10 @@
         "pt": "Sua ideia",
         "pt-PT": "A sua ideia"
       },
+      "Your idea as you typed it, or your answers to a format.": {
+        "pt": "Sua ideia como você a digitou, ou suas respostas a um formato.",
+        "pt-PT": "A sua ideia tal como a escreveu, ou as suas respostas a um formato."
+      },
       "Your idea · drafted in your voice": {
         "pt": "Sua ideia · rascunhada na sua voz",
         "pt-PT": "A sua ideia · rascunhada na sua voz"
@@ -8088,9 +8116,9 @@
         "pt": "Sua ideia, exatamente como você digita, ou as respostas de um formato",
         "pt-PT": "A sua ideia, exatamente como a escreve, ou as respostas de um formato"
       },
-      "Your idea, your choices and your My Cue Voice preferences go to Anthropic, which writes it. Turn it off any time in Settings.": {
-        "pt": "Sua ideia, suas escolhas e suas preferências do My Cue Voice vão para a Anthropic, que escreve o roteiro. Desligue quando quiser em Ajustes.",
-        "pt-PT": "A sua ideia, as suas escolhas e as suas preferências do My Cue Voice vão para a Anthropic, que escreve o guião. Desligue quando quiser nas Definições."
+      "Your idea, your choices and your My Cue Voice preferences go to **Anthropic**, the company whose AI model writes the script.": {
+        "pt": "Sua ideia, suas escolhas e suas preferências do My Cue Voice vão para a **Anthropic**, a empresa cujo modelo de IA escreve o roteiro.",
+        "pt-PT": "A sua ideia, as suas escolhas e as suas preferências do My Cue Voice vão para a **Anthropic**, a empresa cujo modelo de IA escreve o guião."
       },
       "Your library": {
         "pt": "Sua biblioteca",
@@ -8116,6 +8144,10 @@
         "pt": "Seu nome e @usuário, exemplos de escrita, trechos importados, outros roteiros, vídeos, áudio e fotos",
         "pt-PT": "O seu nome e @utilizador, exemplos de escrita, trechos importados, outros guiões, vídeos, áudio e fotos"
       },
+      "Your name or username.": {
+        "pt": "Seu nome ou usuário.",
+        "pt-PT": "O seu nome ou nome de utilizador."
+      },
       "Your next idea can start one.": {
         "pt": "Sua próxima ideia pode começar um.",
         "pt-PT": "A sua próxima ideia pode começar um."
@@ -8123,6 +8155,10 @@
       "Your next step, until your first video is out": {
         "pt": "Seu próximo passo, até o primeiro vídeo sair",
         "pt-PT": "O seu próximo passo, até ao primeiro vídeo sair"
+      },
+      "Your other scripts.": {
+        "pt": "Seus outros roteiros.",
+        "pt-PT": "Os seus outros guiões."
       },
       "Your own": {
         "pt": "Seu tema",
@@ -8155,6 +8191,10 @@
       "Your request and who you are, for a developed draft.": {
         "pt": "Seu pedido e quem você é, para um rascunho bem desenvolvido.",
         "pt-PT": "O seu pedido e quem é, para um rascunho bem desenvolvido."
+      },
+      "Your request goes through Cue’s server, which keeps no text, to Anthropic, PBC, which runs the AI model and sends the script back. Anthropic doesn’t use it to train its models and deletes it within 30 days (up to 2 years if its safety systems flag a request).": {
+        "pt": "Seu pedido passa pelo servidor do Cue, que não guarda nenhum texto, até a Anthropic, PBC, que executa o modelo de IA e devolve o roteiro. A Anthropic não usa o pedido para treinar os próprios modelos e o apaga em até 30 dias (até 2 anos se os sistemas de segurança dela sinalizarem um pedido).",
+        "pt-PT": "O seu pedido passa pelo servidor do Cue, que não guarda nenhum texto, até à Anthropic, PBC, que executa o modelo de IA e devolve o guião. A Anthropic não o utiliza para treinar os seus modelos e elimina-o no prazo de 30 dias (até 2 anos, se os seus sistemas de segurança assinalarem um pedido)."
       },
       "Your script has a beginning": {
         "pt": "Seu roteiro já tem um começo",
@@ -8272,6 +8312,10 @@
         "pt": "Seu vídeo está pronto para as plataformas que você escolheu. Toque para ir à próxima.",
         "pt-PT": "O seu vídeo está pronto para as plataformas que escolheu. Toque para avançar para a próxima."
       },
+      "Your videos, audio and photos.": {
+        "pt": "Seus vídeos, áudios e fotos.",
+        "pt-PT": "Os seus vídeos, áudio e fotos."
+      },
       "Your voice": {
         "pt": "Sua voz",
         "pt-PT": "A sua voz"
@@ -8296,6 +8340,10 @@
         "pt": "Suas palavras, do seu jeito.",
         "pt-PT": "As suas palavras, à sua maneira."
       },
+      "Your writing samples and imported excerpts.": {
+        "pt": "Seus exemplos de escrita e trechos importados.",
+        "pt-PT": "Os seus exemplos de escrita e trechos importados."
+      },
       "Your year in review": {
         "pt": "Sua retrospectiva do ano",
         "pt-PT": "A sua retrospetiva do ano"
@@ -8307,6 +8355,10 @@
       "Youth sports": {
         "pt": "Esporte de base",
         "pt-PT": "Desporto juvenil"
+      },
+      "You’re in control": {
+        "pt": "Você tem o controle",
+        "pt-PT": "O controlo é seu"
       },
       "You’ve got it. Ready to record?": {
         "pt": "Mandou bem. Vamos gravar?",

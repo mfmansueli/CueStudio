@@ -11,8 +11,11 @@ import Foundation
 @MainActor
 @Observable
 final class UltraConsentService {
-    /// When the creator allowed it, for the disclosure version in the key: a new disclosure (what is sent changes) asks again.
-    static let key = "ultra.consent.v1"
+    /// When the creator allowed it, for the disclosure version in the key: a new disclosure (what is sent changes, or how it is told) asks again.
+    /// v2 (09/12/2026): the sheet says what is sent, to whom and what never goes, after App Review 5.1.1(i) and 5.1.2(i).
+    static let key = "ultra.consent.v2"
+    /// Permissions given to an older disclosure, removed when the service starts: they no longer allow anything.
+    static let retiredKeys = ["ultra.consent.v1"]
 
     private(set) var grantedAt: Date?
     @ObservationIgnored private let defaults: UserDefaults
@@ -21,6 +24,7 @@ final class UltraConsentService {
     init(defaults: UserDefaults = .standard, now: @escaping () -> Date = { .now }) {
         self.defaults = defaults
         self.now = now
+        for retired in Self.retiredKeys { defaults.removeObject(forKey: retired) }
         grantedAt = defaults.object(forKey: Self.key) as? Date
     }
 

@@ -542,6 +542,10 @@
         "fr": "L’inspiration d’où vient l’idée, les infos de la marque d’un script sponsorisé et les mots que vous lui demandez de dire",
         "fr-CA": "L’inspiration d’où vient l’idée, les infos de la marque d’un script commandité et les mots que vous lui demandez de dire"
       },
+      "The inspiration the idea came from, and a sponsored script’s brand details and the words you ask it to say.": {
+        "fr": "L’inspiration dont provient l’idée et, pour un script sponsorisé, les informations sur la marque et les mots que vous lui demandez de dire.",
+        "fr-CA": "L’inspiration dont provient l’idée et, pour un script commandité, les informations sur la marque et les mots que vous lui demandez de dire."
+      },
       "These gym mistakes are so common that most people never notice them.": {
         "fr": "Ces erreurs à la salle sont si courantes que la plupart ne les remarquent jamais.",
         "fr-CA": "Ces erreurs au gym sont si courantes que la plupart ne les remarquent jamais."
