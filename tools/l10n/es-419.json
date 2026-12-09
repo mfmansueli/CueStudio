@@ -1684,8 +1684,8 @@
         "es-419": "Necesita un corte en el video"
       },
       "Never your name, videos, photos or other scripts. Anthropic doesn’t train on it and deletes it within 30 days.": {
-        "es": "Nunca tu nombre, tus vídeos, fotos ni otros guiones. Anthropic no lo usa para entrenar sus modelos y lo elimina en un plazo de 30 días.",
-        "es-419": "Nunca tu nombre, tus videos, fotos ni otros guiones. Anthropic no lo usa para entrenar sus modelos y lo elimina en un plazo de 30 días."
+        "es": "Nunca tu nombre, tus vídeos, fotos ni otros guiones. Anthropic no usa lo que recibe para entrenar sus modelos y lo elimina en un plazo de 30 días.",
+        "es-419": "Nunca tu nombre, tus videos, fotos ni otros guiones. Anthropic no usa lo que recibe para entrenar sus modelos y lo elimina en un plazo de 30 días."
       },
       "New captions from your voice replace the lines you corrected or wrote.": {
         "es": "Los nuevos subtítulos de tu voz reemplazan las líneas que has corregido o escrito.",

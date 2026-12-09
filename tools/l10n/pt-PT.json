@@ -893,8 +893,8 @@
         "pt-PT": "A Apple Intelligence precisa de uma pausa. Tente de novo dentro de alguns minutos."
       },
       "Apple Intelligence still drafts your scripts without it.": {
-        "pt": "Sem ele, o Apple Intelligence continua rascunhando seus roteiros.",
-        "pt-PT": "Sem ele, o Apple Intelligence continua a rascunhar os seus guiões."
+        "pt": "Sem ele, a Apple Intelligence continua rascunhando seus roteiros.",
+        "pt-PT": "Sem ele, a Apple Intelligence continua a rascunhar os seus guiões."
       },
       "Apple Intelligence won’t work on this text. Try rewording it, or use another tool.": {
         "pt": "A Apple Intelligence não trabalha com este texto. Tente reformular ou use outra ferramenta.",
@@ -4155,8 +4155,8 @@
         "pt-PT": "Perto da câmara"
       },
       "Never your name, videos, photos or other scripts. Anthropic doesn’t train on it and deletes it within 30 days.": {
-        "pt": "Nunca seu nome, seus vídeos, fotos ou outros roteiros. A Anthropic não usa isso para treinar modelos e apaga em até 30 dias.",
-        "pt-PT": "Nunca o seu nome, vídeos, fotos ou outros guiões. A Anthropic não usa isto para treinar modelos e apaga-o no prazo de 30 dias."
+        "pt": "Nunca seu nome, seus vídeos, fotos ou outros roteiros. A Anthropic não usa o que recebe para treinar modelos e o apaga em até 30 dias.",
+        "pt-PT": "Nunca o seu nome, vídeos, fotos ou outros guiões. A Anthropic não usa o que recebe para treinar modelos e apaga-o no prazo de 30 dias."
       },
       "New captions from your voice replace the lines you corrected or wrote.": {
         "pt": "As novas legendas da sua voz substituem as linhas que você corrigiu ou escreveu.",
@@ -7313,8 +7313,8 @@
         "pt-PT": "Guião sem título"
       },
       "Up to 3 requests per script, never in the background. Turn Ultra AI off any time in %@, and nothing more is sent.": {
-        "pt": "Até 3 pedidos por roteiro, nunca em segundo plano. Desligue o Ultra AI quando quiser em %@ e nada mais é enviado.",
-        "pt-PT": "Até 3 pedidos por guião, nunca em segundo plano. Desligue o Ultra AI quando quiser em %@ e nada mais é enviado."
+        "pt": "Até 3 pedidos por roteiro, nunca em segundo plano. Desligue o Ultra AI quando quiser em %@ e nada mais será enviado.",
+        "pt-PT": "Até 3 pedidos por guião, nunca em segundo plano. Desative o Ultra AI quando quiser em %@ e nada mais será enviado."
       },
       "Update with this look": {
         "pt": "Atualizar com este visual",
@@ -8101,7 +8101,7 @@
         "pt-PT": "A sua ideia"
       },
       "Your idea as you typed it, or your answers to a format.": {
-        "pt": "Sua ideia como você a digitou, ou suas respostas a um formato.",
+        "pt": "Sua ideia, do jeito que você a digitou, ou as respostas que você deu num formato.",
         "pt-PT": "A sua ideia tal como a escreveu, ou as suas respostas a um formato."
       },
       "Your idea · drafted in your voice": {

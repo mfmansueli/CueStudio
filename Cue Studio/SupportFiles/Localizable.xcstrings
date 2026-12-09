@@ -22814,7 +22814,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tillad og skriv den gratis"
+            "value" : "Tillad og skriv det gratis"
           }
         },
         "de" : {
@@ -26132,13 +26132,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sans lui, Apple Intelligence continue de rédiger vos scripts."
+            "value" : "Sans Ultra AI, Apple Intelligence continue de rédiger vos scripts."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sans lui, Apple Intelligence continue de rédiger vos scripts."
+            "value" : "Sans Ultra AI, Apple Intelligence continue de rédiger vos scripts."
           }
         },
         "hi" : {
@@ -26186,13 +26186,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sem ele, o Apple Intelligence continua rascunhando seus roteiros."
+            "value" : "Sem ele, a Apple Intelligence continua rascunhando seus roteiros."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sem ele, o Apple Intelligence continua a rascunhar os seus guiões."
+            "value" : "Sem ele, a Apple Intelligence continua a rascunhar os seus guiões."
           }
         },
         "sv" : {
@@ -84308,7 +84308,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "세부사항 가리기"
+            "value" : "세부사항 숨기기"
           }
         },
         "nb" : {
@@ -107396,7 +107396,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kenalan dengan Ultra AI"
+            "value" : "Kenali Ultra AI"
           }
         },
         "it" : {
@@ -107450,7 +107450,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "พบกับ Ultra AI"
+            "value" : "รู้จัก Ultra AI"
           }
         },
         "tr" : {
@@ -107462,7 +107462,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gặp gỡ Ultra AI"
+            "value" : "Làm quen với Ultra AI"
           }
         },
         "zh-Hans" : {
@@ -114051,31 +114051,31 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nunca tu nombre, tus vídeos, fotos ni otros guiones. Anthropic no lo usa para entrenar sus modelos y lo elimina en un plazo de 30 días."
+            "value" : "Nunca tu nombre, tus vídeos, fotos ni otros guiones. Anthropic no usa lo que recibe para entrenar sus modelos y lo elimina en un plazo de 30 días."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nunca tu nombre, tus videos, fotos ni otros guiones. Anthropic no lo usa para entrenar sus modelos y lo elimina en un plazo de 30 días."
+            "value" : "Nunca tu nombre, tus videos, fotos ni otros guiones. Anthropic no usa lo que recibe para entrenar sus modelos y lo elimina en un plazo de 30 días."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jamais votre nom, vos vidéos, vos photos ni vos autres scripts. Anthropic ne l’utilise pas pour entraîner ses modèles et le supprime sous 30 jours."
+            "value" : "Jamais votre nom, vos vidéos, vos photos ni vos autres scripts. Anthropic n’utilise pas ces données pour entraîner ses modèles et les supprime sous 30 jours."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jamais votre nom, vos vidéos, vos photos ni vos autres scripts. Anthropic ne l’utilise pas pour entraîner ses modèles et le supprime sous 30 jours."
+            "value" : "Jamais votre nom, vos vidéos, vos photos ni vos autres scripts. Anthropic n’utilise pas ces données pour entraîner ses modèles et les supprime sous 30 jours."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपका नाम, वीडियो, फ़ोटो या दूसरी स्क्रिप्ट कभी नहीं भेजी जातीं। Anthropic इससे अपने मॉडल प्रशिक्षित नहीं करता और इसे 30 दिनों के भीतर मिटा देता है।"
+            "value" : "आपका नाम, वीडियो, फ़ोटो या दूसरी स्क्रिप्ट कभी नहीं भेजी जातीं। Anthropic भेजी गई जानकारी से अपने मॉडल प्रशिक्षित नहीं करता और उसे 30 दिनों के भीतर मिटा देता है।"
           }
         },
         "id" : {
@@ -114087,25 +114087,25 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mai il tuo nome, i tuoi video, le foto o gli altri copioni. Anthropic non lo usa per addestrare i suoi modelli e lo elimina entro 30 giorni."
+            "value" : "Mai il tuo nome, i tuoi video, le tue foto o gli altri tuoi copioni. Anthropic non usa questi dati per addestrare i suoi modelli e li elimina entro 30 giorni."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名前、動画、写真、ほかの台本は送られません。Anthropicはこれをモデルのトレーニングに使わず、30日以内に削除します。"
+            "value" : "名前、動画、写真、ほかの台本は一切送られません。Anthropicは受け取った内容をモデルのトレーニングに使わず、30日以内に削除します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이름, 영상, 사진, 다른 대본은 절대 보내지 않아요. Anthropic은 이를 모델 학습에 사용하지 않으며 30일 이내에 삭제해요."
+            "value" : "이름, 영상, 사진, 다른 대본은 절대 보내지 않아요. Anthropic은 받은 내용을 모델 학습에 사용하지 않으며 30일 이내에 삭제해요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aldri navnet ditt, videoer, bilder eller andre manus. Anthropic bruker det ikke til trening og sletter det innen 30 dager."
+            "value" : "Aldri navnet ditt, videoene, bildene eller de andre manusene dine. Anthropic bruker det ikke til trening og sletter det innen 30 dager."
           }
         },
         "nl" : {
@@ -114117,13 +114117,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nunca seu nome, seus vídeos, fotos ou outros roteiros. A Anthropic não usa isso para treinar modelos e apaga em até 30 dias."
+            "value" : "Nunca seu nome, seus vídeos, fotos ou outros roteiros. A Anthropic não usa o que recebe para treinar modelos e o apaga em até 30 dias."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nunca o seu nome, vídeos, fotos ou outros guiões. A Anthropic não usa isto para treinar modelos e apaga-o no prazo de 30 dias."
+            "value" : "Nunca o seu nome, vídeos, fotos ou outros guiões. A Anthropic não usa o que recebe para treinar modelos e apaga-o no prazo de 30 dias."
           }
         },
         "sv" : {
@@ -114153,13 +114153,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "绝不发送你的名字、视频、照片或其他脚本。Anthropic 不会用它训练模型，并会在 30 天内删除。"
+            "value" : "绝不发送你的名字、视频、照片或其他脚本。Anthropic 不会用收到的内容训练模型，并会在 30 天内删除。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "絕不傳送你的名字、影片、照片或其他腳本。Anthropic 不會用它訓練模型，並會在 30 天內刪除。"
+            "value" : "絕不傳送你的名字、影片、照片或其他腳本。Anthropic 不會用收到的內容訓練模型，並會在 30 天內刪除。"
           }
         }
       }
@@ -166603,7 +166603,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "المسودة بين خطوات الكتابة، لتحسينها وضبطها على المدة."
+            "value" : "المسودة بين خطوات الكتابة، لتنقيحها وضبطها على المدة."
           }
         },
         "da" : {
@@ -166669,7 +166669,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "작성 단계 사이의 초안(다듬고 길이를 맞추기 위해)."
+            "value" : "다듬고 길이를 맞추기 위한, 작성 단계 사이의 초안."
           }
         },
         "nb" : {
@@ -167163,7 +167163,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Inspiration, aus der die Idee stammt, und bei einem gesponserten Skript die Angaben zur Marke und die Worte, die es auf deinen Wunsch sagen soll."
+            "value" : "Die Inspiration, aus der die Idee stammt, und bei einem gesponserten Skript die Angaben zur Marke und die Worte, die es auf deinen Wunsch enthalten soll."
           }
         },
         "es" : {
@@ -167199,7 +167199,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inspirasi asal ide, serta detail merek naskah bersponsor dan kata-kata yang kamu minta untuk diucapkan."
+            "value" : "Inspirasi asal ide, serta detail merek naskah bersponsor dan kata-kata yang kamu minta untuk diucapkan di dalamnya."
           }
         },
         "it" : {
@@ -167288,7 +167288,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اللغة والمنصة والقالب والمدة."
+            "value" : "اللغة والمنصة والصيغة والمدة."
           }
         },
         "da" : {
@@ -167354,7 +167354,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "언어, 플랫폼, 형식, 길이."
+            "value" : "언어, 플랫폼, 포맷, 길이."
           }
         },
         "nb" : {
@@ -167408,7 +167408,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "语言、平台、格式和时长。"
+            "value" : "语言、平台、形式和时长。"
           }
         },
         "zh-Hant" : {
@@ -167425,7 +167425,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اللغة والمنصة والقالب والمدة"
+            "value" : "اللغة والمنصة والصيغة والمدة"
           }
         },
         "da" : {
@@ -167491,7 +167491,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "언어, 플랫폼, 형식, 길이"
+            "value" : "언어, 플랫폼, 포맷, 길이"
           }
         },
         "nb" : {
@@ -167545,7 +167545,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "语言、平台、格式和时长"
+            "value" : "语言、平台、形式和时长"
           }
         },
         "zh-Hant" : {
@@ -182913,7 +182913,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "حتى 3 طلبات لكل نص، ولا شيء في الخلفية أبدًا. أوقف Ultra AI في أي وقت من «%@»، ولن يُرسل أي شيء بعد ذلك."
+            "value" : "حتى 3 طلبات لكل نص، ولا يُرسل شيء في الخلفية أبدًا. أوقف Ultra AI في أي وقت من «%@»، ولن يُرسل أي شيء بعد ذلك."
           }
         },
         "da" : {
@@ -182955,7 +182955,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "हर स्क्रिप्ट के लिए ज़्यादा से ज़्यादा 3 अनुरोध, बैकग्राउंड में कभी नहीं। %@ में Ultra AI को कभी भी बंद करें, फिर कुछ और नहीं भेजा जाता।"
+            "value" : "हर स्क्रिप्ट के लिए ज़्यादा से ज़्यादा 3 अनुरोध, बैकग्राउंड में कभी नहीं। आप %@ में Ultra AI को कभी भी बंद कर सकते हैं, उसके बाद कुछ भी नहीं भेजा जाता।"
           }
         },
         "id" : {
@@ -182973,7 +182973,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1本の台本につき最大3回のリクエストで、バックグラウンドでは送信しません。「%@」でいつでもUltra AIをオフにでき、それ以降は何も送られません。"
+            "value" : "1本の台本につきリクエストは最大3回で、バックグラウンドで送信することは一切ありません。「%@」でいつでもUltra AIをオフにでき、それ以降は何も送られません。"
           }
         },
         "ko" : {
@@ -182997,13 +182997,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Até 3 pedidos por roteiro, nunca em segundo plano. Desligue o Ultra AI quando quiser em %@ e nada mais é enviado."
+            "value" : "Até 3 pedidos por roteiro, nunca em segundo plano. Desligue o Ultra AI quando quiser em %@ e nada mais será enviado."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Até 3 pedidos por guião, nunca em segundo plano. Desligue o Ultra AI quando quiser em %@ e nada mais é enviado."
+            "value" : "Até 3 pedidos por guião, nunca em segundo plano. Desative o Ultra AI quando quiser em %@ e nada mais será enviado."
           }
         },
         "sv" : {
@@ -183027,7 +183027,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tối đa 3 yêu cầu cho mỗi kịch bản, không bao giờ ở chế độ nền. Tắt Ultra AI bất cứ lúc nào trong %@ thì không gửi thêm gì nữa."
+            "value" : "Tối đa 3 yêu cầu cho mỗi kịch bản, không bao giờ gửi ở chế độ nền. Bạn có thể tắt Ultra AI bất cứ lúc nào trong %@, sau đó không gửi thêm gì nữa."
           }
         },
         "zh-Hans" : {
@@ -183039,7 +183039,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每個腳本最多 3 次請求，絕不在背景傳送。你隨時可以在「%@」中關閉 Ultra AI，之後不會再傳送任何內容。"
+            "value" : "每份腳本最多 3 次請求，絕不在背景傳送。你隨時可以在「%@」中關閉 Ultra AI，之後不會再傳送任何內容。"
           }
         }
       }
@@ -198839,7 +198839,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "فكرتك كما كتبتها، أو إجاباتك عن أحد القوالب."
+            "value" : "فكرتك كما كتبتها، أو إجاباتك عن إحدى الصيغ."
           }
         },
         "da" : {
@@ -198905,7 +198905,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "입력한 그대로의 아이디어 또는 형식에 대한 답변."
+            "value" : "입력한 그대로의 아이디어 또는 포맷에 대한 답변."
           }
         },
         "nb" : {
@@ -198923,7 +198923,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sua ideia como você a digitou, ou suas respostas a um formato."
+            "value" : "Sua ideia, do jeito que você a digitou, ou as respostas que você deu num formato."
           }
         },
         "pt-PT" : {
@@ -198959,7 +198959,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你输入的想法原文，或你对某个格式的回答。"
+            "value" : "你输入的想法原文，或你对某个形式的回答。"
           }
         },
         "zh-Hant" : {
@@ -198976,7 +198976,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "فكرتك كما تكتبها تمامًا، أو إجابات أحد القوالب"
+            "value" : "فكرتك كما تكتبها تمامًا، أو إجابات إحدى الصيغ"
           }
         },
         "da" : {
@@ -199042,7 +199042,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "입력한 그대로의 아이디어 또는 형식에 대한 답변"
+            "value" : "입력한 그대로의 아이디어 또는 포맷에 대한 답변"
           }
         },
         "nb" : {
@@ -199096,7 +199096,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你输入的原样想法，或某个格式的回答"
+            "value" : "你输入的原样想法，或某个形式的回答"
           }
         },
         "zh-Hant" : {
@@ -199113,7 +199113,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تُرسل فكرتك واختياراتك وتفضيلاتك في My Cue Voice إلى **Anthropic**، الشركة التي يكتب نموذج الذكاء الاصطناعي الخاص بها النص."
+            "value" : "تُرسل فكرتك واختياراتك وتفضيلاتك في My Cue Voice إلى **Anthropic**، الشركة صاحبة نموذج الذكاء الاصطناعي الذي يكتب النص."
           }
         },
         "da" : {
@@ -199280,13 +199280,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos préférences My Cue Voice : qui vous êtes, votre public et votre façon de parler."
+            "value" : "Vos préférences My Cue Voice : qui vous êtes, votre public et votre façon de parler."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos préférences My Cue Voice : qui vous êtes, votre public et votre façon de parler."
+            "value" : "Vos préférences My Cue Voice : qui vous êtes, votre public et votre façon de parler."
           }
         },
         "hi" : {
@@ -199298,7 +199298,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preferensimu di My Cue Voice: siapa kamu, penontonmu, dan cara kamu bicara."
+            "value" : "Preferensimu di My Cue Voice: siapa kamu, audiensmu, dan cara kamu bicara."
           }
         },
         "it" : {
@@ -199358,7 +199358,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My Cue Voice tercihlerin: kim olduğun, kitlen ve nasıl konuştuğun."
+            "value" : "My Cue Voice tercihlerin: kim olduğun, izleyicin ve nasıl konuştuğun."
           }
         },
         "vi" : {
@@ -199572,7 +199572,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preferensimu di My Cue Voice: siapa kamu, penontonmu, dan cara kamu bicara"
+            "value" : "Preferensimu di My Cue Voice: siapa kamu, audiensmu, dan cara kamu bicara"
           }
         },
         "it" : {
@@ -199632,7 +199632,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My Cue Voice tercihlerin: kim olduğun, kitlen ve nasıl konuştuğun"
+            "value" : "My Cue Voice tercihlerin: kim olduğun, izleyicin ve nasıl konuştuğun"
           }
         },
         "vi" : {
@@ -199828,13 +199828,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre nom ou identifiant."
+            "value" : "Votre nom ou votre identifiant."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre nom ou identifiant."
+            "value" : "Votre nom ou votre identifiant."
           }
         },
         "hi" : {
@@ -200072,7 +200072,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يمر طلبك عبر خادم Cue، الذي لا يحتفظ بأي نص، إلى Anthropic, PBC، التي تشغّل نموذج الذكاء الاصطناعي وتعيد النص. لا تستخدمه Anthropic لتدريب نماذجها وتحذفه خلال 30 يومًا (وتحتفظ به حتى سنتين إذا صنّفت أنظمة السلامة لديها الطلب كمخالف)."
+            "value" : "يمر طلبك عبر خادم Cue، الذي لا يحتفظ بأي نص، إلى Anthropic, PBC، التي تشغّل نموذج الذكاء الاصطناعي وتعيد النص. لا تستخدمه Anthropic لتدريب نماذجها وتحذفه خلال 30 يومًا (وقد تحتفظ به مدة تصل إلى سنتين إذا رصدت أنظمة السلامة لديها الطلب على أنه مخالف)."
           }
         },
         "da" : {
@@ -200114,7 +200114,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपका अनुरोध Cue के सर्वर से होकर, जो कोई टेक्स्ट नहीं रखता, Anthropic, PBC तक जाता है, जो AI मॉडल चलाता है और स्क्रिप्ट वापस भेजता है। Anthropic इसका उपयोग अपने मॉडल प्रशिक्षित करने के लिए नहीं करता और इसे 30 दिनों के भीतर मिटा देता है (अगर उसके सुरक्षा सिस्टम किसी अनुरोध को चिह्नित करें, तो 2 साल तक रख सकता है)।"
+            "value" : "आपका अनुरोध Cue के सर्वर से होकर, जो कोई टेक्स्ट नहीं रखता, Anthropic, PBC तक जाता है, जो AI मॉडल चलाता है और स्क्रिप्ट वापस भेजता है। Anthropic इसका उपयोग अपने मॉडल प्रशिक्षित करने के लिए नहीं करता और इसे 30 दिनों के भीतर मिटा देता है (अगर उसके सुरक्षा सिस्टम किसी अनुरोध को चिह्नित करें, तो वह उसे 2 साल तक रख सकता है)।"
           }
         },
         "id" : {
@@ -200132,19 +200132,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リクエストは、テキストを保存しないCueのサーバーを経由して、AIモデルを実行し台本を返すAnthropic, PBCに送られます。Anthropicはこれをモデルのトレーニングに使わず、30日以内に削除します（安全システムがリクエストを問題として検知した場合は最長2年間保持）。"
+            "value" : "リクエストは、テキストを保存しないCueのサーバーを経由して、AIモデルを実行し台本を返すAnthropic, PBCに送られます。Anthropicは受け取った内容をモデルのトレーニングに使わず、30日以内に削除します（同社の安全システムがリクエストを問題として検知した場合は最長2年間保持）。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "요청은 텍스트를 저장하지 않는 Cue 서버를 거쳐, AI 모델을 실행하고 대본을 돌려주는 Anthropic, PBC로 전달돼요. Anthropic은 이를 모델 학습에 사용하지 않으며 30일 이내에 삭제해요(안전 시스템이 요청을 문제로 감지하면 최대 2년 보관)."
+            "value" : "요청은 텍스트를 저장하지 않는 Cue 서버를 거쳐, AI 모델을 실행하고 대본을 돌려주는 Anthropic, PBC로 전달돼요. Anthropic은 받은 내용을 모델 학습에 사용하지 않으며 30일 이내에 삭제해요(Anthropic의 안전 시스템이 요청을 문제로 감지하면 최대 2년 동안 보관해요)."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forespørselen din går via Cues server, som ikke lagrer noen tekst, til Anthropic, PBC, som kjører KI-modellen og sender manuset tilbake. Anthropic bruker den ikke til å trene modellene sine, og sletter den innen 30 dager (eller oppbevarer den i opptil 2 år hvis Anthropics sikkerhetssystemer markerer en forespørsel)."
+            "value" : "Forespørselen din går via Cues server, som ikke lagrer noen tekst, til Anthropic, PBC, som kjører KI-modellen og sender manuset tilbake. Anthropic bruker den ikke til å trene modellene sine og sletter den innen 30 dager (eller oppbevarer den i opptil 2 år hvis Anthropics sikkerhetssystemer markerer en forespørsel)."
           }
         },
         "nl" : {
@@ -200174,7 +200174,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "คำขอของคุณจะผ่านเซิร์ฟเวอร์ของ Cue ซึ่งไม่เก็บข้อความใด ๆ ไว้ ไปยัง Anthropic, PBC ซึ่งเป็นผู้ดำเนินการโมเดล AI และส่งสคริปต์กลับมา Anthropic ไม่นำคำขอไปใช้ฝึกโมเดลของตน และจะลบภายใน 30 วัน (เก็บไว้ได้นานสูงสุด 2 ปี หากระบบความปลอดภัยของ Anthropic ทำเครื่องหมายคำขอนั้น)"
+            "value" : "คำขอของคุณจะผ่านเซิร์ฟเวอร์ของ Cue ซึ่งไม่เก็บข้อความใด ๆ ไว้ ไปยัง Anthropic, PBC ซึ่งเป็นผู้ดำเนินการโมเดล AI และส่งสคริปต์กลับมา Anthropic ไม่นำคำขอไปใช้ฝึกโมเดลของตน และจะลบภายใน 30 วัน (หรืออาจเก็บไว้ได้นานสูงสุด 2 ปี หากระบบความปลอดภัยของ Anthropic ระบุว่าคำขอนั้นละเมิดนโยบายการใช้งาน)"
           }
         },
         "tr" : {
@@ -200192,13 +200192,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的请求经由 Cue 的服务器（不保留任何文本）发送给 Anthropic, PBC，由其运行 AI 模型并返回脚本。Anthropic 不会用它训练其模型，并会在 30 天内删除（如果其安全系统标记了该请求，最长保留 2 年）。"
+            "value" : "你的请求经由 Cue 的服务器（不保留任何文本）发送给 Anthropic, PBC，由其运行 AI 模型并返回脚本。Anthropic 不会用这些内容训练其模型，并会在 30 天内删除（如果其安全系统标记了该请求，最长保留 2 年）。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的請求會經由 Cue 的伺服器（不保留任何文字）傳送至 Anthropic, PBC，由其執行 AI 模型並傳回腳本。Anthropic 不會用它訓練其模型，並會在 30 天內刪除（如果其安全系統標記了該次請求，最長保留 2 年）。"
+            "value" : "你的請求會經由 Cue 的伺服器（不保留任何文字）傳送至 Anthropic, PBC，由其執行 AI 模型並傳回腳本。Anthropic 不會用這些內容訓練其模型，並會在 30 天內刪除（如果其安全系統標記了該次請求，最長保留 2 年）。"
           }
         }
       }
@@ -737420,7 +737420,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contoh tulisan dan kutipan yang kamu impor."
+            "value" : "Contoh tulisanmu dan kutipan yang kamu impor."
           }
         },
         "it" : {
