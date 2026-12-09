@@ -6,7 +6,7 @@
 import Foundation
 
 /// External links shown in the app.
-enum AppLinks {
+nonisolated enum AppLinks {
     /// Cue uses Apple's standard license agreement.
     static let termsOfUse = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")
     /// Cue's privacy policy on Appolium Labs' site (its source: `AppoliumLabs/site/src/cue/privacy.html`), required for
