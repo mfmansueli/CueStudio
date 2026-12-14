@@ -323,8 +323,8 @@ não mostra número. Teste: `-uiTestWriterStalls`.
   A seção de exemplos tem a nota "Apple Intelligence writes like these, ideas included, on this iPhone or in Private Cloud Compute. Ultra AI never
   gets them." (`AIDisclosure.proof`). Embaixo de tudo, **Clear my answers** (dono, 03/11/2026, para recomeçar e testar), no padrão do **Reset my setup** de Settings
   (dono, 22/11/2026): o botão vermelho claro (`cueDestructiveTinted`) com uma linha embaixo, "Every answer, example and what Cue learned is
-  deleted. Your themes stay.", e a mesma linha na confirmação (`CueActionSheet`, §17, ação **Clear my answers**); confirmado, apaga todas as respostas, subtemas, exemplos, amostras e o que o Cue aprendeu, e as dicas e o convite
-  recomeçam (`CreatorProfile.clearingVoice`, `VoiceQuestionScheduler.reset`); ficam os temas, o nome, o @ e a foto. Rodapé: **Preview** (`VoicePreviewSheet`: "✦ LIVE
+  deleted. Your themes stay.", e a mesma linha na confirmação (`CueActionSheet`, §17, ação **Clear my answers**); confirmado, apaga todas as respostas, subtemas, exemplos, amostras e o que o Cue aprendeu (os rascunhos do Cue que esperavam uma take para
+  ensinar inclusive), e as dicas e o convite recomeçam (`CreatorProfile.clearingVoice`, `DraftLearningService.clear`, `VoiceQuestionScheduler.reset`); ficam os temas, o nome, o @ e a foto. Rodapé: **Preview** (`VoicePreviewSheet`: "✦ LIVE
   PREVIEW", My voice | Without, "Sounds like me", interruptor "Write in my voice") e **What Cue sends** (`VoiceSendsSheet`, mostra o custo do prompt;
   a voz como o pedido de um roteiro a lê, sem a duração habitual, no aparelho e no Private Cloud Compute, os dois com os exemplos; na Ultra AI,
   "It gets everything but your examples"; com o interruptor desligado diz em laranja que nada disso vai; com temas, diz que

@@ -246,9 +246,11 @@ extension CreatorProfileService {
         profile = updated
     }
 
-    /// "Clear my answers" on My Cue Voice: the voice starts over, the themes stay (`CreatorProfile.clearingVoice`).
+    /// "Clear my answers" on My Cue Voice: the voice starts over, the themes stay (`CreatorProfile.clearingVoice`), and the drafts kept to learn
+    /// from go with it (`onVoiceCleared`).
     func clearVoice() {
         profile = profile.clearingVoice()
+        onVoiceCleared()
     }
 
     // MARK: - Approved scripts

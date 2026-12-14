@@ -149,6 +149,22 @@ struct DraftLearningTests {
         #expect(!DraftLearningService(profile: profile, toast: ToastService(), defaults: defaults.defaults).isCueDraft(id))
     }
 
+    /// "Clear my answers" (`CreatorProfileService.clearVoice`) starts the voice over: a draft still waiting for its take goes with it, so a
+    /// script written for the cleared voice never teaches the new one.
+    @Test func clearMyAnswersForgetsTheDraftsWaitingForATake() {
+        let (service, profile, toast, defaults) = makeService()
+        defer { defaults.tearDown() }
+        let id = UUID()
+        service.noteDraft(draft, for: id)
+        #expect(defaults.defaults.data(forKey: DefaultsKey.cueDrafts) != nil)
+        profile.clearVoice()
+        #expect(service.drafts.isEmpty && !service.isCueDraft(id))
+        #expect(defaults.defaults.data(forKey: DefaultsKey.cueDrafts) == nil)
+        #expect(DraftLearningService(profile: profile, toast: ToastService(), defaults: defaults.defaults).drafts.isEmpty, "nor after a relaunch")
+        service.tookTake(of: script(id: id, text: theirs))
+        #expect(profile.profile.approvedSamples.isEmpty && toast.message == nil, "the cleared voice learns nothing from it")
+    }
+
     @Test func onlyTheLastDraftsAreKept() {
         let (service, _, _, defaults) = makeService()
         defer { defaults.tearDown() }

@@ -23,6 +23,10 @@ final class CreatorProfileService {
     /// A "+ Something else" answer was typed (`VoiceTypedAnswerEvent`, never the text): `AppServices` sends it only with "Help improve Cue" on.
     @ObservationIgnored var reportTypedAnswer: (VoiceTypedAnswerEvent) -> Void = { _ in }
 
+    /// "Clear my answers" cleared the voice (`clearVoice()`): `DraftLearningService` forgets the drafts it kept to learn from, so nothing learned
+    /// before comes back into the voice that starts over.
+    @ObservationIgnored var onVoiceCleared: () -> Void = {}
+
     /// Whose turn it is among the catchphrases (`CatchphraseRotation`): the scripts written with them so far.
     private(set) var catchphraseTurn: Int {
         didSet { defaults.set(catchphraseTurn, forKey: DefaultsKey.catchphraseTurn) }
