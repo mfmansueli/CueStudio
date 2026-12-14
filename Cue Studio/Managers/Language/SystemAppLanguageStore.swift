@@ -12,7 +12,7 @@ import Foundation
 /// The list holds the chosen language followed by the iPhone's languages. While it is set the
 /// iPhone's list can't be read any other way, and Voice Following needs it.
 final class SystemAppLanguageStore: AppLanguageStoring {
-    nonisolated private static let key = "AppleLanguages"
+    private static let key = "AppleLanguages"
 
     private let defaults: UserDefaults
     private let bundle: Bundle
@@ -39,18 +39,7 @@ final class SystemAppLanguageStore: AppLanguageStoring {
     }
 
     var systemLanguages: [String] {
-        Self.systemLanguages(override: override)
-    }
-
-    /// The iPhone's languages, from any thread (Apple Intelligence's checks ask off the main actor).
-    nonisolated static func systemLanguages(defaults: UserDefaults = .standard, bundle: Bundle = .main) -> [String] {
-        systemLanguages(override: bundle.bundleIdentifier.flatMap { defaults.persistentDomain(forName: $0)?[key] as? [String] })
-    }
-
-    /// The list after Cue's own choice when one is set (`Locale.preferredLanguages` would put that choice first); the iPhone's list
-    /// otherwise.
-    nonisolated static func systemLanguages(override: [String]?) -> [String] {
-        guard let override else { return Locale.preferredLanguages }
-        return Array(override.dropFirst())
+        if let override { return Array(override.dropFirst()) }
+        return Locale.preferredLanguages
     }
 }

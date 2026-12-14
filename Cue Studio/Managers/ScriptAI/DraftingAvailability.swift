@@ -6,8 +6,8 @@
 import Foundation
 
 /// Whether Apple Intelligence can draft for the creator now, and if not, why, told before anything is sent so a screen never opens an
-/// empty draft only to say it. Each cause is a different thing for the creator to do: Cue's own switch, the iPhone, the iOS switch, Siri's
-/// language, a language the model doesn't write, or a model still getting ready. Manual writing, import, the teleprompter and captions never depend on it.
+/// empty draft only to say it. Each cause is a different thing for the creator to do: Cue's own switch, the iPhone, the iOS switch, a language
+/// the model doesn't write, or a model still getting ready. Manual writing, import, the teleprompter and captions never depend on it.
 nonisolated enum DraftingAvailability: Equatable, Sendable {
     case available
     case unavailable(Cause)
@@ -19,8 +19,6 @@ nonisolated enum DraftingAvailability: Equatable, Sendable {
         case deviceNotSupported
         /// Apple Intelligence is off in the iPhone's Settings.
         case turnedOff
-        /// Siri speaks another language than the iPhone (Settings › Apple Intelligence & Siri).
-        case siriLanguageDiffers
         /// The model doesn't write the language; nil when it isn't one of Cue's (a script read as another language).
         case languageNotSupported(CueLanguage?)
         /// The model is still downloading or getting ready.
@@ -32,7 +30,6 @@ nonisolated enum DraftingAvailability: Equatable, Sendable {
             switch failure {
             case .deviceNotSupported: self = .deviceNotSupported
             case .turnedOff: self = .turnedOff
-            case .siriLanguageDiffers: self = .siriLanguageDiffers
             case .modelPreparing: self = .modelPreparing
             case .unsupportedLanguage(let language): self = .languageNotSupported(CueLanguage.matching(language: language))
             // Not the language: an answer that didn't come, told as the request that took too long.
@@ -46,7 +43,6 @@ nonisolated enum DraftingAvailability: Equatable, Sendable {
             case .turnedOffInCue: AIAvailability.turnedOffReason
             case .deviceNotSupported: AIModelStatus.deviceNotEligible.reason
             case .turnedOff: AIModelStatus.turnedOff.reason
-            case .siriLanguageDiffers: AIModelStatus.siriLanguageDiffers.reason
             case .modelPreparing: AIModelStatus.preparing.reason
             case .languageNotSupported(let language?): String(localized: "Apple Intelligence can’t draft in \(language.localizedName) yet.")
             case .languageNotSupported(nil): String(localized: "Apple Intelligence can’t draft in this script’s language yet.")

@@ -7,8 +7,8 @@ import Foundation
 import Testing
 @testable import Cue_Studio
 
-/// What Apple Intelligence can't draft is told before anything is sent, each reason apart: Cue's switch, the iPhone, the iOS switch, Siri's
-/// language, a language the model doesn't write, a model still getting ready.
+/// What Apple Intelligence can't draft is told before anything is sent, each reason apart: Cue's switch, the iPhone, the iOS switch, a
+/// language the model doesn't write, a model still getting ready.
 @MainActor
 @Suite("Drafting availability")
 struct DraftingAvailabilityTests {
@@ -18,7 +18,6 @@ struct DraftingAvailabilityTests {
         let cases: [(AIPlanFailure, DraftingAvailability.Cause)] = [
             (.deviceNotSupported, .deviceNotSupported),
             (.turnedOff, .turnedOff),
-            (.siriLanguageDiffers, .siriLanguageDiffers),
             (.modelPreparing, .modelPreparing),
             (.unsupportedLanguage(Locale.Language(identifier: "th")), .languageNotSupported(.thai)),
             // An answer that didn't come is not the language: told as a request that took too long.
@@ -45,7 +44,6 @@ struct DraftingAvailabilityTests {
         #expect(DraftingAvailability.Cause.deviceNotSupported.reason == AIModelStatus.deviceNotEligible.reason)
         #expect(DraftingAvailability.Cause.turnedOff.reason == AIModelStatus.turnedOff.reason)
         #expect(DraftingAvailability.Cause.modelPreparing.reason == AIModelStatus.preparing.reason)
-        #expect(DraftingAvailability.Cause.siriLanguageDiffers.reason == AIModelStatus.siriLanguageDiffers.reason)
         #expect(DraftingAvailability.Cause.languageNotSupported(.thai).reason.contains(CueLanguage.thai.localizedName))
         #expect(DraftingAvailability.Cause.languageNotSupported(nil).reason == ScriptAIError.unsupportedLanguage.localizedDescription)
     }
@@ -57,9 +55,6 @@ struct DraftingAvailabilityTests {
         #expect(language.note != language.reason)
         let preparing = DraftingAvailability.unavailable(.modelPreparing)
         #expect(preparing.note == preparing.reason)
-        // Siri's language never changes by waiting: the ways without Apple Intelligence are offered meanwhile.
-        let siri = DraftingAvailability.unavailable(.siriLanguageDiffers)
-        #expect(siri.note != siri.reason && siri.note?.hasPrefix(siri.reason ?? "-") == true)
         #expect(DraftingAvailability.available.note == nil)
     }
 

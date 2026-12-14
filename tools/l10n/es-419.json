@@ -645,17 +645,17 @@
         "es": "Icono de la app",
         "es-419": "Ícono de la app"
       },
-      "Apple Intelligence needs Siri in your iPhone’s language. Change Siri’s language in Settings.": {
+      "Apple Intelligence is still getting ready. If it takes long, set Siri to your iPhone’s language in Settings.": {
         "es": {
           "__device__": {
-            "ipad": "Apple Intelligence necesita que Siri esté en el idioma de tu iPad. Cambia el idioma de Siri en Ajustes.",
-            "other": "Apple Intelligence necesita que Siri esté en el idioma de tu iPhone. Cambia el idioma de Siri en Ajustes."
+            "ipad": "Apple Intelligence todavía se está preparando. Si tarda, ve a Ajustes y pon Siri en el mismo idioma que tu iPad.",
+            "other": "Apple Intelligence todavía se está preparando. Si tarda, ve a Ajustes y pon Siri en el mismo idioma que tu iPhone."
           }
         },
         "es-419": {
           "__device__": {
-            "ipad": "Apple Intelligence necesita que Siri esté en el idioma de tu iPad. Cambia el idioma de Siri en Configuración.",
-            "other": "Apple Intelligence necesita que Siri esté en el idioma de tu iPhone. Cambia el idioma de Siri en Configuración."
+            "ipad": "Apple Intelligence todavía se está preparando. Si tarda, ve a Configuración y pon Siri en el mismo idioma que tu iPad.",
+            "other": "Apple Intelligence todavía se está preparando. Si tarda, ve a Configuración y pon Siri en el mismo idioma que tu iPhone."
           }
         }
       },

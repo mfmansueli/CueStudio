@@ -701,15 +701,14 @@ Ver `CLAUDE.md` (Launch arguments) e `SupportFiles/LaunchOptions.swift`.
 
 Sem tela nova; mensagens nos componentes que já existiam (detalhes em `LOCALIZATION.md` §1.1). **Nenhum rascunho vazio abre só para dizer que a IA não
 escreve:** `DraftingAvailability` (`writer.drafting(in:)`) diz antes de qualquer pedido, por ordem: o interruptor do Cue (Settings › Privacy & AI data ›
-Apple Intelligence), aparelho sem Apple Intelligence, Apple Intelligence desligado no iOS, a Siri em outro idioma que o do aparelho, idioma que o modelo
-não escreve, modelo se preparando (esperar não ajuda um idioma, então o idioma vem antes). **A Siri em outro idioma** (`SiriLanguageMatch`): o Apple
-Intelligence só roda com a Siri no idioma do aparelho, e o FoundationModels diz isso como modelo que não está pronto (ou Apple Intelligence desligado),
-o que pedia minutos sem fim; o Cue compara o idioma da Siri (`INPreferences.siriLanguageCode()`, sem permissão) com o do aparelho (o da lista do iPhone,
-não o que o Cue escolheu para si) e, só quando o idioma é outro (região ou escrita diferente não conta), diz "Apple Intelligence needs Siri in your
-iPhone’s language. Change Siri’s language in Settings." (iPad no iPad). Sem link: o iOS não tem um público para a página da Siri. Escrever à mão, importar, teleprompter e legendas nunca dependem disso; o idioma nunca muda sozinho.
+Apple Intelligence), aparelho sem Apple Intelligence, Apple Intelligence desligado no iOS, idioma que o modelo não escreve, modelo se preparando (esperar não
+ajuda um idioma, então o idioma vem antes). Escrever à mão, importar, teleprompter e legendas nunca dependem disso; o idioma nunca muda sozinho.
 - **Dock** (decisão do dono, 22/10/2026): com a **Script Language** num idioma que o modelo não escreve (ou qualquer motivo do aparelho), o dock fica no
   estado **Write it** de sempre (sem chip de voz, sem sugestão) e a nota `AIUnavailableNote` diz o motivo + "Write it yourself or import a script."
-  (só texto; modelo se preparando diz só o motivo, a Siri em outro idioma diz o motivo e as outras saídas). Num aparelho que **não roda** o Apple Intelligence, enquanto o convite da Ultra AI está no dock
+  (só texto; modelo se preparando diz só o motivo). **Modelo se preparando** diz "Apple Intelligence is still getting ready. If it takes long, set Siri
+  to your iPhone’s language in Settings." (iPad no iPad): com a Siri em outro idioma que o do aparelho o Apple Intelligence não roda e o FoundationModels
+  diz isso como modelo que não está pronto, para sempre (visto no iPhone do dono, 14/12/2026). O Cue não lê o idioma da Siri: `INPreferences` derruba o
+  app sem o entitlement de Siri (medido no aparelho), então a frase dá a saída sem afirmar a causa. Num aparelho que **não roda** o Apple Intelligence, enquanto o convite da Ultra AI está no dock
   (§57) a nota sai: o convite é a resposta; fechado o convite, ela volta; com a Ultra AI escolhida não há nota. Em **Auto-detect** nada é julgado antes de enviar (nunca pelo idioma da interface): no toque da seta,
   o idioma real do pedido (o detectado na ideia, ou o da interface se a ideia não diz) decide; se o modelo não escreve, a estrela não sai, nada abre, a
   ideia fica no campo e um toast dá o motivo com **Write it** (só esse toque faz o rascunho em branco com a ideia como título). O mesmo vale para o
@@ -743,7 +742,7 @@ iPhone’s language. Change Siri’s language in Settings." (iPad no iPad). Sem 
 - **Language & Region › Voice Following:** "Ready on this iPhone", "Downloads the first time you use it", "Not available on this iPhone"
   (`LanguageCapabilityService`). **Script Language:** "Apple Intelligence can’t draft in it yet" embaixo de cada idioma que o modelo não escreve (só
   esse motivo; sem IA nenhum idioma é marcado), e o rodapé da seção acrescenta "Apple Intelligence can’t draft in {idioma} yet." quando o escolhido é um
-  deles. Teste de UI: `-uiTestAIUnavailable <language|device|off|preparing|siri|cue>` (+ `-uiTestScriptLanguage th-TH`).
+  deles. Teste de UI: `-uiTestAIUnavailable <language|device|off|preparing|cue>` (+ `-uiTestScriptLanguage th-TH`).
 - **Variantes regionais** (pt-PT, es-MX, en-GB, fr-CA; 21/11/2026): as mesmas mensagens, com o nome da variante ("Apple Intelligence can’t draft in
   Português (Portugal) yet."); nunca pt-BR no lugar de pt-PT. Uma consulta ao Private Cloud Compute que não responde não vira "não escreve neste
   idioma": a rota não é usada desta vez e, se o aparelho também não escreve, a mensagem é a de demora ("…taking too long. Try again in a moment.").

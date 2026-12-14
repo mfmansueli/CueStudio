@@ -47,7 +47,7 @@ nonisolated enum ScriptAIError: LocalizedError, Sendable {
         case .unsupportedLanguage: String(localized: "Apple Intelligence can’t draft in this script’s language yet.")
         case .unsupportedTranslation(let source, let target):
             String(localized: "Apple Intelligence can’t translate between \(source) and \(target) yet.")
-        case .modelPreparing: String(localized: "Apple Intelligence is still getting ready. Try again in a few minutes.")
+        case .modelPreparing: String(localized: "Apple Intelligence is still getting ready. If it takes long, set Siri to your iPhone’s language in Settings.")
         case .rateLimited: String(localized: "Apple Intelligence needs a short break. Try again in a few minutes.")
         case .timedOut: String(localized: "Apple Intelligence is taking too long. Try again in a moment.")
         case .wrongLanguage: String(localized: "The result wasn’t in the right language, so your script is unchanged. Try again.")

@@ -12,8 +12,6 @@ nonisolated enum AIPlanFailure: Error, Equatable, Sendable {
     case deviceNotSupported
     /// Apple Intelligence is off in Settings.
     case turnedOff
-    /// Siri speaks another language than the iPhone, so Apple Intelligence doesn't run.
-    case siriLanguageDiffers
     /// The model is still downloading or getting ready.
     case modelPreparing
     /// A model is there, but not in this language (the first one the request needs that it doesn't write).

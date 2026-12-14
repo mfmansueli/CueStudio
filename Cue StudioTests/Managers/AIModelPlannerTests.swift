@@ -54,9 +54,6 @@ struct AIModelPlannerTests {
     @Test func appleIntelligenceTurnedOffIsToldApart() async {
         let capabilities = FakeAIModelCapabilities(device: .turnedOff)
         #expect(await plan(.rewrite, ["en-US"], on: capabilities).failure == .turnedOff)
-        let siri = FakeAIModelCapabilities(device: .siriLanguageDiffers)
-        #expect(await plan(.rewrite, ["en-US"], on: siri).failure == .siriLanguageDiffers, "a setting to change, not a wait")
-        #expect(await plan(.rewrite, ["th-TH"], on: siri).failure == .siriLanguageDiffers, "told before the language, like the switch")
     }
 
     @Test func aModelStillPreparingIsToldApartFromALanguageItWontWrite() async {

@@ -77,7 +77,6 @@ nonisolated struct AIModelPlanner: Sendable {
         switch device {
         case .deviceNotEligible: return .deviceNotSupported
         case .turnedOff: return .turnedOff
-        case .siriLanguageDiffers: return .siriLanguageDiffers
         case .available, .preparing, .quotaReached:
             if deviceMissing != nil, cloudUndetermined { return .cloudUndetermined }
             // Waiting won't help a language the model doesn't write.

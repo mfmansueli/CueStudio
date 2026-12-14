@@ -26096,8 +26096,8 @@
         }
       }
     },
-    "Apple Intelligence needs Siri in your iPhone’s language. Change Siri’s language in Settings." : {
-      "comment" : "Scripts dock note (and AI errors) when Apple Intelligence can't run because Siri is set to another language than the device.",
+    "Apple Intelligence is still getting ready. If it takes long, set Siri to your iPhone’s language in Settings." : {
+      "comment" : "Apple Intelligence's model isn't ready yet (Scripts dock note, AI errors). It also stays not ready forever while Siri uses another language than the device, so the second sentence gives that fix.",
       "localizations" : {
         "ar" : {
           "variations" : {
@@ -26105,13 +26105,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "يتطلب Apple Intelligence أن تكون لغة Siri مطابقة للغة iPad. غيّر لغة Siri من الإعدادات."
+                  "value" : "لا يزال Apple Intelligence قيد التجهيز. إذا طال الانتظار، فاضبط لغة Siri لتطابق لغة iPad من الإعدادات."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "يتطلب Apple Intelligence أن تكون لغة Siri مطابقة للغة iPhone. غيّر لغة Siri من الإعدادات."
+                  "value" : "لا يزال Apple Intelligence قيد التجهيز. إذا طال الانتظار، فاضبط لغة Siri لتطابق لغة iPhone من الإعدادات."
                 }
               }
             }
@@ -26123,13 +26123,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence kræver, at Siri bruger samme sprog som din iPad. Skift Siris sprog i Indstillinger."
+                  "value" : "Apple Intelligence er stadig ved at blive klar. Tager det lang tid, så vælg i Indstillinger samme sprog til Siri som på din iPad."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence kræver, at Siri bruger samme sprog som din iPhone. Skift Siris sprog i Indstillinger."
+                  "value" : "Apple Intelligence er stadig ved at blive klar. Tager det lang tid, så vælg i Indstillinger samme sprog til Siri som på din iPhone."
                 }
               }
             }
@@ -26141,13 +26141,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Für Apple Intelligence muss Siri dieselbe Sprache wie dein iPad verwenden. Ändere die Siri-Sprache in den Einstellungen."
+                  "value" : "Apple Intelligence wird noch vorbereitet. Dauert es länger, wähle in den Einstellungen für Siri dieselbe Sprache wie für dein iPad."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Für Apple Intelligence muss Siri dieselbe Sprache wie dein iPhone verwenden. Ändere die Siri-Sprache in den Einstellungen."
+                  "value" : "Apple Intelligence wird noch vorbereitet. Dauert es länger, wähle in den Einstellungen für Siri dieselbe Sprache wie für dein iPhone."
                 }
               }
             }
@@ -26159,13 +26159,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence needs Siri in your iPad’s language. Change Siri’s language in Settings."
+                  "value" : "Apple Intelligence is still getting ready. If it takes long, set Siri to your iPad’s language in Settings."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence needs Siri in your iPhone’s language. Change Siri’s language in Settings."
+                  "value" : "Apple Intelligence is still getting ready. If it takes long, set Siri to your iPhone’s language in Settings."
                 }
               }
             }
@@ -26177,13 +26177,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence needs Siri in your iPad’s language. Change Siri’s language in Settings."
+                  "value" : "Apple Intelligence is still getting ready. If it takes long, set Siri to your iPad’s language in Settings."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence needs Siri in your iPhone’s language. Change Siri’s language in Settings."
+                  "value" : "Apple Intelligence is still getting ready. If it takes long, set Siri to your iPhone’s language in Settings."
                 }
               }
             }
@@ -26195,13 +26195,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence necesita que Siri esté en el idioma de tu iPad. Cambia el idioma de Siri en Ajustes."
+                  "value" : "Apple Intelligence todavía se está preparando. Si tarda, ve a Ajustes y pon Siri en el mismo idioma que tu iPad."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence necesita que Siri esté en el idioma de tu iPhone. Cambia el idioma de Siri en Ajustes."
+                  "value" : "Apple Intelligence todavía se está preparando. Si tarda, ve a Ajustes y pon Siri en el mismo idioma que tu iPhone."
                 }
               }
             }
@@ -26213,13 +26213,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence necesita que Siri esté en el idioma de tu iPad. Cambia el idioma de Siri en Configuración."
+                  "value" : "Apple Intelligence todavía se está preparando. Si tarda, ve a Configuración y pon Siri en el mismo idioma que tu iPad."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence necesita que Siri esté en el idioma de tu iPhone. Cambia el idioma de Siri en Configuración."
+                  "value" : "Apple Intelligence todavía se está preparando. Si tarda, ve a Configuración y pon Siri en el mismo idioma que tu iPhone."
                 }
               }
             }
@@ -26231,13 +26231,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence nécessite que Siri utilise la langue de votre iPad. Modifiez la langue de Siri dans Réglages."
+                  "value" : "Apple Intelligence se prépare encore. Si cela se prolonge, choisissez dans Réglages la même langue pour Siri que pour votre iPad."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence nécessite que Siri utilise la langue de votre iPhone. Modifiez la langue de Siri dans Réglages."
+                  "value" : "Apple Intelligence se prépare encore. Si cela se prolonge, choisissez dans Réglages la même langue pour Siri que pour votre iPhone."
                 }
               }
             }
@@ -26249,13 +26249,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence nécessite que Siri utilise la langue de votre iPad. Modifiez la langue de Siri dans Réglages."
+                  "value" : "Apple Intelligence se prépare encore. Si cela se prolonge, choisissez dans Réglages la même langue pour Siri que pour votre iPad."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence nécessite que Siri utilise la langue de votre iPhone. Modifiez la langue de Siri dans Réglages."
+                  "value" : "Apple Intelligence se prépare encore. Si cela se prolonge, choisissez dans Réglages la même langue pour Siri que pour votre iPhone."
                 }
               }
             }
@@ -26267,13 +26267,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence के लिए Siri की भाषा आपके iPad की भाषा जैसी होनी चाहिए। सेटिंग्ज़ में Siri की भाषा बदलें।"
+                  "value" : "Apple Intelligence अभी तैयार हो रहा है। ज़्यादा समय लगे तो सेटिंग्ज़ में जाकर Siri की भाषा अपने iPad की भाषा पर सेट करें।"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence के लिए Siri की भाषा आपके iPhone की भाषा जैसी होनी चाहिए। सेटिंग्ज़ में Siri की भाषा बदलें।"
+                  "value" : "Apple Intelligence अभी तैयार हो रहा है। ज़्यादा समय लगे तो सेटिंग्ज़ में जाकर Siri की भाषा अपने iPhone की भाषा पर सेट करें।"
                 }
               }
             }
@@ -26285,13 +26285,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence memerlukan Siri dalam bahasa yang sama dengan iPad. Ubah bahasa Siri di Pengaturan."
+                  "value" : "Apple Intelligence masih bersiap. Jika butuh waktu lama, samakan bahasa Siri dengan bahasa iPad di Pengaturan."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence memerlukan Siri dalam bahasa yang sama dengan iPhone. Ubah bahasa Siri di Pengaturan."
+                  "value" : "Apple Intelligence masih bersiap. Jika butuh waktu lama, samakan bahasa Siri dengan bahasa iPhone di Pengaturan."
                 }
               }
             }
@@ -26303,13 +26303,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence richiede che Siri usi la stessa lingua del tuo iPad. Cambia la lingua di Siri in Impostazioni."
+                  "value" : "Apple Intelligence si sta ancora preparando. Se l’attesa si prolunga, in Impostazioni scegli per Siri la stessa lingua dell’iPad."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence richiede che Siri usi la stessa lingua del tuo iPhone. Cambia la lingua di Siri in Impostazioni."
+                  "value" : "Apple Intelligence si sta ancora preparando. Se l’attesa si prolunga, in Impostazioni scegli per Siri la stessa lingua dell’iPhone."
                 }
               }
             }
@@ -26321,13 +26321,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligenceを使うには、SiriをiPadと同じ言語にする必要があります。設定でSiriの言語を変更してください。"
+                  "value" : "Apple Intelligenceを準備中です。時間がかかる場合は、「設定」でSiriの言語をiPadの言語に合わせてください。"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligenceを使うには、SiriをiPhoneと同じ言語にする必要があります。設定でSiriの言語を変更してください。"
+                  "value" : "Apple Intelligenceを準備中です。時間がかかる場合は、「設定」でSiriの言語をiPhoneの言語に合わせてください。"
                 }
               }
             }
@@ -26339,13 +26339,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence를 쓰려면 Siri 언어가 iPad 언어와 같아야 해요. 설정에서 Siri 언어를 바꾸세요."
+                  "value" : "Apple Intelligence가 아직 준비 중이에요. 오래 걸리면 설정에서 Siri 언어를 iPad 언어에 맞추세요."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence를 쓰려면 Siri 언어가 iPhone 언어와 같아야 해요. 설정에서 Siri 언어를 바꾸세요."
+                  "value" : "Apple Intelligence가 아직 준비 중이에요. 오래 걸리면 설정에서 Siri 언어를 iPhone 언어에 맞추세요."
                 }
               }
             }
@@ -26357,13 +26357,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence krever at Siri bruker samme språk som iPaden din. Endre språket til Siri i Innstillinger."
+                  "value" : "Apple Intelligence klargjøres fortsatt. Tar det lang tid, så velg samme språk for Siri som på iPaden din i Innstillinger."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence krever at Siri bruker samme språk som iPhonen din. Endre språket til Siri i Innstillinger."
+                  "value" : "Apple Intelligence klargjøres fortsatt. Tar det lang tid, så velg samme språk for Siri som på iPhonen din i Innstillinger."
                 }
               }
             }
@@ -26375,13 +26375,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Voor Apple Intelligence moet Siri dezelfde taal gebruiken als je iPad. Wijzig de taal van Siri in Instellingen."
+                  "value" : "Apple Intelligence wordt nog voorbereid. Duurt het lang? Kies dan in Instellingen voor Siri dezelfde taal als je iPad."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Voor Apple Intelligence moet Siri dezelfde taal gebruiken als je iPhone. Wijzig de taal van Siri in Instellingen."
+                  "value" : "Apple Intelligence wordt nog voorbereid. Duurt het lang? Kies dan in Instellingen voor Siri dezelfde taal als je iPhone."
                 }
               }
             }
@@ -26393,13 +26393,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "A Apple Intelligence precisa que a Siri esteja no idioma do seu iPad. Mude o idioma da Siri em Ajustes."
+                  "value" : "A Apple Intelligence ainda está se preparando. Se demorar, em Ajustes, coloque a Siri no mesmo idioma do seu iPad."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "A Apple Intelligence precisa que a Siri esteja no idioma do seu iPhone. Mude o idioma da Siri em Ajustes."
+                  "value" : "A Apple Intelligence ainda está se preparando. Se demorar, em Ajustes, coloque a Siri no mesmo idioma do seu iPhone."
                 }
               }
             }
@@ -26411,13 +26411,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "A Apple Intelligence precisa que a Siri esteja no idioma do seu iPad. Altere o idioma da Siri nas Definições."
+                  "value" : "A Apple Intelligence ainda está a preparar-se. Se demorar, ponha a Siri no mesmo idioma do iPad nas Definições."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "A Apple Intelligence precisa que a Siri esteja no idioma do seu iPhone. Altere o idioma da Siri nas Definições."
+                  "value" : "A Apple Intelligence ainda está a preparar-se. Se demorar, ponha a Siri no mesmo idioma do iPhone nas Definições."
                 }
               }
             }
@@ -26429,13 +26429,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence kräver att Siri använder samma språk som din iPad. Ändra Siris språk i Inställningar."
+                  "value" : "Apple Intelligence förbereds fortfarande. Om det dröjer, välj samma språk för Siri som för din iPad i Inställningar."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence kräver att Siri använder samma språk som din iPhone. Ändra Siris språk i Inställningar."
+                  "value" : "Apple Intelligence förbereds fortfarande. Om det dröjer, välj samma språk för Siri som för din iPhone i Inställningar."
                 }
               }
             }
@@ -26447,13 +26447,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence ต้องให้ Siri ใช้ภาษาเดียวกับ iPad เปลี่ยนภาษาของ Siri ได้ในการตั้งค่า"
+                  "value" : "Apple Intelligence ยังเตรียมพร้อมอยู่ หากใช้เวลานาน ให้ไปที่การตั้งค่าแล้วตั้งภาษาของ Siri ให้ตรงกับภาษาของ iPad"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence ต้องให้ Siri ใช้ภาษาเดียวกับ iPhone เปลี่ยนภาษาของ Siri ได้ในการตั้งค่า"
+                  "value" : "Apple Intelligence ยังเตรียมพร้อมอยู่ หากใช้เวลานาน ให้ไปที่การตั้งค่าแล้วตั้งภาษาของ Siri ให้ตรงกับภาษาของ iPhone"
                 }
               }
             }
@@ -26465,13 +26465,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence için Siri’nin iPad’inle aynı dilde olması gerekir. Siri’nin dilini Ayarlar’dan değiştir."
+                  "value" : "Apple Intelligence hâlâ hazırlanıyor. Uzun sürerse Ayarlar’dan Siri’nin dilini iPad’inin diliyle aynı yap."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence için Siri’nin iPhone’unla aynı dilde olması gerekir. Siri’nin dilini Ayarlar’dan değiştir."
+                  "value" : "Apple Intelligence hâlâ hazırlanıyor. Uzun sürerse Ayarlar’dan Siri’nin dilini iPhone’unun diliyle aynı yap."
                 }
               }
             }
@@ -26483,13 +26483,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence cần Siri dùng cùng ngôn ngữ với iPad của bạn. Đổi ngôn ngữ của Siri trong Cài đặt."
+                  "value" : "Apple Intelligence vẫn đang chuẩn bị. Nếu chờ lâu, hãy vào Cài đặt và đặt ngôn ngữ của Siri giống ngôn ngữ của iPad."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence cần Siri dùng cùng ngôn ngữ với iPhone của bạn. Đổi ngôn ngữ của Siri trong Cài đặt."
+                  "value" : "Apple Intelligence vẫn đang chuẩn bị. Nếu chờ lâu, hãy vào Cài đặt và đặt ngôn ngữ của Siri giống ngôn ngữ của iPhone."
                 }
               }
             }
@@ -26501,13 +26501,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence 需要 Siri 使用与 iPad 相同的语言。请在“设置”中更改 Siri 的语言。"
+                  "value" : "Apple Intelligence 仍在准备中。如果耗时较长，请在“设置”中将 Siri 的语言设为与 iPad 一致。"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence 需要 Siri 使用与 iPhone 相同的语言。请在“设置”中更改 Siri 的语言。"
+                  "value" : "Apple Intelligence 仍在准备中。如果耗时较长，请在“设置”中将 Siri 的语言设为与 iPhone 一致。"
                 }
               }
             }
@@ -26519,13 +26519,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence 需要 Siri 使用與 iPad 相同的語言。請在「設定」中更改 Siri 的語言。"
+                  "value" : "Apple Intelligence 仍在準備中。如果耗時較久，請在「設定」中將 Siri 的語言設為與 iPad 相同。"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apple Intelligence 需要 Siri 使用與 iPhone 相同的語言。請在「設定」中更改 Siri 的語言。"
+                  "value" : "Apple Intelligence 仍在準備中。如果耗時較久，請在「設定」中將 Siri 的語言設為與 iPhone 相同。"
                 }
               }
             }
@@ -271830,142 +271830,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Intelligence 無法使用這個詞。"
-          }
-        }
-      }
-    },
-    "Apple Intelligence is still getting ready. Try again in a few minutes." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا يزال Apple Intelligence قيد التجهيز. حاول مرة أخرى بعد بضع دقائق."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence er stadig ved at blive klar. Prøv igen om nogle minutter."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence wird noch vorbereitet. Versuch es in ein paar Minuten noch einmal."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence todavía se está preparando. Vuelve a intentarlo en unos minutos."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence todavía se está preparando. Vuelve a intentarlo en unos minutos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence se prépare encore. Réessayez dans quelques minutes."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence se prépare encore. Réessayez dans quelques minutes."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence अभी तैयार हो रहा है। कुछ मिनट बाद फिर कोशिश करें।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence masih bersiap. Coba lagi dalam beberapa menit."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence si sta ancora preparando. Riprova tra qualche minuto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligenceを準備中です。数分後にもう一度お試しください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence가 아직 준비 중이에요. 몇 분 후에 다시 시도하세요."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence klargjøres fortsatt. Prøv igjen om noen minutter."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence wordt nog voorbereid. Probeer het over een paar minuten opnieuw."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Apple Intelligence ainda está se preparando. Tente de novo em alguns minutos."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Apple Intelligence ainda está a preparar-se. Tente de novo dentro de alguns minutos."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence förbereds fortfarande. Försök igen om några minuter."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence ยังเตรียมพร้อมอยู่ ลองอีกครั้งในอีกสักครู่"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence hâlâ hazırlanıyor. Birkaç dakika sonra yeniden dene."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence vẫn đang chuẩn bị. Hãy thử lại sau vài phút."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence 仍在准备中。请几分钟后再试。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence 仍在準備中。請幾分鐘後再試。"
           }
         }
       }
