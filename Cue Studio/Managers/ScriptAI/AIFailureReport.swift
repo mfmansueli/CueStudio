@@ -146,6 +146,7 @@ nonisolated struct AIFailureReport: Equatable, Sendable {
         switch failure {
         case .deviceNotSupported: "deviceNotSupported"
         case .turnedOff: "turnedOff"
+        case .siriLanguageDiffers: "siriLanguageDiffers"
         case .modelPreparing: "modelPreparing"
         case .unsupportedLanguage(let language): "unsupportedLanguage(\(language.maximalIdentifier))"
         case .cloudUndetermined: "cloudUndetermined"

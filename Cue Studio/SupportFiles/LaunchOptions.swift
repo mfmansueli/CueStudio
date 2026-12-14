@@ -100,9 +100,9 @@ import Foundation
 /// - `-uiTestWriterStalls`: with `-uiTestStubAI`, the model never answers (the star transition's slow states; Import my writing still reading).
 /// - `-uiTestIdeasSlow`: with `-uiTestStubAI`, the first batch of ideas takes 12 s and the later ones 48 s (Find inspiration waiting for the next ones).
 /// - `-uiTestIdeasFail`: with `-uiTestStubAI`, every batch of ideas fails (Find inspiration's "Try again").
-/// - `-uiTestAIUnavailable <language|device|off|preparing|cue>`: with `-uiTestStubAI`, Apple Intelligence can't draft, and why: Thai,
-///   Hindi, Indonesian and Arabic aren't drafted (`language`), the iPhone can't run it, it is off in iOS, the model is getting ready, or
-///   Cue's own On-device AI switch is off (`DraftingAvailability`).
+/// - `-uiTestAIUnavailable <language|device|off|preparing|siri|cue>`: with `-uiTestStubAI`, Apple Intelligence can't draft, and why: Thai,
+///   Hindi, Indonesian and Arabic aren't drafted (`language`), the iPhone can't run it, it is off in iOS, the model is getting ready, Siri
+///   speaks another language than the iPhone, or Cue's own On-device AI switch is off (`DraftingAvailability`).
 /// - `-uiTestScriptLanguage <locale>`: with `-uiTestInMemory`, Language & Region's Script Language starts on that language (`th-TH`).
 /// - `-uiTestChapterAt <seconds>`: the opening of the chapter on screen (1.2 to 1.6) stands still at that second of its timeline.
 /// - `-uiTestWelcomeOpening`: the welcome's star opening (1.1) plays in full (about 8 s); UI tests otherwise show its final state.

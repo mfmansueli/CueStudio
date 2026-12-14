@@ -59,6 +59,7 @@ final class DraftingAvailabilityUITests: XCTestCase {
             "device": "This device doesn't support it.",
             "off": "Turn it on in Settings",
             "preparing": "still getting ready",
+            "siri": "Change Siri’s language in Settings.",
             "cue": "Privacy & AI data",
         ]
         for (state, words) in reasons.sorted(by: { $0.key < $1.key }) {

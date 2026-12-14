@@ -138,12 +138,12 @@ struct AppServices {
         personalization = PersonalizationService(defaults: options.defaults)
         onboarding = OnboardingService(defaults: options.defaults, isEnabled: options.showsOnboarding, startStep: options.onboardingStep)
         milestones = MilestoneService(defaults: options.defaults)
+        shareQueue = ShareQueueService(defaults: options.defaults)
         voyage = FirstVoyageService(
-            library: library, takes: takes, milestones: milestones, defaults: options.defaults,
+            library: library, takes: takes, milestones: milestones, shareQueue: shareQueue, defaults: options.defaults,
             isEnabled: !options.isInMemory || options.showsVoyage
         )
         guidance = GuidanceGate()
-        shareQueue = ShareQueueService(defaults: options.defaults)
         defaults = options.defaults
         let iconSwitcher: any AppIconSwitching = options.isInMemory ? InMemoryAppIcon() : SystemAppIcon()
         appIcon = AppIconService(switcher: iconSwitcher)

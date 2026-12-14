@@ -59,7 +59,8 @@ nonisolated struct AppleLanguageCapabilityChecker: LanguageCapabilityChecking {
         case .deviceNotEligible:
             if await cloudWrites(locale) { return .supported }
             return .unavailable(.deviceNotSupported)
-        case .turnedOff:
+        // Siri in another language is a setting to change as much as the switch (and asked again as soon, `LanguageCapabilityService`).
+        case .turnedOff, .siriLanguageDiffers:
             return .unavailable(.turnedOff)
         case .available, .preparing, .quotaReached:
             guard ai.deviceSupports(locale) else {

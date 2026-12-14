@@ -12,6 +12,7 @@ nonisolated extension AIPlanFailure {
         switch self {
         case .deviceNotSupported: .modelUnavailable(AIModelStatus.deviceNotEligible.reason)
         case .turnedOff: .modelUnavailable(AIModelStatus.turnedOff.reason)
+        case .siriLanguageDiffers: .modelUnavailable(AIModelStatus.siriLanguageDiffers.reason)
         case .modelPreparing: .modelPreparing
         case .cloudUndetermined: .timedOut
         case .unsupportedLanguage:

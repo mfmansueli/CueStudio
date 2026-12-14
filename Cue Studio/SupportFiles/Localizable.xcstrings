@@ -26096,6 +26096,443 @@
         }
       }
     },
+    "Apple Intelligence needs Siri in your iPhone’s language. Change Siri’s language in Settings." : {
+      "comment" : "Scripts dock note (and AI errors) when Apple Intelligence can't run because Siri is set to another language than the device.",
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "يتطلب Apple Intelligence أن تكون لغة Siri مطابقة للغة iPad. غيّر لغة Siri من الإعدادات."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "يتطلب Apple Intelligence أن تكون لغة Siri مطابقة للغة iPhone. غيّر لغة Siri من الإعدادات."
+                }
+              }
+            }
+          }
+        },
+        "da" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence kræver, at Siri bruger samme sprog som din iPad. Skift Siris sprog i Indstillinger."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence kræver, at Siri bruger samme sprog som din iPhone. Skift Siris sprog i Indstillinger."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Für Apple Intelligence muss Siri dieselbe Sprache wie dein iPad verwenden. Ändere die Siri-Sprache in den Einstellungen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Für Apple Intelligence muss Siri dieselbe Sprache wie dein iPhone verwenden. Ändere die Siri-Sprache in den Einstellungen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence needs Siri in your iPad’s language. Change Siri’s language in Settings."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence needs Siri in your iPhone’s language. Change Siri’s language in Settings."
+                }
+              }
+            }
+          }
+        },
+        "en-GB" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence needs Siri in your iPad’s language. Change Siri’s language in Settings."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence needs Siri in your iPhone’s language. Change Siri’s language in Settings."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence necesita que Siri esté en el idioma de tu iPad. Cambia el idioma de Siri en Ajustes."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence necesita que Siri esté en el idioma de tu iPhone. Cambia el idioma de Siri en Ajustes."
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence necesita que Siri esté en el idioma de tu iPad. Cambia el idioma de Siri en Configuración."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence necesita que Siri esté en el idioma de tu iPhone. Cambia el idioma de Siri en Configuración."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence nécessite que Siri utilise la langue de votre iPad. Modifiez la langue de Siri dans Réglages."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence nécessite que Siri utilise la langue de votre iPhone. Modifiez la langue de Siri dans Réglages."
+                }
+              }
+            }
+          }
+        },
+        "fr-CA" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence nécessite que Siri utilise la langue de votre iPad. Modifiez la langue de Siri dans Réglages."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence nécessite que Siri utilise la langue de votre iPhone. Modifiez la langue de Siri dans Réglages."
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence के लिए Siri की भाषा आपके iPad की भाषा जैसी होनी चाहिए। सेटिंग्ज़ में Siri की भाषा बदलें।"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence के लिए Siri की भाषा आपके iPhone की भाषा जैसी होनी चाहिए। सेटिंग्ज़ में Siri की भाषा बदलें।"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence memerlukan Siri dalam bahasa yang sama dengan iPad. Ubah bahasa Siri di Pengaturan."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence memerlukan Siri dalam bahasa yang sama dengan iPhone. Ubah bahasa Siri di Pengaturan."
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence richiede che Siri usi la stessa lingua del tuo iPad. Cambia la lingua di Siri in Impostazioni."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence richiede che Siri usi la stessa lingua del tuo iPhone. Cambia la lingua di Siri in Impostazioni."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligenceを使うには、SiriをiPadと同じ言語にする必要があります。設定でSiriの言語を変更してください。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligenceを使うには、SiriをiPhoneと同じ言語にする必要があります。設定でSiriの言語を変更してください。"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence를 쓰려면 Siri 언어가 iPad 언어와 같아야 해요. 설정에서 Siri 언어를 바꾸세요."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence를 쓰려면 Siri 언어가 iPhone 언어와 같아야 해요. 설정에서 Siri 언어를 바꾸세요."
+                }
+              }
+            }
+          }
+        },
+        "nb" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence krever at Siri bruker samme språk som iPaden din. Endre språket til Siri i Innstillinger."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence krever at Siri bruker samme språk som iPhonen din. Endre språket til Siri i Innstillinger."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Voor Apple Intelligence moet Siri dezelfde taal gebruiken als je iPad. Wijzig de taal van Siri in Instellingen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Voor Apple Intelligence moet Siri dezelfde taal gebruiken als je iPhone. Wijzig de taal van Siri in Instellingen."
+                }
+              }
+            }
+          }
+        },
+        "pt" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A Apple Intelligence precisa que a Siri esteja no idioma do seu iPad. Mude o idioma da Siri em Ajustes."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A Apple Intelligence precisa que a Siri esteja no idioma do seu iPhone. Mude o idioma da Siri em Ajustes."
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A Apple Intelligence precisa que a Siri esteja no idioma do seu iPad. Altere o idioma da Siri nas Definições."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A Apple Intelligence precisa que a Siri esteja no idioma do seu iPhone. Altere o idioma da Siri nas Definições."
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence kräver att Siri använder samma språk som din iPad. Ändra Siris språk i Inställningar."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence kräver att Siri använder samma språk som din iPhone. Ändra Siris språk i Inställningar."
+                }
+              }
+            }
+          }
+        },
+        "th" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence ต้องให้ Siri ใช้ภาษาเดียวกับ iPad เปลี่ยนภาษาของ Siri ได้ในการตั้งค่า"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence ต้องให้ Siri ใช้ภาษาเดียวกับ iPhone เปลี่ยนภาษาของ Siri ได้ในการตั้งค่า"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence için Siri’nin iPad’inle aynı dilde olması gerekir. Siri’nin dilini Ayarlar’dan değiştir."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence için Siri’nin iPhone’unla aynı dilde olması gerekir. Siri’nin dilini Ayarlar’dan değiştir."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence cần Siri dùng cùng ngôn ngữ với iPad của bạn. Đổi ngôn ngữ của Siri trong Cài đặt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence cần Siri dùng cùng ngôn ngữ với iPhone của bạn. Đổi ngôn ngữ của Siri trong Cài đặt."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence 需要 Siri 使用与 iPad 相同的语言。请在“设置”中更改 Siri 的语言。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence 需要 Siri 使用与 iPhone 相同的语言。请在“设置”中更改 Siri 的语言。"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence 需要 Siri 使用與 iPad 相同的語言。請在「設定」中更改 Siri 的語言。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence 需要 Siri 使用與 iPhone 相同的語言。請在「設定」中更改 Siri 的語言。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Apple Intelligence still drafts your scripts without it." : {
       "comment" : "Ultra AI's permission sheet, a footnote under the Allow and Not now buttons (shown only when Apple Intelligence works on this device): saying no keeps the built-in AI.",
       "localizations" : {

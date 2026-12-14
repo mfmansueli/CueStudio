@@ -14,6 +14,8 @@ nonisolated enum AIModelStatus: Equatable, Sendable {
     case turnedOff
     /// Supported and on, but the model is still downloading or getting ready.
     case preparing
+    /// Siri speaks another language than the iPhone: Apple Intelligence waits for them to match, which no wait brings.
+    case siriLanguageDiffers
     /// Private Cloud Compute only: this person's quota is used up for now.
     case quotaReached
 }
@@ -30,6 +32,8 @@ nonisolated extension AIModelStatus {
             String(localized: "Requires Apple Intelligence. Turn it on in Settings to use AI tools.")
         case .preparing:
             String(localized: "Apple Intelligence is still getting ready. Try again in a few minutes.")
+        case .siriLanguageDiffers:
+            String(localized: "Apple Intelligence needs Siri in your iPhone’s language. Change Siri’s language in Settings.")
         }
     }
 }

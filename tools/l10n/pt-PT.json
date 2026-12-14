@@ -888,6 +888,20 @@
         "pt": "A Apple Intelligence está demorando demais. Tente de novo daqui a pouco.",
         "pt-PT": "A Apple Intelligence está a demorar demais. Tente de novo daqui a pouco."
       },
+      "Apple Intelligence needs Siri in your iPhone’s language. Change Siri’s language in Settings.": {
+        "pt": {
+          "__device__": {
+            "ipad": "A Apple Intelligence precisa que a Siri esteja no idioma do seu iPad. Mude o idioma da Siri em Ajustes.",
+            "other": "A Apple Intelligence precisa que a Siri esteja no idioma do seu iPhone. Mude o idioma da Siri em Ajustes."
+          }
+        },
+        "pt-PT": {
+          "__device__": {
+            "ipad": "A Apple Intelligence precisa que a Siri esteja no idioma do seu iPad. Altere o idioma da Siri nas Definições.",
+            "other": "A Apple Intelligence precisa que a Siri esteja no idioma do seu iPhone. Altere o idioma da Siri nas Definições."
+          }
+        }
+      },
       "Apple Intelligence needs a short break. Try again in a few minutes.": {
         "pt": "A Apple Intelligence precisa de uma pausa. Tente de novo em alguns minutos.",
         "pt-PT": "A Apple Intelligence precisa de uma pausa. Tente de novo dentro de alguns minutos."

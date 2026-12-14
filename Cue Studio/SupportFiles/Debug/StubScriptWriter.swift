@@ -34,7 +34,7 @@ final class StubScriptWriter: ScriptWriting {
     enum Unavailable: String {
         /// Thai, Hindi, Indonesian and Arabic aren't drafted (what an iPhone answered in October 2026); the rest are.
         case language
-        case device, off, preparing, cue
+        case device, off, preparing, siri, cue
 
         static let languagesNotWritten: Set<String> = ["th", "hi", "id", "ar"]
     }
@@ -52,6 +52,7 @@ final class StubScriptWriter: ScriptWriting {
         case .device: availability = AIAvailability(onDevice: false, privateCloud: false, reason: AIModelStatus.deviceNotEligible.reason)
         case .off: availability = AIAvailability(onDevice: false, privateCloud: false, reason: AIModelStatus.turnedOff.reason)
         case .preparing: availability = AIAvailability(onDevice: false, privateCloud: false, reason: AIModelStatus.preparing.reason)
+        case .siri: availability = AIAvailability(onDevice: false, privateCloud: false, reason: AIModelStatus.siriLanguageDiffers.reason)
         case .language, .cue, nil:
             availability = available ? AIAvailability(onDevice: true, privateCloud: true, reason: nil) : .unavailable
         }
@@ -62,6 +63,7 @@ final class StubScriptWriter: ScriptWriting {
         case .device: return .deviceNotSupported
         case .off: return .turnedOff
         case .preparing: return .modelPreparing
+        case .siri: return .siriLanguageDiffers
         case .language:
             let missing = languages.first { Unavailable.languagesNotWritten.contains($0.languageCode?.identifier ?? "") }
             return missing.map { .unsupportedLanguage($0) }

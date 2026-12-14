@@ -12,9 +12,11 @@ import Foundation
 /// voyage's own marks, on this iPhone.
 ///
 /// Only for creators who haven't shared a video yet: one who had (before the guide existed) never sees it. ✕ on a tip puts that step's
-/// tip away for the session; it comes back next time while the step is still ahead (Polish, optional, takes ✕ as Skip: for good). A
-/// step whose tip was seen in its place this session doesn't float again on Scripts or Takes. "Hide guide" puts the voyage away until
-/// Settings › Personalize brings it back, and the first video shared ends it.
+/// tip away for the session; it comes back next time while the step is still ahead (Polish, optional, takes ✕ as Skip: for good; Share,
+/// the last step, takes it as Hide guide: a creator who isn't posting now had it back every launch, with nothing after it to guide). A
+/// step whose tip was seen in its place this session doesn't float again on Scripts or Takes, nor does Share once the creator left the
+/// video's networks for later (Post later, or ✕ on Continue posting): the queue's own card and reminder bring it back. "Hide guide" puts
+/// the voyage away until Settings › Personalize brings it back, and the first video shared ends it.
 @MainActor
 @Observable
 final class FirstVoyageService {
@@ -30,6 +32,8 @@ final class FirstVoyageService {
     private let library: ScriptLibraryService
     private let takes: TakeLibraryService
     private let milestones: MilestoneService
+    /// The "Share to universe" queues: a video whose networks wait for later is a share already planned. Nil in tests that don't need it.
+    private let shareQueue: ShareQueueService?
     private let defaults: UserDefaults
     /// UI tests leave the guide off unless they ask for it (`-uiTestVoyage`); nothing is saved then.
     private let isEnabled: Bool
@@ -37,12 +41,13 @@ final class FirstVoyageService {
     @ObservationIgnored private var shownThisSession: Set<String> = []
 
     init(
-        library: ScriptLibraryService, takes: TakeLibraryService, milestones: MilestoneService, defaults: UserDefaults = .standard,
-        isEnabled: Bool = true
+        library: ScriptLibraryService, takes: TakeLibraryService, milestones: MilestoneService, shareQueue: ShareQueueService? = nil,
+        defaults: UserDefaults = .standard, isEnabled: Bool = true
     ) {
         self.library = library
         self.takes = takes
         self.milestones = milestones
+        self.shareQueue = shareQueue
         self.defaults = defaults
         self.isEnabled = isEnabled
         guard isEnabled else {
@@ -71,10 +76,17 @@ final class FirstVoyageService {
         isActive && progress.current == step && !closedThisSession.contains(step)
     }
 
-    /// The step whose tip shows above the dock (Scripts) or the tab bar (Takes), if any: never one already seen in its place.
+    /// The step whose tip shows above the dock (Scripts) or the tab bar (Takes), if any: never one already seen in its place, nor Share
+    /// while a video's networks wait for later (its tip still shows in Share to universe, where the post happens).
     var floatingStep: VoyageStep? {
         guard let step = progress.current, showsTip(for: step), !seenInPlaceThisSession.contains(step) else { return nil }
+        if step == .share, sharesLeftForLater { return nil }
         return step
+    }
+
+    /// The creator left a video's networks for later ("Post later", or ✕ on Continue posting): sharing is planned, not forgotten.
+    private var sharesLeftForLater: Bool {
+        shareQueue?.queues.contains { !$0.later.isEmpty } ?? false
     }
 
     /// The tip on Cue's first draft, once: right after the first script Cue drafts, before the first take.
@@ -124,11 +136,13 @@ final class FirstVoyageService {
         report(.step(step, .acted, at: place))
     }
 
-    /// ✕ on a step's tip: away until the next session. Polish, optional, is put away for good (as Skip).
+    /// ✕ on a step's tip: away until the next session. Polish, optional, is put away for good (as Skip). Share, the last step, hides the
+    /// guide (as Hide guide): nothing comes after it, and Settings › Personalize brings it back.
     func closeTip(_ step: VoyageStep, at place: VoyageTipPlace) {
         report(.step(step, .closed, at: place))
         closedThisSession.insert(step)
         if step == .polish { update { $0.skippedPolish = true } }
+        if step == VoyageStep.allCases.last, isActive { update { $0.stage = .hidden } }
     }
 
     /// The first draft's tip came into view.
