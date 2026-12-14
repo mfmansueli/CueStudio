@@ -139,4 +139,78 @@ struct ScriptPromptBuilderLanguageTests {
         let instructions = ScriptPromptBuilder.rewriteInstructions(voice: nil, language: CueLanguage.chineseTraditional.locale.language)
         #expect(instructions.contains("Chinese"))
     }
+
+    // MARK: - Stage cues
+
+    /// The line every script was told before cues were asked in the script's language: English, a request with no language and Private Cloud
+    /// Compute still get it, word for word.
+    private static let englishCueHint =
+        "Add short stage cues in square brackets where they help delivery, like [pause], [smile] or [look at camera]. Never put spoken words inside brackets."
+
+    /// Every language but English, British English left out too.
+    private static let otherLanguages = CueLanguage.allCases.filter { $0.base != .english }
+
+    private func request(_ language: CueLanguage?, variant: Locale? = nil, on route: AIModelRoute?) -> ScriptRequest {
+        var routed = request(language, variant: variant)
+        routed.modelRoute = route
+        return routed
+    }
+
+    /// The owner's blind test (pt-BR, on the device): told English examples, the model wrote [pause], [smile] and [look at camera] into Portuguese
+    /// scripts, about one a sentence. A Portuguese script is asked for a few, in Portuguese, with the Cues panel's names.
+    @Test func onTheDeviceAPortugueseScriptIsAskedForAFewCuesInPortuguese() {
+        let expected = "Add a few short stage cues in square brackets, in Portuguese (Brazil), only where a pause or a look really helps, "
+            + "like [pausa], [sorria] or [olhe para a câmera]. Never put spoken words inside brackets."
+        for route in [AIModelRoute.onDevice, nil] {
+            let asked = request(.portugueseBrazil, on: route)
+            #expect(ScriptPromptBuilder.cueHint(for: asked) == expected)
+            let instructions = ScriptPromptBuilder.instructions(for: asked)
+            #expect(instructions.contains(expected))
+            #expect(!instructions.contains(Self.englishCueHint))
+            for english in ["[pause]", "[smile]", "[look at camera]"] {
+                #expect(!instructions.contains(english), "\(english) in a Portuguese script's instructions")
+            }
+        }
+    }
+
+    /// Every other language is asked in its own name with the Cues panel's names in it, which the page draws as chips with their symbol
+    /// (`ScriptCueSymbol`), never the English ones. ("pause" is French, German, Danish and Norwegian too.)
+    @Test(arguments: otherLanguages)
+    func onTheDeviceEveryOtherLanguageIsAskedForCuesInItsOwnWords(language: CueLanguage) {
+        let hint = ScriptPromptBuilder.cueHint(for: request(language, on: .onDevice))
+        #expect(hint.contains("in \(ScriptPromptBuilder.languageName(language)), only where"))
+        let cues = CueParser.segments(in: hint).filter { $0.kind == .cue }.map(\.text)
+        #expect(cues == [ScriptCue.pause, .smile, .lookAtCamera].map { $0.name(in: language) })
+        #expect(!cues.contains("smile") && !cues.contains("look at camera"), "\(language.rawValue): \(cues)")
+        for cue in cues {
+            #expect(ScriptCueSymbol.name(forCue: cue) != nil, "\(language.rawValue): [\(cue)] has no chip symbol")
+        }
+    }
+
+    /// English (British too), a request with no language, and Private Cloud Compute in any language (its cues were already in the script's
+    /// language, about one a script) keep the line they always had.
+    @Test func englishNoLanguageAndPrivateCloudKeepTheirCueLine() {
+        #expect(ScriptPromptBuilder.cueHint == Self.englishCueHint)
+        let kept = [
+            request(.english, on: .onDevice), request(.english, on: nil), request(.englishUK, on: .onDevice),
+            request(.english, variant: Locale(identifier: "en-GB"), on: .onDevice), request(nil, on: .onDevice),
+            request(.portugueseBrazil, on: .privateCloud), request(.japanese, on: .privateCloud), request(.english, on: .privateCloud),
+        ]
+        for asked in kept {
+            #expect(ScriptPromptBuilder.cueHint(for: asked) == Self.englishCueHint)
+            let instructions = ScriptPromptBuilder.instructions(for: asked)
+            #expect(instructions.contains(Self.englishCueHint))
+            #expect(!instructions.contains("Add a few short stage cues"))
+        }
+    }
+
+    /// The device's window is 4096 tokens: a script in another language is told only a few tokens more than the English line (and
+    /// `ScriptDraft`'s schema lost its five English examples, about as many).
+    @Test func theCueLineInAnotherLanguageCostsOnlyAFewTokensMore() {
+        let english = PromptCost.tokens(of: ScriptPromptBuilder.cueHint)
+        for language in Self.otherLanguages {
+            let cost = PromptCost.tokens(of: ScriptPromptBuilder.cueHint(for: request(language, on: .onDevice)))
+            #expect(cost - english <= 18, "\(language.rawValue): \(cost) tokens against \(english)")
+        }
+    }
 }

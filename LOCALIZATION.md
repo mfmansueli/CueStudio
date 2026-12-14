@@ -303,6 +303,9 @@ names in **bold** stay in English in every language.
   a literal fishing hook.
 - Performance cues inside scripts are translated with the script text (`[pause]` → pt-BR
   `[pausa]`, ja `[間]`…) and always use ASCII brackets, so the prompter still recognizes them.
+  Apple Intelligence on the device is asked for a few cues in the script's language, with the Cues panel's names in it as examples
+  (`ScriptPromptBuilder.cueHint(for:)`): with English examples it wrote about one a sentence, most of them in English in pt-BR and
+  es scripts. English and Private Cloud Compute keep the English line, whose cues were already right.
   The script editor's Cues panel (`ScriptCue`) offers the nine cues by those names, in the
   interface's language, and inserts them between ASCII brackets; the panel's own name is "Cues" /
   *Indicaciones* / *Marcações* / *Hinweise*…, never a word another tab already uses (pt-BR *Dicas*

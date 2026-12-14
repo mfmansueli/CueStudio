@@ -6,7 +6,8 @@
 import Foundation
 
 /// The stage directions the Cues panel offers: written in square brackets in the script, shown as
-/// tags, not read aloud. Named in the interface's language.
+/// tags, not read aloud. Named in the interface's language, or in a script's own when Cue writes them into it (✦ Shape) or asks
+/// Apple Intelligence for them (`ScriptPromptBuilder.cueHint(for:)`).
 nonisolated enum ScriptCue: CaseIterable, Identifiable, Sendable {
     case pause, beat, smile, lookAtCamera, confident, slowDown, breathe, showProduct, demo, emphasis
 

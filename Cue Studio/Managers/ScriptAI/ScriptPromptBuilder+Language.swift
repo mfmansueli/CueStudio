@@ -22,6 +22,19 @@ nonisolated extension ScriptPromptBuilder {
             + "The creator's catchphrases stay as they are, as does any wording explicitly requested verbatim."
     }
 
+    /// The stage-cue line of a script's instructions. On the device a script in a language other than English is asked for a few cues in that
+    /// language, with the Cues panel's names in it as examples (`ScriptCue`, which the page draws as chips with their symbol): told `cueHint`,
+    /// with English examples here and in `ScriptDraft`'s schema, the small model wrote about one cue a sentence, most of them in English in
+    /// Portuguese and Spanish scripts ([pause], [look at camera], [confident]) and others made up ([suporte], [controle]), where LOCALIZATION.md
+    /// has cues in the script's language. English, a request with no language and Private Cloud Compute, whose cues were already in the script's
+    /// language and about one a script, keep `cueHint`.
+    static func cueHint(for request: ScriptRequest) -> String {
+        guard request.modelRoute != .privateCloud, let language = request.language, language.base != .english else { return cueHint }
+        let examples = [ScriptCue.pause, .smile, .lookAtCamera].map { "[\($0.name(in: language))]" }
+        return "Add a few short stage cues in square brackets, in \(languageName(language, variant: request.languageVariant)), only where a pause "
+            + "or a look really helps, like \(examples[0]), \(examples[1]) or \(examples[2]). Never put spoken words inside brackets."
+    }
+
     /// Whether a script in a regional variant is told the person's locale (`regionalLocale`). Measured on an iPhone with it and without it
     /// (`ScriptQualityDeviceTests`, `TEST_RUNNER_CUE_QUALITY_LOCALE_PHRASE=off`); never a setting.
     nonisolated(unsafe) static var tellsVariantLocale = true
