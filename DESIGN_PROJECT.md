@@ -1070,7 +1070,8 @@ save to Photos" (desligado no primeiro vídeo compartilhado, ligado daí em dian
 (§12); a qualidade escolhida vale também para os próximos vídeos, `PreferencesService.exportQuality`, e um 4K guardado só volta com Pro numa
 gravação 4K); a dica 6/6 da primeira viagem só aparece aqui quando não há rede marcada pelo roteiro (marcada, o botão já é o passo). Fechado o sheet, Ready mostra **Share to
 universe · Save video · compartilhar** (folha do sistema). **Uma exportação por envio** (um arquivo para todas as redes; reexportar na fila não gasta
-outra: `ExportLedgerService.begin(inheritingCountFrom:)`).
+outra: `ExportLedgerService.begin(inheritingCountFrom:)`). Num vídeo com redes ainda esperando (deixadas para depois ou pausadas), as redes
+abrem com elas marcadas, não com a do roteiro (`ShareFlow.openPicker`).
 **A fila** (`ShareQueue`, `ShareQueueService`, `ShareFlow`): "Posting to n networks" (com 2+, nas 2 primeiras vezes; só as redes que faltam postar;
 1 "Cue sends your video" · "Straight to the app, or through the share sheet. The post text is copied.", 3 "Tap ◀ Cue Studio to come back"); o passo de cada rede ("1 OF 3",
 segmentos, legenda copiada e editável (`PostCaption`: o gancho do roteiro que a take leu, a primeira frase falada, com a seguinte quando é curta, até

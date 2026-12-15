@@ -110,7 +110,12 @@ final class ShareFlow {
     /// The networks sheet over "Ready to travel": the one the script is for is already ticked.
     func openPicker(with video: ExportedVideo) {
         self.video = video
-        if picked.isEmpty, let platform = video.take.platform {
+        // Back to a video half posted, the networks still waiting (left for later or paused) come ticked: they are what the creator came for,
+        // and the script's network may already be live.
+        let waiting = queue?.items.filter { $0.state != .posted }.map(\.network).filter(ShareNetworkLine.networks.contains) ?? []
+        if picked.isEmpty, !waiting.isEmpty {
+            picked = waiting
+        } else if picked.isEmpty, let platform = video.take.platform {
             let network = ShareDestination(platform)
             if ShareNetworkLine.networks.contains(network) { picked = [network] }
         }

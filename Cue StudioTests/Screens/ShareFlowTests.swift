@@ -236,6 +236,17 @@ struct ShareFlowTests {
 
     // MARK: - A network's turn
 
+    /// The review opened again after Cue was relaunched: the queues read back from what was saved, and a new flow over them.
+    private func relaunch(_ scenario: Scenario) -> ShareFlow {
+        let flow = ShareFlow(
+            review: scenario.review, queues: ShareQueueService(defaults: scenario.defaults.defaults), milestones: scenario.milestones,
+            library: ScriptLibraryService(repository: FakeScriptRepository(scripts: [])), defaults: scenario.defaults.defaults, toast: scenario.toast
+        )
+        flow.settle = .zero
+        flow.copies = { _ in }
+        return flow
+    }
+
     private func startedWithThree(_ scenario: Scenario) async throws {
         scenario.flow.openPicker(with: try #require(await rendered(scenario)))
         scenario.flow.toggle(.reels)
@@ -532,6 +543,20 @@ struct ShareFlowTests {
         scenario.flow.caption = ""
         _ = scenario.flow.route(for: .reels)
         #expect(scenario.sharing.postText[.reels] == false)
+    }
+
+    /// Back to a video half posted: the networks open with the ones still waiting ticked (left for later, or paused), not the script's
+    /// network that is already live.
+    @Test func theNetworksOpenWithTheOnesStillWaitingTicked() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        try await startedWithThree(scenario)
+        scenario.flow.confirmLive(.tiktok)
+        scenario.flow.postLater(.reels)
+        scenario.flow.close()
+        let reopened = relaunch(scenario)
+        reopened.openPicker(with: try #require(await rendered(scenario)))
+        #expect(reopened.picked == [.reels, .linkedin])
     }
 
     /// ✕ on a step pauses: the network stays next, so the Continue posting card (it needs one pending) brings the queue back.
