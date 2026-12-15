@@ -62,6 +62,23 @@ struct TakesOpenEditTests {
         #expect(drafts.unfinishedEdit(of: take) == nil)
     }
 
+    /// Copy look alone, then "Not yet": what Copy and Paste look remember is no change to the video (`RememberedLook`), so Save and Share
+    /// don't ask about an edit left open; a real change beside it still is one.
+    @Test func aCopiedLookAloneIsNoUnfinishedEdit() throws {
+        let take = TestData.take(scriptID: UUID())
+        let drafts = FakeDraftStore()
+        var left = QuickEditViewModel.startingEdit(for: take)
+        left.copiedLook = CopiedClipLook(of: try #require(left.timeline.segments.first), in: left)
+        left.pasteLookChoice = PasteLookChoice(parts: [.adjust], everyClip: false)
+        drafts.drafts[take.id] = QuickEditDraft(
+            takeID: take.id, edit: left, playhead: 0, history: EditHistory<EditSnapshot>(), savedAt: TestData.now
+        )
+        #expect(drafts.unfinishedEdit(of: take) == nil)
+        left.showsCaptions.toggle()
+        drafts.drafts[take.id]?.edit = left
+        #expect(drafts.unfinishedEdit(of: take) != nil)
+    }
+
     @Test func editAndTheInEditCardOpenTheTakeWhoseEditIsOpen() throws {
         let script = UUID()
         // The edit was left on take 1 ("Not yet"), then take 2 was recorded and starred.
