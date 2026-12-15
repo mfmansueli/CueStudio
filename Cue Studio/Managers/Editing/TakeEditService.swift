@@ -86,6 +86,8 @@ final class TakeEditService: TakeEditing {
         let pauses = SilenceDetector.pauses(levels: levels, interval: 0.05)
         // Without a speech model Clean Up still offers the pauses.
         let heard = try? await transcript(of: audio, language: language)
+        // Stopped while listening (Auto edit cancelled): the missing words aren't "none heard", so nothing is handed back to keep.
+        try Task.checkCancellation()
         return CleanUpAnalyzer.findings(pauses: pauses, transcript: heard, script: script)
     }
 

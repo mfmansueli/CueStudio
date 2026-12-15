@@ -123,6 +123,32 @@ struct QuickEditAutoEditTests {
         #expect(viewModel.document.history.past.count == steps)
     }
 
+    /// Cancel while it listens to the speech: the take isn't kept as heard with its pauses alone (its words would never be listened
+    /// for again: no ums, no line said twice), and the next listen hears them (QA hunt 15/12/2026). Whether the listening hands
+    /// back what it had or throws the stop, Clean up isn't left listening forever either.
+    @Test(arguments: [false, true])
+    func cancelWhileItListensLeavesTheTakeToBeHeardAgain(stopThrows: Bool) async throws {
+        let english = TakeTranscript(words: [TimedWord(text: "Hello", start: 1, end: 1.3)], languageCode: "en")
+        let scenario = await makeScenario(transcript: english)
+        let viewModel = scenario.viewModel
+        scenario.editor.cleanUpDelay = .seconds(5)
+        scenario.editor.cleanUpStopThrows = stopThrows
+        viewModel.openAutoEdit()
+        viewModel.runAutoEdit()
+        await Wait.until { !scenario.editor.cleanUpVideos.isEmpty }
+        #expect(viewModel.autoEdit?.phase == .working(.listening))
+        viewModel.cancelAutoEdit()
+        await Wait.until { viewModel.clips.analysis != .running }
+        #expect(viewModel.clips.analysis == .idle)
+        #expect(!viewModel.edit.cleanUpAnalyzed)
+        #expect(viewModel.edit.cleanUpHearing == nil)
+        #expect(viewModel.edit.suggestions.isEmpty)
+        scenario.editor.cleanUpDelay = nil
+        await viewModel.clips.analyzeIfNeeded()
+        #expect(viewModel.clips.analysis == .done)
+        #expect(viewModel.edit.cleanUpHearing?.wordsLanguage == "en")
+    }
+
     @Test func eachStepTurnsOffAloneAndKeepsTheCreatorsOwn() async throws {
         let viewModel = await makeScenario().viewModel
         let own = PhraseZoom(span: TimeSpan(start: 40, end: 42), strength: .strong)

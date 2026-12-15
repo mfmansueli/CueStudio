@@ -4742,7 +4742,7 @@ abrindo o último grupo da barra principal e nos atalhos depois de Clean up; nã
   Rodapé: "No music, effects, styles or other cuts are added." O botão **Auto edit** fica fixo embaixo.
   Studio Voice não é etapa (já vem ligado, suave, em todo take); aparar o começo (§61) também não (é escolha à parte do Clean up).
 - **Rodando:** "Listening to the speech…", "Making captions…", "Putting it together…" e **Cancel**. Ouvir não muda nada; tudo o que a passada
-  aplica é **um passo de desfazer** (`EditDocument.beginChange`), e Cancel (ou fechar a folha) enquanto roda deixa a edição como estava. A folha
+  aplica é **um passo de desfazer** (`EditDocument.beginChange`), e Cancel (ou fechar a folha) enquanto roda deixa a edição como estava (cancelado enquanto ouve, nada fica como ouvido: a próxima escuta ouve a take inteira, palavras inclusive). A folha
   não fecha arrastando enquanto roda.
 - **Depois:** **Before | After** (segmentado) troca a prévia entre a edição sem e com a passada, enquanto ela é o último passo (depois de outra
   mudança, a nota diz que o Desfazer ainda volta tudo); fechar em Before volta para After. Cada etapa com o que fez: "4 cuts · −3.2s", "12 lines
