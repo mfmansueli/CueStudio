@@ -208,7 +208,7 @@ struct TakeReviewView: View {
             }
         }
         .overlay(alignment: .bottom) {
-            if let queue = services.shareQueue.pending, queue.takeID == viewModel.takeID, viewModel.celebration == nil {
+            if let queue = services.shareQueue.pending(forTake: viewModel.takeID), viewModel.celebration == nil {
                 ContinuePostingCard(queue: queue) { continueQueue(nil) } onClose: {
                     services.shareQueue.moveRestToLater(takeID: queue.takeID)
                     services.toast.show(String(localized: "Saved · post when you’re ready"))

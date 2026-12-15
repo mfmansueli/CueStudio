@@ -137,6 +137,19 @@ struct ShareQueueServiceTests {
         #expect(service.later(forTake: take).map(\.network) == [.linkedin], "but POST TO LINKEDIN LATER is there")
     }
 
+    /// The review's card is its own video's, even with an older video's queue paused before it.
+    @Test func theReviewsCardIsItsOwnVideosQueue() {
+        let (service, defaults) = make()
+        defer { defaults.tearDown() }
+        let older = UUID()
+        let this = UUID()
+        service.begin(takeID: older, operationID: UUID(), title: "Older", networks: [.tiktok])
+        service.begin(takeID: this, operationID: UUID(), title: "This", networks: [.reels])
+        #expect(service.pending(forTake: this)?.takeID == this)
+        service.moveRestToLater(takeID: this)
+        #expect(service.pending(forTake: this) == nil, "nothing waiting its turn: no card")
+    }
+
     @Test func theCardTalksAboutTheOldestQueueWithATurn() {
         let (service, defaults) = make()
         defer { defaults.tearDown() }

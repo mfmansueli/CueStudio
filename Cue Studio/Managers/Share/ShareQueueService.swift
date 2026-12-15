@@ -41,6 +41,10 @@ final class ShareQueueService {
     /// The queue the "Continue posting" card talks about: the oldest one that still has a network to post.
     var pending: ShareQueue? { queues.first(where: \.hasPending) }
 
+    /// The review's Continue posting card: this video's own queue, when it has a network to post, even with an older video's queue paused
+    /// before it (`pending`, the oldest, is the one Scripts and Takes talk about).
+    func pending(forTake takeID: UUID) -> ShareQueue? { queue(forTake: takeID).flatMap { $0.hasPending ? $0 : nil } }
+
     /// The networks of this take left for later ("POST TO LINKEDIN LATER").
     func later(forTake takeID: UUID) -> [ShareQueueItem] { queue(forTake: takeID)?.later ?? [] }
 
