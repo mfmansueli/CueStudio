@@ -23,6 +23,12 @@ nonisolated struct RememberedLook: Codable, Hashable, Sendable {
 
     var isEmpty: Bool { copiedLook == nil && pasteLookChoice == nil }
 
+    /// The files of the edits' media the copied look names (its photo background): kept while the look is, though no saved edit names
+    /// them (Copy look, then Undo), so Paste look never brings back a missing file.
+    var mediaFileNames: Set<String> {
+        Set([copiedLook?.background?.imageFileName].compactMap(\.self))
+    }
+
     func apply(to edit: inout TakeEdit) {
         edit.copiedLook = copiedLook
         edit.pasteLookChoice = pasteLookChoice

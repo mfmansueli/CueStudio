@@ -781,9 +781,10 @@ final class QuickEditViewModel: EditorHost, EditorPart {
     }
 
     /// Files copied in during this visit that nothing kept names: the take's saved edit (and the
-    /// one it had) still point at theirs.
+    /// one it had) still point at theirs, and the look Copy look remembers at its photo.
     private func removeUnusedImports(keeping names: Set<String>) {
         let unused = importedFiles.subtracting(names).subtracting(document.original.mediaFileNames)
+            .subtracting(RememberedLook(of: edit).mediaFileNames)
         importedFiles = []
         EditMediaFiles.remove(unused)
     }
