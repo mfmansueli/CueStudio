@@ -176,6 +176,23 @@ struct QuickEditExtractAudioTests {
         #expect(scenario.toast.message == "This video is muted · Turn its sound on to extract it")
     }
 
+    /// A clip with a voice effect gives its sound with the effect, as it plays (QA hunt 15/12/2026): the clip is muted after, so
+    /// an effect left behind would be heard nowhere.
+    @Test func aClipsVoiceEffectComesOutWithItsSound() async throws {
+        let scenario = await makeScenario()
+        let viewModel = scenario.viewModel
+        viewModel.perform(.selectClipAtPlayhead)
+        let setting = VoiceEffectSetting(effect: .robot, amount: 0.5)
+        var timeline = viewModel.edit.timeline
+        var clip = timeline.segments[0]
+        clip.voiceEffect = setting
+        timeline.replaceSegment(clip)
+        viewModel.commit(timeline)
+        await viewModel.audio.extractAudio()
+        let request = try #require(scenario.editor.extractions.first)
+        #expect(request.voiceEffect == setting)
+    }
+
     @Test func aCutWhileExtractingAddsNothing() async {
         let scenario = await makeScenario()
         let viewModel = scenario.viewModel

@@ -42,7 +42,7 @@ extension AudioViewModel {
         let request = SoundExtraction(
             videoURL: segment.sourceID.flatMap { clipSourceURLs[$0] } ?? videoURL, span: segment.span, speed: segment.speed,
             keepsPitch: segment.keepsPitch, curve: segment.speedCurve,
-            treatment: .init(edit: edit, takeURL: videoURL, recording: segment.sourceID)
+            treatment: .init(edit: edit, takeURL: videoURL, recording: segment.sourceID), voiceEffect: segment.voiceEffect
         )
         // The ring turns until what came of it takes its place: the new track (`finishExtracting`) or why not.
         let work = toast.showWorking(String(localized: "Extracting the sound…"))

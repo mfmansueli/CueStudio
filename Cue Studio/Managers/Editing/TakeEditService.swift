@@ -160,8 +160,20 @@ final class TakeEditService: TakeEditing {
             let treated = try await RecordingSounds.prepare(for: treatment.edit, takeURL: treatment.takeURL, cache: sounds)
             if let sound = treated.file(for: treatment.recording) { file = sound }
         }
+        var span = request.span
+        // The clip's voice effect over its stretch, then its speed, as the composition plays it (`EditedComposition.effectSounds`):
+        // the clip is muted after, so an effect left behind would be heard nowhere. One that can't be made comes out as recorded,
+        // as it plays.
+        if let setting = request.voiceEffect {
+            do {
+                file = try await VoiceEffectRenderer.render(file: file, span: span, setting: setting, clip: "extracted")
+                span = TimeSpan(start: 0, end: span.duration)
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {}
+        }
         return try await SoundExtractor.write(
-            from: file, span: request.span, speed: request.speed, keepsPitch: request.keepsPitch, curve: request.curve
+            from: file, span: span, speed: request.speed, keepsPitch: request.keepsPitch, curve: request.curve
         )
     }
 

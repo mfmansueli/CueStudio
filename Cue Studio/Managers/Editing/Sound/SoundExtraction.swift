@@ -21,6 +21,9 @@ nonisolated struct SoundExtraction: Sendable {
     /// For a clip of the timeline, the edit and the recording (nil: the take), so the sound comes out as Studio Voice treats
     /// it (`RecordingSounds`); nil for a video over the take, which is never treated.
     var treatment: Treatment?
+    /// The clip's voice effect, put on its sound before its speed, as the preview and the export play it
+    /// (`EditedComposition.effectSounds`); nil for none, and for a video over the take.
+    var voiceEffect: VoiceEffectSetting?
 
     nonisolated struct Treatment: Sendable {
         var edit: TakeEdit
