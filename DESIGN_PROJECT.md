@@ -1608,7 +1608,8 @@ duplo, o relógio ou o controle remoto ao mesmo tempo) ou um segundo Stop enquan
 câmera não pode começar no fim da contagem, o controle remoto também ouve (o botão dele sai de Cancel); o que ficou em `tmp/take-*.mov` (Cue parou no meio, ou a
 biblioteca não a recebeu) volta na abertura seguinte, e o que não toca é apagado (`TakeRecovery`). Se a lista de takes não
 pode ser gravada (iPhone cheio), apagar uma take para abrir espaço a grava de novo assim que o vídeo dela sai, para a take não voltar sem vídeo
-na abertura seguinte; a take nova não entra e o vídeo volta para `tmp/take-*.mov` com o nome da câmera ("The take couldn't be saved"). Ao lado
+na abertura seguinte; a take nova não entra e o vídeo volta para `tmp/take-*.mov` com o nome da câmera ("Storage full · The take comes back when there’s room";
+outra falha da biblioteca diz "The take couldn't be saved"). Ao lado
 de cada gravação fica, desde o primeiro quadro, uma nota do roteiro, da versão e da rede da sessão, e do quadro, da qualidade e do fundo (Blur, Color…)
 com que ela grava (`TakeRecoveryNote`, escrita quando a câmera começa e de novo, com o formato que a câmera entregou, quando a biblioteca não a recebe; apagada
 quando a take entra na biblioteca): a recuperação a acha e devolve a take sob aquele roteiro e aquela rede, no quadro, na qualidade e com o fundo dela (nunca

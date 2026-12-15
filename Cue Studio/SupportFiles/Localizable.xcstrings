@@ -159344,6 +159344,143 @@
         }
       }
     },
+    "Storage full · The take comes back when there’s room" : {
+      "comment" : "Toast in the recorder when a take couldn't be filed because the device is full: its video is kept and comes back as a take at a later launch with free space",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المساحة ممتلئة · ستعود اللقطة عند توفّر مساحة"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagerpladsen er fuld · Optagelsen kommer tilbage, når der er plads"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speicher voll · Der Take kommt zurück, sobald Platz ist"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almacenamiento lleno · La toma volverá cuando haya espacio"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almacenamiento lleno · La toma volverá cuando haya espacio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stockage plein · La prise reviendra quand il y aura de la place"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stockage plein · La prise reviendra quand il y aura de la place"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्टोरेज भर गया · जगह होने पर टेक वापस आ जाएगा"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penyimpanan penuh · Take akan kembali saat ada ruang"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spazio esaurito · La ripresa tornerà quando ci sarà spazio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "容量がいっぱい · 空きができたらテイクが戻ります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장 공간 가득 참 · 공간이 생기면 테이크가 돌아와요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagringsplassen er full · Opptaket kommer tilbake når det er plass"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opslag vol · De opname komt terug zodra er ruimte is"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armazenamento cheio · O take volta quando houver espaço"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armazenamento cheio · O take volta quando houver espaço"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagringsutrymmet är fullt · Tagningen kommer tillbaka när det finns plats"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "พื้นที่เต็ม · เทคจะกลับมาเมื่อมีพื้นที่ว่าง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depolama dolu · Yer açılınca çekim geri gelir"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hết dung lượng · Cảnh quay sẽ trở lại khi có chỗ trống"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存储空间已满 · 有空间后镜头会回来"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存空間已滿 · 有空間後鏡頭會回來"
+          }
+        }
+      }
+    },
     "Stories and facts" : {
       "comment" : "My Cue Voice: row and editor title: true moments the creator told",
       "localizations" : {

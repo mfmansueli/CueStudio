@@ -357,4 +357,25 @@ struct PrompterRecordingSafetyTests {
         #expect(FileManager.default.fileExists(atPath: url.path(percentEncoded: false)), "the recording is still there for the next launch")
         #expect(!scenario.grace.isHeld)
     }
+
+    /// The iPhone full: the library can't be written, the recording goes back where the camera left it and comes back at a launch with room
+    /// (`TakeRecovery`). The toast says so, not that the take is lost.
+    @Test func aTakeTheFullIPhoneCantSaveSaysItComesBack() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        let url = URL.temporaryDirectory.appending(path: "\(TakeRecovery.prefix)\(UUID().uuidString).mov")
+        try Data("a recording".utf8).write(to: url)
+        defer {
+            try? FileManager.default.removeItem(at: url)
+            TakeRecoveryNote.remove(for: url)
+        }
+        scenario.camera.clipURL = url
+        scenario.repository.failsToSave = true
+        await scenario.viewModel.appear()
+        await scenario.viewModel.recordButtonTapped()
+        await scenario.viewModel.stopAnyway()
+        #expect(scenario.takes.takes.isEmpty)
+        #expect(scenario.toast.message == "Storage full · The take comes back when there’s room")
+        #expect(FileManager.default.fileExists(atPath: url.path(percentEncoded: false)))
+    }
 }

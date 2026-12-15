@@ -806,7 +806,11 @@ final class PrompterViewModel {
             }
             watchOutcome = .saved(take: take.number, seconds: clip.duration)
         } catch {
-            toast.show(String(localized: "The take couldn't be saved"), kind: .problem)
+            // The iPhone full: the library put the recording back where the camera left it, and it comes back at a launch with room
+            // (`TakeRecovery`): the creator is told it isn't lost.
+            let message = EditorErrorMessage.isOutOfSpace(error)
+                ? String(localized: "Storage full · The take comes back when there’s room") : String(localized: "The take couldn't be saved")
+            toast.show(message, kind: .problem)
             watchOutcome = .failedSave
         }
     }
