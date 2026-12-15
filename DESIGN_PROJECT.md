@@ -2074,7 +2074,7 @@ nem faixa (o dono pediu algo orgânico).
   rascunho, e o que a prévia mostra marca o passo (`VoyageMarks.polished`), também ao reabrir um rascunho. Skip ou ✕ na dica do Polish (passo opcional) o
   guardam para sempre (`skippedPolish`). Marcas próprias em `VoyageMarks` (`DefaultsKey.firstVoyage`).
 - **Para quem:** só quem ainda não compartilhou (`VoyageStage.notNeeded` para os outros). "Hide guide" guarda até Settings › Personalize › Getting started ›
-  "First video guide". "Delete my Cue data" recomeça.
+  "First video guide"; escondido ou não, o primeiro vídeo compartilhado encerra a viagem (a linha sai de Personalize). "Delete my Cue data" recomeça.
 - **A forma da dica** (`TipCard`, a única do app, também a do My Cue Voice): vidro do sistema em canto de 22 pt, o disco do sinal com as cores do toast (★
   preto no amarelo quando o Cue guia; ✓ preto no verde quando o passo foi feito), "2 OF 6" em mono `accText` (abre `VoyageStepsSheet`: feitos, próximo
   com Start, seguintes, Hide guide), título, uma linha, até dois botões e ✕.

@@ -163,6 +163,28 @@ struct FirstVoyageServiceTests {
         }
     }
 
+    @Test func theFirstShareEndsAGuideHiddenByTheShareTipsClose() {
+        // ✕ on Share hides the guide; the first video shared must still end it, or Settings › Personalize keeps offering a voyage that is over.
+        let (scenario, take) = makeScenarioAtShare()
+        var events: [VoyageTelemetryEvent] = []
+        scenario.service.report = { events.append($0) }
+        scenario.service.closeTip(.share, at: .share)
+        #expect(!scenario.service.isActive)
+        scenario.milestones.recordShare(of: take.id)
+        scenario.service.noteStepsDone()
+        #expect(scenario.service.marks.stage == .finished)
+        #expect(!scenario.service.canBeTurnedOn, "Settings › Personalize says the voyage is finished")
+        #expect(events.contains(.step(.share, .stepDone)), "the first share is measured")
+    }
+
+    @Test func aHiddenGuideCountsNoStepButTheFirstShare() {
+        let (scenario, _) = makeScenarioAtShare()
+        scenario.service.setOn(false)
+        scenario.service.noteStepsDone()
+        #expect(scenario.service.marks.stage == .hidden, "steps done before the share leave a hidden guide hidden")
+        #expect(scenario.service.marks.announced.isEmpty)
+    }
+
     @Test func closingAnEarlierTipStillHidesItForTheSessionOnly() {
         let (scenario, _) = makeScenarioAtShare()
         scenario.service.closeTip(.practice, at: .page)

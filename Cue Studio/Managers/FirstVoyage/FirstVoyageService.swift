@@ -161,7 +161,9 @@ final class FirstVoyageService {
     /// the tip in place shows its step done, and the send-off tells the first share.
     func noteStepsDone() {
         let steps = stepsToAnnounce
-        guard isActive, !steps.isEmpty else { return }
+        // A guide put away (Hide guide, or ✕ on Share, the last step) still ends with the first video shared: left hidden, Settings ›
+        // Personalize kept offering a voyage already over, and the share was never measured.
+        guard isActive || (marks.stage == .hidden && steps.contains(.share)), !steps.isEmpty else { return }
         for step in steps { report(.step(step, .stepDone)) }
         update {
             $0.announced.formUnion(steps)
