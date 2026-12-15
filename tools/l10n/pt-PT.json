@@ -86,6 +86,10 @@
           }
         }
       },
+      "%@ needs more video on each side of a cut to show": {
+        "pt": "%@ precisa de mais vídeo dos dois lados do corte para aparecer",
+        "pt-PT": "%@ precisa de mais vídeo de cada lado do corte para aparecer"
+      },
       "%@ on every text · Motions removed, the style moves them": {
         "pt": "%@ em todos os textos · Movimentos removidos, o estilo os anima",
         "pt-PT": "%@ em todos os textos · Movimentos removidos, o estilo anima-os"

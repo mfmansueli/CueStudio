@@ -2559,8 +2559,10 @@ auditoria: `reports/editor-award-checklist.md`.
   uma imagem em pé em H.264. Se o HDR não puder ser gravado, o quadro congela em SDR (nunca falha por isso).
 - **Efeitos sonoros seguem o momento** (`MusicClip.following`): um corte antes de um efeito o traz junto, como textos e legendas; a música fica.
   Apagar o clipe onde um efeito (ou um som extraído) foi posto o leva junto, sem amontoar no começo do próximo (relações no tempo, abaixo).
-- **Use on all N cuts** copia também a duração, num passo de desfazer; o toast conta os cortes ("Dissolve on all 4 cuts") e tem Undo; se todos já
-  têm, diz "Every cut already has it".
+- **Use on all N cuts** copia também a duração, num passo de desfazer; o toast conta os cortes que mostram a transição ("Dissolve on all 4 cuts")
+  e tem Undo; se todos já têm, diz "Every cut already has it". Um corte sem vídeo além dele (a gravação acaba ou começa ali, ou um clipe curto
+  demais) fica seco, como na exportação (`TransitionWindow`): a nota do painel diz "Dissolve needs more video on each side of a cut to show" (e o
+  toast, quando nenhum corte tem espaço); num corte que não tirou nada, "Nothing was cut out here, so Dissolve won't show".
 - **Edit by text numa montagem** corta só o clipe onde as palavras foram lidas (uma cópia as mantém); palavras com 44 pt; as cortadas aparecem
   riscadas depois do clipe onde tocavam e **Put back** as devolve ali (`EditTimeline.putBack`); sem lugar, o toast diz por quê.
 - **iPhone quente e espaço:** ficam na exportação da revisão (§38).

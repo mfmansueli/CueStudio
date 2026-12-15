@@ -83,6 +83,10 @@
         "es": "%@ ha vuelto · los vídeos que la usan la muestran otra vez",
         "es-419": "%@ volvió · los videos que la usan la muestran otra vez"
       },
+      "%@ needs more video on each side of a cut to show": {
+        "es": "%@ necesita más vídeo a cada lado de un corte para verse",
+        "es-419": "%@ necesita más video a cada lado de un corte para verse"
+      },
       "%@ on the whole video": {
         "es": "%@ en todo el vídeo",
         "es-419": "%@ en todo el video"

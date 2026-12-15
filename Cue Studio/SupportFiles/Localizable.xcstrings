@@ -4795,6 +4795,143 @@
         }
       }
     },
+    "%@ needs more video on each side of a cut to show" : {
+      "comment" : "Video editor › Transition: note under a cut (and toast after a transition was put on every cut, when none has room) where the transition can't play because the recording ends or starts right at the cut, or a clip is too short, so it stays a hard cut; %@ = the transition's name (e.g. Dissolve)",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتاج %@ إلى مزيد من الفيديو على جانبي نقطة القطع ليظهر"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ skal bruge mere video på begge sider af et klip for at blive vist"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ braucht auf beiden Seiten eines Schnitts mehr Video, um sichtbar zu sein"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ necesita más vídeo a cada lado de un corte para verse"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ necesita más video a cada lado de un corte para verse"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a besoin de plus de vidéo de chaque côté d’une coupe pour être visible"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a besoin de plus de vidéo de chaque côté d’une coupe pour être visible"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ दिखने के लिए कट के दोनों ओर और वीडियो चाहिए"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ butuh lebih banyak video di kedua sisi potongan agar terlihat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ha bisogno di più video su entrambi i lati di un taglio per essere visibile"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を表示するには、カットの前後にもっと動画が必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@이(가) 보이려면 컷 양쪽에 영상이 더 필요해요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ trenger mer video på begge sider av et klipp for å vises"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ heeft aan beide kanten van een knip meer video nodig om zichtbaar te zijn"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ precisa de mais vídeo dos dois lados do corte para aparecer"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ precisa de mais vídeo de cada lado do corte para aparecer"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ behöver mer video på båda sidor om ett klipp för att synas"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ต้องมีวิดีโอเพิ่มทั้งสองฝั่งของจุดตัดจึงจะแสดง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ görünmesi için kesmenin iki yanında daha fazla video gerekiyor"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cần thêm video ở hai bên điểm cắt để hiện"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@需要剪辑点两侧都有更多视频才能显示"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 需要剪接點兩側都有更多影片才能顯示"
+          }
+        }
+      }
+    },
     "%@ on all %lld cuts" : {
       "comment" : "Video editor › Transition: toast after a transition was put on every cut (%1$@ = its name, %2$lld = how many cuts); it has Undo",
       "localizations" : {
