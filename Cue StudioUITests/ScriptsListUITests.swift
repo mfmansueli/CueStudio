@@ -65,8 +65,10 @@ final class ScriptsListUITests: XCTestCase {
         XCTAssertTrue(draft.exists(within: 5), "the whole list is back")
         XCTAssertTrue(dock.exists)
 
-        // Without words, the field goes with the keyboard (a scroll sends the keyboard away).
-        app.swipeDown()
+        // Without words, the field goes with the keyboard. The keyboard's Search key sends it away: a swipe at the top of the list closed the
+        // field on an iPhone but not on the iOS 27.0 simulator, so the test closes the keyboard the way that works on both, and says which went.
+        field.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.isGone(within: 5), "the keyboard stayed")
         XCTAssertTrue(field.isGone(within: 5), "the empty search stayed after the keyboard went")
     }
 
