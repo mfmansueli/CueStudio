@@ -1640,7 +1640,7 @@ com ele conectado, grava e escuta por outro microfone conectado (fio, USB, recep
 também quando ele conecta com o gravador aberto (`AudioRoute.applyChoiceAgain` a cada entrada que chega ou sai; um microfone escolhido que volta grava de novo).
 Os AirPods costumam estar conectados para ouvir, no estojo ou na mesa, e o microfone deles é de chamada: com eles, o teleprompter não ouvia nada e
 ficava parado. Uma vez só, um toast diz "Using the iPhone mic, not AirPods Pro" com **Undo**, que usa os AirPods nesta take (nunca durante uma take ou a
-contagem, quando o microfone não pode mudar: o aviso vem depois dela); depois disso, a pílula
+contagem, quando o microfone não pode mudar: o aviso vem depois dela, e o Undo de um aviso ainda na tela quando a take começa não muda nada); depois disso, a pílula
 do microfone diz qual está em uso. Quem quer sempre os AirPods os escolhe em Settings › Recording. A chave do Camera chama **Safe zone**, o mesmo nome de Settings e do editor.
 **Pouco espaço:** quando cabem menos de 10 minutos no formato gravado, uma linha quieta sobre os controles do Selfie, antes de gravar (`StorageNotice`,
 `RecordingRoom`): "About 9 min left in 4K" ("Less than 1 min left in 4K"). Os minutos vêm de uma tabela por qualidade e fps com os números que os
