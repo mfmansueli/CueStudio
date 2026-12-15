@@ -15,12 +15,14 @@ import Testing
 struct QuickEditAuditFixTests {
     private static let said = ["So", "today", "I", "want", "to", "show", "you", "three", "habits"]
 
-    private func makeViewModel(duration: TimeInterval = 30, editor: FakeTakeEditor = FakeTakeEditor()) async -> (QuickEditViewModel, FakeEditPlayback) {
-        var take = TestData.take(scriptID: nil, number: 3)
+    private func makeViewModel(
+        duration: TimeInterval = 30, editor: FakeTakeEditor = FakeTakeEditor(), script: Script? = nil
+    ) async -> (QuickEditViewModel, FakeEditPlayback) {
+        var take = TestData.take(scriptID: script?.id, number: 3)
         take.duration = duration
         let takes = TakeLibraryService(repository: FakeTakeRepository(takes: [take]))
         takes.load()
-        let library = ScriptLibraryService(repository: FakeScriptRepository(scripts: []))
+        let library = ScriptLibraryService(repository: FakeScriptRepository(scripts: script.map { [$0] } ?? []))
         library.load()
         editor.duration = duration
         let player = FakeEditPlayback()
@@ -71,6 +73,14 @@ struct QuickEditAuditFixTests {
         let (viewModel, _) = await makeViewModel()
         viewModel.overlays.addGraphic(.tag)
         #expect(!viewModel.cover.coverSuggestions.contains("NEW"))
+    }
+
+    /// The script's stage cues aren't said: the first sentence offered as the cover's title comes without them (QA hunt 15/12/2026).
+    @Test func aCueNeverTitlesTheCover() async {
+        let script = TestData.script(text: "[smile] Today I want to talk about sleep. [pause] Then more.")
+        let (viewModel, _) = await makeViewModel(script: script)
+        #expect(viewModel.cover.coverSuggestions.contains("Today I want to talk about sleep"))
+        #expect(!viewModel.cover.coverSuggestions.contains { $0.contains("[") })
     }
 
     @Test func everyCutGetsTheTransitionAndItsLength() async throws {
