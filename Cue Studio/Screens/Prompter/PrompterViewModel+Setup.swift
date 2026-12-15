@@ -141,6 +141,12 @@ extension PrompterViewModel {
             remote.publish(remoteStatus)
             return
         }
+        // A take counting down: play and pause leave it to the red button, as the Apple Watch does (the creator walking to their spot
+        // presses the pedal to start the text, which starts with the take anyway). Studio's countdown only plays the text: play cancels it.
+        if countdown != nil, mode == .selfie, Self.playsOrPauses(command) {
+            remote.publish(remoteStatus)
+            return
+        }
         switch command {
         case .togglePlay: togglePlay()
         case .play: play()
@@ -153,6 +159,13 @@ extension PrompterViewModel {
         case .record, .stop: break
         }
         publishRemoteStatus()
+    }
+
+    private static func playsOrPauses(_ command: RemoteCommand) -> Bool {
+        switch command {
+        case .togglePlay, .play, .pause: true
+        default: false
+        }
     }
 
     /// What the remote shows: the script being read (none while a take is reviewed), and whether it can record, the take's number and

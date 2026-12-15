@@ -270,6 +270,23 @@ struct PrompterRecordingSafetyTests {
 
     // MARK: - Ending on its own while stopping
 
+    /// Play or pause from the Remote, a keyboard or a foot pedal while the take counts down (the creator walking to their spot presses the
+    /// pedal to start the text) never cancels the take: recording stays on the red button, as from the Apple Watch.
+    @Test func playFromTheRemoteOrAPedalDuringTheCountdownKeepsTheTake() async {
+        let scenario = makeScenario(countdownTick: .milliseconds(20))
+        defer { scenario.defaults.tearDown() }
+        await scenario.viewModel.appear()
+        scenario.viewModel.session.camera.countdown = .three
+        await scenario.viewModel.recordButtonTapped()
+        #expect(scenario.viewModel.countdown != nil)
+        scenario.viewModel.handle(.togglePlay)
+        scenario.viewModel.handle(.pause)
+        #expect(scenario.viewModel.countdown != nil, "the countdown goes on")
+        await Wait.until { scenario.viewModel.isRecording }
+        #expect(scenario.camera.recordingsStarted == 1)
+        await scenario.viewModel.disappear()
+    }
+
     @Test func aTakeThatEndsOnItsOwnAsStopComesIsFiledOnce() async {
         let scenario = makeScenario()
         defer { scenario.defaults.tearDown() }
