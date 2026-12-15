@@ -102,6 +102,30 @@ struct SkinSmootherTests {
         #expect(nextStretch.faces.isEmpty, "after a cut the old face is not carried over")
     }
 
+    /// A jump cut between two clips of the same recording, inside one stretch the compositor draws: the frame after it shows
+    /// another moment, where the face isn't, and wears nothing of the face before the cut.
+    @Test func aJumpCutForgetsTheFacesBeforeIt() throws {
+        var timeline = EditTimeline(sourceDuration: 10)
+        timeline.split(atEdited: 2)
+        timeline.split(atEdited: 5)
+        let removed = timeline.removeSegment(id: timeline.segments[1].id)
+        #expect(removed)
+        let detector = FakeFaceDetector(faces: [face])
+        let smoother = smoother(detector)
+        func stretch(_ time: TimeInterval) -> Double { SmoothingMoment.stretch(at: time, in: timeline, from: 0) }
+        _ = smoother.pass(for: Self.image, stream: .main, epoch: stretch(1.98), time: 1.98)
+        detector.faces = []
+        let afterTheCut = smoother.pass(for: Self.image, stream: .main, epoch: stretch(2.01), time: 2.01)
+        #expect(afterTheCut.faces.isEmpty, "the face before the jump cut is carried over")
+        // A cut that removed nothing plays on: the face is held as inside any stretch.
+        detector.faces = [face]
+        _ = smoother.pass(for: Self.image, stream: .main, epoch: stretch(3.98), time: 3.98)
+        timeline.split(atEdited: 4)
+        detector.faces = []
+        let seamless = smoother.pass(for: Self.image, stream: .main, epoch: stretch(4.01), time: 4.01)
+        #expect(seamless.faces.count == 1)
+    }
+
     @Test func aFaceTheDetectorMissesOnceIsHeldWithAlmostAllItsStrength() throws {
         let detector = FakeFaceDetector(faces: [face])
         let smoother = smoother(detector)

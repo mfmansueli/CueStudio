@@ -1265,7 +1265,7 @@ gravado, antes do efeito de fundo. Prévia, exportação e capa usam o mesmo có
 dividida, o lado do take leva o Skin; o apoio é uma mídia por cima e não leva, como o Adjust.
 **Uma análise do rosto para os três** (`Managers/Editing/SkinSmoothing/`, só Vision e filtros do próprio Core Image): `VisionFaceDetector` (quadro de
 640 px, até 4 rostos, pequenos descartados, ≤ 20 vezes/s) → `SkinFaceTracker` (o mesmo rosto entre olhares, movimento suavizado, segue entre
-detecções, esquece no corte e no seek) → `SkinMaskRaster` (pele dentro da mandíbula e meia testa, sem olhos, sobrancelhas e lábios) +
+detecções, esquece no corte, também num jump cut dentro de um mesmo trecho da composição (`SmoothingMoment.stretch`), e no seek) → `SkinMaskRaster` (pele dentro da mandíbula e meia testa, sem olhos, sobrancelhas e lábios) +
 `SkinToneAnalyzer` (tom e ruído da pele, medidos a cada detecção). **Confiança:** a força cresce com a do Vision (`trust`, de 0,3 a 0,6); um rosto
 duvidoso fica como estava. Com tudo em 0 nada roda: `SkinSmoother.pass(for:skin:…)` devolve `nil` sem chamar o Vision.
 **Smooth** (`SkinBeautyFilter`, em sRGB codificado, só na região do rosto, tamanhos em frações da largura dele): (1) só pele, a máscara vezes o
