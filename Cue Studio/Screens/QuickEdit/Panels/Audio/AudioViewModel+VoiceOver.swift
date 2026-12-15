@@ -24,12 +24,17 @@ extension AudioViewModel {
     }
 
     func startVoiceOver() async {
-        guard isReady, !recorder.isRecording else { return }
+        guard isReady, !recorder.isRecording, !isStartingVoiceOver else { return }
         // A freeze, a reverse or an import still running would land under the narration and move what it was recorded over.
         guard !isImportingMedia, work == nil else {
             toast.show(String(localized: "Still working · Record when it finishes"), kind: .problem)
             return
         }
+        isStartingVoiceOver = true
+        defer { isStartingVoiceOver = false }
+        // Leaving the panel (✓, another tool) or the editor while the microphone is asked for or switches on drops this Record. Not
+        // Cue going inactive: the microphone's own alert does that, and Allow should record.
+        let startedIn = panel
         guard await recorder.requestPermission() else {
             toast.show(
                 PermissionNotice.microphone.title, kind: .problem,
@@ -37,7 +42,7 @@ extension AudioViewModel {
             )
             return
         }
-        guard !isClosed, !isImportingMedia, work == nil else { return }
+        guard !isClosed, !isImportingMedia, work == nil, panel == startedIn else { return }
         endAllChanges()
         reviewedVoiceOverID = nil
         // From the end, it starts over from the beginning.
@@ -48,6 +53,11 @@ extension AudioViewModel {
         } catch {
             noteFailure(error, "voiceOverStart")
             toast.show(EditorErrorMessage.text(for: error, otherwise: String(localized: "Couldn't start recording")), kind: .problem)
+            return
+        }
+        // No recording starts with no Stop on screen.
+        guard !isClosed, panel == startedIn else {
+            recorder.cancel()
             return
         }
         recordingStart = start
