@@ -370,7 +370,22 @@ nonisolated struct TakeEdit: Codable, Hashable, Sendable {
 
     /// The background effect of the take (`nil`) or another recording, when it changes the picture.
     func background(for sourceID: UUID?) -> BackgroundEffect? {
-        backgrounds.first { $0.sourceID == sourceID }.map(\.effect).flatMap { $0.isActive ? $0 : nil }
+        let effect = backgroundSettings(of: sourceID)
+        return effect.isActive ? effect : nil
+    }
+
+    /// A recording's background settings, kept even while Original (`backgroundRecording`).
+    func backgroundSettings(of sourceID: UUID?) -> BackgroundEffect {
+        let id = backgroundRecording(of: sourceID)
+        return backgrounds.first { $0.sourceID == id }?.effect ?? BackgroundEffect()
+    }
+
+    /// The recording whose background `sourceID` plays with: a reversed copy is its recording played backwards, so it has that
+    /// recording's until it is given one of its own.
+    func backgroundRecording(of sourceID: UUID?) -> UUID? {
+        guard let sourceID, !backgrounds.contains(where: { $0.sourceID == sourceID }),
+              let reversal = sources.first(where: { $0.id == sourceID })?.reversal else { return sourceID }
+        return reversal.sourceID
     }
 
     /// How a clip is drawn: the take's Adjust and Filters, with what the clip overrides on top.

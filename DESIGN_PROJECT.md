@@ -2809,7 +2809,8 @@ Prévia e exportação passam pelo mesmo compositor (`CueVideoCompositor`), ent�
   pitch fica antes de Advanced em Normal e depois do editor em Curve. Selo do clipe: o nome da curva ou "Curve".
 - **Reverse** (barra do clipe, depois de Freeze frame; `ReversedClipWriter`, `ReversedSound`, `ClipReversal`): o trecho do clipe é escrito de trás
   para a frente, imagem e som, como um vídeo próprio na mídia da edição (HEVC no tamanho, quadros por segundo e orientação da gravação; alguns
-  quadros por vez, no máximo ~100 MB na memória), e o clipe passa a tocá-lo, com a mesma velocidade, look e lugar; textos, mídias e voice-overs em
+  quadros por vez, no máximo ~100 MB na memória), e o clipe passa a tocá-lo, com a mesma velocidade, look e lugar, e o fundo da gravação que ele toca ao contrário (até ganhar um só dele;
+  Reset e Copy look o acham, e o Background aberto sobre ele mostra e muda o da gravação: `TakeEdit.backgroundRecording`); textos, mídias e voice-overs em
   cima ficam onde estavam no vídeo (também os da parte direita de um clipe dividido, que continuam nomeando a esquerda: `TakeEdit.layersStarting`;
   Duplicate copia os mesmos). As legendas da fala não aparecem sobre o clipe invertido (de propósito: as palavras tocam de trás para a frente)
   e voltam quando ele toca para a frente de novo. **Reverse de novo** volta ao original; mais uma vez, toca o vídeo invertido já escrito (ir e voltar nunca escreve

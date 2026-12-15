@@ -82,7 +82,7 @@ nonisolated struct EditFraming {
         result.orientation = orientation
         if hasBehind {
             // Kept with an Original background too: its cutout and the creator's place are what Behind you uses.
-            result.cutout = cutout(of: id, effect: edit.backgrounds.first { $0.sourceID == id }?.effect ?? BackgroundEffect())
+            result.cutout = cutout(of: id, effect: edit.backgroundSettings(of: id))
         }
         let shown = Shown(id: id, orientation: orientation)
         if follows[shown] == nil {

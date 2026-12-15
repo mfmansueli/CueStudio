@@ -13,11 +13,12 @@ import SwiftUI
 /// it, unless a clip sets its own (opened from a picked clip, `LookViewModel+ClipScope`). Every
 /// change is an undo step; a slider is one. The recording itself never changes.
 extension LookViewModel {
-    /// The recording under the playhead: nil for the take.
+    /// The recording under the playhead: nil for the take. Under a reversed clip, the recording it plays backwards
+    /// (`TakeEdit.backgroundRecording`).
     var backgroundSourceID: UUID? {
         let segments = edit.timeline.segments
         guard !segments.isEmpty else { return nil }
-        return segments[edit.timeline.segmentIndex(atEdited: player.currentTime)].sourceID
+        return edit.backgroundRecording(of: segments[edit.timeline.segmentIndex(atEdited: player.currentTime)].sourceID)
     }
 
     /// The settings the panel shows, kept even while Original: the picked clip's own, or its
@@ -25,14 +26,13 @@ extension LookViewModel {
     /// under the playhead.
     var currentBackground: BackgroundEffect {
         if let clip = lookClip { return clip.look?.background ?? inheritedBackground(of: clip) }
-        let id = backgroundSourceID
-        return edit.backgrounds.first { $0.sourceID == id }?.effect ?? BackgroundEffect()
+        return edit.backgroundSettings(of: backgroundSourceID)
     }
 
     /// What a clip's recording does to its background, which the clip shows through until it sets
     /// its own.
     private func inheritedBackground(of clip: EditSegment) -> BackgroundEffect {
-        edit.backgrounds.first { $0.sourceID == clip.sourceID }?.effect ?? BackgroundEffect()
+        edit.backgroundSettings(of: clip.sourceID)
     }
 
     /// Where a change of Background goes now: the picked clip's own (opened from it), else the recording under the playhead.
