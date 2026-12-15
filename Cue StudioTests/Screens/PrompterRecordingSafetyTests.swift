@@ -83,6 +83,34 @@ struct PrompterRecordingSafetyTests {
         #expect(TakeRecoveryNote.read(for: file) == nil, "the take is in the library: nothing left to recover")
     }
 
+    /// A take Cue loses mid-way comes back in the frame and with the background it was being recorded with, whatever the Creator
+    /// Setup says at the next launch.
+    @Test func aTakeLostMidwayComesBackInItsFrameAndBackground() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        let folder = URL.temporaryDirectory.appending(path: "lost-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appending(path: "take-lost.mov")
+        try Data("frames".utf8).write(to: file)
+        scenario.camera.clipURL = file
+        scenario.camera.background.style = .blur
+        await scenario.viewModel.appear()
+        scenario.viewModel.session.camera.aspect = .square
+        await scenario.viewModel.recordButtonTapped()
+        #expect(scenario.viewModel.isRecording)
+        // Cue ended mid-take: the next launch finds the recording.
+        let library = TakeLibraryService(repository: FakeTakeRepository())
+        let recovered = await TakeRecovery.recover(
+            into: library, camera: CameraSettings(), launchedAt: Date().addingTimeInterval(60), folder: folder
+        ) { _ in .recover(duration: 4) }
+        #expect(recovered == 1)
+        let take = try #require(library.takes.first)
+        #expect(take.aspect == .square)
+        #expect(take.edit?.background(for: nil)?.style == .blur)
+        await scenario.viewModel.disappear()
+    }
+
     @Test func leavingWhileTheTakeIsStartingStillFilesIt() async {
         let scenario = makeScenario()
         defer { scenario.defaults.tearDown() }

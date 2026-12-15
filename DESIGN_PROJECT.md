@@ -1609,8 +1609,10 @@ câmera não pode começar no fim da contagem, o controle remoto também ouve (o
 biblioteca não a recebeu) volta na abertura seguinte, e o que não toca é apagado (`TakeRecovery`). Se a lista de takes não
 pode ser gravada (iPhone cheio), apagar uma take para abrir espaço a grava de novo assim que o vídeo dela sai, para a take não voltar sem vídeo
 na abertura seguinte; a take nova não entra e o vídeo volta para `tmp/take-*.mov` com o nome da câmera ("The take couldn't be saved"). Ao lado
-de cada gravação fica, desde o primeiro quadro, uma nota do roteiro, da versão e da rede da sessão (`TakeRecoveryNote`, escrita quando a câmera começa
-e apagada quando a take entra na biblioteca): a recuperação a acha e devolve a take sob aquele roteiro e aquela rede, também quando Cue parou no meio;
+de cada gravação fica, desde o primeiro quadro, uma nota do roteiro, da versão e da rede da sessão, e do quadro, da qualidade e do fundo (Blur, Color…)
+com que ela grava (`TakeRecoveryNote`, escrita quando a câmera começa e de novo, com o formato que a câmera entregou, quando a biblioteca não a recebe; apagada
+quando a take entra na biblioteca): a recuperação a acha e devolve a take sob aquele roteiro e aquela rede, no quadro, na qualidade e com o fundo dela (nunca
+os do Creator Setup da abertura seguinte; uma nota antiga sem eles usa o Creator Setup), também quando Cue parou no meio;
 sem nota ou com o roteiro apagado, volta como "Freestyle recording" (com a rede, se a nota tinha): nunca um vídeo na biblioteca sem take que aponte para ele. Um Retake aberto da revisão (Takes › Retake) sem
 microfone lê em Steady, como uma sessão nova.
 

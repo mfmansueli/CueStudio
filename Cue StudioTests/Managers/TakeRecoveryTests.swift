@@ -106,6 +106,41 @@ struct TakeRecoveryTests {
         #expect(TakeRecoveryNote.read(for: known) == nil)
     }
 
+    /// A take the library couldn't save (the iPhone full) comes back in the frame, the quality the camera really recorded and the
+    /// background it was recorded with, not in today's Creator Setup: a 16:9 take filed as 9:16 would export cropped to 9:16.
+    @Test func aTakeTheLibraryCouldntSaveComesBackAsItWasRecorded() async throws {
+        let folder = URL.temporaryDirectory.appending(path: "recovery-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appending(path: "take-full.mov")
+        try Data("frames".utf8).write(to: url)
+        let repository = FakeTakeRepository()
+        repository.failsToSave = true
+        let takes = TakeLibraryService(repository: repository)
+        var recorded = CameraSettings()
+        recorded.aspect = .landscape
+        recorded.resolution = .uhd4K
+        recorded.frameRate = .fps60
+        var background = BackgroundEffect()
+        background.style = .blur
+        #expect(throws: (any Error).self) {
+            try takes.addTake(
+                fileAt: url, duration: 4, script: nil, camera: recorded, background: background, delivered: (.hd1080, .fps60)
+            )
+        }
+        repository.failsToSave = false
+        let recovered = await TakeRecovery.recover(
+            into: takes, camera: CameraSettings(), launchedAt: Date().addingTimeInterval(60), folder: folder
+        ) { _ in .recover(duration: 4) }
+        #expect(recovered == 1)
+        let take = try #require(takes.takes.first)
+        #expect(take.aspect == .landscape)
+        #expect(take.resolution == .hd1080, "what the camera really recorded")
+        #expect(take.frameRate == .fps60)
+        #expect(take.edit?.background(for: nil)?.style == .blur)
+        #expect(TakeRecoveryNote.read(for: url) == nil)
+    }
+
     @Test func aRealMovieIsMeasuredAndAFileThatIsntOneIsRemoved() async throws {
         let movie = try await TestClip.make(seconds: 1)
         defer { try? FileManager.default.removeItem(at: movie) }

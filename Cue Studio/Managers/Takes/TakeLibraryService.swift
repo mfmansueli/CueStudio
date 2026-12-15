@@ -153,10 +153,13 @@ final class TakeLibraryService {
             takes.removeAll { $0.id == take.id }
             do {
                 try repository.returnVideo(named: fileName, to: url)
-                // It comes back under its script and its network (`TakeRecovery`), not as a freestyle recording.
-                if script != nil || platform != nil {
-                    TakeRecoveryNote(scriptID: script?.id, scriptVersion: script?.version, platform: platform).write(for: url)
-                }
+                // It comes back under its script and its network (`TakeRecovery`), not as a freestyle recording, and in the frame,
+                // quality and background it was recorded with, not the Creator Setup of the next launch.
+                TakeRecoveryNote(
+                    scriptID: script?.id, scriptVersion: script?.version, platform: platform, aspect: camera.aspect,
+                    resolution: delivered.resolution ?? camera.resolution, frameRate: delivered.frameRate ?? camera.frameRate,
+                    background: background?.isActive == true ? background : nil
+                ).write(for: url)
             } catch {
                 logger.error("Could not put the unsaved take's video back: \(error.localizedDescription)")
             }
