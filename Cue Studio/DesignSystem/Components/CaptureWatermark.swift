@@ -17,21 +17,32 @@ struct CaptureWatermark: View {
 
     var body: some View {
         GeometryReader { proxy in
-            HStack(spacing: 6) {
-                Image(systemName: "sparkle")
-                    .font(.fixed(12, weight: .bold))
-                Text(verbatim: "CUE STUDIO")
-                    .monoFont(fixedSize: 13, weight: .semibold)
-                    .interfaceTracking(2)
-            }
-            .foregroundStyle(.white.opacity(0.7))
-            .shadow(color: .black.opacity(0.45), radius: 3, y: 1)
-            .position(x: proxy.size.width / 2, y: markY ?? proxy.size.height * 0.74)
+            Self.mark
+                .frame(maxWidth: proxy.size.width)
+                .position(x: proxy.size.width / 2, y: markY ?? proxy.size.height * 0.74)
         }
         .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "Cue Studio"))
         .accessibilityIdentifier("captureWatermark")
+    }
+}
+
+extension CaptureWatermark {
+    /// The mark itself. A narrow surface (a split screen's cell) shrinks it instead of breaking the name over two lines:
+    /// "CUE" over "STUDIO" read as two words.
+    static var mark: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "sparkle")
+                .font(.fixed(12, weight: .bold))
+            Text(verbatim: "CUE STUDIO")
+                .monoFont(fixedSize: 13, weight: .semibold)
+                .interfaceTracking(2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+        }
+        .foregroundStyle(.white.opacity(0.7))
+        .shadow(color: .black.opacity(0.45), radius: 3, y: 1)
     }
 }
 
