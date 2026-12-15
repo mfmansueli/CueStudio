@@ -1546,7 +1546,8 @@ inteira ou adiciona nela (o que é de um item vem com o item):
   Select lines, Edit by text, Add a line at the playhead, **My words** (§62) e, depois de um separador, **Delete all captions**, vermelho, que pergunta antes, "Delete
   all 12 caption lines?" · "Undo brings them back.", e o toast "12 lines deleted" tem Undo). **Delete all** também está na barra de uma linha
   escolhida (tocar a faixa cheia escolhe a linha tocada; dono, 07/11/2026: apagar tudo à vista onde se toca), com a mesma pergunta. Add a line também fica no fim da lista. Sem linhas, o
-  painel oferece fazê-las (Auto captions) ou escrevê-las.
+  painel oferece fazê-las (Auto captions) ou escrevê-las, e o vídeo exportado sai sem legendas (apagadas todas, a exportação não as ouve de novo;
+  só as faz se Export options as pedir).
 - **Blur area** (a faixa abre o primeiro passo, os rostos do quadro, como a barra): **Draw an area** e All but the largest no passo; ◐ no topo
   compara o vídeo inteiro sem as áreas quando já há alguma (apaga quando o painel fecha).
 - O **vídeo** não tem barra: tocar nele escolhe o clipe, com as ferramentas do clipe.

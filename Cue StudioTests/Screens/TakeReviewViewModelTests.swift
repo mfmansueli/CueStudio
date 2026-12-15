@@ -217,6 +217,7 @@ struct TakeReviewViewModelTests {
         var take = TestData.take(scriptID: nil)
         var edit = TakeEdit(sourceDuration: take.duration, aspect: .portrait)
         edit.showsCaptions = true
+        edit.captions = [CaptionCue(text: "Okay, real talk.", start: 0, end: 1.5)]
         take.edit = edit
         let shown = makeScenario(tier: .subscriber, take: take)
         defer { shown.defaults.tearDown() }
@@ -292,6 +293,7 @@ struct TakeReviewViewModelTests {
         defer { scenario.defaults.tearDown() }
         var unsaved = TakeEdit(sourceDuration: take.duration, aspect: .portrait)
         unsaved.showsCaptions = true
+        unsaved.captions = [CaptionCue(text: "Okay, real talk.", start: 0, end: 1.5)]
         scenario.viewModel.setOutput(ExportOutputChoice(burnsInCaptions: false, captionDisplay: .original), for: unsaved)
         // Before Done saves it, the review's own (no edit) is untouched.
         #expect(!scenario.viewModel.burnsInCaptions)
@@ -309,6 +311,7 @@ struct TakeReviewViewModelTests {
         take.aspect = .landscape
         var edit = TakeEdit(sourceDuration: take.duration, aspect: .portrait)
         edit.showsCaptions = true
+        edit.captions = [CaptionCue(text: "Okay, real talk.", start: 0, end: 1.5)]
         take.edit = edit
         let scenario = makeScenario(tier: .subscriber, take: take)
         defer { scenario.defaults.tearDown() }

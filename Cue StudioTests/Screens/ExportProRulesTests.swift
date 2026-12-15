@@ -262,6 +262,26 @@ struct ExportProRulesTests {
         #expect(scenario.used == UsagePolicy.freeExports)
     }
 
+    // MARK: - Captions deleted in the editor
+
+    /// Every caption line deleted in the editor (its switch reads off; the edit still says shown, with what was heard): the video goes out
+    /// without captions, nothing is heard again nor written back into the take, and Done knows that very video is out.
+    @Test func captionsDeletedInTheEditorStayOutOfTheVideo() async throws {
+        var deleted = TakeEdit(sourceDuration: 20, aspect: .portrait)
+        deleted.showsCaptions = true
+        deleted.captionTranscript = CaptionTranscript(words: [], languageCode: "en")
+        let scenario = makeScenario(used: UsagePolicy.freeExports - 1, edit: deleted)
+        defer { scenario.defaults.tearDown() }
+        let viewModel = scenario.viewModel
+        #expect(!viewModel.burnsInCaptions)
+        await viewModel.save()
+        #expect(scenario.editor.captionRequests == 0, "nothing heard again")
+        #expect(scenario.exporter.exports.first?.burnsInCaptions == false)
+        #expect(scenario.takes.take(id: scenario.take.id)?.edit?.captions.isEmpty == true, "no lines written back into the take")
+        #expect(scenario.used == UsagePolicy.freeExports)
+        #expect(viewModel.doneExportNote(for: deleted) == nil, "that very video is out")
+    }
+
     // MARK: - Done's line
 
     @Test func doneSaysTheLastFreeExportAndNoneLeftOnlyWhenItCosts() async throws {

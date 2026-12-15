@@ -595,7 +595,8 @@ final class TakeReviewViewModel {
     /// costs nothing (the same video already out). Read as Download's Save, which is never a queue's export: a queue that counted doesn't hide it.
     func doneExportNote(for edit: TakeEdit) -> FreeExportLabels.Label? {
         guard let left = exportsLeft, left <= 1, let take else { return nil }
-        guard !costsNothing(take, edit: edit, burnsInCaptions: edit.showsCaptions, action: .save, continuing: nil) else { return nil }
+        guard !costsNothing(take, edit: edit, burnsInCaptions: ExportOutputChoice.editorDefault(of: edit).burnsInCaptions, action: .save, continuing: nil)
+        else { return nil }
         return FreeExportLabels.meter(left: left, limit: freeExportLimit)
     }
 
