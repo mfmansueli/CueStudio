@@ -8,7 +8,7 @@ import Foundation
 /// Ultra AI's allowance as the creator sees it: the free scripts, those invites earned on Pro, and Pro's monthly ones. This iPhone keeps its own
 /// count in UserDefaults (a reinstall clears it, anyone can edit it): **not a protection of credits**. Cue's server keeps the real one
 /// (`ultraMetering`, DESIGN_PROJECT §57) and refuses past it; while the server enforces it, its answer (`server`) is what shows. A script is
-/// counted once it is written (polished); a failed or stopped one isn't. Pro's month is the calendar month (UTC on the server).
+/// counted once it is written (polished); a failed or stopped one isn't. Pro's month is the server's: the Gregorian month in UTC.
 @MainActor
 @Observable
 final class UltraAllowanceService {
@@ -86,8 +86,12 @@ final class UltraAllowanceService {
         defaults.set(freeUsed, forKey: Self.freeUsedKey)
     }
 
+    /// The server's month (`monthKey` in `ultraMetering`): the Gregorian calendar month in UTC, whatever calendar and time zone the iPhone
+    /// uses (one on the Islamic calendar, or hours from UTC, would start Pro's month on another day than the server).
     private static func monthID(_ date: Date) -> String {
-        let parts = Calendar.current.dateComponents([.year, .month], from: date)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let parts = calendar.dateComponents([.year, .month], from: date)
         return "\(parts.year ?? 0)-\(parts.month ?? 0)"
     }
 }
