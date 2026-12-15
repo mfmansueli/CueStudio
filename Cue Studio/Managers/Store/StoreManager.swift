@@ -172,6 +172,14 @@ final class StoreManager {
         return failure.map(RestoreOutcome.failed) ?? .nothing
     }
 
+    /// An offer code redeemed in Apple's sheet (`offerCodeRedemption`: the Pro screen and Settings › Pro). iOS 27's sheet hands the
+    /// transaction back the way `purchase()` does, so it is finished and the tier read here, as a purchase is, rather than left to
+    /// `Transaction.updates` or to Cue coming back to the front. A sheet that ended in an error or was closed reads the tier too.
+    func redeemed(_ result: Result<VerificationResult<Transaction>, any Error>) async {
+        if case .success(.verified(let transaction)) = result { await transaction.finish() }
+        await refreshEntitlements()
+    }
+
     func refreshEntitlements() async {
         if let forcedTier {
             tier = forcedTier

@@ -953,7 +953,7 @@ acima). Tudo cabe sem rolar do SE ao Pro Max (a rolagem só existe para o Dynami
   entre eles com mola (`matchedGeometryEffect`); botão amarelo "Subscribe for $69.99/year" (ou /month) com brilho; "Renews yearly at $69.99. Cancel anytime
   in Settings." (preços de lançamento, dono 22/11/2026: **US$ 9,99/mês e US$ 69,99/ano**, Yearly "SAVE 41%"; os da loja vêm do App Store Connect,
   o arquivo de teste `CueStudio.storekit` repete os mesmos); Restore · Redeem code · Terms · Privacy (Terms e Privacy são links: o EULA padrão da Apple e a política publicada, `AppLinks`; **Redeem code** abre a folha de código de oferta da Apple, `offerCodeRedemption`; o mesmo
-  em Settings › Pro, ao lado de Restore purchases, com o ícone `SettingsIcons/redeem`; um código que libera o Pro volta pelas atualizações da loja). Sem internet os preços não vêm: no lugar da letra miúda, "Couldn't reach the App Store. Check your
+  em Settings › Pro, ao lado de Restore purchases, com o ícone `SettingsIcons/redeem`; a transação do código volta da folha e é concluída como uma compra, `StoreManager.redeemed`, e o Pro aparece assim que a folha fecha). Sem internet os preços não vêm: no lugar da letra miúda, "Couldn't reach the App Store. Check your
   connection and try again." sublinhado pede de novo (`StoreManager.productsFailed`; uma abertura offline nunca deixa um alerta esperando). Restore
   diz uma coisa só, num toast (`RestoreOutcome`): "Purchases restored", "No purchases to restore" quando a App Store respondeu, ou o motivo
   ("Can't reach the App Store") quando não deu para perguntar; o mesmo em Settings. No paywall o toast aparece sobre ele (`toastHost(inSheet:)`), o botão
