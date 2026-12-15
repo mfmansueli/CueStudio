@@ -23,7 +23,11 @@ final class UltraAllowanceService {
     /// Scripts the creator's invites earned on Pro (`ReferralService`).
     var bonusScripts = 0
     /// Cue's server's count, while it enforces one (`UltraScriptService.refreshAllowance`); nil shows this iPhone's.
-    var server: UltraAllowance?
+    var server: UltraAllowance? {
+        didSet { serverMonth = Self.monthID(now()) }
+    }
+    /// The month the server counted `server` in: in a new one its "none left" no longer holds.
+    @ObservationIgnored private var serverMonth = ""
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let membership: @MainActor () -> UltraAllowance.Membership
     @ObservationIgnored private let now: () -> Date
@@ -45,9 +49,9 @@ final class UltraAllowanceService {
         return server
     }
 
-    /// The server last counted for another plan than the creator's now.
+    /// The server last counted for another plan than the creator's now, or in a month gone by (Cue kept in memory as the month turned).
     var serverIsStale: Bool {
-        server.map { $0.membership != membership() } ?? false
+        server.map { $0.membership != membership() || serverMonth != Self.monthID(now()) } ?? false
     }
 
     private var local: UltraAllowance {
