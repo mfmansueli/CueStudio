@@ -131,7 +131,8 @@ struct QuickEditAutoEditTests {
         let english = TakeTranscript(words: [TimedWord(text: "Hello", start: 1, end: 1.3)], languageCode: "en")
         let scenario = await makeScenario(transcript: english)
         let viewModel = scenario.viewModel
-        scenario.editor.cleanUpDelay = .seconds(5)
+        // Long enough never to end on its own, even on a busy run: Cancel ends it.
+        scenario.editor.cleanUpDelay = .seconds(120)
         scenario.editor.cleanUpStopThrows = stopThrows
         viewModel.openAutoEdit()
         viewModel.runAutoEdit()
@@ -155,13 +156,20 @@ struct QuickEditAutoEditTests {
         let viewModel = scenario.viewModel
         let mine = CaptionCue(text: "my own line", start: 1, end: 3, origin: .manual)
         viewModel.changeEdit { $0.captions = [mine] }
-        scenario.editor.cleanUpDelay = .milliseconds(600)
+        let (hold, release) = AsyncStream<Void>.makeStream()
+        scenario.editor.cleanUpHold = hold
         viewModel.panel = .pauses
         await Wait.until { viewModel.clips.analysis == .running }
         viewModel.panel = nil
         viewModel.openAutoEdit()
         #expect(viewModel.autoEdit?.steps == [.speech])
         viewModel.runAutoEdit()
+        await Wait.until { viewModel.autoEdit?.phase == .working(.listening) || viewModel.autoEdit?.phase == .done }
+        // Still listening: Auto edit waits for Clean up rather than going on without it.
+        #expect(viewModel.autoEdit?.phase == .working(.listening))
+        #expect(viewModel.clips.analysis == .running)
+        release.yield()
+        release.finish()
         try await waitForResults(viewModel)
         let record = try #require(viewModel.edit.autoEdit)
         #expect(record.ranSteps.contains(.speech))
