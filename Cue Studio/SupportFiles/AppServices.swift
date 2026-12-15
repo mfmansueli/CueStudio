@@ -384,13 +384,22 @@ struct AppServices {
     }
 
     /// What a notification opens is checked against the app's own objects; and a tap that launched Cue (or a UI test's) waits for the UI.
-    func connectNotifications(tap scenario: String?) {
+    func connectNotifications(tap scenario: String?, underStar: Bool = false) {
         let services = self
         notifications.isAlive = { NotificationNavigator(services: services).exists($0) }
         NotificationRouter.shared.foreground = { [notifications] payload, _ in notifications.foregroundPresentation(for: payload) }
         #if DEBUG
         if let scenario {
-            for interaction in DebugNotificationTaps.interactions(for: scenario, services: self) { NotificationRouter.shared.receive(interaction) }
+            let taps = DebugNotificationTaps.interactions(for: scenario, services: self)
+            guard underStar else {
+                for interaction in taps { NotificationRouter.shared.receive(interaction) }
+                return
+            }
+            // The tap comes while an idea's star waits for its script, as when the creator opens a notification during a long one.
+            Task { [ideaTransition] in
+                while ideaTransition.phase != .waiting { try? await Task.sleep(for: .milliseconds(100)) }
+                for interaction in taps { NotificationRouter.shared.receive(interaction) }
+            }
         }
         #endif
     }

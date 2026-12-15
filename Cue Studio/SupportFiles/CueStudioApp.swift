@@ -36,7 +36,7 @@ struct CueStudioApp: App {
         if !options.isInMemory { services.cleanUpStorage() }
         services.registerIntentDependencies()
         services.watch.activate()
-        services.connectNotifications(tap: options.notificationTap)
+        services.connectNotifications(tap: options.notificationTap, underStar: options.notificationTapUnderStar)
         Self.configureTips(inMemory: options.isInMemory)
         _services = State(initialValue: services)
         differentiatesWithoutColor = options.differentiatesWithoutColor

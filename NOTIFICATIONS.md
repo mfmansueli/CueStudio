@@ -159,7 +159,8 @@ Lembretes além disso ficam em Cue ("Kept in Cue", toast "Saved · Cue schedules
   "não sugerir"); a conta muda.
 - **Enviado ≠ entregue:** um pedido automático cuja hora passou conta como **enviado** para os limites (leitura conservadora) e nunca é chamado
   de entregue ou visto. Ausência de toque não é dispensa.
-- **Toque** (`NotificationRouter` → `RootView`): espera o primeiro voo terminar e o criador sair da câmera/editor/controle remoto; cada entrega é
+- **Toque** (`NotificationRouter` → `RootView`): espera o primeiro voo terminar, a estrela de uma ideia sair (a página sob ela pararia de ser
+  escrita) e o criador sair da câmera/editor/controle remoto; cada entrega é
   tratada uma vez (memória das últimas 50); payload validado (versão 1, prefixo `cue.`); o objeto é verificado de novo
   (`NotificationNavigator`): script apagado → Scripts + "That script is no longer in Cue"; take apagada → Takes; fila já terminada → revisão +
   "Already shared on the networks you chose"; ideia que sumiu → toast; sem Apple Intelligence → Scripts + motivo.

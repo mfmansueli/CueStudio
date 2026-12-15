@@ -1227,8 +1227,8 @@ mínima (9.2).
 - **Import (+ › Import):** campo em cartão `Palette.surface` com borda; "Use this script" desabilitado pelo estado do botão.
 - **Um prompter só:** todo caminho que grava (botão da câmera, Record da página, da linha, Retake, Siri) chama `PresentationService.openPrompter(mode:
   .selfie)`. Só o item "Studio mode" abre o Studio, e a prática do onboarding é a outra exceção (`PrompterEntryPointsUITests`). Um atalho da Siri
-  ("Record {script}", "New script") espera como o toque numa notificação: o primeiro voo, o gravador (um take sendo gravado terminaria) e o controle
-  remoto o seguram até fecharem (`RootView.handleIntent`).
+  ("Record {script}", "New script") espera como o toque numa notificação: o primeiro voo, a estrela de uma ideia (a página sob ela pararia de ser
+  escrita), o gravador (um take sendo gravado terminaria) e o controle remoto o seguram até fecharem (`RootView.handleIntent`).
 
 ## 20. Skin (Quick edit › Skin)
 
@@ -4919,7 +4919,7 @@ trackpad ou outro app ao lado.
 - **Revisão da take:** espaço toca e pausa; ← e → vão à take anterior e à seguinte (as mesmas do menu do título). Parados durante uma exportação e
   com uma pergunta aberta.
 - **Barra de menus do iPad** (`CueCommands`): File › New script ⌘N e Start recording ⌘R (só abre Start recording; gravar continua no botão
-  vermelho, nunca numa tecla); Edit › Search ⌘F (a busca de Scripts); View › Scripts, Takes, Profile, Settings ⌘1–⌘4; Prompter (as seis teclas
+  vermelho, nunca numa tecla); Edit › Search ⌘F (a busca de Scripts); View › Scripts, Takes, Profile, Settings ⌘1–⌘4 (os comandos do app ficam parados enquanto a estrela de uma ideia está no ar); Prompter (as seis teclas
   do gravador, com o nome de cada uma); Video no editor: Play/Pause (espaço), Previous frame e Next frame (← →, parados enquanto um slider tem o
   foco do teclado), Split ⌘B, Duplicate ⌘D e Delete ⌫ do que está escolhido (a ferramenta da barra que está à mostra). Com a barra de menus, as
   teclas ficam só nela (sem duas teclas iguais na tela). **No Mac a barra de menus fica sem esses itens** (`KeyCommandRouting`): escolher um
