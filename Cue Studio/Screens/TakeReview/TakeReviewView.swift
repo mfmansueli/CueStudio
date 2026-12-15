@@ -791,8 +791,10 @@ struct TakeReviewView: View {
         case .stay:
             break
         case .universe:
-            // Out of the review first: leaving a shared take picks Takes, and the universe is what was asked for.
-            onBack()
+            // Out of the review first: leaving a shared take picks Takes, and the universe is what was asked for. In the camera, the camera
+            // closes: its back retakes a take it can't count as shared (TikTok's app opened from the share sheet proves nothing), which would
+            // bring the camera back over Profile.
+            if services.presentation.prompter != nil { services.presentation.closePrompter() } else { onBack() }
             services.presentation.selectedTab = .profile
         case .shareAgain(let video):
             Task {

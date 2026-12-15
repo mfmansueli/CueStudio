@@ -1188,7 +1188,8 @@ giradas −9°, YOU de 56 pt, planetas de 20/18/17/16/14/12 pt por ordem de víd
 "+1", contagem sobe na chegada, estrela nova 0,3 s depois do primeiro pulso. "SHARED TO 3 NETWORKS" ("FIRST VIDEO · FIRST STAR" na primeira postagem,
 §16), "On its way." e o link para a nova estrela; texto e botões parados desde o início; redes que não receberam ficam a 38%. Com um marco devido, a linha
 do ícone sobe no lugar do cartão depois do pouso (`SendOffLayout.iconRowTop`/`iconRowBottom`: de 392 a 568 pt do quadro, presa embaixo, crescendo para
-cima com o texto; §16). O link do universo e **Done** terminam do mesmo jeito (`TakeReviewView.endSendOff`).
+cima com o texto; §16). O link do universo e **Done** terminam do mesmo jeito (`TakeReviewView.endSendOff`); o link leva ao Profile e, na revisão da
+câmera, fecha a câmera (nunca outra take por cima do Profile).
 
 **6.2 Takes:** **um vídeo é o conjunto das takes de um roteiro gravadas para a mesma rede** (`TakeVideoKey`: roteiro + `Take.platform`, a rede para a
 qual aquela gravação foi feita; dono, 09/11/2026); uma take sem roteiro (freestyle, importada) é um vídeo sozinho. Um roteiro gravado para Reels e de
