@@ -825,10 +825,11 @@ final class TakeReviewViewModel {
         )
     }
 
-    /// How the video would reach `destination` now, for the step to say (post text to paste keeps it off Instagram's hand-off).
-    func route(for destination: ShareDestination) -> ShareRoute {
+    /// How the video would reach `destination` now, for the step to say (post text to paste keeps it off Instagram's hand-off). `postText`:
+    /// the text as the queue's step has it while the creator edits it, before Send hands it over (`queueCaption`).
+    func route(for destination: ShareDestination, postText: String? = nil) -> ShareRoute {
         guard let take else { return .activitySheet }
-        let hasPostText = !(queueCaption() ?? postCaption).isEmpty
+        let hasPostText = !(postText ?? queueCaption() ?? postCaption).isEmpty
         return sharing.route(for: destination, duration: take.edit?.editedDuration ?? take.duration, hasPostText: hasPostText)
     }
 

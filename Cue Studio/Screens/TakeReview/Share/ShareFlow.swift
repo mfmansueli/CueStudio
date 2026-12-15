@@ -164,6 +164,10 @@ final class ShareFlow {
         step = .step(current.network)
     }
 
+    /// How Send gets the video to `network`, for its step to say: with the post text as the step has it now, edited or cleared, which is the
+    /// text Send will hand over (`queueCaption`), so the step never describes a route Send won't take.
+    func route(for network: ShareDestination) -> ShareRoute { review.route(for: network, postText: caption) }
+
     /// "Caption copied" and "Copy again". A video with no post text copies nothing: the creator's pasteboard stays as it was.
     func copy() {
         guard !caption.isEmpty else { return }

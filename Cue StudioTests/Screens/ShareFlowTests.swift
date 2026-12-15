@@ -518,6 +518,22 @@ struct ShareFlowTests {
         #expect(scenario.photos.savedURLs.count == saved, "no second copy in Photos")
     }
 
+    /// The step says the route Send will take with the post text as it stands in the step: text typed there sends Reels by the share sheet.
+    @Test func aNetworksStepFollowsThePostTextAsEdited() async throws {
+        let scenario = makeScenario(platform: .reels)
+        defer { scenario.defaults.tearDown() }
+        scenario.flow.openPicker(with: try #require(await rendered(scenario)))
+        scenario.flow.alsoSavesToPhotos = false
+        await scenario.flow.start()
+        #expect(scenario.flow.step == .step(.reels))
+        scenario.flow.caption = "Three habits, one morning."
+        _ = scenario.flow.route(for: .reels)
+        #expect(scenario.sharing.postText[.reels] == true)
+        scenario.flow.caption = ""
+        _ = scenario.flow.route(for: .reels)
+        #expect(scenario.sharing.postText[.reels] == false)
+    }
+
     /// ✕ on a step pauses: the network stays next, so the Continue posting card (it needs one pending) brings the queue back.
     @Test func closingPausesTheQueueAndTheCardBringsItBack() async throws {
         let scenario = makeScenario()

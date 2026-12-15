@@ -62,7 +62,7 @@ struct ShareFlowPresentations: ViewModifier {
             case .step(let network)?:
                 if let queue = flow.queue {
                     ShareQueueStep(
-                        flow: flow, queue: queue, network: network, route: review.route(for: network),
+                        flow: flow, queue: queue, network: network, route: flow.route(for: network),
                         hasCaptions: flow.video?.hasCaptions ?? false, missingCaptions: flow.video?.missingCaptions
                     )
                 }
