@@ -159,6 +159,40 @@ struct ScriptStarterUltraTests {
         #expect(IdeaDraftService(defaults: defaults.defaults).engine == .apple)
     }
 
+    /// Cue's server says none is left only once the star is up (a reinstall keeps the server's count while this iPhone's says 3; Pro on a
+    /// second iPhone): the star falls and the answer is the one Cue gives when the count is known before sending, Cue Pro on the free plan,
+    /// and the next idea goes to Apple Intelligence (QA 15/12/2026: only a toast, with the writer still on Ultra AI).
+    @Test func noScriptsLeftOnTheServerOffersCueProOnceTheStarFalls() throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        scenario.ultra.scriptsLeft = 3
+        scenario.ultra.membership = .free
+        scenario.starter.choose(.ultra)
+        scenario.ideaDraft.text = "Carnival in Salvador"
+        _ = try #require(scenario.starter.write())
+        // The page asked; the server's count came back with none left, and the script failed.
+        scenario.ultra.scriptsLeft = 0
+        scenario.transition.fail(saying: UltraError.noScriptsLeft.localizedDescription)
+        #expect(scenario.presentation.paywall == .ultra)
+        #expect(scenario.ideaDraft.engine == .apple)
+        #expect(scenario.library.scripts.isEmpty)
+    }
+
+    /// The same on Pro: the toast says when more come.
+    @Test func noScriptsLeftOnTheServerOnProSaysWhenMoreCome() throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        scenario.ultra.scriptsLeft = 3
+        scenario.ultra.membership = .paid
+        scenario.starter.choose(.ultra)
+        scenario.ideaDraft.text = "Carnival in Salvador"
+        _ = try #require(scenario.starter.write())
+        scenario.ultra.scriptsLeft = 0
+        scenario.transition.fail(saying: UltraError.noScriptsLeft.localizedDescription)
+        #expect(scenario.toast.message == String(localized: "This month’s Ultra AI scripts are used · More next month"))
+        #expect(scenario.presentation.paywall == nil && scenario.ideaDraft.engine == .apple)
+    }
+
     @Test func withNoFreeScriptsLeftCueProIsOfferedAndNothingIsWritten() {
         let scenario = makeScenario()
         defer { scenario.defaults.tearDown() }

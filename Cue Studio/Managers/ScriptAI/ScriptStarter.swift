@@ -260,6 +260,12 @@ final class ScriptStarter {
             return
         }
         guard let failure = transition.failure else { return }
+        // Cue's server may say none is left only once the star is up (a reinstall keeps its count, Pro shares it between iPhones): the same
+        // answer as when the count is known before sending (Cue Pro, or when more come), never a dead end with the writer still on Ultra AI.
+        if transition.engine == .ultra, ultraUsedUp {
+            showUltraUsedUp()
+            return
+        }
         let retry = failure.canRetry && comment == nil
         let reason = comment == nil ? failure.reason : failure.reason + " · " + Self.savedToLogbook
         toast.showResult(reason, kind: .problem, action: retry ? ToastAction(title: String(localized: "Try again"), perform: again) : nil)
