@@ -216,6 +216,22 @@ final class UltraAIUITests: XCTestCase {
         XCTAssertEqual(field.value as? String, idea, "The idea sent left the card although nothing was written")
     }
 
+    /// Where Apple Intelligence can't draft (here it is turned off), Ultra AI picked sends the card's idea as on any iPhone: the card moves on
+    /// to the next idea (QA 15/12/2026: the idea went without its angle and opening line, and stayed on the card, ready to be paid for twice).
+    func testTheCardsIdeaSentWithUltraWhereAppleIntelligenceIsOffMovesOn() {
+        let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra", "-uiTestUltraAllowed", "-uiTestAIUnavailable", "off"])
+        pickUltra(app)
+        let field = app.element("ideaCard.field")
+        XCTAssertTrue(field.matches(NSPredicate(format: "value.length > 0"), within: 15), "No idea on the card")
+        let idea = field.value as? String ?? ""
+        app.buttons["ideaCard.submit"].tap()
+        XCTAssertTrue(app.element("page.editor").exists(within: 20), "Ultra AI didn't write the card's idea")
+        app.pageBackButton.tap()
+        XCTAssertTrue(
+            field.matches(NSPredicate(format: "value.length > 0 AND value != %@", idea), within: 15), "The idea sent is still on the card"
+        )
+    }
+
     /// The permission says what goes and to whom before Allow (App Review 5.1.1(i), 5.1.2(i)): the card names Anthropic and what never goes,
     /// above the buttons without scrolling; "See everything sent" opens the whole detail in the card and "Hide details" closes it; the privacy
     /// policy opens in Safari; and the button says it is a permission.

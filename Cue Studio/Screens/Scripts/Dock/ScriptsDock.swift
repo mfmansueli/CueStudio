@@ -859,8 +859,8 @@ struct ScriptsDock: View {
             return
         }
         let idea = hasTypedIdea ? nil : suggestion
-        // An idea in a language Apple Intelligence can't draft in takes nothing off: the starter says why (with "Write it") and it stays.
-        guard IdeaSendTimeline.measure("Drafting check", { starter.drafting(before: idea ?? ideaDraft.submission).isAvailable }) else {
+        // An idea nobody can write here (Ultra AI not picked, a language Apple Intelligence can't draft) takes nothing off: the starter says why.
+        guard IdeaSendTimeline.measure("Drafting check", { starter.dockWrites(idea ?? ideaDraft.submission) }) else {
             starter.write(idea: idea, fromDock: true, from: places.sendCenter)
             return
         }
