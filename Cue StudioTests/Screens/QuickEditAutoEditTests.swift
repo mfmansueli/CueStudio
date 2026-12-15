@@ -168,6 +168,21 @@ struct QuickEditAutoEditTests {
         #expect(record.removedSuggestions.count == 2, "The two clear pauses")
     }
 
+    /// A step picked that did nothing says why, in the words the editor already uses, instead of "Didn't run".
+    @Test func aStepThatDidNothingSaysWhy() async throws {
+        let scenario = await makeScenario()
+        let viewModel = scenario.viewModel
+        scenario.editor.cleanUpFails = true
+        scenario.editor.captionOutcome = .noSpeech
+        viewModel.openAutoEdit()
+        #expect(viewModel.autoEdit?.steps == [.speech, .captions])
+        viewModel.runAutoEdit()
+        try await waitForResults(viewModel)
+        #expect(viewModel.autoEditResult(.speech) == "Couldn't listen to this take")
+        #expect(viewModel.autoEditResult(.captions) == "No speech found in this take.")
+        #expect(viewModel.autoEditResult(.zoom) == "Didn't run", "Not picked")
+    }
+
     @Test func eachStepTurnsOffAloneAndKeepsTheCreatorsOwn() async throws {
         let viewModel = await makeScenario().viewModel
         let own = PhraseZoom(span: TimeSpan(start: 40, end: 42), strength: .strong)

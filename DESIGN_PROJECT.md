@@ -4749,7 +4749,8 @@ abrindo o último grupo da barra principal e nos atalhos depois de Clean up; nã
 - **Depois:** **Before | After** (segmentado) troca a prévia entre a edição sem e com a passada, enquanto ela é o último passo (depois de outra
   mudança, a nota diz que o Desfazer ainda volta tudo); fechar em Before volta para After. Cada etapa com o que fez: "4 cuts · −3.2s", "12 lines
   to check", "Zoom on 2 lines", "Punch in on 3 clips", ou por que não fez ("Needs a cut in the video", "Nothing clear to take out", "Your captions stay", "No line with a clear number or name",
-  "Didn't run" quando a escuta falhou) e **Turn off**, que desfaz só ela, um passo de desfazer, com toast "Captions turned off" e Undo: os cortes da
+  "Couldn't listen to this take" quando a escuta falhou, a frase das legendas quando elas não saíram, como "No speech found in this take." (o Zoom
+  on key lines diz a mesma), e "Didn't run" numa etapa não escolhida) e **Turn off**, que desfaz só ela, um passo de desfazer, com toast "Captions turned off" e Undo: os cortes da
   fala voltam pelo Put back (§61), as legendas se escondem (as linhas ficam; Captions mostra de novo), os zooms dela saem (os do criador ficam),
   o Punch in on cuts desliga. **Run again** volta a escolher; a passada nova soma à anterior, e Turn off desfaz as duas. Reabrir o Auto edit mostra o resultado enquanto alguma etapa dele está ligada.
 - **Preserva a edição manual:** os cortes são os do Clean up, então legendas, textos, mídias e áudio presos ao vídeo andam juntos
