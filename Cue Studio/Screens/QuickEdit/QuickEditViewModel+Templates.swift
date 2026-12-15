@@ -70,6 +70,7 @@ extension QuickEditViewModel {
         let look = template.textPreset.look(for: .title)
         let margins = captions.captionSafeMargins
         let hookSpan = edit.pin(overlays.placement(at: 0, length: template.openingRole.defaultDuration))
+        let aspect = edit.aspect
         var hook = edit.texts.contains(where: { $0.graphic == nil }) ? nil : opening.map { title in
             var text = TextOverlay(role: template.openingRole, look: look, preset: template.textPreset, span: hookSpan.span)
             text.text = title
@@ -83,6 +84,8 @@ extension QuickEditViewModel {
             var settings = template.captionSettings
             settings.center = before?.center
             settings.safeMargins = before?.safeMargins ?? margins
+            // How the lines are cut stays the video's, like any change of style.
+            settings.format = before?.format
             if wearsKit, let before { Self.keepKitLook(of: before, on: &settings) }
             snapshot.captionCollection = settings
             snapshot.captionAnimation = template.captionReveal
@@ -93,6 +96,8 @@ extension QuickEditViewModel {
                     return plain
                 }
             }
+            // The template's type and size: the lines of a format are cut again for them, so none shrinks to fit.
+            CaptionsViewModel.refit(&snapshot, from: before, aspect: aspect)
             // A kit's fonts and colors stay on every text; where the creator put each text stays.
             let kitFields: Set<TextLookField> = wearsKit ? [.font, .weight, .color] : []
             for index in snapshot.texts.indices where snapshot.texts[index].graphic == nil {

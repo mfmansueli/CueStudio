@@ -73,4 +73,19 @@ struct QuickEditCaptionRecutTests {
         #expect(CaptionText.joined(viewModel.edit.captions.map(\.text)) == Self.said)
         #expect(viewModel.document.history.past.count == steps + 1)
     }
+
+    @Test func aTemplateKeepsTheFormatAndCutsTheLinesForItsType() async {
+        let viewModel = await makeEditor()
+        await makeCaptions(viewModel)
+        let before = viewModel.edit
+        let steps = viewModel.document.history.past.count
+        viewModel.applyVideoTemplate(.boldHook)
+        #expect(viewModel.captions.captionFormat == .twoLines)
+        #expect(shrunk(viewModel.edit).isEmpty)
+        #expect(CaptionText.joined(viewModel.edit.captions.map(\.text)) == Self.said)
+        #expect(viewModel.document.history.past.count == steps + 1)
+        viewModel.undo()
+        #expect(viewModel.edit.captions == before.captions)
+        #expect(viewModel.edit.captionCollection == before.captionCollection)
+    }
 }

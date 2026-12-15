@@ -2527,7 +2527,7 @@ auditoria: `reports/editor-award-checklist.md`.
   inteiro acima do Home Indicator; com Advanced aberto, o painel do clipe passa a médio, e Fade in e Fade out aparecem inteiros
   (`VolumeAdvancedReachUITests`; os da música, embaixo do abaixar sob a voz, são alcançados rolando até o fim).
 - **Templates** (`VideoTemplate`, painel Templates: Bold hook, Tutorial, Story, Clean, Interview): legendas (tema e revelação, mantendo linhas,
-  posição e margens), tipo e animação de todos os textos (não dos gráficos) e o estilo dos próximos; sem texto, abre o vídeo com o título do
+  formato, posição e margens; as linhas do formato são cortadas de novo para o tipo e o tamanho do template), tipo e animação de todos os textos (não dos gráficos) e o estilo dos próximos; sem texto, abre o vídeo com o título do
   roteiro. As palavras, a posição de cada texto, os cortes, o som e os gráficos ficam. **Tocar o cartão prova o template no vídeo**
   (`tryVideoTemplate`, `TemplateTrial`, decisão do dono, 08/11/2026): ele já está na prévia (como fica de verdade, com o kit do vídeo) e uma
   folha baixa (`TemplateTrialSheet`, metade da tela; nos tamanhos de texto de acessibilidade ela, a do kit e a do Paste look abrem na altura
