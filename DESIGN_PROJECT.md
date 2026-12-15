@@ -2551,8 +2551,8 @@ auditoria: `reports/editor-award-checklist.md`.
   `.medium` e as opções quebram em linhas de 5.
 - **Freeze frame** (barra do clipe, `StillClipWriter`, fora da thread da interface, toast "Freezing the frame…"; se os cortes mudarem enquanto o
   quadro é feito, nada entra e o toast pede para congelar de novo): o quadro da agulha vira um vídeo
-  mudo de 5 s na mídia da edição e entra como clipe de 2 s ali (o clipe é dividido; colado no início de um clipe, entra antes dele), com o look e o
-  fundo do clipe de origem; a alça do fim estica até 5 s. A música e as narrações continuam; um texto sobre o ponto congelado termina com a
+  mudo de 5 s na mídia da edição e entra como clipe de 2 s ali (o clipe é dividido; colado no início de um clipe, entra antes dele), com o look, o
+  fundo e o Rotate, Mirror e Crop do clipe de origem; a alça do fim estica até 5 s. A música e as narrações continuam; um texto sobre o ponto congelado termina com a
   fala sobre a qual foi posto (cobre o quadro congelado e não acaba 2 s antes); a gravação nunca muda. Numa gravação **HDR**
   (`.containsHDRVideo`, como as do iPhone em HLG) o quadro congelado é o próprio quadro decodificado em 10 bits, gravado em HEVC Main 10 com as
   mesmas primárias, função de transferência e matriz e a mesma rotação da gravação, para o editor convertê-lo como os clipes vizinhos; numa SDR,

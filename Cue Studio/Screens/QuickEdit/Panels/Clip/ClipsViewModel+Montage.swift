@@ -295,6 +295,12 @@ extension ClipsViewModel {
             source: source.id, duration: source.duration, span: TimeSpan(start: 0, end: Self.freezeLength), at: at,
             look: look.isEmpty ? nil : look
         ), let inserted = next.timeline.index(ofSegment: id) else { return }
+        // Turned, mirrored and cropped as the clip shows it (the still is of the recording's upright frame, as the clip's is).
+        var frozen = next.timeline.segments[inserted]
+        frozen.quarterTurns = segment.quarterTurns
+        frozen.isMirrored = segment.isMirrored
+        frozen.crop = segment.crop
+        next.timeline.replaceSegment(frozen)
         next.sources.append(source)
         commit(EditSnapshot(next))
         player.seek(to: next.timeline.editedStart(ofSegmentAt: inserted))
