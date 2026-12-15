@@ -418,7 +418,8 @@ final class CreatorWorkflowUITests: XCTestCase {
         XCTAssertEqual(note.label, "Goes in at 00:00.0, before clip 1", "The sheet doesn't say where the clip goes")
         let take = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'edit.addTake.'")).firstMatch
         flow.tap(take, "another take")
-        XCTAssertTrue(flow.toastSays("added as clip 1, at 00:00.0", timeout: 10), "No word of where the take went")
+        // The demo's music plays from the start: the toast is the short one beside Move music along (the note said where).
+        XCTAssertTrue(flow.toastSays("Clip 1 added", timeout: 10), "No word of where the take went")
         let back = app.buttons["edit.toolbar.back"]
         XCTAssertTrue(flow.waits(for: back, "the new clip's tools"), "The new clip isn't picked")
         XCTAssertEqual(back.value as? String, "Clip 1")

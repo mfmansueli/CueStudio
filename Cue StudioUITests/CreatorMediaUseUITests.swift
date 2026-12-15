@@ -63,7 +63,8 @@ final class CreatorMediaUseUITests: XCTestCase {
         photosSource.tap()
         tapThumbnail(0)
         goThroughTheSteps()
-        saysIn("added as clip", "sequence")
+        // The demo's music plays from the start: the toast is the short one beside Move music along.
+        saysIn("Clip 1 added", "sequence")
 
         // Your library: a kept photo, picked and continued.
         openSheet("split")

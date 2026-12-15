@@ -2392,8 +2392,9 @@ auditoria: `reports/editor-award-checklist.md`.
     postos nos seus momentos (nunca vão para o começo do próximo clipe).
   - **Narração** toca inteira, nunca cortada nem comprimida com a fala sob ela; a que começava num momento que saiu começa onde a edição continua
     (no corte), nunca no mesmo segundo de outra gravação; sem nada depois dela, vai com o clipe.
-  - **Música** fica no seu lugar da edição, inclusive sob uma introdução posta antes (decisão do dono, 06/11/2026): **In sequence** diz "· the music
-    stays where it was" e oferece **Move music along** (a música que começava dali em diante anda o tamanho do clipe novo, um passo de desfazer; se
+  - **Música** fica no seu lugar da edição, inclusive sob uma introdução posta antes (decisão do dono, 06/11/2026): **In sequence** diz só "Clip 2 added"
+    (o número do clipe: ao lado do botão, a frase inteira, com o nome e "the music stays where it was", era cortada; assim cabe em duas linhas em
+    todo idioma num SE, `ClipInsertToastFitTests`) e oferece **Move music along** (a música que começava dali em diante anda o tamanho do clipe novo, um passo de desfazer; se
     o vídeo mudou antes do toque, "The video changed meanwhile · Move the music on its track"). Uma música que ficaria inteira depois do novo fim
     fica à vista no fim (os últimos 0,5 s), para ser arrastada de volta.
   - **Keyframes** contam do começo do item e nunca esticam: um clipe mais rápido encurta o texto, e a saída de Motion (In and out) ainda acontece no

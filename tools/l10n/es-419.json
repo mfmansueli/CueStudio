@@ -849,6 +849,10 @@
         "es": "Coches clásicos",
         "es-419": "Autos clásicos"
       },
+      "Clip %lld added": {
+        "es": "Clip %lld añadido",
+        "es-419": "Clip %lld agregado"
+      },
       "Clip replaced · its Blur area was on the old video": {
         "es": "Clip reemplazado · su zona desenfocada era del vídeo anterior",
         "es-419": "Clip reemplazado · su zona desenfocada era del video anterior"

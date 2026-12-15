@@ -176,10 +176,21 @@ extension ClipsViewModel {
         }
         let timeline = edit.timeline
         toast.show(
-            String(localized: "\(added) · the music stays where it was", comment: "Toast after a clip is inserted before the music"),
+            Self.musicStaysMessage(clip: index + 1),
             action: ToastAction(title: String(localized: "Move music along")) { [weak self] in
                 self?.moveMusicAlong(from: start, by: longer, ifStill: timeline)
             }
+        )
+    }
+
+    /// The toast's words when the new clip went in before music, beside Move music along: only the clip it became, so they fit the
+    /// two lines a toast with a button has, in every language on an SE (`ClipInsertToastFitTests`). The whole sentence (its name,
+    /// where it went, how much longer the video got, and that the music stayed) was cut after its first words; the button says the
+    /// rest. `bundle`: a language's own, for the test.
+    static func musicStaysMessage(clip: Int, bundle: Bundle? = nil) -> String {
+        String(
+            localized: "Clip \(clip) added", bundle: bundle,
+            comment: "Toast after a clip is inserted before the music, beside the Move music along button (the music stayed where it was)"
         )
     }
 
