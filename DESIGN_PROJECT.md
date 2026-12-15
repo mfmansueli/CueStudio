@@ -3966,7 +3966,9 @@ recusado).
   clipe); o som sobe do silêncio no começo e desce a ele no fim, nunca menos que a curva curta de um corte (`EditedComposition.levels`). O fade
   out espera a rampa de abertura do clipe (a do silêncio, a do corte ou a que leva ao volume dele): uma rampa que começa dentro de outra faz o
   AVFoundation encerrar o app (o fade out no máximo do slider começava 5 ms depois da rampa ao volume do clipe), e `VolumeRamp` ainda as põe uma
-  depois da outra no relógio da composição. O Reset do Volume zera os fades também. Numa foto ou vídeo por cima, o Reset do Volume mexe só no som
+  depois da outra no relógio da composição. Na prévia, que desenha o primeiro e o último clipe crescidos até a gravação inteira, os fades e a queda
+  do som de um Fade são medidos na edição como feita e postos onde ela toca (`RenderPlan.soundLevels`), como na exportação; mover uma alça que
+  leva um fade monta a prévia de novo ao soltar. O Reset do Volume zera os fades também. Numa foto ou vídeo por cima, o Reset do Volume mexe só no som
   dela e o volta a como entrou: mudo, ou 100% se a pessoa disse para manter o som (`MediaOverlay.keptSoundWhenAdded`); o clipe embaixo fica. Ali,
   barra, título e controle dizem **Volume** ("Video · its own volume"; dono, canvas 2 R6 e erro 9). Ao entrar um vídeo com som, a pergunta diz onde
   mudar depois: Volume na barra dele, ou **Sound** na barra de um apoio da tela dividida (`soundChoiceHint`, erro 12).

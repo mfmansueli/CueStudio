@@ -26,6 +26,11 @@ nonisolated struct RenderPlan: Equatable, Sendable {
     let phraseZooms: [PhraseZoomWindow]
     /// Each piece's Animation, measured as its zoom.
     let animations: [ClipAnimationWindow?]
+    /// The take's sound level along the drawing (`EditedComposition.levels`): on its own track, and on the one the clips sped up
+    /// or slowed down without "Keep voice pitch" play on; measured on the edit as made and placed where the drawing plays it
+    /// (`soundLevels(of:leadIn:plays:)`).
+    let soundLevels: [EditedComposition.Fade]
+    let varispeedLevels: [EditedComposition.Fade]
     /// Where each voice-over plays (one per `drawn.voiceOvers`; nil when it isn't heard), measured on the edit as made and placed
     /// where the drawing plays it (`voiceOverSpans`).
     let voiceOvers: [TimeSpan?]
@@ -50,6 +55,8 @@ nonisolated struct RenderPlan: Equatable, Sendable {
         zooms = EditedComposition.zoomWindows(of: made.timeline, reachesWholeRecording: grows)
         phraseZooms = PhraseZoomWindow.windows(of: made.phraseZooms, in: made.timeline, leadIn: leadIn)
         animations = EditedComposition.animationWindows(of: made.timeline, reachesWholeRecording: grows)
+        soundLevels = Self.soundLevels(of: made.timeline, leadIn: leadIn) { !EditedComposition.playsVarispeed($0) }
+        varispeedLevels = Self.soundLevels(of: made.timeline, leadIn: leadIn, plays: EditedComposition.playsVarispeed)
         voiceOvers = Self.voiceOverSpans(of: made, leadIn: leadIn, drawnDuration: grows ? drawn.editedDuration : nil)
         let shown = Self.shownCaptions(of: made, leadIn: leadIn, drawsThem: options.burnsInCaptions && made.showsCaptions)
         captions = shown.main
@@ -72,6 +79,20 @@ nonisolated struct RenderPlan: Equatable, Sendable {
                 let start = leadIn + span.start
                 return TimeSpan(start: start, end: min(start + clip.playedDuration, drawnDuration))
             }
+        }
+    }
+
+    /// The take's sound level along `made` (`EditedComposition.levels`), placed `leadIn` seconds into the drawing: a clip's fades
+    /// and a Fade's dip as the export measures and plays them, never as if the first and last clips were as long as the drawing
+    /// grows them. The level the edit opens with holds from the drawing's start, so a handle scrubs at it and moving it isn't a
+    /// new item.
+    static func soundLevels(
+        of made: EditTimeline, leadIn: TimeInterval, plays: (EditSegment) -> Bool
+    ) -> [EditedComposition.Fade] {
+        EditedComposition.levels(for: made, plays: plays).map { fade in
+            var fade = fade
+            if fade.start > 0 || fade.duration > 0 { fade.start += leadIn }
+            return fade
         }
     }
 
@@ -105,7 +126,7 @@ nonisolated struct RenderPlan: Equatable, Sendable {
 
     /// A preview item's identity: the drawn edit without its timeline, the pieces it plays (seamless ones as one), each clip's
     /// sound, zoom, steadiness, shape and look, the transitions, zooms and animations where they play, the voice-overs and caption
-    /// lines where they play, and where the edit plays in the drawing when music is placed on it. Not the curved sound's
+    /// lines and the take's sound levels where they play, and where the edit plays in the drawing when music is placed on it. Not the curved sound's
     /// rendering, which the player switches on its own; and not where the edit starts for a filter's grain, which counts from
     /// there: grain is noise, drawn from an earlier start it looks the same, and a handle dragged under a grainy filter would
     /// otherwise rebuild the item at every move.
@@ -138,14 +159,18 @@ nonisolated struct RenderPlan: Equatable, Sendable {
         private(set) var voiceOvers: [TimeSpan?]
         private(set) var captions: [CaptionCue]
         private(set) var secondCaptions: [CaptionCue]
+        /// The take's sound levels where the drawing plays them, measured on the edit as made like the voice-overs: a handle that
+        /// moves a clip's fade is a new item.
+        private(set) var soundLevels: [EditedComposition.Fade]
 
-        /// The item without the voice-overs and caption lines a handle moves at every step: while a finger holds one
+        /// The item without the voice-overs, caption lines and sound levels a handle moves at every step: while a finger holds one
         /// (`QuickEditPlayer.holdsHandle`), only a change beyond them builds a new item.
         var apartFromWhatHandlesMove: Item {
             var item = self
             item.voiceOvers = []
             item.captions = []
             item.secondCaptions = []
+            item.soundLevels = []
             return item
         }
 
@@ -196,6 +221,12 @@ nonisolated struct RenderPlan: Equatable, Sendable {
             voiceOvers = plan.voiceOvers.map { span in span.map { TimeSpan(start: Self.onGrid($0.start), end: Self.onGrid($0.end)) } }
             captions = plan.captions.map(Self.lineOnGrid)
             secondCaptions = plan.secondCaptions.map(Self.lineOnGrid)
+            soundLevels = (plan.soundLevels + plan.varispeedLevels).map { fade in
+                var fade = fade
+                fade.start = Self.onGrid(fade.start)
+                fade.duration = Self.onGrid(fade.duration)
+                return fade
+            }
         }
 
         private static let blankTimeline = EditTimeline(sourceDuration: 0)

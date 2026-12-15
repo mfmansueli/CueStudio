@@ -113,9 +113,7 @@ nonisolated struct EditedComposition: @unchecked Sendable {
         }
         let hasSound = takeAudio != nil || recordings.keys.contains { recordingSound(of: $0) != nil }
         let audio = hasSound ? composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) : nil
-        // Clips sped up or slowed down without "Keep voice pitch" play on their own sound track,
-        // whose pitch follows the speed.
-        let playsVarispeed: (EditSegment) -> Bool = { !$0.keepsPitch && $0.changesSpeed }
+        let playsVarispeed: (EditSegment) -> Bool = Self.playsVarispeed
         let varispeed = hasSound && edit.timeline.segments.contains(where: playsVarispeed)
             ? composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid)
             : nil
@@ -134,10 +132,10 @@ nonisolated struct EditedComposition: @unchecked Sendable {
         let quieter = mainSoundWindows(of: edit)
         var takeTracks: [(track: AVMutableCompositionTrack, levels: [Fade], pitch: AVAudioTimePitchAlgorithm?)] = []
         if let audio {
-            takeTracks.append((audio, MainSoundLevels.scaled(levels(for: edit.timeline) { !playsVarispeed($0) }, by: quieter), nil))
+            takeTracks.append((audio, MainSoundLevels.scaled(plan.soundLevels, by: quieter), nil))
         }
         if let varispeed {
-            takeTracks.append((varispeed, MainSoundLevels.scaled(levels(for: edit.timeline, plays: playsVarispeed), by: quieter), .varispeed))
+            takeTracks.append((varispeed, MainSoundLevels.scaled(plan.varispeedLevels, by: quieter), .varispeed))
         }
 
         let windows = plan.transitions
@@ -738,6 +736,11 @@ nonisolated struct EditedComposition: @unchecked Sendable {
     }
 
     // MARK: - Sound at the cuts
+
+    /// Clips sped up or slowed down without "Keep voice pitch" play on their own sound track, whose pitch follows the speed.
+    static func playsVarispeed(_ segment: EditSegment) -> Bool {
+        !segment.keepsPitch && segment.changesSpeed
+    }
 
     /// The take's sound level along the edit on one sound track: each clip at its volume (silent
     /// while muted, or where it plays on another track: `plays` says which clips this track
