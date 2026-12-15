@@ -193,6 +193,23 @@ struct QuickEditExtractAudioTests {
         #expect(request.voiceEffect == setting)
     }
 
+    /// "Mute all supports" silences every video over the take: its sound isn't there to take out, said like a muted video's
+    /// (QA hunt 15/12/2026), rather than coming back on the music track.
+    @Test func aVideoSilencedByMuteAllSupportsHasNothingToExtract() async {
+        let scenario = await makeScenario()
+        let viewModel = scenario.viewModel
+        var media = MediaOverlay(kind: .video, fileName: "react.mov", aspect: 1, mediaDuration: 8, span: TimeSpan(start: 4, end: 7))
+        media.hasSound = true
+        media.audioVolume = 0.6
+        viewModel.change { $0.media = [media] }
+        viewModel.changeEdit { $0.splitScreen.mutesMedia = true }
+        viewModel.selection = .media(media.id)
+        await viewModel.audio.extractAudio()
+        #expect(viewModel.edit.music.isEmpty && scenario.editor.extractions.isEmpty)
+        #expect(viewModel.edit.media.first?.audioVolume == 0.6)
+        #expect(scenario.toast.message == "This video is muted · Turn its sound on to extract it")
+    }
+
     @Test func aCutWhileExtractingAddsNothing() async {
         let scenario = await makeScenario()
         let viewModel = scenario.viewModel
