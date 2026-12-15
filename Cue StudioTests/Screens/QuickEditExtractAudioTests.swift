@@ -210,6 +210,18 @@ struct QuickEditExtractAudioTests {
         #expect(scenario.toast.message == "This video is muted · Turn its sound on to extract it")
     }
 
+    /// Music over a voice taken out to its own track lowers under it, and Volume says so (QA hunt 15/12/2026).
+    @Test func musicOverAnExtractedVoiceSaysItLowersUnderIt() async throws {
+        let scenario = await makeScenario()
+        let viewModel = scenario.viewModel
+        viewModel.perform(.selectClipAtPlayhead)
+        await viewModel.audio.extractAudio()
+        scenario.player.currentTime = 3
+        viewModel.audio.addMusic(ImportedAudio(fileName: "song.m4a", title: "Song", duration: 20))
+        let music = try #require(viewModel.edit.music.first { $0.extractedFrom == nil })
+        #expect(viewModel.audio.loweringScope(of: music) == "Under your voice")
+    }
+
     @Test func aCutWhileExtractingAddsNothing() async {
         let scenario = await makeScenario()
         let viewModel = scenario.viewModel

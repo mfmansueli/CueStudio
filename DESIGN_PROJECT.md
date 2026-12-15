@@ -4044,7 +4044,8 @@ Cue pediu a sessão nesse meio tempo (`claim()` em cada ativação: câmera, rep
 o pararia.
 
 - **Música sob a fala** (Volume de uma música, `VolumePanel`, `AudioViewModel+Ducking`, `MusicDuck`, `MusicEnvelope`, `SpokenSpans`):
-  **Lower under voice** (interruptor) com o alcance embaixo, pelo que toca sob aquela música: "Under your voice", "Under your voice and 2
+  **Lower under voice** (interruptor) com o alcance embaixo, pelo que toca sob aquela música (os clipes com som, o som de um clipe extraído
+  para a sua faixa, os voice-overs): "Under your voice", "Under your voice and 2
   voice-overs", "Under 2 voice-overs" ou "Nobody speaks while it plays". Ligado: **Lower by** 3–30 dB (12 por padrão) e **In pauses** (segmentado):
   **Stays low** (pausas de até ~3 s não trazem a música de volta: nada de "bombear" entre frases) ou **Comes back up** (volta em pausas a partir de
   ~1,2 s). Embaixo do interruptor, uma nota diz onde a música fica **na mesma unidade do slider** (E4, "numa linguagem só"; `AudioViewModel.musicLevels`):
