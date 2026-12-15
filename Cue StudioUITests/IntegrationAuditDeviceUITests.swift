@@ -162,6 +162,9 @@ final class IntegrationAuditDeviceUITests: XCTestCase {
         EditorApp.tapTool(app, "captions")
         let line = app.descendants(matching: .any)["edit.captionLine.0"]
         XCTAssertTrue(line.exists(within: 15), "The draft lost the captions the export heard")
+        // "start → end, length, words": the words heard from the take's voice.
+        let words = line.label.components(separatedBy: ", ").dropFirst(2).joined(separator: ", ")
+        XCTAssertNotNil(words.rangeOfCharacter(from: .letters), "The first caption line has no words")
         attach(app, "B20 captions in the draft")
         closePanel(app)
 

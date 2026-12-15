@@ -558,7 +558,19 @@ struct LaunchOptions {
             takes[index].aspect = analysis.width > analysis.height ? .landscape : .portrait
         }
         takes[index].edit = nil
-        if arguments.contains("-uiTestRealTakeUnscripted") {
+        // Its own record in the library next to it (read only, never saved back): its length, shape and the script it was
+        // recorded with. Without it the take kept the English sample's script, and its captions came out of that script, not
+        // of what was said; with no record, it plays as recorded without one.
+        let library = original.deletingLastPathComponent().appending(path: "takes.json")
+        let record = (try? Data(contentsOf: library))
+            .flatMap { try? JSONDecoder.library.decode(LossyList<Take>.self, from: $0) }?
+            .elements.first { $0.fileName == original.lastPathComponent }
+        if let record {
+            takes[index].duration = record.duration
+            takes[index].aspect = record.aspect
+        }
+        takes[index].scriptReference = record?.scriptReference
+        if record?.scriptReference == nil || arguments.contains("-uiTestRealTakeUnscripted") {
             // No script of its own and none that matches it: `captionScript` is nil, as for a take recorded without one.
             takes[index].scriptReference = nil
             takes[index].scriptVersion = nil
