@@ -88,4 +88,28 @@ struct QuickEditCaptionRecutTests {
         #expect(viewModel.edit.captions == before.captions)
         #expect(viewModel.edit.captionCollection == before.captionCollection)
     }
+
+    @Test func aLandscapeVideoTurnedVerticalCutsItsCaptionsForTheNarrowerFrame() async {
+        let viewModel = await makeEditor(aspect: .landscape)
+        await makeCaptions(viewModel)
+        #expect(shrunk(viewModel.edit).isEmpty)
+        let landscape = viewModel.edit.captions
+        viewModel.look.setAspect(.portrait)
+        #expect(shrunk(viewModel.edit).isEmpty)
+        #expect(CaptionText.joined(viewModel.edit.captions.map(\.text)) == Self.said)
+        // One undo step takes back the shape and the lines together.
+        viewModel.undo()
+        #expect(viewModel.edit.aspect == .landscape)
+        #expect(viewModel.edit.captions == landscape)
+    }
+
+    @Test func formatsResetCutsTheCaptionsForTheRecordingsShape() async {
+        let viewModel = await makeEditor()
+        viewModel.look.setAspect(.landscape)
+        await makeCaptions(viewModel)
+        #expect(shrunk(viewModel.edit).isEmpty)
+        viewModel.look.resetFormat()
+        #expect(viewModel.edit.aspect == .portrait)
+        #expect(shrunk(viewModel.edit).isEmpty)
+    }
 }

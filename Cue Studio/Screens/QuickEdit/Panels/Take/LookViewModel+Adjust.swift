@@ -245,11 +245,14 @@ extension LookViewModel {
     func setAspect(_ aspect: AspectRatio) {
         let take = session.take
         changeEdit { edit in
+            let before = edit.aspect
             edit.aspect = aspect
             edit.cropOffset = 0
             // The captions' safe margins are the new shape's: a 9:16 platform's kept on 4:5 or 1:1 put lines where neither the
             // preview nor the file should (owner, 07/11/2026). The guide picked stays this video's, back when the shape has it.
             edit.captionCollection?.safeMargins = CaptionSafeArea.margins(for: take, aspect: aspect, pick: edit.safeGuide)
+            // Blocks cut on a wide frame would shrink on a narrow one: cut again for the new shape, in the same step.
+            if edit.aspect != before { CaptionsViewModel.recut(&edit) }
         }
     }
 

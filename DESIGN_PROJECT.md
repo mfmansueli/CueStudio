@@ -3291,7 +3291,8 @@ de uma vez. Trocar o corte, o preset, a fonte ou o tamanho nunca pede outra tran
   fica em frases curtas, só ela, sem fingir que acompanha a voz, e Format diz quantas são e onde acertar (More › Word timing). Cortar de novo usa os tempos que a linha guarda (nunca redistribui uma estimativa).
 - **O que o criador decidiu fica:** linhas divididas (Split) ou juntadas (Join next) à mão (`CaptionCue.keepsBlock`) e linhas com uma quebra feita à mão
   ficam como estão em qualquer formato; linhas de outra gravação da montagem e linhas com estilo próprio nunca se misturam com as outras. Trocar preset,
-  fonte, tamanho ou um look copiado corta de novo no mesmo passo de desfazer (o que cabia numa letra pode não caber em outra); cor e lugar não mexem.
+  fonte, tamanho, um look copiado ou um template corta de novo no mesmo passo de desfazer (o que cabia numa letra pode não caber em outra); mudar a
+  forma do vídeo (Aspect ratio e o Reset dele) também, porque um bloco cortado num quadro largo não cabe num estreito; cor e lugar não mexem.
   Trocar o preset mantém o formato; um My style salvo antes dos formatos também.
 - **Line break** (Caption › More, `breakCaptionLine`): a legenda vai para a linha de baixo onde está o cursor (sem cursor, na palavra da agulha), na
   mesma legenda; as palavras e os tempos ficam. A quebra mora no texto ("\n"), aparece no campo, e apagá-la no campo a tira. **Return continua indo
