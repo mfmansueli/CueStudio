@@ -1606,7 +1606,8 @@ enquanto o modo Voice está ligado; voltar ao Cue tenta na hora. Sair do gravado
 take sem a revisão, e uma que o sistema encerrou enquanto o criador parava entra uma vez só. Um segundo Record enquanto a take começa (toque
 duplo, o relógio ou o controle remoto ao mesmo tempo) ou um segundo Stop enquanto ela é guardada não fazem nada: uma take, um cronômetro; quando a
 câmera não pode começar no fim da contagem, o controle remoto também ouve (o botão dele sai de Cancel); o que ficou em `tmp/take-*.mov` (Cue parou no meio, ou a
-biblioteca não a recebeu) volta na abertura seguinte, e o que não toca é apagado (`TakeRecovery`). Se a lista de takes não
+biblioteca não a recebeu) volta na abertura seguinte, e o que não toca é apagado (`TakeRecovery`); quando alguma volta, um toast diz "1 take came back · In Takes"
+(nunca no lugar de um toast com Undo). Se a lista de takes não
 pode ser gravada (iPhone cheio), apagar uma take para abrir espaço a grava de novo assim que o vídeo dela sai, para a take não voltar sem vídeo
 na abertura seguinte; a take nova não entra e o vídeo volta para `tmp/take-*.mov` com o nome da câmera ("Storage full · The take comes back when there’s room";
 outra falha da biblioteca diz "The take couldn't be saved"). Ao lado

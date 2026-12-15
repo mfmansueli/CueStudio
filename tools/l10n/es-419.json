@@ -265,6 +265,16 @@
         "es": "%lld de %lld partes se han dejado como las has escrito",
         "es-419": "%lld de %lld partes se dejaron como las escribiste"
       },
+      "%lld takes came back · In Takes": {
+        "es": {
+          "one": "Se ha recuperado %lld toma · En Tomas",
+          "other": "Se han recuperado %lld tomas · En Tomas"
+        },
+        "es-419": {
+          "one": "Se recuperó %lld toma · En Tomas",
+          "other": "Se recuperaron %lld tomas · En Tomas"
+        }
+      },
       "%lld to add": {
         "es": {
           "one": "%lld por añadir",

@@ -141,6 +141,30 @@ struct TakeRecoveryTests {
         #expect(TakeRecoveryNote.read(for: url) == nil)
     }
 
+    /// Takes that came back are said once, where the creator is: a take lost mid-way otherwise shows up in Takes with nobody told.
+    /// Nothing back, nothing said.
+    @Test func takesThatCameBackAreSaidOnce() async throws {
+        let folder = URL.temporaryDirectory.appending(path: "recovery-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        for name in ["take-one.mov", "take-two.mov"] { try Data("frames".utf8).write(to: folder.appending(path: name)) }
+        let toast = ToastService()
+        let takes = TakeLibraryService(repository: FakeTakeRepository())
+        await TakeRecovery.recover(
+            into: takes, camera: CameraSettings(), launchedAt: Date().addingTimeInterval(60), folder: folder,
+            inspect: { _ in .recover(duration: 4) }, toast: toast
+        )
+        #expect(toast.message == "2 takes came back · In Takes")
+        toast.dismiss()
+        let empty = folder.appending(path: "empty", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)
+        await TakeRecovery.recover(
+            into: takes, camera: CameraSettings(), launchedAt: Date().addingTimeInterval(60), folder: empty,
+            inspect: { _ in .recover(duration: 4) }, toast: toast
+        )
+        #expect(toast.message == nil, "nothing came back")
+    }
+
     @Test func aRealMovieIsMeasuredAndAFileThatIsntOneIsRemoved() async throws {
         let movie = try await TestClip.make(seconds: 1)
         defer { try? FileManager.default.removeItem(at: movie) }

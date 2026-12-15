@@ -373,10 +373,10 @@ struct AppServices {
         }
         // A take a past session never filed (Cue stopped mid-take, or the library couldn't take it in) comes back (`TakeRecovery`); then,
         // well after launch, the take videos nothing names go once their week is up, and deletions iOS cut short finish (`TakeOrphanSweep`).
-        Task { [takes, preferences, library, defaults] in
+        Task { [takes, preferences, library, defaults, toast] in
             try? await Task.sleep(for: .seconds(3))
             await TakeRecovery.recover(
-                into: takes, camera: preferences.camera, launchedAt: launchedAt, script: { library.script(id: $0) }
+                into: takes, camera: preferences.camera, launchedAt: launchedAt, script: { library.script(id: $0) }, toast: toast
             )
             try? await Task.sleep(for: .seconds(12))
             await TakeOrphanSweep.sweep(takes: takes, pending: PendingTakeDeletions(defaults: defaults))
