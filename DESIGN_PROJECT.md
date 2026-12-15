@@ -962,7 +962,10 @@ acima). Tudo cabe sem rolar do SE ao Pro Max (a rolagem só existe para o Dynami
   para quem já assina, como o Manage › do Profile.
 - **Assinando** (também quando o Pro chega com o paywall aberto, um Ask to Buy aprovado ou uma compra feita fora: em todo contexto, para o vídeo
   que espera seguir): os nós correm para o núcleo, um clarão e uma onda dourada no plano da galáxia (0,9 s, `HapticPatterns.proWelcome`), e o Pro sai com o
-  toast "Welcome to Cue Pro" ("· video exported" no calmo da exportação, "· 30 Ultra AI scripts this month" no da Ultra AI).
+  toast "Welcome to Cue Pro" ("· video exported" no calmo da exportação, "· 30 Ultra AI scripts this month" no da Ultra AI). O Pro que começa com o
+  Cue aberto e o paywall fechado (um código resgatado em Settings › Pro, o Compartilhamento Familiar, uma compra que termina em segundo plano)
+  ganha o mesmo toast "Welcome to Cue Pro", uma vez por assinatura (`StoreManager.proArrived`, `ProArrivalWatch`); nunca o Pro só lido ao abrir
+  o Cue, nem o que o Restore devolve (ele diz "Purchases restored").
 - **Pro calmo** (`.export` e `.ultra`): sem abertura; galáxia de 105 pt. Da exportação: "YOUR VIDEO IS READY", "Keep sharing your universe.", "Subscribe
   and export it now.", o vídeo esperando como uma estrela pulsando na frente do anel, botão "Subscribe · export now". Da Ultra AI (§57): eyebrow violeta
   "ULTRA AI", "Keep writing with Ultra AI.", "Your 3 free scripts are written. Cue Pro adds 30 a month.", galáxia violeta com o anel dos 30 roteiros do mês

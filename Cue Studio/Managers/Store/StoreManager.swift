@@ -25,6 +25,13 @@ final class StoreManager {
     private(set) var purchasingPlan: ProPlan?
     var errorMessage: String?
 
+    /// Pro that started while Cue runs, outside the paywall and Restore (they say their own word): `AppServices` shows the welcome.
+    @ObservationIgnored var proArrived: () -> Void = {}
+    private var arrivals = ProArrivalWatch()
+    /// Paywalls on screen: Pro arriving there is welcomed by the paywall (and a video waiting behind it carries on).
+    private var paywallsOpen = 0
+    private var isRestoring = false
+
     private var updatesTask: Task<Void, Never>?
     private var forcedTier: MembershipTier?
     #if DEBUG
@@ -158,6 +165,8 @@ final class StoreManager {
 
     /// Syncs with the App Store and says what came of it, as one message: Pro back, nothing to restore, or why it couldn't ask.
     func restore() async -> RestoreOutcome {
+        isRestoring = true
+        defer { isRestoring = false }
         var failure: String?
         do {
             try await AppStore.sync()
@@ -170,6 +179,16 @@ final class StoreManager {
         await refreshEntitlements()
         if tier.isPro { return .restored }
         return failure.map(RestoreOutcome.failed) ?? .nothing
+    }
+
+    // MARK: - Pro arriving
+
+    func paywallAppeared() {
+        paywallsOpen += 1
+    }
+
+    func paywallDisappeared() {
+        paywallsOpen = max(0, paywallsOpen - 1)
     }
 
     /// An offer code redeemed in Apple's sheet (`offerCodeRedemption`: the Pro screen and Settings › Pro). iOS 27's sheet hands the
@@ -188,6 +207,7 @@ final class StoreManager {
         var newTier = MembershipTier.free
         var plan: ProPlan?
         var renewal: Date?
+        var subscription: UInt64?
         for await entitlement in Transaction.currentEntitlements {
             guard case .verified(let transaction) = entitlement,
                   transaction.revocationDate == nil,
@@ -197,6 +217,7 @@ final class StoreManager {
                 newTier = .subscriber
                 plan = owned
                 renewal = transaction.expirationDate
+                subscription = transaction.originalID
             }
         }
         if newTier == .free, let grace = await gracePeriodPlan() {
@@ -207,6 +228,7 @@ final class StoreManager {
         tier = newTier
         activePlan = plan
         renewalDate = renewal
+        if arrivals.read(isPro: newTier.isPro, subscription: subscription), paywallsOpen == 0, !isRestoring { proArrived() }
     }
 
     /// The App Store's signed transaction for the current Pro subscription (StoreKit 2's JWS), which Cue's server checks with Apple before it

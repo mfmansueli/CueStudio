@@ -68,6 +68,9 @@ struct ProPlansScreen: View {
             }
         }
         .task { await store.loadProducts() }
+        // Pro arriving while the paywall is up is welcomed here (`complete`), not a second time by the app (`StoreManager.proArrived`).
+        .onAppear { store.paywallAppeared() }
+        .onDisappear { store.paywallDisappeared() }
         .onChange(of: selectedPlan) { _, plan in light(for: plan) }
         // Pro arriving while the paywall is open (Ask to Buy approved, a purchase finished elsewhere) completes it in every context, so a
         // video waiting behind it carries on; Restore says its own word instead.

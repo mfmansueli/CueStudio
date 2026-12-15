@@ -170,7 +170,7 @@ struct AppServices {
         store = StoreManager()
         ledger = ExportLedgerService(store: options.exportLedger, quota: quota)
         presentation = PresentationService()
-        toast = ToastService()
+        toast = Self.makeToast(welcomingProFrom: store)
         panelNotes = PanelNoteMemory(defaults: options.defaults)
         let realCamera = CameraManager()
         camera = realCamera
@@ -451,6 +451,14 @@ extension AppServices {
         reviewPrompt.report = { [privacy] in
             if privacy.helpsImproveCue { TelemetryManager.record(ReferralTelemetryEvent(step: .reviewAsked)) }
         }
+    }
+
+    /// The toasts, with the paywall's own welcome for Pro that started outside it (a code redeemed in Settings, Family Sharing, a purchase
+    /// finishing in the background: `StoreManager.proArrived`).
+    private static func makeToast(welcomingProFrom store: StoreManager) -> ToastService {
+        let toast = ToastService()
+        store.proArrived = { [toast] in toast.show(PaywallCopy.welcome(for: .profile)) }
+        return toast
     }
 
     /// What the export ledger tells the rest of Cue.
