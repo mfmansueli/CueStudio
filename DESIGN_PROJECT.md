@@ -2250,7 +2250,8 @@ O editor trata cada gravação de uma montagem (o take, outros takes, vídeos do
 auditoria: `reports/editor-award-checklist.md`.
 - **Outra take na montagem:** Media › **In sequence** abre em **Your takes** (as outras takes do criador, a mais nova primeiro; script, número e
   duração, uma por linha), a terceira opção da origem ao lado de Photos e Your library; tocar uma a põe como clipe na agulha, e ela fica escolhida
-  (§48; `addableTakes`, `addClip(from:)`, `AddMediaSheet`).
+  (§48; `addableTakes`, `addClip(from:)`, `AddMediaSheet`). Ela entra com o fundo com que foi gravada (o da gravação na receita dela, no mesmo passo
+  de desfazer); uma foto de fundo vira uma cópia na mídia desta edição, que fica se aquela take for apagada.
 - **Narração sobre outra gravação** (`TakeEdit.pin`, `VoiceOverClip.clipAnchor`): um voice-over gravado, ou uma voz do Text to speech, presa ao
   clipe que estava na agulha, como textos e mídias; toca onde foi feita, nunca no segundo do take que tem o número daquela gravação.
 - **Capa de qualquer gravação** (`CoverSource.clipFrame`, `CoverFrame`: gravação, clipe e segundo da gravação; `TakeEdit+Cover`). O quadro é sempre o

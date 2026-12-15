@@ -97,7 +97,14 @@ extension ClipsViewModel {
             let title = String(localized: "\(take.scriptTitle) · Take \(take.number)")
             var source = ClipSource(fileName: name, duration: duration, title: title, takeID: take.id)
             source.scriptReference = take.captionScript(current: library.script(id: take.scriptID))
-            addSource(source)
+            // The background it was recorded with comes along, so it plays here as it does on its own; its photo as one of this
+            // edit's, which stays if that take is deleted.
+            var background = take.edit?.backgroundSettings(of: nil) ?? BackgroundEffect()
+            if let photo = background.imageFileName, let own = try? EditMediaFiles.link(EditMediaFiles.url(for: photo)) {
+                importedFiles.insert(own)
+                background.imageFileName = own
+            }
+            addSource(source, background: background)
         } catch {
             noteFailure(error, "addTake")
             toast.show(String(localized: "Can't add this take"), kind: .problem)
@@ -139,10 +146,10 @@ extension ClipsViewModel {
         return String(localized: "Goes in at \(at), before clip \(place.index + 1)")
     }
 
-    /// The new clip goes where `sequenceInsertion` says (playing `part` of its recording, the whole of it by default), is
-    /// picked (its tools and outline show where it went) and the playhead moves to its start; the toast says how much longer
-    /// the video got.
-    private func addSource(_ source: ClipSource, part: TimeSpan? = nil) {
+    /// The new clip goes where `sequenceInsertion` says (playing `part` of its recording, the whole of it by default, over
+    /// `background`), is picked (its tools and outline show where it went) and the playhead moves to its start; the toast says
+    /// how much longer the video got.
+    private func addSource(_ source: ClipSource, part: TimeSpan? = nil, background: BackgroundEffect = BackgroundEffect()) {
         let place = sequenceInsertion
         var next = arranged(edit)
         if place.splits { next.timeline.split(atEdited: place.time) }
@@ -151,6 +158,7 @@ extension ClipsViewModel {
             return
         }
         next.sources.append(source)
+        next.setBackground(background, for: source.id)
         let before = edit
         commit(EditSnapshot(next))
         let index = next.timeline.index(ofSegment: id) ?? 0
