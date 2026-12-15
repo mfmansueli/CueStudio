@@ -98,7 +98,7 @@ amarelo), o aviso de Pouca Energia e a dica da barra de ferramentas vestem a mes
   (decisão do dono, 30/10/2026: as cores invertidas, o Logbook é o que se destaca).
 - **Busca:** lupa na barra, no mesmo vidro do Logbook e do "+" (à esquerda deles; só com a lista, não no Scripts vazio). Ela abre o `SearchField` no
   topo da lista (logo abaixo do título grande, acima dos filtros, rola com ela), já com o teclado, e leva a lista ao topo; o campo some quando fica sem
-  teclado e sem palavras (teclado fechado, ✕ ou "Clear search"); com palavras ele fica. O dock fica durante a busca e, com o teclado da busca, fica
+  teclado e sem palavras (teclado fechado, ✕ ou "Clear search"); com palavras ele fica, e a lupa, com a lista rolada, leva de volta a ele com o teclado. O dock fica durante a busca e, com o teclado da busca, fica
   embaixo dele. Por que não `.searchable`: com `.searchToolbarBehavior(.minimize)` o ✕ do iOS 27 só minimizava a busca (a lista ficava filtrada e o
   dock não voltava). Dica do campo em `ink2`.
 - **Filtros** (`PlatformFilterChips`): All, só as redes que têm roteiros (nenhum chip com 0, decisão do dono, 30/10/2026; o escolhido fica enquanto
