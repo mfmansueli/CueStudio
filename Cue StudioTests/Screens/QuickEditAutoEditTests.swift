@@ -149,6 +149,25 @@ struct QuickEditAutoEditTests {
         #expect(viewModel.edit.cleanUpHearing?.wordsLanguage == "en")
     }
 
+    /// Clean up opened and left goes on listening: Auto edit waits for it rather than finding nothing to cut (QA hunt 15/12/2026).
+    @Test func itWaitsForCleanUpAlreadyListening() async throws {
+        let scenario = await makeScenario()
+        let viewModel = scenario.viewModel
+        let mine = CaptionCue(text: "my own line", start: 1, end: 3, origin: .manual)
+        viewModel.changeEdit { $0.captions = [mine] }
+        scenario.editor.cleanUpDelay = .milliseconds(600)
+        viewModel.panel = .pauses
+        await Wait.until { viewModel.clips.analysis == .running }
+        viewModel.panel = nil
+        viewModel.openAutoEdit()
+        #expect(viewModel.autoEdit?.steps == [.speech])
+        viewModel.runAutoEdit()
+        try await waitForResults(viewModel)
+        let record = try #require(viewModel.edit.autoEdit)
+        #expect(record.ranSteps.contains(.speech))
+        #expect(record.removedSuggestions.count == 2, "The two clear pauses")
+    }
+
     @Test func eachStepTurnsOffAloneAndKeepsTheCreatorsOwn() async throws {
         let viewModel = await makeScenario().viewModel
         let own = PhraseZoom(span: TimeSpan(start: 40, end: 42), strength: .strong)

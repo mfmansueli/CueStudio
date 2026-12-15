@@ -4741,7 +4741,7 @@ abrindo o último grupo da barra principal e nos atalhos depois de Clean up; nã
   cortes que existem depois da limpeza da fala, na mesma força; com ele já ligado pelo criador, desligada e "Already on in this video".
   Rodapé: "No music, effects, styles or other cuts are added." O botão **Auto edit** fica fixo embaixo.
   Studio Voice não é etapa (já vem ligado, suave, em todo take); aparar o começo (§61) também não (é escolha à parte do Clean up).
-- **Rodando:** "Listening to the speech…", "Making captions…", "Putting it together…" e **Cancel**. Ouvir não muda nada; tudo o que a passada
+- **Rodando:** "Listening to the speech…", "Making captions…", "Putting it together…" e **Cancel**. Se o Clean up já está ouvindo (aberto e deixado), o Auto edit espera por ele e usa o que ele achar. Ouvir não muda nada; tudo o que a passada
   aplica é **um passo de desfazer** (`EditDocument.beginChange`), e Cancel (ou fechar a folha) enquanto roda deixa a edição como estava (cancelado enquanto ouve, nada fica como ouvido: a próxima escuta ouve a take inteira, palavras inclusive). A folha
   não fecha arrastando enquanto roda.
 - **Depois:** **Before | After** (segmentado) troca a prévia entre a edição sem e com a passada, enquanto ela é o último passo (depois de outra

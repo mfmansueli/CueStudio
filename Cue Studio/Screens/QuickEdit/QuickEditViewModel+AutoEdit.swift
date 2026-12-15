@@ -163,7 +163,11 @@ extension QuickEditViewModel {
 
     private func performAutoEdit(_ session: AutoEditSession) async {
         session.phase = .working(.listening)
-        if session.isOn(.speech) { await clips.analyzeIfNeeded() }
+        if session.isOn(.speech) {
+            // Clean up opened and left may still be listening: its findings are the ones to use, not "Didn't run".
+            await jobs.finished(.cleanUp)
+            await clips.analyzeIfNeeded()
+        }
         guard !Task.isCancelled, autoEdit === session else { return }
         let earlier = edit.autoEdit
         document.beginChange(by: .gesture)
