@@ -1098,7 +1098,9 @@ escolhidas de novo seguem esperando, com seus lembretes (`ShareQueue.keepLater`)
 nada: o toast diz "Already shared on the networks you chose". Fechar o passo (✕ ou puxar para
 baixo) **pausa** a fila: a rede da vez continua a próxima ("Saved · continue anytime") e o card **Continue posting** (`ContinuePostingCard`, 60 pt, 104 pt
 acima do fundo, em Scripts, Takes e na revisão) a traz de volta; o ✕ do card é que manda o resto para depois. Quando é o Cue que tira o sheet (Send, Edit
-first, a última rede), o aviso do iPhone de que o sheet saiu não mexe na fila (`ShareFlow.sheetDismissed`). Retomar uma rede (o card, "POST TO {REDE}
+first, a última rede), o aviso do iPhone de que o sheet saiu não mexe na fila (`ShareFlow.sheetDismissed`). A rede cujo app recebeu o vídeo fica guardada na fila
+até "Posted on {rede}?" ser respondido (`ShareQueue.handedOff`; Not yet, ✕ e Post later a soltam): se o iOS encerrou o Cue nesse meio-tempo,
+retomar a fila traz a pergunta, não o Send. Retomar uma rede (o card, "POST TO {REDE}
 LATER", o lembrete) a põe na frente das que ainda esperam (`ShareQueue.resume`); "POST TO {REDE} LATER" abre essa rede, mesmo com a fila pausada em outra. Fotos negado na cópia da fila: Ready mostra o cartão do Fotos (o mesmo do
 Save). **Try again** depois de uma falha ao começar a fila recomeça a fila, não só a exportação. Falta a linha "Cover frame 0:03" (o app não escolhe capa).
 Apagar o take de vez leva a fila dele junto (sem card nem lembrete de um vídeo que não existe). Sem exportações grátis, "Share to n networks" abre "Your

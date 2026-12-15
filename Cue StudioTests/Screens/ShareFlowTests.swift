@@ -545,6 +545,28 @@ struct ShareFlowTests {
         #expect(scenario.sharing.postText[.reels] == false)
     }
 
+    /// iOS ended Cue while the creator was posting in TikTok: back in Cue, Continue asks "Posted on TikTok?" rather than offering Send again,
+    /// and only once it is answered does the step come back.
+    @Test func aHandOffSurvivesARelaunch() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        try await startedWithThree(scenario)
+        await scenario.flow.send(to: .tiktok)
+        let operation = try #require(scenario.queues.queue(forTake: scenario.take.id)?.operationID)
+        let share = ActivityShare(operationID: operation, url: URL(filePath: "/tmp/x.mov"), destination: .tiktok)
+        scenario.review.activityFinished(.completed(activityType: "com.zhiliaoapp.musically.share"), for: share)
+        await Wait.until { scenario.flow.step == .confirm(.tiktok) }
+
+        let relaunched = relaunch(scenario)
+        await relaunched.resume()
+        #expect(relaunched.step == .confirm(.tiktok))
+        relaunched.notYet(.tiktok)
+        #expect(relaunched.step == .step(.tiktok))
+        let again = relaunch(scenario)
+        await again.resume()
+        #expect(again.step == .step(.tiktok), "answered: Send again")
+    }
+
     /// Back to a video half posted: the networks open with the ones still waiting ticked (left for later, or paused), not the script's
     /// network that is already live.
     @Test func theNetworksOpenWithTheOnesStillWaitingTicked() async throws {

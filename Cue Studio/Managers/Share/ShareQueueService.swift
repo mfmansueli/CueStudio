@@ -68,6 +68,8 @@ final class ShareQueueService {
 
     func markPosted(takeID: UUID, network: ShareDestination) { change(takeID) { $0.markPosted(network) } }
 
+    func handOff(takeID: UUID, network: ShareDestination?) { change(takeID) { $0.handOff(network) } }
+
     func postLater(takeID: UUID, network: ShareDestination) { change(takeID) { $0.postLater(network) } }
 
     func moveRestToLater(takeID: UUID) { change(takeID) { $0.moveRestToLater() } }

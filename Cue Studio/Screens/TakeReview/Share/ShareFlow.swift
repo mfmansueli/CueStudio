@@ -196,6 +196,8 @@ final class ShareFlow {
     private func handoffEnded(for network: ShareDestination, result: ShareHandoffResult) -> Bool {
         guard let queue, queue.current?.network == network else { return false }
         if result != .handedOff { handing = nil }
+        // Saved with the queue: if iOS ends Cue while the creator is in the app, Continue asks again rather than offering Send.
+        if result == .handedOff { queues.handOff(takeID: queue.takeID, network: network) }
         Task { @MainActor in
             try? await Task.sleep(for: settle)
             switch result {
@@ -226,6 +228,7 @@ final class ShareFlow {
     /// "Not yet": back to its step, where it can be sent again or left for later.
     func notYet(_ network: ShareDestination) {
         handing = nil
+        queues.handOff(takeID: review.takeID, network: nil)
         step = .step(network)
     }
 
@@ -240,7 +243,8 @@ final class ShareFlow {
     /// once "Ready to travel" closes, on Scripts and Takes, and in the notification a day later).
     func close() {
         handing = nil
-        guard queue != nil else { step = nil; return }
+        guard let queue else { step = nil; return }
+        if queue.handedOff != nil { queues.handOff(takeID: queue.takeID, network: nil) }
         step = nil
         toast.show(String(localized: "Saved · continue anytime"))
     }
@@ -285,8 +289,13 @@ final class ShareFlow {
         await review.render(continuing: queue.operationID)
         guard case .readyToTravel(let rendered)? = review.celebration else { return }
         video = rendered
-        step = .step(target)
         caption = review.postCaption
+        // Its app took the video and the question was never answered (iOS ended Cue meanwhile): the question comes back, not Send.
+        if queue.handedOff == target {
+            step = .confirm(target)
+            return
+        }
+        step = .step(target)
         copy()
     }
 }
