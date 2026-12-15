@@ -494,6 +494,30 @@ struct ShareFlowTests {
         #expect(scenario.milestones.shares == 0)
     }
 
+    /// Share again with only the network already live: nothing is made or opened, the network left for later still waits, and Cue says why.
+    @Test func sharingAgainOnlyWhereItIsLiveKeepsWhatWaitsAndSaysSo() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        scenario.flow.openPicker(with: try #require(await rendered(scenario)))
+        scenario.flow.toggle(.reels)
+        scenario.flow.alsoSavesToPhotos = true
+        await scenario.flow.start()
+        scenario.flow.finishExplainer()
+        scenario.flow.confirmLive(.tiktok)
+        scenario.flow.postLater(.reels)
+        scenario.finished.networks = nil
+        let saved = scenario.photos.savedURLs.count
+
+        scenario.flow.openPicker(with: try #require(await rendered(scenario)))
+        scenario.flow.toggle(.reels)
+        #expect(scenario.flow.picked == [.tiktok])
+        await scenario.flow.start()
+        #expect(scenario.queues.later(forTake: scenario.take.id).map(\.network) == [.reels])
+        #expect(scenario.flow.step == nil && scenario.finished.networks == nil)
+        #expect(scenario.toast.message == "Already shared on the networks you chose")
+        #expect(scenario.photos.savedURLs.count == saved, "no second copy in Photos")
+    }
+
     /// ✕ on a step pauses: the network stays next, so the Continue posting card (it needs one pending) brings the queue back.
     @Test func closingPausesTheQueueAndTheCardBringsItBack() async throws {
         let scenario = makeScenario()

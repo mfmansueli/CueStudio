@@ -75,8 +75,9 @@ final class ShareFlow {
 
     var canStart: Bool { !picked.isEmpty && !isStarting }
 
-    /// The explanation's networks: only those left to post. A network already live isn't explained again, nor started with.
-    var explainerNetworks: [ShareDestination] { queue?.items.filter { $0.state != .posted }.map(\.network) ?? [] }
+    /// The explanation's networks: only those left to post. A network already live isn't explained again, nor started with, and one still left
+    /// for later from before waits for its own turn.
+    var explainerNetworks: [ShareDestination] { queue?.items.filter { $0.state == .pending }.map(\.network) ?? [] }
 
     func isPicked(_ network: ShareDestination) -> Bool { picked.contains(network) }
 
@@ -123,6 +124,13 @@ final class ShareFlow {
     /// "Share to 3 networks": one export for all of them, then the first one's step (after the explanation, the first times).
     func start() async {
         guard canStart else { return }
+        // Every network picked is already live on this video, and the queue still keeps others for later: nothing would open, so nothing is made
+        // (no second copy in Photos) and Cue says why, instead of "Saved · continue anytime" for a share that never started.
+        if let queue, picked.allSatisfy(queue.posted.contains) {
+            step = nil
+            toast.show(String(localized: "Already shared on the networks you chose"))
+            return
+        }
         isStarting = true
         defer { isStarting = false }
         guard let prepared = await review.prepare(alsoSavingToPhotos: alsoSavesToPhotos, continuing: queue?.operationID) else {

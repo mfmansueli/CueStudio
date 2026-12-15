@@ -66,6 +66,12 @@ nonisolated struct ShareQueue: Codable, Hashable, Identifiable, Sendable {
         for index in items.indices where left.posted.contains(items[index].network) { items[index].state = .posted }
     }
 
+    /// The networks `left` was keeping for later, and not picked again, keep waiting here, after the picked ones: sharing again never drops them
+    /// (nor their reminders, which need the network still waiting).
+    mutating func keepLater(from left: ShareQueue) {
+        items += left.later.filter { waiting in !items.contains { $0.network == waiting.network } }
+    }
+
     /// "POST TO LINKEDIN LATER", or its reminder: that network is the one being posted now, ahead of any other still pending (a paused queue
     /// keeps its networks pending), so the step and the queue agree on which one it is.
     mutating func resume(_ network: ShareDestination) {

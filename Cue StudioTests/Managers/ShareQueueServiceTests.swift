@@ -97,6 +97,25 @@ struct ShareQueueServiceTests {
         #expect(service.queue(forTake: other) == nil, "nothing left to post")
     }
 
+    /// Sharing a video again with networks it is already live on never drops the ones left for later, nor their reminders.
+    @Test func beginAgainKeepsTheNetworksLeftForLater() {
+        let (service, defaults) = make()
+        defer { defaults.tearDown() }
+        let take = UUID()
+        service.begin(takeID: take, operationID: UUID(), title: "A", networks: [.tiktok, .reels, .shorts])
+        service.markPosted(takeID: take, network: .tiktok)
+        service.postLater(takeID: take, network: .reels)
+        service.postLater(takeID: take, network: .shorts)
+        service.begin(takeID: take, operationID: UUID(), title: "A", networks: [.tiktok])
+        #expect(service.queue(forTake: take)?.posted == [.tiktok])
+        #expect(service.later(forTake: take).map(\.network) == [.reels, .shorts])
+
+        service.begin(takeID: take, operationID: UUID(), title: "A", networks: [.tiktok, .shorts])
+        let queue = service.queue(forTake: take)
+        #expect(queue?.current?.network == .shorts, "picked again: its turn now")
+        #expect(service.later(forTake: take).map(\.network) == [.reels], "not picked: still waits")
+    }
+
     @Test func aQueueGoesWhenEveryNetworkIsPosted() {
         let (service, defaults) = make()
         defer { defaults.tearDown() }

@@ -1092,7 +1092,9 @@ segundo plano quando o Instagram pede "Allow Paste", não consegue escrever o te
 share sheet, tap Instagram"; na extensão dele, Reel), onde o **Colar** da legenda traz o texto (medido no iPhone 15 Pro); o hand-off direto fica para o vídeo
 sem texto; o "#ad" de um vídeo com marca não é escrito por cima do texto da fila.
 Cada passo tem a altura do próprio conteúdo. Uma fila que recomeça para o mesmo vídeo (o **Edit first** de uma rede, depois Share de novo) segue
-com a nova exportação e as redes já postadas continuam postadas, nunca oferecidas de novo (`ShareQueue.keepPosted`). Fechar o passo (✕ ou puxar para
+com a nova exportação e as redes já postadas continuam postadas, nunca oferecidas de novo (`ShareQueue.keepPosted`); as deixadas para depois e não
+escolhidas de novo seguem esperando, com seus lembretes (`ShareQueue.keepLater`). Escolher só redes em que o vídeo já está no ar não exporta nem abre
+nada: o toast diz "Already shared on the networks you chose". Fechar o passo (✕ ou puxar para
 baixo) **pausa** a fila: a rede da vez continua a próxima ("Saved · continue anytime") e o card **Continue posting** (`ContinuePostingCard`, 60 pt, 104 pt
 acima do fundo, em Scripts, Takes e na revisão) a traz de volta; o ✕ do card é que manda o resto para depois. Quando é o Cue que tira o sheet (Send, Edit
 first, a última rede), o aviso do iPhone de que o sheet saiu não mexe na fila (`ShareFlow.sheetDismissed`). Retomar uma rede (o card, "POST TO {REDE}
