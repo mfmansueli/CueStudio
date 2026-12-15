@@ -581,11 +581,11 @@ final class TakeReviewViewModel {
     /// Exporting `edit` now (by `action`, carrying on `operationID`) costs no free export, read before any work: this very video (the take, the
     /// edit, the settings) already left Cue, or it is the queue's own export of an edit made inside a queue that already counted. Not "the
     /// take": another edit of an exported take is another video (owner, 06/11/2026: correcting a video costs an export). An edit whose
-    /// captions are still to be made can't have left (they would be in the take).
+    /// captions are still to be made is read as it is now: one that went out with none made (no speech, a language the iPhone can't
+    /// caption) is that very video; if lines are made this time, it is another video, and `prepareOperation` asks for Pro after listening.
     private func costsNothing(_ take: Take, edit: TakeEdit?, burnsInCaptions: Bool, action: ExportAction, continuing operationID: UUID?) -> Bool {
         if inheritedCount(for: take, action: action, continuing: operationID) != nil { return true }
-        let (prepared, needsCaptions) = baseEditForExport(take, edit: edit, burnsInCaptions: burnsInCaptions)
-        guard !needsCaptions else { return false }
+        let prepared = baseEditForExport(take, edit: edit, burnsInCaptions: burnsInCaptions).edit
         let options = exportOptions(for: take, edit: prepared, burnsInCaptions: burnsInCaptions)
         return ledger.isCounted(fingerprint: ExportFingerprint.make(takeID: take.id, source: takes.videoURL(for: take), options: options))
     }
