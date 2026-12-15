@@ -4676,7 +4676,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ braucht auf beiden Seiten eines Schnitts mehr Video, um sichtbar zu sein"
+            "value" : "%@ braucht vor und nach dem Schnitt mehr Video, um sichtbar zu sein"
           }
         },
         "es" : {
@@ -4694,19 +4694,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ a besoin de plus de vidéo de chaque côté d’une coupe pour être visible"
+            "value" : "%@ demande plus de vidéo avant et après la coupe pour apparaître"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ a besoin de plus de vidéo de chaque côté d’une coupe pour être visible"
+            "value" : "%@ demande plus de vidéo avant et après la coupe pour apparaître"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ दिखने के लिए कट के दोनों ओर और वीडियो चाहिए"
+            "value" : "%@ दिखाने के लिए कट के दोनों ओर और वीडियो चाहिए"
           }
         },
         "id" : {
@@ -4718,7 +4718,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ha bisogno di più video su entrambi i lati di un taglio per essere visibile"
+            "value" : "%@ richiede più video prima e dopo il taglio per vedersi"
           }
         },
         "ja" : {
@@ -4742,7 +4742,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ heeft aan beide kanten van een knip meer video nodig om zichtbaar te zijn"
+            "value" : "%@ heeft voor en na de knip meer video nodig om zichtbaar te zijn"
           }
         },
         "pt" : {
@@ -4772,7 +4772,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ görünmesi için kesmenin iki yanında daha fazla video gerekiyor"
+            "value" : "%@ geçişi için kesmenin iki yanında daha fazla video gerekiyor"
           }
         },
         "vi" : {
@@ -10755,9 +10755,21 @@
           }
         },
         "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld टेक वापस आ गए · टेक में"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld टेक वापस आ गया · टेक में"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld टेक वापस आ गए · टेक में"
+                }
+              }
+            }
           }
         },
         "id" : {
@@ -44440,7 +44452,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld. klip eklendi"
+            "value" : "Klip %lld eklendi"
           }
         },
         "vi" : {
@@ -159804,7 +159816,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Speicher voll · Der Take kommt zurück, sobald Platz ist"
+            "value" : "Speicher voll · Der Take kommt zurück, sobald wieder Platz ist"
           }
         },
         "es" : {
@@ -159846,7 +159858,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spazio esaurito · La ripresa tornerà quando ci sarà spazio"
+            "value" : "Spazio esaurito · La ripresa tornerà quando ci sarà posto"
           }
         },
         "ja" : {
@@ -159912,13 +159924,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "存储空间已满 · 有空间后镜头会回来"
+            "value" : "存储空间已满 · 有空间后会找回这个镜头"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "儲存空間已滿 · 有空間後鏡頭會回來"
+            "value" : "儲存空間已滿 · 有空間後會找回這個鏡頭"
           }
         }
       }
