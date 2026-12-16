@@ -1529,8 +1529,8 @@ borda de baixo do card do vídeo: pílula escura (`Palette.Takes.durationBadge`,
 na tela cheia (logo acima do aviso); tocar nela faz o mesmo que o botão (VoiceOver: "Full screen" / "Exit full screen"). Some com um painel aberto e
 gravando narração; o aviso de trabalho e o de Pouca Energia ficam acima dela.
 
-**"+" sempre à mão** (dono, 16/12/2026, como no Edits do Instagram; `TimelineAddView`): um quadrado branco de 32 pt com "+" preto, por cima da faixa
-do vídeo, parado a 14 pt da borda direita em qualquer momento do vídeo; quando o fim do último clipe aparece, ele fica 14 pt depois dele. Um toque abre o
+**"+" sempre à mão** (dono, 16/12/2026, como no Edits do Instagram; `TimelineAddView`): um quadrado branco de 28 pt com "+" preto, por cima dos
+quadros do vídeo e no meio deles (nunca sobre a onda do som), com 44 pt de toque, parado a 14 pt da borda direita em qualquer momento do vídeo; quando o fim do último clipe aparece, ele fica 14 pt depois dele. Um toque abre o
 menu do sistema (`TimelineAddSource`), e o que vier entra em sequência, entre dois clipes, no corte mais perto da agulha (§48):
 - **Camera**: o gravador do próprio Cue por cima do editor (`RecorderForEdit`, `PrompterViewModel+ForEdit`), com o roteiro do vídeo no teleprompter e no
   formato da take editada (quadro, resolução e quadros por segundo, só nesta sessão). Sem Selfie | Studio, rede, recomendação, última take nem aviso de
@@ -2295,8 +2295,8 @@ O dono revisou no iPhone, tela a tela, o primeiro voo, o Pro e Your universe. On
 
 O editor trata cada gravação de uma montagem (o take, outros takes, vídeos do Fotos) como a dona do que foi achado ou escolhido nela. Progresso e
 auditoria: `reports/editor-award-checklist.md`.
-- **Outra take na montagem:** Media › **In sequence** abre em **Your takes** (as outras takes do criador, a mais nova primeiro; script, número e
-  duração, uma por linha), a terceira opção da origem ao lado de Photos e Your library; tocar uma a põe na sequência, e ela fica escolhida
+- **Outra take na montagem:** Media › **In sequence** abre em **Your takes** (as outras takes do criador, a mais nova primeiro; uma por linha,
+  com a imagem dela como em Takes (`TakeThumbnail`, 54 × 84 pt), o título em até duas linhas, número e duração), a terceira opção da origem ao lado de Photos e Your library; tocar uma a põe na sequência, e ela fica escolhida
   (§48; `addableTakes`, `addClip(from:)`, `AddMediaSheet`). Ela entra com o fundo com que foi gravada (o da gravação na receita dela, no mesmo passo
   de desfazer); uma foto de fundo vira uma cópia na mídia desta edição, que fica se aquela take for apagada.
 - **Narração sobre outra gravação** (`TakeEdit.pin`, `VoiceOverClip.clipAnchor`): um voice-over gravado, ou uma voz do Text to speech, presa ao

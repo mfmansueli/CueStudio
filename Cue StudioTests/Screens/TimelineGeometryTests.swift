@@ -332,6 +332,16 @@ struct TimelineGeometryTests {
         #expect(end.size == CGSize(width: TimelineGeometry.addSize, height: TimelineGeometry.addSize))
     }
 
+    /// Inside the clips' frames, in their middle: centered on the whole track it ran over the waveform, between two bars (owner, 16/12/2026).
+    @Test(arguments: [false, true])
+    func theAddButtonSitsInTheMiddleOfTheFrames(withAPanelOpen: Bool) throws {
+        let geometry = TimelineGeometry(input { $0.panelIsOpen = withAPanelOpen })
+        let clip = try #require(geometry.clips.first)
+        let frames = CGRect(x: clip.frame.minX, y: clip.frame.minY, width: clip.frame.width, height: clip.thumbnailHeight)
+        #expect(geometry.addFrame.midY == frames.midY)
+        #expect(geometry.addFrame.minY >= frames.minY && geometry.addFrame.maxY <= frames.maxY)
+    }
+
     /// Out of the way while something is worked on: with a panel open or a voice-over recording it keeps to the end of the video.
     @Test func theAddButtonKeepsToTheEndWhileAPanelIsOpenOrAVoiceRecords() throws {
         let width: CGFloat = 393

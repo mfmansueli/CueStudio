@@ -5,7 +5,7 @@
 
 import UIKit
 
-/// The timeline's "+": a white square over the end of the video track, always in reach (owner, 16/12/2026, as in Instagram's Edits).
+/// The timeline's "+": a white square over the clips' frames, at the end of the video track, always in reach (owner, 16/12/2026, as in Instagram's Edits).
 /// It stays near the right edge while the video goes on past it and rests after the last clip once that comes into sight
 /// (`TimelineGeometry.addFrame(atOffsetX:viewportWidth:)`). A tap opens the system's menu from it: Camera, Photos, Files, Your takes
 /// (`TimelineAddSource`). This view is the room under the ruler it shows in, moved up and down with the tracks like the gutter; touches
@@ -19,8 +19,8 @@ final class TimelineAddView: UIView {
         clipsToBounds = true
         square.backgroundColor = .white
         square.tintColor = .black
-        square.setImage(UIImage(systemName: "plus", withConfiguration: UIImage.SymbolConfiguration(pointSize: 14, weight: .bold)), for: .normal)
-        square.layer.cornerRadius = 8
+        square.setImage(UIImage(systemName: "plus", withConfiguration: UIImage.SymbolConfiguration(pointSize: 13, weight: .bold)), for: .normal)
+        square.layer.cornerRadius = 7
         // Over a bright clip the white square still stands out.
         square.layer.shadowColor = UIColor.black.cgColor
         square.layer.shadowOpacity = 0.45

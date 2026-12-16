@@ -432,19 +432,27 @@ struct AddMediaSheet: View {
 }
 
 extension AddMediaSheet {
-    /// One of the creator's other takes (Your takes, in the sequence): its script, number and length; a tap adds it as a clip.
+    /// One of the creator's other takes (Your takes, in the sequence): its picture, as in Takes, so it is known at a glance, then its script,
+    /// number and length; a tap adds it as a clip.
     private struct TakeCard: View {
         let take: Take
         let add: () -> Void
 
+        /// Three quarters of the picture in Takes (`TakeVideoRow`), so several takes fit under the cards.
+        private static let picture = CGSize(width: 54, height: 84)
+
         var body: some View {
             Button(action: add) {
                 HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    TakeThumbnail(take: take)
+                        .frame(width: Self.picture.width, height: Self.picture.height)
+                        .clipShape(RoundedRectangle(cornerRadius: Metrics.editorInsetRadius, style: .continuous))
+                    VStack(alignment: .leading, spacing: 4) {
                         Text(take.scriptTitle)
                             .font(.system(.subheadline, weight: .semibold))
                             .foregroundStyle(Palette.ink)
-                            .lineLimit(1)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
                         Text(verbatim: "\(String(localized: "Take \(take.number)")) · \(DurationText.clock(take.duration))")
                             .monoFont(.caption)
                             .foregroundStyle(Palette.ink2)
@@ -455,9 +463,7 @@ extension AddMediaSheet {
                         .foregroundStyle(Palette.ink2)
                         .accessibilityHidden(true)
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 10)
-                .frame(minHeight: Metrics.hitTarget)
+                .padding(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 12))
                 .background(Palette.fill, in: RoundedRectangle(cornerRadius: Metrics.fieldRadius, style: .continuous))
             }
             .buttonStyle(.cuePress)

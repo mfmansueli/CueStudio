@@ -632,7 +632,7 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
     /// The "+" as it shows, where a finger reaches it.
     var addReach: CGRect? {
         guard let place = add.place, !add.isAside else { return nil }
-        return place.offsetBy(dx: 0, dy: -scrollView.contentOffset.y).insetBy(dx: -6, dy: -6)
+        return place.offsetBy(dx: 0, dy: -scrollView.contentOffset.y).insetBy(dx: -8, dy: -8)
     }
 
     /// "+": Camera, Photos, Files, Your takes.

@@ -417,12 +417,23 @@ final class CreatorWorkflowUITests: XCTestCase {
         // The playhead is at the start: the take goes in before the first clip.
         XCTAssertEqual(note.label, "Goes in at 00:00.0, before clip 1", "The sheet doesn't say where the clip goes")
         let take = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'edit.addTake.'")).firstMatch
+        XCTAssertTrue(flow.waits(for: take, "Your takes"))
+        EditorApp.capture(app, "your-takes")
         flow.tap(take, "another take")
         // The demo's music plays from the start: the toast is the short one beside Move music along (the note said where).
         XCTAssertTrue(flow.toastSays("Clip 1 added", timeout: 10), "No word of where the take went")
         let back = app.buttons["edit.toolbar.back"]
         XCTAssertTrue(flow.waits(for: back, "the new clip's tools"), "The new clip isn't picked")
         XCTAssertEqual(back.value as? String, "Clip 1")
+        #if !targetEnvironment(simulator)
+        // It plays from the take that now comes first (the iOS 27 Simulator plays no video composition: `QuickEditPlayer.watch`).
+        let time = app.staticTexts["edit.timeLabel"]
+        let before = time.value as? String
+        app.buttons["edit.playButton"].tap()
+        expectation(for: NSPredicate { _, _ in time.value as? String != before }, evaluatedWith: nil)
+        waitForExpectations(timeout: 15)
+        app.buttons["edit.playButton"].tap()
+        #endif
         flow.backToMainTools()
 
         flow.step("Text › Style all")
