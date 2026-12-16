@@ -65,8 +65,8 @@ final class PlaybackRunsUITests: XCTestCase {
 
     func testPlayRunsWithAPhotoOrVideoPicked() {
         app = EditorApp.open(demo: true)
-        // The demo's B-roll window plays from 4.2 to 8 s.
-        EditorApp.scrub(app, points: 220)
+        // The demo's video in a window plays from 4.2 to 8 s (`SampleEdit.demo`).
+        EditorApp.scrub(app, to: 6)
         let window = app.buttons["edit.mediaHandle"]
         XCTAssertTrue(window.exists(within: 5), "No video in a window at the playhead")
         window.tap()

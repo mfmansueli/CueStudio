@@ -383,7 +383,7 @@ final class CreatorWorkflowUITests: XCTestCase {
         let flow = CreatorWorkflow("react-window", app: app)
 
         flow.step("Scrub into the window and pick it on the preview")
-        flow.scrub()
+        flow.scrub(to: 6)
         flow.tap(app.buttons["edit.mediaHandle"], "the video in a window")
         let back = app.buttons["edit.toolbar.back"]
         XCTAssertTrue(flow.waits(for: back, "the video's tools"))
