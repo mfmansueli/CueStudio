@@ -103,17 +103,18 @@ nonisolated enum CaptionBuilder {
     }
 
     /// Words grouped into lines: a new line after a sentence ends, after a pause, and when a line is
-    /// full. Words that share one time (a recognizer's run of several) are never split and start a new
-    /// line after them; words with times of their own, measured or spread over the speech
-    /// (`TranscriptTimingCheck`), are grouped alike.
+    /// full, which then hands the words that lean on the next one over to the next line. Words that
+    /// share one time (a recognizer's run of several) are never split and start a new line after them;
+    /// words with times of their own, measured or spread over the speech (`TranscriptTimingCheck`), are
+    /// grouped alike.
     static func group(_ words: [CaptionWord]) -> [CaptionCue] {
         let words = words.filter { !$0.text.isEmpty }
         var cues: [CaptionCue] = []
         var current: [CaptionWord] = []
-        func flush() {
+        func flush(handingOver count: Int = 0) {
             guard !current.isEmpty else { return }
-            cues.append(CaptionCue(words: current))
-            current = []
+            cues.append(CaptionCue(words: Array(current.dropLast(count))))
+            current = Array(current.suffix(count))
         }
         for (index, word) in words.enumerated() {
             if let last = current.last, last.isEstimated, !sharesTime(last, word), index >= 2, sharesTime(words[index - 2], last) { flush() }
@@ -125,10 +126,26 @@ nonisolated enum CaptionBuilder {
                 ? CaptionText.length(texts) >= maximumUnspacedCharacters
                 : current.count >= maximumWords || CaptionText.length(texts) >= maximumCharacters
             let splitsRun = index + 1 < words.count && sharesTime(words[index + 1], word)
-            if !splitsRun, isFull || endsSentence(word.text) { flush() }
+            guard !splitsRun else { continue }
+            if endsSentence(word.text) {
+                flush()
+            } else if isFull {
+                flush(handingOver: index + 1 < words.count ? leaningTail(of: current, before: words[index + 1]) : 0)
+            }
         }
         flush()
         return cues
+    }
+
+    /// How many words at the end of a full line lean on `next` ("of the", « de um ») and go with it, as in the editor's formats
+    /// (`CaptionBlocking.leansOnNext`): two words stay at least, words of one time are never split, and a pause before `next` keeps
+    /// them where they were said.
+    private static func leaningTail(of line: [CaptionWord], before next: CaptionWord) -> Int {
+        guard let last = line.last, next.start - last.end <= pauseBreak else { return 0 }
+        let tail = line.reversed().prefix { CaptionBlocking.leansOnNext($0.text) }.count
+        let kept = line.count - tail
+        guard tail > 0, kept >= 2, !sharesTime(line[kept - 1], line[kept]) else { return 0 }
+        return tail
     }
 
     private static func sharesTime(_ a: CaptionWord, _ b: CaptionWord) -> Bool {

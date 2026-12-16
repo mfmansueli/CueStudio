@@ -2891,7 +2891,8 @@ Prévia e exportação passam pelo mesmo compositor (`CueVideoCompositor`), ent�
   abaixo de 0,85. Os idiomas comparados guardam o lugar entre os cinco que o sistema reserva (`SpeechLocaleReservation`).
   Medido com vozes de pessoas (FLEURS) num iPhone 15 Pro: 55 de 55 achados nos 11 idiomas que ele julga.
 - **Linhas:** palavras com horários redistribuídos (o reconhecedor errou os horários) formam linhas como as medidas, nunca uma palavra
-  por linha.
+  por linha. Uma linha cheia passa para a seguinte as palavras que se apoiam nela ("um copo | de água"), como os formatos do §49: são as linhas
+  que um vídeo nunca editado leva na exportação (`CaptionBuilderTests/aFullLineNeverEndsOnAWordThatLeansOnTheNext`).
 - **Horários:** o trecho falado é lido contra o ruído da própria sala (12 dB acima dele, nunca um chiado de −40 dBFS tomado por
   fala), e nenhuma palavra começa no silêncio antes da voz (o coreano esticava a primeira palavra até 0,00 s, até 2,4 s antes de
   alguém falar). Uma última frase espremida num instante (mais de 8 palavras por segundo, com a voz seguindo mais de 1 s depois dela)
