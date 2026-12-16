@@ -23,15 +23,15 @@ extension PrompterViewModel {
     }
 
     /// 04 · F3: a stop that leaves two takes or more in the take's video (its script, the network it was recorded for) and no ★ opens
-    /// "Pick your best take" first, unless the script is being recorded in parts (`TakeContinuation`); a single take (or a freestyle one,
+    /// "Pick your best take" first, unless the script is being recorded in parts (`TakeParts`); a single take (or a freestyle one,
     /// which has no siblings) goes straight to its review.
     func shouldPickBest(after take: Take) -> Bool {
         guard !take.isFreestyle else { return false }
         let siblings = takes.takes(in: take.videoKey)
         guard siblings.count > 1, !siblings.contains(where: \.isBest) else { return false }
         // Parts of one video aren't versions to choose from; ✦ on the review still compares them.
-        guard TakeContinuation.isEnabled, TakeContinuation.pickWaitsForWholeTakes, let script else { return true }
-        return !TakeContinuation(takes: siblings, script: script).isInParts
+        guard TakeContinuation.pickWaitsForWholeTakes else { return true }
+        return !takes.parts(of: take, script: script).isInParts
     }
 
     /// The video this session's takes join: the script's takes for the network this session records for (`platform`, which every new

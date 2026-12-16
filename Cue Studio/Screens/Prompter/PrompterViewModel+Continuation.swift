@@ -5,7 +5,7 @@
 
 import Foundation
 
-/// Where the text waits before a take (`TakeContinuation`: the next take goes on where the last one stopped), and where in the script each take
+/// Where the text waits before a take (`TakeParts.next`: the next take goes on where the last one stopped), and where in the script each take
 /// starts and stops (`TakeReading`): places in the text, never scroll offsets.
 extension PrompterViewModel {
     // MARK: - Where the next take starts
@@ -22,7 +22,7 @@ extension PrompterViewModel {
         let take = reviewingTake
         await leaveReview {
             if TakeContinuation.isEnabled, let take, let script, take.scriptID == script.id, let words = currentWords(),
-               let start = TakeContinuation.start(of: take, in: script) {
+               let start = TakeParts.start(of: take, in: script) {
                 putText(at: words.word(at: start), of: words)
                 placedText = .retake(take: take.number)
                 textWasMoved = false
@@ -30,21 +30,23 @@ extension PrompterViewModel {
                 putTextAtTheTop()
             }
             isRetake = true
+            retakenPart = take?.part
         }
     }
 
-    /// The text where the next take starts (`TakeContinuation`): opening the recorder, coming back from a review, entering Selfie for the first
+    /// The text where the next take starts (`TakeParts.next`): opening the recorder, coming back from a review, entering Selfie for the first
     /// time. Studio and the first flight's practice record nothing, so they start at the top.
     func putTextWhereTheTakesStopped() {
-        guard TakeContinuation.isEnabled, mode == .selfie, !isPractice, let script, let video = recordingVideo,
-              let next = TakeContinuation(takes: takes.takes(in: video), script: script).next, let words = currentWords() else {
+        guard mode == .selfie, !isPractice, let script, let row = recordingVideo, let newest = takes.newestTakeWithPart(in: row),
+              let next = takes.parts(of: newest, script: script).next, let before = next.takeBefore, let words = currentWords() else {
             putTextAtTheTop()
             return
         }
-        putText(at: words.word(at: next.place), of: words)
-        placedText = .after(take: next.takeNumber)
+        putText(at: words.word(at: next.start), of: words)
+        placedText = .after(take: before)
         textWasMoved = false
         isRetake = false
+        retakenPart = nil
     }
 
     /// The text at its top, for a script with nothing to go on from.
@@ -53,6 +55,7 @@ extension PrompterViewModel {
         placedText = nil
         textWasMoved = false
         isRetake = false
+        retakenPart = nil
     }
 
     /// A take came or went (a deleted one's Undo) or another network was chosen while the text waits where Cue put it: the next take may start
@@ -185,14 +188,23 @@ extension PrompterViewModel {
 
     /// The camera started recording: the take starts at the word on the line. At the text's end `play` goes back to the top first.
     func noteTakeStart() {
+        takePart = partBeingRecorded
         guard let words = currentWords() else {
             takeReading = nil
             return
         }
         let start = goesBackToTheTop ? .top : placeBeingRead ?? .top
         let word = words.word(at: start)
-        takeReading = TakeReading(start: start, end: start, followedVoice: followsSpeech, startsOver: word == 0 && !isRetake && !recordsForEdit)
+        takeReading = TakeReading(start: start, end: start, followedVoice: followsSpeech)
         takeIsAPart = TakeContinuation.isEnabled && word > ScriptSentences.imprecision
+    }
+
+    /// The video the take joins. With a script: the one being retaken or edited, else the last one recorded of this script for this network,
+    /// else a new one. Without: a Retake's is the same part again, and any other take a video of its own.
+    private var partBeingRecorded: TakePart {
+        if let retakenPart { return retakenPart }
+        guard let row = recordingVideo else { return TakePart(video: UUID(), number: 1) }
+        return takes.take(id: editedTakeID)?.part ?? takes.newestTakeWithPart(in: row)?.part ?? TakePart(video: UUID())
     }
 
     /// The take stopped, however it did: where it got to. Asked before anything moves the text or lets go of recognition.

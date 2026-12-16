@@ -121,10 +121,12 @@ final class TakeLibraryService {
     /// - Parameter platform: the network the recording was made for (the recorder's, which the creator may have changed for this session);
     ///   nil takes the script's (a freestyle take then has none). It decides which video the take joins (`TakeVideoKey`).
     /// - Parameter reading: what of the script it read, written with the take, so there is never a place to go on from without its video.
+    /// - Parameter part: the video it belongs to, as decided when its recording started.
     @discardableResult
     func addTake(
         fileAt url: URL, duration: TimeInterval, script: Script?, camera: CameraSettings, background: BackgroundEffect? = nil,
-        delivered: (resolution: VideoResolution?, frameRate: FrameRate?) = (nil, nil), platform: Platform? = nil, reading: TakeReading? = nil
+        delivered: (resolution: VideoResolution?, frameRate: FrameRate?) = (nil, nil), platform: Platform? = nil, reading: TakeReading? = nil,
+        part: TakePart? = nil
     ) throws -> Take {
         let platform = platform ?? script?.platform
         let fileName = try repository.storeVideo(from: url)
@@ -143,6 +145,7 @@ final class TakeLibraryService {
         )
         take.scriptReference = script
         take.reading = script == nil ? nil : reading
+        take.part = part
         if let background, background.isActive {
             var edit = TakeEdit(sourceDuration: duration, aspect: camera.aspect)
             edit.setBackground(background, for: nil)
@@ -160,7 +163,7 @@ final class TakeLibraryService {
                 TakeRecoveryNote(
                     scriptID: script?.id, scriptVersion: script?.version, platform: platform, aspect: camera.aspect,
                     resolution: delivered.resolution ?? camera.resolution, frameRate: delivered.frameRate ?? camera.frameRate,
-                    background: background?.isActive == true ? background : nil, reading: take.reading
+                    background: background?.isActive == true ? background : nil, reading: take.reading, part: part
                 ).write(for: url)
             } catch {
                 logger.error("Could not put the unsaved take's video back: \(error.localizedDescription)")

@@ -24,7 +24,9 @@ struct PrompterTakeReadingTests {
         await recorder.read(viewModel, until: "Segunda parte")
         await viewModel.stopRecording()
         let reading = try reading(recorder)
-        #expect(reading.start == .top && reading.startsOver && reading.followedVoice)
+        #expect(reading.start == .top && reading.followedVoice)
+        let part = try #require(recorder.repository.takes.first?.part)
+        #expect(part.number == nil, "its words say which part it is")
         #expect(recorder.words(at: reading.end) == "segunda parte o")
         #expect(recorder.repository.takes.first?.reading == reading, "in the same write as the take")
         await viewModel.disappear()
@@ -114,7 +116,7 @@ struct PrompterTakeReadingTests {
         recorder.scroll(viewModel, until: "caderno azul")
         await viewModel.stopRecording()
         let reading = try reading(recorder)
-        #expect(!reading.followedVoice && reading.startsOver)
+        #expect(!reading.followedVoice)
         #expect(reading.end == ContinuationData.place("caderno azul", in: ContinuationData.script()))
         // To the end: the last line waits on the guide, and nothing scrolls past it.
         await viewModel.retake()
@@ -137,13 +139,21 @@ struct PrompterTakeReadingTests {
         await viewModel.disappear()
     }
 
-    @Test func aFreestyleTakeReadsNothing() async {
+    /// Without a script nothing says what goes with what: each take is a video of its own, as it always was.
+    @Test func aFreestyleTakeReadsNothing() async throws {
         let recorder = ContinuationRecorder()
         defer { recorder.tearDown() }
         let viewModel = await recorder.open(PrompterLaunch(scriptID: nil, mode: .selfie))
         await viewModel.recordButtonTapped()
         await viewModel.stopRecording()
-        #expect(recorder.takes.takes.count == 1 && recorder.takes.takes.first?.reading == nil)
+        await viewModel.recordNextTake()
+        await viewModel.recordButtonTapped()
+        await viewModel.stopRecording()
+        let takes = recorder.takes.takes
+        #expect(takes.count == 2 && takes.allSatisfy { $0.reading == nil && $0.part?.number == 1 })
+        #expect(Set(takes.compactMap(\.part?.video)).count == 2)
+        let last = try #require(takes.first)
+        #expect(recorder.takes.parts(of: last, script: nil).parts.map(\.take) == [last])
         await viewModel.disappear()
     }
 
@@ -166,6 +176,7 @@ struct PrompterTakeReadingTests {
         // Lost mid-way (a crash), it says where it started and nothing more.
         let lost = try #require(TakeRecoveryNote.read(for: file)?.reading)
         #expect(lost.start == .top && lost.end == .top)
+        let part = try #require(TakeRecoveryNote.read(for: file)?.part)
         await recorder.read(viewModel, until: "Segunda parte")
         recorder.repository.failsToSave = true
         await viewModel.stopRecording()
@@ -180,6 +191,7 @@ struct PrompterTakeReadingTests {
             inspect: { _ in .recover(duration: 20) }, script: { _ in script }
         )
         let take = try #require(recorder.takes.takes.first)
+        #expect(take.part == part, "still of its video")
         if editedSince {
             #expect(take.reading == nil, "its places are in a text that isn't there any more")
         } else {

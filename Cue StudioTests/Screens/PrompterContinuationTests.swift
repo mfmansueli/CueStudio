@@ -20,7 +20,7 @@ struct PrompterContinuationTests {
         self.script = script
         twoParts = [
             ContinuationData.take(2, of: script, from: "Segunda parte", until: "Terceira parte"),
-            ContinuationData.take(1, of: script, until: "Segunda parte", startsOver: true),
+            ContinuationData.take(1, of: script, until: "Segunda parte"),
         ]
     }
 
@@ -60,14 +60,15 @@ struct PrompterContinuationTests {
         #expect(viewModel.placedText == nil, "the line goes once the text moves")
         await viewModel.stopRecording()
         let reading = try #require(recorder.takes.takes.first?.reading)
-        #expect(recorder.words(at: reading.start) == "segunda parte o" && !reading.startsOver)
+        #expect(recorder.words(at: reading.start) == "segunda parte o")
+        #expect(Set(recorder.takes.takes.map(\.part)).count == 1, "one video")
         #expect(recorder.words(at: reading.end) == "terceira parte a")
         #expect(!viewModel.reviewStartsWithPick, "parts aren't versions to choose from")
         await viewModel.disappear()
     }
 
-    @Test func wholeTakesStillOfferTheBestOne() async {
-        let recorder = recorder(takes: [ContinuationData.take(1, of: script, until: nil, startsOver: true)])
+    @Test func wholeTakesStillOfferTheBestOne() async throws {
+        let recorder = recorder(takes: [ContinuationData.take(1, of: script, until: nil)])
         defer { recorder.tearDown() }
         let viewModel = await recorder.open()
         recorder.layOut(viewModel)
@@ -76,6 +77,8 @@ struct PrompterContinuationTests {
         await recorder.read(viewModel, until: nil)
         await viewModel.stopRecording()
         #expect(viewModel.reviewStartsWithPick)
+        let video = recorder.takes.parts(of: try #require(recorder.takes.takes.first), script: script)
+        #expect(!video.isInParts && video.parts.map(\.take.number) == [2] && video.missing.isEmpty)
         await viewModel.recordNextTake()
         #expect(viewModel.placedText == nil && viewModel.engine.offset == 0, "versions of the whole script: each one from the top")
         await viewModel.disappear()
@@ -114,7 +117,7 @@ struct PrompterContinuationTests {
         await viewModel.recordButtonTapped()
         await recorder.read(viewModel, until: "Segunda parte")
         await viewModel.stopRecording()
-        #expect(try #require(recorder.takes.takes.first?.reading).startsOver == false)
+        #expect(recorder.takes.takes.first?.part == twoParts[0].part)
         await viewModel.recordNextTake()
         #expect(viewModel.placedText == .after(take: 2), "the second part is already there")
         #expect(waiting(viewModel, in: recorder) == "terceira parte a")
@@ -137,7 +140,8 @@ struct PrompterContinuationTests {
         await viewModel.disappear()
     }
 
-    @Test func retakeOnAVideoInTakesOpensAtTheTopAndStartsOver() async throws {
+    /// The first words again are another try of the first part: the rest of the video stays.
+    @Test func retakeOnAVideoInTakesOpensAtTheTop() async throws {
         let recorder = recorder(takes: twoParts)
         defer { recorder.tearDown() }
         let viewModel = await recorder.open(PrompterLaunch(scriptID: script.id, mode: .selfie, startsAtTheTop: true))
@@ -148,10 +152,12 @@ struct PrompterContinuationTests {
         await viewModel.recordButtonTapped()
         await recorder.read(viewModel, until: "Segunda parte")
         await viewModel.stopRecording()
-        #expect(try #require(recorder.takes.takes.first?.reading).startsOver)
+        let again = try #require(recorder.takes.takes.first)
+        #expect(again.reading?.start == .top && again.part == twoParts[0].part)
+        #expect(recorder.takes.parts(of: again, script: script).parts.map(\.take.number) == [3, 2])
         await viewModel.recordNextTake()
-        #expect(viewModel.placedText == .after(take: 3))
-        #expect(waiting(viewModel, in: recorder) == "segunda parte o", "the takes from before aren't of this run")
+        #expect(viewModel.placedText == .after(take: 2))
+        #expect(waiting(viewModel, in: recorder) == "terceira parte a")
         await viewModel.disappear()
     }
 
@@ -219,7 +225,7 @@ struct PrompterContinuationTests {
         await viewModel.disappear()
     }
 
-    @Test func backToTheTopStartsTheScriptOver() async throws {
+    @Test func backToTheTopIsAnotherTryOfTheFirstPart() async throws {
         let recorder = recorder(takes: twoParts)
         defer { recorder.tearDown() }
         let viewModel = await recorder.open()
@@ -229,8 +235,8 @@ struct PrompterContinuationTests {
         await viewModel.recordButtonTapped()
         await recorder.read(viewModel, until: "Segunda parte")
         await viewModel.stopRecording()
-        let reading = try #require(recorder.takes.takes.first?.reading)
-        #expect(reading.start == .top && reading.startsOver)
+        let again = try #require(recorder.takes.takes.first)
+        #expect(again.reading?.start == .top && again.part == twoParts[0].part)
         await viewModel.disappear()
     }
 
@@ -310,7 +316,7 @@ struct PrompterContinuationTests {
     /// The last line left to read is also where the text ends: it doesn't jump back to the top as a read script does.
     @Test func goingOnFromTheLastLineDoesntStartOver() async throws {
         let short = ContinuationData.script("Um dois três quatro cinco.\n\nSeis sete oito nove dez.", language: nil)
-        let recorder = recorder(short, takes: [ContinuationData.take(1, of: short, until: "Seis sete", startsOver: true)])
+        let recorder = recorder(short, takes: [ContinuationData.take(1, of: short, until: "Seis sete")])
         defer { recorder.tearDown() }
         let viewModel = await recorder.open()
         recorder.layOut(viewModel)
@@ -360,7 +366,7 @@ struct PrompterContinuationTests {
     /// A network's length to reach is the whole video's, never a part's.
     @Test func aPartIsntAskedToBeAsLongAsTheVideo() async {
         let tiktok = TestData.script(text: ContinuationData.portuguese, platform: .tiktok, language: .portugueseBrazil)
-        let recorder = recorder(tiktok, takes: [ContinuationData.take(1, of: tiktok, until: "Segunda parte", startsOver: true)])
+        let recorder = recorder(tiktok, takes: [ContinuationData.take(1, of: tiktok, until: "Segunda parte")])
         defer { recorder.tearDown() }
         let viewModel = await recorder.open()
         recorder.layOut(viewModel)
@@ -392,8 +398,8 @@ struct PrompterContinuationTests {
         await viewModel.disappear()
     }
 
-    /// The recorder over the editor: the next part, and a clip from the top never makes the video start over.
-    @Test func aClipForTheEditNeverStartsTheScriptOver() async throws {
+    /// The recorder over the editor: the next part, and a clip from the top is still of the video being edited.
+    @Test func aClipForTheEditIsOfItsVideo() async throws {
         let recorder = recorder(takes: twoParts)
         defer { recorder.tearDown() }
         let launch = PrompterLaunch(scriptID: script.id, mode: .selfie, platform: script.platform, editedTakeID: twoParts[1].id)
@@ -403,8 +409,8 @@ struct PrompterContinuationTests {
         viewModel.rewind()
         await viewModel.recordButtonTapped()
         await viewModel.stopRecording()
-        let reading = try #require(recorder.takes.takes.first?.reading)
-        #expect(reading.start == .top && !reading.startsOver)
+        let clip = try #require(recorder.takes.takes.first)
+        #expect(clip.reading?.start == .top && clip.part == twoParts[1].part)
         await viewModel.disappear()
     }
 }

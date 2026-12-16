@@ -13,7 +13,7 @@ struct PrompterLaunch: Identifiable, Hashable {
     /// The network the recorder opens on when it was asked for one (a Retake of a video recorded for Reels records for Reels); nil: the
     /// script's, or the creator's default in Freestyle.
     var platform: Platform?
-    /// The whole script again (Retake on a video in Takes), instead of where its takes stopped (`TakeContinuation`).
+    /// The whole script again (Retake on a video in Takes), instead of where its takes stopped (`TakeParts.next`).
     var startsAtTheTop = false
     /// When set, the prompter opens on this take's review instead of the camera.
     var reviewTakeID: UUID?

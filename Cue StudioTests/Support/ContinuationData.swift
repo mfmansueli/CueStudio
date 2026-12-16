@@ -6,8 +6,11 @@
 import Foundation
 @testable import Cue_Studio
 
-/// Scripts and takes for the tests of where the next take starts (`TakeContinuation`).
+/// Scripts and takes for the tests of where the next take starts and which takes play (`TakeParts`).
 enum ContinuationData {
+    /// The video the takes belong to, unless a test says another.
+    static let video = UUID()
+
     /// About 90 seconds in Portuguese, in four parts that are easy to tell apart, each closing with nearly the same sentence: the script the
     /// owner tries the recorder with, on the iPhone too (`TakeContinuationDeviceTests`).
     static let portuguese = """
@@ -44,15 +47,14 @@ enum ContinuationData {
 
     /// A take of `script` that started at the words `start` (nil: the top) and stopped right before the words `stop` (nil: its end).
     static func take(
-        _ number: Int, of script: Script, from start: String? = nil, until stop: String?, heard: Bool = true, startsOver: Bool = false
+        _ number: Int, of script: Script, from start: String? = nil, until stop: String?, heard: Bool = true, video: UUID = video
     ) -> Take {
         var take = TestData.take(scriptID: script.id, number: number, recordedAt: TestData.now.addingTimeInterval(Double(number) * 60))
         take.platform = script.platform
         take.scriptVersion = script.version
         take.scriptReference = script
-        take.reading = TakeReading(
-            start: start.map { place($0, in: script) } ?? .top, end: place(stop, in: script), followedVoice: heard, startsOver: startsOver
-        )
+        take.reading = TakeReading(start: start.map { place($0, in: script) } ?? .top, end: place(stop, in: script), followedVoice: heard)
+        take.part = TakePart(video: video)
         return take
     }
 
@@ -60,6 +62,7 @@ enum ContinuationData {
     static func oldTake(_ number: Int, of script: Script, share: Double) -> Take {
         var take = take(number, of: script, until: nil)
         take.reading = nil
+        take.part = nil
         take.duration = ReadTime.seconds(for: script.text, language: script.language) * share
         return take
     }

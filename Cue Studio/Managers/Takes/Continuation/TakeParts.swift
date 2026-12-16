@@ -1,0 +1,188 @@
+//
+//  TakeParts.swift
+//  Cue Studio
+//
+
+import Foundation
+
+/// A video recorded in parts: its takes in the order of the script, one for each part, whatever the order they were recorded in. Worked out
+/// from where each take was read (`TakeReading`), never from its number, its file or its script's id alone, so a deleted take, its Undo or an
+/// edited script need nothing of their own. The recorder, the review, the script's page, Takes and Quick edit all ask this one rule.
+///
+/// Only a script's takes of one video (`TakePart.video`) are put together. Anything else is one part, the take asked about, and everything
+/// stays as it is for one take: an old or an imported take, one without a script, a video of whole takes, the switch off.
+nonisolated struct TakeParts: Equatable, Sendable {
+    /// One part of the video, in its place.
+    struct Part: Equatable, Identifiable, Sendable {
+        /// The try that stands for the part: the creator's star, else the one that read it to its end, else the newest.
+        let take: Take
+        /// Its other tries, newest first. A take that covers two parts is a try at both.
+        let tries: [Take]
+        /// Why `take` stands among its tries; nil when it is the only one, or when Cue can't say it honestly.
+        let reason: TryReason?
+        /// How many words at its start the part before it says too (a take that stopped inside a sentence, gone on from its start).
+        let repeatedWords: Int
+
+        var id: UUID { take.id }
+    }
+
+    /// Words of the script that no part says.
+    struct Missing: Equatable, Identifiable, Sendable {
+        let start: ScriptPlace
+        /// The first sentence of them, as written.
+        let opening: String
+        /// Where it goes: before the part at this index, or after the last one (`parts.count`).
+        let position: Int
+        /// The number of the take right before it; nil at the script's top.
+        let takeBefore: Int?
+        /// Takes that do say them, though they don't play. Empty: not recorded yet.
+        let heldBy: [Take]
+
+        var id: ScriptPlace { start }
+    }
+
+    /// The video (`TakePart.video`); nil for a take that is a video alone.
+    let video: UUID?
+    /// In the script's order, never empty.
+    let parts: [Part]
+    let missing: [Missing]
+    /// What to record next: the first missing words after the newest take, else the first ones. Nil when nothing is left.
+    let next: Missing?
+    /// Takes of the video with no place in the script as it is now: their words were rewritten, or where they stopped isn't known.
+    let unplaced: [Take]
+
+    /// Two takes or more play: the video has to be put together. A video of whole takes never is.
+    var isInParts: Bool { parts.count > 1 }
+
+    /// - Parameters:
+    ///   - take: any take of the video.
+    ///   - takes: where its other takes are looked for; any order.
+    ///   - script: its script as it is now; nil (deleted) reads the text the newest take read.
+    ///   - isOn: the switch; off, every take is alone.
+    init(of take: Take, among takes: [Take], script: Script?, isOn: Bool = TakeContinuation.isEnabled) {
+        guard isOn, let video = take.part?.video, take.scriptID != nil else {
+            self.init(alone: take, video: nil)
+            return
+        }
+        let key = take.videoKey
+        let row = takes.filter { $0.videoKey == key }.sorted { $0.recordedAt > $1.recordedAt }
+        let own = row.filter { $0.part?.video == video && $0.reading != nil }
+        guard let newest = own.first, let script = script ?? newest.scriptReference else {
+            self.init(alone: take, video: video)
+            return
+        }
+        var places = ScriptTakePlaces(script: script)
+        var placed = own.compactMap { places.place($0) }
+        // Nothing of what was read is left in the script: the order is still the one of the text they read, which nobody goes on reading.
+        var isStillWritten = true
+        if placed.isEmpty, let readText = newest.scriptReference, readText.text != script.text {
+            places = ScriptTakePlaces(script: readText)
+            placed = own.compactMap { places.place($0) }
+            isStillWritten = false
+        }
+        let spans = placed.map(Self.span)
+        let playing = TakeOrder.playing(spans)
+        let isInParts = playing.count > 1
+        // A video of whole takes goes on with its best one, as it always did, and one that has the whole script already has nothing missing.
+        let hasItAll = !isInParts && row.contains { places.isOldWholeTake($0) }
+        let missing = isStillWritten && !hasItAll ? Self.missing(between: playing, placed: placed, in: places.now) : []
+        let open = missing.filter(\.heldBy.isEmpty)
+        let end = places.end(of: newest)?.next ?? 0
+        let next = open.first { places.now.words.word(at: $0.start) >= end - ScriptSentences.imprecision } ?? open.first
+        guard isInParts else {
+            self.init(alone: take, video: video, missing: missing, next: next)
+            return
+        }
+        let known = Set(placed.map(\.take.id))
+        self.init(
+            video: video, parts: Self.parts(playing, spans: spans, placed: placed), missing: missing, next: next,
+            unplaced: own.filter { !known.contains($0.id) }
+        )
+    }
+
+    /// Where `take` started, for its Retake; nil is the top (a take from before takes noted it, or whose place is gone).
+    static func start(of take: Take, in script: Script) -> ScriptPlace? {
+        var places = ScriptTakePlaces(script: script)
+        guard let start = places.start(of: take), start > 0, start < places.now.count else { return nil }
+        return places.now.words.place(ofWord: start)
+    }
+
+    // MARK: - Putting it together
+
+    private init(video: UUID?, parts: [Part], missing: [Missing], next: Missing?, unplaced: [Take]) {
+        self.video = video
+        self.parts = parts
+        self.missing = missing
+        self.next = next
+        self.unplaced = unplaced
+    }
+
+    private init(alone take: Take, video: UUID?, missing: [Missing] = [], next: Missing? = nil) {
+        let part = Part(take: take, tries: [], reason: nil, repeatedWords: 0)
+        self.init(video: video, parts: [part], missing: missing, next: next, unplaced: [])
+    }
+
+    private static func parts(_ playing: [TakeOrder.Span], spans: [TakeOrder.Span], placed: [ScriptTakePlaces.Placed]) -> [Part] {
+        let byID = Dictionary(placed.map { ($0.take.id, $0) }) { first, _ in first }
+        return playing.enumerated().compactMap { index, span in
+            guard let here = byID[span.id] else { return nil }
+            let before = index > 0 ? byID[playing[index - 1].id]?.stopped : nil
+            return part(here, span: span, repeated: max(0, (before ?? 0) - span.start), playing: playing, spans: spans, placed: placed)
+        }
+    }
+
+    private static func span(_ placed: ScriptTakePlaces.Placed) -> TakeOrder.Span {
+        let take = placed.take
+        let star: TakeOrder.Star? = take.isBest ? take.bestMarkedAt.map { .since($0) } ?? .always : nil
+        return TakeOrder.Span(id: take.id, start: placed.start, end: placed.end, recordedAt: take.recordedAt, star: star)
+    }
+
+    private static func part(
+        _ here: ScriptTakePlaces.Placed, span: TakeOrder.Span, repeated: Int, playing: [TakeOrder.Span], spans: [TakeOrder.Span],
+        placed: [ScriptTakePlaces.Placed]
+    ) -> Part {
+        let playingIDs = Set(playing.map(\.id))
+        let tries = zip(spans, placed).filter { other, _ in
+            let shared = other.overlap(with: span)
+            return !playingIDs.contains(other.id) && shared > 0 && playing.allSatisfy { $0.overlap(with: other) <= shared }
+        }
+        let reason: TryReason? = if tries.isEmpty {
+            nil
+        } else if TakeOrder.countsItsStar(span, among: spans) {
+            .picked
+        } else if tries.allSatisfy({ $0.0.recordedAt < span.recordedAt }) {
+            .newest
+        } else if here.take.reading?.followedVoice == true, tries.allSatisfy({ $0.0.recordedAt < span.recordedAt || $0.0.end < span.end }) {
+            .readToTheEnd
+        } else {
+            // A text that only scrolled says nothing of what was said.
+            nil
+        }
+        return Part(take: here.take, tries: tries.map(\.1.take).sorted { $0.recordedAt > $1.recordedAt }, reason: reason, repeatedWords: repeated)
+    }
+
+    /// The stretches no playing take covers: before, between and after them. A word or two is how a take starts, not a gap
+    /// (`ScriptSentences.imprecision`), and the script's end allows for its closing words.
+    private static func missing(
+        between playing: [TakeOrder.Span], placed: [ScriptTakePlaces.Placed], in script: ScriptSentences
+    ) -> [Missing] {
+        guard !playing.isEmpty else { return [] }
+        let numbers = Dictionary(placed.map { ($0.take.id, $0.take.number) }) { first, _ in first }
+        var found: [Missing] = []
+        var word = 0
+        for position in 0...playing.count {
+            let until = position < playing.count ? playing[position].start : script.count
+            let isGap = position < playing.count ? until - word > ScriptSentences.imprecision : !script.reachesTheEnd(word, heard: true)
+            if isGap {
+                let held = placed.filter { min($0.end, until) - max($0.start, word) > ScriptSentences.imprecision }.map(\.take)
+                let place = script.words.place(ofWord: word)
+                let before = position > 0 ? numbers[playing[position - 1].id] : nil
+                found.append(Missing(
+                    start: place, opening: script.opening(at: place), position: position, takeBefore: before, heldBy: held
+                ))
+            }
+            if position < playing.count { word = max(word, playing[position].end) }
+        }
+        return found
+    }
+}

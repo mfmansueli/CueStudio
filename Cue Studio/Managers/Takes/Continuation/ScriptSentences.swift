@@ -20,22 +20,35 @@ nonisolated struct ScriptSentences: Sendable {
     let words: ScriptWords
     /// The first word of each sentence, in order. A paragraph always starts one.
     private let starts: [Int]
+    /// Each paragraph as it is said, its cues left out.
+    private let paragraphs: [String]
 
     var count: Int { words.count }
 
     init(text: String, language: CueLanguage? = nil) {
         let words = ScriptWords(text: text, language: language)
         var starts: [Int] = []
+        var paragraphs: [String] = []
         for (index, paragraph) in CueParser.paragraphs(in: text).enumerated() {
             var character = 0
             let all = words.paragraphStarts[index]..<words.paragraphStarts[index + 1]
-            for sentence in ScriptParagraphs.sentences(of: CueParser.stripCues(paragraph)) {
+            let spoken = CueParser.stripCues(paragraph)
+            paragraphs.append(spoken)
+            for sentence in ScriptParagraphs.sentences(of: spoken) {
                 if let word = all.first(where: { words.place(ofWord: $0).character >= character }), starts.last != word { starts.append(word) }
                 character += sentence.count
             }
         }
         self.words = words
         self.starts = starts
+        self.paragraphs = paragraphs
+    }
+
+    /// What is written from `place` to the end of its sentence.
+    func opening(at place: ScriptPlace) -> String {
+        guard paragraphs.indices.contains(place.paragraph) else { return "" }
+        let rest = String(paragraphs[place.paragraph].dropFirst(place.character))
+        return (ScriptParagraphs.sentences(of: rest).first ?? rest).trimmingCharacters(in: .whitespaces)
     }
 
     /// The sentence that holds `word`.

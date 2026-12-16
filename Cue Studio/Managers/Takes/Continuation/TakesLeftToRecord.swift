@@ -12,6 +12,7 @@ nonisolated struct TakesLeftToRecord {
         let text: String
         let language: CueLanguage?
         let takes: [UUID]
+        let star: UUID?
     }
 
     private var last: (asked: Asked, answer: Bool)?
@@ -19,11 +20,11 @@ nonisolated struct TakesLeftToRecord {
     /// - Parameters:
     ///   - takes: all of the script's takes, newest first; the ones recorded for its network count, which is the one its page records for.
     mutating func answer(for script: Script, takes: [Take]) -> Bool {
-        guard TakeContinuation.isEnabled, takes.contains(where: { $0.reading != nil }) else { return false }
-        let video = TakeVideoKey.script(script.id, script.platform).takes(in: takes)
-        let asked = Asked(text: script.text, language: script.language, takes: video.map(\.id))
+        let row = TakeVideoKey.script(script.id, script.platform).takes(in: takes)
+        guard let newest = row.first(where: { $0.part != nil }) else { return false }
+        let asked = Asked(text: script.text, language: script.language, takes: row.map(\.id), star: row.first(where: \.isBest)?.id)
         if let last, last.asked == asked { return last.answer }
-        let answer = TakeContinuation(takes: video, script: script).next != nil
+        let answer = TakeParts(of: newest, among: row, script: script).next != nil
         last = (asked, answer)
         return answer
     }

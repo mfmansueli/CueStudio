@@ -696,20 +696,24 @@ texto é um só nos dois modos: o que o Selfie muda, o Studio lê, e vice-versa;
 (`guidePosition`) e a contagem do Studio. Câmera, qualidade, microfone e a recomendação da plataforma são só da sessão; "Back to my setup" volta ao que
 estava ao abrir. A prática do onboarding não grava nada. Barra e controles: §22.
 
-**A próxima take continua de onde a última parou** (16/12/2026, pedido do dono; `TakeContinuation`): quem grava um roteiro em partes reencontra o texto no
+**A próxima take continua de onde a última parou** (16/12/2026, pedido do dono; `TakeParts.next`): quem grava um roteiro em partes reencontra o texto no
 começo da frase em que a última take salva parou. Cada take guarda os lugares do roteiro em que começou e parou (`TakeReading`: parágrafo e letra, nunca a
 rolagem), então fonte, tamanho da caixa e rotação não mudam o ponto; num roteiro editado depois, as palavras em volta dizem onde ele ficou. Em Voice Following
 o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
 - **Quando vale:** ao abrir o gravador, no ‹ da revisão, em Record again, no relógio e no Remote. **Retake** na revisão volta ao começo **daquela** take; Retake de
-  um vídeo em Takes começa o roteiro de novo. Só contam as takes do mesmo roteiro e da mesma rede, desde a última que recomeçou do topo; uma take apagada deixa
-  de contar, e o Undo a traz de volta. O que outra take já cobre é pulado.
+  um vídeo em Takes e "Back to the top" abrem no topo, para outra tentativa da primeira parte. Só contam as takes do mesmo vídeo (`TakePart.video`: o do
+  roteiro e da rede, decidido quando a gravação começa); uma take apagada deixa de contar, e o Undo a traz de volta. O que outra take já cobre é pulado.
 - **Quem grava o roteiro inteiro numa take não vê nada de novo:** com takes inteiras, ou com o fim do roteiro já gravado, a próxima começa no topo.
 - **A linha** sobre os controles (`ContinuationLine`, cápsula opaca como a de pouco espaço): "Continues after Take 2 · Back to the top" ("From where Take 2 started"
   no Retake). Some quando o texto anda, quando o criador o move e durante a take; espera a recomendação da rede ser respondida. O VoiceOver a lê ao aparecer.
 - **Mover o texto vence:** onde o criador o deixa, a take começa. Trocar de modo não mexe no lugar do outro; o Studio abre no topo.
 - Uma take que começa no meio não ouve que falta tempo para o mínimo da rede, e "Pick your best take" não abre sozinho num roteiro gravado em partes.
+- **As partes do vídeo** (`TakeParts`, pura; `TakeLibraryService.parts(of:script:)`): as takes do vídeo na ordem do roteiro, seja qual for a ordem em que foram
+  gravadas, uma por parte: a estrela do criador enquanto vale, depois a que leu mais, depois a mais nova (`TakeOrder`). As outras são tentativas da parte.
+  Diz também o que falta gravar, o que só uma take que não toca tem, e as takes cujas palavras saíram do roteiro. Sem roteiro, a take só guarda o vídeo e o
+  número; takes antigas, importadas ou inteiras ficam como sempre.
 - **Desligar:** `TakeContinuation.isEnabled` (em Debug, `-uiTestNoTakeContinuation`); as três escolhas do dono são constantes no mesmo arquivo.
-- **Testes:** `TakeContinuationTests`, `ScriptSentencesTests`, `ScriptPlaceFinderTests`, `PrompterTakeReadingTests`, `PrompterContinuationTests`,
+- **Testes:** `TakePartsTests`, `TakeOrderTests`, `ScriptSentencesTests`, `ScriptPlaceFinderTests`, `PrompterTakeReadingTests`, `PrompterContinuationTests`,
   `TakeContinuationUITests`; no aparelho, `TakeContinuationDeviceTests`.
 
 ## 6. Argumentos de teste

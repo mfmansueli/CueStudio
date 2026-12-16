@@ -57,7 +57,7 @@ struct ScriptStripTests {
     /// Recorded in parts, the button goes on; without a take there is nothing to go on from.
     @Test func aScriptWithPartsLeftContinues() {
         let script = ContinuationData.script()
-        let first = ContinuationData.take(1, of: script, until: "Segunda parte", startsOver: true)
+        let first = ContinuationData.take(1, of: script, until: "Segunda parte")
         var left = TakesLeftToRecord()
         #expect(left.answer(for: script, takes: [first]))
         #expect(ScriptStrip(script: script, takes: [first], isEdited: false, hasPartsLeft: true).hasPartsLeft)

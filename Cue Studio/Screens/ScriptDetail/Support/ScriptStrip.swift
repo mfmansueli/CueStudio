@@ -20,7 +20,7 @@ nonisolated struct ScriptStrip: Equatable, Sendable {
     /// The tools row offers "✦ Shape": there are words, and no cues yet but a disclosure's. Shape is rules, so it is there without
     /// Apple Intelligence too.
     let canShape: Bool
-    /// It is being recorded in parts and its takes stopped before its end: the button goes on from there (`TakeContinuation`).
+    /// It is being recorded in parts and its takes stopped before its end: the button goes on from there (`TakeParts.next`).
     let hasPartsLeft: Bool
 
     init(script: Script, takes: [Take], isEdited: Bool, hasPartsLeft: Bool = false) {

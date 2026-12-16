@@ -183,9 +183,11 @@ final class PrompterViewModel {
     var placedText: PlacedText?
     /// The creator moved the text since Cue last put it somewhere: their place stays, whatever happens to the takes.
     @ObservationIgnored var textWasMoved = false
-    /// The next take is a Retake: it never starts the script over.
+    /// The next take is a Retake, of a take of this video (`retakenPart`, nil for a take from before takes noted it).
     @ObservationIgnored var isRetake = false
+    @ObservationIgnored var retakenPart: TakePart?
     @ObservationIgnored var takeReading: TakeReading?
+    @ObservationIgnored var takePart: TakePart?
     /// The take being recorded started inside the script: it is a part of the video, with no length of its own to reach.
     @ObservationIgnored var takeIsAPart = false
     /// Words heard still count though the text stands still: the last line was reached, or Stop was tapped, while the take is recorded.
@@ -700,7 +702,8 @@ final class PrompterViewModel {
                 TakeRecoveryNote(
                     scriptID: script?.id, scriptVersion: script?.version, platform: platform, aspect: asked.aspect,
                     resolution: camera.recordableResolution(asked.resolution, frameRate: asked.frameRate) ?? asked.resolution,
-                    frameRate: asked.frameRate, background: camera.background.isActive ? camera.background : nil, reading: takeReading
+                    frameRate: asked.frameRate, background: camera.background.isActive ? camera.background : nil, reading: takeReading,
+                    part: takePart
                 ).write(for: file)
             }
         } catch {
@@ -785,6 +788,7 @@ final class PrompterViewModel {
             endRecordingGrace = nil
             isSavingTake = false
             takeReading = nil
+            takePart = nil
             takeIsAPart = false
             hearsLastWords = false
             recordingStartedAt = nil
@@ -799,7 +803,7 @@ final class PrompterViewModel {
         do {
             let take = try takes.addTake(
                 fileAt: clip.url, duration: clip.duration, script: script, camera: session.camera, background: camera.background,
-                delivered: (clip.resolution, clip.frameRate), platform: platform, reading: takeReading
+                delivered: (clip.resolution, clip.frameRate), platform: platform, reading: takeReading, part: takePart
             )
             if openReview, let onClipForEdit { onClipForEdit(take) } else if openReview {
                 reviewStartsWithPick = shouldPickBest(after: take)
