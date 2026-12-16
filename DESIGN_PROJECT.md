@@ -1535,11 +1535,12 @@ menu do sistema (`TimelineAddSource`), e o que vier entra em sequência, entre d
 - **Camera**: o gravador do próprio Cue por cima do editor (`RecorderForEdit`, `PrompterViewModel+ForEdit`), com o roteiro do vídeo no teleprompter e no
   formato da take editada (quadro, resolução e quadros por segundo, só nesta sessão). Sem Selfie | Studio, rede, recomendação, última take nem aviso de
   duração curta: é uma parte do vídeo ("Record a take" no meio da barra). ✕ volta sem mudar nada; ao parar, a take fica em Takes e entra no vídeo.
+  O que se muda ali no Aa fica: o gravador por baixo da revisão segue com isso, e não mexe na câmera enquanto a revisão está aberta.
 - **Photos**: a folha de foto ou vídeo em In sequence, aberta em Photos (os cartões trocam a forma).
 - **Files**: o app Arquivos (só vídeos); depois, a escolha da parte, como um vídeo do Photos. Um vídeo no iCloud Drive é baixado antes, com Cancel.
 - **Your takes**, quando há outras: a mesma folha, em Your takes.
 
-Um arraste que começa no "+" arrasta a timeline. Ele sai da frente enquanto um dedo segura uma alça, e com um painel aberto ou gravando narração fica só
+Um arraste que começa no "+" arrasta a timeline; em volta do quadrado, a alça do clipe escolhido, onde aparece, vale mais que o "+". Ele sai da frente enquanto um dedo segura uma alça, e com um painel aberto ou gravando narração fica só
 depois do fim do vídeo. VoiceOver: "Add photo or video".
 
 **Uma faixa por vez sob o vídeo** (canvas "Faixas recolhíveis do editor", aprovado pelo dono em 27/10/2026; `TimelineTrackChoice`): com nada

@@ -632,8 +632,11 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
     /// The "+" as it shows, where a finger reaches it.
     var addReach: CGRect? {
         guard let place = add.place, !add.isAside else { return nil }
-        return place.offsetBy(dx: 0, dy: -scrollView.contentOffset.y).insetBy(dx: -8, dy: -8)
+        return place.offsetBy(dx: 0, dy: -scrollView.contentOffset.y).insetBy(dx: -Self.addMargin, dy: -Self.addMargin)
     }
+
+    /// How far around its square the "+" is reached (28 → 44 pt).
+    private static let addMargin: CGFloat = 8
 
     /// "+": Camera, Photos, Files, Your takes.
     func openAddMenu() {
@@ -641,7 +644,10 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
     }
 
     private func isOnAdd(_ onScreen: CGPoint) -> Bool {
-        addReach?.contains(onScreen) == true && !isOverRuler(onScreen)
+        guard let reach = addReach, reach.contains(onScreen), !isOverRuler(onScreen) else { return false }
+        // Around its square the picked clip's end handle wins where it shows: the last clip's sits right before the "+".
+        return reach.insetBy(dx: Self.addMargin, dy: Self.addMargin).contains(onScreen)
+            || geometry?.showsHandle(at: convert(onScreen, to: content)) != true
     }
 
     /// The point is on the ruler while tracks are scrolled under it: what is under the ruler can't be reached there.

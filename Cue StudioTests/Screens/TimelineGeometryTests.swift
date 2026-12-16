@@ -342,6 +342,17 @@ struct TimelineGeometryTests {
         #expect(geometry.addFrame.minY >= frames.minY && geometry.addFrame.maxY <= frames.maxY)
     }
 
+    /// The last clip's end handle, right before the "+", shows outside its square: there the handle takes the finger, not the 44 pt around "+".
+    @Test func theLastClipsEndHandleShowsBesideTheAddButton() throws {
+        let geometry = TimelineGeometry(input { $0.selection = .clip(second) })
+        let end = try #require(geometry.handles.last)
+        #expect(end.target == .clip(second, .end))
+        #expect(end.frame.minX < geometry.addFrame.minX - 8, "most of the tab is outside the +")
+        #expect(geometry.showsHandle(at: CGPoint(x: geometry.addFrame.minX - 4, y: geometry.addFrame.midY)))
+        #expect(!geometry.showsHandle(at: CGPoint(x: geometry.addFrame.midX, y: geometry.addFrame.midY)))
+        #expect(!geometry.showsHandle(at: CGPoint(x: end.frame.minX - 4, y: geometry.addFrame.midY)), "only where it shows")
+    }
+
     /// Out of the way while something is worked on: with a panel open or a voice-over recording it keeps to the end of the video.
     @Test func theAddButtonKeepsToTheEndWhileAPanelIsOpenOrAVoiceRecords() throws {
         let width: CGFloat = 393

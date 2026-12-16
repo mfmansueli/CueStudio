@@ -21,10 +21,12 @@ extension PrompterViewModel {
         session.camera = camera
     }
 
-    /// The recorder that was open over this one's editor is gone: the devices speak to this one again, unless it left too (closing both at
-    /// once, the inner one finishes last, when another recorder may already be open).
+    /// The recorder that was open over this one's editor is gone: the devices speak to this one again, and what was set there in Aa is how
+    /// this one reads too, unless it left as well (closing both at once, the inner one finishes last, when another recorder may already
+    /// be open).
     func takeDevicesBack() {
         guard !hasLeft else { return }
+        if !isPractice { session.followRemembered(includingScrollMode: !sessionChoseScrollMode) }
         attachDevices()
     }
 

@@ -101,6 +101,14 @@ final class SessionSetupService {
         if stored != preferences.prompter { preferences.prompter = stored }
     }
 
+    /// Another recorder was open over this one (the timeline's "+" › Camera, in the editor of this one's review) and what the creator set
+    /// there was remembered: this session goes on with it, instead of putting its own older settings back when it closes.
+    func followRemembered(includingScrollMode: Bool = true) {
+        var remembered = preferences.prompter
+        if !includingScrollMode { remembered.scrollMode = prompter.scrollMode }
+        if remembered != prompter { prompter = remembered }
+    }
+
     // MARK: - Recommendation
 
     var recommendation: SetupRecommendation? { setup.recommendation }

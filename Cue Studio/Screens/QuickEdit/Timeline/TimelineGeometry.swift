@@ -695,6 +695,11 @@ nonisolated struct TimelineGeometry: Equatable, Sendable {
         handles.first { $0.hitFrame.contains(point) }
     }
 
+    /// Whether a handle shows at `point`: its yellow tab, not the room around it.
+    func showsHandle(at point: CGPoint) -> Bool {
+        handles.contains { $0.frame.contains(point) }
+    }
+
     /// What a drag starting at `point` holds: a handle (trims), else the picked item's body (moves it).
     func dragTarget(at point: CGPoint) -> Handle? {
         handle(at: point) ?? bodies.first { $0.hitFrame.contains(point) }
