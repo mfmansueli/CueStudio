@@ -45,7 +45,10 @@ struct ClipInsertToastFitTests {
             let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
             let bundle = try #require(Bundle(path: path))
             let button = String(localized: "Move music along", bundle: bundle)
-            let words = ClipsViewModel.musicStaysMessage(clip: 12, bundle: bundle)
+            var message = ClipsViewModel.musicStaysMessage(clip: 12)
+            message.locale = Locale(identifier: language)
+            let words = String(localized: message)
+            #expect(language.hasPrefix("en") || words != "Clip 12 added", "\(language) reads the English")
             let room = Self.toastWidth - Self.besideTheWords + 26 - icon - size(button, width: .infinity, at: type).width
             if size(words, width: room, at: type).height > twoLines + 0.5 { cut.append("\(language): “\(words)” in \(Int(room)) pt") }
         }
