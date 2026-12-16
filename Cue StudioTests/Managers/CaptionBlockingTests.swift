@@ -78,8 +78,70 @@ struct CaptionBlockingTests {
     @Test func aBlockNeverEndsOnAWordThatLeansOnTheNext() {
         let cut = blocks([line(Self.speech, step: 0.2)], .phrase)
         for block in cut.dropLast() {
-            #expect(!CaptionBlocking.leansOnNext(block.words.last?.text ?? ""), "\(block.text)")
+            // Unless what's left without it would flash by.
+            let leaning = block.words.reversed().prefix { CaptionBlocking.leansOnNext($0.text) }
+            guard let first = leaning.last else { continue }
+            let alone = block.words.count - leaning.count == 1
+            #expect(first.start - block.start < (alone ? CaptionBlocking.shortestBlock : CaptionBlocking.shortestCut), "\(block.text)")
         }
+    }
+
+    /// Articles, prepositions and conjunctions go along with the word they belong to, in every language that writes them apart,
+    /// two or three of them in a row included ("of the", « de um », « met een »).
+    @Test(arguments: [
+        ("I learned this trick from the owner of the oldest bakery in the town", "from the of in"),
+        ("Esse projeto foi feito pelos alunos da escola e entregue aos moradores do bairro", "pelos da e aos do"),
+        ("Grabé este video en un parque con una amiga y al final pedimos un café", "en un con una y al"),
+        ("Nous avons tourné cette vidéo dans un parc sans lumière avec une amie", "cette dans un sans avec une"),
+        ("Ho girato questo video nel parco con un amico e alla fine abbiamo riso", "nel con un e alla"),
+        ("Ich habe dieses Video auf einer Wiese mit einem Freund aus der Schule gedreht", "auf einer mit einem aus der"),
+        ("Ik drink elke ochtend een kop koffie met een beetje melk van de boer", "een met van de"),
+        ("Jag dricker ett glas vatten innan jag börjar med en sak på jobbet", "ett med en på"),
+        ("Saya menulis satu hal yang ingin saya lakukan bersama dengan teman di kantor", "yang dengan di"),
+        ("Bugün size sabahları içtiğim bir bardak suyu ve bir eski kitabı kısaca anlatacağım", "bir ve"),
+        ("ذهبت اليوم إلى الحديقة مع صديقي ثم جلسنا على المقعد في الظل", "إلى مع ثم على في"),
+    ])
+    func wordsThatLeanGoAlongInEveryLanguage(_ sentence: String, _ leaning: String) {
+        let leaning = Set(leaning.split(separator: " ").map(String.init))
+        for format in [CaptionFormat.phrase, .twoLines] {
+            let cut = blocks([line(sentence, step: 0.5)], format)
+            #expect(cut.count > 1)
+            for block in cut.dropLast() {
+                #expect(!leaning.contains(block.words.last?.text ?? ""), "\(format): \(cut.map(\.text))")
+                #expect(lineCount(block) <= format.maxLines, "\(block.text)")
+            }
+        }
+    }
+
+    /// A word before a comma closes what came before it ("schreibe ich eine Sache auf, die…").
+    @Test func aWordBeforeACommaLeansOnNothing() {
+        #expect(CaptionBlocking.leansOnNext("auf"))
+        #expect(!CaptionBlocking.leansOnNext("auf,"))
+        #expect(CaptionBlocking.leansOnNext("“The"))
+        #expect(CaptionBlocking.leansOnNext("d’une"))
+    }
+
+    /// Said fast, a block keeps the word that leans rather than flash by without it ("The museum shows" for 0.66 s before a full line).
+    @Test func aBlockNeverFlashesToLoseAWordThatLeans() {
+        let sentence = "The museum shows the economic and military power governing the Low Countries"
+        let fast = blocks([line(sentence, step: 0.22)], .phrase).map(\.text)
+        #expect(fast.first == "The museum shows the", "\(fast)")
+        // With time to read it, the word goes along.
+        let slow = blocks([line(sentence, step: 0.5)], .phrase).map(\.text)
+        #expect(slow.first == "The museum shows", "\(slow)")
+    }
+
+    /// Hindi closes a sentence with "।", and words of one letter and its signs (« था », « है ») are words, not initials.
+    @Test func hindiSentencesEndABlock() {
+        #expect(blocks([line("मैं घर गया था. फिर सो गया।")], .twoLines).map(\.text) == ["मैं घर गया था.", "फिर सो गया।"])
+        #expect(blocks([line("यह अच्छा है। अब आगे चलो")], .twoLines).map(\.text) == ["यह अच्छा है।", "अब आगे चलो"])
+        #expect(blocks([line("डॉ. शर्मा और J. Silva आए")], .twoLines).map(\.text) == ["डॉ. शर्मा और J. Silva आए"])
+    }
+
+    /// A Korean syllable alone is a word (« 네. »), not an initial; a Latin letter alone still is one.
+    @Test func aKoreanWordOfOneSyllableEndsItsSentence() {
+        #expect(blocks([line("네. 시작할게요")], .twoLines).map(\.text) == ["네.", "시작할게요"])
+        #expect(!CaptionBlocking.endsSentence("J."))
     }
 
     @Test func oneWordShowsEachMeasuredWordUntilTheNext() {

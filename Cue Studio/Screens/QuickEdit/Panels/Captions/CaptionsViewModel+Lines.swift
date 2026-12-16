@@ -27,14 +27,16 @@ extension CaptionsViewModel {
     /// Listens to the take (and a montage's other recordings) and makes the lines. Asks first when
     /// that would replace lines the creator corrected (`confirmsCaptionReplacement`), unless
     /// `replacingRevised`.
-    func makeCaptions(replacingRevised: Bool = false) {
+    func makeCaptions(replacingRevised: Bool = false, _ listen: CaptionListen = CaptionListen()) {
         guard isReady, !captionState.isWorking else { return }
         if hasRevisedCaptions, !replacingRevised {
+            listenAfterAsking = listen
             confirmsCaptionReplacement = true
             return
         }
-        let recordings = captionRecordings
-        let isAuto = edit.captionLanguage == nil
+        listenAfterAsking = nil
+        if let picked = listen.picking { pick(picked) }
+        let recordings = captionRecordings(hearing: edit.captionLanguage)
         captionState = .working(.preparing)
         listeningSupportID = nil
         jobs.start(.captions) { [weak self, editing] request in
@@ -48,7 +50,7 @@ extension CaptionsViewModel {
                 for recording in recordings {
                     try Task.checkCancellation()
                     let outcome: CaptionOutcome
-                    if let cached = transcript(of: recording.source), canReuse(cached, for: recording.language, among: isAuto ? recording.candidates : []) {
+                    if !listen.isAnew, let cached = transcript(of: recording.source), canReuse(cached, for: recording) {
                         // Lining the words up with the script (spelling, languages) is the same work
                         // `TakeEditService` does after listening: off the main actor, like there. My words' capitals too.
                         let words = cached.words
@@ -76,47 +78,55 @@ extension CaptionsViewModel {
                 finishCaptions(request, with: .failed)
                 return
             }
-            finishCaptions(request, outcomes: outcomes, takeCandidates: recordings.first?.candidates ?? [])
+            finishCaptions(request, outcomes: outcomes)
         }
     }
 
-    /// The languages captions hear the first seconds of a recording in, to listen to it in the one spoken (none: it's heard in
-    /// `language` straight away). On Auto, a take without a script: its likely languages. A language picked unlike the script's
-    /// (most likely by mistake, as the take was read in the script's): the script's first, then the one picked.
-    private func spokenCandidates(for script: Script?) -> [CueLanguage] {
-        guard let chosen = edit.captionLanguage else { return likelySpokenLanguagesFor(script) }
-        guard script != nil, let written = SpeechLocaleResolver.target(for: speechLanguageFor(script))?.language, written != chosen else {
-            return []
-        }
-        return [written, chosen]
+    /// "Replace" where the creator was asked about the lines they corrected: listening goes on as it was asked for.
+    func replaceCorrectedCaptions() {
+        makeCaptions(replacingRevised: true, listenAfterAsking ?? CaptionListen())
     }
 
-    /// What captions listen to: the take (with its script), then each other recording the montage
-    /// plays (a library take with its own script, a video with none).
-    private var captionRecordings: [CaptionRecording] {
+    /// "Try again" under a take that couldn't be listened to, or wasn't in every language its script uses: those lines aren't reused.
+    func retryCaptions() {
+        if case .missingLanguages = captionState { return makeCaptions(CaptionListen(isAnew: true)) }
+        makeCaptions()
+    }
+
+    /// The languages captions hear a few seconds of a recording in, to listen to it in the one spoken: on Automatic, a take without
+    /// a script's likely ones. None where the language is known, and it's heard in it straight away: the creator picked it, or
+    /// wrote the script that was read.
+    private func spokenCandidates(for script: Script?, picked: CueLanguage?) -> [CueLanguage] {
+        picked == nil ? likelySpokenLanguagesFor(script) : []
+    }
+
+    /// What captions listen to with `picked` as the language spoken (nil: Automatic): the take (with its script), then each other
+    /// recording the montage plays (a library take with its own script, a video with none).
+    private func captionRecordings(hearing picked: CueLanguage?) -> [CaptionRecording] {
         let take = CaptionRecording(
-            source: nil, url: session.videoURL, script: scriptText, language: captionSpeechLanguage,
-            candidates: spokenCandidates(for: session.captionScript)
+            source: nil, url: session.videoURL, script: scriptText,
+            language: picked.map(SpeechLanguageRequest.language) ?? speechLanguageFor(session.captionScript),
+            candidates: spokenCandidates(for: session.captionScript, picked: picked)
         )
         var result = [take]
         for source in edit.sources where edit.timeline.segments.contains(where: { $0.sourceID == source.id }) {
             let script = source.script(takes: takes, library: library)
-            let language = edit.captionLanguage.map(SpeechLanguageRequest.language) ?? speechLanguageFor(script)
+            let language = picked.map(SpeechLanguageRequest.language) ?? speechLanguageFor(script)
             result.append(CaptionRecording(
                 source: source.id, url: EditMediaFiles.url(for: source.fileName), script: script?.text ?? "", language: language,
-                candidates: spokenCandidates(for: script)
+                candidates: spokenCandidates(for: script, picked: picked)
             ))
         }
-        return result + supportVoices
+        return result + supportVoices(hearing: picked)
     }
 
     /// The videos laid over the take whose own voice is captioned (`MediaOverlay.captionsItsVoice`), each heard on its own.
-    private var supportVoices: [CaptionRecording] {
+    private func supportVoices(hearing picked: CueLanguage?) -> [CaptionRecording] {
         edit.media.filter { $0.captionsItsVoice == true && $0.kind == .video && $0.hasSound == true }.map { media in
             CaptionRecording(
                 source: media.id, url: EditMediaFiles.url(for: media.fileName), script: "",
-                language: edit.captionLanguage.map(SpeechLanguageRequest.language) ?? speechLanguageFor(nil),
-                candidates: spokenCandidates(for: nil)
+                language: picked.map(SpeechLanguageRequest.language) ?? speechLanguageFor(nil),
+                candidates: spokenCandidates(for: nil, picked: picked)
             )
         }
     }
@@ -140,7 +150,8 @@ extension CaptionsViewModel {
             guard let index = edit.media.firstIndex(where: { $0.id == id }) else { return }
             edit.media[index].captionsItsVoice = true
         }
-        guard !edit.captions.isEmpty, !captionState.isWorking, let recording = supportVoices.first(where: { $0.source == id }) else {
+        guard !edit.captions.isEmpty, !captionState.isWorking,
+              let recording = supportVoices(hearing: edit.captionLanguage).first(where: { $0.source == id }) else {
             toast.show(String(localized: "Its voice is captioned when you make captions"))
             return
         }
@@ -203,14 +214,17 @@ extension CaptionsViewModel {
         toast.show(String(localized: "\(count) lines from the support’s voice to check"), kind: .cue)
     }
 
-    /// A transcript already made: in the language asked for, or (on Auto) in one of the languages the recording is likely spoken in.
-    private func canReuse(_ transcript: CaptionTranscript, for language: SpeechLanguageRequest, among candidates: [CueLanguage]) -> Bool {
-        guard transcript.isCurrent else { return false }
+    /// A transcript already made will do: in the language asked for, or (a take without a script on Auto) in the one it was found to
+    /// be spoken in. One from before that could be any of Cue's languages is heard again.
+    private func canReuse(_ transcript: CaptionTranscript, for recording: CaptionRecording) -> Bool {
+        guard recording.candidates.isEmpty else { return transcript.isCurrent }
+        guard transcript.hearsEveryScriptLanguage else { return false }
         let heard = CueLanguage.matching(languageCode: transcript.languageCode)
-        if let heard, candidates.contains(heard) { return true }
-        switch language {
+        switch recording.language {
         case .language(let chosen): return heard == chosen
-        case .detect: return true
+        case .detect:
+            guard let heard, let written = SpeechLocaleResolver.target(for: recording.language)?.language else { return true }
+            return heard.base == written.base
         }
     }
 
@@ -219,15 +233,30 @@ extension CaptionsViewModel {
         guard captionState.isWorking else { return }
         jobs.cancel(.captions)
         listeningSupportID = nil
+        keepsCaptionsHiddenAfterListening = false
         captionState = .cancelled
     }
 
-    /// Picks the language spoken in the take (nil: the script's), as an undo step. Listening in another language stops, so
-    /// its result can't land on this choice.
+    /// Picks the language spoken in the take (nil: Automatic), as an undo step. Listening in another language stops, so its result
+    /// can't land on this choice. Lines heard in another language are made again in this one, and so are the captions that only
+    /// waited to know it; lines the creator corrected are asked about first, and keep their language when they stay.
     func setCaptionLanguage(_ language: CueLanguage?) {
-        guard language != edit.captionLanguage else { return }
+        let wasAsked = captionState == .unavailable(.unknownLanguage)
+        guard language != edit.captionLanguage || wasAsked else { return }
         if captionState.isWorking { cancelCaptions() }
-        changeEdit { $0.captionLanguage = language }
+        if let language { rememberSpokenLanguage(language) }
+        let linesAreInAnother = !edit.captions.isEmpty && captionRecordings(hearing: language).contains { recording in
+            transcript(of: recording.source).map { !canReuse($0, for: recording) } ?? false
+        }
+        // Back to Automatic from a language picked: without a script, what is spoken has to be found again.
+        let findsAgain = language == nil && !edit.captions.isEmpty && session.captionScript == nil && edit.captionTranscript != nil
+        guard linesAreInAnother || findsAgain || wasAsked else { return pick(language) }
+        captionState = .idle
+        makeCaptions(CaptionListen(picking: .some(language), isAnew: findsAgain))
+    }
+
+    private func pick(_ language: CueLanguage?) {
+        if language != edit.captionLanguage { changeEdit { $0.captionLanguage = language } }
         captionState = .idle
     }
 
@@ -296,6 +325,7 @@ extension CaptionsViewModel {
     private func finishCaptions(_ request: EditorJobs.Ticket, with state: CaptionState) {
         // A newer request, a stop or a closed editor: this result is no longer wanted.
         guard jobs.isCurrent(request) else { return }
+        keepsCaptionsHiddenAfterListening = false
         captionState = state
         sayWhyThereAreNoCaptions()
     }
@@ -311,10 +341,10 @@ extension CaptionsViewModel {
     }
 
     /// Lines from every recording that gave some; when none did, the take's own reason.
-    private func finishCaptions(
-        _ request: EditorJobs.Ticket, outcomes: [(source: UUID?, outcome: CaptionOutcome)], takeCandidates: [CueLanguage]
-    ) {
+    private func finishCaptions(_ request: EditorJobs.Ticket, outcomes: [(source: UUID?, outcome: CaptionOutcome)]) {
         guard jobs.isCurrent(request) else { return }
+        let shows = !keepsCaptionsHiddenAfterListening
+        keepsCaptionsHiddenAfterListening = false
         var lines: [CaptionCue] = []
         var takeTranscript: CaptionTranscript?
         var others: [CaptionTranscript] = []
@@ -343,11 +373,7 @@ extension CaptionsViewModel {
             edit.captionTranscript = takeTranscript
             edit.sourceTranscripts = others
         }
-        // One undo step: the lines, shown (unless hidden while they were made) and, for a language picked unlike the one
-        // spoken, the picker saying the one they were heard in.
-        let spoken = (takeTranscript?.languageCode).flatMap { code in takeCandidates.first { CueLanguage.matching(languageCode: code) == $0 } }
-        let shows = !keepsCaptionsHiddenAfterListening
-        keepsCaptionsHiddenAfterListening = false
+        // One undo step: the lines, shown (unless hidden while they were made).
         var made = snapshot
         startsCaptionsInDefaultStyle(&made)
         lines.sort { $0.start < $1.start }
@@ -363,10 +389,10 @@ extension CaptionsViewModel {
             edit.apply(made)
             edit.captions = lines
             edit.showsCaptions = shows
-            if edit.captionLanguage != nil, let spoken { edit.captionLanguage = spoken }
         }
-        // Lines made, but a language they should have had was left out: the creator is told, never left to find out.
-        captionState = unheard.isEmpty ? .idle : .missingLanguages(unheard)
+        // Lines made, but a language they should have had was left out, or a whole clip: the creator is told, never left to find out.
+        let leavesAClipOut = outcomes.contains { $0.outcome == .unavailable(.unknownLanguage) }
+        captionState = unheard.isEmpty ? (leavesAClipOut ? .clipsLeftOut : .idle) : .missingLanguages(unheard)
         // Auto captions turns into the list of the new lines.
         if panel == .autoCaptions { panel = .captions }
         toast.show(String(localized: "\(lines.count) lines to check"), kind: .cue)

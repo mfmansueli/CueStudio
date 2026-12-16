@@ -79,8 +79,10 @@ struct TakesView: View {
             // A video from Photos, to edit without recording it here first.
             ToolbarItem(placement: .topBarLeading) {
                 PhotosPicker(selection: $importing, matching: .videos, photoLibrary: .shared()) {
-                    Label("Import video", systemImage: "square.and.arrow.down")
+                    // The word, not the arrow into a tray: a creator read that symbol as saving, not as bringing a video in (16/12/2026).
+                    Text("Import")
                 }
+                .accessibilityLabel("Import video")
                 // In the bar's ink like the app's other bar buttons, not the yellow of an action (owner, 30/10/2026).
                 .tint(Palette.ink)
                 .disabled(viewModel.isImporting)

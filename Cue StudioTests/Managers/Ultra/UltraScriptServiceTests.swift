@@ -519,6 +519,24 @@ struct UltraScriptServiceTests {
         ), allowance)
     }
 
+    /// A polish the server finished but Cue never got (iOS took the connection while Cue was away) is counted there: the count on the dock's
+    /// chip follows before the creator taps Try again, instead of showing one script more than there is.
+    @Test func aPolishThatNeverArrivedAsksTheServerWhatIsLeft() async {
+        func answer(left: Int) -> UltraServerAllowance {
+            UltraServerAllowance(
+                metering: "enforce", paused: false, membership: "free", freeLeft: left, monthLeft: 0, left: left, freeTotal: 3, monthTotal: 0
+            )
+        }
+        let (scenario, allowance) = meteredScenario(answer(left: 3))
+        defer { scenario.defaults.tearDown() }
+        scenario.client.review = .failure(UltraClientError(failure: .incomplete))
+        scenario.client.whileCalling = { stage in
+            if stage == .review { scenario.client.serverAllowance = answer(left: 2) }
+        }
+        await #expect(throws: UltraError.self) { try await scenario.service.generate(request, reporting: nil) }
+        await Wait.until { allowance.left == 2 }
+    }
+
     @Test func whileTheServerEnforcesItsCountIsTheOneShownAndAsked() async {
         let usedUp = UltraServerAllowance(
             metering: "enforce", paused: false, membership: "free", freeLeft: 0, monthLeft: 0, left: 0, freeTotal: 3, monthTotal: 0

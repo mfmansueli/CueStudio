@@ -70,6 +70,9 @@ struct TextHandle: View {
         cornerButton("xmark", label: Text("Delete text"), id: "edit.textDelete") {
             viewModel.overlays.deleteText(text.id)
         }
+        // A pinch can start with a finger on ✕, and the shrinking box keeps ✕ under it: off while a gesture has the text, ✕ drops
+        // that press, so lifting the fingers doesn't delete the text.
+        .disabled(manipulation != nil)
         .offset(x: -(box.width / 2 + 5), y: -(box.height / 2 + 5))
         if viewModel.overlays.isLocked(text.id) {
             cornerButton("lock.fill", label: Text("Locked"), id: "edit.textLocked") {

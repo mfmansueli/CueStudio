@@ -38,6 +38,8 @@ extension PrompterViewModel {
     /// A new recommendation for this recording (a script, another network): asked only when something on screen would change;
     /// otherwise it is settled at once, so a later change of frame never brings the card up by itself.
     func offerRecommendation() {
+        // One more clip of a video being edited keeps that video's format.
+        guard !recordsForEdit else { return }
         session.recommend(recordableRecommendation)
         if session.choice == .undecided, session.recommendation != nil, recommendationChanges.isEmpty { session.keepAsIs() }
     }
@@ -189,7 +191,7 @@ extension PrompterViewModel {
 
     /// Tells the remote and the Apple Watch what changed.
     func publishRemoteStatus() {
-        remote.publish(remoteStatus)
+        remote.publishCurrent()
         watch?.publishCurrent()
     }
 

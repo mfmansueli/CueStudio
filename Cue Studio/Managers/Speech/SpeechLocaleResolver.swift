@@ -10,8 +10,10 @@ import Foundation
 ///
 /// - A chosen language is recognized in that language and variant only (pt-BR, never pt-PT). When
 ///   the device can't, the answer is "unavailable", never another language.
-/// - A detected language (a script on Auto-detect) works as Voice Following always has: the
-///   creator's own regional variant first (en-GB over en-US), then Cue's default for the language.
+/// - A detected language (a script on Auto-detect) is heard in the creator's own regional variant when the recognizer has that
+///   region (en-GB over en-US), else in Cue's default for the language. Asked for a region it doesn't have, the recognizer answers
+///   with any other, not always the same one (en-TR: en-GB once, en-NZ another time), each a model of its own to download: its pick
+///   is only taken when it has neither region.
 /// - `SpeechTranscriber` is tried before `DictationTranscriber` for every candidate, so a language
 ///   it supports is recognized exactly as before. Hindi is the exception: `SpeechTranscriber` writes
 ///   it in Latin letters, so a script in Devanagari is heard by `DictationTranscriber` first (which
@@ -31,11 +33,17 @@ nonisolated struct SpeechLocaleResolver: Sendable {
         for engine in Self.engines(for: target.language, scriptText: text) {
             guard await catalog.isAvailable(engine) else { continue }
             anyEngine = true
+            var ofAnotherRegion: Locale?
             for candidate in target.candidates {
                 guard let supported = await catalog.supportedLocale(equivalentTo: candidate, engine: engine),
                       target.accepts(supported) else { continue }
+                if target.isDetected, supported.region != candidate.region {
+                    ofAnotherRegion = ofAnotherRegion ?? supported
+                    continue
+                }
                 return .success(SpeechRoute(engine: engine, locale: supported, language: target.language))
             }
+            if let ofAnotherRegion { return .success(SpeechRoute(engine: engine, locale: ofAnotherRegion, language: target.language)) }
         }
         guard anyEngine else { return .failure(.noRecognition) }
         if let language = target.language, !target.isDetected {
@@ -94,11 +102,19 @@ nonisolated struct SpeechLocaleResolver: Sendable {
             var candidates = systemLanguages
                 .map { Locale(identifier: $0) }
                 .filter { $0.language.languageCode?.identifier == code && (language?.isChinese != true || language?.accepts($0) == true) }
+            // Latin America's Spanish without a model of its own country is heard in Mexico's, not in Spain's.
+            if language == .spanish, candidates.contains(where: { $0.region.map(Self.isLatinAmerican) ?? false }) {
+                candidates.append(CueLanguage.spanishMexico.speechLocale)
+            }
             if let language { candidates.append(language.speechLocale) }
             candidates.append(Locale(identifier: code))
             var seen = Set<String>()
             candidates = candidates.filter { seen.insert($0.identifier(.bcp47)).inserted }
             return Target(candidates: candidates, language: language, languageCode: code, isDetected: true)
         }
+    }
+
+    private static func isLatinAmerican(_ region: Locale.Region) -> Bool {
+        region.identifier == "419" || region.continent?.identifier == "019"
     }
 }

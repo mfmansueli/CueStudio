@@ -41,7 +41,8 @@ nonisolated final class BackgroundPreviewFeed: NSObject, AVCaptureVideoDataOutpu
         guard let (render, handler) = current, let buffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
         var image = CIImage(cvPixelBuffer: buffer)
         image = image.transformed(by: CGAffineTransform(translationX: -image.extent.minX, y: -image.extent.minY))
-        let composed = BackgroundCompositing.apply(image, render: render) { [masker] in masker.mask(for: $0) }
+        // The edge stays as it comes: the fast mask here is too coarse to tell the room's light by, and the camera needs the time.
+        let composed = BackgroundCompositing.apply(image, render: render, cleansEdge: false) { [masker] in masker.mask(for: $0) }
         guard let frame = context.createCGImage(composed, from: composed.extent) else { return }
         handler(frame)
     }

@@ -49,6 +49,8 @@ nonisolated struct TextLook: Codable, Hashable, Sendable {
         if !kept.contains(.weight) { text.weight = weight }
         if !kept.contains(.size) {
             text.size = min(max(text.role.baseSize * sizeScale, TextOverlay.sizeRange.lowerBound), TextOverlay.sizeRange.upperBound)
+            // A look that sets the size starts the text over in the frame; lines made longer or shorter by hand stay so.
+            if text.block?.room == .frame { text.block = nil }
         }
         if !kept.contains(.tracking) { text.tracking = tracking }
         if !kept.contains(.letterCase) { text.isUppercase = isUppercase }

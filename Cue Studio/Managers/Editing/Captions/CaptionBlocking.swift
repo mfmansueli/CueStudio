@@ -8,8 +8,8 @@ import Foundation
 
 /// Caption lines cut again into what shows at once, by a format (`CaptionFormat`): the same words, with the corrections and
 /// times they have, grouped anew. A block ends where the speech does (a sentence's end, a long pause), likes to end at a comma
-/// or a short pause, never ends on a word that leans on the next ("the", "de", "and") when it can help it, never leaves a
-/// sentence's last word alone after a block that had to end, and ends before it would take more lines than the format allows
+/// or a short pause, never ends on words that lean on the next ("the", "de um", "and") when it can help it without flashing by, never
+/// leaves a sentence's last word alone after a block that had to end, and ends before it would take more lines than the format allows
 /// in the style's own type at its own size (`CaptionCollectionRenderer.measure`), so nothing shrinks to fit: only a word wider
 /// than the whole room, alone in its block, is drawn smaller. A block stays long enough to be read when the silence after it
 /// leaves room.
@@ -27,6 +27,9 @@ nonisolated enum CaptionBlocking {
     static let shortestBlock: TimeInterval = 0.8
     /// A silence shorter than this between two blocks is closed (subtitles close gaps under about half a second).
     static let linger: TimeInterval = 0.5
+    /// A block that has to end never loses the words that lean on the next one when what is left would show for less than this: in
+    /// speech without a breath a block lasts only as long as it is said, and it would flash by.
+    static let shortestCut: TimeInterval = 0.7
     /// Characters per second a block is given time for, when the silence after it allows (adult subtitles: 17 to 20).
     static let readingSpeed: Double = 20
 
@@ -105,6 +108,25 @@ nonisolated enum CaptionBlocking {
         var start = 0
         func text(_ range: Range<Int>) -> String { CaptionText.joined(tokens[range].map(\.word.text)) }
         func marks(_ range: Range<Int>) -> Set<Int> { Set(range.filter { tokens[$0].isEmphasized }.map { $0 - range.lowerBound }) }
+        /// The words show in one block: few enough lines, and said in little enough time.
+        func fits(_ range: Range<Int>) -> Bool {
+            // A short phrase takes a second line only so a word isn't left alone on its own.
+            let allowed = format == .phrase ? (range.count <= 2 ? 2 : 1) : format.maxLines
+            let measured = CaptionCollectionRenderer.measure(text(range), settings: settings, frame: frame, emphasis: marks(range))
+            guard measured.map({ $0.lines <= allowed && !$0.overlong }) ?? true else { return false }
+            return tokens[range.upperBound - 1].word.end - tokens[range.lowerBound].word.start <= format.longestBlock
+        }
+        /// Where the block from `start` ends so the words up to `index` that lean on the next one go along with it: as many as lean
+        /// in a row ("of the", « de um »), while they fit with it and what stays doesn't flash by (`shortestCut`; a word left alone
+        /// needs `shortestBlock`). Nil when there is no such place.
+        func endBeforeLeaning(upTo index: Int) -> Int? {
+            var end = index + 1
+            while end > start, leansOnNext(tokens[end - 1].word.text) { end -= 1 }
+            guard end <= index, end > start else { return nil }
+            let shown = tokens[end].word.start - tokens[start].word.start
+            guard shown >= (end - start > 1 ? shortestCut : shortestBlock) else { return nil }
+            return fits(end..<(index + 2)) ? end : nil
+        }
         for index in tokens.indices {
             guard index + 1 < tokens.count else {
                 groups.append(start..<tokens.count)
@@ -124,16 +146,11 @@ nonisolated enum CaptionBlocking {
                 start = index + 1
                 continue
             }
-            let candidate = start..<(index + 2)
-            // A short phrase takes a second line only so a word isn't left alone on its own.
-            let allowed = format == .phrase ? (count < 2 ? 2 : 1) : format.maxLines
-            let measured = CaptionCollectionRenderer.measure(text(candidate), settings: settings, frame: frame, emphasis: marks(candidate))
-            let fits = measured.map { $0.lines <= allowed && !$0.overlong } ?? true
-            if fits, next.end - tokens[start].word.start <= format.longestBlock { continue }
+            if fits(start..<(index + 2)) { continue }
             var end = index + 1
-            if end - start > 1, leansOnNext(word.text) {
-                end -= 1
-            } else if end - start > 2, closesAlone(at: index + 1, in: tokens) {
+            if let earlier = endBeforeLeaning(upTo: index) {
+                end = earlier
+            } else if end - start > (leansOnNext(word.text) ? 1 : 2), closesAlone(at: index + 1, in: tokens) {
                 // The sentence's last word never stands alone after a block that had to end: it takes the word before it
                 // (« شيء جميل. », not « جميل. » on its own; the Arabic store pictures, 20/11).
                 end -= 1
@@ -192,13 +209,14 @@ nonisolated enum CaptionBlocking {
         return line.lineWords
     }
 
-    /// A sentence ends with the word (abbreviations like "Dr." and initials don't).
+    /// A sentence ends with the word (abbreviations like "Dr." and initials don't). An initial is one letter alone: Hindi's « था » is a
+    /// letter and its sign, and a Korean syllable (« 네. ») is a word.
     static func endsSentence(_ word: String) -> Bool {
         let trimmed = word.trimmingCharacters(in: CharacterSet(charactersIn: "\"'”’»)]"))
-        guard let mark = trimmed.last, ".!?…。！？؟".contains(mark) else { return false }
+        guard let mark = trimmed.last, ".!?…。！？؟।".contains(mark) else { return false }
         guard mark == "." else { return true }
         let bare = trimmed.dropLast().lowercased()
-        if bare.count == 1, bare.first?.isLetter == true { return false }
+        if bare.unicodeScalars.count == 1, let letter = bare.first, letter.isLetter, !("가"..."힣").contains(letter) { return false }
         return !abbreviations.contains(String(bare))
     }
 
@@ -209,27 +227,53 @@ nonisolated enum CaptionBlocking {
     }
 
     /// A word that belongs with the next one (an article, a preposition, a conjunction), in the languages that write them apart.
+    /// Before a comma it closes what came before it instead (« Ich schreibe eine Sache auf, die… »).
     static func leansOnNext(_ word: String) -> Bool {
-        leaning.contains(word.lowercased().trimmingCharacters(in: .punctuationCharacters))
+        guard !isSoftBreak(word) else { return false }
+        return leaning.contains(word.lowercased().trimmingCharacters(in: .punctuationCharacters).replacing("’", with: "'"))
     }
 
     private static let abbreviations: Set<String> = [
-        "dr", "dra", "sr", "sra", "srta", "mr", "mrs", "ms", "st", "prof", "profa", "vs", "etc", "jr", "mt", "no", "nº", "av", "pág",
+        "dr", "dra", "sr", "sra", "srta", "mr", "mrs", "ms", "st", "prof", "profa", "vs", "etc", "jr", "mt", "no", "nº", "av", "pág", "डॉ", "प्रो", "पं",
     ]
 
+    /// One list for every language, as a line doesn't say its own. Left out are the words that close a phrase in another one: « mais »
+    /// is "more" in Portuguese, « mes » "month" in Spanish, "min" minutes, « men » the English word, "ai" AI. Korean and Hindi hang their
+    /// particles after the word, where a line may end; Japanese, Chinese and Thai are cut by width.
     private static let leaning: Set<String> = [
         // English
         "a", "an", "the", "of", "to", "in", "on", "at", "for", "and", "or", "but", "with", "my", "your", "his", "her", "our", "their",
+        "from", "by", "into", "than", "because", "if", "its", "without", "between",
         // Portuguese
         "o", "os", "as", "um", "uma", "de", "do", "da", "dos", "das", "em", "no", "na", "nos", "nas", "e", "ou", "que", "para", "por",
-        "com", "meu", "minha", "seu", "sua", "pra",
+        "com", "meu", "minha", "seu", "sua", "pra", "ao", "aos", "à", "às", "num", "numa", "pelo", "pela", "pelos", "pelas", "mas", "porque",
+        "se", "sem", "sobre", "entre", "até", "como", "meus", "minhas", "seus", "suas",
         // Spanish
-        "el", "la", "los", "las", "una", "del", "y", "con", "mi", "tu", "su",
+        "el", "la", "los", "las", "una", "del", "y", "con", "mi", "tu", "su", "al", "un", "en", "pero", "sin", "si", "mis", "tus", "sus",
         // French
         "le", "les", "une", "des", "du", "et", "pour", "par", "avec", "au", "aux", "mon", "ma", "ton", "ta", "son", "sa",
+        "dans", "sur", "sans", "sous", "chez", "où", "dont", "ne", "ce", "cette", "ces", "leur", "leurs", "tes", "ses", "vos", "d'un", "d'une",
+        "qu'un", "qu'une",
         // Italian
-        "il", "lo", "gli", "di", "della", "per",
+        "il", "lo", "gli", "di", "della", "per", "uno", "i", "alla", "alle", "allo", "dal", "dalla", "nel", "nella", "nello", "nelle", "nei",
+        "sul", "sulla", "dei", "degli", "delle", "dello", "tra", "fra", "che", "mio", "mia", "tuo", "tua", "suo",
         // German
         "der", "die", "das", "ein", "eine", "und", "oder", "mit", "von", "zu", "im", "für",
+        "dem", "den", "einen", "einem", "einer", "eines", "auf", "aus", "bei", "nach", "zum", "zur", "vom", "beim", "ins", "am", "über",
+        "unter", "durch", "ohne", "gegen", "dass", "weil", "als", "aber", "mein", "meine", "dein", "deine", "kein", "keine",
+        // Dutch
+        "het", "een", "van", "op", "te", "met", "voor", "aan", "naar", "om", "uit", "tot", "dat", "bij", "maar", "mijn",
+        // Swedish, Danish and Norwegian
+        "ett", "ei", "et", "och", "og", "att", "av", "af", "på", "till", "til", "för", "från", "fra", "ved", "som", "å", "eller", "din",
+        // Indonesian
+        "yang", "dan", "dari", "ke", "untuk", "dengan", "pada", "atau", "tetapi", "tapi", "oleh", "dalam", "karena",
+        // Vietnamese
+        "và", "của", "các", "những", "một", "cho", "với", "trong", "để", "nhưng", "hoặc", "ở",
+        // Turkish
+        "bir", "ve", "veya", "ama",
+        // Arabic
+        "في", "من", "على", "إلى", "الى", "عن", "مع", "أن", "إن", "أو", "ثم", "بين", "عند", "حتى", "لكن",
+        // Hindi
+        "और", "या", "कि", "एक", "लेकिन",
     ]
 }

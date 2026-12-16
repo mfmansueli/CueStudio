@@ -30,6 +30,8 @@ struct QuickEditView: View {
     /// The review the editor opened from: Done's "Export options" page shows and changes its export options (D11), the ones its Save and
     /// Share use, and Aspect ratio says the file's real size from it. Nil where nothing exports from here.
     private let review: TakeReviewViewModel?
+    /// The recorder opened for one more clip is gone (`EditorClipAdder`): the one under the review takes the camera and the remotes back.
+    private let onRecorderGone: () -> Void
 
     /// The height the editor has with no keyboard (see `measuresStableHeight`).
     @State private var stableHeight: CGFloat = 0
@@ -48,7 +50,7 @@ struct QuickEditView: View {
 
     init(
         take: Take, services: AppServices, opening: EditorTool? = nil, exportNote: @escaping (TakeEdit) -> FreeExportLabels.Label? = { _ in nil },
-        review: TakeReviewViewModel? = nil, onClose: @escaping (EditorOutcome) -> Void
+        review: TakeReviewViewModel? = nil, onRecorderGone: @escaping () -> Void = {}, onClose: @escaping (EditorOutcome) -> Void
     ) {
         let languages = services.languages
         let model = QuickEditViewModel(
@@ -61,6 +63,7 @@ struct QuickEditView: View {
             motion: services.motion,
             speechLanguage: { languages.captionRequest(for: $0) },
             likelySpokenLanguages: { languages.likelySpokenLanguages(for: $0) },
+            rememberSpokenLanguage: { languages.rememberSpokenLanguage($0) },
             languageConflict: { languages.languageConflict(for: $0) }
         )
         // Aspect ratio says the file's real size by the review's rule (its quality, Pro, the recording's frame).
@@ -70,6 +73,7 @@ struct QuickEditView: View {
         self.opening = opening
         self.exportNote = exportNote
         self.review = review
+        self.onRecorderGone = onRecorderGone
         self.onClose = onClose
     }
 
@@ -101,6 +105,7 @@ struct QuickEditView: View {
         .focusedSceneValue(viewModel)
         .modifier(CaptionTranslationRunner(viewModel: viewModel))
         .editorPhotoPicker(viewModel)
+        .modifier(EditorClipAdder(viewModel: viewModel, services: services, onRecorderGone: onRecorderGone))
         .task {
             viewModel.creatorHandle = services.profile.profile.handle
             await viewModel.prepare()
@@ -198,9 +203,9 @@ struct QuickEditView: View {
             isPresented: Bindable(viewModel.captions).confirmsCaptionReplacement,
             titleVisibility: .visible
         ) {
-            Button("Replace", role: .destructive) { viewModel.captions.makeCaptions(replacingRevised: true) }
+            Button("Replace", role: .destructive) { viewModel.captions.replaceCorrectedCaptions() }
                 .accessibilityIdentifier("edit.captionsReplaceButton")
-            Button("Keep mine", role: .cancel) {}
+            Button("Keep mine", role: .cancel) { viewModel.captions.listenAfterAsking = nil }
         } message: {
             Text("New captions from your voice replace the lines you corrected or wrote.")
         }

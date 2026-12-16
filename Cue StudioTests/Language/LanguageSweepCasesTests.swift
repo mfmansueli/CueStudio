@@ -20,8 +20,8 @@ struct LanguageSweepCasesTests {
     @Test(arguments: LanguageSweepCases.all)
     func hasAnIdeaAndABriefThatFits(_ item: LanguageSweepCase) {
         #expect(!item.idea.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-        #expect(item.idea.count <= IdeaPromptDraft.maxCharacters)
-        #expect(item.brief.composerText.count <= IdeaPromptDraft.maxCharacters)
+        #expect(item.idea.count <= IdeaPromptDraft.subjectCharacters)
+        #expect(item.brief.composerText.count <= IdeaBrief.composerLimit)
         // Nothing of it is cut on the way to the composer, so the model reads the whole brief.
         #expect(item.brief.fitted() == item.brief)
     }

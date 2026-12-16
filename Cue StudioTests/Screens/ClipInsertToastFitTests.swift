@@ -30,8 +30,8 @@ struct ClipInsertToastFitTests {
         return UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: width, height: .infinity))
     }
 
-    /// At the default text size. (At the larger ones before the accessibility sizes, the button alone takes most of an SE's
-    /// pill in most languages, for every toast with a button: that is `ToastView`'s, not this toast's.)
+    /// At the default text size. (At the larger ones the button goes under the words where they don't fit beside it:
+    /// `ToastViewLayoutTests`.)
     @Test(arguments: [DynamicTypeSize.large])
     func theWordsBesideMoveMusicAlongFitTwoLinesInEveryLanguage(at type: DynamicTypeSize) throws {
         let languages = Bundle.main.localizations.filter { $0 != "Base" }
@@ -45,7 +45,10 @@ struct ClipInsertToastFitTests {
             let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
             let bundle = try #require(Bundle(path: path))
             let button = String(localized: "Move music along", bundle: bundle)
-            let words = ClipsViewModel.musicStaysMessage(clip: 12, bundle: bundle)
+            var message = ClipsViewModel.musicStaysMessage(clip: 12)
+            message.locale = Locale(identifier: language)
+            let words = String(localized: message)
+            #expect(language.hasPrefix("en") || words != "Clip 12 added", "\(language) reads the English")
             let room = Self.toastWidth - Self.besideTheWords + 26 - icon - size(button, width: .infinity, at: type).width
             if size(words, width: room, at: type).height > twoLines + 0.5 { cut.append("\(language): “\(words)” in \(Int(room)) pt") }
         }

@@ -187,10 +187,12 @@ final class QuickEditViewModel: EditorHost, EditorPart {
         fontPacks: FontPackStore? = nil, writingLanguages: @escaping () -> (script: CueLanguage?, interface: CueLanguage?) = { (nil, nil) },
         editorPreferences: EditorPreferencesStoring? = nil, prompterLook: PrompterSettings = PrompterSettings(),
         coverPictures: CoverPicturing? = nil, soundPreviews: SoundPreviewing? = nil,
-        translations: TranslationAvailabilityChecking = AppleTranslationAvailability(), motion: MotionAnalysisService? = nil,
+        translations: TranslationAvailabilityChecking = PatientTranslationAvailability(checker: AppleTranslationAvailability()),
+        motion: MotionAnalysisService? = nil,
         tracker: ObjectTracking = ObjectTracker(), faceFinder: FaceFinding = FaceFinder(),
         speechLanguage: @escaping (Script?) -> SpeechLanguageRequest = SpeechLanguageRequest.script,
         likelySpokenLanguages: @escaping (Script?) -> [CueLanguage] = { _ in [] },
+        rememberSpokenLanguage: @escaping (CueLanguage) -> Void = { _ in },
         languageConflict: @escaping (Script?) -> SpeechLanguageConflict? = { _ in nil }
     ) {
         self.take = take
@@ -218,7 +220,8 @@ final class QuickEditViewModel: EditorHost, EditorPart {
         captions = CaptionsViewModel(
             session: session, editing: editing, takes: takes, library: library, styles: styles, myWords: myWords ?? MyWordsStore(),
             translations: translations,
-            speechLanguage: speechLanguage, likelySpokenLanguages: likelySpokenLanguages, languageConflict: languageConflict
+            speechLanguage: speechLanguage, likelySpokenLanguages: likelySpokenLanguages, rememberSpokenLanguage: rememberSpokenLanguage,
+            languageConflict: languageConflict
         )
         // Without the app's stores (tests, previews): ones of their own in a temporary folder, never the creator's.
         let scratch = URL.temporaryDirectory.appending(path: "EditorAssets-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -231,7 +234,10 @@ final class QuickEditViewModel: EditorHost, EditorPart {
             styles: styles, fontPacks: fontPacks, customFonts: fonts, writingLanguages: writingLanguages
         )
         look = LookViewModel(session: session, editing: editing, motion: motion, preferences: preferences)
-        clips = ClipsViewModel(session: session, editing: editing, takes: takes, library: library, speechLanguage: speechLanguage)
+        clips = ClipsViewModel(
+            session: session, editing: editing, takes: takes, library: library, speechLanguage: speechLanguage,
+            likelySpokenLanguages: likelySpokenLanguages
+        )
         overlays = OverlaysViewModel(
             session: session, styles: styles, library: library, tracker: tracker, faces: faceFinder
         )
@@ -271,6 +277,7 @@ final class QuickEditViewModel: EditorHost, EditorPart {
         if let rate = await editing.frameRate(ofVideoAt: videoURL) { session.frameRate = FrameGrid(rate: rate).rate }
         look.recordingUprightSize = await EditFraming.shape(of: videoURL)?.uprightSize
         guard !isClosed else { return }
+        if let upright = look.recordingUprightSize { overlays.recordingSizes[nil] = upright }
         // The file's own length wins over the take's saved one; a draft left behind comes back with its undo steps.
         var playhead: TimeInterval = 0
         let reading = drafts.reading(for: take.id)

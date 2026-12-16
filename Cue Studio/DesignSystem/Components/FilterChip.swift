@@ -14,6 +14,12 @@ struct FilterChip: View {
     var dotColor: Color?
     var systemImage: String?
     var height: CGFloat = Metrics.chipHeight
+    /// The creator's own sentence, shown whole over as many lines as it takes; a name Cue wrote stays on one line.
+    var wraps = false
+
+    private var shape: AnyShape {
+        wraps ? AnyShape(RoundedRectangle(cornerRadius: height / 2, style: .continuous)) : AnyShape(Capsule())
+    }
 
     var body: some View {
         HStack(spacing: 7) {
@@ -22,14 +28,17 @@ struct FilterChip: View {
             Text(label)
         }
         .cueFont(.subheadline, weight: isSelected ? .semibold : .medium)
-        .lineLimit(1)
+        .lineLimit(wraps ? nil : 1)
+        .multilineTextAlignment(.leading)
         // A safety net: screens put chips in a horizontal scroll or stack them, so a name is never cut (owner, 02/11/2026).
-        .minimumScaleFactor(0.8)
+        .minimumScaleFactor(wraps ? 1 : 0.8)
         .padding(.horizontal, 14)
-        .frame(height: height)
+        .padding(.vertical, wraps ? 7 : 0)
+        .frame(height: wraps ? nil : height)
+        .frame(minHeight: height)
         .foregroundStyle(isSelected ? Palette.chipOnInk : Palette.ink)
-        .background(isSelected ? Palette.chipOn : Palette.fill, in: Capsule())
-        .contentShape(Capsule())
+        .background(isSelected ? Palette.chipOn : Palette.fill, in: shape)
+        .contentShape(shape)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

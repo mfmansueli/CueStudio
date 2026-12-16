@@ -111,7 +111,25 @@ extension ClipsViewModel {
         }
     }
 
-    /// Adds a video from Photos at the playhead (`addSource`), from the part picked (`pick`).
+    /// A video picked in Files, copied into the edit's media; nil when it can't be (said) or Cancel stopped it.
+    func importVideoFile(at url: URL) async -> ImportedMedia? {
+        guard isReady, !isImportingMedia else { return nil }
+        isImportingMedia = true
+        defer { isImportingMedia = false }
+        do {
+            let video = try await session.importVideo(from: url)
+            importedFiles.insert(video.fileName)
+            return video
+        } catch is CancellationError {
+            return nil
+        } catch {
+            noteFailure(error, "importVideoFile")
+            toast.show(EditorErrorMessage.text(for: error, otherwise: String(localized: "Can't add this file")), kind: .problem)
+            return nil
+        }
+    }
+
+    /// Adds a video from Photos to the sequence (`addSource`), from the part picked (`pick`).
     func addClip(_ pick: MediaPick) {
         guard isReady, !isClosed else { return }
         importedFiles.insert(pick.imported.fileName)
@@ -123,25 +141,28 @@ extension ClipsViewModel {
         addSource(ClipSource(fileName: pick.imported.fileName, duration: duration, title: String(localized: "Video")), part: part)
     }
 
-    /// Where a clip added to the sequence goes: at the playhead, the clip there split in two around it; closer to a cut than
-    /// a split can leave, at that cut. `index` is its place among the clips once it's in.
-    var sequenceInsertion: (index: Int, splits: Bool, time: TimeInterval) {
+    /// Where a clip added to the sequence goes: between two clips, never inside one (to put something in the middle of a clip, Split
+    /// it first). At the cut nearest the playhead, as in Instagram's Edits and iMovie (owner, 16/12/2026); with the clip under the
+    /// playhead picked, right after it, so clips added one after the other stay in the order they came (each new one is picked).
+    /// `index` is its place among the clips once it's in, `time` where it starts.
+    var sequenceInsertion: (index: Int, time: TimeInterval) {
         let timeline = edit.timeline
         let time = min(max(0, player.currentTime), timeline.editedDuration)
-        let index = timeline.segmentIndex(atEdited: time)
+        let picked = timeline.segments.firstIndex { segment in
+            guard selection == .clip(segment.id), let index = timeline.index(ofSegment: segment.id) else { return false }
+            let start = timeline.editedStart(ofSegmentAt: index)
+            return time > start - EditTimeline.minimumDuration && time < start + segment.duration + EditTimeline.minimumDuration
+        }
+        let index = picked ?? timeline.segmentIndex(atEdited: time)
         let start = timeline.editedStart(ofSegmentAt: index)
-        let end = start + timeline.segments[index].duration
-        if time - start < EditTimeline.minimumDuration { return (index, false, start) }
-        if end - time < EditTimeline.minimumDuration { return (index + 1, false, end) }
-        return (index + 1, true, time)
+        let length = timeline.segments[index].duration
+        return picked == nil && time - start < length / 2 ? (index, start) : (index + 1, start + length)
     }
 
-    /// "Goes in at 00:07.2 · splits clip 2", "Goes in at 00:12.4, before clip 3": where an added clip will start, under the
-    /// choice.
+    /// "Goes in at 00:12.4, before clip 3": where an added clip will start, under the choice.
     var insertionNote: String {
         let place = sequenceInsertion
         let at = DurationText.editor(place.time)
-        if place.splits { return String(localized: "Goes in at \(at) · splits clip \(place.index)") }
         if place.index >= edit.timeline.segments.count { return String(localized: "Goes in at the end, at \(at)") }
         return String(localized: "Goes in at \(at), before clip \(place.index + 1)")
     }
@@ -152,7 +173,6 @@ extension ClipsViewModel {
     private func addSource(_ source: ClipSource, part: TimeSpan? = nil, background: BackgroundEffect = BackgroundEffect()) {
         let place = sequenceInsertion
         var next = arranged(edit)
-        if place.splits { next.timeline.split(atEdited: place.time) }
         guard let id = next.timeline.insertClip(source: source.id, duration: source.duration, span: part, at: place.index) else {
             toast.show(String(localized: "Video too short to add"), kind: .problem)
             return
@@ -176,7 +196,7 @@ extension ClipsViewModel {
         }
         let timeline = edit.timeline
         toast.show(
-            Self.musicStaysMessage(clip: index + 1),
+            String(inInterfaceLanguage: Self.musicStaysMessage(clip: index + 1)),
             action: ToastAction(title: String(localized: "Move music along")) { [weak self] in
                 self?.moveMusicAlong(from: start, by: longer, ifStill: timeline)
             }
@@ -186,10 +206,10 @@ extension ClipsViewModel {
     /// The toast's words when the new clip went in before music, beside Move music along: only the clip it became, so they fit the
     /// two lines a toast with a button has, in every language on an SE (`ClipInsertToastFitTests`). The whole sentence (its name,
     /// where it went, how much longer the video got, and that the music stayed) was cut after its first words; the button says the
-    /// rest. `bundle`: a language's own, for the test.
-    static func musicStaysMessage(clip: Int, bundle: Bundle? = nil) -> String {
-        String(
-            localized: "Clip \(clip) added", bundle: bundle,
+    /// rest. A resource, so the test reads it in each language: `String(localized:bundle:)` would leave the interface language out.
+    static func musicStaysMessage(clip: Int) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "Clip \(clip) added",
             comment: "Toast after a clip is inserted before the music, beside the Move music along button (the music stayed where it was)"
         )
     }

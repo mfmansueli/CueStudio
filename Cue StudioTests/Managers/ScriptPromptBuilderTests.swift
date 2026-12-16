@@ -154,6 +154,8 @@ struct ScriptPromptBuilderTests {
 
     @Test func cleanRemovesWrappingQuotes() {
         #expect(ScriptPromptBuilder.clean("\"Hello there.\"") == "Hello there.")
+        // A cue the model wrote inside another (Ultra AI, 16/12/2026).
+        #expect(ScriptPromptBuilder.clean("Olha a diferença. [pausa [sorria]]") == "Olha a diferença. [pausa] [sorria]")
     }
 
     @Test func cleanKeepsOrdinaryColons() {

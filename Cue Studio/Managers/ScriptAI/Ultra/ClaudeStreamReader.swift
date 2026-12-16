@@ -85,12 +85,15 @@ nonisolated struct ClaudeStreamReader {
     }
 
     /// The kind of failure, without the provider's message.
-    static func mapped(_ error: any Error) -> any Error {
+    /// - Parameter leftCue: Cue was off the screen during the call. A connection lost then was most likely taken by iOS from the suspended app
+    ///   (`BackgroundWatch`), not by the creator's internet: the answer just stopped early, and asking again may well work.
+    static func mapped(_ error: any Error, leftCue: Bool = false) -> any Error {
         if error is CancellationError || error is UltraClientError { return error }
         if let error = error as? URLError {
             switch error.code {
             case .cancelled: return CancellationError()
             case .timedOut: return UltraClientError(failure: .timedOut)
+            case .networkConnectionLost where leftCue: return UltraClientError(failure: .incomplete)
             case .notConnectedToInternet, .networkConnectionLost, .cannotFindHost, .cannotConnectToHost, .dataNotAllowed:
                 return UltraClientError(failure: .unreachable)
             default: return UltraClientError(failure: .provider)

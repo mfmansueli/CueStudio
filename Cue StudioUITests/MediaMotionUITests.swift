@@ -111,7 +111,8 @@ final class MediaMotionUITests: XCTestCase {
     // MARK: - Helpers
 
     private func pickTheWindow(_ app: XCUIApplication) {
-        EditorApp.scrub(app)
+        // The demo's video in a window plays from 4.2 to 8 s (`SampleEdit.demo`).
+        EditorApp.scrub(app, to: 6)
         let handle = app.buttons["edit.mediaHandle"]
         XCTAssertTrue(handle.exists(within: 5), "The demo's video in a window isn't under the playhead")
         handle.tap()

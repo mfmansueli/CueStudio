@@ -77,6 +77,50 @@ final class EditMediaImporter: EditMediaImporting {
         }
     }
 
+    func importVideo(from url: URL) async throws -> ImportedMedia {
+        // `cancel()` may be called from any thread (Apple's header): Cancel ends the wait for a video still coming from iCloud Drive, which
+        // the copy, blocked in `coordinate`, wouldn't see from its task.
+        nonisolated(unsafe) let coordinator = NSFileCoordinator()
+        let copy: URL
+        do {
+            copy = try await withTaskCancellationHandler {
+                try await Task.detached { try Self.copyVideo(at: url, with: coordinator) }.value
+            } onCancel: {
+                coordinator.cancel()
+            }
+        } catch {
+            if Task.isCancelled { throw CancellationError() }
+            throw error
+        }
+        // Cancelled as the copy finished: the copy goes.
+        guard !Task.isCancelled else {
+            try? FileManager.default.removeItem(at: copy)
+            throw CancellationError()
+        }
+        return try await Self.describeVideo(at: copy)
+    }
+
+    /// The copy is made under the file's provider: a video still in iCloud Drive is downloaded before it is read. Off the main thread, as it waits.
+    nonisolated private static func copyVideo(at url: URL, with coordinator: NSFileCoordinator) throws -> URL {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let file = try EditMediaFiles.newFile(pathExtension: url.pathExtension)
+        var refused: NSError?
+        var failed: (any Error)?
+        coordinator.coordinate(readingItemAt: url, error: &refused) { readable in
+            do {
+                try FileManager.default.copyItem(at: readable, to: file.url)
+            } catch {
+                failed = error
+            }
+        }
+        if let error = failed ?? refused {
+            EditMediaFiles.discardPartial(file.url)
+            throw error
+        }
+        return file.url
+    }
+
     func importAudio(from url: URL) async throws -> ImportedAudio {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }

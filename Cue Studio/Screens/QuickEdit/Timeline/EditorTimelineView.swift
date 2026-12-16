@@ -62,6 +62,8 @@ struct EditorTimelineView: UIViewRepresentable {
                 scrub: { viewModel.scrubTimeline(to: $0) },
                 endScrub: { viewModel.endTimelineScrub() },
                 tap: { viewModel.tapTimeline($0) },
+                addSources: { viewModel.addSources },
+                addClip: { viewModel.addClip(from: $0) },
                 beginHandle: { viewModel.beginTimelineHandle($0, snapTimes: $1) },
                 moveHandle: {
                     let moved = viewModel.moveTimelineHandle(by: $0)

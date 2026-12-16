@@ -103,9 +103,29 @@ struct QuickEditTimelineTests {
         #expect(viewModel.panel == nil)
         viewModel.tapTimeline(nil)
         #expect(viewModel.toolMenu == nil)
-        viewModel.tapTimeline(.addClip)
+    }
+
+    /// The timeline's "+" (owner, 16/12/2026): each way opens its own place, in the sequence, and waits while there is nothing to add to.
+    @Test func thePlusOpensTheRecorderFilesPhotosOrTheOtherTakes() async {
+        let viewModel = await makeScenario().viewModel
+        #expect(viewModel.addSources == [.camera, .photos, .files])
+        viewModel.addClip(from: .photos)
         #expect(viewModel.sheet == .media)
         #expect(viewModel.overlays.mediaInsertMode == .sequence)
+        #expect(viewModel.overlays.mediaSheetOpening == .photos)
+        viewModel.sheet = nil
+        viewModel.addClip(from: .files)
+        #expect(viewModel.clips.picksVideoFile)
+        viewModel.clips.picksVideoFile = false
+        viewModel.addClip(from: .camera)
+        // The script and the network of the video being edited, in Selfie, and a take that comes back here.
+        #expect(viewModel.clips.recorder?.scriptID == viewModel.take.scriptID)
+        #expect(viewModel.clips.recorder?.platform == viewModel.take.platform)
+        #expect(viewModel.clips.recorder?.editedTakeID == viewModel.take.id)
+        #expect(viewModel.clips.recorder?.mode == .selfie)
+        viewModel.clips.recorder = nil
+        viewModel.panel = .pauses
+        #expect(viewModel.addSources.isEmpty)
     }
 
     @Test func aTrackOpensItsToolsAndASecondTapPutsTheMainOnesBack() async {

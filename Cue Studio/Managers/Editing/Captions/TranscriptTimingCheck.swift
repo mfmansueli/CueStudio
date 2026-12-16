@@ -34,6 +34,9 @@ nonisolated enum TranscriptTimingCheck {
     static let sustain: TimeInterval = 0.2
     /// How far before the voice a word may start before it is moved to it: smaller differences are the recognizer's to keep.
     static let leadTolerance: TimeInterval = 0.3
+    /// Words a second above which a last stretch is squeezed, not fast speech, and how long the voice goes on after it.
+    static let squeezedPace = 8.0
+    static let squeezedTail: TimeInterval = 1
 
     /// The stretch of the take that is speaking, from the level of each `interval`: from the first reading above `level(for:)`
     /// that half of the next `sustain` are too, to the last such reading. Nil when nothing is.
@@ -76,7 +79,7 @@ nonisolated enum TranscriptTimingCheck {
         guard let spoken, spoken.duration >= minimumSpeech, words.count >= minimumWords,
               let first = words.map(\.start).min(), let last = words.map(\.end).max(), last > first else { return words }
         let coverage = (last - first) / spoken.duration
-        guard coverage < minimumCoverage else { return words }
+        guard coverage < minimumCoverage else { return lastStretch(of: words, until: spoken.end) }
         let scale = spoken.duration / (last - first)
         return words.map { word in
             var spread = word
@@ -84,6 +87,20 @@ nonisolated enum TranscriptTimingCheck {
             spread.end = spoken.start + (word.end - first) * scale
             spread.isEstimated = true
             return spread
+        }
+    }
+
+    /// `words`, a last stretch of several words squeezed into a moment while the voice goes on lasting until it stops. The end of a
+    /// Portuguese take came as eight words in half a second, two seconds early (an iPhone 15 Pro): nobody says sixteen words a
+    /// second, so its caption flashed by under the rest of the sentence. The words keep their one shared time, as estimated as it was.
+    private static func lastStretch(of words: [TimedWord], until end: TimeInterval) -> [TimedWord] {
+        guard let last = words.last, last.isEstimated, end - last.end > squeezedTail else { return words }
+        let count = words.reversed().prefix { $0.isEstimated && $0.start == last.start && $0.end == last.end }.count
+        guard count > 1, Double(count) > (last.end - last.start) * squeezedPace else { return words }
+        return words.dropLast(count) + words.suffix(count).map { word in
+            var longer = word
+            longer.end = end
+            return longer
         }
     }
 }

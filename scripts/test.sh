@@ -15,7 +15,7 @@
 #                                    PromptBudgetDeviceTests, WritingImportDeviceTests, PlatformLengthDeviceTests,
 #                                    LengthVariantsDeviceTests, ScriptToolsDeviceTests, IdeaRelevanceDeviceTests, IdeaSuggestionsDeviceTests, IdeaLanguageDeviceTests,
 #                                    CreatorDayDeviceTests,
-#                                    InspirationDeviceTests, QuickEditPreviewLatencyTests, EditorExportDeviceTests, RetakeAudioDeviceTests, SkinSmoothingDeviceTests,
+#                                    InspirationDeviceTests, QuickEditPreviewLatencyTests, EditorExportDeviceTests, RetakeAudioDeviceTests, CameraLifecycleDeviceTests, SkinSmoothingDeviceTests,
 #                                    BackgroundDeviceTests, ContinuedTaskDeviceTests, MotionAnalysisDeviceTests, EditorMotionDeviceTests,
 #                                    SplitScreenDeviceTests, BlurAreaDeviceTests, BlurTrackingDeviceTests, CustomFontStoreTests,
 #                                    MediaLibraryStoreTests, TextEffectDeviceTests, UltraDeviceTests, UltraCostDeviceTests, IdeaLibraryDeviceTests,
@@ -111,8 +111,10 @@ case "$mode" in
         require_unlocked
         # The suites skip themselves unless their flag is on (TEST_RUNNER_ reaches the tests without the prefix).
         case "${ids[0]}" in
-            VoiceFollowingSpeechTests* | VoiceFollowingLatencyTests* | CaptionSpeechTests* | SpokenLanguageDeviceTests* | EditByTextDeviceTests* | \
+            VoiceFollowingSpeechTests* | VoiceFollowingLatencyTests* | CaptionSpeechTests* | SpokenLanguageDeviceTests* | CaptionLanguageDeviceTests* | CaptionRegionDeviceTests* | SpeechModelDownloadDeviceTests* | RecognizersAtOnceDeviceTests* | EditByTextDeviceTests* | \
             SpeechResultsDeviceTests*) export TEST_RUNNER_CUE_SPEECH_E2E=1 ;;
+            SpokenLanguageScoresDeviceTests*) export TEST_RUNNER_CUE_SPOKEN_SCORES=1 ;;
+            SpontaneousSpeechDeviceTests*) export TEST_RUNNER_CUE_SPONTANEOUS=1 ;;
             LanguageModelDeviceTests* | ScriptGenerationFlowDeviceTests* | VoicePersonaDeviceTests* | PromptBudgetDeviceTests* | WritingImportDeviceTests* | PlatformLengthDeviceTests* | LengthVariantsDeviceTests* | ScriptToolsDeviceTests* | IdeaRelevanceDeviceTests* | IdeaSuggestionsDeviceTests* | IdeaLanguageDeviceTests* | CreatorDayDeviceTests* | InspirationDeviceTests* | ScriptQualityDeviceTests* | CreatorInputsDeviceTests*)
                 export TEST_RUNNER_CUE_AI_E2E=1 ;;
             QuickEditPreviewLatencyTests*) export TEST_RUNNER_CUE_PREVIEW_LATENCY=1 ;;
@@ -147,6 +149,10 @@ case "$mode" in
             ScriptFontDeviceTests*) export TEST_RUNNER_CUE_FONT_E2E=1 ;;
             # A take asked in 4K at 60 fps on the front and back cameras: what the take says against the recorded file (A10).
             CameraFormatDeviceTests*) export TEST_RUNNER_CUE_CAMERA_FORMAT=1 ;;
+            # How this iPhone's cameras are mounted: the preview's image upright and whole, and a take upright.
+            CameraMountDeviceTests*) export TEST_RUNNER_CUE_CAMERA_MOUNT=1 ;;
+            # The camera closed while it starts, and a take running when its session fails.
+            CameraLifecycleDeviceTests*) export TEST_RUNNER_CUE_CAMERA_LIFECYCLE=1 ;;
             # A take, its review playing it, then Retake: the second take's sound and the microphone's live levels (Documents/RetakeAudio.txt).
             RetakeAudioDeviceTests*) export TEST_RUNNER_CUE_RETAKE_AUDIO=1 ;;
             # Real exports that only an iPhone can run (an HLG take: the Simulator's VideoToolbox can't convert it), with no flag.
@@ -238,8 +244,9 @@ status=0
 parallel=()
 if [ -n "$workers" ] && [ "$workers" -gt 1 ]; then
     parallel=(-parallel-testing-enabled YES -parallel-testing-worker-count "$workers")
-    # Each clone is a copy of the simulator in ~/Library/Developer/XCTestDevices: gone when the run ends, passed or not.
-    trap 'xcrun simctl --set testing delete all >/dev/null 2>&1' EXIT
+    # Each clone is a copy of the simulator in ~/Library/Developer/XCTestDevices: gone when the run ends, passed or not. Never while
+    # another run holds the lock: a run stopped in the queue took the clones from under the one going (16/12/2026).
+    trap 'lockf -k -s -t 0 "$LOCK" xcrun simctl --set testing delete all >/dev/null 2>&1' EXIT
 fi
 
 if [ "$mode" = full ] && [ ${#parallel[@]} -gt 0 ]; then

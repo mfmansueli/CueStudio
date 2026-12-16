@@ -55,23 +55,31 @@ direction and whether it's written without spaces.
   else the iPhone's), through the same resolver and recognizers. Never Voice Following's language:
   when Voice Following listens in another one (picked in Language & Region), Captions say so
   (`SpeechLanguageConflict`) next to the language picker, so the two never disagree silently.
-- **The language spoken** (captions only, `SpokenLanguageIdentifier`): a take **without a script** on Auto is not trusted to be
-  in the guessed language. Its first 10 s of speech are heard in up to four likely languages
-  (`LanguageService.likelySpokenLanguages`: the guess above, the iPhone's languages, the interface's, English) and the take is
-  captioned in the one `SpeechTranscriber` understood best by its own word confidence (the guess keeps a tie within 0.02; another
-  language must reach 0.85 to win, or 0.80 and 0.30 ahead of every other). A recognizer writes what it hears in the language it
-  hears it in (Spanish's wrote English for an English reading it scored 0.92 against English's 0.91), so one whose text reads as
-  another language drops out; Hindi's writes Hindi in Latin letters, which can't be read, so it stays; when every one wrote
-  another language, the language spoken isn't among them and the guess stays. A language **picked unlike the script's** is most
-  likely a slip (the take was read in the script's): the two are compared the same way, and the picker then shows the one
-  heard. A take with a script on Auto is heard in the script's language straight away. Only the guess may download its model;
-  another language is compared only when its model is on the iPhone. The languages compared keep their places among the
-  system's five (`SpeechLocaleReservation`): room is made with the language used longest ago, never one being compared nor
-  another variant of the one taking the place (zh-CN and zh-TW share a model), because the system's own pick released the
-  language being judged and its model then read as not on the iPhone. Dictation doesn't rate its words reliably (no confidence on some results, measured on an iPad Pro
-  A12Z), so a language only dictation hears (id, ar, tr, th, vi, nl, sv, da, nb on an iPhone; all of them on a device without
-  `SpeechTranscriber`) is never judged: the take is heard in the guess, as before. The status line says "Finding the language
-  you speak…" meanwhile.
+- **The language spoken** (captions and Clean Up, `SpokenLanguageIdentifier`): a take **with a script** is heard in the script's
+  language, straight away; a language **picked by hand** always wins. A take **without a script** on Auto is not trusted to be in the
+  guessed language: 10 s of its speech are heard in up to four likely ones (`LanguageService.likelySpokenLanguages`: the guess above,
+  the language the creator last picked for a video, the iPhone's languages, the interface's, English) and
+  `SpokenLanguageJudge` says which was understood, each limit measured on people's voices (§5):
+  - *`SpeechTranscriber`'s languages first*: the best understood wins from 0.85, or 0.80 and 0.30 ahead of every other; the guess keeps a
+    tie within 0.02 when it was understood itself (0.75). A recognizer writes what it hears in the language it hears it in (Spanish's
+    wrote English for an English reading it scored 0.92 against English's 0.91), so one whose text reads as another language drops
+    out; Hindi's writes Hindi in Latin letters, which can't be read, so it stays. **English spoken freely** on an iPhone in another
+    language wins from 0.50 when the guess's recognizer wrote English too, or from 0.60 when it understood nothing.
+  - *Then dictation's* (id, ar, tr, th, vi, nl, sv, da, nb on an iPhone), which rates words on a scale of its own, so each language has
+    its own limit (`dictationLimit(for:)`; Indonesian's, which rates none, by the words written). Until 1.0.2 they were never judged.
+  - *Nobody understood*: a stretch from the middle is heard (a song, a guest, a greeting at the start), and a likely language's model
+    that isn't on the iPhone is downloaded only then. When people talk and no language understood them, captions **ask** in their own
+    panel ("Pick the language spoken in this take to caption it."), and the answer is remembered for the next videos. Too little heard to tell
+    (music, a few words) keeps the guess.
+
+  The languages compared keep their places among the system's five (`SpeechLocaleReservation`): room is made with the language used
+  longest ago, never one being compared nor another variant of the one taking the place (zh-CN and zh-TW share a model), because the
+  system's own pick released the language being judged and its model then read as not on the iPhone. The status line says "Finding the
+  language you speak…" meanwhile.
+- **Two recognizers at once** is all the system runs for an app (iPhone 15 Pro, iOS 27.2, `RecognizersAtOnceDeviceTests`): the third is
+  refused (`SFSpeechErrorDomain` 16). Captions open two (the transcriber and the dictation that times its words), so Voice Following
+  never listens behind a take's review, and whoever is refused waits for its turn (`RecognizerLimit`). Until 1.0.2 captions asked for
+  right after recording with Voice Following failed for that reason.
 - **Words:** `WordTokenizer` is the one tokenizer for the script, what Voice Following hears,
   caption transcription and Clean Up. Text with spaces splits at anything that isn't a letter or a
   number (English and Portuguese split exactly as before); Japanese, Chinese and Thai are split
@@ -673,6 +681,28 @@ the shipping settings, word to text.
   are flagged `needs_review`).
 - The four regional variants (pt-PT, en-GB, fr-CA, es-419) were reviewed by an AI reviewer per variant, **no native person**:
   the interface, the idea packs and the scripts below.
+
+### People talking freely (Mozilla Common Voice Spontaneous Speech, iPhone 15 Pro, iOS 27.2, 16 Dec 2026)
+
+Readings are cleaner than a creator talking without a script, so the language spoken was measured again on 165 clips of people answering
+a question in their own words (`SpontaneousSpeechDeviceTests`; the clips are never in the repository: their terms forbid sharing them).
+"Asks" is the captions panel asking for the language, never captions in a wrong one.
+
+| Spoken | Clips | iPhone in that language | iPhone in English, the language listed too | Words wrong (median) |
+|---|---|---|---|---|
+| Turkish | 23 | 22 found, 1 asks | 22 found, 1 asks | 12% |
+| German | 24 | 24 found | 23 found, 1 asks | 10% |
+| Portuguese | 14 | 14 found | 14 found | 10% |
+| Thai | 12 | 12 found | 12 found | 4% |
+| French | 30 | 27 found, 3 ask | 26 found, 4 ask | 6% |
+| Danish | 2 | 2 found | 2 found | — |
+
+- **English** on an iPhone in another language: 59 of 60 found with the iPhone in Portuguese, 59 of 60 in Turkish (46 and 49 before
+  English got limits of its own); 7% of the words wrong.
+- **A language the iPhone doesn't list** (only English listed) can't be compared: captions nearly always ask. Taken for English without
+  asking: German 3 of 24, Thai 2 of 12, Portuguese 1 of 14, the others none.
+- **Not measured yet with people talking freely:** Spanish, Italian, Dutch, Swedish, Norwegian, Japanese, Korean, Simplified and
+  Traditional Chinese, Hindi, Indonesian, Arabic and Vietnamese (their limits come from readings, above).
 
 ### The regional variants (iPhone 15 Pro, iOS 27.2.1, 21 Nov 2026)
 

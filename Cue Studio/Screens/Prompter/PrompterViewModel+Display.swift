@@ -17,13 +17,16 @@ extension PrompterViewModel {
     var lineHeight: Double { fontSize * session.prompter.lineSpacing }
 
     /// Newest take of the video being recorded (this script, this network; `recordingVideo`), or of the freestyle recordings.
+    /// None over the editor: a review there would open another editor.
     var lastTake: Take? {
+        guard !recordsForEdit else { return nil }
         guard let video = recordingVideo else { return takes.takes.first(where: \.isFreestyle) }
         return takes.takes.first { $0.videoKey == video }
     }
 
     /// How many takes the video being recorded has (the freestyle recordings, in Freestyle): the last take's badge.
     var lastTakeCount: Int {
+        guard !recordsForEdit else { return 0 }
         guard let video = recordingVideo else { return takes.takes.count(where: \.isFreestyle) }
         return takes.takes(in: video).count
     }

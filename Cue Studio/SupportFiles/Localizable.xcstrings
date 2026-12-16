@@ -4658,6 +4658,143 @@
         }
       }
     },
+    "%@ isn’t downloaded yet. Your captions are translated when the download finishes." : {
+      "comment" : "Captions › Translate: the language is missing on this iPhone (its download was closed, or still goes on in the background). %@ is the language",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يتم تنزيل %@ بعد. ستُترجم التسميات التوضيحية بعد اكتمال التنزيل."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ er ikke downloadet endnu. Dine undertekster oversættes, når downloadet er færdigt."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist noch nicht geladen. Deine Untertitel werden übersetzt, sobald der Download fertig ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ aún no está descargado. Tus subtítulos se traducirán cuando termine la descarga."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ aún no está descargado. Tus subtítulos se traducirán cuando termine la descarga."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : pas encore téléchargé. Vos sous-titres seront traduits dès la fin du téléchargement."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : pas encore téléchargé. Vos sous-titres seront traduits dès la fin du téléchargement."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ अभी डाउनलोड नहीं हुई है। डाउनलोड पूरा होते ही आपके कैप्शन का अनुवाद होगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bahasa %@ belum diunduh. Teksmu diterjemahkan setelah unduhan selesai."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: non ancora scaricato. I sottotitoli verranno tradotti al termine del download."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@はまだダウンロードされていません。ダウンロードが終わると字幕を翻訳します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 다운로드가 아직 안 됐어요. 다운로드가 끝나면 자막을 번역해요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ er ikke lastet ned ennå. Undertekstene oversettes når nedlastingen er ferdig."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is nog niet gedownload. Je ondertitels worden vertaald zodra de download klaar is."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ainda não foi baixado. Suas legendas serão traduzidas quando o download terminar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ainda não foi transferido. As legendas serão traduzidas quando a transferência terminar."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ har inte hämtats än. Dina undertexter översätts när hämtningen är klar."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังไม่ได้ดาวน์โหลดภาษา%@ ระบบจะแปลคำบรรยายให้เมื่อดาวน์โหลดเสร็จ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ henüz indirilmedi. İndirme bitince altyazıların çevrilir."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ chưa được tải về. Phụ đề của bạn sẽ được dịch khi tải xong."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@尚未下载。下载完成后会翻译你的字幕。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@尚未下載。下載完成後會翻譯你的字幕。"
+          }
+        }
+      }
+    },
     "%@ needs more video on each side of a cut to show" : {
       "comment" : "Video editor › Transition: note under a cut (and toast after a transition was put on every cut, when none has room) where the transition can't play because the recording ends or starts right at the cut, or a clip is too short, so it stays a hard cut; %@ = the transition's name (e.g. Dissolve)",
       "localizations" : {
@@ -15389,139 +15526,139 @@
         }
       }
     },
-    "A clip of its own at the playhead · videos only." : {
-      "comment" : "Add photo or video › In sequence mode: one-line explanation (it adds time)",
+    "A clip of its own in the sequence · videos only." : {
+      "comment" : "Media › In sequence, what it does",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مقطع مستقل عند مؤشر التشغيل · فيديو فقط."
+            "value" : "مقطع مستقل ضمن التسلسل · فيديو فقط."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Et eget klip ved afspilningshovedet · kun videoer."
+            "value" : "Et eget klip i sekvensen · kun videoer."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein eigener Clip am Abspielkopf · nur Videos."
+            "value" : "Ein eigener Clip in der Abfolge · nur Videos."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un clip propio en el cursor · solo vídeos."
+            "value" : "Un clip propio en la secuencia · solo vídeos."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un clip propio en el cursor · solo videos."
+            "value" : "Un clip propio en la secuencia · solo videos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un clip à part à la tête de lecture · vidéos uniquement."
+            "value" : "Un clip à part dans la séquence · vidéos uniquement."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un clip à part à la tête de lecture · vidéos uniquement."
+            "value" : "Un clip à part dans la séquence · vidéos uniquement."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "प्लेहेड पर अपनी अलग क्लिप · सिर्फ़ वीडियो।"
+            "value" : "सीक्वेंस में अपनी अलग क्लिप · सिर्फ़ वीडियो।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klip tersendiri di playhead · khusus video."
+            "value" : "Klip tersendiri dalam urutan · khusus video."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una clip a sé nel cursore · solo video."
+            "value" : "Una clip a sé nella sequenza · solo video."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "再生ヘッドの位置に独立したクリップとして · 動画のみ。"
+            "value" : "シーケンス内に独立したクリップとして · 動画のみ。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "플레이헤드에 별도 클립으로 · 동영상만."
+            "value" : "시퀀스에 별도 클립으로 · 영상만."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Et eget klipp ved spillehodet · bare videoer."
+            "value" : "Et eget klipp i sekvensen · bare videoer."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een eigen clip bij de afspeelkop · alleen video’s."
+            "value" : "Een eigen clip in de reeks · alleen video’s."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um clipe próprio na agulha · só vídeos."
+            "value" : "Um clipe próprio na sequência · só vídeos."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um clipe próprio na agulha · só vídeos."
+            "value" : "Um clipe próprio na sequência · só vídeos."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ett eget klipp vid spelhuvudet · bara videor."
+            "value" : "Ett eget klipp i sekvensen · bara videor."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "คลิปแยกที่ตำแหน่งหัวเล่น · วิดีโอเท่านั้น"
+            "value" : "คลิปแยกในลำดับ · วิดีโอเท่านั้น"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oynatma başında kendi klibi olarak · yalnızca video."
+            "value" : "Dizide ayrı bir klip olarak · yalnızca video."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thành clip riêng tại đầu phát · chỉ video."
+            "value" : "Thành clip riêng trong chuỗi · chỉ video."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在播放头处成为独立片段 · 仅限视频。"
+            "value" : "在序列中成为独立片段 · 仅限视频。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在播放頭處成為獨立片段 · 僅限影片。"
+            "value" : "在序列中成為獨立片段 · 僅限影片。"
           }
         }
       }
@@ -50315,7 +50452,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कवर तस्वीरें ऐप में सेव हुआ"
+            "value" : "कवर तस्वीर ऐप में सेव हुआ"
           }
         },
         "id" : {
@@ -52636,6 +52773,143 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Cue couldn’t tell the language of one of your clips, so it has no captions. You can write its lines yourself." : {
+      "comment" : "Captions panel, after captions were made for a video of several clips: one clip is in a language Cue didn't recognize, so it got no caption lines",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يتمكن Cue من معرفة لغة أحد مقاطعك، لذا لا توجد له تسميات توضيحية. يمكنك كتابة سطوره بنفسك."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue kunne ikke genkende sproget i et af dine klip, så det har ingen undertekster. Du kan selv skrive linjerne."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue konnte die Sprache eines deiner Clips nicht erkennen, daher hat er keine Untertitel. Du kannst die Zeilen selbst schreiben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue no ha podido reconocer el idioma de uno de tus clips, así que ese clip no tiene subtítulos. Puedes escribir tú sus líneas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue no pudo reconocer el idioma de uno de tus clips, así que ese clip no tiene subtítulos. Puedes escribir tú sus líneas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue n’a pas pu reconnaître la langue de l’un de vos clips : ce clip n’a donc pas de sous-titres. Vous pouvez écrire ses lignes vous-même."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue n’a pas pu reconnaître la langue de l’un de vos clips : ce clip n’a donc pas de sous-titres. Vous pouvez écrire ses lignes vous-même."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue आपकी एक क्लिप की भाषा नहीं पहचान सका, इसलिए उसमें कैप्शन नहीं हैं। उसकी लाइनें आप खुद लिख सकते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue tidak bisa mengenali bahasa salah satu klipmu, jadi klip itu tidak punya teks. Kamu bisa menulis barisnya sendiri."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue non ha riconosciuto la lingua di una delle tue clip, quindi quella clip non ha sottotitoli. Puoi scrivere le righe tu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クリップの1つで話されている言語を判別できなかったため、そのクリップには字幕がありません。行は自分で入力できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "클립 하나의 언어를 알아내지 못해 그 클립에는 자막이 없어요. 줄은 직접 입력할 수 있어요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue kunne ikke gjenkjenne språket i et av klippene dine, så det har ingen undertekster. Du kan skrive linjene selv."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue kon de taal van een van je clips niet herkennen, dus die heeft geen ondertitels. Je kunt de regels zelf schrijven."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Cue não conseguiu identificar o idioma de um dos seus clipes, então esse clipe ficou sem legendas. Você pode escrever as linhas."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Cue não conseguiu identificar o idioma de um dos seus clipes, por isso este ficou sem legendas. Pode escrever as linhas."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue kunde inte känna igen språket i ett av dina klipp, så det har inga undertexter. Du kan skriva raderna själv."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue ระบุภาษาของคลิปหนึ่งของคุณไม่ได้ คลิปนั้นจึงไม่มีคำบรรยาย คุณเขียนบรรทัดเองได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue, kliplerinden birinin dilini tanıyamadı, bu yüzden o klibin altyazısı yok. Satırlarını kendin yazabilirsin."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue không nhận ra ngôn ngữ của một clip của bạn nên clip đó không có phụ đề. Bạn có thể tự viết các dòng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue 无法识别你的其中一个片段的语言，因此该片段没有字幕。你可以自己写字幕。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue 無法辨識你的其中一個片段的語言，因此該片段沒有字幕。你可以自己寫字幕。"
           }
         }
       }
@@ -60792,6 +61066,143 @@
         }
       }
     },
+    "Download" : {
+      "comment" : "Button beside \"%@ isn’t downloaded yet\", in Captions › Translate: downloads the language and translates",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنزيل"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Télécharger"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Télécharger"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डाउनलोड करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unduh"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scarica"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last ned"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baixar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transferir"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hämta"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ดาวน์โหลด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İndir"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tải về"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下載"
+          }
+        }
+      }
+    },
     "Downloaded fonts" : {
       "comment" : "Heading in Your fonts: the script library fonts on this iPhone",
       "localizations" : {
@@ -60925,6 +61336,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已下載的字體"
+          }
+        }
+      }
+    },
+    "Downloading %@, only the first time. Your captions are translated right after." : {
+      "comment" : "Captions › Translate, while iOS downloads a language for its on-device translation (it asks first). %@ is the language's name. Stop is beside it",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ تنزيل %@، في المرة الأولى فقط. ستُترجم التسميات التوضيحية بعد ذلك مباشرةً."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ downloades, kun første gang. Dine undertekster oversættes lige bagefter."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wird geladen, nur beim ersten Mal. Danach werden deine Untertitel gleich übersetzt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ se está descargando, solo la primera vez. Después se traducirán tus subtítulos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ se está descargando, solo la primera vez. Después se traducirán tus subtítulos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement : %@, uniquement la première fois. Vos sous-titres seront traduits juste après."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement : %@, uniquement la première fois. Vos sous-titres seront traduits juste après."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ डाउनलोड हो रही है, सिर्फ़ पहली बार। इसके तुरंत बाद आपके कैप्शन का अनुवाद होगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mengunduh bahasa %@, hanya pertama kali. Setelah itu teksmu langsung diterjemahkan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download in corso: %@, solo la prima volta. I sottotitoli verranno tradotti subito dopo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@をダウンロード中（初回のみ）。終わるとすぐに字幕を翻訳します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 다운로드 중, 처음 한 번만 필요해요. 끝나면 바로 자막을 번역해요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ lastes ned, bare første gang. Undertekstene oversettes rett etterpå."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wordt gedownload, alleen de eerste keer. Daarna worden je ondertitels meteen vertaald."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ está sendo baixado, só na primeira vez. Suas legendas serão traduzidas logo depois."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ está a ser transferido, só da primeira vez. As legendas serão traduzidas logo a seguir."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hämtas, bara första gången. Dina undertexter översätts direkt efteråt."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำลังดาวน์โหลดภาษา%@ เฉพาะครั้งแรกเท่านั้น จากนั้นจะแปลคำบรรยายให้ทันที"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ indiriliyor, yalnızca ilk seferde. Hemen ardından altyazıların çevrilir."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ đang được tải về, chỉ lần đầu tiên. Phụ đề của bạn sẽ được dịch ngay sau đó."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下载%@，仅首次需要。下载完就会翻译你的字幕。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下載%@，僅首次需要。下載完就會翻譯你的字幕。"
           }
         }
       }
@@ -73543,6 +74091,143 @@
         }
       }
     },
+    "Files" : {
+      "comment" : "The timeline's + menu in the editor: a video from Apple's Files app (the app's own name in each language)",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الملفات"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arkiver"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichiers"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichiers"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ाइल"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestanden"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivos"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ficheiros"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filer"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไฟล์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosyalar"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檔案"
+          }
+        }
+      }
+    },
     "Film & TV reviewer" : {
       "comment" : "What kind of creator are you? (a chip in a long searchable list): a film and TV reviewer who recommends and analyzes what to watch",
       "localizations" : {
@@ -82506,6 +83191,143 @@
         }
       }
     },
+    "Guide hidden" : {
+      "comment" : "Toast after ✕ on the last tip of the first voyage, beside Undo: the guide to the first video (Hide guide) is put away. Keep short.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إخفاء الدليل"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guiden er skjult"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anleitung ausgeblendet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guía oculta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guía oculta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guide masqué"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guide masqué"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गाइड छिपाई गई"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panduan disembunyikan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guida nascosta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ガイドを隠しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가이드를 숨겼어요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guiden er skjult"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gids verborgen"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guia oculto"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guia oculto"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guiden är dold"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ซ่อนคำแนะนำแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rehber gizlendi"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã ẩn hướng dẫn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已隐藏指南"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已隱藏指南"
+          }
+        }
+      }
+    },
     "Gym for beginners" : {
       "comment" : "My Cue Voice: a more specific topic inside the theme “fitness and training” (a short chip)",
       "localizations" : {
@@ -90524,7 +91346,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘कवर’ में एक फ़्रेम चुनें, टाइटल जोड़ें और इसे वीडियो के साथ तस्वीरें ऐप में सेव करें।"
+            "value" : "‘कवर’ में एक फ़्रेम चुनें, टाइटल जोड़ें और इसे वीडियो के साथ तस्वीर ऐप में सेव करें।"
           }
         },
         "id" : {
@@ -95984,6 +96806,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保留你的「精簡」、聲音和縮放設定：停頓、音樂音量、錄音室人聲、剪接點放大。點按「移除」前不會剪掉任何內容。"
+          }
+        }
+      }
+    },
+    "Keep it under 120 characters." : {
+      "comment" : "My Cue Voice: under a field, when the sentence typed (how you open or end a video, a phrase you say) is too long",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اجعله أقل من 120 حرفًا."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold det under 120 tegn."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleib unter 120 Zeichen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa menos de 120 caracteres."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa menos de 120 caracteres."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "120 caractères maximum."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "120 caractères maximum."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "120 अक्षरों से कम रखें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maksimal 120 karakter."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resta sotto i 120 caratteri."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "120文字以内にしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "120자 이내로 써 주세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold det under 120 tegn."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Houd het onder de 120 tekens."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenha abaixo de 120 caracteres."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenha-o abaixo dos 120 caracteres."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Håll det under 120 tecken."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่เกิน 120 ตัวอักษร"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "120 karakterin altında tut."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giữ dưới 120 ký tự."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请保持在 120 个字符以内。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請保持在 120 個字元以內。"
           }
         }
       }
@@ -146229,7 +147188,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "तस्वीरें ऐप में सेव हुआ · वीडियो %@ में चुनें"
+            "value" : "तस्वीर ऐप में सेव हुआ · वीडियो %@ में चुनें"
           }
         },
         "id" : {
@@ -146366,7 +147325,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "तस्वीरें ऐप में सेव हुआ। इसे Cue से शेयर करें और एक नया तारा चमकाएँ।"
+            "value" : "तस्वीर ऐप में सेव हुआ। इसे Cue से शेयर करें और एक नया तारा चमकाएँ।"
           }
         },
         "id" : {
@@ -163511,6 +164470,280 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "點一下人臉，或畫出區域"
+          }
+        }
+      }
+    },
+    "Tap a video to add it" : {
+      "comment" : "Media › In sequence › Photos or Your library: what a tap does",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط على فيديو لإضافته"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryk på en video for at tilføje den"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf ein Video, um es hinzuzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca un vídeo para añadirlo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca un video para agregarlo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez une vidéo pour l’ajouter"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez une vidéo pour l’ajouter"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी वीडियो पर टैप करके उसे जोड़ें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ketuk video untuk menambahkannya"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca un video per aggiungerlo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "動画をタップすると追加されます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "영상을 탭하면 추가돼요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trykk på en video for å legge den til"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tik op een video om die toe te voegen"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque num vídeo para adicionar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque num vídeo para o adicionar"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryck på en video för att lägga till den"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แตะวิดีโอเพื่อเพิ่ม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eklemek için bir videoya dokun"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạm vào một video để thêm"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点视频即可添加"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下影片即可加入"
+          }
+        }
+      }
+    },
+    "Tap a take to add it" : {
+      "comment" : "Media › In sequence › Your takes: what a tap does",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط على لقطة لإضافتها"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryk på en optagelse for at tilføje den"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf einen Take, um ihn hinzuzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca una toma para añadirla"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca una toma para agregarla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez une prise pour l’ajouter"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez une prise pour l’ajouter"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी टेक पर टैप करके उसे जोड़ें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ketuk take untuk menambahkannya"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca una ripresa per aggiungerla"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テイクをタップすると追加されます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "테이크를 탭하면 추가돼요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trykk på et opptak for å legge det til"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tik op een opname om die toe te voegen"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque num take para adicionar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque num take para o adicionar"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryck på en tagning för att lägga till den"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แตะเทคเพื่อเพิ่ม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eklemek için bir çekime dokun"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạm vào một cảnh quay để thêm"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点镜头即可添加"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下鏡頭即可加入"
           }
         }
       }
@@ -183931,6 +185164,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "解除鎖定即可移動、縮放或旋轉"
+          }
+        }
+      }
+    },
+    "Until %@" : {
+      "comment" : "Beside \"Cue Pro\" (Profile's plan card, in capitals; Settings › Cue Pro) when the subscription won't renew: the last day of Pro. %@ is a short date (Mar 16, or Mar 16, 2027)",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حتى %@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indtil %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta el %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vence: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’au %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’au %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ तक"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sampai %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scadenza %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@まで"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@까지"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Til %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tot %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Till %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้ได้ถึง %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tarihine kadar"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đến %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有效期至 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有效期限至 %@"
           }
         }
       }
@@ -257060,7 +258430,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "फ़ाइलें ऐप से जोड़ें"
+            "value" : "फ़ाइल ऐप से जोड़ें"
           }
         },
         "id" : {
@@ -257197,7 +258567,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "तस्वीरें ऐप से जोड़ें"
+            "value" : "तस्वीर ऐप से जोड़ें"
           }
         },
         "id" : {
@@ -266413,7 +267783,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "तस्वीरें ऐप में भी सेव करें"
+            "value" : "तस्वीर ऐप में भी सेव करें"
           }
         },
         "id" : {
@@ -333114,7 +334484,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कवर सेव हुआ · वीडियो के साथ तस्वीरें ऐप में जाएगा"
+            "value" : "कवर सेव हुआ · वीडियो के साथ तस्वीर ऐप में जाएगा"
           }
         },
         "id" : {
@@ -335993,7 +337363,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cue तस्वीरें ऐप में सेव नहीं कर पा रहा। सेटिंग्ज़ › गोपनीयता › तस्वीरें में एक्सेस दें।"
+            "value" : "Cue तस्वीर ऐप में सेव नहीं कर पा रहा। सेटिंग्ज़ › गोपनीयता › तस्वीर में एक्सेस दें।"
           }
         },
         "id" : {
@@ -398848,13 +400218,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "आपके iPad पर, फ़ाइलें ऐप से जोड़े गए म्यूज़िक में मिलीं।"
+                  "value" : "आपके iPad पर, फ़ाइल ऐप से जोड़े गए म्यूज़िक में मिलीं।"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "आपके iPhone पर, फ़ाइलें ऐप से जोड़े गए म्यूज़िक में मिलीं।"
+                  "value" : "आपके iPhone पर, फ़ाइल ऐप से जोड़े गए म्यूज़िक में मिलीं।"
                 }
               }
             }
@@ -403099,7 +404469,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "फ़ाइलें ऐप से। सिर्फ़ वही म्यूज़िक इस्तेमाल करें जो आपका है या जिसके अधिकार आपके पास हैं। Apple Music के गाने नहीं जोड़े जा सकते।"
+            "value" : "फ़ाइल ऐप से। सिर्फ़ वही म्यूज़िक इस्तेमाल करें जो आपका है या जिसके अधिकार आपके पास हैं। Apple Music के गाने नहीं जोड़े जा सकते।"
           }
         },
         "id" : {
@@ -410975,143 +412345,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "從 %@ 插入，在片段 %lld 之前"
-          }
-        }
-      }
-    },
-    "Goes in at %@ · splits clip %lld" : {
-      "comment" : "Note when adding a video in the sequence: where it will start, and it splits the clip at the playhead in two",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يدخل عند %1$@ · يقسّم المقطع %2$lld"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kommer ved %@ · opdeler klip %lld"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kommt bei %@ · teilt Clip %lld auf"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entra en %@ · divide el clip %lld"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entra en %@ · divide el clip %lld"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrive à %@ · scinde le clip %lld"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrive à %@ · scinde le clip %lld"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ पर आएगी · क्लिप %lld को बाँटेगी"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masuk di %@ · memisah klip %lld"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entra a %@ · divide la clip %lld"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@から挿入 · クリップ%lldを分割"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@부터 들어가요 · 클립 %lld 분할"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kommer ved %@ · deler opp klipp %lld"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Komt op %@ · splitst clip %lld"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entra em %@ · divide o clipe %lld"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entra em %@ · divide o clipe %lld"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hamnar vid %@ · delar upp klipp %lld"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "เข้าที่ %@ · แยกคลิป %lld"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ konumuna girer · %lld. klibi böler"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chèn tại %@ · tách clip %lld"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "从 %@ 插入 · 拆分片段 %lld"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "從 %@ 插入 · 分割片段 %lld"
           }
         }
       }
@@ -435299,7 +436532,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Photos में"
+            "value" : "तस्वीर ऐप में"
           }
         },
         "id" : {
@@ -477379,7 +478612,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "फ़ाइलें ऐप से म्यूज़िक"
+            "value" : "फ़ाइल ऐप से म्यूज़िक"
           }
         },
         "id" : {
@@ -527726,7 +528959,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Photos इसे दे नहीं सका · कनेक्शन जाँचकर फिर कोशिश करें"
+            "value" : "तस्वीर ऐप इसे दे नहीं सका · कनेक्शन जाँचकर फिर कोशिश करें"
           }
         },
         "id" : {
@@ -527863,7 +529096,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cue के लिए तस्वीरें ऐप का एक्सेस बंद है"
+            "value" : "Cue के लिए तस्वीर ऐप का एक्सेस बंद है"
           }
         },
         "id" : {
@@ -580017,7 +581250,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "तस्वीरें ऐप में सेव करें"
+            "value" : "तस्वीर ऐप में सेव करें"
           }
         },
         "id" : {
@@ -582099,7 +583332,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "तस्वीरें ऐप में सेव हुआ"
+            "value" : "तस्वीर ऐप में सेव हुआ"
           }
         },
         "id" : {
@@ -582235,7 +583468,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "तस्वीरें ऐप में सेव हुआ · पोस्ट करने के लिए %@ खोलें"
+            "value" : "तस्वीर ऐप में सेव हुआ · पोस्ट करने के लिए %@ खोलें"
           }
         },
         "id" : {
@@ -582781,7 +584014,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "तस्वीरें ऐप में सेव होता है · कहीं भी पोस्ट करें"
+            "value" : "तस्वीर ऐप में सेव होता है · कहीं भी पोस्ट करें"
           }
         },
         "id" : {
@@ -643412,280 +644645,6 @@
         }
       }
     },
-    "Tap a video to put it in at the playhead" : {
-      "comment" : "Footer hint of Add photo or video, In sequence, when Photos or Your library is shown",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اضغط على فيديو لإدراجه عند رأس التشغيل"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tryk på en video for at sætte den ind ved afspilningsmarkøren"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe auf ein Video, um es an der Abspielposition einzufügen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca un vídeo para insertarlo en el cursor"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca un video para insertarlo en el cursor"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touchez une vidéo pour l’insérer à la tête de lecture"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touchez une vidéo pour l’insérer à la tête de lecture"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "किसी वीडियो पर टैप करके उसे प्लेहेड पर डालें"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ketuk video untuk menyisipkannya di playhead"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tocca un video per inserirlo all’indicatore"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "動画をタップすると再生ヘッドの位置に入ります"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "영상을 탭하면 재생 헤드 위치에 넣어요"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trykk på en video for å sette den inn ved avspillingshodet"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tik op een video om die bij de afspeelkop in te voegen"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toque num vídeo para inserir no cursor"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toque num vídeo para inserir no cursor"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tryck på en video för att lägga in den vid uppspelningsmarkören"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "แตะวิดีโอเพื่อแทรกที่หัวเล่น"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oynatma çubuğuna eklemek için bir videoya dokun"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chạm vào một video để chèn tại đầu phát"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "轻点视频即可插入到播放头处"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "點一下影片即可插入到播放頭處"
-          }
-        }
-      }
-    },
-    "Tap a take to put it in at the playhead" : {
-      "comment" : "Footer hint of Add photo or video, In sequence, when Your takes (the creator's other takes) are listed",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اضغط على لقطة لإدراجها عند رأس التشغيل"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tryk på en optagelse for at sætte den ind ved afspilningsmarkøren"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe auf einen Take, um ihn an der Abspielposition einzufügen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca una toma para insertarla en el cursor"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca una toma para insertarla en el cursor"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touchez une prise pour l’insérer à la tête de lecture"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touchez une prise pour l’insérer à la tête de lecture"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "किसी टेक पर टैप करके उसे प्लेहेड पर डालें"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ketuk take untuk menyisipkannya di playhead"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tocca una ripresa per inserirla all’indicatore"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "テイクをタップすると再生ヘッドの位置に入ります"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "테이크를 탭하면 재생 헤드 위치에 넣어요"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trykk på et opptak for å sette det inn ved avspillingshodet"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tik op een opname om die bij de afspeelkop in te voegen"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toque num take para inserir no cursor"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toque num take para inserir no cursor"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tryck på en tagning för att lägga in den vid uppspelningsmarkören"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "แตะเทคเพื่อแทรกที่หัวเล่น"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oynatma çubuğuna eklemek için bir çekime dokun"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chạm vào một cảnh quay để chèn tại đầu phát"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "轻点镜头即可插入到播放头处"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "點一下鏡頭即可插入到播放頭處"
-          }
-        }
-      }
-    },
     "Tap Done in the editor, or pick a best take. It lands here, ready to post." : {
       "comment" : "Takes: what the Ready stage means. No dashes in any language.",
       "localizations" : {
@@ -703099,7 +704058,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "वीडियो और कवर तस्वीरें ऐप में सेव हुए"
+            "value" : "वीडियो और कवर तस्वीर ऐप में सेव हुए"
           }
         },
         "id" : {
@@ -728128,13 +729087,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous pouvez la réactiver dans Réglages › Personnaliser."
+            "value" : "Vous pouvez le réactiver dans Réglages › Personnaliser."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous pouvez la réactiver dans Réglages › Personnaliser."
+            "value" : "Vous pouvez le réactiver dans Réglages › Personnaliser."
           }
         },
         "hi" : {
@@ -728188,7 +729147,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pode trazê-la de volta em Definições › Personalizar."
+            "value" : "Pode trazê-lo de volta em Definições › Personalizar."
           }
         },
         "sv" : {

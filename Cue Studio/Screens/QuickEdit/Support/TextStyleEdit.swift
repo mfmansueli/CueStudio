@@ -58,8 +58,8 @@ nonisolated enum TextStyleEdit: Equatable, Sendable {
         case .weight(let weight):
             if text.font.weights.contains(weight) { text.weight = weight }
         case .size(let points):
-            let clamped = min(max(points, Self.sizeRange.lowerBound), Self.sizeRange.upperBound)
-            text.size = clamped
+            // As a pinch does: its lines keep their room and break anew.
+            text = TextOverlayRenderer.resized(text, to: points)
         case .color(let color):
             text.color = color
         case .background(let background):

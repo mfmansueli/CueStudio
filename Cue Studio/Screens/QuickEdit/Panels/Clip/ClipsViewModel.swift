@@ -25,6 +25,13 @@ final class ClipsViewModel: EditorPart {
     /// How long before a cut the playhead waits after a transition is picked, so Play shows it.
     static let transitionLeadIn: TimeInterval = 1
 
+    /// Cue's recorder is open over the editor for one more clip, and Files for a video (the timeline's "+", `EditorClipAdder`).
+    var recorder: PrompterLaunch?
+    var picksVideoFile = false
+    /// From the recorder opening until it let go of the camera, the microphone and the Remote, a moment after it closes; Camera asked for
+    /// again meanwhile waits here for it.
+    @ObservationIgnored var recorderHoldsCamera = false
+    @ObservationIgnored var nextRecorder: PrompterLaunch?
     /// Clean Up listening to the take (`+CleanUp`).
     var analysis: Analysis = .idle
     /// Pauses, filler words and retakes marked differently from their default while Pauses is open (by default pauses and
@@ -56,21 +63,25 @@ final class ClipsViewModel: EditorPart {
     let library: ScriptLibraryService
     /// What a script is heard in, for Clean Up (`LanguageService.captionRequest(for:)`).
     let speechLanguageFor: (Script?) -> SpeechLanguageRequest
+    /// The languages a take without a script is likely spoken in (`LanguageService.likelySpokenLanguages(for:)`).
+    let likelySpokenLanguagesFor: (Script?) -> [CueLanguage]
 
     init(
         session: EditorSession, editing: TakeEditing, takes: TakeLibraryService, library: ScriptLibraryService,
-        speechLanguage: @escaping (Script?) -> SpeechLanguageRequest
+        speechLanguage: @escaping (Script?) -> SpeechLanguageRequest, likelySpokenLanguages: @escaping (Script?) -> [CueLanguage] = { _ in [] }
     ) {
         self.session = session
         self.editing = editing
         self.takes = takes
         self.library = library
         speechLanguageFor = speechLanguage
+        likelySpokenLanguagesFor = likelySpokenLanguages
     }
 
-    /// The language the take is heard in, for Clean Up: the script's (never Voice Following's or the interface's).
+    /// The language the take is heard in, for Clean Up: the one picked for its captions or they were heard in, else the script's
+    /// (never Voice Following's or the interface's).
     var speechLanguage: SpeechLanguageRequest {
-        speechLanguageFor(captionScript)
+        cleanUpRequest(of: nil).language
     }
 
     /// "Pauses longer than": shorter pauses aren't listed and stay as natural ones (kept with the edit).

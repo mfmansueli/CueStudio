@@ -36,6 +36,10 @@ final class LanguageService {
         didSet { save(scriptLanguage, key: DefaultsKey.scriptLanguage) }
     }
 
+    /// The language the creator last picked as the one spoken in a video: the next takes without a script are likely in it too, on an
+    /// iPhone that doesn't list it (`likelySpokenLanguages`).
+    private(set) var lastSpokenLanguage: CueLanguage?
+
     private let defaults: UserDefaults
     private let store: AppLanguageStoring
 
@@ -52,6 +56,7 @@ final class LanguageService {
         interfaceLocalization = localization
         voiceFollowingLanguage = Self.load(key: DefaultsKey.voiceFollowingLanguage, from: defaults)
         scriptLanguage = Self.load(key: DefaultsKey.scriptLanguage, from: defaults)
+        lastSpokenLanguage = Self.load(key: DefaultsKey.lastSpokenLanguage, from: defaults)
         apply(interface, localization)
     }
 
@@ -119,9 +124,9 @@ final class LanguageService {
         )
     }
 
-    /// The languages a take without a script is most likely spoken in, for captions to hear its first seconds in each
-    /// (`SpokenLanguageIdentifier`): the one `captionRequest(for: nil)` hears first, the iPhone's languages, the interface's and
-    /// English, four at most, each language once (an iPhone in en-GB and en-US doesn't spend two of the four on English), in
+    /// The languages a take without a script is most likely spoken in, for captions and Clean Up to hear a few seconds of it in each
+    /// (`SpokenLanguageIdentifier`): the one `captionRequest(for: nil)` hears first, the one last picked for a video, the iPhone's
+    /// languages, the interface's and English, four at most, each language once (an iPhone in en-GB and en-US doesn't spend two of the four on English), in
     /// the creator's own variant of it when their iPhone lists one Cue has (pt-PT, en-GB, es-MX, fr-CA: the take is then heard
     /// in it, `TakeEditService`), else as the language. The interface's language counts as the language: an es-419 interface
     /// says the creator reads Spanish, not Mexico's. None for a take with a script: it was read in the script's language.
@@ -133,13 +138,19 @@ final class LanguageService {
             // Auto-detect names the language; the iPhone's own entry of it says which.
             languages.append(target.isDetected ? listed.first { $0.base == first } ?? first : first)
         }
-        languages += listed + [interfaceLanguage.base, .english]
+        languages += [lastSpokenLanguage].compactMap(\.self) + listed + [interfaceLanguage.base, .english]
         var seen = Set<CueLanguage>()
         return Array(languages.filter { seen.insert($0.base).inserted }.prefix(Self.likelySpokenLanguageLimit))
     }
 
-    /// Each language costs a fraction of a second to hear (`TranscriberLanguageListener`).
+    /// Each language costs a fraction of a second to hear (`RecognizerLanguageListener`).
     static let likelySpokenLanguageLimit = 4
+
+    /// The creator said a video is spoken in `language`.
+    func rememberSpokenLanguage(_ language: CueLanguage) {
+        lastSpokenLanguage = language
+        save(language, key: DefaultsKey.lastSpokenLanguage)
+    }
 
     // MARK: - Dictation
 

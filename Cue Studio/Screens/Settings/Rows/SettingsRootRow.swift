@@ -104,9 +104,11 @@ struct SettingsRootRow: View {
         }
     }
 
-    /// "Free · 4 left", or "Pro".
+    /// "Free · 4 left", "Pro", or "Until Mar 16" when Pro won't renew.
     private var proValue: String {
-        guard let left = quota.exportsLeft(for: store.tier) else { return String(localized: "Pro") }
+        guard let left = quota.exportsLeft(for: store.tier) else {
+            return ProEnding.label(until: store.endDate) ?? String(localized: "Pro")
+        }
         return String(localized: "Free · \(left) left")
     }
 

@@ -18,14 +18,16 @@ import os
 final class OverlaysViewModel: EditorPart {
     /// Where "Add photo or video" puts what is picked.
     var mediaInsertMode: MediaInsertMode = .split
+    /// What it opens on, asked for by the timeline's "+" (`QuickEditViewModel+Adding`); taken once, as the sheet opens.
+    @ObservationIgnored var mediaSheetOpening: MediaSheetOpening?
     /// The overlay picked last, which Media opens on again (the "+" after the clips opens the sequence).
     var lastOverlayMode: MediaInsertMode = .split
     /// The area of the picked support's split screen its panel and the preview's gestures change.
     var selectedArea: SplitArea = .support
     /// The newest Split screen / Window / Full screen tap (`setMediaLayout`): an older one still finding a face is dropped.
     @ObservationIgnored var layoutRequest: UUID?
-    /// Upright sizes of the recordings the main video plays (nil: the take), for the main area's gestures; read when a split
-    /// screen is edited (`loadRecordingSizes`).
+    /// Upright sizes of the recordings the main video plays (nil: the take, read as the editor opens), for the main area's
+    /// gestures; the others are read when a split screen is edited (`loadRecordingSizes`).
     var recordingSizes: [UUID?: CGSize] = [:]
     /// What Text style's look changes: this text or every text. The words, timing and motion are always the picked text's.
     var textStyleScope: TextStyleScope = .selected

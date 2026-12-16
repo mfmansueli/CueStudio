@@ -51,6 +51,7 @@ extension QuickEditViewModel {
         reset.font = fresh.font
         reset.weight = fresh.weight
         reset.size = fresh.size
+        if reset.block?.room == .frame { reset.block = nil }
         reset.tracking = fresh.tracking
         reset.isUppercase = fresh.isUppercase
         reset.alignment = fresh.alignment

@@ -109,6 +109,35 @@ struct TimelineDrawingTests {
         #expect(named.allSatisfy { $0.alignmentMode == .left })
     }
 
+    /// A Blur area's name stays in sight while its start is scrolled away: beside the tracks' icons (the content goes under them),
+    /// at every point of a scroll, not only when the timeline draws a new window; back at its start, it's at its place again.
+    @Test func aBlurAreasNameStaysInSightWhileItsStartIsScrolledAway() async throws {
+        let scene = try await makeScene()
+        var input = scene.viewModel.timelineInput(heightClass: .regular)
+        let span = TimeSpan(start: 290, end: 330)
+        input.blurs = [TimelineGeometry.ItemInput(id: UUID(), span: span, label: "Face")]
+        let geometry = TimelineGeometry(input)
+        scene.content.show(geometry, sources: scene.sources)
+        let start = geometry.x(for: span.start)
+        func nameOnScreen(scrolledTo x: CGFloat) throws -> ClosedRange<CGFloat> {
+            scene.content.scrolled(to: CGRect(x: x, y: 0, width: 400, height: 260))
+            func texts(in layer: CALayer) -> [CATextLayer] {
+                ((layer as? CATextLayer).map { [$0] } ?? []) + (layer.sublayers ?? []).flatMap(texts(in:))
+            }
+            let name = try #require(texts(in: scene.content.layer).first { $0.string as? String == "Face" })
+            let frame = scene.content.layer.convert(name.bounds, from: name)
+            return (frame.minX - x)...(frame.maxX - x)
+        }
+        let atItsStart = try nameOnScreen(scrolledTo: start - 100)
+        #expect(atItsStart.lowerBound > 100 && atItsStart.lowerBound < 150)
+        for scrolled in stride(from: 20, through: 420, by: 40) as StrideThrough<CGFloat> {
+            let name = try nameOnScreen(scrolledTo: start + scrolled)
+            #expect(name.lowerBound >= TimelineGeometry.gutterWidth, "\(scrolled) pt in, the name starts at \(name.lowerBound)")
+            #expect(name.upperBound < 160, "\(scrolled) pt in, the name ends at \(name.upperBound)")
+        }
+        #expect(try nameOnScreen(scrolledTo: start - 100) == atItsStart)
+    }
+
     /// Picking a clip changes the clips (the picked one framed, its handles) and dims the other tracks: those are drawn again,
     /// the ruler, the cover, the hints and "+" are kept.
     @Test func pickingAClipKeepsWhatPickingDoesntChange() async throws {

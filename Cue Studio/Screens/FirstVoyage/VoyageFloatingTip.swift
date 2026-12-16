@@ -9,7 +9,8 @@ import SwiftUI
 /// and shows only when nothing else is going on (`isQuiet`) and nothing else has the place (`GuidanceGate`: the creator's queue left
 /// waiting goes first; a My Cue Voice question and the Ultra AI line wait while it has something to say). A step already seen in its own
 /// place this session doesn't float (`FirstVoyageService.floatingStep`). VoiceOver hears it arrive. Its button goes straight to where the
-/// step happens (`VoyageNavigator`); ✕ puts it away until the next session, and nothing else comes in its place. It enters in 0.40 s
+/// step happens (`VoyageNavigator`); ✕ puts it away until the next session, and nothing else comes in its place (on Share it hides the
+/// guide, and a toast says so with Undo). It enters in 0.40 s
 /// (opacity, 10 pt up) and leaves in 0.20 s; with Reduce Motion it only fades.
 struct VoyageFloatingTip: View {
     let place: VoyageTipPlace
@@ -21,6 +22,7 @@ struct VoyageFloatingTip: View {
     @Environment(ScriptLibraryService.self) private var library
     @Environment(TakeLibraryService.self) private var takes
     @Environment(GuidanceGate.self) private var guidance
+    @Environment(ToastService.self) private var toast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown: VoyageStep?
 
@@ -92,6 +94,10 @@ struct VoyageFloatingTip: View {
             onClose: {
                 voyage.closeTip(step, at: place)
                 leave(closed: true)
+                if voyage.isHidden {
+                    // The tip comes back by itself once the toast is gone (`isQuiet`), in the place its ✕ had closed.
+                    toast.showGuideHidden { if voyage.undoHiding() { guidance.reopen(gatePlace) } }
+                }
             }
         )
     }

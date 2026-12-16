@@ -36,7 +36,7 @@ extension CreatorProfileService {
         var others = updated.customTags
         if let index { others.remove(at: index) }
         // Checked with no list: a note can't be a typo of an option.
-        switch VoiceTextValidator.check(raw, existing: others) {
+        switch VoiceTextValidator.check(raw, existing: others, lengths: VoiceTextValidator.sentenceLengths) {
         case .duplicate: return .alreadyThere
         case .accepted(let text):
             if let index { updated.customTags[index] = text } else { updated.customTags.append(text) }

@@ -47,7 +47,7 @@ struct ThemeCatalogTests {
                 #expect(!brief.angle.isEmpty && !brief.openingLine.isEmpty)
                 #expect(brief.angleKind.flatMap(IdeaAngle.init(rawValue:)) != nil)
                 #expect(brief.topicKey == niche.rawValue)
-                #expect(brief.composerText.count <= IdeaPromptDraft.maxCharacters, "\(idea.title)")
+                #expect(brief.composerText.count <= IdeaBrief.composerLimit, "\(idea.title)")
                 #expect(!brief.composerText.contains("…"), "a starter fits whole: \(idea.title)")
             }
         }

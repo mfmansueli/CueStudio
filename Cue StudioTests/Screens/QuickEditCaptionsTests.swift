@@ -313,6 +313,11 @@ struct QuickEditCaptionsTests {
         viewModel.captions.makeCaptions(replacingRevised: true)
         await finish(viewModel)
         #expect(editor.captionRequests == 1)
+        // The way before this one only guessed the language of takes without a script: this one has it.
+        viewModel.updateFindings { $0.captionTranscript?.version = 2 }
+        viewModel.captions.makeCaptions(replacingRevised: true)
+        await finish(viewModel)
+        #expect(editor.captionRequests == 1)
         viewModel.updateFindings { $0.captionTranscript?.version = nil }
         viewModel.captions.makeCaptions(replacingRevised: true)
         await finish(viewModel)

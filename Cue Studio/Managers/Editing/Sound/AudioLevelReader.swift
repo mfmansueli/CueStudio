@@ -14,9 +14,8 @@ nonisolated enum AudioLevelReader {
         let framesPerReading = AVAudioFrameCount(max(1, format.sampleRate * interval))
         guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: framesPerReading) else { return [] }
         var levels: [Float] = []
-        while file.framePosition < file.length {
-            try file.read(into: buffer, frameCount: framesPerReading)
-            guard let channel = buffer.floatChannelData?[0], buffer.frameLength > 0 else { break }
+        while try file.readNext(into: buffer, frameCount: framesPerReading) {
+            guard let channel = buffer.floatChannelData?[0] else { break }
             levels.append(level(of: UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength))))
         }
         return levels

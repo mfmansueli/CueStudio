@@ -188,7 +188,50 @@ struct FirstVoyageServiceTests {
     @Test func closingAnEarlierTipStillHidesItForTheSessionOnly() {
         let (scenario, _) = makeScenarioAtShare()
         scenario.service.closeTip(.practice, at: .page)
-        #expect(scenario.service.isActive, "only the last step's ✕ hides the guide")
+        #expect(scenario.service.isActive && !scenario.service.isHidden, "only the last step's ✕ hides the guide")
+    }
+
+    @Test func undoBringsTheGuideHiddenByTheShareTipBackAsItWas() {
+        for place in [VoyageTipPlace.scripts, .takes, .share] {
+            let defaults = UserDefaults(suiteName: "voyage-\(UUID().uuidString)")!
+            let (today, take) = makeScenarioAtShare(defaults: defaults)
+            today.service.noteStepsDone()
+            let before = (marks: today.service.marks, done: today.service.progress.done)
+            today.service.closeTip(.share, at: place)
+            #expect(today.service.isHidden, "the place says the guide is hidden")
+            #expect(today.service.undoHiding())
+            #expect(today.service.marks == before.marks && today.service.progress.done == before.done)
+            #expect(today.service.closedThisSession.isEmpty)
+            #expect(today.service.showsTip(for: .share) && today.service.floatingStep == .share)
+            #expect(!today.service.undoHiding(), "a second Undo has nothing to bring back")
+            let relaunched = makeScenario(scripts: today.library.scripts, takes: [take], defaults: defaults).service
+            #expect(relaunched.marks == before.marks && relaunched.floatingStep == .share, "the guide is back after a relaunch too")
+        }
+    }
+
+    @Test func undoKeepsWhatTheSessionAlreadySaw() {
+        let (scenario, _) = makeScenarioAtShare()
+        scenario.service.tipShown(.share, at: .share)
+        scenario.service.closeTip(.share, at: .share)
+        #expect(scenario.service.undoHiding())
+        #expect(scenario.service.showsTip(for: .share), "back in Share to universe")
+        #expect(scenario.service.floatingStep == nil, "seen in its place: it doesn't float, as before the ✕")
+    }
+
+    @Test func undoAfterTheFirstShareOrADataEraseChangesNothing() {
+        let (shared, take) = makeScenarioAtShare()
+        shared.service.closeTip(.share, at: .share)
+        shared.milestones.recordShare(of: take.id)
+        shared.service.noteStepsDone()
+        #expect(!shared.service.undoHiding())
+        #expect(shared.service.marks.stage == .finished, "a voyage that ended never comes back")
+
+        let (erased, _) = makeScenarioAtShare()
+        erased.service.closeTip(.share, at: .scripts)
+        erased.service.reset()
+        let fresh = erased.service.marks
+        #expect(!erased.service.undoHiding())
+        #expect(erased.service.marks == fresh)
     }
 
     @Test func postingLeftForLaterDoesNotFloatButStillShowsWhereThePostHappens() {

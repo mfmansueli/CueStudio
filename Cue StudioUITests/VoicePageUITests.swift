@@ -56,7 +56,7 @@ final class VoicePageUITests: XCTestCase {
         let row = app.element("voicePage.row.notes")
         app.scroll(to: row)
         row.tap()
-        let field = app.textFields["voice.notes.field"]
+        let field = app.element("voice.notes.field")
         XCTAssertTrue(field.exists(within: 5))
         field.tap()
         field.typeText("I film in my car\n")
@@ -156,7 +156,7 @@ final class VoicePageUITests: XCTestCase {
         app.scroll(to: row)
         row.tap()
         XCTAssertTrue(app.element("voice.editor.formats").exists(within: 5))
-        let field = app.textFields["voice.endings.field"]
+        let field = app.element("voice.endings.field")
         app.scroll(to: field)
         field.tap()
         field.typeText("Save thsi")
@@ -178,6 +178,31 @@ final class VoicePageUITests: XCTestCase {
         app.buttons["voice.typo.use"].tap()
         XCTAssertTrue(app.buttons["voice.endings.Save this"].exists(within: 5))
         XCTAssertTrue(app.buttons["voice.endings.Save this"].isSelected)
+    }
+
+    /// A whole call to action (a creator's, 16/12/2026) is kept: the field shows all of it, Return adds it, and its chip wraps inside the screen.
+    func testAWholeCallToActionIsKept() {
+        let ending = "Clique no link da bio e teste 14 dias de graça antes de decidir"
+        let app = setUpVoice()
+        openVoicePage(app)
+        let row = app.element("voicePage.row.endings")
+        app.scroll(to: row)
+        row.tap()
+        XCTAssertTrue(app.element("voice.editor.formats").exists(within: 5))
+        let field = app.element("voice.endings.field")
+        app.scroll(to: field)
+        let oneLine = field.frame.height
+        field.tap()
+        field.typeText(ending)
+        XCTAssertGreaterThan(field.frame.height, oneLine, "The sentence doesn't show whole")
+        capture(app, "9.3_own_ending_typed")
+        field.typeText("\n")
+        let chip = app.buttons["voice.endings.typed"]
+        XCTAssertTrue(chip.exists(within: 5), "Return didn't add it")
+        XCTAssertTrue(chip.label.contains(ending))
+        XCTAssertLessThanOrEqual(chip.frame.maxX, app.windows.firstMatch.frame.maxX - 8, "The chip runs off the screen")
+        app.scroll(to: chip)
+        capture(app, "9.3_own_ending")
     }
 
     /// F9 · the tip on Scripts asks one question at a time (the sample takes were exported, so "Where do you post most?" is pulled to the

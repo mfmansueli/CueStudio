@@ -115,46 +115,52 @@ extension BackgroundDeviceTests {
         String(format: "overlap mean %.4f lowest %.3f · change %.4f", stillness.meanOverlap, stillness.lowestOverlap, stillness.meanChange)
     }
 
-    @Test func theOutlineIsSteadyFrameToFrame() async throws {
+    // One take a test: the three together took 257 s of the 300 a test has (an iPhone 15 Pro, 16/12/2026), and one past them makes
+    // Xcode kill the whole process. Every frame of each is still read and compared.
+    @Test func theOutlineIsSteadyFrameToFrame() async throws { try await checkTheOutlineIsSteady(inTake: 0) }
+    @Test func theOutlineIsSteadyFrameToFrameInASecondTake() async throws { try await checkTheOutlineIsSteady(inTake: 1) }
+    @Test func theOutlineIsSteadyFrameToFrameInAThirdTake() async throws { try await checkTheOutlineIsSteady(inTake: 2) }
+
+    /// The take at `index` of the newest ones with someone in them, every frame against the one before.
+    private func checkTheOutlineIsSteady(inTake index: Int) async throws {
         KeepScreenAwake.enable()
-        let takes = try await takesWithSomeone(3)
+        let takes = try await takesWithSomeone(index + 1)
         defer { takes.forEach { try? FileManager.default.removeItem(at: $0) } }
-        guard !takes.isEmpty else {
-            note("BACKGROUND stability: no take with a person on this iPhone · NOT VALIDATED")
+        guard takes.indices.contains(index) else {
+            note("BACKGROUND stability: \(takes.count) takes with a person on this iPhone, none at place \(index + 1) · NOT VALIDATED")
             return
         }
-        for take in takes {
-            let started = ContinuousClock.now
-            let masks = try await masks(of: take)
-            let took = (ContinuousClock.now - started) / .seconds(1)
-            let shown = steadied(masks)
-            let sequence = try await self.masks(of: take, sequence: true)
-            let raw = stillness(masks.raw), steady = stillness(shown.map(\.mask)), vision = stillness(sequence.raw)
-            let failed = masks.raw.filter { $0 == nil }.count
-            let held = shown.filter { $0.state == .held }.count, failures = shown.filter(\.state.isFailure).count
-            var longest = 0, run = 0
-            for raw in masks.raw {
-                run = raw == nil ? run + 1 : 0
-                longest = max(longest, run)
-            }
-            // While the outline moves (consecutive raw masks overlap less than 0.95), how close the steadied mask stays to Vision's.
-            var following: [Double] = []
-            for index in 1..<masks.raw.count {
-                guard let now = masks.raw[index], let before = masks.raw[index - 1], now.overlap(with: before) < 0.95,
-                      let shownNow = shown[index].mask else { continue }
-                following.append(shownNow.overlap(with: now))
-            }
-            let follow = following.isEmpty ? 1 : following.reduce(0, +) / Double(following.count)
-            note(
-                "BACKGROUND stability \(masks.name) · \(masks.raw.count) frames in \(String(format: "%.1f", took)) s"
-                    + " · Vision per frame: \(Self.format(raw)) · steadied: \(Self.format(steady)) · Vision sequence: \(Self.format(vision))"
-                    + " · Vision failed \(failed) (longest run \(longest)) · held \(held) · past the hold \(failures)"
-                    + " · moving frames \(following.count), steadied vs Vision \(String(format: "%.3f", follow))"
-            )
-            #expect(steady.meanChange <= raw.meanChange + 0.000_1, "steadying made the outline shimmer more")
-            #expect(steady.meanOverlap >= raw.meanOverlap - 0.002)
-            #expect(follow > 0.85, "the steadied outline trails behind a movement: \(follow)")
+        let take = takes[index]
+        let started = ContinuousClock.now
+        let masks = try await masks(of: take)
+        let took = (ContinuousClock.now - started) / .seconds(1)
+        let shown = steadied(masks)
+        let sequence = try await self.masks(of: take, sequence: true)
+        let raw = stillness(masks.raw), steady = stillness(shown.map(\.mask)), vision = stillness(sequence.raw)
+        let failed = masks.raw.filter { $0 == nil }.count
+        let held = shown.filter { $0.state == .held }.count, failures = shown.filter(\.state.isFailure).count
+        var longest = 0, run = 0
+        for raw in masks.raw {
+            run = raw == nil ? run + 1 : 0
+            longest = max(longest, run)
         }
+        // While the outline moves (consecutive raw masks overlap less than 0.95), how close the steadied mask stays to Vision's.
+        var following: [Double] = []
+        for index in 1..<masks.raw.count {
+            guard let now = masks.raw[index], let before = masks.raw[index - 1], now.overlap(with: before) < 0.95,
+                  let shownNow = shown[index].mask else { continue }
+            following.append(shownNow.overlap(with: now))
+        }
+        let follow = following.isEmpty ? 1 : following.reduce(0, +) / Double(following.count)
+        note(
+            "BACKGROUND stability \(masks.name) · \(masks.raw.count) frames in \(String(format: "%.1f", took)) s"
+                + " · Vision per frame: \(Self.format(raw)) · steadied: \(Self.format(steady)) · Vision sequence: \(Self.format(vision))"
+                + " · Vision failed \(failed) (longest run \(longest)) · held \(held) · past the hold \(failures)"
+                + " · moving frames \(following.count), steadied vs Vision \(String(format: "%.3f", follow))"
+        )
+        #expect(steady.meanChange <= raw.meanChange + 0.000_1, "steadying made the outline shimmer more")
+        #expect(steady.meanOverlap >= raw.meanOverlap - 0.002)
+        #expect(follow > 0.85, "the steadied outline trails behind a movement: \(follow)")
     }
 
     @Test func failuresInARowAreHeldThenFade() async throws {

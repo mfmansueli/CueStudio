@@ -54,6 +54,21 @@ final class SpeechRecognitionManager: SpeechTranscribing {
         case .success(let resolved): route = resolved
         case .failure(let reason): return current == generation ? .unavailable(reason) : .cancelled
         }
+        do {
+            return try await RecognizerLimit.waitingForRoom(attempts: 6) {
+                try await open(route, script: script, current: current, preparation: preparation)
+            }
+        } catch {
+            if error is CancellationError { return .cancelled }
+            return current == generation ? .unavailable(.couldNotStart) : .cancelled
+        }
+    }
+
+    /// Opens the recognizer for `route`. Only the system's refusal of one more recognizer is thrown (`RecognizerLimit`).
+    private func open(
+        _ route: SpeechRoute, script: String, current: Int, preparation: @escaping (SpeechPreparation) -> Void
+    ) async throws -> SpeechStartResult {
+        guard current == generation else { return .cancelled }
         let module = Self.module(for: route)
         let modules: [any SpeechModule] = [module.speechModule]
         // What is open while starting, so a failure at any step lets go of it (never a recognizer left running).
@@ -100,6 +115,7 @@ final class SpeechRecognitionManager: SpeechTranscribing {
             #endif
             opening?.input?.finish()
             if let opening { await opening.analyzer.cancelAndFinishNow() }
+            if RecognizerLimit.isReached(error) { throw error }
             if error is CancellationError { return .cancelled }
             return current == generation ? .unavailable(.couldNotStart) : .cancelled
         }

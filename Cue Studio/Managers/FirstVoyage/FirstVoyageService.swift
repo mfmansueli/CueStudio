@@ -137,12 +137,26 @@ final class FirstVoyageService {
     }
 
     /// ✕ on a step's tip: away until the next session. Polish, optional, is put away for good (as Skip). Share, the last step, hides the
-    /// guide (as Hide guide): nothing comes after it, and Settings › Personalize brings it back.
+    /// guide (as Hide guide): nothing comes after it, and Settings › Personalize brings it back; the place says so with
+    /// Undo (`ToastService.showGuideHidden`).
     func closeTip(_ step: VoyageStep, at place: VoyageTipPlace) {
         report(.step(step, .closed, at: place))
         closedThisSession.insert(step)
         if step == .polish { update { $0.skippedPolish = true } }
         if step == VoyageStep.allCases.last, isActive { update { $0.stage = .hidden } }
+    }
+
+    /// Put away by a ✕ on Share's tip, Hide guide or Settings, and not ended.
+    var isHidden: Bool { marks.stage == .hidden }
+
+    /// Undo of the ✕ on Share's tip: the guide and that tip are back as they were. Nothing (false) once the guide isn't hidden any more:
+    /// ended by a first share, started over by "Delete my Cue data", or already back on from Settings.
+    @discardableResult
+    func undoHiding() -> Bool {
+        guard isHidden else { return false }
+        closedThisSession.remove(.share)
+        update { $0.stage = .active }
+        return true
     }
 
     /// The first draft's tip came into view.

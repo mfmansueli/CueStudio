@@ -391,18 +391,18 @@ struct QuickEditSplitScreenTests {
 
     // MARK: - In the sequence
 
-    @Test func aClipInTheSequenceGoesInAtThePlayheadAndTheVideoGrows() async {
+    @Test func aClipInTheSequenceGoesInAtTheNearestCutAndTheVideoGrows() async {
         let scenario = await makeScenario()
         let viewModel = scenario.viewModel
-        scenario.player.seek(to: 20)
-        #expect(viewModel.clips.insertionNote == "Goes in at 00:20.0 · splits clip 1")
+        scenario.player.seek(to: 40)
+        #expect(viewModel.clips.insertionNote == "Goes in at the end, at 01:04.0")
         var pick = video(10)
         pick.start = 2
         pick.length = 5
         viewModel.clips.addClip(pick)
         let segments = viewModel.edit.timeline.segments
-        #expect(segments.count == 3)
-        #expect(segments[0].sourceEnd == 20 && segments[2].sourceStart == 20)
+        #expect(segments.count == 2)
+        #expect(segments[0].sourceEnd == 64)
         #expect(segments[1].sourceStart == 2 && segments[1].sourceEnd == 7)
         #expect(viewModel.edit.editedDuration == 69)
         #expect(scenario.toast.message?.contains("longer") == true)

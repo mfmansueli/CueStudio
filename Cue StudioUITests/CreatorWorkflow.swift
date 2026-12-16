@@ -88,6 +88,12 @@ final class CreatorWorkflow {
         drags += 1
     }
 
+    /// Drags the timeline to `second`, for a step that needs what is there under the playhead (one drag, however many it took).
+    func scrub(to second: TimeInterval, file: StaticString = #filePath, line: UInt = #line) {
+        EditorApp.scrub(app, to: second, file: file, line: line)
+        drags += 1
+    }
+
     /// Drags a list up from `start` until `element` can be touched, as a thumb scrolls a panel (each drag counts).
     func scrollUp(to element: XCUIElement, from start: XCUICoordinate, file: StaticString = #filePath, line: UInt = #line) {
         var swipes = 0

@@ -54,14 +54,20 @@ final class CaptionsViewModel: EditorPart {
     var captionSampleWords: [String] = []
     /// The Translate sheet is open.
     var showsTranslation = false
+    /// The language picked in it (`openTranslations`).
+    var translationTarget: CueLanguage?
     /// Translating the captions (`+Translation`).
     var translationState: TranslationState = .idle
     /// The translation the view asks the system for; nil when none is wanted.
     var translationRequest: TranslationRequest?
+    /// The last one asked for, to ask again when it didn't end.
+    @ObservationIgnored var lastTranslationRequest: TranslationRequest?
     /// The availability check under way (`translateCaptions`): Cancel clears it, and a check that comes back after isn't used.
     @ObservationIgnored var translationCheck: UUID?
     /// Listening was asked for Edit by text: the captions it makes stay hidden if they were.
     var keepsCaptionsHiddenAfterListening = false
+    /// What listening again waits for while the creator is asked about their corrected lines (`confirmsCaptionReplacement`).
+    @ObservationIgnored var listenAfterAsking: CaptionListen?
     /// The lines timed to the edit, kept until the lines or the cuts change (`captionMap`).
     @ObservationIgnored var captionMapStore: CaptionMap?
     /// The video over the take whose voice is being listened to (`setCaptionsItsVoice`): turning it off stops that.
@@ -82,6 +88,8 @@ final class CaptionsViewModel: EditorPart {
     let speechLanguageFor: (Script?) -> SpeechLanguageRequest
     /// The languages a take without a script is likely spoken in (`LanguageService.likelySpokenLanguages(for:)`).
     let likelySpokenLanguagesFor: (Script?) -> [CueLanguage]
+    /// Keeps the language the creator says a video is spoken in, to try it on the next ones (`LanguageService.rememberSpokenLanguage`).
+    let rememberSpokenLanguage: (CueLanguage) -> Void
     /// Voice Following's language when it differs from the captions' (`LanguageService.languageConflict(for:)`).
     private let languageConflictFor: (Script?) -> SpeechLanguageConflict?
 
@@ -90,6 +98,7 @@ final class CaptionsViewModel: EditorPart {
         styles: TextStyleStoring, myWords: MyWordsStoring, translations: TranslationAvailabilityChecking,
         speechLanguage: @escaping (Script?) -> SpeechLanguageRequest,
         likelySpokenLanguages: @escaping (Script?) -> [CueLanguage],
+        rememberSpokenLanguage: @escaping (CueLanguage) -> Void = { _ in },
         languageConflict: @escaping (Script?) -> SpeechLanguageConflict?
     ) {
         self.session = session
@@ -102,6 +111,7 @@ final class CaptionsViewModel: EditorPart {
         self.translations = translations
         speechLanguageFor = speechLanguage
         likelySpokenLanguagesFor = likelySpokenLanguages
+        self.rememberSpokenLanguage = rememberSpokenLanguage
         languageConflictFor = languageConflict
         captionStyles = styles.captionStyles
         captionCatalogFilter = CaptionCatalogFilter(rawValue: styles.captionCatalogFilter)

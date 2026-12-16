@@ -232,6 +232,19 @@ struct LanguageServiceTests {
         #expect(traveller.likelySpokenLanguages(for: TestData.script(text: "Oi, gente!")).isEmpty)
     }
 
+    /// The language picked for a video is likely the next one's too, on an iPhone that doesn't list it: second, never the first, and
+    /// kept for the next launch.
+    @Test func theLanguageLastPickedForAVideoIsLikelyNext() {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let store = InMemoryAppLanguageStore(systemLocalization: "en", systemLanguages: ["en-TR"])
+        let service = makeService(defaults: defaults, store: store)
+        #expect(service.likelySpokenLanguages(for: nil) == [.english])
+        service.rememberSpokenLanguage(.turkish)
+        #expect(service.likelySpokenLanguages(for: nil) == [.english, .turkish])
+        #expect(makeService(defaults: defaults, store: store).likelySpokenLanguages(for: nil) == [.english, .turkish])
+    }
+
     /// Voice Following and captions never disagree silently.
     @Test func aDifferentVoiceFollowingLanguageIsAConflict() {
         let defaults = TestDefaults()

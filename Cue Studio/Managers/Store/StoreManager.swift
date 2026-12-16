@@ -18,6 +18,9 @@ final class StoreManager {
     private(set) var activePlan: ProPlan?
     /// Renewal (or expiry) date of the active subscription.
     private(set) var renewalDate: Date?
+    /// The day Pro ends when the subscription won't renew; nil while it renews or the App Store doesn't say (`ProEnding`).
+    private(set) var endDate: Date?
+    private var endingReads = 0
     private(set) var isLoadingProducts = false
     /// The prices couldn't be loaded (offline), or not every plan's came: the paywall offers to try again. Never an alert by itself, so a
     /// launch without internet doesn't leave one waiting for the next paywall.
@@ -33,6 +36,7 @@ final class StoreManager {
     private var isRestoring = false
 
     private var updatesTask: Task<Void, Never>?
+    private var renewalTask: Task<Void, Never>?
     private var forcedTier: MembershipTier?
     #if DEBUG
     /// UI tests can't load the StoreKit products: they show the prices of the design (`CueStudio.storekit`) instead, so the paywall can be looked at.
@@ -46,6 +50,11 @@ final class StoreManager {
             forcedTier = .subscriber
             tier = .subscriber
             activePlan = .annual
+            // Pro that won't renew, that many days from now.
+            let arguments = ProcessInfo.processInfo.arguments
+            if let index = arguments.firstIndex(of: "-uiTestProEnds"), arguments.indices.contains(index + 1), let days = Double(arguments[index + 1]) {
+                endDate = .now.addingTimeInterval(days * 86_400)
+            }
         }
         #endif
     }
@@ -62,6 +71,7 @@ final class StoreManager {
                 }
             }
         }
+        hearRenewalChanges()
         // The purchase first: StoreKit has it on the iPhone, while the prices need the network (offline, a subscriber would be
         // free until the prices failed to load).
         await refreshEntitlements()
@@ -229,6 +239,42 @@ final class StoreManager {
         activePlan = plan
         renewalDate = renewal
         if arrivals.read(isPro: newTier.isPro, subscription: subscription), paywallsOpen == 0, !isRestoring { proArrived() }
+        // On its own: a purchase or a restore never waits for the renewal's state.
+        Task { await refreshEnding() }
+    }
+
+    // MARK: - Renewal
+
+    /// Renewal turned off or on again while Cue is open: no transaction comes for it, only the subscription's status changes.
+    func hearRenewalChanges() {
+        guard renewalTask == nil else { return }
+        renewalTask = Task { [weak self] in
+            for await _ in Product.SubscriptionInfo.Status.updates {
+                guard let self else { return }
+                await refreshEnding()
+            }
+        }
+    }
+
+    /// Reads whether the current subscription renews. It only ever sets `endDate`, never the tier; of reads that cross, the last one asked counts.
+    func refreshEnding() async {
+        guard forcedTier == nil else { return }
+        endingReads += 1
+        let read = endingReads
+        var ending: Date?
+        for await entitlement in Transaction.currentEntitlements {
+            guard case .verified(let transaction) = entitlement, transaction.revocationDate == nil,
+                  ProPlan(productID: transaction.productID) != nil, (transaction.expirationDate ?? .distantFuture) > .now,
+                  let status = await transaction.subscriptionStatus
+            else { continue }
+            var willAutoRenew: Bool?
+            if case .verified(let info) = status.renewalInfo { willAutoRenew = info.willAutoRenew }
+            ending = ProEnding.date(
+                isSubscribed: status.state == .subscribed, willAutoRenew: willAutoRenew, expiration: transaction.expirationDate, now: .now
+            )
+        }
+        guard read == endingReads, endDate != ending else { return }
+        endDate = ending
     }
 
     /// The App Store's signed transaction for the current Pro subscription (StoreKit 2's JWS), which Cue's server checks with Apple before it

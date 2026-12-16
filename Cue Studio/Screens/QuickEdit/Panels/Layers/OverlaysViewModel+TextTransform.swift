@@ -8,9 +8,9 @@ import Foundation
 
 /// A text handled on the preview: moved, resized and turned with one or two fingers (or its corner handle), or made wider or
 /// narrower with its side handles. While the fingers move, the editor only moves a picture of the text; when they lift, the
-/// change lands as one undo step, inside the same limits the picture kept to, so nothing jumps. Resizing a text as a whole
-/// gives it a block of its own (`TextBlock`): its lines break where they did, everything it draws grows with it. With
-/// keyframes, it's the keyframe at the playhead that moves, grows and turns.
+/// change lands as one undo step, inside the same limits the picture kept to, so nothing jumps. Resized, its lines keep their
+/// room on the video and break anew (`TextOverlayRenderer.resized`), under the fingers as when they lift. With keyframes,
+/// it's the keyframe at the playhead that moves, grows and turns, its lines as they are.
 extension OverlaysViewModel {
     /// A text turns to a quarter turn when it comes this close to one (4°).
     nonisolated static let rotationSnap = 4 * Double.pi / 180
@@ -54,12 +54,12 @@ extension OverlaysViewModel {
     /// (radians, clockwise), one undo step. With keyframes, its keyframe at the playhead takes it.
     func transformText(_ id: UUID, center: OverlayPoint, factor: Double, rotation: Double) {
         guard let text = edit.texts.first(where: { $0.id == id }) else { return }
-        // Clamped from the factor asked for, so a size at its limit is the limit exactly.
-        let grows = abs(allowedScale(factor, forText: text) - 1) > 0.000_1
         let turn = Self.normalizedRotation(rotation)
         beginChange()
         defer { endChange() }
         if !text.keyframes.isEmpty {
+            // Clamped from the factor asked for, so a scale at its limit is the limit exactly.
+            let grows = abs(allowedScale(factor, forText: text) - 1) > 0.000_1
             setAtPlayhead(of: .text(id)) { keyframe in
                 keyframe.center = center.clamped
                 if grows {
@@ -73,15 +73,9 @@ extension OverlaysViewModel {
         }
         updateText(id) { text in
             let before = text
+            text = Self.text(text, timesAsBig: factor)
             text.center = center.clamped
-            if grows {
-                if text.block == nil, text.graphic == nil {
-                    // From now on its lines are as long as they are, at its size: twice as big is the same text, twice as big.
-                    text.block = TextBlock(width: TextOverlayRenderer.currentLineWidth(of: text), size: text.size)
-                }
-                text.size = min(max(text.size * factor, TextOverlay.sizeRange.lowerBound), TextOverlay.sizeRange.upperBound)
-                text.customized.insert(.size)
-            }
+            if text.size != before.size { text.customized.insert(.size) }
             if text.graphic != nil {
                 text.graphic?.rotation = turn
             } else {
@@ -98,7 +92,7 @@ extension OverlaysViewModel {
         beginChange()
         defer { endChange() }
         updateText(id) { text in
-            text.block = TextBlock(width: width, size: text.size)
+            text = TextOverlayRenderer.text(text, withLineWidth: width)
             if text.keyframes.isEmpty {
                 text.center = center.clamped
                 text.customized.insert(.position)
@@ -107,11 +101,12 @@ extension OverlaysViewModel {
         if !text.keyframes.isEmpty { setAtPlayhead(of: .text(id)) { $0.center = center.clamped } }
     }
 
-    /// `text` with its lines as long as `width` (points on the design's frame): what the side handle shows while it moves.
-    nonisolated static func text(_ text: TextOverlay, withLineWidth width: Double) -> TextOverlay {
-        var changed = text
-        changed.block = TextBlock(width: width, size: text.size)
-        return changed
+    /// `text` `factor` times as big, its lines broken anew for its size: what a gesture shows while the fingers move and what
+    /// lands when they lift, so the two are the same text. A hair's change (two fingers that only turn it) is none.
+    nonisolated static func text(_ text: TextOverlay, timesAsBig factor: Double) -> TextOverlay {
+        guard factor.isFinite, factor > 0 else { return text }
+        let resized = TextOverlayRenderer.resized(text, to: text.size * factor)
+        return abs(resized.size / max(1, text.size) - 1) > 0.000_1 ? resized : text
     }
 
     /// Text style's Turn: the picked text's turn at the playhead, in degrees.
@@ -132,17 +127,62 @@ extension OverlaysViewModel {
         }
     }
 
+    /// `text` as a gesture takes it, on a preview of `size`: where it is and its picture, drawn on the video's own frame, so its
+    /// lines break where the video's do and an effect's painting is found in the cache instead of painted again while the
+    /// fingers wait.
+    func pickUp(_ text: TextOverlay, by grip: TextGrip, in size: CGSize, displayScale: CGFloat) -> TextManipulation {
+        let frame = frame(ofText: text, in: size)
+        let state = motionState(of: .text(text.id))
+        var picked = TextManipulation(
+            id: text.id, grip: grip, center: CGPoint(x: frame.midX, y: frame.midY), box: frame.size,
+            rotation: text.graphic.map(\.rotation) ?? rotation(ofText: text), shownScale: text.keyframes.isEmpty ? 1 : state.scale,
+            opacity: state.opacity, lineWidth: TextOverlayRenderer.laidOutLineWidth(of: text) ?? TextOverlayRenderer.currentLineWidth(of: text)
+        )
+        picked.framePixels = drawnFrameWidth(of: text) / max(1, size.width)
+        picked.pixels = picked.framePixels
+        if text.effect == nil, text.graphic == nil {
+            picked.detail = min(1, displayScale * CGFloat(max(1, picked.shownScale)) / picked.framePixels)
+        }
+        picked.drawing = drawing(ofText: text, width: size.width, pixels: picked.pixels, detail: picked.detail)
+        picked.lines = TextOverlayRenderer.lines(of: text, frameWidth: size.width * picked.framePixels)
+        return picked
+    }
+
+    /// A picture to draw away from the main thread, and what it is of (`TextManipulation.land`).
+    typealias PictureAside = (work: TextPictureDrawer.Work, pixels: CGFloat, lines: TextLines)
+
+    /// A still text at the size the fingers are at, on a preview `width` points wide: while its lines break where the picture's
+    /// do, the picture only scales; when they break elsewhere (or it shows too large), it is drawn again at that size, as it
+    /// will land. An effect is painted aside (what this returns), the picture scaling until it lands.
+    func breakLines(of text: TextOverlay, in manipulation: inout TextManipulation, width: CGFloat, displayScale: CGFloat) -> PictureAside? {
+        let resized = Self.text(text, timesAsBig: manipulation.factor)
+        let frame = manipulation.framePixels
+        let lines = TextOverlayRenderer.lines(of: resized, frameWidth: width * frame)
+        guard manipulation.needsPicture(withLines: lines, displayScale: displayScale) else { return nil }
+        let pixels = frame * CGFloat(manipulation.factor)
+        guard text.effect == nil else {
+            manipulation.asked = pixels
+            manipulation.askedLines = lines
+            return (drawingWork(ofText: resized, width: width, pixels: frame), pixels, lines)
+        }
+        if let drawing = drawing(ofText: resized, width: width, pixels: frame, detail: manipulation.detail) {
+            manipulation.land(drawing, pixels: pixels, lines: lines)
+        }
+        return nil
+    }
+
     /// The text as the preview shows it at the playhead, drawn `pixels` pixels per point on a preview `width` points wide (its
-    /// effect where it is in its motion): the picture that follows the fingers while the video leaves the text out.
-    func drawing(ofText text: TextOverlay, width: CGFloat, pixels: CGFloat) -> TextOverlayRenderer.Drawing? {
-        drawingWork(ofText: text, width: width, pixels: pixels)()
+    /// effect where it is in its motion): the picture that follows the fingers while the video leaves the text out. `detail`:
+    /// with how many of those pixels (`TextOverlayRenderer.drawing`).
+    func drawing(ofText text: TextOverlay, width: CGFloat, pixels: CGFloat, detail: CGFloat = 1) -> TextOverlayRenderer.Drawing? {
+        drawingWork(ofText: text, width: width, pixels: pixels, detail: detail)()
     }
 
     /// `drawing(ofText:)` as work that can be done away from the main thread (an effect painted anew takes 20 to 80 ms).
-    func drawingWork(ofText text: TextOverlay, width: CGFloat, pixels: CGFloat) -> @Sendable () -> TextOverlayRenderer.Drawing? {
+    func drawingWork(ofText text: TextOverlay, width: CGFloat, pixels: CGFloat, detail: CGFloat = 1) -> @Sendable () -> TextOverlayRenderer.Drawing? {
         let time = text.playsEffectMotion ? localTime(of: .text(text.id)) : nil
         let length = editedSpan(ofText: text.id)?.duration ?? 0
         let frameWidth = width * pixels
-        return { TextOverlayRenderer.drawing(for: text, frameWidth: frameWidth, time: time, length: length) }
+        return { TextOverlayRenderer.drawing(for: text, frameWidth: frameWidth, time: time, length: length, detail: detail) }
     }
 }

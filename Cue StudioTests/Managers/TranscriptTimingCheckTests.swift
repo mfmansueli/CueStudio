@@ -34,6 +34,46 @@ struct TranscriptTimingCheckTests {
         #expect(zip(result, result.dropFirst()).allSatisfy { $0.end <= $1.start + 0.0001 })
     }
 
+    /// Brazilian Portuguese on an iPhone 15 Pro (15/12/2026), a voice from 0.00 to 10.96 s: the last sentence's eight words came as
+    /// one stretch of half a second (16 words a second), two seconds before the voice stopped, so its caption flashed by and left
+    /// the rest of the sentence without one.
+    @Test func aLastSentenceSqueezedIntoAMomentLastsUntilTheVoiceStops() throws {
+        let measured: [(String, TimeInterval, TimeInterval)] = [
+            ("Esses", 0.12, 0.35), ("são", 0.35, 0.61), ("três", 0.61, 1.02), ("hábitos", 1.02, 1.49), ("que", 1.49, 1.80),
+            ("mudaram", 1.80, 2.16), ("as", 2.16, 2.52), ("minhas", 2.52, 2.67), ("manhãs.", 2.67, 3.58), ("Primeiro,", 3.58, 4.38),
+            ("eu", 4.38, 4.50), ("bebo", 4.50, 4.92), ("um", 4.92, 5.17), ("copo", 5.17, 5.21), ("de", 5.21, 5.58), ("água", 5.58, 5.76),
+            ("antes", 5.76, 6.12), ("de", 6.12, 6.42), ("pegar", 6.42, 6.60), ("no", 6.60, 6.96), ("celular.", 6.96, 7.50),
+            ("Segundo,", 7.50, 8.19),
+        ]
+        let last = ["eu", "anoto", "uma", "coisa", "que", "quero", "terminar", "hoje."]
+        let heard = measured.map { TimedWord(text: $0.0, start: $0.1, end: $0.2) }
+            + last.map { TimedWord(text: $0, start: 8.46, end: 8.97, isEstimated: true) }
+        let result = TranscriptTimingCheck.reconciled(heard, spoken: TimeSpan(start: 0, end: 10.96))
+        #expect(Array(result.prefix(measured.count)) == Array(heard.prefix(measured.count)))
+        // Still one shared stretch, never divided by guess, from where it was heard to where the voice stops.
+        #expect(result.suffix(last.count).allSatisfy { $0.start == 8.46 && abs($0.end - 10.96) < 0.001 && $0.isEstimated })
+        let line = try #require(CaptionBuilder.group(result.map {
+            CaptionWord(text: $0.text, start: $0.start, end: $0.end, isEstimated: $0.isEstimated)
+        }).last)
+        #expect(line.end > 10.5, "the last line goes at \(line.end) s, with the voice going on to 10.96 s")
+    }
+
+    /// A last stretch that isn't squeezed, or that ends with the voice, or a single measured word, stays as it was heard.
+    @Test func aLastSentenceHeardAtItsPaceIsLeftAlone() {
+        let spoken = TimeSpan(start: 0, end: 10)
+        let body = words(20, from: 0, to: 7)
+        func ending(_ count: Int, from start: TimeInterval, to end: TimeInterval) -> [TimedWord] {
+            body + (0..<count).map { TimedWord(text: "e\($0)", start: start, end: end, isEstimated: count > 1) }
+        }
+        // Four words in 1.6 s, then 1.4 s of something that isn't words (a laugh, a song's end).
+        let paced = ending(4, from: 7, to: 8.6)
+        #expect(TranscriptTimingCheck.reconciled(paced, spoken: spoken) == paced)
+        let quickButOnTime = ending(8, from: 8.8, to: 9.3)
+        #expect(TranscriptTimingCheck.reconciled(quickButOnTime, spoken: spoken) == quickButOnTime)
+        let oneWord = ending(1, from: 8, to: 8.1)
+        #expect(TranscriptTimingCheck.reconciled(oneWord, spoken: spoken) == oneWord)
+    }
+
     @Test func aShortTakeOrFewWordsSayNothing() {
         let few = words(4, from: 0, to: 2)
         #expect(TranscriptTimingCheck.reconciled(few, spoken: TimeSpan(start: 0, end: 10)) == few)

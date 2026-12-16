@@ -28,8 +28,10 @@ final class CountingTakeEditor: TakeEditing {
         await editing.frameRate(ofVideoAt: url)
     }
 
-    func cleanUpFindings(forVideoAt url: URL, language: SpeechLanguageRequest, script: String) async throws -> CleanUpFindings {
-        try await editing.cleanUpFindings(forVideoAt: url, language: language, script: script)
+    func cleanUpFindings(
+        forVideoAt url: URL, language: SpeechLanguageRequest, spokenAmong candidates: [CueLanguage], script: String
+    ) async throws -> CleanUpFindings {
+        try await editing.cleanUpFindings(forVideoAt: url, language: language, spokenAmong: candidates, script: script)
     }
 
     func captions(

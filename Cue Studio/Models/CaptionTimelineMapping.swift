@@ -68,7 +68,37 @@ nonisolated enum CaptionTimelineMapping {
                 result.append((mapped, cue.id))
             }
         }
-        return result.sorted { $0.line.start < $1.line.start }
+        return oneAtATime(result.sorted { $0.line.start < $1.line.start })
+    }
+
+    /// `lines`, in order, never two on the screen: a line leaves as the next one comes in. The times a recognizer gives can cross by a
+    /// few hundredths (the last word of a line still going as the next line's first one starts), and so can lines of two recordings or
+    /// of an older edit; both were drawn in the same place, one over the other (a creator, 16/12/2026). Lines that start together share
+    /// the time, so none is lost.
+    private static func oneAtATime(_ lines: [(line: CaptionCue, cueID: UUID)]) -> [(line: CaptionCue, cueID: UUID)] {
+        var lines = lines
+        for index in lines.indices.dropFirst() {
+            let line = lines[index - 1].line
+            let next = lines[index].line
+            guard next.start < line.end else { continue }
+            let shortest = min(CaptionCue.minimumDuration, (max(line.end, next.end) - line.start) / 2)
+            let change = max(next.start, line.start + shortest)
+            lines[index - 1].line = clamped(line, to: TimeSpan(start: line.start, end: change))
+            lines[index].line = clamped(next, to: TimeSpan(start: change, end: max(next.end, min(line.end, change + shortest))))
+        }
+        return lines
+    }
+
+    /// `cue` shown during `span`, its words inside it.
+    private static func clamped(_ cue: CaptionCue, to span: TimeSpan) -> CaptionCue {
+        var clamped = cue
+        clamped.start = span.start
+        clamped.end = span.end
+        clamped.words = cue.words.map { word in
+            let start = min(max(word.start, span.start), span.end)
+            return CaptionWord(text: word.text, start: start, end: min(max(word.end, start), span.end), isEstimated: word.isEstimated)
+        }
+        return clamped
     }
 
     private static func mapped(_ cue: CaptionCue, into window: Window) -> CaptionCue? {

@@ -19,8 +19,9 @@ nonisolated enum ReadingVersion: CaseIterable, Sendable {
     /// The caption styles' numbers (`CaptionStyleSpec`): 1 the first five presets; 2 the complete presets; 3 the catalogue of
     /// twenty, each with its own motion.
     case captionStyle
-    /// How a take's words were heard (`CaptionTranscript`): 2 a script in more than one language is heard in each. An older
-    /// transcript is heard again when captions are made.
+    /// How a take's words were heard (`CaptionTranscript`): 2 a script in more than one language is heard in each; 3 a take without a
+    /// script is heard in the language it's spoken in, whichever it is. An older transcript is heard again when captions are made
+    /// and it may have been heard wrong.
     case captionTranscript
     /// Auto's measurement (`AutoCorrection`): a correction from a newer version means numbers this one can't read, and is
     /// left out rather than drawn wrong.
@@ -35,7 +36,7 @@ nonisolated enum ReadingVersion: CaseIterable, Sendable {
         case .look: 2
         case .audio: 3
         case .captionStyle: 3
-        case .captionTranscript: 2
+        case .captionTranscript: 3
         case .autoCorrection: 1
         case .skin: 2
         }

@@ -130,6 +130,39 @@ enum EditorApp {
         start.press(forDuration: 0.1, thenDragTo: end, withVelocity: velocity, thenHoldForDuration: 0.4)
     }
 
+    /// Where the playhead is once the timeline has stopped, from the time under the video ("00:06.7 / 00:21.6"): read until it's the
+    /// same twice, 0.3 s apart, since a loaded Simulator glides on after the finger let go.
+    static func playhead(_ app: XCUIApplication) -> TimeInterval {
+        func shown() -> String { app.staticTexts["edit.timeLabel"].value as? String ?? "" }
+        var label = shown()
+        for _ in 0..<20 {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+            let now = shown()
+            if now == label { break }
+            label = now
+        }
+        guard let match = label.firstMatch(of: /(\d+):(\d+(?:\.\d+)?)/), let minutes = Double(match.1), let rest = Double(match.2) else { return 0 }
+        return minutes * 60 + rest
+    }
+
+    /// Drags the timeline until the playhead stops within a few tenths of `second` (44 points a second at the starting zoom), reading
+    /// where it stopped and correcting it, and checks that it got there.
+    static func scrub(_ app: XCUIApplication, to second: TimeInterval, file: StaticString = #filePath, line: UInt = #line) {
+        let timeline = app.descendants(matching: .any)["edit.timeline"]
+        XCTAssertTrue(timeline.exists(within: 5), file: file, line: line)
+        var now = playhead(app)
+        for _ in 0..<6 where abs(now - second) > 0.4 {
+            let room = timeline.frame.width * 0.45
+            let distance = max(-room, min(room, CGFloat(second - now) * 44))
+            let start = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06)).withOffset(CGVector(dx: distance / 2, dy: 0))
+            start.press(
+                forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: -distance, dy: 0)), withVelocity: 200, thenHoldForDuration: 0.5
+            )
+            now = playhead(app)
+        }
+        XCTAssertEqual(now, second, accuracy: 0.4, "The playhead didn't stop near \(second) s", file: file, line: line)
+    }
+
     /// ▾ beside the current track's icon brings every track out (`TimelineTrackChoice`), so each is in its place under the
     /// video track (`trackMiddle`): media, texts, captions, then the audio ones. Nothing when they're out.
     static func showEveryTrack(_ app: XCUIApplication) {

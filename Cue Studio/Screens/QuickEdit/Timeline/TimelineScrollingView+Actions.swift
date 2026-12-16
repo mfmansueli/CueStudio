@@ -11,6 +11,9 @@ extension TimelineScrollingView {
         var scrub: (TimeInterval) -> Void = { _ in }
         var endScrub: () -> Void = {}
         var tap: (TimelineGeometry.Hit?) -> Void = { _ in }
+        /// "+": what can be added now, and what was picked.
+        var addSources: () -> [TimelineAddSource] = { [] }
+        var addClip: (TimelineAddSource) -> Void = { _ in }
         var beginHandle: (TimelineGeometry.HandleTarget, [TimeInterval]) -> Void = { _, _ in }
         /// The edge moved by these edited seconds; returns the bubble, the content's shift and the time it stuck to, if any.
         var moveHandle: (TimeInterval) -> (label: String, compensation: TimeInterval, snap: TimeInterval?) = { _ in ("", 0, nil) }

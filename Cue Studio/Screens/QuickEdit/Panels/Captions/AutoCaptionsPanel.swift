@@ -19,7 +19,7 @@ struct AutoCaptionsPanel: View {
             languageRow
             if showsLanguages {
                 PanelInlineList(
-                    note: String(localized: "The language you speak in the video"),
+                    note: isAsked ? SpeechUnavailableReason.unknownLanguage.captionMessage : String(localized: "The language you speak in the video"),
                     options: [PanelOption(CueLanguage?.none, String(localized: "Automatic"), key: "automatic")]
                         + CueLanguage.allCases.map { PanelOption(Optional($0), $0.nativeName, key: $0.rawValue) },
                     selection: viewModel.edit.captionLanguage, identifier: "edit.autoCaptions.language"
@@ -32,7 +32,8 @@ struct AutoCaptionsPanel: View {
                 PanelNote(text: conflict.message, tint: Palette.warnText)
                     .accessibilityIdentifier("edit.captionsLanguageNote")
             }
-            CaptionStatusRow(viewModel: viewModel)
+            // The list opened by itself says what is asked on top of it.
+            if !(isAsked && showsLanguages) { CaptionStatusRow(viewModel: viewModel) }
             PanelButton(
                 label: viewModel.captions.captionState.isWorking ? String(localized: "Listening…") : String(localized: "Generate captions"),
                 systemImage: "sparkles", isPrimary: true, isEnabled: !viewModel.captions.captionState.isWorking && viewModel.isReady,
@@ -45,7 +46,13 @@ struct AutoCaptionsPanel: View {
                 )
             }
         }
+        // Cue couldn't tell the language spoken: the list opens by itself, and the language tapped there makes the captions.
+        .onChange(of: isAsked, initial: true) { _, isAsked in
+            if isAsked { showsLanguages = true }
+        }
     }
+
+    private var isAsked: Bool { viewModel.captions.captionState == .unavailable(.unknownLanguage) }
 
     /// "Spoken language   Automatic ⌄": one row, the same as every other choice from a list; tapping opens the list under it.
     private var languageRow: some View {

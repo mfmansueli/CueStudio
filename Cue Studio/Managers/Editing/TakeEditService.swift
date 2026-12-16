@@ -30,8 +30,9 @@ final class TakeEditService: TakeEditing {
     }
     /// What was heard in a take, for captions and Clean Up, so it is transcribed once.
     private var transcripts: [TranscriptKey: TakeTranscript] = [:]
-    /// The language each recording was found to be spoken in, among the candidates asked (nil: couldn't tell).
-    private var spoken: [SpokenKey: CueLanguage?] = [:]
+    /// The language each recording was found to be spoken in, among the candidates asked. Only an answer is kept: one that couldn't be
+    /// told (a model that didn't download) is worth asking again.
+    private var spoken: [SpokenKey: CueLanguage] = [:]
 
     private struct SpokenKey: Hashable {
         let audio: URL
@@ -74,7 +75,9 @@ final class TakeEditService: TakeEditing {
         return Double(rate)
     }
 
-    func cleanUpFindings(forVideoAt url: URL, language: SpeechLanguageRequest, script: String) async throws -> CleanUpFindings {
+    func cleanUpFindings(
+        forVideoAt url: URL, language: SpeechLanguageRequest, spokenAmong candidates: [CueLanguage], script: String
+    ) async throws -> CleanUpFindings {
         let audio: URL
         do {
             audio = try await audioFile(for: url)
@@ -84,8 +87,9 @@ final class TakeEditService: TakeEditing {
         }
         let levels = try await Task.detached { try AudioLevelReader.levels(of: audio, interval: 0.05) }.value
         let pauses = SilenceDetector.pauses(levels: levels, interval: 0.05)
-        // Without a speech model Clean Up still offers the pauses.
-        let heard = try? await transcript(of: audio, language: language)
+        // Without a speech model, or in a language nobody here understood, Clean Up still offers the pauses.
+        let request = try await heardIn(language, audio: audio, among: candidates)
+        let heard: TakeTranscript? = if let request { try? await transcript(of: audio, language: request) } else { nil }
         // Stopped while listening (Auto edit cancelled): the missing words aren't "none heard", so nothing is handed back to keep.
         try Task.checkCancellation()
         return CleanUpAnalyzer.findings(pauses: pauses, transcript: heard, script: script)
@@ -102,10 +106,10 @@ final class TakeEditService: TakeEditing {
         } catch AudioTrackExtractor.ExtractError.noAudio {
             return .noAudio
         }
-        var request = language
-        if candidates.count > 1 {
-            progress(.findingLanguage)
-            if let spoken = try await spokenLanguage(in: audio, among: candidates) { request = language.hearing(spoken) }
+        if !candidates.isEmpty { progress(.findingLanguage) }
+        // Nothing is written in a language that isn't the one spoken: the creator says which it is.
+        guard let request = try await heardIn(language, audio: audio, among: candidates, progress: progress) else {
+            return .unavailable(.unknownLanguage)
         }
         let heard: TakeTranscript
         do {
@@ -114,7 +118,8 @@ final class TakeEditService: TakeEditing {
             return .unavailable(reason)
         }
         let words = heard.words.map { CaptionWord(text: $0.text, start: $0.start, end: $0.end, isEstimated: $0.isEstimated) }
-        guard !words.isEmpty else { return .noSpeech }
+        // A recognizer that understood nothing can still write punctuation.
+        guard words.contains(where: { $0.text.contains { $0.isLetter || $0.isNumber } }) else { return .noSpeech }
         let language = CueLanguage.matching(languageCode: heard.languageCode)
         let myWords = myWords.words.words
         let cues = await Task.detached { CaptionBuilder.captions(heard: words, script: script, language: language, myWords: myWords) }.value
@@ -195,13 +200,22 @@ final class TakeEditService: TakeEditing {
         return try await sounds.treated(url, processing: processing)
     }
 
-    /// The language the take is spoken in among `candidates`, found once per recording and list.
-    private func spokenLanguage(in audio: URL, among candidates: [CueLanguage]) async throws -> CueLanguage? {
+    /// What the recording is heard in: `language`, or the one of `candidates` it turns out to be spoken in (found once per recording
+    /// and list); nil when people talk in it and none of them understood.
+    private func heardIn(
+        _ language: SpeechLanguageRequest, audio: URL, among candidates: [CueLanguage],
+        progress: (@Sendable (CaptionProgress) -> Void)? = nil
+    ) async throws -> SpeechLanguageRequest? {
+        guard !candidates.isEmpty else { return language }
         let key = SpokenKey(audio: audio, candidates: candidates)
-        if let found = spoken[key] { return found }
-        let found = try await spokenLanguages.spokenLanguage(in: audio, among: candidates)
-        spoken[key] = found
-        return found
+        if let found = spoken[key] { return language.hearing(found) }
+        switch try await spokenLanguages.finding(in: audio, among: candidates, progress: progress) {
+        case .spoken(let found):
+            spoken[key] = found
+            return language.hearing(found)
+        case .unsure: return language
+        case .notUnderstood: return nil
+        }
     }
 
     // MARK: - Files
@@ -222,7 +236,8 @@ final class TakeEditService: TakeEditing {
         let key = TranscriptKey(audio: audio, language: language, script: script, myWords: myWords)
         if let cached = transcripts[key] { return cached }
         let heard = try await CaptionTranscriber.transcript(in: audio, language: language, script: script, myWords: myWords, progress: progress)
-        transcripts[key] = heard
+        // One with a language missing (its model didn't download) is worth listening to again.
+        if heard.unheardLanguages.isEmpty { transcripts[key] = heard }
         return heard
     }
 

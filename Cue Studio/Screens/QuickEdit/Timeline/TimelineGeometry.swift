@@ -226,7 +226,6 @@ nonisolated struct TimelineGeometry: Equatable, Sendable {
         /// A short space before the support `UUID` (`Gap`).
         case gap(UUID)
         case cover
-        case addClip
         /// A track's strip or gutter, or its hint: opens the track's tools.
         case lane(TimelineLane)
         /// ▾ or ▴ beside the current track's icon: every track out, or put away.
@@ -295,8 +294,11 @@ nonisolated struct TimelineGeometry: Equatable, Sendable {
     static let chooserReach: CGFloat = 44
     static let coverWidth: CGFloat = 50
     static let coverGap: CGFloat = 20
-    static let addSize: CGFloat = 32
+    /// The "+" over the clips' frames, inside them, never over the waveform under them (owner, 16/12/2026: as in Instagram's Edits).
+    static let addSize: CGFloat = 28
     static let addGap: CGFloat = 14
+    /// How far from the timeline's right edge the "+" stays while the video goes on past it.
+    static let addTrailing: CGFloat = 14
     /// A cut's mark, and the least room each clip beside it needs for it to show.
     static let joinSize: CGFloat = 20
     /// How wide a cut's mark is reached with no clip picked (no handles near it).
@@ -504,7 +506,8 @@ nonisolated struct TimelineGeometry: Equatable, Sendable {
         self.ghosts = ghosts
 
         coverFrame = CGRect(x: -(Self.coverWidth + Self.coverGap), y: main.y, width: Self.coverWidth, height: main.height)
-        addFrame = CGRect(x: contentWidth + Self.addGap, y: main.y + (main.height - Self.addSize) / 2, width: Self.addSize, height: Self.addSize)
+        let frames = max(0, main.height - waveform), side = min(Self.addSize, frames)
+        addFrame = CGRect(x: contentWidth + Self.addGap, y: main.y + (frames - side) / 2, width: side, height: side)
     }
 
     /// ▾ beside `frame`'s icon: the gutter's whole cell across, reached up to the track above, never into it, and down as far
@@ -692,16 +695,32 @@ nonisolated struct TimelineGeometry: Equatable, Sendable {
         handles.first { $0.hitFrame.contains(point) }
     }
 
+    /// Whether a handle shows at `point`: its yellow tab, not the room around it.
+    func showsHandle(at point: CGPoint) -> Bool {
+        handles.contains { $0.frame.contains(point) }
+    }
+
     /// What a drag starting at `point` holds: a handle (trims), else the picked item's body (moves it).
     func dragTarget(at point: CGPoint) -> Handle? {
         handle(at: point) ?? bodies.first { $0.hitFrame.contains(point) }
     }
 
-    /// What a tap at `point` lands on, after handles: the cover, the "+", a pause, a cut's mark, a
+    /// Where the "+" shows on a timeline `viewportWidth` wide, its content scrolled to `offsetX` (across as on the timeline, down as in
+    /// the content): after the last clip, held near the right edge while the video goes on past it, so media can be added from any
+    /// moment. With a panel open, or a voice-over recording, it keeps to the end of the video, out of the way. Nil without the video track.
+    func addFrame(atOffsetX offsetX: CGFloat, viewportWidth: CGFloat) -> CGRect? {
+        guard lanes.contains(where: { $0.lane == .main }) else { return nil }
+        var frame = addFrame.offsetBy(dx: -offsetX, dy: 0)
+        if !isCompact, input.recording == nil {
+            frame.origin.x = min(frame.minX, viewportWidth - Self.addTrailing - frame.width)
+        }
+        return frame
+    }
+
+    /// What a tap at `point` lands on, after handles and the "+": the cover, a pause, a cut's mark, a
     /// track item, a clip. Nil is empty space (`laneHit` says whether it was on a track).
     func hit(at point: CGPoint) -> Hit? {
         if coverFrame.contains(point) { return .cover }
-        if addFrame.insetBy(dx: -6, dy: -6).contains(point) { return .addClip }
         if let pause = pauses.first(where: { $0.frame.contains(point) }) { return .pause(pause.id) }
         if let gap = gaps.first(where: { $0.frame.insetBy(dx: -6, dy: 0).contains(point) }) { return .gap(gap.id) }
         if let join = joins.first(where: { $0.hitFrame.contains(point) }) { return .join(join.id) }

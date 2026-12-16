@@ -31,6 +31,19 @@ struct CreatorProfileServiceTests {
         #expect(reloaded.profile.initials == "MR")
     }
 
+    /// A whole call to action is an ending, and goes to the writer as the creator typed it.
+    @Test func aWholeCallToActionIsKeptAndSentAsTyped() {
+        let store = TestDefaults()
+        defer { store.tearDown() }
+        let service = CreatorProfileService(defaults: store.defaults)
+        let ending = "Clique no link da bio e teste 14 dias grátis antes de decidir"
+        #expect(service.addSomethingElse(ending, for: .endings) == .added)
+        #expect(service.profile.endings == [ending])
+        #expect(service.addSomethingElse(String(repeating: "a", count: 121), for: .endings) == .rejected(.tooLong(limit: 120)))
+        #expect(service.addNote("I film in my car on the way to work, before the kids wake up") == .added)
+        #expect(service.setCredential(String(repeating: "a", count: 41)) == .rejected(.tooLong(limit: 40)), "a credential is a name")
+    }
+
     // MARK: - Write in my voice
 
     @Test func aNewProfileHasNoVoiceYetEvenThoughItHoldsDefaults() {

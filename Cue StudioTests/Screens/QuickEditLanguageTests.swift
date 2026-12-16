@@ -91,23 +91,80 @@ struct QuickEditLanguageTests {
         #expect(!captions.translationTargets.contains { $0.languageCode == "pt" })
     }
 
-    /// A language picked unlike the script's was most likely a slip: the first seconds are heard in both, and the picker then says
-    /// the one the captions were heard in.
-    @Test func aLanguagePickedUnlikeTheScriptsIsCheckedAgainstIt() async {
+    /// A language picked by hand is the one heard, whatever the script is in: nothing is compared and the picker keeps saying it.
+    @Test func aLanguagePickedAlwaysWins() async {
         let editor = FakeTakeEditor()
-        let words = [CaptionWord(text: "Okay,", start: 0, end: 0.4), CaptionWord(text: "real", start: 0.4, end: 0.7)]
-        editor.captionOutcome = .captions([CaptionCue(words: words)], transcript: CaptionTranscript(words: words, languageCode: "en"))
+        let words = [CaptionWord(text: "Beleza,", start: 0, end: 0.4), CaptionWord(text: "gente", start: 0.4, end: 0.7)]
+        editor.captionOutcome = .captions([CaptionCue(words: words)], transcript: CaptionTranscript(words: words, languageCode: "pt"))
         let scenario = await makeScenario(editor: editor, makesCaptions: false)
         let viewModel = scenario.viewModel
         viewModel.captions.setCaptionLanguage(.portugueseBrazil)
+        #expect(editor.captionRequests == 0, "without lines, picking only picks")
         viewModel.captions.makeCaptions()
         await viewModel.jobs.finished(.captions)
-        #expect(editor.captionCandidates == [.english, .portugueseBrazil])
-        #expect(viewModel.edit.captionLanguage == .english)
-        // Now picked like the script's: what was heard is used again, nothing is compared.
+        #expect(editor.captionLanguage == .language(.portugueseBrazil) && editor.captionCandidates.isEmpty)
+        #expect(viewModel.edit.captionLanguage == .portugueseBrazil)
+        // What was heard is used again.
         viewModel.captions.makeCaptions(replacingRevised: true)
         await viewModel.jobs.finished(.captions)
         #expect(editor.captionRequests == 1)
+    }
+
+    /// Lines heard in the wrong language are made again as soon as another is picked, with no second button to find.
+    @Test func anotherLanguageWithLinesThereListensAgain() async {
+        let editor = FakeTakeEditor()
+        let viewModel = await makeScenario(editor: editor).viewModel
+        #expect(editor.captionRequests == 1)
+        viewModel.captions.setCaptionLanguage(.portugueseBrazil)
+        await viewModel.jobs.finished(.captions)
+        #expect(editor.captionRequests == 2 && editor.captionLanguage == .language(.portugueseBrazil))
+        #expect(viewModel.edit.captionLanguage == .portugueseBrazil)
+    }
+
+    /// Lines the creator corrected are never replaced without asking; "Keep mine" leaves the language as it was too.
+    @Test func anotherLanguageAsksBeforeReplacingCorrectedLines() async {
+        let editor = FakeTakeEditor()
+        let viewModel = await makeScenario(editor: editor).viewModel
+        viewModel.captions.setCaptionText(viewModel.edit.captions[0].id, "Okay, REAL talk.")
+        viewModel.captions.setCaptionLanguage(.portugueseBrazil)
+        #expect(viewModel.captions.confirmsCaptionReplacement)
+        #expect(editor.captionRequests == 1 && viewModel.edit.captionLanguage == nil)
+        #expect(viewModel.edit.captions[0].text == "Okay, REAL talk.")
+        viewModel.captions.replaceCorrectedCaptions()
+        await viewModel.jobs.finished(.captions)
+        #expect(editor.captionRequests == 2 && editor.captionLanguage == .language(.portugueseBrazil))
+        #expect(viewModel.edit.captionLanguage == .portugueseBrazil)
+    }
+
+    /// Nobody understood a take: the creator is asked for the language, and picking it makes the captions, even the one already picked.
+    @Test func theLanguageAskedForMakesTheCaptions() async {
+        let editor = FakeTakeEditor()
+        editor.captionOutcome = .unavailable(.unknownLanguage)
+        let viewModel = await makeScenario(editor: editor).viewModel
+        #expect(viewModel.captions.captionState == .unavailable(.unknownLanguage))
+        #expect(viewModel.edit.captions.isEmpty)
+        editor.captionOutcome = nil
+        viewModel.captions.setCaptionLanguage(.turkish)
+        await viewModel.jobs.finished(.captions)
+        #expect(editor.captionRequests == 2 && editor.captionLanguage == .language(.turkish))
+        #expect(!viewModel.edit.captions.isEmpty && viewModel.edit.captionLanguage == .turkish)
+    }
+
+    /// "Try again" where a language of the script wasn't heard listens again: the words without it would only give the same lines.
+    @Test func tryingAgainForAMissingLanguageListensAgain() async {
+        let words = [CaptionWord(text: "Okay,", start: 0, end: 0.4), CaptionWord(text: "real", start: 0.4, end: 0.7)]
+        let editor = FakeTakeEditor()
+        editor.captionOutcome = .captions(
+            [CaptionCue(words: words)], transcript: CaptionTranscript(words: words, languageCode: "en", unheardLanguages: ["pt"])
+        )
+        let viewModel = await makeScenario(editor: editor).viewModel
+        guard case .missingLanguages = viewModel.captions.captionState else {
+            Issue.record("Not told: \(viewModel.captions.captionState)")
+            return
+        }
+        viewModel.captions.retryCaptions()
+        await viewModel.jobs.finished(.captions)
+        #expect(editor.captionRequests == 2)
     }
 
     // MARK: - The writing system Chinese was heard in

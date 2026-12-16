@@ -33,7 +33,7 @@ struct IdeaBriefTests {
             openingLine: "If your mornings feel rushed and chaotic, you are not alone at all. Here is a slower way to begin that anyone can try tomorrow."
         )
         let text = long.composerText
-        #expect(text.count <= IdeaPromptDraft.maxCharacters)
+        #expect(text.count <= IdeaBrief.composerLimit)
         #expect(text.hasPrefix("The morning routine that finally made my whole week feel lighter\n"), "the title is never cut")
         let fitted = long.fitted()
         #expect(!fitted.openingLine.contains("Here is"), "the second sentence goes before any word of the first")

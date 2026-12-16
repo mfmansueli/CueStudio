@@ -21,7 +21,7 @@ struct PrompterSettingsTests {
         #expect(settings.font == .legible)
         #expect(settings.size == 40)
         #expect(settings.scrollMode == .voice)
-        #expect(!settings.showsCues)
+        #expect(settings.showsCues, "off from the start then, on for everyone now")
         #expect(settings.margin == 24)
         #expect(settings.backgroundOpacity == 0.25)
         #expect(settings.readingWidth == 0.93)
@@ -35,13 +35,13 @@ struct PrompterSettingsTests {
         #expect(PrompterSettings().speed == ReadTime.naturalSpeed)
     }
 
-    @Test func startsWithTheOriginalWindowAndTheCoachOff() {
+    @Test func startsWithTheOriginalWindowAndTheCoachOn() {
         let settings = PrompterSettings()
         #expect(settings.readingWidth == PrompterSettings.defaultReadingWidth)
         #expect(settings.textWindowHeight == PrompterSettings.defaultTextWindowHeight)
         #expect(PrompterSettings.readingWidthRange.contains(settings.readingWidth))
         #expect(PrompterSettings.textWindowHeightRange.contains(settings.textWindowHeight))
-        #expect(!settings.showsCues)
+        #expect(settings.showsCues)
     }
 
     @Test func settingsSavedBeforeTheRigsAndSafeZoneRowsDecodeWithThemOff() throws {
@@ -178,6 +178,25 @@ struct PrompterSettingsTests {
         let rewritten = try #require(String(data: JSONEncoder().encode(moved), encoding: .utf8))
         #expect(rewritten.contains(#""scrollModeRevision":\#(PrompterSettings.voiceForEveryoneRevision)"#))
         #expect(try JSONDecoder().decode(PrompterSettings.self, from: Data(rewritten.utf8)).scrollMode == .voice)
+    }
+
+    // MARK: - AI Coach for everyone (16/12/2026)
+
+    /// Off was how every install started: it isn't a choice anyone made.
+    @Test func aCoachOffSavedByAnOlderBuildOpensOn() throws {
+        let old = Data(#"{"size":40,"scrollMode":"steady","scrollModeRevision":1,"showsCues":false}"#.utf8)
+        let decoded = try JSONDecoder().decode(PrompterSettings.self, from: old)
+        #expect(decoded.showsCues)
+        #expect(decoded.size == 40 && decoded.scrollMode == .steady, "only the coach moves")
+        let rewritten = try JSONDecoder().decode(PrompterSettings.self, from: JSONEncoder().encode(decoded))
+        #expect(rewritten.showsCues)
+    }
+
+    @Test func aCoachTurnedOffFromNowOnStaysOff() throws {
+        var off = PrompterSettings()
+        off.showsCues = false
+        let decoded = try JSONDecoder().decode(PrompterSettings.self, from: JSONEncoder().encode(off))
+        #expect(!decoded.showsCues)
     }
 
     /// "Hide controls while recording" is gone: settings saved while it existed still load, with

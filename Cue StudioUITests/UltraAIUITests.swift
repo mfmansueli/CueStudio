@@ -338,6 +338,44 @@ final class UltraAIUITests: XCTestCase {
         XCTAssertFalse(text(app, containing: "Ultra draft paragraph").exists, "The unfinished draft was shown as the script")
     }
 
+    /// Cue left while Ultra AI writes and, back in it, its connection is found dead, as iOS leaves one it took from a suspended app (QA
+    /// 15/12/2026: the creator came back online to "Ultra AI needs the internet", with nothing to tap): the toast doesn't blame the internet
+    /// and carries Try again, the idea is still in the field, and nothing is sent again until Try again is tapped. iOS never suspends an app
+    /// under a UI test (waited two minutes, 16/12/2026), so the test's server cuts the connection as Cue comes back.
+    func testComingBackToAScriptIOSCutOffOffersTryAgainAndDoesntBlameTheInternet() throws {
+        let server = try LocalUltraServer()
+        defer { server.stop() }
+        let port = try XCTUnwrap(server.start(), "The test's server didn't start")
+        let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra", "-uiTestUltraAllowed", "-uiTestUltraServer", String(port)])
+        pickUltra(app)
+        let field = app.element("ideaCard.field")
+        field.tap()
+        field.typeText("Why I stopped buying bottled water")
+        let idea = try XCTUnwrap(field.value as? String)
+        app.buttons["ideaCard.submit"].tap()
+        XCTAssertTrue(app.buttons["transition.cancel"].exists(within: 10), "No star")
+        let asked = expectation(for: NSPredicate { _, _ in server.calls == 1 }, evaluatedWith: nil)
+        wait(for: [asked], timeout: 15)
+
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 15), "Cue never left the screen")
+        app.activate()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "Cue never came back")
+        server.cut()
+
+        let told = app.descendants(matching: .any).matching(identifier: "toast")
+            .matching(NSPredicate(format: "label CONTAINS %@", "Ultra AI")).firstMatch
+        XCTAssertTrue(told.exists(within: 15), "The creator wasn't told")
+        XCTAssertFalse(told.label.contains("internet"), "Said “\(told.label)” to a creator who is online")
+        XCTAssertEqual(server.calls, 1, "Sent again without being asked")
+        app.buttons["toast.action"].tap()
+        let again = expectation(for: NSPredicate { _, _ in server.calls == 2 }, evaluatedWith: nil)
+        wait(for: [again], timeout: 15)
+        app.buttons["transition.cancel"].tap()
+        XCTAssertTrue(field.exists(within: 10))
+        XCTAssertEqual(field.value as? String, idea, "The idea left the field")
+    }
+
     // MARK: - Pictures for the contrast audit
 
     /// The pictures and hierarchies `tools/contrast/audit.py` measures (`TEST_RUNNER_CUE_FIDELITY_DIR=<folder>`): the dock's chip on Ultra AI,

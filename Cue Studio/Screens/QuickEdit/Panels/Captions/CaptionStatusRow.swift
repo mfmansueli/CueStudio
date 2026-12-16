@@ -23,28 +23,18 @@ struct CaptionStatusRow: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("edit.captionsStatus")
                 if viewModel.captions.captionState.isWorking {
-                    button(String(localized: "Stop"), identifier: "edit.captionsStopButton", action: viewModel.captions.cancelCaptions)
+                    CaptionStatusButton(
+                        label: String(localized: "Stop"), identifier: "edit.captionsStopButton", action: viewModel.captions.cancelCaptions
+                    )
                 } else if viewModel.captions.captionState.canRetry {
-                    button(String(localized: "Try again"), identifier: "edit.captionsRetryButton") { viewModel.captions.makeCaptions() }
+                    CaptionStatusButton(label: String(localized: "Try again"), identifier: "edit.captionsRetryButton") {
+                        viewModel.captions.retryCaptions()
+                    }
                 }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .editorCard()
         }
-    }
-
-    private func button(_ label: String, identifier: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(label)
-                .font(.system(.footnote, weight: .semibold))
-                .padding(.horizontal, 12)
-                .frame(height: 32)
-                .background(Palette.fill, in: Capsule())
-                .frame(minHeight: Metrics.hitTarget)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(identifier)
     }
 }

@@ -38,9 +38,11 @@ nonisolated enum ScriptLength: String, CaseIterable, Identifiable, Codable, Send
         return (seconds - seconds / 10)...(seconds + seconds / 10)
     }
 
-    /// Reads "2 minutes on…" or "a 30-second video about…" in a prompt.
+    /// Reads "2 minutes on…" or "a 30-second video about…" in a prompt. Of a long one only its first and last words are read, where a length is
+    /// asked for: in the story between them "it took me three minutes" is not the video's length.
     static func detected(in prompt: String) -> ScriptLength? {
-        let text = prompt.lowercased()
+        let reach = IdeaPromptDraft.subjectCharacters
+        let text = (prompt.count > reach * 2 ? prompt.prefix(reach) + "\n" + prompt.suffix(reach) : prompt[...]).lowercased()
         if text.contains(/\b(30|thirty)[\s-]*(s|sec|second)/) { return .seconds30 }
         if text.contains(/\b(1|one|a)[\s-]*(min|minute)\b/) { return .minute1 }
         if text.contains(/\b(2|two)[\s-]*(min|minute)/) { return .minutes2 }

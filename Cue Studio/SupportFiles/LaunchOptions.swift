@@ -17,18 +17,21 @@ import Foundation
 /// - `-uiTestTypingProbe`: the script page's words say in their accessibility label how fluid typing in them was (`ScriptTypingProbe`).
 /// - `-uiTestAutoType`: a second after the script's words take the keyboard, a sentence is typed into them at a person's pace
 ///   (`ScriptTypingRobot`), for the probe.
-/// - `-uiTestPro`: starts on Cue Pro (read by `StoreManager`).
+/// - `-uiTestPro`: starts on Cue Pro (read by `StoreManager`); `-uiTestProEnds <days>` with it: Pro won't renew and ends in that many days.
 /// - `-uiTestStubAI` / `-uiTestNoAI`: instant, predictable AI, or none at all.
 /// - `-uiTestUltra`: AI Scripts Ultra with a stub instead of Gemini (`StubUltraClient`); `-uiTestUltraReviewFails` makes its polish fail,
 ///   `-uiTestUltraSlow` holds each call for two seconds, `-uiTestUltraPaced` paces each call as Gemini's usually go (a think, then the words
 ///   in steps: about 24 s in all, the scene round the star filmed), `-uiTestUltraPacedLong` with a polish of 26 s (its comet),
 ///   `-uiTestUltraLong` polishes a script past a network's top whose own fit fails (the length bar's fit), `-uiTestUltraAllowed` starts with Google
 ///   processing already allowed,
+///   `-uiTestUltraServer <port>` sends its calls to a server the test runs on this Mac instead of the stub (`CueServerUltraClient`, never Cue's),
 ///   `-uiTestUltraScriptsLeft <0...3>` with that many free scripts left (3 without it), `-uiTestUltraInvite` with the AI used once before (the
 ///   invitation to try Ultra AI is due).
 /// - `-uiTestPCCGeneration`: real AI with PCC preferred, only in memory. `-uiTestInformativeDuration` removes the platform length target for A/B UI tests.
 /// - `-uiTestLongTake <seconds>`: "3 morning habits" Take 3 becomes a full-size take that long, with captions (device export
 ///   measurements); `-uiTestContinuedTasks` turns iOS's continued tasks on for exports in UI tests.
+/// - `-uiTestTranslationDownloads`: captions are translated as on an iPhone without Apple Intelligence, which downloads each language the
+///   first time (`AppleTranslationRoute`; an iPhone only, the Simulator has no Apple translation).
 /// - `-uiTestSlowExport`: the review's exports take a few seconds, so its progress can be seen; `-uiTestStoppedExport`: Take 3's
 ///   export stopped with Cue the last time, and its review says so.
 /// - `-uiTestDemoEdit`: "3 morning habits" Take 3 opens in the editor as the v10 design's demo
@@ -45,7 +48,7 @@ import Foundation
 /// - `-uiTestRealTakeUnscripted`: with `-uiTestRealTake`, that copy plays as a take with no script linked (captions guess the
 ///   language spoken, as for a video recorded without one).
 /// - `-uiTestSampleVideo`: with the sample takes, writes small real videos behind the "3 morning
-///   habits" takes, so Quick edit can play, scrub and trim them.
+///   habits" takes, so Quick edit can play, scrub and trim them (with `-uiTestVoyage`, behind the freestyle take too).
 /// - `-uiTestDemoCamera`: the recorder's camera records with no hardware (a small real video per take), for the Simulator.
 /// - `-uiTestCameraScene <RRGGBB>`: a scene of that colour where the camera's picture goes, to measure what is drawn over it (`CameraBackdrop`).
 /// - `-uiTestAppsInstalled`: with the above, the platforms' apps count as installed and take the video (`DemoVideoSharing`:
@@ -264,6 +267,10 @@ struct LaunchOptions {
         )
         options.ultraAvailable = true
         options.makeUltraClient = { stub }
+        if let index = arguments.firstIndex(of: "-uiTestUltraServer"), arguments.indices.contains(index + 1), let port = UInt16(arguments[index + 1]) {
+            let local = CueServerUltraClient(endpoint: URL(string: "http://127.0.0.1:\(port)"), defaults: options.defaults, appCheckToken: { "test" })
+            options.makeUltraClient = { local }
+        }
         options.ultraBudgetDefaults = options.defaults
         if arguments.contains("-uiTestUltraAllowed") { options.defaults.set(Date.now, forKey: UltraConsentService.key) }
         if arguments.contains("-uiTestUltraInvite") { options.defaults.set(UltraInviteService.usesBefore, forKey: UltraInviteService.usesKey) }
@@ -416,6 +423,7 @@ struct LaunchOptions {
             options.usesContinuedTasks = arguments.contains("-uiTestContinuedTasks")
             options.slowExports = arguments.contains("-uiTestSlowExport")
             let habits = takes.filter { $0.scriptID == SampleScripts.morningHabits.id }
+            let freestyle = takes.filter { $0.scriptID == nil }
             // A long, full-size take with captions for measuring exports on a device (`-uiTestLongTake <seconds>`).
             if let flag = arguments.firstIndex(of: "-uiTestLongTake"), arguments.indices.contains(flag + 1),
                let seconds = Double(arguments[flag + 1]), let index = takes.firstIndex(where: {
@@ -432,11 +440,7 @@ struct LaunchOptions {
             // folder, with its motion analysis: the editor works on it in memory and the take itself, its edit and its draft are
             // never touched (`-uiTestRealTake <file name in Takes>`, device UI tests of Blur area on a real face).
             Self.openRealTake(asked: arguments, in: &takes, repository: repository)
-            if arguments.contains("-uiTestSampleVideo") {
-                SampleVideo.writeMissing(for: habits, in: repository)
-            } else {
-                SampleVideo.remove(for: habits, in: repository)
-            }
+            Self.filmSamples(asked: arguments, habits: habits, freestyle: freestyle, repository: repository)
             let suite = "studio.cue.uitests"
             if !arguments.contains("-uiTestKeepsDefaults") { UserDefaults().removePersistentDomain(forName: suite) }
             options.defaults = UserDefaults(suiteName: suite) ?? .standard
@@ -535,6 +539,20 @@ struct LaunchOptions {
     }
 
     #if DEBUG
+    /// `-uiTestSampleVideo`: real videos behind the "3 morning habits" takes. With `-uiTestVoyage` the freestyle take has one too: Share to
+    /// universe shows the first voyage's tip only for a take with no network of its own. A launch without them takes the files away (the
+    /// folder outlives launches).
+    private static func filmSamples(asked arguments: [String], habits: [Take], freestyle: [Take], repository: InMemoryTakeRepository) {
+        let films = arguments.contains("-uiTestSampleVideo")
+        for (takes, hasVideo) in [(habits, films), (freestyle, films && arguments.contains("-uiTestVoyage"))] {
+            if hasVideo {
+                SampleVideo.writeMissing(for: takes, in: repository)
+            } else {
+                SampleVideo.remove(for: takes, in: repository)
+            }
+        }
+    }
+
     /// With `-uiTestRealTake <file name>`, "3 morning habits" Take 3 made to play a hard link of the creator's recording (in
     /// Takes) and its motion analysis, from the temporary folder.
     private static func openRealTake(asked arguments: [String], in takes: inout [Take], repository: InMemoryTakeRepository) {

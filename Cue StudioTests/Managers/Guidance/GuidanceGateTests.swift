@@ -60,6 +60,17 @@ struct GuidanceGateTests {
         #expect(gate.mayShow(.voyageTip, at: .takes))
     }
 
+    @Test func undoOpensOnlyThePlaceItsCrossClosed() {
+        let gate = GuidanceGate()
+        for place in [GuidancePlace.scripts, .takes] {
+            gate.shown(.voyageTip, at: place)
+            gate.left(.voyageTip, at: place, closed: true)
+        }
+        gate.reopen(.takes)
+        #expect(gate.mayShow(.voyageTip, at: .takes))
+        #expect(!gate.mayShow(.voyageTip, at: .scripts))
+    }
+
     @Test func afterAClosedSuggestionNothingTakesItsPlaceThisSession() {
         let clock = Clock()
         let gate = GuidanceGate(now: { clock.now })

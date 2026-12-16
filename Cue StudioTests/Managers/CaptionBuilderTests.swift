@@ -96,6 +96,18 @@ struct CaptionBuilderTests {
         #expect(captions.map(\.text) == ["one two three four five", "six.", "later"])
     }
 
+    /// A full line hands the words that lean on the next one over to it, as the editor's formats do: an export that was never
+    /// edited shows these lines. Never the whole line, and never more than a line holds.
+    @Test func aFullLineNeverEndsOnAWordThatLeansOnTheNext() {
+        let lines = CaptionBuilder.captions(heard: heard("I drink a glass of the water that comes from the mountain near here"), script: "")
+        #expect(lines.map(\.text) == ["I drink a glass", "of the water that comes", "from the mountain near here"])
+        #expect(lines.allSatisfy { $0.words.count <= CaptionBuilder.maximumWords })
+        let portuguese = CaptionBuilder.captions(heard: heard("eu bebo um copo de água antes de tudo"), script: "")
+        #expect(portuguese.map(\.text) == ["eu bebo um copo", "de água antes de tudo"])
+        // Nothing but words that lean: the line stays as it was.
+        #expect(CaptionBuilder.captions(heard: heard("of the and to a b"), script: "").map(\.text) == ["of the and to a", "b"])
+    }
+
     @Test func languagesWithoutSpacesJoinWithoutSpaces() {
         let words = ["今日", "は", "いい", "天気", "です", "ね。"].enumerated().map { index, word in
             CaptionWord(text: word, start: Double(index) * 0.3, end: Double(index) * 0.3 + 0.25)

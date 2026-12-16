@@ -14,7 +14,7 @@ enum MediaInsertMode: String, CaseIterable, Identifiable {
     case window
     /// Over the whole frame (B-roll), the voice going on under it.
     case fullScreen
-    /// A clip of its own in the sequence, at the playhead: the video gets longer.
+    /// A clip of its own in the sequence, after the one at the playhead: the video gets longer.
     case sequence
 
     var id: String { rawValue }
@@ -59,7 +59,7 @@ enum MediaInsertMode: String, CaseIterable, Identifiable {
         case .split: String(localized: "Each in its own area, at the same time as you.")
         case .window: String(localized: "In a window over your video, to move and resize.")
         case .fullScreen: String(localized: "Over your video while your voice goes on.")
-        case .sequence: String(localized: "A clip of its own at the playhead · videos only.")
+        case .sequence: String(localized: "A clip of its own in the sequence · videos only.")
         }
     }
 

@@ -30,6 +30,8 @@ final class FakeTakeEditor: TakeEditing {
     ]
     /// How listening ends; nil gives `captions`.
     var captionOutcome: CaptionOutcome?
+    /// How listening to a montage's other recordings ends; nil gives what the first one did.
+    var captionOutcomeOfOthers: CaptionOutcome?
     /// Where listening goes, reported in order before it ends.
     var captionProgress: [CaptionProgress] = [.preparing, .transcribing(0.5)]
     /// How long listening takes, so a test can stop it halfway.
@@ -97,6 +99,7 @@ final class FakeTakeEditor: TakeEditing {
 
     /// The script and language each recording was heard with, by its file.
     private(set) var cleanUpScripts: [URL: String] = [:]
+    private(set) var cleanUpCandidates: [URL: [CueLanguage]] = [:]
     private(set) var cleanUpLanguages: [URL: SpeechLanguageRequest] = [:]
     /// What the silence level heard in a recording, when a test says (a noisy room, D16); the others are heard clearly: `silences`.
     var pauseDetections: [URL: PauseDetection] = [:]
@@ -108,7 +111,10 @@ final class FakeTakeEditor: TakeEditing {
     /// Clean Up listens until the test sends a value (or finishes) here, so a test knows it's still listening.
     var cleanUpHold: AsyncStream<Void>?
 
-    func cleanUpFindings(forVideoAt url: URL, language: SpeechLanguageRequest, script: String) async throws -> CleanUpFindings {
+    func cleanUpFindings(
+        forVideoAt url: URL, language: SpeechLanguageRequest, spokenAmong candidates: [CueLanguage], script: String
+    ) async throws -> CleanUpFindings {
+        cleanUpCandidates[url] = candidates
         guard !cleanUpFails, url != cleanUpFailsFor else { throw EditSourceError.noDuration }
         cleanUpVideos.append(url)
         cleanUpLanguage = language
@@ -151,6 +157,7 @@ final class FakeTakeEditor: TakeEditing {
             whileCaptioning()
         }
         if captionFails { throw EditSourceError.noDuration }
+        if captionRequests > 1, let captionOutcomeOfOthers { return captionOutcomeOfOthers }
         return captionOutcome ?? .captions(captions, transcript: CaptionTranscript(words: captions.flatMap(\.words), languageCode: "en"))
     }
 

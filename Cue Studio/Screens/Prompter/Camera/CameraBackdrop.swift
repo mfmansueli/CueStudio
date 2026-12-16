@@ -16,8 +16,6 @@ struct CameraBackdrop: View {
     let sensorRect: CGRect
     /// Where the preview layer actually drew the image, in screen points.
     var onVideoRectChange: (CGRect) -> Void = { _ in }
-    /// The angle the preview turns the image by, once the camera runs; nil when the live image goes.
-    var onPreviewAngleChange: (CGFloat?) -> Void = { _ in }
     /// The practice run: the feed covers the whole screen instead of showing the recorded frame.
     var fillsScreen = false
     /// Where the free plan's mark goes while the screen is recorded (its centre, from the top of the screen), clear of the
@@ -83,14 +81,10 @@ struct CameraBackdrop: View {
                 session: camera.previewSession,
                 deviceID: camera.activeDeviceID,
                 onCaptureRotationChange: { camera.captureRotationAngle = $0 },
-                onPreviewRotationChange: { angle in
-                    camera.previewRotationAngle = angle
-                    onPreviewAngleChange(angle)
-                },
+                onPreviewRotationChange: { camera.previewRotationAngle = $0 },
                 onVideoRectChange: onVideoRectChange,
                 fillsFrame: fillsScreen
             )
-            .onDisappear { onPreviewAngleChange(nil) }
             .frame(width: sensorRect.width, height: sensorRect.height)
             .position(x: sensorRect.midX, y: sensorRect.midY)
             if camera.background.isActive, let frame = camera.backgroundFrame {

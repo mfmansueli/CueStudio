@@ -15,6 +15,8 @@ nonisolated enum DefaultsKey {
     static let voiceFollowingLanguage = "voiceFollowingLanguage"
     /// The language new scripts are written in (`CueLanguage` raw value); absent = auto-detect.
     static let scriptLanguage = "scriptLanguage"
+    /// The language the creator last said a video is spoken in (`CueLanguage` raw value), tried on their next ones.
+    static let lastSpokenLanguage = "lastSpokenLanguage"
     /// The Selfie reading line's first-time tip was dismissed. The tip is gone; removed at launch.
     static let legacyReadingLineTipSeen = "readingLineTipSeen"
     static let creatorProfile = "creatorProfile"

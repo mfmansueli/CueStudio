@@ -4978,7 +4978,7 @@
       "transcriber es-ES language=es-ES"
     ],
     "speech.captions.noScript.regional" : [
-      "transcriber es-ES language=es-ES"
+      "transcriber es-MX language=es-ES"
     ],
     "speech.captions.noScript.request" : [
       "detect(text: empty, systemLanguages: [es-AR])"
@@ -4987,7 +4987,7 @@
       "transcriber es-ES language=es-ES"
     ],
     "speech.captions.script.regional" : [
-      "transcriber es-ES language=es-ES"
+      "transcriber es-MX language=es-ES"
     ],
     "speech.captions.script.request" : [
       "detect(text: 402 characters, systemLanguages: [es-AR])"
@@ -4996,7 +4996,7 @@
       "transcriber es-ES language=es-ES"
     ],
     "speech.dictation.empty.regional" : [
-      "transcriber es-ES language=es-ES"
+      "transcriber es-MX language=es-ES"
     ],
     "speech.dictation.empty.request" : [
       "detect(text: empty, systemLanguages: [es-AR])"
@@ -5005,7 +5005,7 @@
       "transcriber es-ES language=es-ES"
     ],
     "speech.dictation.typed.regional" : [
-      "transcriber es-ES language=es-ES"
+      "transcriber es-MX language=es-ES"
     ],
     "speech.dictation.typed.request" : [
       "detect(text: empty, systemLanguages: [es-AR])"
@@ -5026,7 +5026,7 @@
       "transcriber es-ES language=es-ES"
     ],
     "speech.voiceFollowing.sameAsScript.regional" : [
-      "transcriber es-ES language=es-ES"
+      "transcriber es-MX language=es-ES"
     ],
     "speech.voiceFollowing.sameAsScript.request" : [
       "detect(text: 402 characters, systemLanguages: [es-AR])"
@@ -5495,7 +5495,7 @@
       "transcriber es-ES language=es-ES"
     ],
     "speech.captions.noScript.regional" : [
-      "transcriber es-ES language=es-ES"
+      "transcriber es-MX language=es-ES"
     ],
     "speech.captions.noScript.request" : [
       "detect(text: empty, systemLanguages: [es-AR])"
@@ -5504,7 +5504,7 @@
       "transcriber es-ES language=es-ES"
     ],
     "speech.captions.script.regional" : [
-      "transcriber es-ES language=es-ES"
+      "transcriber es-MX language=es-ES"
     ],
     "speech.captions.script.request" : [
       "detect(text: 402 characters, systemLanguages: [es-AR])"
@@ -5513,7 +5513,7 @@
       "transcriber es-ES language=es-ES"
     ],
     "speech.dictation.empty.regional" : [
-      "transcriber es-ES language=es-ES"
+      "transcriber es-MX language=es-ES"
     ],
     "speech.dictation.empty.request" : [
       "detect(text: empty, systemLanguages: [es-AR])"
@@ -5522,7 +5522,7 @@
       "transcriber es-ES language=es-ES"
     ],
     "speech.dictation.typed.regional" : [
-      "transcriber es-ES language=es-ES"
+      "transcriber es-MX language=es-ES"
     ],
     "speech.dictation.typed.request" : [
       "detect(text: empty, systemLanguages: [es-AR])"
@@ -5543,7 +5543,7 @@
       "transcriber es-ES language=es-ES"
     ],
     "speech.voiceFollowing.sameAsScript.regional" : [
-      "transcriber es-ES language=es-ES"
+      "transcriber es-MX language=es-ES"
     ],
     "speech.voiceFollowing.sameAsScript.request" : [
       "detect(text: 402 characters, systemLanguages: [es-AR])"

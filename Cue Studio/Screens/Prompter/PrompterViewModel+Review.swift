@@ -15,6 +15,13 @@ extension PrompterViewModel {
         reviewingTake = lastTake
     }
 
+    /// A review opened over the recorder: nothing listens behind it, and what was set so far is remembered, so a recorder opened over the
+    /// review's editor ("+" › Camera) reads as this one does.
+    func reviewOpened() {
+        stopVoiceMonitoring()
+        rememberPrompterSettings()
+    }
+
     /// 04 · F3: a stop that leaves two takes or more in the take's video (its script, the network it was recorded for) and no ★ opens
     /// "Pick your best take" first; a single take (or a freestyle one, which has no siblings) goes straight to its review.
     func shouldPickBest(after take: Take) -> Bool {

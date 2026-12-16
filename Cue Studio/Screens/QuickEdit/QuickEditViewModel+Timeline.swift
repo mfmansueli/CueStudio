@@ -182,9 +182,6 @@ extension QuickEditViewModel {
         switch hit {
         case .cover:
             cover.openCoverStudio()
-        case .addClip:
-            overlays.mediaInsertMode = .sequence
-            sheet = .media
         case .pause(let id): tapPauseMark(id)
         case .gap(let id):
             // The track names the photo or video itself: a support's own tools, not its split screen's main video.
