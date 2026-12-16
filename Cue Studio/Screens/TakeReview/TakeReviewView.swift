@@ -208,7 +208,7 @@ struct TakeReviewView: View {
             }
         }
         .overlay(alignment: .bottom) {
-            if let queue = services.shareQueue.pending, queue.takeID == viewModel.takeID, viewModel.celebration == nil {
+            if let queue = services.shareQueue.pending(forTake: viewModel.takeID), viewModel.celebration == nil {
                 ContinuePostingCard(queue: queue) { continueQueue(nil) } onClose: {
                     services.shareQueue.moveRestToLater(takeID: queue.takeID)
                     services.toast.show(String(localized: "Saved · post when you’re ready"))
@@ -791,8 +791,10 @@ struct TakeReviewView: View {
         case .stay:
             break
         case .universe:
-            // Out of the review first: leaving a shared take picks Takes, and the universe is what was asked for.
-            onBack()
+            // Out of the review first: leaving a shared take picks Takes, and the universe is what was asked for. In the camera, the camera
+            // closes: its back retakes a take it can't count as shared (TikTok's app opened from the share sheet proves nothing), which would
+            // bring the camera back over Profile.
+            if services.presentation.prompter != nil { services.presentation.closePrompter() } else { onBack() }
             services.presentation.selectedTab = .profile
         case .shareAgain(let video):
             Task {

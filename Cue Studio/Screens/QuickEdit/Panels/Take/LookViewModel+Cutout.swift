@@ -76,7 +76,7 @@ extension LookViewModel {
         var elapsed: TimeInterval = 0
         for segment in edit.timeline.segments {
             defer { elapsed += segment.duration }
-            let effect = segment.look?.background ?? edit.backgrounds.first { $0.sourceID == segment.sourceID }?.effect ?? BackgroundEffect()
+            let effect = segment.look?.background ?? edit.backgroundSettings(of: segment.sourceID)
             guard effect.cutout == .person else { continue }
             let shown = TimeSpan(start: elapsed, end: elapsed + segment.duration)
             guard effect.isActive || behind.contains(where: { $0.overlaps(shown) }) else { continue }

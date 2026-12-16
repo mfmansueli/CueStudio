@@ -38,9 +38,11 @@ nonisolated enum TakeRecovery {
         return .recover(duration: duration)
     }
 
-    /// Files each leftover with the creator's camera settings: under the script and the network its note names (`TakeRecoveryNote`, a take
-    /// the library couldn't take in), as it was then; as a freestyle take when that isn't known (Cue stopped mid-take) or the script is gone
-    /// (it keeps the network it was made for). Removes the ones that can't be played. Returns how many came back.
+    /// Files each leftover under the script, the network, the frame, the quality and the background its note names (`TakeRecoveryNote`,
+    /// written when the take started and again when the library couldn't take it in), as it was then; with the creator's camera settings
+    /// where the note says nothing (one written before it kept them); as a freestyle take when the script isn't known or is gone (it keeps
+    /// the network it was made for). Removes the ones that can't be played. Returns how many came back, and says so on `toast` (the
+    /// launch's: a take lost mid-way would otherwise turn up in Takes with nobody told).
     @MainActor
     @discardableResult
     static func recover(
@@ -49,7 +51,8 @@ nonisolated enum TakeRecovery {
         launchedAt: Date,
         folder: URL = .temporaryDirectory,
         inspect: (URL) async -> Verdict = { await TakeRecovery.verdict(for: $0) },
-        script: (UUID) -> Script? = { _ in nil }
+        script: (UUID) -> Script? = { _ in nil },
+        toast: ToastService? = nil
     ) async -> Int {
         let files = await listing(of: folder)
         var recovered = 0
@@ -64,7 +67,10 @@ nonisolated enum TakeRecovery {
                     return then
                 }
                 // A library that can't take it in now leaves the file where it is, for the next launch.
-                let added = try? takes.addTake(fileAt: url, duration: duration, script: readFrom, camera: camera, platform: note?.platform)
+                let added = try? takes.addTake(
+                    fileAt: url, duration: duration, script: readFrom, camera: note?.settings(over: camera) ?? camera, background: note?.background,
+                    platform: note?.platform
+                )
                 if added != nil {
                     recovered += 1
                     TakeRecoveryNote.remove(for: url)
@@ -75,6 +81,10 @@ nonisolated enum TakeRecovery {
             case .leave:
                 break
             }
+        }
+        if recovered > 0 {
+            // A result, not an answer to a tap: it never takes the place of a toast with an Undo.
+            toast?.showResult(String(localized: "\(recovered) takes came back · In Takes"))
         }
         return recovered
     }

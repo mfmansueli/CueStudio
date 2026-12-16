@@ -3151,143 +3151,6 @@
         }
       }
     },
-    "%@ · the music stays where it was" : {
-      "comment" : "Toast after a clip is inserted before the music",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · تبقى الموسيقى في مكانها"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · musikken bliver, hvor den var"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · die Musik bleibt, wo sie war"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · la música se queda donde estaba"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · la música se queda donde estaba"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · la musique reste où elle était"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · la musique reste où elle était"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · म्यूज़िक अपनी जगह पर रहेगा"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · musik tetap di tempatnya"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · la musica resta dov’era"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · 音楽は元の位置のままです"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · 음악은 원래 자리에 그대로예요"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · musikken blir der den var"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · de muziek blijft waar hij was"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · a música fica onde estava"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · a música fica onde estava"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · musiken stannar där den var"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · เพลงยังอยู่ที่เดิม"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · müzik olduğu yerde kalır"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · nhạc vẫn ở chỗ cũ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · 音乐留在原处"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · 音樂留在原處"
-          }
-        }
-      }
-    },
     "%@ · the picture changes now" : {
       "comment" : "A kit's Zoom, said before it goes on a video; %@ is the kit's Zoom in words",
       "localizations" : {
@@ -4791,6 +4654,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@已經寫好，現在只差你的聲音。"
+          }
+        }
+      }
+    },
+    "%@ needs more video on each side of a cut to show" : {
+      "comment" : "Video editor › Transition: note under a cut (and toast after a transition was put on every cut, when none has room) where the transition can't play because the recording ends or starts right at the cut, or a clip is too short, so it stays a hard cut; %@ = the transition's name (e.g. Dissolve)",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتاج %@ إلى مزيد من الفيديو على جانبي نقطة القطع ليظهر"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ skal bruge mere video på begge sider af et klip for at blive vist"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ braucht vor und nach dem Schnitt mehr Video, um sichtbar zu sein"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ necesita más vídeo a cada lado de un corte para verse"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ necesita más video a cada lado de un corte para verse"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ demande plus de vidéo avant et après la coupe pour apparaître"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ demande plus de vidéo avant et après la coupe pour apparaître"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ दिखाने के लिए कट के दोनों ओर और वीडियो चाहिए"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ butuh lebih banyak video di kedua sisi potongan agar terlihat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ richiede più video prima e dopo il taglio per vedersi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を表示するには、カットの前後にもっと動画が必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@이(가) 보이려면 컷 양쪽에 영상이 더 필요해요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ trenger mer video på begge sider av et klipp for å vises"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ heeft voor en na de knip meer video nodig om zichtbaar te zijn"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ precisa de mais vídeo dos dois lados do corte para aparecer"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ precisa de mais vídeo de cada lado do corte para aparecer"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ behöver mer video på båda sidor om ett klipp för att synas"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ต้องมีวิดีโอเพิ่มทั้งสองฝั่งของจุดตัดจึงจะแสดง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ geçişi için kesmenin iki yanında daha fazla video gerekiyor"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cần thêm video ở hai bên điểm cắt để hiện"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@需要剪辑点两侧都有更多视频才能显示"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 需要剪接點兩側都有更多影片才能顯示"
           }
         }
       }
@@ -10597,6 +10597,323 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 個聲音"
+          }
+        }
+      }
+    },
+    "%lld takes came back · In Takes" : {
+      "comment" : "Toast a few seconds after launch: takes a past session lost (Cue closed mid-take, or the device was full) were found and filed again; 'Takes' is the tab's name",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اللقطات المستعادة: %lld · في اللقطات"
+          }
+        },
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld optagelse kom tilbage · I Optagelser"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld optagelser kom tilbage · I Optagelser"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Take ist zurück · In Takes"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Takes sind zurück · In Takes"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld take came back · In Takes"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld takes came back · In Takes"
+                }
+              }
+            }
+          }
+        },
+        "en-GB" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld take came back · In Takes"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld takes came back · In Takes"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Se ha recuperado %lld toma · En Tomas"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Se han recuperado %lld tomas · En Tomas"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Se recuperó %lld toma · En Tomas"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Se recuperaron %lld tomas · En Tomas"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld prise est revenue · Dans Prises"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld prises sont revenues · Dans Prises"
+                }
+              }
+            }
+          }
+        },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld prise est revenue · Dans Prises"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld prises sont revenues · Dans Prises"
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld टेक वापस आ गया · टेक में"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld टेक वापस आ गए · टेक में"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld take kembali · Di Take"
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ripresa è tornata · In Riprese"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld riprese sono tornate · In Riprese"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テイク%lld件が戻りました · テイクにあります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "테이크 %lld개가 돌아왔어요 · 테이크에 있어요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld opptak kom tilbake · I Opptak"
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld opname is terug · In Opnames"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld opnames zijn terug · In Opnames"
+                }
+              }
+            }
+          }
+        },
+        "pt" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld take voltou · Em Takes"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld takes voltaram · Em Takes"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld take voltou · Em Takes"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld takes voltaram · Em Takes"
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tagning kom tillbaka · I Tagningar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tagningar kom tillbaka · I Tagningar"
+                }
+              }
+            }
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เทคกลับมา %lld รายการ · อยู่ในเทค"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld çekim geri geldi · Çekimler’de"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld cảnh quay đã trở lại · Trong Cảnh quay"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个镜头已找回 · 在“镜头”中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 個鏡頭已找回 · 在「鏡頭」中"
           }
         }
       }
@@ -26092,6 +26409,443 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Intelligence · Private Cloud Compute"
+          }
+        }
+      }
+    },
+    "Apple Intelligence is still getting ready. If it takes long, set Siri to your iPhone’s language in Settings." : {
+      "comment" : "Apple Intelligence's model isn't ready yet (Scripts dock note, AI errors). It also stays not ready forever while Siri uses another language than the device, so the second sentence gives that fix.",
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "لا يزال Apple Intelligence قيد التجهيز. إذا طال الانتظار، فاضبط لغة Siri لتطابق لغة iPad من الإعدادات."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "لا يزال Apple Intelligence قيد التجهيز. إذا طال الانتظار، فاضبط لغة Siri لتطابق لغة iPhone من الإعدادات."
+                }
+              }
+            }
+          }
+        },
+        "da" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence er stadig ved at blive klar. Tager det lang tid, så vælg i Indstillinger samme sprog til Siri som på din iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence er stadig ved at blive klar. Tager det lang tid, så vælg i Indstillinger samme sprog til Siri som på din iPhone."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence wird noch vorbereitet. Dauert es länger, wähle in den Einstellungen für Siri dieselbe Sprache wie für dein iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence wird noch vorbereitet. Dauert es länger, wähle in den Einstellungen für Siri dieselbe Sprache wie für dein iPhone."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence is still getting ready. If it takes long, set Siri to your iPad’s language in Settings."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence is still getting ready. If it takes long, set Siri to your iPhone’s language in Settings."
+                }
+              }
+            }
+          }
+        },
+        "en-GB" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence is still getting ready. If it takes long, set Siri to your iPad’s language in Settings."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence is still getting ready. If it takes long, set Siri to your iPhone’s language in Settings."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence todavía se está preparando. Si tarda, ve a Ajustes y pon Siri en el mismo idioma que tu iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence todavía se está preparando. Si tarda, ve a Ajustes y pon Siri en el mismo idioma que tu iPhone."
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence todavía se está preparando. Si tarda, ve a Configuración y pon Siri en el mismo idioma que tu iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence todavía se está preparando. Si tarda, ve a Configuración y pon Siri en el mismo idioma que tu iPhone."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence se prépare encore. Si cela se prolonge, choisissez dans Réglages la même langue pour Siri que pour votre iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence se prépare encore. Si cela se prolonge, choisissez dans Réglages la même langue pour Siri que pour votre iPhone."
+                }
+              }
+            }
+          }
+        },
+        "fr-CA" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence se prépare encore. Si cela se prolonge, choisissez dans Réglages la même langue pour Siri que pour votre iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence se prépare encore. Si cela se prolonge, choisissez dans Réglages la même langue pour Siri que pour votre iPhone."
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence अभी तैयार हो रहा है। ज़्यादा समय लगे तो सेटिंग्ज़ में जाकर Siri की भाषा अपने iPad की भाषा पर सेट करें।"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence अभी तैयार हो रहा है। ज़्यादा समय लगे तो सेटिंग्ज़ में जाकर Siri की भाषा अपने iPhone की भाषा पर सेट करें।"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence masih bersiap. Jika butuh waktu lama, samakan bahasa Siri dengan bahasa iPad di Pengaturan."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence masih bersiap. Jika butuh waktu lama, samakan bahasa Siri dengan bahasa iPhone di Pengaturan."
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence si sta ancora preparando. Se l’attesa si prolunga, in Impostazioni scegli per Siri la stessa lingua dell’iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence si sta ancora preparando. Se l’attesa si prolunga, in Impostazioni scegli per Siri la stessa lingua dell’iPhone."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligenceを準備中です。時間がかかる場合は、「設定」でSiriの言語をiPadの言語に合わせてください。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligenceを準備中です。時間がかかる場合は、「設定」でSiriの言語をiPhoneの言語に合わせてください。"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence가 아직 준비 중이에요. 오래 걸리면 설정에서 Siri 언어를 iPad 언어에 맞추세요."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence가 아직 준비 중이에요. 오래 걸리면 설정에서 Siri 언어를 iPhone 언어에 맞추세요."
+                }
+              }
+            }
+          }
+        },
+        "nb" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence klargjøres fortsatt. Tar det lang tid, så velg samme språk for Siri som på iPaden din i Innstillinger."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence klargjøres fortsatt. Tar det lang tid, så velg samme språk for Siri som på iPhonen din i Innstillinger."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence wordt nog voorbereid. Duurt het lang? Kies dan in Instellingen voor Siri dezelfde taal als je iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence wordt nog voorbereid. Duurt het lang? Kies dan in Instellingen voor Siri dezelfde taal als je iPhone."
+                }
+              }
+            }
+          }
+        },
+        "pt" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A Apple Intelligence ainda está se preparando. Se demorar, em Ajustes, coloque a Siri no mesmo idioma do seu iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A Apple Intelligence ainda está se preparando. Se demorar, em Ajustes, coloque a Siri no mesmo idioma do seu iPhone."
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A Apple Intelligence ainda está a preparar-se. Se demorar, ponha a Siri no mesmo idioma do iPad nas Definições."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A Apple Intelligence ainda está a preparar-se. Se demorar, ponha a Siri no mesmo idioma do iPhone nas Definições."
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence förbereds fortfarande. Om det dröjer, välj samma språk för Siri som för din iPad i Inställningar."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence förbereds fortfarande. Om det dröjer, välj samma språk för Siri som för din iPhone i Inställningar."
+                }
+              }
+            }
+          }
+        },
+        "th" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence ยังเตรียมพร้อมอยู่ หากใช้เวลานาน ให้ไปที่การตั้งค่าแล้วตั้งภาษาของ Siri ให้ตรงกับภาษาของ iPad"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence ยังเตรียมพร้อมอยู่ หากใช้เวลานาน ให้ไปที่การตั้งค่าแล้วตั้งภาษาของ Siri ให้ตรงกับภาษาของ iPhone"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence hâlâ hazırlanıyor. Uzun sürerse Ayarlar’dan Siri’nin dilini iPad’inin diliyle aynı yap."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence hâlâ hazırlanıyor. Uzun sürerse Ayarlar’dan Siri’nin dilini iPhone’unun diliyle aynı yap."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence vẫn đang chuẩn bị. Nếu chờ lâu, hãy vào Cài đặt và đặt ngôn ngữ của Siri giống ngôn ngữ của iPad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence vẫn đang chuẩn bị. Nếu chờ lâu, hãy vào Cài đặt và đặt ngôn ngữ của Siri giống ngôn ngữ của iPhone."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence 仍在准备中。如果耗时较长，请在“设置”中将 Siri 的语言设为与 iPad 一致。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence 仍在准备中。如果耗时较长，请在“设置”中将 Siri 的语言设为与 iPhone 一致。"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence 仍在準備中。如果耗時較久，請在「設定」中將 Siri 的語言設為與 iPad 相同。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apple Intelligence 仍在準備中。如果耗時較久，請在「設定」中將 Siri 的語言設為與 iPhone 相同。"
+                }
+              }
+            }
           }
         }
       }
@@ -43580,6 +44334,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "氣候行動"
+          }
+        }
+      }
+    },
+    "Clip %lld added" : {
+      "comment" : "Toast after a clip is inserted before the music, beside the Move music along button (the music stayed where it was)",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أُضيف المقطع %lld"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klip %lld tilføjet"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clip %lld hinzugefügt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clip %lld añadido"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clip %lld agregado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clip %lld ajouté"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clip %lld ajouté"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्लिप %lld जोड़ा गया"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klip %lld ditambahkan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clip %lld aggiunta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クリップ%lldを追加しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "클립 %lld 추가됨"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klipp %lld lagt til"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clip %lld erbij"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipe %lld adicionado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipe %lld adicionado"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klipp %lld tillagt"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เพิ่มคลิป %lld แล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klip %lld eklendi"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã thêm clip %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加片段 %lld"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已新增片段 %lld"
           }
         }
       }
@@ -158907,6 +159798,143 @@
         }
       }
     },
+    "Storage full · The take comes back when there’s room" : {
+      "comment" : "Toast in the recorder when a take couldn't be filed because the device is full: its video is kept and comes back as a take at a later launch with free space",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المساحة ممتلئة · ستعود اللقطة عند توفّر مساحة"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagerpladsen er fuld · Optagelsen kommer tilbage, når der er plads"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speicher voll · Der Take kommt zurück, sobald wieder Platz ist"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almacenamiento lleno · La toma volverá cuando haya espacio"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almacenamiento lleno · La toma volverá cuando haya espacio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stockage plein · La prise reviendra quand il y aura de la place"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stockage plein · La prise reviendra quand il y aura de la place"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्टोरेज भर गया · जगह होने पर टेक वापस आ जाएगा"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penyimpanan penuh · Take akan kembali saat ada ruang"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spazio esaurito · La ripresa tornerà quando ci sarà posto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "容量がいっぱい · 空きができたらテイクが戻ります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장 공간 가득 참 · 공간이 생기면 테이크가 돌아와요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagringsplassen er full · Opptaket kommer tilbake når det er plass"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opslag vol · De opname komt terug zodra er ruimte is"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armazenamento cheio · O take volta quando houver espaço"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armazenamento cheio · O take volta quando houver espaço"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagringsutrymmet är fullt · Tagningen kommer tillbaka när det finns plats"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "พื้นที่เต็ม · เทคจะกลับมาเมื่อมีพื้นที่ว่าง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depolama dolu · Yer açılınca çekim geri gelir"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hết dung lượng · Cảnh quay sẽ trở lại khi có chỗ trống"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存储空间已满 · 有空间后会找回这个镜头"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存空間已滿 · 有空間後會找回這個鏡頭"
+          }
+        }
+      }
+    },
     "Stories and facts" : {
       "comment" : "My Cue Voice: row and editor title: true moments the creator told",
       "localizations" : {
@@ -271393,142 +272421,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Intelligence 無法使用這個詞。"
-          }
-        }
-      }
-    },
-    "Apple Intelligence is still getting ready. Try again in a few minutes." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا يزال Apple Intelligence قيد التجهيز. حاول مرة أخرى بعد بضع دقائق."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence er stadig ved at blive klar. Prøv igen om nogle minutter."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence wird noch vorbereitet. Versuch es in ein paar Minuten noch einmal."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence todavía se está preparando. Vuelve a intentarlo en unos minutos."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence todavía se está preparando. Vuelve a intentarlo en unos minutos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence se prépare encore. Réessayez dans quelques minutes."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence se prépare encore. Réessayez dans quelques minutes."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence अभी तैयार हो रहा है। कुछ मिनट बाद फिर कोशिश करें।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence masih bersiap. Coba lagi dalam beberapa menit."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence si sta ancora preparando. Riprova tra qualche minuto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligenceを準備中です。数分後にもう一度お試しください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence가 아직 준비 중이에요. 몇 분 후에 다시 시도하세요."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence klargjøres fortsatt. Prøv igjen om noen minutter."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence wordt nog voorbereid. Probeer het over een paar minuten opnieuw."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Apple Intelligence ainda está se preparando. Tente de novo em alguns minutos."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Apple Intelligence ainda está a preparar-se. Tente de novo dentro de alguns minutos."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence förbereds fortfarande. Försök igen om några minuter."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence ยังเตรียมพร้อมอยู่ ลองอีกครั้งในอีกสักครู่"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence hâlâ hazırlanıyor. Birkaç dakika sonra yeniden dene."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence vẫn đang chuẩn bị. Hãy thử lại sau vài phút."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence 仍在准备中。请几分钟后再试。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Intelligence 仍在準備中。請幾分鐘後再試。"
           }
         }
       }

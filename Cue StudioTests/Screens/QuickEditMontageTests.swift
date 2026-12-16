@@ -127,6 +127,41 @@ struct QuickEditMontageTests {
         #expect(!offered.contains(scenario.viewModel.take.id))
     }
 
+    /// A take recorded over a background (a photo behind the creator) brings it along, with a photo of its own that stays if that
+    /// take is deleted; the edited take's background doesn't change, and one Undo takes both back.
+    @Test func anAddedTakeKeepsTheBackgroundItWasRecordedWith() async throws {
+        let editor = FakeTakeEditor()
+        editor.duration = 12
+        let scenario = await makeScenario(editor: editor)
+        let viewModel = scenario.viewModel
+        let original = try writeVideo(of: scenario.other, in: viewModel)
+        defer { try? FileManager.default.removeItem(at: original) }
+        let (photo, photoURL) = try EditMediaFiles.newFile(pathExtension: "jpg")
+        try Data("photo".utf8).write(to: photoURL)
+        defer { EditMediaFiles.remove([photo]) }
+        var other = scenario.other
+        var recipe = TakeEdit(sourceDuration: 12, aspect: .portrait)
+        var behind = BackgroundEffect()
+        behind.style = .image
+        behind.imageFileName = photo
+        recipe.setBackground(behind, for: nil)
+        other.edit = recipe
+        scenario.player.seek(to: 12)
+        let steps = viewModel.document.history.past.count
+        await viewModel.clips.addClip(from: other)
+        let source = try #require(viewModel.edit.sources.first)
+        let clip = try #require(viewModel.edit.timeline.segments.first { $0.sourceID == source.id })
+        let shown = try #require(viewModel.edit.background(for: clip))
+        defer { EditMediaFiles.remove([source.fileName, shown.imageFileName ?? ""]) }
+        #expect(shown.style == .image)
+        #expect(shown.imageFileName != photo)
+        #expect(EditMediaFiles.exists(shown.imageFileName ?? ""))
+        #expect(viewModel.edit.background(for: nil as UUID?) == nil)
+        #expect(viewModel.document.history.past.count == steps + 1)
+        viewModel.undo()
+        #expect(viewModel.edit.backgrounds.isEmpty)
+    }
+
     @Test func anotherTakeJoinsByLinkingItsFileAndLeavesWithoutDeletingIt() async throws {
         let editor = FakeTakeEditor()
         editor.duration = 12

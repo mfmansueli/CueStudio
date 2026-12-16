@@ -35,7 +35,8 @@ nonisolated enum ScriptRetakeDetector {
         let keys: [String]
     }
 
-    /// The script's lines: its sentences, split at end punctuation and line breaks.
+    /// The script's lines: its sentences, split at end punctuation and line breaks, without the stage cues (`[pause]`), which
+    /// aren't said: a cue would open the line and the words heard would never match it.
     static func lines(in script: String) -> [Line] {
         var lines: [Line] = []
         var current = ""
@@ -46,7 +47,7 @@ nonisolated enum ScriptRetakeDetector {
             let keys = WordTokenizer.words(in: text).map { WordTokenizer.key($0.text) }.filter { !$0.isEmpty }
             if !keys.isEmpty { lines.append(Line(text: text, keys: keys)) }
         }
-        for character in script {
+        for character in CueParser.stripCues(script) {
             current.append(character)
             // Arabic and Urdu's question marks and the Devanagari danda end sentences too.
             if ".!?…。！？؟۔।॥\n".contains(character) { close() }

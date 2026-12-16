@@ -44,7 +44,8 @@ extension QuickEditDraftStoring {
     }
 
     /// The edit left open on `take`, when it would change the video: what Save and Share ask about first. An editor opened and left as it
-    /// was ("Not yet" keeps a draft even then) or a draft equal to the finished edit is not one.
+    /// was ("Not yet" keeps a draft even then) or a draft equal to the finished edit is not one, nor is what Copy and Paste look remember
+    /// (`RememberedLook`: never a change to the video).
     func unfinishedEdit(of take: Take) -> QuickEditDraft? {
         guard let draft = draft(for: take.id) else { return nil }
         var start = QuickEditViewModel.startingEdit(for: take)
@@ -55,7 +56,7 @@ extension QuickEditDraftStoring {
         if let edit = take.edit { left = left.withCaptionsHeardMeanwhile(from: edit) }
         // A new edit names its pieces anew each time it is made: the same untouched recording, named otherwise, is no change.
         if take.edit == nil, Self.sameCuts(start.timeline, left.timeline) { start.timeline = left.timeline }
-        return left == start ? nil : draft
+        return left.forgettingRememberedLook == start.forgettingRememberedLook ? nil : draft
     }
 
     func saveSoon(_ draft: QuickEditDraft, then: @escaping @MainActor @Sendable (QuickEditDraftSaveFailure?) -> Void) {

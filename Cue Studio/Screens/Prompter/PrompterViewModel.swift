@@ -695,9 +695,15 @@ final class PrompterViewModel {
         // The phone does not buzz while the take records: it could be heard in its audio (`AudioRoute.allowHapticsDuringRecording`).
         AudioRoute.allowHapticsDuringRecording(false)
         do {
-            // Written before a frame is: a take Cue loses mid-way (closed, out of memory) comes back under this script and network.
+            // Written before a frame is: a take Cue loses mid-way (closed, out of memory) comes back under this script and network, in
+            // this frame and quality (what the camera in use records of it) and with this background.
             if let file = try await camera.startRecording() {
-                TakeRecoveryNote(scriptID: script?.id, scriptVersion: script?.version, platform: platform).write(for: file)
+                let asked = session.camera
+                TakeRecoveryNote(
+                    scriptID: script?.id, scriptVersion: script?.version, platform: platform, aspect: asked.aspect,
+                    resolution: camera.recordableResolution(asked.resolution, frameRate: asked.frameRate) ?? asked.resolution,
+                    frameRate: asked.frameRate, background: camera.background.isActive ? camera.background : nil
+                ).write(for: file)
             }
         } catch {
             AudioRoute.allowHapticsDuringRecording(true)
@@ -800,7 +806,11 @@ final class PrompterViewModel {
             }
             watchOutcome = .saved(take: take.number, seconds: clip.duration)
         } catch {
-            toast.show(String(localized: "The take couldn't be saved"), kind: .problem)
+            // The iPhone full: the library put the recording back where the camera left it, and it comes back at a launch with room
+            // (`TakeRecovery`): the creator is told it isn't lost.
+            let message = EditorErrorMessage.isOutOfSpace(error)
+                ? String(localized: "Storage full · The take comes back when there’s room") : String(localized: "The take couldn't be saved")
+            toast.show(message, kind: .problem)
             watchOutcome = .failedSave
         }
     }

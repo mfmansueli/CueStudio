@@ -13,7 +13,7 @@ import UIKit
 @MainActor
 @Suite("Quick edit copy look")
 struct QuickEditCopyLookTests {
-    private func makeViewModel() async -> (QuickEditViewModel, FakeEditPlayback) {
+    private func makeViewModel(cuts: [Double] = [10, 20]) async -> (QuickEditViewModel, FakeEditPlayback) {
         var take = TestData.take(scriptID: nil, number: 3)
         take.duration = 30
         let takes = TakeLibraryService(repository: FakeTakeRepository(takes: [take]))
@@ -29,12 +29,30 @@ struct QuickEditCopyLookTests {
         )
         await viewModel.prepare()
         // Three clips: 0–10, 10–20, 20–30.
-        for cut in [10.0, 20] {
+        for cut in cuts {
             var timeline = viewModel.edit.timeline
             timeline.split(atEdited: cut)
             viewModel.commit(timeline)
         }
         return (viewModel, player)
+    }
+
+    /// A clip's photo background copied, then undone, and the editor left with nothing to save: the photo the copied look names
+    /// stays, so Paste look next time brings it back instead of a missing file.
+    @Test func aCopiedLookKeepsItsBackgroundPhotoOnLeaving() async throws {
+        let (viewModel, _) = await makeViewModel(cuts: [])
+        let file = try EditMediaFiles.newFile(pathExtension: "jpg")
+        try Data([0]).write(to: file.url)
+        defer { EditMediaFiles.remove([file.name]) }
+        let clip = try #require(viewModel.edit.timeline.segments.first).id
+        viewModel.selection = .clip(clip)
+        viewModel.look.setBackgroundImage(file.name, on: .clip(clip))
+        viewModel.look.copyClipLook()
+        viewModel.undo()
+        #expect(viewModel.edit.copiedLook?.background?.imageFileName == file.name, "the copy stays; copying is no undo step")
+        #expect(!viewModel.hasUnsavedChanges)
+        #expect(viewModel.cancel())
+        #expect(EditMediaFiles.exists(file.name))
     }
 
     @Test func onlyThePickedPartsGoOnThePickedClip() async throws {

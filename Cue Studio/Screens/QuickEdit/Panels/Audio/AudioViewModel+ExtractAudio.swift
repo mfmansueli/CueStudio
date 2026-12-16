@@ -42,7 +42,7 @@ extension AudioViewModel {
         let request = SoundExtraction(
             videoURL: segment.sourceID.flatMap { clipSourceURLs[$0] } ?? videoURL, span: segment.span, speed: segment.speed,
             keepsPitch: segment.keepsPitch, curve: segment.speedCurve,
-            treatment: .init(edit: edit, takeURL: videoURL, recording: segment.sourceID)
+            treatment: .init(edit: edit, takeURL: videoURL, recording: segment.sourceID), voiceEffect: segment.voiceEffect
         )
         // The ring turns until what came of it takes its place: the new track (`finishExtracting`) or why not.
         let work = toast.showWorking(String(localized: "Extracting the sound…"))
@@ -71,7 +71,8 @@ extension AudioViewModel {
             toast.show(String(localized: "This video has no sound"), kind: .problem)
             return
         }
-        guard let volume = media.audioVolume, volume > 0 else {
+        // "Mute all supports" silences it as well as its own volume.
+        guard let volume = media.audioVolume, volume > 0, !edit.splitScreen.mutesMedia else {
             toast.show(String(localized: "This video is muted · Turn its sound on to extract it"), kind: .problem)
             return
         }
@@ -84,7 +85,7 @@ extension AudioViewModel {
         // Moved, trimmed, slipped or swapped meanwhile (none of which changes the cuts): the sound would land off its picture.
         guard edit.timeline == timeline, let now = edit.editedMedia(in: timeline).first(where: { $0.media.id == id }),
               now.span == placed.span, now.media.startInFile == start, now.media.fileName == media.fileName,
-              let nowVolume = now.media.audioVolume, nowVolume > 0 else { return discardExtracted(sound, work: work) }
+              let nowVolume = now.media.audioVolume, nowVolume > 0, !edit.splitScreen.mutesMedia else { return discardExtracted(sound, work: work) }
         var clip = extractedClip(sound, title: String(localized: "Sound · Video"), start: placed.span.start)
         clip.extractedFrom = .media
         clip.volume = nowVolume

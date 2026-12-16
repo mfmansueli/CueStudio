@@ -86,6 +86,55 @@ struct QuickEditVoiceOverStopTests {
         #expect(abs(spoken.start - 21) < 0.01, "made at 21 s, plays at \(spoken.start) s")
     }
 
+    /// Record tapped again while the microphone is still switching on (AirPods take a moment, and the button still says Record): one
+    /// recording, never a second one started over the first.
+    @Test func recordTappedAgainWhileStartingStartsOnce() async {
+        let scenario = await makeScenario()
+        let viewModel = scenario.viewModel
+        scenario.recorder.holdsNextStart = true
+        let first = Task { await viewModel.audio.startVoiceOver() }
+        await Wait.until { scenario.recorder.starts == 1 }
+        await viewModel.audio.startVoiceOver()
+        scenario.recorder.finishStarting()
+        await first.value
+        #expect(scenario.recorder.starts == 1)
+        #expect(viewModel.audio.isRecordingVoiceOver)
+    }
+
+    /// The panel left (✓, another tool) or the editor left while the microphone was still switching on: the recording doesn't start
+    /// after all, with no Stop on screen.
+    @Test(arguments: [false, true])
+    func aRecordingStillStartingWhenThePanelIsLeftNeverStarts(leavingTheEditor: Bool) async {
+        let scenario = await makeScenario()
+        let viewModel = scenario.viewModel
+        viewModel.panel = .voiceOver
+        scenario.recorder.holdsNextStart = true
+        let start = Task { await viewModel.audio.startVoiceOver() }
+        await Wait.until { scenario.recorder.starts == 1 }
+        if leavingTheEditor { viewModel.cancel() } else { viewModel.panel = nil }
+        scenario.recorder.finishStarting()
+        await start.value
+        #expect(!viewModel.audio.isRecordingVoiceOver)
+        #expect(scenario.recorder.cancelled)
+        #expect(viewModel.audio.recordingStart == nil)
+        #expect(!viewModel.player.isPlaying)
+    }
+
+    /// Cue going inactive while Record starts (the microphone's own alert, Control Center) is no leaving: Allow records.
+    @Test func aRecordingStillStartingWhenCueGoesInactiveStillStarts() async {
+        let scenario = await makeScenario()
+        let viewModel = scenario.viewModel
+        viewModel.panel = .voiceOver
+        scenario.recorder.holdsNextStart = true
+        let start = Task { await viewModel.audio.startVoiceOver() }
+        await Wait.until { scenario.recorder.starts == 1 }
+        viewModel.becameInactive()
+        scenario.recorder.finishStarting()
+        await start.value
+        #expect(viewModel.audio.isRecordingVoiceOver)
+        #expect(!scenario.recorder.cancelled)
+    }
+
     @Test func aCallKeepsWhatWasRecorded() async {
         let scenario = await makeScenario()
         await scenario.viewModel.audio.startVoiceOver()

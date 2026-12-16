@@ -283,6 +283,23 @@ struct PrompterViewModelSetupTests {
         await scenario.viewModel.disappear()
     }
 
+    /// The notice's Undo is still on screen when the creator taps Record (no countdown): tapped then, it would move the mic mid-take,
+    /// the take's sound switching to the headset's partway through. It changes nothing once the take records.
+    @Test func automaticUndoDuringATakeLeavesTheMicAlone() async {
+        let scenario = makeScenario(setup: Self.automaticSetup())
+        defer { scenario.defaults.tearDown() }
+        await scenario.viewModel.appear()
+        let undo = scenario.toast.action
+        #expect(undo != nil)
+        let selected = scenario.microphones.selected
+        await scenario.viewModel.recordButtonTapped()
+        #expect(scenario.viewModel.isRecording)
+        undo?.perform()
+        #expect(scenario.viewModel.session.camera.microphoneID == nil)
+        #expect(scenario.microphones.selected == selected, "no mic is picked mid-take")
+        await scenario.viewModel.disappear()
+    }
+
     @Test func automaticSaysItOnlyOnce() async {
         let scenario = makeScenario(setup: Self.automaticSetup())
         defer { scenario.defaults.tearDown() }

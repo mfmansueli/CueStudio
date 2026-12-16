@@ -147,6 +147,12 @@ final class ScriptStarter {
         writer.drafting(in: factory.knownLanguage(for: text ?? ""))
     }
 
+    /// Whether `text` sent from the dock is written: by Ultra AI when it is picked (any language, on any iPhone, §57), otherwise when Apple
+    /// Intelligence can draft it. The dock sends it the whole way only then (the card's brief, the next idea on the card).
+    func dockWrites(_ text: String?) -> Bool {
+        AIReach(apple: true, writesWithUltra: writesWithUltra).writes(appleCan: drafting(before: text).isAvailable)
+    }
+
     /// Writes `idea` (the card's own text when nil). The idea's star is the transition (`IdeaTransitionService`): it rises from `origin` (the
     /// arrow; the bottom of the screen when nil) while the page is opened under it and the AI writes.
     ///
@@ -254,6 +260,12 @@ final class ScriptStarter {
             return
         }
         guard let failure = transition.failure else { return }
+        // Cue's server may say none is left only once the star is up (a reinstall keeps its count, Pro shares it between iPhones): the same
+        // answer as when the count is known before sending (Cue Pro, or when more come), never a dead end with the writer still on Ultra AI.
+        if transition.engine == .ultra, ultraUsedUp {
+            showUltraUsedUp()
+            return
+        }
         let retry = failure.canRetry && comment == nil
         let reason = comment == nil ? failure.reason : failure.reason + " · " + Self.savedToLogbook
         toast.showResult(reason, kind: .problem, action: retry ? ToastAction(title: String(localized: "Try again"), perform: again) : nil)

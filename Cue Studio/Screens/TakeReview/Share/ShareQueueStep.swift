@@ -13,7 +13,7 @@ struct ShareQueueStep: View {
     @Bindable var flow: ShareFlow
     let queue: ShareQueue
     let network: ShareDestination
-    /// How Send gets the video there (`TakeReviewViewModel.route(for:)`).
+    /// How Send gets the video there (`ShareFlow.route(for:)`, with the post text as the step has it).
     let route: ShareRoute
     let hasCaptions: Bool
     /// Captions were asked for and the video has none: why, so the network isn't sent a video the creator thinks is captioned.

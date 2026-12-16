@@ -17,6 +17,9 @@ nonisolated struct ShareQueue: Codable, Hashable, Identifiable, Sendable {
     /// When the creator last moved it (began it, posted, left a network for later). Nil in queues saved before notifications: they count
     /// from when the notifications started (`NotificationState.startedAt`).
     var updatedAt: Date?
+    /// The network whose app took the video, until the creator answers "Posted on {network}?": kept so that the question, not Send again,
+    /// comes back when iOS ended Cue meanwhile. Nil in queues saved before it.
+    var handedOff: ShareDestination?
 
     var id: UUID { takeID }
 
@@ -54,16 +57,26 @@ nonisolated struct ShareQueue: Codable, Hashable, Identifiable, Sendable {
 
     mutating func markPosted(_ network: ShareDestination) { set(network, to: .posted) }
 
+    /// The video went to `network`'s app (or, nil, the question was answered or put aside).
+    mutating func handOff(_ network: ShareDestination?) { handedOff = network }
+
     mutating func postLater(_ network: ShareDestination) { set(network, to: .later) }
 
     /// ✕ on the Continue posting card: everything still pending is left for later.
     mutating func moveRestToLater() {
         for index in items.indices where items[index].state == .pending { items[index].state = .later }
+        handedOff = nil
     }
 
     /// The networks `left` (this video's earlier queue) already posted are posted here too.
     mutating func keepPosted(from left: ShareQueue) {
         for index in items.indices where left.posted.contains(items[index].network) { items[index].state = .posted }
+    }
+
+    /// The networks `left` was keeping for later, and not picked again, keep waiting here, after the picked ones: sharing again never drops them
+    /// (nor their reminders, which need the network still waiting).
+    mutating func keepLater(from left: ShareQueue) {
+        items += left.later.filter { waiting in !items.contains { $0.network == waiting.network } }
     }
 
     /// "POST TO LINKEDIN LATER", or its reminder: that network is the one being posted now, ahead of any other still pending (a paused queue
@@ -78,5 +91,6 @@ nonisolated struct ShareQueue: Codable, Hashable, Identifiable, Sendable {
     private mutating func set(_ network: ShareDestination, to state: ShareQueueItem.State) {
         guard let index = items.firstIndex(where: { $0.network == network }) else { return }
         items[index].state = state
+        if handedOff == network { handedOff = nil }
     }
 }

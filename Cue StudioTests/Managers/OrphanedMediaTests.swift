@@ -24,6 +24,36 @@ struct OrphanedMediaTests {
         #expect(orphans == ["lost.mov", "gone.m4a.cuebeats"])
     }
 
+    /// A look copied in a project is kept for its take in the settings, not in a saved file (Copy look, then left with nothing to save):
+    /// the photo it names stays for Paste look.
+    @MainActor
+    @Test func theSweepKeepsAPhotoOnlyACopiedLookNames() throws {
+        let root = URL.temporaryDirectory.appending(path: "orphans \(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let media = root.appending(path: "EditMedia", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: media, withIntermediateDirectories: true)
+        for name in ["copied-look.jpg", "nobody.jpg"] {
+            let url = media.appending(path: name)
+            try Data("x".utf8).write(to: url)
+            try FileManager.default.setAttributes([.modificationDate: Self.old], ofItemAtPath: url.path(percentEncoded: false))
+        }
+        let settings = TestDefaults()
+        defer { settings.tearDown() }
+        let edit = TakeEdit(sourceDuration: 10, aspect: .portrait)
+        var copied = CopiedClipLook(of: try #require(edit.timeline.segments.first), in: edit)
+        var background = BackgroundEffect()
+        background.style = .image
+        background.imageFileName = "copied-look.jpg"
+        copied.background = background
+        EditorPreferencesStore(defaults: settings.defaults)
+            .setRememberedLook(RememberedLook(copiedLook: copied, pasteLookChoice: nil), forTake: UUID())
+
+        EditStorageCleaner.sweepOrphanedMedia(launchedAt: Self.launch, media: media, support: root, defaults: settings.defaults)
+
+        let left = Set(try FileManager.default.contentsOfDirectory(atPath: media.path(percentEncoded: false)))
+        #expect(left == ["copied-look.jpg"])
+    }
+
     @Test func theSweepKeepsWhatAnySavedFileMentions() throws {
         let root = URL.temporaryDirectory.appending(path: "orphans \(UUID().uuidString)", directoryHint: .isDirectory)
         defer { try? FileManager.default.removeItem(at: root) }

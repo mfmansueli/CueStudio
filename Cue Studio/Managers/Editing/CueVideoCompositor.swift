@@ -148,7 +148,7 @@ final class CueVideoCompositor: NSObject, AVVideoCompositing, @unchecked Sendabl
     ) -> CIImage {
         let moment = Int((time * 1000).rounded())
         // The stretch of video this frame belongs to: the faces found in it carry from frame to frame, and are forgotten at its edges.
-        let stretch = instruction.timeRange.start.seconds
+        let stretch = SmoothingMoment.stretch(at: time, in: instruction.edit.timeline, from: instruction.timeRange.start.seconds)
         // A support showing: the main video goes to its own area, framed there; without one it has the whole frame.
         let support = instruction.media.first { $0.isSupport && $0.isVisible(at: time) }
         let mainArea = support?.areas?.main.size

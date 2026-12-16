@@ -114,6 +114,130 @@ struct StoreManagerTests {
         #expect(store.activePlan == .monthly)
     }
 
+    // MARK: - Offer codes
+
+    /// The test store has the transaction (as when Apple's redeem sheet closes), with nothing yet told to the store: `Transaction.latest`
+    /// and the current entitlements both list it (at most 15 s).
+    private func settled(_ plan: ProPlan) async -> VerificationResult<Transaction>? {
+        for _ in 0..<150 {
+            var listed = false
+            for await entitlement in Transaction.currentEntitlements {
+                if case .verified(let transaction) = entitlement, transaction.productID == plan.productID { listed = true }
+            }
+            if listed, let latest = await Transaction.latest(for: plan.productID) { return latest }
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        return nil
+    }
+
+    /// iOS 27's redeem sheet hands the redeemed transaction back, as `purchase()` does: Pro shows as the sheet closes, and the
+    /// transaction is finished, without waiting for `Transaction.updates` or for Cue to come back to the front.
+    @Test func aRedeemedCodeIsProAsTheSheetCloses() async throws {
+        let session = try session()
+        await nothingOwned()
+        let store = StoreManager()
+        await store.refreshEntitlements()
+        #expect(store.tier == .free)
+        try await session.buyProduct(identifier: ProPlan.annual.productID)
+        let redeemed = try #require(await settled(.annual), "the test store has the code's transaction")
+
+        await store.redeemed(.success(redeemed))
+        #expect(store.tier == .subscriber)
+        #expect(store.activePlan == .annual)
+        var unfinished = false
+        for await pending in Transaction.unfinished {
+            if case .verified(let transaction) = pending, transaction.id == redeemed.unsafePayloadValue.id { unfinished = true }
+        }
+        #expect(!unfinished, "the redeemed transaction is finished")
+    }
+
+    /// A sheet that ended in an error (or was closed) still reads what the App Store has: a code that went through before it is Pro.
+    @Test func aRedeemSheetThatFailedStillReadsTheTier() async throws {
+        let session = try session()
+        await nothingOwned()
+        let store = StoreManager()
+        await store.refreshEntitlements()
+        try await session.buyProduct(identifier: ProPlan.monthly.productID)
+        _ = try #require(await settled(.monthly), "the test store has the code's transaction")
+
+        await store.redeemed(.failure(StoreKitError.userCancelled))
+        #expect(store.tier == .subscriber)
+    }
+
+    // MARK: - Pro arriving outside the paywall
+
+    /// A store with its first read done and a count of the welcomes it asked for.
+    private final class Welcomes {
+        var count = 0
+    }
+
+    private func watchedStore() -> (StoreManager, Welcomes) {
+        let store = StoreManager()
+        let welcomes = Welcomes()
+        store.proArrived = { welcomes.count += 1 }
+        return (store, welcomes)
+    }
+
+    /// A subscriber opening Cue: Pro is read, never welcomed.
+    @Test func aSubscriptionAlreadyHereAtLaunchIsNotWelcomed() async throws {
+        let session = try session()
+        await nothingOwned()
+        try await session.buyProduct(identifier: ProPlan.annual.productID)
+        _ = try #require(await settled(.annual))
+        let (store, welcomes) = watchedStore()
+        await refresh(store, until: .subscriber)
+        await store.refreshEntitlements()
+        #expect(store.tier == .subscriber)
+        #expect(welcomes.count == 0)
+    }
+
+    /// Pro that starts while Cue runs, outside the paywall (a code redeemed in Settings, Family Sharing, a purchase finishing in the
+    /// background): welcomed once, however many reads follow.
+    @Test func proArrivingAfterLaunchIsWelcomedOnce() async throws {
+        let session = try session()
+        await nothingOwned()
+        let (store, welcomes) = watchedStore()
+        await store.refreshEntitlements()
+        #expect(store.tier == .free)
+        try await session.buyProduct(identifier: ProPlan.monthly.productID)
+        await refresh(store, until: .subscriber)
+        await store.refreshEntitlements()
+        await store.refreshEntitlements()
+        #expect(store.tier == .subscriber)
+        #expect(welcomes.count == 1)
+    }
+
+    /// With the paywall open it says its own welcome (and a video waiting behind it carries on): nothing a second time.
+    @Test func proArrivingWithThePaywallOpenIsThePaywallsToWelcome() async throws {
+        let session = try session()
+        await nothingOwned()
+        let (store, welcomes) = watchedStore()
+        await store.refreshEntitlements()
+        store.paywallAppeared()
+        try await session.buyProduct(identifier: ProPlan.annual.productID)
+        await refresh(store, until: .subscriber)
+        store.paywallDisappeared()
+        await store.refreshEntitlements()
+        #expect(store.tier == .subscriber)
+        #expect(welcomes.count == 0)
+    }
+
+    /// Restore says "Purchases restored" itself: Pro it brings back is not welcomed too.
+    @Test func proBroughtBackByRestoreSaysOnlyRestored() async throws {
+        let session = try session()
+        await nothingOwned()
+        let (store, welcomes) = watchedStore()
+        await store.refreshEntitlements()
+        try await session.buyProduct(identifier: ProPlan.annual.productID)
+        _ = try #require(await settled(.annual))
+        try await session.setSimulatedError(.generic(.networkError(URLError(.notConnectedToInternet))), forAPI: .appStoreSync)
+        let outcome = await store.restore()
+        try await session.setSimulatedError(nil, forAPI: .appStoreSync)
+        await store.refreshEntitlements()
+        #expect(outcome == .restored)
+        #expect(welcomes.count == 0)
+    }
+
     // MARK: - What the paywall calls
 
     // `Product.purchase()` itself isn't run here: in the unit tests' empty host it waits for a window to confirm in and never

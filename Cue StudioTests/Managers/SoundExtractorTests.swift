@@ -64,6 +64,27 @@ extension RealExports {
             #expect(abs(try await AVURLAsset(url: EditMediaFiles.url(for: curved.fileName)).load(.duration).seconds - length) < 0.1)
         }
 
+        /// A clip's voice effect comes out with its sound (QA hunt 15/12/2026): another sound than the plain one, as long.
+        @Test func aVoiceEffectComesOutWithTheSound() async throws {
+            let voice = try TestVoice.make(seconds: 3, loud: [0.3...1.2, 1.5...2.6])
+            defer { try? FileManager.default.removeItem(at: voice) }
+            let service = TakeEditService()
+            let span = TimeSpan(start: 0.5, end: 2.5)
+            let plain = try await service.extractSound(SoundExtraction(videoURL: voice, span: span))
+            defer { EditMediaFiles.remove([plain.fileName]) }
+            var request = SoundExtraction(videoURL: voice, span: span)
+            request.voiceEffect = VoiceEffectSetting(effect: .robot)
+            let robot = try await service.extractSound(request)
+            defer { EditMediaFiles.remove([robot.fileName]) }
+            #expect(abs(robot.duration - 2) < 0.001)
+            let dry = try TestVoice.samples(of: EditMediaFiles.url(for: plain.fileName)).samples
+            let wet = try TestVoice.samples(of: EditMediaFiles.url(for: robot.fileName)).samples
+            #expect(abs(dry.count - wet.count) < 4_800, "As long, give or take the encoder's frames")
+            let difference = zip(dry, wet).reduce(Float(0)) { $0 + ($1.0 - $1.1) * ($1.0 - $1.1) }
+            let power = dry.reduce(Float(0)) { $0 + $1 * $1 }
+            #expect(power > 0 && difference / power > 0.01, "The effect is heard")
+        }
+
         @Test func aVideoWithoutSoundHasNothingToExtract() async throws {
             let clip = try await TestClip.make(seconds: 2)
             defer { try? FileManager.default.removeItem(at: clip) }

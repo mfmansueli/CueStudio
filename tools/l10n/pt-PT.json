@@ -86,6 +86,10 @@
           }
         }
       },
+      "%@ needs more video on each side of a cut to show": {
+        "pt": "%@ precisa de mais vídeo dos dois lados do corte para aparecer",
+        "pt-PT": "%@ precisa de mais vídeo de cada lado do corte para aparecer"
+      },
       "%@ on every text · Motions removed, the style moves them": {
         "pt": "%@ em todos os textos · Movimentos removidos, o estilo os anima",
         "pt-PT": "%@ em todos os textos · Movimentos removidos, o estilo anima-os"
@@ -880,9 +884,19 @@
         "pt": "A Apple Intelligence ainda não sugere ideias em %@. Aqui estão ideias de partida para você escrever.",
         "pt-PT": "A Apple Intelligence ainda não sugere ideias em %@. Aqui estão ideias de partida para escrever."
       },
-      "Apple Intelligence is still getting ready. Try again in a few minutes.": {
-        "pt": "A Apple Intelligence ainda está se preparando. Tente de novo em alguns minutos.",
-        "pt-PT": "A Apple Intelligence ainda está a preparar-se. Tente de novo dentro de alguns minutos."
+      "Apple Intelligence is still getting ready. If it takes long, set Siri to your iPhone’s language in Settings.": {
+        "pt": {
+          "__device__": {
+            "ipad": "A Apple Intelligence ainda está se preparando. Se demorar, em Ajustes, coloque a Siri no mesmo idioma do seu iPad.",
+            "other": "A Apple Intelligence ainda está se preparando. Se demorar, em Ajustes, coloque a Siri no mesmo idioma do seu iPhone."
+          }
+        },
+        "pt-PT": {
+          "__device__": {
+            "ipad": "A Apple Intelligence ainda está a preparar-se. Se demorar, ponha a Siri no mesmo idioma do iPad nas Definições.",
+            "other": "A Apple Intelligence ainda está a preparar-se. Se demorar, ponha a Siri no mesmo idioma do iPhone nas Definições."
+          }
+        }
       },
       "Apple Intelligence is taking too long. Try again in a moment.": {
         "pt": "A Apple Intelligence está demorando demais. Tente de novo daqui a pouco.",

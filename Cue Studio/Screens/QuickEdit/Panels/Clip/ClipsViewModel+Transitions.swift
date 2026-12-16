@@ -54,8 +54,9 @@ extension ClipsViewModel {
         commit(timeline, key: "transitionDuration.\(index)")
     }
 
-    /// The same transition on every cut, as long as the picked cut's, in one undo step; the toast counts the cuts and offers
-    /// Undo. Already everywhere: a toast says so.
+    /// The same transition on every cut, as long as the picked cut's, in one undo step; the toast counts the cuts that show it
+    /// (one with no video past it stays a hard cut, `TransitionWindow`), or says what it needs when none does, and offers Undo.
+    /// Already everywhere: a toast says so.
     func setTransitionOnEveryCut(_ transition: EditTransition) {
         guard isReady else { return }
         let duration = selectedJoinIndex.flatMap { edit.timeline.segments[$0].transitionDuration }
@@ -70,13 +71,16 @@ extension ClipsViewModel {
             return
         }
         commit(timeline)
-        let count = timeline.segments.count - 1
-        sayUndoable(transition == .hardCut
-            ? String(localized: "All \(count) cuts are hard cuts")
-            : String(localized: "\(transition.label) on all \(count) cuts"))
+        guard transition != .hardCut else {
+            sayUndoable(String(localized: "All \(timeline.segments.count - 1) cuts are hard cuts"))
+            return
+        }
+        let count = TransitionWindow.windows(in: timeline).count
+        sayUndoable(count == 0 ? Self.noRoomNote(for: transition) : String(localized: "\(transition.label) on all \(count) cuts"))
     }
 
-    /// Under the transitions: a cut that removed nothing shows both sides as the same video.
+    /// Under the transitions: a cut that removed nothing shows both sides as the same video; one with no video past it (the
+    /// recording ends or starts there, or a clip is too short) stays a hard cut, as the export plays it (`TransitionWindow`).
     var transitionNote: String? {
         guard let index = selectedJoinIndex else { return nil }
         let timeline = edit.timeline
@@ -84,7 +88,15 @@ extension ClipsViewModel {
         if transition.showsBothSides, timeline.continuesFromPrevious(index) {
             return String(localized: "Nothing was cut out here, so \(transition.label) won't show")
         }
+        if transition != .hardCut, !TransitionWindow.windows(in: timeline).contains(where: { $0.join == index }) {
+            return Self.noRoomNote(for: transition)
+        }
         return nil
+    }
+
+    /// What a transition with no room at a cut needs to show.
+    private static func noRoomNote(for transition: EditTransition) -> String {
+        String(localized: "\(transition.label) needs more video on each side of a cut to show")
     }
 
     /// Edited seconds of every cut, by the index of the section after it.

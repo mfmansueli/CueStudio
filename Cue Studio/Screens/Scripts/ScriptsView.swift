@@ -39,6 +39,8 @@ struct ScriptsView: View {
     @State private var isSearchOpen = false
     /// The field takes the keyboard when it appears (only right after the magnifier, not when a scroll brings it back).
     @State private var focusesSearchOnAppear = false
+    /// Goes up when the magnifier asks for a field already open: the list scrolls back to it, which may be out of sight with its words.
+    @State private var searchRecall = 0
     /// Whether the dock's first row is folded away by the list scrolling.
     @State private var isDockFolded = false
     /// Reads the scroll for the fold. It changes on every frame of a scroll without redrawing the screen; only `isDockFolded` does.
@@ -169,6 +171,10 @@ struct ScriptsView: View {
     /// The magnifier: opens the search field at the top of the list with the keyboard (or gives an open one the keyboard back).
     private func openSearch() {
         if showsSearch {
+            // Scrolled away with its words, the field is out of sight (or not drawn at all, far up a long list): the list goes back to it,
+            // and a row drawn again on the way takes the keyboard as it appears.
+            focusesSearchOnAppear = true
+            searchRecall += 1
             isSearchFocused = true
         } else {
             focusesSearchOnAppear = true
@@ -359,7 +365,14 @@ struct ScriptsView: View {
             .onChange(of: isSearchOpen) { _, open in
                 if open { withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) { proxy.scrollTo(Self.listTop, anchor: .top) } }
             }
-            .onChange(of: isSearchFocused) { closeSearchIfDone() }
+            .onChange(of: searchRecall) {
+                withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) { proxy.scrollTo(Self.listTop, anchor: .top) }
+            }
+            .onChange(of: isSearchFocused) {
+                // Focused already: a row drawn again later doesn't take the keyboard back by itself.
+                if isSearchFocused { focusesSearchOnAppear = false }
+                closeSearchIfDone()
+            }
             // Find in the iPad's menu bar (⌘F): the magnifier's search, with the keyboard.
             .onChange(of: presentation.wantsScriptsSearch, initial: true) { _, wants in
                 guard wants else { return }

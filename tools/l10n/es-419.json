@@ -83,6 +83,10 @@
         "es": "%@ ha vuelto · los vídeos que la usan la muestran otra vez",
         "es-419": "%@ volvió · los videos que la usan la muestran otra vez"
       },
+      "%@ needs more video on each side of a cut to show": {
+        "es": "%@ necesita más vídeo a cada lado de un corte para verse",
+        "es-419": "%@ necesita más video a cada lado de un corte para verse"
+      },
       "%@ on the whole video": {
         "es": "%@ en todo el vídeo",
         "es-419": "%@ en todo el video"
@@ -264,6 +268,16 @@
       "%lld of %lld parts left as written": {
         "es": "%lld de %lld partes se han dejado como las has escrito",
         "es-419": "%lld de %lld partes se dejaron como las escribiste"
+      },
+      "%lld takes came back · In Takes": {
+        "es": {
+          "one": "Se ha recuperado %lld toma · En Tomas",
+          "other": "Se han recuperado %lld tomas · En Tomas"
+        },
+        "es-419": {
+          "one": "Se recuperó %lld toma · En Tomas",
+          "other": "Se recuperaron %lld tomas · En Tomas"
+        }
       },
       "%lld to add": {
         "es": {
@@ -645,6 +659,20 @@
         "es": "Icono de la app",
         "es-419": "Ícono de la app"
       },
+      "Apple Intelligence is still getting ready. If it takes long, set Siri to your iPhone’s language in Settings.": {
+        "es": {
+          "__device__": {
+            "ipad": "Apple Intelligence todavía se está preparando. Si tarda, ve a Ajustes y pon Siri en el mismo idioma que tu iPad.",
+            "other": "Apple Intelligence todavía se está preparando. Si tarda, ve a Ajustes y pon Siri en el mismo idioma que tu iPhone."
+          }
+        },
+        "es-419": {
+          "__device__": {
+            "ipad": "Apple Intelligence todavía se está preparando. Si tarda, ve a Configuración y pon Siri en el mismo idioma que tu iPad.",
+            "other": "Apple Intelligence todavía se está preparando. Si tarda, ve a Configuración y pon Siri en el mismo idioma que tu iPhone."
+          }
+        }
+      },
       "Apple Intelligence won’t work on this text. Try rewording it, or use another tool.": {
         "es": "Apple Intelligence no puede trabajar con este texto. Prueba a reformularlo o usa otra herramienta.",
         "es-419": "Apple Intelligence no puede trabajar con este texto. Intenta reformularlo o usa otra herramienta."
@@ -820,6 +848,10 @@
       "Classic cars": {
         "es": "Coches clásicos",
         "es-419": "Autos clásicos"
+      },
+      "Clip %lld added": {
+        "es": "Clip %lld añadido",
+        "es-419": "Clip %lld agregado"
       },
       "Clip replaced · its Blur area was on the old video": {
         "es": "Clip reemplazado · su zona desenfocada era del vídeo anterior",

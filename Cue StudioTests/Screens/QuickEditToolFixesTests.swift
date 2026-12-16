@@ -127,6 +127,38 @@ struct QuickEditToolFixesTests {
         #expect(viewModel.edit.timeline.segments[2].transitionIn != .dissolve)
     }
 
+    /// A cut after the end of the recording has no video past it to show both sides: the note says so, and "on every cut" counts
+    /// only the cuts that show it.
+    @Test func aDissolveWithNoVideoPastTheCutSaysSoAndIsntCounted() async {
+        let scenario = await makeScenario()
+        let viewModel = scenario.viewModel
+        var timeline = viewModel.edit.timeline
+        timeline.split(atEdited: 5)
+        timeline.split(atEdited: 10)
+        timeline.split(atEdited: 15)
+        viewModel.commit(timeline)
+        // The last section (15 s to the end) first: the cut after it has nothing past the end of the recording.
+        viewModel.clips.moveSection(from: 3, to: 0)
+        viewModel.selectedJoinID = viewModel.edit.timeline.segments[1].id
+        viewModel.clips.setTransition(.dissolve)
+        #expect(viewModel.clips.transitionNote == "Dissolve needs more video on each side of a cut to show")
+        viewModel.clips.setTransitionOnEveryCut(.dissolve)
+        #expect(scenario.toast.message == String(localized: "\(EditTransition.dissolve.label) on all \(2) cuts"))
+    }
+
+    /// No cut has room for it: the toast says what it needs rather than counting none.
+    @Test func aDissolveOnEveryCutWithNoRoomSaysWhatItNeeds() async {
+        let scenario = await makeScenario()
+        let viewModel = scenario.viewModel
+        var timeline = viewModel.edit.timeline
+        timeline.split(atEdited: 10)
+        viewModel.commit(timeline)
+        viewModel.clips.moveSection(from: 1, to: 0)
+        viewModel.clips.setTransitionOnEveryCut(.dissolve)
+        #expect(viewModel.edit.timeline.transition(atJoin: 1) == .dissolve)
+        #expect(scenario.toast.message == "Dissolve needs more video on each side of a cut to show")
+    }
+
     // MARK: - Volume › Advanced
 
     @Test func aClipsVolumeGrowsWhileAdvancedIsOpen() async {

@@ -106,7 +106,11 @@ struct TakeLibraryServiceTests {
         let clip = clipURL()
         defer { TakeRecoveryNote.remove(for: clip) }
         _ = try? service.addTake(fileAt: clip, duration: 30, script: script, camera: CameraSettings())
-        #expect(TakeRecoveryNote.read(for: clip) == TakeRecoveryNote(scriptID: script.id, scriptVersion: 2, platform: script.platform))
+        let camera = CameraSettings()
+        #expect(TakeRecoveryNote.read(for: clip) == TakeRecoveryNote(
+            scriptID: script.id, scriptVersion: 2, platform: script.platform, aspect: camera.aspect, resolution: camera.resolution,
+            frameRate: camera.frameRate
+        ))
     }
 
     /// A take gone for good tells the services that keep something for it (its exported files, a share queue); one deleted with Undo

@@ -12,7 +12,8 @@ import Testing
 /// judgement of quality: a change here is read line by line in review.
 ///
 /// - `golden-defaults.json`: pt-BR, es-ES, en-US and fr-FR, picked in Language & Region or on Auto-detect with the iPhone in that language or with
-///   no language listed, My Cue Voice whole or off. It never changes: the default languages keep their prompts, routes and speech locales.
+///   no language listed, My Cue Voice whole or off. The default languages keep their prompts, routes and speech locales: it changes only with a
+///   fix to what they are sent, in the commit that makes it (15/12/2026: on the device, stage cues asked in the script's language).
 /// - `golden-auto-variants.json`: Auto-detect on an iPhone in en-GB, pt-PT, es-MX or fr-CA, and an es-419 interface (es-MX or es-AR listed) with
 ///   an idea too short to read a language from. It changes where the regional-variants plan says so, re-recorded by the commit that changes it.
 ///

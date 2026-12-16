@@ -56,6 +56,7 @@ extension ClipsViewModel {
                 // take's (owner, 07/11/2026); a video brought in has none and is heard in the take's language.
                 let (script, language) = cleanUpScript(of: source)
                 let heard = try await editing.cleanUpFindings(forVideoAt: url, language: language, script: script?.text ?? "")
+                try Task.checkCancellation()
                 found += heard.suggestions.map { suggestion in
                     var mine = suggestion
                     mine.sourceID = source
@@ -65,8 +66,12 @@ extension ClipsViewModel {
                 listened.append(source)
                 if heard.pauseHearing != .clear { hearings.append(RecordingPauseHearing(sourceID: source, hearing: heard.pauseHearing)) }
             } catch {
-                // Stopped by leaving the editor: not a failure to report.
-                guard !Task.isCancelled, !isClosed else { return }
+                // Stopped (Auto edit cancelled, the editor left): not a failure to report, and nothing is kept as heard, so the next
+                // listen hears the take whole rather than its pauses alone.
+                guard !Task.isCancelled, !(error is CancellationError), !isClosed else {
+                    analysis = .idle
+                    return
+                }
                 noteFailure(error, "cleanUp")
                 failed = true
             }

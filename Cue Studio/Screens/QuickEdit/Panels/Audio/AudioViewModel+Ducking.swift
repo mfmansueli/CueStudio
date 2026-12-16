@@ -97,14 +97,18 @@ extension AudioViewModel {
         }
     }
 
-    /// "Under your voice and Voice-over 1": what speaks while the music plays (the clips whose sound is heard, the voice-overs
-    /// over its span); "Nobody speaks while it plays" when nothing does.
+    /// "Under your voice and Voice-over 1": what speaks while the music plays (the clips whose sound is heard, a clip's sound
+    /// taken out to its own track, the voice-overs over its span); "Nobody speaks while it plays" when nothing does.
     func loweringScope(of music: MusicClip) -> String {
         guard let span = music.span(inEditOf: edit.editedDuration) else { return String(localized: "Nobody speaks while it plays") }
         let voice = edit.timeline.segments.indices.contains { index in
             let segment = edit.timeline.segments[index]
             let start = edit.timeline.editedStart(ofSegmentAt: index)
             return !segment.isMuted && segment.volume > 0.001 && TimeSpan(start: start, end: start + segment.duration).overlaps(span)
+        } || edit.music.contains { extracted in
+            // Extract audio muted the clip and moved its voice here; the music lowers under it (`SpokenSpans`).
+            extracted.id != music.id && extracted.extractedFrom == .clip && !extracted.isMuted && extracted.volume > 0.001
+                && (extracted.span(inEditOf: edit.editedDuration)?.overlaps(span) ?? false)
         }
         let narrations = edit.voiceOvers.filter { clip in
             clip.volume > 0.001 && (clip.editedSpan(in: edit.timeline)?.overlaps(span) ?? false)

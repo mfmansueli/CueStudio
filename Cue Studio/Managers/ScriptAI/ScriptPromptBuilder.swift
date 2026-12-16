@@ -8,6 +8,8 @@ import Foundation
 /// Builds instructions and prompts for the on-device model, and cleans what comes back. Pure text,
 /// so it can be tested without the model.
 nonisolated enum ScriptPromptBuilder {
+    /// The stage-cue line for English, for a request with no language and for Private Cloud Compute; on the device, a script in another language
+    /// is asked for its cues in that language (`cueHint(for:)`).
     static let cueHint = "Add short stage cues in square brackets where they help delivery, like [pause], [smile] or [look at camera]. Never put spoken words inside brackets."
     /// Cue writes no dashes in any language (the owner's rule). The hyphen is named as allowed: told only "no dashes", a small model starts
     /// splitting words. `DashRewriter` still rewrites any dash the model writes.
@@ -26,7 +28,7 @@ nonisolated enum ScriptPromptBuilder {
                 ? "Write in natural spoken language\(sentenceClause(for: voice)). Follow the narrator and grammatical perspective requested in the current brief, including a team statement or second-person scene. Use the creator's usual perspective only when the request leaves it unspecified."
                 : "Write in the first person, as the creator, in natural spoken language\(sentenceClause(for: voice)).",
             "Fill in a short title and the script blocks. Block text is only what the creator says: no headings, labels, markdown or quotes around it.",
-            cueHint,
+            cueHint(for: request),
             punctuationRule,
         ]
         if structure.isSerious {

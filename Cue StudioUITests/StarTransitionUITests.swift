@@ -110,6 +110,28 @@ final class StarTransitionUITests: XCTestCase {
 
     // MARK: - Helpers
 
+    /// A notification opened while the star waits for its script waits for the star (QA 15/12/2026: Your universe's introduction took the
+    /// page from under the star, whose writing stopped, and the star stayed "drafting" over nothing until Cancel): the words keep coming, and
+    /// once the star has left, the introduction comes.
+    func testANotificationOpenedUnderTheStarWaitsForIt() {
+        let app = CueApp.launch(seeded: true, extraArguments: [
+            "-uiTestStarTransition", "-uiTestWriterStalls", "-uiTestNotificationTap", "universe", "-uiTestNotificationTapUnderStar",
+        ])
+        let send = app.buttons["ideaCard.submit"]
+        XCTAssertTrue(send.exists(within: 15))
+        send.tap()
+        let progress = app.descendants(matching: .any)["transition.progress"].firstMatch
+        XCTAssertTrue(progress.exists(within: 5), "No percentage under the star")
+        // The tap has come by now (as soon as the star waits).
+        Thread.sleep(forTimeInterval: 3)
+        let first = percent(progress)
+        Thread.sleep(forTimeInterval: 2)
+        XCTAssertGreaterThan(percent(progress), first, "The page under the star stopped writing")
+        XCTAssertFalse(app.element("featureIntro.sheet").exists, "The notification opened under the star")
+        app.buttons["transition.cancel"].tap()
+        XCTAssertTrue(app.element("featureIntro.sheet").exists(within: 15), "The notification never opened after the star")
+    }
+
     private func launch() -> XCUIApplication {
         CueApp.launch(seeded: true, extraArguments: ["-uiTestStarTransition"])
     }

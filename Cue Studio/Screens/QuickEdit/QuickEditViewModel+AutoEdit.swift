@@ -104,7 +104,7 @@ extension QuickEditViewModel {
         if step == .captions, !record.madeCaptions, !record.ranSteps.contains(.captions), !edit.captions.isEmpty {
             return String(localized: "Your captions stay")
         }
-        guard record.ranSteps.contains(step) else { return String(localized: "Didn't run") }
+        guard record.ranSteps.contains(step) else { return autoEditSkipReason(step) ?? String(localized: "Didn't run") }
         switch step {
         case .speech:
             guard !record.removedSuggestions.isEmpty else { return String(localized: "Nothing clear to take out") }
@@ -161,9 +161,31 @@ extension QuickEditViewModel {
 
     // MARK: - Private
 
+    /// Why a step picked for the run did nothing, in the words the editor already says it with: listening to the take failed, or
+    /// captions found nothing to write (Zoom on key words picks its lines from them, so it says the same); nil when there's
+    /// nothing to tell (a step not picked: "Didn't run").
+    private func autoEditSkipReason(_ step: AutoEditStep) -> String? {
+        guard autoEdit?.steps.contains(step) == true else { return nil }
+        switch step {
+        case .speech:
+            return clips.analysis == .failed ? String(localized: "Couldn't listen to this take") : nil
+        case .captions, .zoom:
+            switch captions.captionState {
+            case .noAudio, .noSpeech, .unavailable, .failed: return captions.captionState.message
+            default: return nil
+            }
+        case .punchIn:
+            return nil
+        }
+    }
+
     private func performAutoEdit(_ session: AutoEditSession) async {
         session.phase = .working(.listening)
-        if session.isOn(.speech) { await clips.analyzeIfNeeded() }
+        if session.isOn(.speech) {
+            // Clean up opened and left may still be listening: its findings are the ones to use, not "Didn't run".
+            await jobs.finished(.cleanUp)
+            await clips.analyzeIfNeeded()
+        }
         guard !Task.isCancelled, autoEdit === session else { return }
         let earlier = edit.autoEdit
         document.beginChange(by: .gesture)

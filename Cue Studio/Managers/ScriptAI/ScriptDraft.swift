@@ -26,7 +26,9 @@ nonisolated struct ScriptDraft {
         @Guide(description: "The block name from the requested structure, for example Hook, Body or CTA.")
         var label: String
 
-        @Guide(description: "Exactly what the creator says in this block, preserving the perspective requested and who did what, with short stage cues in square brackets such as [pause], [smile], [emphasis], [confident] or [look at camera].")
+        /// The instructions ask for the cues (`ScriptPromptBuilder.cueHint(for:)`), in the script's language: with five English examples on every
+        /// block here, the model on the device wrote about one cue a sentence, most of them in English in a Portuguese or Spanish script.
+        @Guide(description: "Exactly what the creator says in this block, preserving the perspective requested and who did what. Any stage cue goes in square brackets, in the script's language.")
         var text: String
     }
 

@@ -34,6 +34,9 @@ final class AudioViewModel: EditorPart {
     /// Where that is in the take's recording, taken when it starts: a change landing during the take can't move the narration.
     /// Where the narration being recorded started, pinned to its piece in a montage (`TakeEdit.pin`).
     @ObservationIgnored var recordingAnchor: (anchor: ClipAnchor?, span: TimeSpan)?
+    /// A Record still switching the microphone on (a Bluetooth one takes a moment, and the button still says Record): another Record
+    /// is ignored meanwhile.
+    @ObservationIgnored var isStartingVoiceOver = false
     /// Voice-over's "Show script": the take's script over the preview while a narration records, remembered for every take
     /// (`+NarrationScript`).
     var showsNarrationScript: Bool {

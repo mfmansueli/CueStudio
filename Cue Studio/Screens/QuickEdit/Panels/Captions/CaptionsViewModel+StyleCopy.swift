@@ -49,7 +49,13 @@ extension CaptionsViewModel {
         defer { captionStyleCopySourceID = nil }
         guard isReady, let text = captionStyleCopySource, !edit.captions.isEmpty else { return }
         let look = CaptionStyleCopy.look(from: text)
-        change { CaptionStyleCopy.apply(look, to: &$0) }
+        let aspect = edit.aspect
+        change { snapshot in
+            let before = snapshot.captionCollection
+            CaptionStyleCopy.apply(look, to: &snapshot)
+            // Another font, case or spacing: the lines of a format are cut again for it, so none shrinks to fit.
+            Self.refit(&snapshot, from: before, aspect: aspect)
+        }
         toast.show(
             String(localized: "Captions use this style"),
             action: undoAction

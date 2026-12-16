@@ -193,6 +193,53 @@ struct RenderPlanTests {
         #expect(Self.item(later) == laterBefore)
     }
 
+    /// A clip trimmed to play 3 s to 15 s, its sound fading in and out over 1 s: the preview fades it where the edit starts and
+    /// ends in the drawing, as the export does from 0 s and to its end.
+    @Test func aTrimmedClipsSoundFadesWhereThePreviewPlaysTheEdit() throws {
+        var edit = TakeEdit(sourceDuration: 20, aspect: .portrait)
+        edit.timeline.trimStart(to: 3)
+        edit.timeline.trimEnd(to: 15)
+        var clip = try #require(edit.timeline.segments.first)
+        clip.soundFadeIn = 1
+        clip.soundFadeOut = 1
+        _ = edit.timeline.replaceSegment(clip)
+        let export = RenderPlan(edit, purpose: .export(burnsInCaptions: true, shortSide: nil, frameRate: nil))
+        #expect(export.soundLevels == EditedComposition.levels(for: edit.timeline) { _ in true })
+        let preview = RenderPlan(edit, purpose: .editorPreview(rendersCurveSound: true))
+        let ramps = preview.soundLevels.filter { $0.duration > 0 }
+        #expect(ramps.count == 2)
+        #expect(abs((ramps.first?.start ?? -1) - 3) < 0.000_1 && ramps.first?.fromVolume == 0)
+        #expect(abs((ramps.last.map { $0.start + $0.duration } ?? -1) - 15) < 0.000_1 && ramps.last?.toVolume == 0)
+    }
+
+    /// A Fade over a cut after a 1 s first clip: the preview dips the sound as long as the picture goes dark, as the export does,
+    /// never as if the clip were as long as the drawing grows it.
+    @Test func aFadesSoundDipIsAsLongAsItsPictureInThePreview() throws {
+        var edit = TakeEdit(sourceDuration: 20, aspect: .portrait)
+        edit.timeline.split(atEdited: 10)
+        _ = edit.timeline.setTransition(.fade, atJoin: 1)
+        _ = edit.timeline.setTransitionDuration(2, atJoin: 1)
+        edit.timeline.trimStart(to: 9)
+        let preview = RenderPlan(edit, purpose: .editorPreview(rendersCurveSound: true))
+        let window = try #require(preview.transitions.first)
+        let falls = preview.soundLevels.filter { $0.duration > 0 && $0.toVolume == 0 }
+        let fall = try #require(falls.first)
+        #expect(falls.count == 1)
+        #expect(abs(fall.duration - window.halfDuration) < 0.000_1)
+        #expect(abs(fall.start + fall.duration - window.cut) < 0.000_1)
+    }
+
+    /// Trimming the start of a clip that fades its sound in moves the fade, so it is a new item.
+    @Test func trimmingAFirstClipThatFadesInMakesANewItem() throws {
+        var edit = TakeEdit(sourceDuration: 20, aspect: .portrait)
+        var clip = try #require(edit.timeline.segments.first)
+        clip.soundFadeIn = 1
+        _ = edit.timeline.replaceSegment(clip)
+        let before = Self.item(edit)
+        edit.timeline.trimStart(to: 2)
+        #expect(Self.item(edit) != before)
+    }
+
     /// A 10 s take with a 4 s voice-over on its 0.5 s, and the start trimmed to 3 s.
     private static func trimmedOffVoiceOver() -> TakeEdit {
         var edit = TakeEdit(sourceDuration: 10, aspect: .portrait)

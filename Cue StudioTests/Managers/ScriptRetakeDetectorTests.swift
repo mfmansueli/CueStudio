@@ -52,6 +52,16 @@ struct ScriptRetakeDetectorTests {
         #expect(plain.allSatisfy { repeated in !tries.contains { $0.span.overlaps(repeated.span) } })
     }
 
+    /// A stage cue isn't said: a line it opens (`[pause]` right after a sentence, as Cue's scripts write them) is still followed,
+    /// and its card shows the words alone (QA hunt 15/12/2026).
+    @Test func aCueBeforeALineStillFindsItsTries() {
+        let script = "We start here today. [pause] Then I said no to it."
+        let words = said("We start here today. Then I said no Then I said no to it.")
+        let tries = ScriptRetakeDetector.suggestions(in: words, script: script)
+        #expect(tries.count == 2)
+        #expect(tries.first?.attempt?.line == "Then I said no to it.")
+    }
+
     @Test func aNameHeardDifferentlyStillOpensTheLine() {
         let script = "Gridley placed a stake in the ground. Then he left."
         let words = said("Gitley placed a stake Gitley placed a stake in the ground. Then he left.")

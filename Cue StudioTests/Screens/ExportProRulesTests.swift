@@ -205,6 +205,26 @@ struct ExportProRulesTests {
         #expect(scenario.used == UsagePolicy.freeExports)
     }
 
+    /// A video that asked for captions and had none to make (no speech) is counted once: the same video again, with none left, goes out
+    /// with no question and nothing counted, as any video already out.
+    @Test func aCountedVideoWithoutSpeechGoesOutAgainWithNoneLeft() async throws {
+        let scenario = makeScenario(used: UsagePolicy.freeExports - 1)
+        defer { scenario.defaults.tearDown() }
+        scenario.editor.captionOutcome = .noSpeech
+        let viewModel = scenario.viewModel
+        viewModel.burnsInCaptions = true
+        await viewModel.save()
+        #expect(scenario.used == UsagePolicy.freeExports)
+        #expect(scenario.takes.take(id: scenario.take.id)?.edit?.captions.isEmpty == true)
+        // "Ready to travel" closed, then the review: its file goes.
+        viewModel.celebration = nil
+        viewModel.leave()
+        await viewModel.save()
+        #expect(!viewModel.showsExportReady)
+        #expect(scenario.exporter.exports.count == 2, "made again: the file had gone")
+        #expect(scenario.used == UsagePolicy.freeExports)
+    }
+
     /// An edit made inside a "Share to universe" queue that already counted is the same export, even with no free exports left.
     @Test func anEditInsideACountedQueueCostsNothingWithNoneLeft() async throws {
         let scenario = makeScenario(used: UsagePolicy.freeExports - 1)
@@ -260,6 +280,26 @@ struct ExportProRulesTests {
         #expect(viewModel.isCounted(started))
         #expect(scenario.exporter.exports.count == 2)
         #expect(scenario.used == UsagePolicy.freeExports)
+    }
+
+    // MARK: - Captions deleted in the editor
+
+    /// Every caption line deleted in the editor (its switch reads off; the edit still says shown, with what was heard): the video goes out
+    /// without captions, nothing is heard again nor written back into the take, and Done knows that very video is out.
+    @Test func captionsDeletedInTheEditorStayOutOfTheVideo() async throws {
+        var deleted = TakeEdit(sourceDuration: 20, aspect: .portrait)
+        deleted.showsCaptions = true
+        deleted.captionTranscript = CaptionTranscript(words: [], languageCode: "en")
+        let scenario = makeScenario(used: UsagePolicy.freeExports - 1, edit: deleted)
+        defer { scenario.defaults.tearDown() }
+        let viewModel = scenario.viewModel
+        #expect(!viewModel.burnsInCaptions)
+        await viewModel.save()
+        #expect(scenario.editor.captionRequests == 0, "nothing heard again")
+        #expect(scenario.exporter.exports.first?.burnsInCaptions == false)
+        #expect(scenario.takes.take(id: scenario.take.id)?.edit?.captions.isEmpty == true, "no lines written back into the take")
+        #expect(scenario.used == UsagePolicy.freeExports)
+        #expect(viewModel.doneExportNote(for: deleted) == nil, "that very video is out")
     }
 
     // MARK: - Done's line

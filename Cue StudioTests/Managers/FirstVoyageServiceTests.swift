@@ -7,9 +7,10 @@ import Foundation
 import Testing
 @testable import Cue_Studio
 
-/// The first voyage's service: who sees it, what it keeps, one tip at a time (the next step's), ✕ for the session, the first draft's
-/// tip once, the steps done counted once (nothing said) and the first share ending it, the tips seen in place not floating again,
-/// hiding and bringing it back, what is measured, and "Delete my Cue data".
+/// The first voyage's service: who sees it, what it keeps, one tip at a time (the next step's), ✕ for the session (Share's hides the
+/// guide), the first draft's tip once, the steps done counted once (nothing said) and the first share ending it, the tips seen in place
+/// not floating again, Share not floating once posting is left for later, hiding and bringing it back, what is measured, and "Delete my
+/// Cue data".
 @MainActor
 @Suite("FirstVoyageService")
 struct FirstVoyageServiceTests {
@@ -18,6 +19,7 @@ struct FirstVoyageServiceTests {
         let library: ScriptLibraryService
         let takes: TakeLibraryService
         let milestones: MilestoneService
+        let shareQueue: ShareQueueService
         let defaults: UserDefaults
     }
 
@@ -31,8 +33,20 @@ struct FirstVoyageServiceTests {
         takeLibrary.load()
         let milestones = MilestoneService(defaults: defaults)
         for _ in 0..<shares { milestones.recordShare(of: UUID()) }
-        let service = FirstVoyageService(library: library, takes: takeLibrary, milestones: milestones, defaults: defaults, isEnabled: isEnabled)
-        return Scenario(service: service, library: library, takes: takeLibrary, milestones: milestones, defaults: defaults)
+        let shareQueue = ShareQueueService(defaults: defaults)
+        let service = FirstVoyageService(
+            library: library, takes: takeLibrary, milestones: milestones, shareQueue: shareQueue, defaults: defaults, isEnabled: isEnabled
+        )
+        return Scenario(service: service, library: library, takes: takeLibrary, milestones: milestones, shareQueue: shareQueue, defaults: defaults)
+    }
+
+    /// A creator one step from the end: a script, its best take, Polish skipped. Share is next.
+    private func makeScenarioAtShare(defaults: UserDefaults? = nil) -> (Scenario, Take) {
+        let script = TestData.script()
+        let take = TestData.take(scriptID: script.id, isBest: true)
+        let scenario = makeScenario(scripts: [script], takes: [take], defaults: defaults)
+        scenario.service.skipPolish(at: .editor)
+        return (scenario, take)
     }
 
     @Test func aNewCreatorGetsTheGuideAndOneWhoSharedBeforeNever() {
@@ -130,6 +144,70 @@ struct FirstVoyageServiceTests {
             #expect(relaunched.progress.current == .share)
             #expect(relaunched.showsTip(for: .share))
         }
+    }
+
+    @Test func closingTheShareTipHidesTheGuideUntilSettingsBringsItBack() {
+        // A creator who isn't posting now had the last step float back every launch, with nothing after it to guide.
+        for place in [VoyageTipPlace.scripts, .share] {
+            let defaults = UserDefaults(suiteName: "voyage-\(UUID().uuidString)")!
+            let (today, take) = makeScenarioAtShare(defaults: defaults)
+            #expect(today.service.floatingStep == .share)
+            today.service.closeTip(.share, at: place)
+            #expect(!today.service.isActive && today.service.floatingStep == nil)
+            #expect(!today.service.showsTip(for: .share), "nor in Share to universe")
+            let relaunched = makeScenario(scripts: today.library.scripts, takes: [take], defaults: defaults).service
+            #expect(relaunched.floatingStep == nil, "it stays away after the app is closed")
+            #expect(relaunched.canBeTurnedOn, "Settings › Personalize offers it again")
+            relaunched.setOn(true)
+            #expect(relaunched.floatingStep == .share)
+        }
+    }
+
+    @Test func theFirstShareEndsAGuideHiddenByTheShareTipsClose() {
+        // ✕ on Share hides the guide; the first video shared must still end it, or Settings › Personalize keeps offering a voyage that is over.
+        let (scenario, take) = makeScenarioAtShare()
+        var events: [VoyageTelemetryEvent] = []
+        scenario.service.report = { events.append($0) }
+        scenario.service.closeTip(.share, at: .share)
+        #expect(!scenario.service.isActive)
+        scenario.milestones.recordShare(of: take.id)
+        scenario.service.noteStepsDone()
+        #expect(scenario.service.marks.stage == .finished)
+        #expect(!scenario.service.canBeTurnedOn, "Settings › Personalize says the voyage is finished")
+        #expect(events.contains(.step(.share, .stepDone)), "the first share is measured")
+    }
+
+    @Test func aHiddenGuideCountsNoStepButTheFirstShare() {
+        let (scenario, _) = makeScenarioAtShare()
+        scenario.service.setOn(false)
+        scenario.service.noteStepsDone()
+        #expect(scenario.service.marks.stage == .hidden, "steps done before the share leave a hidden guide hidden")
+        #expect(scenario.service.marks.announced.isEmpty)
+    }
+
+    @Test func closingAnEarlierTipStillHidesItForTheSessionOnly() {
+        let (scenario, _) = makeScenarioAtShare()
+        scenario.service.closeTip(.practice, at: .page)
+        #expect(scenario.service.isActive, "only the last step's ✕ hides the guide")
+    }
+
+    @Test func postingLeftForLaterDoesNotFloatButStillShowsWhereThePostHappens() {
+        let (scenario, take) = makeScenarioAtShare()
+        scenario.shareQueue.begin(takeID: take.id, operationID: UUID(), title: "Mornings", networks: [.tiktok, .reels])
+        #expect(scenario.service.floatingStep == .share, "a queue still being posted isn't left for later")
+        scenario.shareQueue.postLater(takeID: take.id, network: .tiktok)
+        #expect(scenario.service.floatingStep == nil, "Post later: the queue's card and reminder bring it back")
+        #expect(scenario.service.showsTip(for: .share), "Share to universe still shows it")
+        #expect(scenario.service.isActive && scenario.service.progress.current == .share, "the step is still ahead until a post")
+        scenario.shareQueue.discard(takeID: take.id)
+        #expect(scenario.service.floatingStep == .share, "nothing planned any more: the tip floats again")
+    }
+
+    @Test func leavingTheWholeQueueForLaterStopsTheShareTipToo() {
+        let (scenario, take) = makeScenarioAtShare()
+        scenario.shareQueue.begin(takeID: take.id, operationID: UUID(), title: "Mornings", networks: [.tiktok])
+        scenario.shareQueue.moveRestToLater(takeID: take.id)
+        #expect(scenario.service.floatingStep == nil, "✕ on Continue posting leaves it for later")
     }
 
     @Test func theFirstDraftsTipShowsOnceForACueDraftBeforeTheFirstTake() {

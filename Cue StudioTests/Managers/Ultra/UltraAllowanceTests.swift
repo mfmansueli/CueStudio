@@ -54,6 +54,47 @@ struct UltraAllowanceTests {
         #expect(service.left == 30 && !service.serverIsStale)
     }
 
+    /// Pro's month turned while Cue stayed open: the server's count from last month (none left) no longer says none, and the server is
+    /// asked again before the next script (QA 15/12/2026: Ultra AI stayed "used up" into the new month until iOS closed Cue).
+    @Test func lastMonthsServerCountGivesWayInANewMonth() throws {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let plan = Plan()
+        plan.membership = .paid
+        plan.now = try #require(Self.utc.date(from: DateComponents(year: 2026, month: 11, day: 15, hour: 12)))
+        let service = UltraAllowanceService(defaults: defaults.defaults, membership: { plan.membership }, now: { plan.now })
+        service.server = UltraAllowance(membership: .paid, freeUsed: 3, monthUsed: 30)
+        #expect(service.left == 0 && !service.serverIsStale)
+        plan.now = try #require(Self.utc.date(from: DateComponents(year: 2026, month: 12, day: 15, hour: 12)))
+        #expect(service.serverIsStale)
+        #expect(service.left > 0)
+    }
+
+    /// Pro's month is the server's (`ultraMetering`): the Gregorian calendar month in UTC, whatever the iPhone's calendar or time zone (QA
+    /// 15/12/2026: an iPhone on the Islamic calendar, or hours away from UTC, started this iPhone's month on another day). Half an hour before
+    /// the UTC month turns, an iPhone east of UTC is already in the next month on its own clock (one on UTC can't tell the two apart).
+    @Test func theMonthIsTheServersGregorianMonthInUTC() throws {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let plan = Plan()
+        plan.membership = .paid
+        plan.now = try #require(Self.utc.date(from: DateComponents(year: 2026, month: 11, day: 15, hour: 12)))
+        let service = UltraAllowanceService(defaults: defaults.defaults, membership: { plan.membership }, now: { plan.now })
+        for _ in 0..<4 { service.spend() }
+        #expect(service.left == 29, "the three free ones, then one of the month")
+        let monthStart = try #require(Self.utc.date(from: DateComponents(year: 2026, month: 12, day: 1)))
+        let eastOfUTC = TimeZone.current.secondsFromGMT(for: monthStart) >= 0
+        plan.now = monthStart.addingTimeInterval(eastOfUTC ? -1_800 : 1_800)
+        let stillNovemberInUTC = Self.utc.component(.month, from: plan.now) == 11
+        #expect(service.left == (stillNovemberInUTC ? 29 : 30))
+    }
+
+    private static var utc: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        return calendar
+    }
+
     @Test func theMembershipFollowsTheStore() {
         #expect(UltraAllowance.Membership(tier: .free) == .free)
         #expect(UltraAllowance.Membership(tier: .subscriber) == .paid)

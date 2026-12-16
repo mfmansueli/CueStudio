@@ -3,6 +3,7 @@
 //  Cue StudioTests
 //
 
+import CoreGraphics
 import Foundation
 import Testing
 @testable import Cue_Studio
@@ -53,6 +54,28 @@ struct QuickEditFreezeFrameTests {
         #expect(abs(timeline.segments[2].sourceStart - 4) < 0.001)
         viewModel.undo()
         #expect(viewModel.edit.timeline == before.timeline)
+    }
+
+    /// The frame holds as the clip shows it: turned, mirrored and cropped as the clip is, never as the recording was filmed.
+    @Test func theFrozenFrameKeepsTheClipsRotateMirrorAndCrop() async throws {
+        let editor = FakeTakeEditor()
+        let viewModel = makeViewModel(editor: editor)
+        await viewModel.prepare()
+        viewModel.change { snapshot in
+            var segment = snapshot.timeline.segments[0]
+            segment.quarterTurns = 1
+            segment.isMirrored = true
+            segment.crop = ClipCrop(CGRect(x: 0.1, y: 0.2, width: 0.6, height: 0.5))
+            snapshot.timeline.replaceSegment(segment)
+        }
+        viewModel.player.seek(to: 4)
+        await viewModel.clips.freezeFrame()
+        let timeline = viewModel.edit.timeline
+        #expect(timeline.segments.count == 3)
+        let frozen = timeline.segments[1]
+        #expect(frozen.quarterTurns == 1)
+        #expect(frozen.isMirrored)
+        #expect(frozen.crop == ClipCrop(CGRect(x: 0.1, y: 0.2, width: 0.6, height: 0.5)))
     }
 
     /// The cuts changed while the frame was being made: nothing is added or taken away, and the creator is told.

@@ -233,6 +233,30 @@ final class ShareToUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Posted on TikTok?"].exists(within: 20))
     }
 
+    /// The camera's own review: TikTok left by going into its app (nothing proves the video arrived), "Yes, it's live", then the send-off's
+    /// universe link goes to Profile, never back to the camera for another take.
+    func testTheSendOffsUniverseLinkFromTheCamerasReviewOpensProfile() {
+        let app = recordFirstTake(animations: true)
+        app.buttons["review.shareButton"].tap()
+        let tiktok = app.element("shareFlow.network.tiktok")
+        XCTAssertTrue(tiktok.exists(within: 120))
+        tiktok.waitUntilStill()
+        if !tiktok.isSelected { tiktok.tap() }
+        app.buttons["shareFlow.start"].tap()
+        XCTAssertTrue(waitAllowingPhotos(for: app.buttons["shareFlow.send"]))
+        app.buttons["shareFlow.send"].tap()
+        XCTAssertTrue(app.buttons["debug.share.wentToApp"].exists(within: 20), "The share sheet didn't open")
+        app.buttons["debug.share.wentToApp"].tap()
+        XCTAssertTrue(app.buttons["shareFlow.live"].exists(within: 20))
+        app.buttons["shareFlow.live"].tap()
+        let link = app.element("sendoff.universeLink")
+        XCTAssertTrue(link.exists(within: 20), "the send-off")
+        link.waitUntilStill()
+        link.tap()
+        XCTAssertTrue(app.element("profile.universeLink").waitForHittable(timeout: 15), "Profile, with the universe")
+        XCTAssertFalse(app.buttons["prompter.recordButton"].exists, "the camera came back")
+    }
+
     // MARK: - Continue posting
 
     func testALeftQueueShowsTheCardOnScriptsAndTakesAndTheCrossLeavesItForLater() {

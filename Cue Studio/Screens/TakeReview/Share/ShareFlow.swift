@@ -75,8 +75,9 @@ final class ShareFlow {
 
     var canStart: Bool { !picked.isEmpty && !isStarting }
 
-    /// The explanation's networks: only those left to post. A network already live isn't explained again, nor started with.
-    var explainerNetworks: [ShareDestination] { queue?.items.filter { $0.state != .posted }.map(\.network) ?? [] }
+    /// The explanation's networks: only those left to post. A network already live isn't explained again, nor started with, and one still left
+    /// for later from before waits for its own turn.
+    var explainerNetworks: [ShareDestination] { queue?.items.filter { $0.state == .pending }.map(\.network) ?? [] }
 
     func isPicked(_ network: ShareDestination) -> Bool { picked.contains(network) }
 
@@ -109,7 +110,12 @@ final class ShareFlow {
     /// The networks sheet over "Ready to travel": the one the script is for is already ticked.
     func openPicker(with video: ExportedVideo) {
         self.video = video
-        if picked.isEmpty, let platform = video.take.platform {
+        // Back to a video half posted, the networks still waiting (left for later or paused) come ticked: they are what the creator came for,
+        // and the script's network may already be live.
+        let waiting = queue?.items.filter { $0.state != .posted }.map(\.network).filter(ShareNetworkLine.networks.contains) ?? []
+        if picked.isEmpty, !waiting.isEmpty {
+            picked = waiting
+        } else if picked.isEmpty, let platform = video.take.platform {
             let network = ShareDestination(platform)
             if ShareNetworkLine.networks.contains(network) { picked = [network] }
         }
@@ -123,6 +129,13 @@ final class ShareFlow {
     /// "Share to 3 networks": one export for all of them, then the first one's step (after the explanation, the first times).
     func start() async {
         guard canStart else { return }
+        // Every network picked is already live on this video, and the queue still keeps others for later: nothing would open, so nothing is made
+        // (no second copy in Photos) and Cue says why, instead of "Saved · continue anytime" for a share that never started.
+        if let queue, picked.allSatisfy(queue.posted.contains) {
+            step = nil
+            toast.show(String(localized: "Already shared on the networks you chose"))
+            return
+        }
         isStarting = true
         defer { isStarting = false }
         guard let prepared = await review.prepare(alsoSavingToPhotos: alsoSavesToPhotos, continuing: queue?.operationID) else {
@@ -156,6 +169,10 @@ final class ShareFlow {
         step = .step(current.network)
     }
 
+    /// How Send gets the video to `network`, for its step to say: with the post text as the step has it now, edited or cleared, which is the
+    /// text Send will hand over (`queueCaption`), so the step never describes a route Send won't take.
+    func route(for network: ShareDestination) -> ShareRoute { review.route(for: network, postText: caption) }
+
     /// "Caption copied" and "Copy again". A video with no post text copies nothing: the creator's pasteboard stays as it was.
     func copy() {
         guard !caption.isEmpty else { return }
@@ -179,6 +196,8 @@ final class ShareFlow {
     private func handoffEnded(for network: ShareDestination, result: ShareHandoffResult) -> Bool {
         guard let queue, queue.current?.network == network else { return false }
         if result != .handedOff { handing = nil }
+        // Saved with the queue: if iOS ends Cue while the creator is in the app, Continue asks again rather than offering Send.
+        if result == .handedOff { queues.handOff(takeID: queue.takeID, network: network) }
         Task { @MainActor in
             try? await Task.sleep(for: settle)
             switch result {
@@ -209,6 +228,7 @@ final class ShareFlow {
     /// "Not yet": back to its step, where it can be sent again or left for later.
     func notYet(_ network: ShareDestination) {
         handing = nil
+        queues.handOff(takeID: review.takeID, network: nil)
         step = .step(network)
     }
 
@@ -223,7 +243,8 @@ final class ShareFlow {
     /// once "Ready to travel" closes, on Scripts and Takes, and in the notification a day later).
     func close() {
         handing = nil
-        guard queue != nil else { step = nil; return }
+        guard let queue else { step = nil; return }
+        if queue.handedOff != nil { queues.handOff(takeID: queue.takeID, network: nil) }
         step = nil
         toast.show(String(localized: "Saved · continue anytime"))
     }
@@ -268,8 +289,13 @@ final class ShareFlow {
         await review.render(continuing: queue.operationID)
         guard case .readyToTravel(let rendered)? = review.celebration else { return }
         video = rendered
-        step = .step(target)
         caption = review.postCaption
+        // Its app took the video and the question was never answered (iOS ended Cue meanwhile): the question comes back, not Send.
+        if queue.handedOff == target {
+            step = .confirm(target)
+            return
+        }
+        step = .step(target)
         copy()
     }
 }

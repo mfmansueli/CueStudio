@@ -112,7 +112,8 @@ import Foundation
 /// - `-uiTestNotificationAuth <notDetermined|refuses|authorized|denied|provisional>`: with `-uiTestInMemory`, notifications use an in-memory
 ///   center that answers the permission at once (no system prompt; `notDetermined` by default, which allows when asked).
 /// - `-uiTestNotificationTap <script|cleanUp|share|deletedScript|invalid|duplicate|routine|logbook|universe>`: Cue opens as if launched
-///   from that notification (`DebugNotificationTaps`).
+///   from that notification (`DebugNotificationTaps`). With `-uiTestNotificationTapUnderStar` the tap comes instead once an idea's star
+///   is up and waiting, as when the creator opens a notification during a long script.
 /// - `-uiTestNotificationInvite`: Cue's invitation to allow notifications may show (UI tests leave it out otherwise, like the voice tip).
 /// - `-uiTestFeatureIntro`: a tool may be introduced after a session at the teleprompter (UI tests leave it out otherwise: it would cover
 ///   the screen a test goes back to). An introduction a notification asks for (`-uiTestNotificationTap cleanUp`) comes either way.
@@ -220,6 +221,8 @@ struct LaunchOptions {
     var notificationCenter: NotificationCenterClient?
     /// UI tests: Cue opens as if launched from this notification (`-uiTestNotificationTap`).
     var notificationTap: String?
+    /// UI tests: that tap comes once an idea's star waits, not at launch (`-uiTestNotificationTapUnderStar`).
+    var notificationTapUnderStar = false
     /// Cue's invitation to allow notifications; UI tests leave it out unless `-uiTestNotificationInvite`.
     var notificationInvites = true
     /// A tool's introduction after a session at the teleprompter; UI tests leave it out unless `-uiTestFeatureIntro`.
@@ -488,6 +491,7 @@ struct LaunchOptions {
             options.notificationCenter = InMemoryNotificationCenter(start: notificationStart ?? .notDetermined)
             options.notificationInvites = arguments.contains("-uiTestNotificationInvite")
             options.sessionIntros = arguments.contains("-uiTestFeatureIntro")
+            options.notificationTapUnderStar = arguments.contains("-uiTestNotificationTapUnderStar")
             options.notificationTap = arguments.firstIndex(of: "-uiTestNotificationTap").flatMap { index in
                 arguments.indices.contains(index + 1) ? arguments[index + 1] : nil
             }
@@ -554,7 +558,19 @@ struct LaunchOptions {
             takes[index].aspect = analysis.width > analysis.height ? .landscape : .portrait
         }
         takes[index].edit = nil
-        if arguments.contains("-uiTestRealTakeUnscripted") {
+        // Its own record in the library next to it (read only, never saved back): its length, shape and the script it was
+        // recorded with. Without it the take kept the English sample's script, and its captions came out of that script, not
+        // of what was said; with no record, it plays as recorded without one.
+        let library = original.deletingLastPathComponent().appending(path: "takes.json")
+        let record = (try? Data(contentsOf: library))
+            .flatMap { try? JSONDecoder.library.decode(LossyList<Take>.self, from: $0) }?
+            .elements.first { $0.fileName == original.lastPathComponent }
+        if let record {
+            takes[index].duration = record.duration
+            takes[index].aspect = record.aspect
+        }
+        takes[index].scriptReference = record?.scriptReference
+        if record?.scriptReference == nil || arguments.contains("-uiTestRealTakeUnscripted") {
             // No script of its own and none that matches it: `captionScript` is nil, as for a take recorded without one.
             takes[index].scriptReference = nil
             takes[index].scriptVersion = nil

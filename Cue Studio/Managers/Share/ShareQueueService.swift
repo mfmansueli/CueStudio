@@ -41,17 +41,25 @@ final class ShareQueueService {
     /// The queue the "Continue posting" card talks about: the oldest one that still has a network to post.
     var pending: ShareQueue? { queues.first(where: \.hasPending) }
 
+    /// The review's Continue posting card: this video's own queue, when it has a network to post, even with an older video's queue paused
+    /// before it (`pending`, the oldest, is the one Scripts and Takes talk about).
+    func pending(forTake takeID: UUID) -> ShareQueue? { queue(forTake: takeID).flatMap { $0.hasPending ? $0 : nil } }
+
     /// The networks of this take left for later ("POST TO LINKEDIN LATER").
     func later(forTake takeID: UUID) -> [ShareQueueItem] { queue(forTake: takeID)?.later ?? [] }
 
     // MARK: - Changing
 
     /// A queue for a video, on its newest export. One left for it before goes on rather than starting over: the networks already posted
-    /// stay posted (B9: "Edit first" on the second network, then Share, never offers the first one again). Nothing left to post, no queue.
+    /// stay posted (B9: "Edit first" on the second network, then Share, never offers the first one again), and the ones left for later and not
+    /// picked again still wait. Nothing left to post, no queue.
     @discardableResult
     func begin(takeID: UUID, operationID: UUID, title: String, networks: [ShareDestination]) -> ShareQueue {
         var queue = ShareQueue(takeID: takeID, operationID: operationID, title: title, networks: networks, updatedAt: now())
-        if let left = self.queue(forTake: takeID) { queue.keepPosted(from: left) }
+        if let left = self.queue(forTake: takeID) {
+            queue.keepPosted(from: left)
+            queue.keepLater(from: left)
+        }
         queues.removeAll { $0.takeID == takeID }
         if !queue.isDone { queues.append(queue) }
         save()
@@ -59,6 +67,8 @@ final class ShareQueueService {
     }
 
     func markPosted(takeID: UUID, network: ShareDestination) { change(takeID) { $0.markPosted(network) } }
+
+    func handOff(takeID: UUID, network: ShareDestination?) { change(takeID) { $0.handOff(network) } }
 
     func postLater(takeID: UUID, network: ShareDestination) { change(takeID) { $0.postLater(network) } }
 

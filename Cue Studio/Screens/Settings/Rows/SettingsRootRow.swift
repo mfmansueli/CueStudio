@@ -71,12 +71,12 @@ struct SettingsRootRow: View {
             }
             .buttonStyle(.plain)
         case .redeemCode:
-            // Apple's sheet for an offer code; a code that unlocks Pro comes back through the store's updates, like a purchase.
+            // Apple's sheet for an offer code; the code's transaction comes back to the store (`redeemed`), like a purchase.
             Button { redeemsCode = true } label: {
                 SettingsIconLabel(icon: .redeem, title: entry.title, titleColor: Palette.accText)
             }
             .buttonStyle(.plain)
-            .offerCodeRedemption(options: [], isPresented: $redeemsCode) { _ in }
+            .offerCodeRedemption(options: [], isPresented: $redeemsCode) { result in Task { await store.redeemed(result) } }
         case .contactSupport:
             // An email to Appolium Labs (App Review Guideline 1.2); no mail app copies the address.
             Button { SupportMailOpener.open(SupportMail.contact(), with: openURL, toast: toast) } label: {

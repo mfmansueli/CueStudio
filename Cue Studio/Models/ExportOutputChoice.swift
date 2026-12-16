@@ -13,9 +13,13 @@ nonisolated struct ExportOutputChoice: Equatable, Sendable {
     var burnsInCaptions: Bool
     var captionDisplay: CaptionDisplay
 
-    /// The editor's own: the edit's captions shown or hidden, in its caption language. A never-edited take has none.
+    /// The editor's own: the edit's captions shown or hidden, in its caption language. A never-edited take has none, and neither has an
+    /// edit whose lines were all deleted (Delete all, or each line's Delete, leaves it "shown" with no lines, its switch reading off):
+    /// burning that in would hear the take again and put back the very captions the creator deleted. Captions picked in Export options
+    /// for such a video are still made at export (`pickedOutput`).
     static func editorDefault(of edit: TakeEdit?) -> ExportOutputChoice {
-        ExportOutputChoice(burnsInCaptions: edit?.showsCaptions ?? false, captionDisplay: edit?.captionDisplay ?? .original)
+        let shows = (edit?.showsCaptions ?? false) && !(edit?.captions.isEmpty ?? true)
+        return ExportOutputChoice(burnsInCaptions: shows, captionDisplay: edit?.captionDisplay ?? .original)
     }
 
     /// How this choice differs from what the editor shows, for the line that says so; nil when it is the editor's.

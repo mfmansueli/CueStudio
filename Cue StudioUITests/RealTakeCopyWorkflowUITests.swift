@@ -54,6 +54,9 @@ final class RealTakeCopyWorkflowUITests: XCTestCase {
         XCTAssertTrue(line.exists(within: 120), "No caption line from the real voice in 2 minutes")
         let heard = line.label
         print("CREATOR STEP real-take-copy · first line: \(heard)")
+        // "start → end, length, words": words heard from the take's voice, never an empty line from a script it didn't read.
+        let words = heard.components(separatedBy: ", ").dropFirst(2).joined(separator: ", ")
+        XCTAssertNotNil(words.rangeOfCharacter(from: .letters), "The first caption line has no words")
         EditorApp.capture(app, "real-take-captions")
         closePanel(app)
 

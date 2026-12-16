@@ -8,7 +8,7 @@ import Foundation
 /// Ultra AI's allowance as the creator sees it: the free scripts, those invites earned on Pro, and Pro's monthly ones. This iPhone keeps its own
 /// count in UserDefaults (a reinstall clears it, anyone can edit it): **not a protection of credits**. Cue's server keeps the real one
 /// (`ultraMetering`, DESIGN_PROJECT §57) and refuses past it; while the server enforces it, its answer (`server`) is what shows. A script is
-/// counted once it is written (polished); a failed or stopped one isn't. Pro's month is the calendar month (UTC on the server).
+/// counted once it is written (polished); a failed or stopped one isn't. Pro's month is the server's: the Gregorian month in UTC.
 @MainActor
 @Observable
 final class UltraAllowanceService {
@@ -23,7 +23,11 @@ final class UltraAllowanceService {
     /// Scripts the creator's invites earned on Pro (`ReferralService`).
     var bonusScripts = 0
     /// Cue's server's count, while it enforces one (`UltraScriptService.refreshAllowance`); nil shows this iPhone's.
-    var server: UltraAllowance?
+    var server: UltraAllowance? {
+        didSet { serverMonth = Self.monthID(now()) }
+    }
+    /// The month the server counted `server` in: in a new one its "none left" no longer holds.
+    @ObservationIgnored private var serverMonth = ""
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let membership: @MainActor () -> UltraAllowance.Membership
     @ObservationIgnored private let now: () -> Date
@@ -45,9 +49,9 @@ final class UltraAllowanceService {
         return server
     }
 
-    /// The server last counted for another plan than the creator's now.
+    /// The server last counted for another plan than the creator's now, or in a month gone by (Cue kept in memory as the month turned).
     var serverIsStale: Bool {
-        server.map { $0.membership != membership() } ?? false
+        server.map { $0.membership != membership() || serverMonth != Self.monthID(now()) } ?? false
     }
 
     private var local: UltraAllowance {
@@ -86,8 +90,12 @@ final class UltraAllowanceService {
         defaults.set(freeUsed, forKey: Self.freeUsedKey)
     }
 
+    /// The server's month (`monthKey` in `ultraMetering`): the Gregorian calendar month in UTC, whatever calendar and time zone the iPhone
+    /// uses (one on the Islamic calendar, or hours from UTC, would start Pro's month on another day than the server).
     private static func monthID(_ date: Date) -> String {
-        let parts = Calendar.current.dateComponents([.year, .month], from: date)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let parts = calendar.dateComponents([.year, .month], from: date)
         return "\(parts.year ?? 0)-\(parts.month ?? 0)"
     }
 }

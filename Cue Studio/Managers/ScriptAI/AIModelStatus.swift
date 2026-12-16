@@ -29,7 +29,7 @@ nonisolated extension AIModelStatus {
         case .turnedOff:
             String(localized: "Requires Apple Intelligence. Turn it on in Settings to use AI tools.")
         case .preparing:
-            String(localized: "Apple Intelligence is still getting ready. Try again in a few minutes.")
+            String(localized: "Apple Intelligence is still getting ready. If it takes long, set Siri to your iPhone’s language in Settings.")
         }
     }
 }

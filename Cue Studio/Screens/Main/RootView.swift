@@ -24,6 +24,11 @@ struct RootView: View {
                 // Under the first flight's night VoiceOver would still find the tabs and their screens: out of its reach until the
                 // flight is told or skipped.
                 .accessibilityHidden(services.onboarding.isActive)
+                // An idea's star holds taps and Siri too: a page taken from under it would stop its script and leave the star waiting.
+                .onChange(of: services.ideaTransition.isActive) {
+                    handleNotificationTaps()
+                    handleIntent()
+                }
             // The first flight, over the whole app, until it is told or skipped.
             if services.onboarding.isActive {
                 OnboardingView(services: services)
@@ -38,8 +43,7 @@ struct RootView: View {
             // On an iPad the tab bar is at the top: the toast comes in below it.
             .toastHost(belowTopTabs: true)
             .measuresWindow()
-            // The menu bar's app commands (`CueCommands`), once the first flight is over.
-            .focusedSceneValue(services.onboarding.isActive ? nil : services.presentation)
+            .focusedSceneValue(commandsPresentation)
             .environment(services)
             .environment(\.locale, languages.interfaceLocale)
             // Dark only: the night is the identity.
@@ -123,6 +127,12 @@ struct RootView: View {
             }
     }
 
+    /// The menu bar's app commands (`CueCommands`), once the first flight is over and while no idea's star is up (a tab key would take the
+    /// page from under it).
+    private var commandsPresentation: PresentationService? {
+        services.onboarding.isActive || services.ideaTransition.isActive ? nil : services.presentation
+    }
+
     @ViewBuilder
     private var content: some View {
         #if DEBUG
@@ -145,16 +155,16 @@ struct RootView: View {
     }
     #endif
 
-    /// The first flight, the camera, the editor or the remote hold a tap back until they close; then it opens what it names (checked
-    /// again by `NotificationNavigator`), or the tool's introduction first.
     /// Scripts or takes are only in memory: the creator hears it while there is still time to free space.
     private func warnUnsavedWork() {
         services.toast.show(String(localized: "Couldn't save your work · Free up space on this iPhone"), kind: .problem)
     }
 
+    /// The first flight, an idea's star, the camera, the editor or the remote hold a tap back until they close; then it opens what it names
+    /// (checked again by `NotificationNavigator`), or the tool's introduction first.
     private func handleNotificationTaps() {
         let presentation = services.presentation
-        guard !services.onboarding.isActive, presentation.prompter == nil, !presentation.showsRemoteController,
+        guard !services.onboarding.isActive, !services.ideaTransition.isActive, presentation.prompter == nil, !presentation.showsRemoteController,
               let interaction = NotificationRouter.shared.take() else { return }
         Task {
             if let opening = await services.notifications.open(interaction) {
@@ -169,8 +179,6 @@ struct RootView: View {
         }
     }
 
-    /// A Siri shortcut waits like a notification tap: the first flight, the camera (a take being recorded would end) and the remote keep it
-    /// until they close.
     /// A pairing link waits, like Siri and notifications, until the onboarding and the prompter (a recording) have closed, so it never
     /// shuts the camera; this device's own code (it is the teleprompter showing it) is ignored instead of dropping its own link.
     private func handleRemoteLink() {
@@ -192,9 +200,11 @@ struct RootView: View {
         presentation.present(.importScript)
     }
 
+    /// A Siri shortcut waits like a notification tap: the first flight, an idea's star, the camera (a take being recorded would end) and the
+    /// remote keep it until they close.
     private func handleIntent() {
         let presentation = services.presentation
-        guard !services.onboarding.isActive, presentation.prompter == nil, !presentation.showsRemoteController,
+        guard !services.onboarding.isActive, !services.ideaTransition.isActive, presentation.prompter == nil, !presentation.showsRemoteController,
               let route = IntentRouter.shared.take() else { return }
         switch route {
         case .record(let id):

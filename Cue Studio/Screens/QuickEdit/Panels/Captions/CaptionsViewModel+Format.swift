@@ -66,6 +66,16 @@ extension CaptionsViewModel {
         snapshot.captionTranslations = snapshot.captionTranslations.map { pointing($0, at: blocks) }
     }
 
+    /// After a change of the room the lines are drawn in (the frame's shape, Format's Reset), the lines of a format are cut again,
+    /// in the same undo step: blocks cut on a wide frame take more lines on a narrow one, and nothing shrinks to fit. Lines from
+    /// before formats (no format) stay as they were made.
+    static func recut(_ edit: inout TakeEdit) {
+        guard let settings = edit.captionCollection, let format = settings.format, !edit.captions.isEmpty else { return }
+        let blocks = blocked(edit.captions, format: format, settings: settings, aspect: edit.aspect)
+        edit.captions = blocks
+        edit.captionTranslations = pointing(edit.captionTranslations, at: blocks)
+    }
+
     /// The two draw their lines in the same type, at the same size, in the same room: what a line fits in.
     private static func typeMatches(_ a: CaptionSettings, _ b: CaptionSettings) -> Bool {
         a.sizeScale == b.sizeScale && a.customLook == b.customLook && a.format == b.format && a.spec.measuresLike(b.spec)

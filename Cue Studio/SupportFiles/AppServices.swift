@@ -138,12 +138,12 @@ struct AppServices {
         personalization = PersonalizationService(defaults: options.defaults)
         onboarding = OnboardingService(defaults: options.defaults, isEnabled: options.showsOnboarding, startStep: options.onboardingStep)
         milestones = MilestoneService(defaults: options.defaults)
+        shareQueue = ShareQueueService(defaults: options.defaults)
         voyage = FirstVoyageService(
-            library: library, takes: takes, milestones: milestones, defaults: options.defaults,
+            library: library, takes: takes, milestones: milestones, shareQueue: shareQueue, defaults: options.defaults,
             isEnabled: !options.isInMemory || options.showsVoyage
         )
         guidance = GuidanceGate()
-        shareQueue = ShareQueueService(defaults: options.defaults)
         defaults = options.defaults
         let iconSwitcher: any AppIconSwitching = options.isInMemory ? InMemoryAppIcon() : SystemAppIcon()
         appIcon = AppIconService(switcher: iconSwitcher)
@@ -170,7 +170,7 @@ struct AppServices {
         store = StoreManager()
         ledger = ExportLedgerService(store: options.exportLedger, quota: quota)
         presentation = PresentationService()
-        toast = ToastService()
+        toast = Self.makeToast(welcomingProFrom: store)
         panelNotes = PanelNoteMemory(defaults: options.defaults)
         let realCamera = CameraManager()
         camera = realCamera
@@ -373,10 +373,10 @@ struct AppServices {
         }
         // A take a past session never filed (Cue stopped mid-take, or the library couldn't take it in) comes back (`TakeRecovery`); then,
         // well after launch, the take videos nothing names go once their week is up, and deletions iOS cut short finish (`TakeOrphanSweep`).
-        Task { [takes, preferences, library, defaults] in
+        Task { [takes, preferences, library, defaults, toast] in
             try? await Task.sleep(for: .seconds(3))
             await TakeRecovery.recover(
-                into: takes, camera: preferences.camera, launchedAt: launchedAt, script: { library.script(id: $0) }
+                into: takes, camera: preferences.camera, launchedAt: launchedAt, script: { library.script(id: $0) }, toast: toast
             )
             try? await Task.sleep(for: .seconds(12))
             await TakeOrphanSweep.sweep(takes: takes, pending: PendingTakeDeletions(defaults: defaults))
@@ -384,13 +384,22 @@ struct AppServices {
     }
 
     /// What a notification opens is checked against the app's own objects; and a tap that launched Cue (or a UI test's) waits for the UI.
-    func connectNotifications(tap scenario: String?) {
+    func connectNotifications(tap scenario: String?, underStar: Bool = false) {
         let services = self
         notifications.isAlive = { NotificationNavigator(services: services).exists($0) }
         NotificationRouter.shared.foreground = { [notifications] payload, _ in notifications.foregroundPresentation(for: payload) }
         #if DEBUG
         if let scenario {
-            for interaction in DebugNotificationTaps.interactions(for: scenario, services: self) { NotificationRouter.shared.receive(interaction) }
+            let taps = DebugNotificationTaps.interactions(for: scenario, services: self)
+            guard underStar else {
+                for interaction in taps { NotificationRouter.shared.receive(interaction) }
+                return
+            }
+            // The tap comes while an idea's star waits for its script, as when the creator opens a notification during a long one.
+            Task { [ideaTransition] in
+                while ideaTransition.phase != .waiting { try? await Task.sleep(for: .milliseconds(100)) }
+                for interaction in taps { NotificationRouter.shared.receive(interaction) }
+            }
         }
         #endif
     }
@@ -442,6 +451,14 @@ extension AppServices {
         reviewPrompt.report = { [privacy] in
             if privacy.helpsImproveCue { TelemetryManager.record(ReferralTelemetryEvent(step: .reviewAsked)) }
         }
+    }
+
+    /// The toasts, with the paywall's own welcome for Pro that started outside it (a code redeemed in Settings, Family Sharing, a purchase
+    /// finishing in the background: `StoreManager.proArrived`).
+    private static func makeToast(welcomingProFrom store: StoreManager) -> ToastService {
+        let toast = ToastService()
+        store.proArrived = { [toast] in toast.show(PaywallCopy.welcome(for: .profile)) }
+        return toast
     }
 
     /// What the export ledger tells the rest of Cue.

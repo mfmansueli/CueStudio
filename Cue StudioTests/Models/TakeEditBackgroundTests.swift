@@ -48,4 +48,23 @@ struct TakeEditBackgroundTests {
         let decoded = try JSONDecoder().decode(TakeEdit.self, from: JSONEncoder().encode(edit))
         #expect(decoded.background(for: nil) == effect)
     }
+
+    /// A reversed clip is its recording played backwards: it shows that recording's background (so Reset and Copy look find it
+    /// too), until it is given one of its own.
+    @Test func aReversedClipShowsItsRecordingsBackground() {
+        var edit = TakeEdit(sourceDuration: 30, aspect: .portrait)
+        var reversed = ClipSource(fileName: "reversed.mov", duration: 4, title: "Reversed")
+        reversed.reversal = ClipReversal(sourceID: nil, span: TimeSpan(start: 2, end: 6))
+        edit.sources.append(reversed)
+        var blur = BackgroundEffect()
+        blur.style = .blur
+        edit.setBackground(blur, for: nil)
+        #expect(edit.background(for: reversed.id)?.style == .blur)
+        #expect(edit.backgroundSettings(of: reversed.id).style == .blur)
+        var color = BackgroundEffect()
+        color.style = .color
+        edit.setBackground(color, for: reversed.id)
+        #expect(edit.background(for: reversed.id)?.style == .color)
+        #expect(edit.background(for: nil)?.style == .blur)
+    }
 }

@@ -23,8 +23,11 @@ extension LookViewModel {
         let take = session.take
         let recorded = take.aspect
         changeEdit { edit in
+            let before = edit.aspect
             edit.aspect = recorded
             edit.captionCollection?.safeMargins = CaptionSafeArea.margins(for: take, aspect: recorded, pick: edit.safeGuide)
+            // The captions cut for the shape the video had are cut again for the recording's (`setAspect`).
+            if edit.aspect != before { CaptionsViewModel.recut(&edit) }
             edit.cropOffset = 0
             edit.cropFit = .fill
             edit.faceFollow = nil

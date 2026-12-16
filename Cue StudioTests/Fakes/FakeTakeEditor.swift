@@ -100,6 +100,13 @@ final class FakeTakeEditor: TakeEditing {
     private(set) var cleanUpLanguages: [URL: SpeechLanguageRequest] = [:]
     /// What the silence level heard in a recording, when a test says (a noisy room, D16); the others are heard clearly: `silences`.
     var pauseDetections: [URL: PauseDetection] = [:]
+    /// How long Clean Up listens, so a test can stop it halfway.
+    var cleanUpDelay: Duration?
+    /// Stopped halfway, Clean Up throws `CancellationError`; otherwise it hands back what it had heard by then, the pauses without
+    /// the words, as the real service did before it rethrew the stop (QA hunt 15/12/2026).
+    var cleanUpStopThrows = false
+    /// Clean Up listens until the test sends a value (or finishes) here, so a test knows it's still listening.
+    var cleanUpHold: AsyncStream<Void>?
 
     func cleanUpFindings(forVideoAt url: URL, language: SpeechLanguageRequest, script: String) async throws -> CleanUpFindings {
         guard !cleanUpFails, url != cleanUpFailsFor else { throw EditSourceError.noDuration }
@@ -107,6 +114,19 @@ final class FakeTakeEditor: TakeEditing {
         cleanUpLanguage = language
         cleanUpScripts[url] = script
         cleanUpLanguages[url] = language
+        if let cleanUpHold {
+            for await _ in cleanUpHold { break }
+        }
+        if let cleanUpDelay {
+            do {
+                try await Task.sleep(for: cleanUpDelay)
+            } catch {
+                if cleanUpStopThrows { throw error }
+                return CleanUpFindings(
+                    suggestions: CleanUpAnalyzer.suggestions(silences: silences, transcript: nil, script: script), hearing: CleanUpHearing(wordsLanguage: nil)
+                )
+            }
+        }
         guard let detection = pauseDetections[url] else {
             return CleanUpFindings(
                 suggestions: CleanUpAnalyzer.suggestions(silences: silences, transcript: transcript, script: script),

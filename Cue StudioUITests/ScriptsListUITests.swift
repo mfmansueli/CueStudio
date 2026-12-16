@@ -65,9 +65,28 @@ final class ScriptsListUITests: XCTestCase {
         XCTAssertTrue(draft.exists(within: 5), "the whole list is back")
         XCTAssertTrue(dock.exists)
 
-        // Without words, the field goes with the keyboard (a scroll sends the keyboard away).
-        app.swipeDown()
+        // Without words, the field goes with the keyboard. The keyboard's Search key sends it away: a swipe at the top of the list closed the
+        // field on an iPhone but not on the iOS 27.0 simulator, so the test closes the keyboard the way that works on both, and says which went.
+        field.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.isGone(within: 5), "the keyboard stayed")
         XCTAssertTrue(field.isGone(within: 5), "the empty search stayed after the keyboard went")
+    }
+
+    /// The magnifier brings back a search scrolled out of sight with its words, with the keyboard, from anywhere in the list.
+    func testTheMagnifierBringsBackASearchScrolledAway() {
+        // Larger text, so a few results are enough to scroll the field away.
+        let app = CueApp.launch(seeded: true, contentSize: "UICTContentSizeCategoryXXXL")
+        let field = app.openScriptsSearch()
+        field.typeText("e")
+        XCTAssertTrue(app.staticTexts["Cold showers: one month in"].exists(within: 5))
+        for _ in 0..<3 where field.exists && field.isHittable { app.swipeUp() }
+        XCTAssertFalse(field.exists && field.isHittable, "the field is still in sight: the test proves nothing")
+
+        app.navigationBars.buttons["scripts.searchButton"].tap()
+        XCTAssertTrue(field.exists(within: 5), "the magnifier didn't bring the field back")
+        XCTAssertTrue(field.isHittable, "the field is out of sight")
+        XCTAssertTrue(app.keyboards.firstMatch.exists(within: 5), "the field came back without the keyboard")
+        XCTAssertEqual(field.value as? String, "e", "the words stay")
     }
 
     func testWithoutAppleIntelligenceTheCardSaysWriteItAndOpensADraft() throws {

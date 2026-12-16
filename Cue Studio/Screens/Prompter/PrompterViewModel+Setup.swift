@@ -141,6 +141,12 @@ extension PrompterViewModel {
             remote.publish(remoteStatus)
             return
         }
+        // A take counting down: play and pause leave it to the red button, as the Apple Watch does (the creator walking to their spot
+        // presses the pedal to start the text, which starts with the take anyway). Studio's countdown only plays the text: play cancels it.
+        if countdown != nil, mode == .selfie, Self.playsOrPauses(command) {
+            remote.publish(remoteStatus)
+            return
+        }
         switch command {
         case .togglePlay: togglePlay()
         case .play: play()
@@ -153,6 +159,13 @@ extension PrompterViewModel {
         case .record, .stop: break
         }
         publishRemoteStatus()
+    }
+
+    private static func playsOrPauses(_ command: RemoteCommand) -> Bool {
+        switch command {
+        case .togglePlay, .play, .pause: true
+        default: false
+        }
     }
 
     /// What the remote shows: the script being read (none while a take is reviewed), and whether it can record, the take's number and
@@ -209,8 +222,11 @@ extension PrompterViewModel {
         toast.show(String(localized: "Using the \(used.name) mic, not \(headset.name)"), action: undo)
     }
 
-    /// Records and listens with `input` for this take, as if picked in the mic pill's list (`MicrophoneList`).
+    /// Records and listens with `input` for this take, as if picked in the mic pill's list (`MicrophoneList`). The notice's Undo stays a
+    /// few seconds, so it can still be tapped once a take started (Record with no countdown): then it changes nothing, as the mic pill
+    /// can't either, or the take's sound would switch to the headset partway through.
     private func useMicrophone(_ input: MicrophoneOption) {
+        guard canChangeAudioInput else { return }
         var camera = session.camera
         camera.microphoneID = input.id
         camera.microphoneName = input.name

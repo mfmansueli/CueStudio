@@ -236,6 +236,17 @@ struct ShareFlowTests {
 
     // MARK: - A network's turn
 
+    /// The review opened again after Cue was relaunched: the queues read back from what was saved, and a new flow over them.
+    private func relaunch(_ scenario: Scenario) -> ShareFlow {
+        let flow = ShareFlow(
+            review: scenario.review, queues: ShareQueueService(defaults: scenario.defaults.defaults), milestones: scenario.milestones,
+            library: ScriptLibraryService(repository: FakeScriptRepository(scripts: [])), defaults: scenario.defaults.defaults, toast: scenario.toast
+        )
+        flow.settle = .zero
+        flow.copies = { _ in }
+        return flow
+    }
+
     private func startedWithThree(_ scenario: Scenario) async throws {
         scenario.flow.openPicker(with: try #require(await rendered(scenario)))
         scenario.flow.toggle(.reels)
@@ -492,6 +503,82 @@ struct ShareFlowTests {
         #expect(scenario.finished.networks == nil)
         #expect(scenario.toast.message == "Saved · continue anytime")
         #expect(scenario.milestones.shares == 0)
+    }
+
+    /// Share again with only the network already live: nothing is made or opened, the network left for later still waits, and Cue says why.
+    @Test func sharingAgainOnlyWhereItIsLiveKeepsWhatWaitsAndSaysSo() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        scenario.flow.openPicker(with: try #require(await rendered(scenario)))
+        scenario.flow.toggle(.reels)
+        scenario.flow.alsoSavesToPhotos = true
+        await scenario.flow.start()
+        scenario.flow.finishExplainer()
+        scenario.flow.confirmLive(.tiktok)
+        scenario.flow.postLater(.reels)
+        scenario.finished.networks = nil
+        let saved = scenario.photos.savedURLs.count
+
+        scenario.flow.openPicker(with: try #require(await rendered(scenario)))
+        scenario.flow.toggle(.reels)
+        #expect(scenario.flow.picked == [.tiktok])
+        await scenario.flow.start()
+        #expect(scenario.queues.later(forTake: scenario.take.id).map(\.network) == [.reels])
+        #expect(scenario.flow.step == nil && scenario.finished.networks == nil)
+        #expect(scenario.toast.message == "Already shared on the networks you chose")
+        #expect(scenario.photos.savedURLs.count == saved, "no second copy in Photos")
+    }
+
+    /// The step says the route Send will take with the post text as it stands in the step: text typed there sends Reels by the share sheet.
+    @Test func aNetworksStepFollowsThePostTextAsEdited() async throws {
+        let scenario = makeScenario(platform: .reels)
+        defer { scenario.defaults.tearDown() }
+        scenario.flow.openPicker(with: try #require(await rendered(scenario)))
+        scenario.flow.alsoSavesToPhotos = false
+        await scenario.flow.start()
+        #expect(scenario.flow.step == .step(.reels))
+        scenario.flow.caption = "Three habits, one morning."
+        _ = scenario.flow.route(for: .reels)
+        #expect(scenario.sharing.postText[.reels] == true)
+        scenario.flow.caption = ""
+        _ = scenario.flow.route(for: .reels)
+        #expect(scenario.sharing.postText[.reels] == false)
+    }
+
+    /// iOS ended Cue while the creator was posting in TikTok: back in Cue, Continue asks "Posted on TikTok?" rather than offering Send again,
+    /// and only once it is answered does the step come back.
+    @Test func aHandOffSurvivesARelaunch() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        try await startedWithThree(scenario)
+        await scenario.flow.send(to: .tiktok)
+        let operation = try #require(scenario.queues.queue(forTake: scenario.take.id)?.operationID)
+        let share = ActivityShare(operationID: operation, url: URL(filePath: "/tmp/x.mov"), destination: .tiktok)
+        scenario.review.activityFinished(.completed(activityType: "com.zhiliaoapp.musically.share"), for: share)
+        await Wait.until { scenario.flow.step == .confirm(.tiktok) }
+
+        let relaunched = relaunch(scenario)
+        await relaunched.resume()
+        #expect(relaunched.step == .confirm(.tiktok))
+        relaunched.notYet(.tiktok)
+        #expect(relaunched.step == .step(.tiktok))
+        let again = relaunch(scenario)
+        await again.resume()
+        #expect(again.step == .step(.tiktok), "answered: Send again")
+    }
+
+    /// Back to a video half posted: the networks open with the ones still waiting ticked (left for later, or paused), not the script's
+    /// network that is already live.
+    @Test func theNetworksOpenWithTheOnesStillWaitingTicked() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        try await startedWithThree(scenario)
+        scenario.flow.confirmLive(.tiktok)
+        scenario.flow.postLater(.reels)
+        scenario.flow.close()
+        let reopened = relaunch(scenario)
+        reopened.openPicker(with: try #require(await rendered(scenario)))
+        #expect(reopened.picked == [.reels, .linkedin])
     }
 
     /// ✕ on a step pauses: the network stays next, so the Continue posting card (it needs one pending) brings the queue back.

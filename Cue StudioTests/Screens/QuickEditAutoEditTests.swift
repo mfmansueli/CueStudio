@@ -123,6 +123,74 @@ struct QuickEditAutoEditTests {
         #expect(viewModel.document.history.past.count == steps)
     }
 
+    /// Cancel while it listens to the speech: the take isn't kept as heard with its pauses alone (its words would never be listened
+    /// for again: no ums, no line said twice), and the next listen hears them (QA hunt 15/12/2026). Whether the listening hands
+    /// back what it had or throws the stop, Clean up isn't left listening forever either.
+    @Test(arguments: [false, true])
+    func cancelWhileItListensLeavesTheTakeToBeHeardAgain(stopThrows: Bool) async throws {
+        let english = TakeTranscript(words: [TimedWord(text: "Hello", start: 1, end: 1.3)], languageCode: "en")
+        let scenario = await makeScenario(transcript: english)
+        let viewModel = scenario.viewModel
+        // Long enough never to end on its own, even on a busy run: Cancel ends it.
+        scenario.editor.cleanUpDelay = .seconds(120)
+        scenario.editor.cleanUpStopThrows = stopThrows
+        viewModel.openAutoEdit()
+        viewModel.runAutoEdit()
+        await Wait.until { !scenario.editor.cleanUpVideos.isEmpty }
+        #expect(viewModel.autoEdit?.phase == .working(.listening))
+        viewModel.cancelAutoEdit()
+        await Wait.until { viewModel.clips.analysis != .running }
+        #expect(viewModel.clips.analysis == .idle)
+        #expect(!viewModel.edit.cleanUpAnalyzed)
+        #expect(viewModel.edit.cleanUpHearing == nil)
+        #expect(viewModel.edit.suggestions.isEmpty)
+        scenario.editor.cleanUpDelay = nil
+        await viewModel.clips.analyzeIfNeeded()
+        #expect(viewModel.clips.analysis == .done)
+        #expect(viewModel.edit.cleanUpHearing?.wordsLanguage == "en")
+    }
+
+    /// Clean up opened and left goes on listening: Auto edit waits for it rather than finding nothing to cut (QA hunt 15/12/2026).
+    @Test func itWaitsForCleanUpAlreadyListening() async throws {
+        let scenario = await makeScenario()
+        let viewModel = scenario.viewModel
+        let mine = CaptionCue(text: "my own line", start: 1, end: 3, origin: .manual)
+        viewModel.changeEdit { $0.captions = [mine] }
+        let (hold, release) = AsyncStream<Void>.makeStream()
+        scenario.editor.cleanUpHold = hold
+        viewModel.panel = .pauses
+        await Wait.until { viewModel.clips.analysis == .running }
+        viewModel.panel = nil
+        viewModel.openAutoEdit()
+        #expect(viewModel.autoEdit?.steps == [.speech])
+        viewModel.runAutoEdit()
+        await Wait.until { viewModel.autoEdit?.phase == .working(.listening) || viewModel.autoEdit?.phase == .done }
+        // Still listening: Auto edit waits for Clean up rather than going on without it.
+        #expect(viewModel.autoEdit?.phase == .working(.listening))
+        #expect(viewModel.clips.analysis == .running)
+        release.yield()
+        release.finish()
+        try await waitForResults(viewModel)
+        let record = try #require(viewModel.edit.autoEdit)
+        #expect(record.ranSteps.contains(.speech))
+        #expect(record.removedSuggestions.count == 2, "The two clear pauses")
+    }
+
+    /// A step picked that did nothing says why, in the words the editor already uses, instead of "Didn't run".
+    @Test func aStepThatDidNothingSaysWhy() async throws {
+        let scenario = await makeScenario()
+        let viewModel = scenario.viewModel
+        scenario.editor.cleanUpFails = true
+        scenario.editor.captionOutcome = .noSpeech
+        viewModel.openAutoEdit()
+        #expect(viewModel.autoEdit?.steps == [.speech, .captions])
+        viewModel.runAutoEdit()
+        try await waitForResults(viewModel)
+        #expect(viewModel.autoEditResult(.speech) == "Couldn't listen to this take")
+        #expect(viewModel.autoEditResult(.captions) == "No speech found in this take.")
+        #expect(viewModel.autoEditResult(.zoom) == "Didn't run", "Not picked")
+    }
+
     @Test func eachStepTurnsOffAloneAndKeepsTheCreatorsOwn() async throws {
         let viewModel = await makeScenario().viewModel
         let own = PhraseZoom(span: TimeSpan(start: 40, end: 42), strength: .strong)

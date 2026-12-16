@@ -98,7 +98,7 @@ amarelo), o aviso de Pouca Energia e a dica da barra de ferramentas vestem a mes
   (decisão do dono, 30/10/2026: as cores invertidas, o Logbook é o que se destaca).
 - **Busca:** lupa na barra, no mesmo vidro do Logbook e do "+" (à esquerda deles; só com a lista, não no Scripts vazio). Ela abre o `SearchField` no
   topo da lista (logo abaixo do título grande, acima dos filtros, rola com ela), já com o teclado, e leva a lista ao topo; o campo some quando fica sem
-  teclado e sem palavras (teclado fechado, ✕ ou "Clear search"); com palavras ele fica. O dock fica durante a busca e, com o teclado da busca, fica
+  teclado e sem palavras (teclado fechado, ✕ ou "Clear search"); com palavras ele fica, e a lupa, com a lista rolada, leva de volta a ele com o teclado. O dock fica durante a busca e, com o teclado da busca, fica
   embaixo dele. Por que não `.searchable`: com `.searchToolbarBehavior(.minimize)` o ✕ do iOS 27 só minimizava a busca (a lista ficava filtrada e o
   dock não voltava). Dica do campo em `ink2`.
 - **Filtros** (`PlatformFilterChips`): All, só as redes que têm roteiros (nenhum chip com 0, decisão do dono, 30/10/2026; o escolhido fica enquanto
@@ -323,8 +323,8 @@ não mostra número. Teste: `-uiTestWriterStalls`.
   A seção de exemplos tem a nota "Apple Intelligence writes like these, ideas included, on this iPhone or in Private Cloud Compute. Ultra AI never
   gets them." (`AIDisclosure.proof`). Embaixo de tudo, **Clear my answers** (dono, 03/11/2026, para recomeçar e testar), no padrão do **Reset my setup** de Settings
   (dono, 22/11/2026): o botão vermelho claro (`cueDestructiveTinted`) com uma linha embaixo, "Every answer, example and what Cue learned is
-  deleted. Your themes stay.", e a mesma linha na confirmação (`CueActionSheet`, §17, ação **Clear my answers**); confirmado, apaga todas as respostas, subtemas, exemplos, amostras e o que o Cue aprendeu, e as dicas e o convite
-  recomeçam (`CreatorProfile.clearingVoice`, `VoiceQuestionScheduler.reset`); ficam os temas, o nome, o @ e a foto. Rodapé: **Preview** (`VoicePreviewSheet`: "✦ LIVE
+  deleted. Your themes stay.", e a mesma linha na confirmação (`CueActionSheet`, §17, ação **Clear my answers**); confirmado, apaga todas as respostas, subtemas, exemplos, amostras e o que o Cue aprendeu (os rascunhos do Cue que esperavam uma take para
+  ensinar inclusive), e as dicas e o convite recomeçam (`CreatorProfile.clearingVoice`, `DraftLearningService.clear`, `VoiceQuestionScheduler.reset`); ficam os temas, o nome, o @ e a foto. Rodapé: **Preview** (`VoicePreviewSheet`: "✦ LIVE
   PREVIEW", My voice | Without, "Sounds like me", interruptor "Write in my voice") e **What Cue sends** (`VoiceSendsSheet`, mostra o custo do prompt;
   a voz como o pedido de um roteiro a lê, sem a duração habitual, no aparelho e no Private Cloud Compute, os dois com os exemplos; na Ultra AI,
   "It gets everything but your examples"; com o interruptor desligado diz em laranja que nada disso vai; com temas, diz que
@@ -705,7 +705,10 @@ Apple Intelligence), aparelho sem Apple Intelligence, Apple Intelligence desliga
 ajuda um idioma, então o idioma vem antes). Escrever à mão, importar, teleprompter e legendas nunca dependem disso; o idioma nunca muda sozinho.
 - **Dock** (decisão do dono, 22/10/2026): com a **Script Language** num idioma que o modelo não escreve (ou qualquer motivo do aparelho), o dock fica no
   estado **Write it** de sempre (sem chip de voz, sem sugestão) e a nota `AIUnavailableNote` diz o motivo + "Write it yourself or import a script."
-  (só texto; modelo se preparando diz só o motivo). Num aparelho que **não roda** o Apple Intelligence, enquanto o convite da Ultra AI está no dock
+  (só texto; modelo se preparando diz só o motivo). **Modelo se preparando** diz "Apple Intelligence is still getting ready. If it takes long, set Siri
+  to your iPhone’s language in Settings." (iPad no iPad): com a Siri em outro idioma que o do aparelho o Apple Intelligence não roda e o FoundationModels
+  diz isso como modelo que não está pronto, para sempre (visto no iPhone do dono, 14/12/2026). O Cue não lê o idioma da Siri: `INPreferences` derruba o
+  app sem o entitlement de Siri (medido no aparelho), então a frase dá a saída sem afirmar a causa. Num aparelho que **não roda** o Apple Intelligence, enquanto o convite da Ultra AI está no dock
   (§57) a nota sai: o convite é a resposta; fechado o convite, ela volta; com a Ultra AI escolhida não há nota. Em **Auto-detect** nada é julgado antes de enviar (nunca pelo idioma da interface): no toque da seta,
   o idioma real do pedido (o detectado na ideia, ou o da interface se a ideia não diz) decide; se o modelo não escreve, a estrela não sai, nada abre, a
   ideia fica no campo e um toast dá o motivo com **Write it** (só esse toque faz o rascunho em branco com a ideia como título). O mesmo vale para o
@@ -813,7 +816,7 @@ volta, os dois se inclinam um para o outro, a ligação se desenha em verde do c
 e luzes correm pela ligação (os comandos); o brilho de fundo passa de amarelo a verde; CONNECTED, o nome do aparelho, "Press play on …" e
 Disconnect; os ícones de "From the remote you can" acendem verdes em sequência. Desconectar recolhe a ligação para o controle. **Sem controle:**
 "No remote yet", Connect a device amarelo grande, os cartões Enter a code / Scan the code (`RemoteJoinCards`, mesmo fluxo da busca:
-`RemoteJoinFlow`; com a câmera negada, Scan the code diz "Camera access is off" com Open Settings, `QRScannerSheet`), o que o controle faz (`RemoteCapabilities`) e Keyboards and foot pedals (as teclas que já funcionam: um teclado, um pedal Bluetooth ou um passador de slides mandam ao gravador os mesmos comandos do controle, `PrompterKeyCommands`: espaço toca ou pausa, ↓/Page Down e ↑/Page Up andam três linhas, → e ← mudam a velocidade, Home volta ao topo; gravar fica no botão vermelho; só sem folha aberta sobre o gravador; no iPad as seis estão no menu Prompter da barra de menus, §67). Vibrações (Core Haptics, `HapticPatterns`): Connect = toque firme
+`RemoteJoinFlow`; com a câmera negada, Scan the code diz "Camera access is off" com Open Settings, `QRScannerSheet`), o que o controle faz (`RemoteCapabilities`) e Keyboards and foot pedals (as teclas que já funcionam: um teclado, um pedal Bluetooth ou um passador de slides mandam ao gravador os mesmos comandos do controle, `PrompterKeyCommands`: espaço toca ou pausa, ↓/Page Down e ↑/Page Up andam três linhas, → e ← mudam a velocidade, Home volta ao topo; gravar fica no botão vermelho, e tocar ou pausar (do controle, do teclado ou do pedal) durante a contagem de uma take não a cancela, como no Apple Watch; só sem folha aberta sobre o gravador; no iPad as seis estão no menu Prompter da barra de menus, §67). Vibrações (Core Haptics, `HapticPatterns`): Connect = toque firme
 e um brilho quando o primeiro anel sai; dois tiques quase imperceptíveis nos anéis seguintes; ao conectar, tique + clique + assentar junto com o
 ✓; Disconnect = queda surda. O texto não promete mais Apple Watch (o app não tem). Reduzir Movimento: mesmas posições, nada se move, estados
 trocam na hora. Cores em `Palette.Remote`. Enquanto este aparelho é o teleprompter (esperando o controle ou conectado), a tela não apaga
@@ -950,7 +953,7 @@ acima). Tudo cabe sem rolar do SE ao Pro Max (a rolagem só existe para o Dynami
   entre eles com mola (`matchedGeometryEffect`); botão amarelo "Subscribe for $69.99/year" (ou /month) com brilho; "Renews yearly at $69.99. Cancel anytime
   in Settings." (preços de lançamento, dono 22/11/2026: **US$ 9,99/mês e US$ 69,99/ano**, Yearly "SAVE 41%"; os da loja vêm do App Store Connect,
   o arquivo de teste `CueStudio.storekit` repete os mesmos); Restore · Redeem code · Terms · Privacy (Terms e Privacy são links: o EULA padrão da Apple e a política publicada, `AppLinks`; **Redeem code** abre a folha de código de oferta da Apple, `offerCodeRedemption`; o mesmo
-  em Settings › Pro, ao lado de Restore purchases, com o ícone `SettingsIcons/redeem`; um código que libera o Pro volta pelas atualizações da loja). Sem internet os preços não vêm: no lugar da letra miúda, "Couldn't reach the App Store. Check your
+  em Settings › Pro, ao lado de Restore purchases, com o ícone `SettingsIcons/redeem`; a transação do código volta da folha e é concluída como uma compra, `StoreManager.redeemed`, e o Pro aparece assim que a folha fecha). Sem internet os preços não vêm: no lugar da letra miúda, "Couldn't reach the App Store. Check your
   connection and try again." sublinhado pede de novo (`StoreManager.productsFailed`; uma abertura offline nunca deixa um alerta esperando). Restore
   diz uma coisa só, num toast (`RestoreOutcome`): "Purchases restored", "No purchases to restore" quando a App Store respondeu, ou o motivo
   ("Can't reach the App Store") quando não deu para perguntar; o mesmo em Settings. No paywall o toast aparece sobre ele (`toastHost(inSheet:)`), o botão
@@ -959,7 +962,10 @@ acima). Tudo cabe sem rolar do SE ao Pro Max (a rolagem só existe para o Dynami
   para quem já assina, como o Manage › do Profile.
 - **Assinando** (também quando o Pro chega com o paywall aberto, um Ask to Buy aprovado ou uma compra feita fora: em todo contexto, para o vídeo
   que espera seguir): os nós correm para o núcleo, um clarão e uma onda dourada no plano da galáxia (0,9 s, `HapticPatterns.proWelcome`), e o Pro sai com o
-  toast "Welcome to Cue Pro" ("· video exported" no calmo da exportação, "· 30 Ultra AI scripts this month" no da Ultra AI).
+  toast "Welcome to Cue Pro" ("· video exported" no calmo da exportação, "· 30 Ultra AI scripts this month" no da Ultra AI). O Pro que começa com o
+  Cue aberto e o paywall fechado (um código resgatado em Settings › Pro, o Compartilhamento Familiar, uma compra que termina em segundo plano)
+  ganha o mesmo toast "Welcome to Cue Pro", uma vez por assinatura (`StoreManager.proArrived`, `ProArrivalWatch`); nunca o Pro só lido ao abrir
+  o Cue, nem o que o Restore devolve (ele diz "Purchases restored").
 - **Pro calmo** (`.export` e `.ultra`): sem abertura; galáxia de 105 pt. Da exportação: "YOUR VIDEO IS READY", "Keep sharing your universe.", "Subscribe
   and export it now.", o vídeo esperando como uma estrela pulsando na frente do anel, botão "Subscribe · export now". Da Ultra AI (§57): eyebrow violeta
   "ULTRA AI", "Keep writing with Ultra AI.", "Your 3 free scripts are written. Cue Pro adds 30 a month.", galáxia violeta com o anel dos 30 roteiros do mês
@@ -1067,7 +1073,8 @@ save to Photos" (desligado no primeiro vídeo compartilhado, ligado daí em dian
 (§12); a qualidade escolhida vale também para os próximos vídeos, `PreferencesService.exportQuality`, e um 4K guardado só volta com Pro numa
 gravação 4K); a dica 6/6 da primeira viagem só aparece aqui quando não há rede marcada pelo roteiro (marcada, o botão já é o passo). Fechado o sheet, Ready mostra **Share to
 universe · Save video · compartilhar** (folha do sistema). **Uma exportação por envio** (um arquivo para todas as redes; reexportar na fila não gasta
-outra: `ExportLedgerService.begin(inheritingCountFrom:)`).
+outra: `ExportLedgerService.begin(inheritingCountFrom:)`). Num vídeo com redes ainda esperando (deixadas para depois ou pausadas), as redes
+abrem com elas marcadas, não com a do roteiro (`ShareFlow.openPicker`).
 **A fila** (`ShareQueue`, `ShareQueueService`, `ShareFlow`): "Posting to n networks" (com 2+, nas 2 primeiras vezes; só as redes que faltam postar;
 1 "Cue sends your video" · "Straight to the app, or through the share sheet. The post text is copied.", 3 "Tap ◀ Cue Studio to come back"); o passo de cada rede ("1 OF 3",
 segmentos, legenda copiada e editável (`PostCaption`: o gancho do roteiro que a take leu, a primeira frase falada, com a seguinte quando é curta, até
@@ -1089,10 +1096,14 @@ segundo plano quando o Instagram pede "Allow Paste", não consegue escrever o te
 share sheet, tap Instagram"; na extensão dele, Reel), onde o **Colar** da legenda traz o texto (medido no iPhone 15 Pro); o hand-off direto fica para o vídeo
 sem texto; o "#ad" de um vídeo com marca não é escrito por cima do texto da fila.
 Cada passo tem a altura do próprio conteúdo. Uma fila que recomeça para o mesmo vídeo (o **Edit first** de uma rede, depois Share de novo) segue
-com a nova exportação e as redes já postadas continuam postadas, nunca oferecidas de novo (`ShareQueue.keepPosted`). Fechar o passo (✕ ou puxar para
+com a nova exportação e as redes já postadas continuam postadas, nunca oferecidas de novo (`ShareQueue.keepPosted`); as deixadas para depois e não
+escolhidas de novo seguem esperando, com seus lembretes (`ShareQueue.keepLater`). Escolher só redes em que o vídeo já está no ar não exporta nem abre
+nada: o toast diz "Already shared on the networks you chose". Fechar o passo (✕ ou puxar para
 baixo) **pausa** a fila: a rede da vez continua a próxima ("Saved · continue anytime") e o card **Continue posting** (`ContinuePostingCard`, 60 pt, 104 pt
 acima do fundo, em Scripts, Takes e na revisão) a traz de volta; o ✕ do card é que manda o resto para depois. Quando é o Cue que tira o sheet (Send, Edit
-first, a última rede), o aviso do iPhone de que o sheet saiu não mexe na fila (`ShareFlow.sheetDismissed`). Retomar uma rede (o card, "POST TO {REDE}
+first, a última rede), o aviso do iPhone de que o sheet saiu não mexe na fila (`ShareFlow.sheetDismissed`). A rede cujo app recebeu o vídeo fica guardada na fila
+até "Posted on {rede}?" ser respondido (`ShareQueue.handedOff`; Not yet, ✕ e Post later a soltam): se o iOS encerrou o Cue nesse meio-tempo,
+retomar a fila traz a pergunta, não o Send. Retomar uma rede (o card, "POST TO {REDE}
 LATER", o lembrete) a põe na frente das que ainda esperam (`ShareQueue.resume`); "POST TO {REDE} LATER" abre essa rede, mesmo com a fila pausada em outra. Fotos negado na cópia da fila: Ready mostra o cartão do Fotos (o mesmo do
 Save). **Try again** depois de uma falha ao começar a fila recomeça a fila, não só a exportação. Falta a linha "Cover frame 0:03" (o app não escolhe capa).
 Apagar o take de vez leva a fila dele junto (sem card nem lembrete de um vídeo que não existe). Sem exportações grátis, "Share to n networks" abre "Your
@@ -1183,7 +1194,8 @@ giradas −9°, YOU de 56 pt, planetas de 20/18/17/16/14/12 pt por ordem de víd
 "+1", contagem sobe na chegada, estrela nova 0,3 s depois do primeiro pulso. "SHARED TO 3 NETWORKS" ("FIRST VIDEO · FIRST STAR" na primeira postagem,
 §16), "On its way." e o link para a nova estrela; texto e botões parados desde o início; redes que não receberam ficam a 38%. Com um marco devido, a linha
 do ícone sobe no lugar do cartão depois do pouso (`SendOffLayout.iconRowTop`/`iconRowBottom`: de 392 a 568 pt do quadro, presa embaixo, crescendo para
-cima com o texto; §16). O link do universo e **Done** terminam do mesmo jeito (`TakeReviewView.endSendOff`).
+cima com o texto; §16). O link do universo e **Done** terminam do mesmo jeito (`TakeReviewView.endSendOff`); o link leva ao Profile e, na revisão da
+câmera, fecha a câmera (nunca outra take por cima do Profile).
 
 **6.2 Takes:** **um vídeo é o conjunto das takes de um roteiro gravadas para a mesma rede** (`TakeVideoKey`: roteiro + `Take.platform`, a rede para a
 qual aquela gravação foi feita; dono, 09/11/2026); uma take sem roteiro (freestyle, importada) é um vídeo sozinho. Um roteiro gravado para Reels e de
@@ -1221,8 +1233,8 @@ mínima (9.2).
 - **Import (+ › Import):** campo em cartão `Palette.surface` com borda; "Use this script" desabilitado pelo estado do botão.
 - **Um prompter só:** todo caminho que grava (botão da câmera, Record da página, da linha, Retake, Siri) chama `PresentationService.openPrompter(mode:
   .selfie)`. Só o item "Studio mode" abre o Studio, e a prática do onboarding é a outra exceção (`PrompterEntryPointsUITests`). Um atalho da Siri
-  ("Record {script}", "New script") espera como o toque numa notificação: o primeiro voo, o gravador (um take sendo gravado terminaria) e o controle
-  remoto o seguram até fecharem (`RootView.handleIntent`).
+  ("Record {script}", "New script") espera como o toque numa notificação: o primeiro voo, a estrela de uma ideia (a página sob ela pararia de ser
+  escrita), o gravador (um take sendo gravado terminaria) e o controle remoto o seguram até fecharem (`RootView.handleIntent`).
 
 ## 20. Skin (Quick edit › Skin)
 
@@ -1259,7 +1271,7 @@ gravado, antes do efeito de fundo. Prévia, exportação e capa usam o mesmo có
 dividida, o lado do take leva o Skin; o apoio é uma mídia por cima e não leva, como o Adjust.
 **Uma análise do rosto para os três** (`Managers/Editing/SkinSmoothing/`, só Vision e filtros do próprio Core Image): `VisionFaceDetector` (quadro de
 640 px, até 4 rostos, pequenos descartados, ≤ 20 vezes/s) → `SkinFaceTracker` (o mesmo rosto entre olhares, movimento suavizado, segue entre
-detecções, esquece no corte e no seek) → `SkinMaskRaster` (pele dentro da mandíbula e meia testa, sem olhos, sobrancelhas e lábios) +
+detecções, esquece no corte, também num jump cut dentro de um mesmo trecho da composição (`SmoothingMoment.stretch`), e no seek) → `SkinMaskRaster` (pele dentro da mandíbula e meia testa, sem olhos, sobrancelhas e lábios) +
 `SkinToneAnalyzer` (tom e ruído da pele, medidos a cada detecção). **Confiança:** a força cresce com a do Vision (`trust`, de 0,3 a 0,6); um rosto
 duvidoso fica como estava. Com tudo em 0 nada roda: `SkinSmoother.pass(for:skin:…)` devolve `nil` sem chamar o Vision.
 **Smooth** (`SkinBeautyFilter`, em sRGB codificado, só na região do rosto, tamanhos em frações da largura dele): (1) só pele, a máscara vezes o
@@ -1543,7 +1555,8 @@ inteira ou adiciona nela (o que é de um item vem com o item):
   Select lines, Edit by text, Add a line at the playhead, **My words** (§62) e, depois de um separador, **Delete all captions**, vermelho, que pergunta antes, "Delete
   all 12 caption lines?" · "Undo brings them back.", e o toast "12 lines deleted" tem Undo). **Delete all** também está na barra de uma linha
   escolhida (tocar a faixa cheia escolhe a linha tocada; dono, 07/11/2026: apagar tudo à vista onde se toca), com a mesma pergunta. Add a line também fica no fim da lista. Sem linhas, o
-  painel oferece fazê-las (Auto captions) ou escrevê-las.
+  painel oferece fazê-las (Auto captions) ou escrevê-las, e o vídeo exportado sai sem legendas (apagadas todas, a exportação não as ouve de novo;
+  só as faz se Export options as pedir).
 - **Blur area** (a faixa abre o primeiro passo, os rostos do quadro, como a barra): **Draw an area** e All but the largest no passo; ◐ no topo
   compara o vídeo inteiro sem as áreas quando já há alguma (apaga quando o painel fecha).
 - O **vídeo** não tem barra: tocar nele escolhe o clipe, com as ferramentas do clipe.
@@ -1599,11 +1612,15 @@ enquanto o modo Voice está ligado; voltar ao Cue tenta na hora. Sair do gravado
 take sem a revisão, e uma que o sistema encerrou enquanto o criador parava entra uma vez só. Um segundo Record enquanto a take começa (toque
 duplo, o relógio ou o controle remoto ao mesmo tempo) ou um segundo Stop enquanto ela é guardada não fazem nada: uma take, um cronômetro; quando a
 câmera não pode começar no fim da contagem, o controle remoto também ouve (o botão dele sai de Cancel); o que ficou em `tmp/take-*.mov` (Cue parou no meio, ou a
-biblioteca não a recebeu) volta na abertura seguinte, e o que não toca é apagado (`TakeRecovery`). Se a lista de takes não
+biblioteca não a recebeu) volta na abertura seguinte, e o que não toca é apagado (`TakeRecovery`); quando alguma volta, um toast diz "1 take came back · In Takes"
+(nunca no lugar de um toast com Undo). Se a lista de takes não
 pode ser gravada (iPhone cheio), apagar uma take para abrir espaço a grava de novo assim que o vídeo dela sai, para a take não voltar sem vídeo
-na abertura seguinte; a take nova não entra e o vídeo volta para `tmp/take-*.mov` com o nome da câmera ("The take couldn't be saved"). Ao lado
-de cada gravação fica, desde o primeiro quadro, uma nota do roteiro, da versão e da rede da sessão (`TakeRecoveryNote`, escrita quando a câmera começa
-e apagada quando a take entra na biblioteca): a recuperação a acha e devolve a take sob aquele roteiro e aquela rede, também quando Cue parou no meio;
+na abertura seguinte; a take nova não entra e o vídeo volta para `tmp/take-*.mov` com o nome da câmera ("Storage full · The take comes back when there’s room";
+outra falha da biblioteca diz "The take couldn't be saved"). Ao lado
+de cada gravação fica, desde o primeiro quadro, uma nota do roteiro, da versão e da rede da sessão, e do quadro, da qualidade e do fundo (Blur, Color…)
+com que ela grava (`TakeRecoveryNote`, escrita quando a câmera começa e de novo, com o formato que a câmera entregou, quando a biblioteca não a recebe; apagada
+quando a take entra na biblioteca): a recuperação a acha e devolve a take sob aquele roteiro e aquela rede, no quadro, na qualidade e com o fundo dela (nunca
+os do Creator Setup da abertura seguinte; uma nota antiga sem eles usa o Creator Setup), também quando Cue parou no meio;
 sem nota ou com o roteiro apagado, volta como "Freestyle recording" (com a rede, se a nota tinha): nunca um vídeo na biblioteca sem take que aponte para ele. Um Retake aberto da revisão (Takes › Retake) sem
 microfone lê em Steady, como uma sessão nova.
 
@@ -1631,7 +1648,7 @@ com ele conectado, grava e escuta por outro microfone conectado (fio, USB, recep
 também quando ele conecta com o gravador aberto (`AudioRoute.applyChoiceAgain` a cada entrada que chega ou sai; um microfone escolhido que volta grava de novo).
 Os AirPods costumam estar conectados para ouvir, no estojo ou na mesa, e o microfone deles é de chamada: com eles, o teleprompter não ouvia nada e
 ficava parado. Uma vez só, um toast diz "Using the iPhone mic, not AirPods Pro" com **Undo**, que usa os AirPods nesta take (nunca durante uma take ou a
-contagem, quando o microfone não pode mudar: o aviso vem depois dela); depois disso, a pílula
+contagem, quando o microfone não pode mudar: o aviso vem depois dela, e o Undo de um aviso ainda na tela quando a take começa não muda nada); depois disso, a pílula
 do microfone diz qual está em uso. Quem quer sempre os AirPods os escolhe em Settings › Recording. A chave do Camera chama **Safe zone**, o mesmo nome de Settings e do editor.
 **Pouco espaço:** quando cabem menos de 10 minutos no formato gravado, uma linha quieta sobre os controles do Selfie, antes de gravar (`StorageNotice`,
 `RecordingRoom`): "About 9 min left in 4K" ("Less than 1 min left in 4K"). Os minutos vêm de uma tabela por qualidade e fps com os números que os
@@ -2071,27 +2088,28 @@ nem faixa (o dono pediu algo orgânico).
   rascunho, e o que a prévia mostra marca o passo (`VoyageMarks.polished`), também ao reabrir um rascunho. Skip ou ✕ na dica do Polish (passo opcional) o
   guardam para sempre (`skippedPolish`). Marcas próprias em `VoyageMarks` (`DefaultsKey.firstVoyage`).
 - **Para quem:** só quem ainda não compartilhou (`VoyageStage.notNeeded` para os outros). "Hide guide" guarda até Settings › Personalize › Getting started ›
-  "First video guide". "Delete my Cue data" recomeça.
+  "First video guide"; escondido ou não, o primeiro vídeo compartilhado encerra a viagem (a linha sai de Personalize). "Delete my Cue data" recomeça.
 - **A forma da dica** (`TipCard`, a única do app, também a do My Cue Voice): vidro do sistema em canto de 22 pt, o disco do sinal com as cores do toast (★
   preto no amarelo quando o Cue guia; ✓ preto no verde quando o passo foi feito), "2 OF 6" em mono `accText` (abre `VoyageStepsSheet`: feitos, próximo
   com Start, seguintes, Hide guide), título, uma linha, até dois botões e ✕.
 - **Dica flutuante** (`VoyageFloatingTip`): 10 pt acima do dock (Scripts) ou da tab bar (Takes); espera 1,2 s de tela quieta, entra em 0,40 s (opacidade,
   10 pt, 0,97 → 1; Reduzir Movimento só aparece). Quem decide entre ela e as outras sugestões é o `GuidanceGate` (§27). O botão leva ao lugar
   (`VoyageNavigator`: Get an idea, Try it, Record, Compare/Watch, Add captions, Share). Fica até o passo mudar ou o ✕. Um passo já visto no seu lugar nesta
-  sessão não flutua de novo (`FirstVoyageService.floatingStep`). O VoiceOver ouve "Tip: …" quando ela chega. O dock nunca muda de lugar.
+  sessão não flutua de novo (`FirstVoyageService.floatingStep`), nem o Share enquanto um vídeo tem redes deixadas para depois (Post later, ou ✕ no
+  Continue posting; o cartão e o lembrete da fila o trazem de volta, e no Share to universe a dica continua). O VoiceOver ouve "Tip: …" quando ela chega. O dock nunca muda de lugar.
 - **Dicas no lugar** (`VoyageInPlaceTip` + `VoyageTipCard`): na página do roteiro sobre o Record (primeiro, uma vez, a do primeiro rascunho: "A first
   draft. Yours to change." · **Edit**; depois a do treino com a duração: **Try it**), na revisão (**Compare** com mais de um take), no editor acima das
   ferramentas (**Add captions** · Skip) e no "Share to universe". **Feito ali**, a dica vira: o disco troca ★ por ✓ (que se desenha), o rótulo diz "2 OF 6
   · DONE" em `successText`, os botões saem, e ela vai embora em 1,4 s; o VoiceOver ouve "Step 2 done". Não há toast de passo feito.
-- **O ✕ vale pela sessão** (a do primeiro rascunho, uma vez só; a do Polish, opcional, para sempre, como Skip, sem o "DONE"), e nada toma o lugar da dica
-  fechada naquela tela (§27).
+- **O ✕ vale pela sessão** (a do primeiro rascunho, uma vez só; a do Polish, opcional, para sempre, como Skip, sem o "DONE"; a do Share, o último passo,
+  esconde o guia como "Hide guide", e Settings › Personalize o traz de volta), e nada toma o lugar da dica fechada naquela tela (§27).
 - **Telemetria** (`VoyageTelemetryEvent`, `cue_voyage`, só com "Help improve Cue"): dica vista, botão, ✕, passo feito (`noteStepsDone`); nunca texto.
 - Vistas do Cue, não TipKit (a ordem e o estado são da viagem; TipKit duplicaria e atrapalha os testes).
 - Contraste: `PaletteContrastTests.theFirstVoyageReadsOnItsTipsAndItsCard` (os tokens) e, na imagem renderizada sobre o céu (`FirstVoyageUITests`,
   `VoiceTipUITests` com `TEST_RUNNER_CUE_SCREENSHOT_DIR`, 30/10/2026): título 14,5:1 e 11,7:1, linha 9,9:1 e 8,1:1, "1 OF 6" 10,3:1, botão 9,2:1, ✕ 5,0:1
   e 4,6:1, ✦ no disco 4,6:1. O estado feito (✓ preto no verde do toast) usa os tokens do toast, já medidos.
 - Testes: `VoyageProgressTests`, `FirstVoyageServiceTests` (passos contados sem aviso, visto no lugar, um take só, importado, legendas da exportação,
-  `PracticeEvidence`, legendas no rascunho do editor, Skip e ✕ do Polish depois de reabrir), `FirstVoyageUITests` (UISmoke); só com `-uiTestVoyage`.
+  `PracticeEvidence`, legendas no rascunho do editor, Skip e ✕ do Polish depois de reabrir, ✕ do Share escondendo o guia, Share sem flutuar com a postagem deixada para depois), `FirstVoyageUITests` (UISmoke); só com `-uiTestVoyage`.
 
 ## 33. Você cria. O Cue facilita (pedido do dono)
 
@@ -2238,7 +2256,8 @@ O editor trata cada gravação de uma montagem (o take, outros takes, vídeos do
 auditoria: `reports/editor-award-checklist.md`.
 - **Outra take na montagem:** Media › **In sequence** abre em **Your takes** (as outras takes do criador, a mais nova primeiro; script, número e
   duração, uma por linha), a terceira opção da origem ao lado de Photos e Your library; tocar uma a põe como clipe na agulha, e ela fica escolhida
-  (§48; `addableTakes`, `addClip(from:)`, `AddMediaSheet`).
+  (§48; `addableTakes`, `addClip(from:)`, `AddMediaSheet`). Ela entra com o fundo com que foi gravada (o da gravação na receita dela, no mesmo passo
+  de desfazer); uma foto de fundo vira uma cópia na mídia desta edição, que fica se aquela take for apagada.
 - **Narração sobre outra gravação** (`TakeEdit.pin`, `VoiceOverClip.clipAnchor`): um voice-over gravado, ou uma voz do Text to speech, presa ao
   clipe que estava na agulha, como textos e mídias; toca onde foi feita, nunca no segundo do take que tem o número daquela gravação.
 - **Capa de qualquer gravação** (`CoverSource.clipFrame`, `CoverFrame`: gravação, clipe e segundo da gravação; `TakeEdit+Cover`). O quadro é sempre o
@@ -2379,8 +2398,9 @@ auditoria: `reports/editor-award-checklist.md`.
     postos nos seus momentos (nunca vão para o começo do próximo clipe).
   - **Narração** toca inteira, nunca cortada nem comprimida com a fala sob ela; a que começava num momento que saiu começa onde a edição continua
     (no corte), nunca no mesmo segundo de outra gravação; sem nada depois dela, vai com o clipe.
-  - **Música** fica no seu lugar da edição, inclusive sob uma introdução posta antes (decisão do dono, 06/11/2026): **In sequence** diz "· the music
-    stays where it was" e oferece **Move music along** (a música que começava dali em diante anda o tamanho do clipe novo, um passo de desfazer; se
+  - **Música** fica no seu lugar da edição, inclusive sob uma introdução posta antes (decisão do dono, 06/11/2026): **In sequence** diz só "Clip 2 added"
+    (o número do clipe: ao lado do botão, a frase inteira, com o nome e "the music stays where it was", era cortada; assim cabe em duas linhas em
+    todo idioma num SE, `ClipInsertToastFitTests`) e oferece **Move music along** (a música que começava dali em diante anda o tamanho do clipe novo, um passo de desfazer; se
     o vídeo mudou antes do toque, "The video changed meanwhile · Move the music on its track"). Uma música que ficaria inteira depois do novo fim
     fica à vista no fim (os últimos 0,5 s), para ser arrastada de volta.
   - **Keyframes** contam do começo do item e nunca esticam: um clipe mais rápido encurta o texto, e a saída de Motion (In and out) ainda acontece no
@@ -2392,11 +2412,12 @@ auditoria: `reports/editor-award-checklist.md`.
   `TakeEditing.extractSound`): o som do clipe sai para a faixa de música como um clipe próprio ("Sound · Clip 2" / "Sound · Video",
   `MusicClip.extractedFrom`), onde tocava, no volume do clipe (ou do vídeo), sem fades e sem abaixar sob a voz, e o clipe (ou o vídeo) fica mudo:
   nada toca duas vezes ("Sound on its own track · the clip is muted" · Undo; o novo som fica escolhido, com Volume, Replace e Delete). O som sai
-  como o Cue toca: do clipe, com o tratamento do Studio Voice e o nivelamento entre gravações (`RecordingSounds`), e na velocidade do clipe
+  como o Cue toca: do clipe, com o tratamento do Studio Voice e o nivelamento entre gravações (`RecordingSounds`), com o efeito de voz do clipe
+  (`VoiceEffectRenderer`, antes da velocidade, como a composição o toca; um que não sai fica como gravado, como na prévia) e na velocidade do clipe
   (mantendo o tom da voz se o clipe mantém; num clipe com curva, renderizado ao longo da curva como a prévia e a exportação o tocam,
   `CurveSoundRenderer`), num `.m4a` do próprio aparelho (AAC, `EditMediaFiles`). Na faixa de música ele se move, apara,
   ganha fades e volume como uma música, mas, como um efeito sonoro, segue o seu momento quando algo antes dele é cortado e nunca ocupa o lugar
-  de uma música nova (`MusicClip.followsTheVideo`, `takesMusicRoom`). Sem som: "This clip has no sound"; num clipe ou vídeo mudo (o som já extraído, ou desligado), nada sai, para não tocar duas vezes ("This clip is muted · Turn its sound on to extract it"); se os cortes mudarem enquanto o som é
+  de uma música nova (`MusicClip.followsTheVideo`, `takesMusicRoom`). Sem som: "This clip has no sound"; num clipe ou vídeo mudo (o som já extraído, ou desligado; um vídeo por cima também com **Mute all supports** da tela dividida ligado), nada sai, para não tocar duas vezes ("This clip is muted · Turn its sound on to extract it"); se os cortes mudarem enquanto o som é
   escrito, nada entra ("The video changed meanwhile · Extract the sound again").
 - **Contagens no plural certo** (String Catalog com variações de plural, `LOCALIZATION.md` §3): as frases com número do editor ("1 line
   deleted", "Found 1 pause", "Cut 1 word from the video", "1 word cut · 0.8 s", "Frame frozen for 2 seconds", "3 matches"…) escolhem a forma
@@ -2515,7 +2536,7 @@ auditoria: `reports/editor-award-checklist.md`.
   inteiro acima do Home Indicator; com Advanced aberto, o painel do clipe passa a médio, e Fade in e Fade out aparecem inteiros
   (`VolumeAdvancedReachUITests`; os da música, embaixo do abaixar sob a voz, são alcançados rolando até o fim).
 - **Templates** (`VideoTemplate`, painel Templates: Bold hook, Tutorial, Story, Clean, Interview): legendas (tema e revelação, mantendo linhas,
-  posição e margens), tipo e animação de todos os textos (não dos gráficos) e o estilo dos próximos; sem texto, abre o vídeo com o título do
+  formato, posição e margens; as linhas do formato são cortadas de novo para o tipo e o tamanho do template), tipo e animação de todos os textos (não dos gráficos) e o estilo dos próximos; sem texto, abre o vídeo com o título do
   roteiro. As palavras, a posição de cada texto, os cortes, o som e os gráficos ficam. **Tocar o cartão prova o template no vídeo**
   (`tryVideoTemplate`, `TemplateTrial`, decisão do dono, 08/11/2026): ele já está na prévia (como fica de verdade, com o kit do vídeo) e uma
   folha baixa (`TemplateTrialSheet`, metade da tela; nos tamanhos de texto de acessibilidade ela, a do kit e a do Paste look abrem na altura
@@ -2538,16 +2559,18 @@ auditoria: `reports/editor-award-checklist.md`.
   `.medium` e as opções quebram em linhas de 5.
 - **Freeze frame** (barra do clipe, `StillClipWriter`, fora da thread da interface, toast "Freezing the frame…"; se os cortes mudarem enquanto o
   quadro é feito, nada entra e o toast pede para congelar de novo): o quadro da agulha vira um vídeo
-  mudo de 5 s na mídia da edição e entra como clipe de 2 s ali (o clipe é dividido; colado no início de um clipe, entra antes dele), com o look e o
-  fundo do clipe de origem; a alça do fim estica até 5 s. A música e as narrações continuam; um texto sobre o ponto congelado termina com a
+  mudo de 5 s na mídia da edição e entra como clipe de 2 s ali (o clipe é dividido; colado no início de um clipe, entra antes dele), com o look, o
+  fundo e o Rotate, Mirror e Crop do clipe de origem; a alça do fim estica até 5 s. A música e as narrações continuam; um texto sobre o ponto congelado termina com a
   fala sobre a qual foi posto (cobre o quadro congelado e não acaba 2 s antes); a gravação nunca muda. Numa gravação **HDR**
   (`.containsHDRVideo`, como as do iPhone em HLG) o quadro congelado é o próprio quadro decodificado em 10 bits, gravado em HEVC Main 10 com as
   mesmas primárias, função de transferência e matriz e a mesma rotação da gravação, para o editor convertê-lo como os clipes vizinhos; numa SDR,
   uma imagem em pé em H.264. Se o HDR não puder ser gravado, o quadro congela em SDR (nunca falha por isso).
 - **Efeitos sonoros seguem o momento** (`MusicClip.following`): um corte antes de um efeito o traz junto, como textos e legendas; a música fica.
   Apagar o clipe onde um efeito (ou um som extraído) foi posto o leva junto, sem amontoar no começo do próximo (relações no tempo, abaixo).
-- **Use on all N cuts** copia também a duração, num passo de desfazer; o toast conta os cortes ("Dissolve on all 4 cuts") e tem Undo; se todos já
-  têm, diz "Every cut already has it".
+- **Use on all N cuts** copia também a duração, num passo de desfazer; o toast conta os cortes que mostram a transição ("Dissolve on all 4 cuts")
+  e tem Undo; se todos já têm, diz "Every cut already has it". Um corte sem vídeo além dele (a gravação acaba ou começa ali, ou um clipe curto
+  demais) fica seco, como na exportação (`TransitionWindow`): a nota do painel diz "Dissolve needs more video on each side of a cut to show" (e o
+  toast, quando nenhum corte tem espaço); num corte que não tirou nada, "Nothing was cut out here, so Dissolve won't show".
 - **Edit by text numa montagem** corta só o clipe onde as palavras foram lidas (uma cópia as mantém); palavras com 44 pt; as cortadas aparecem
   riscadas depois do clipe onde tocavam e **Put back** as devolve ali (`EditTimeline.putBack`); sem lugar, o toast diz por quê.
 - **iPhone quente e espaço:** ficam na exportação da revisão (§38).
@@ -2797,7 +2820,8 @@ Prévia e exportação passam pelo mesmo compositor (`CueVideoCompositor`), ent�
   pitch fica antes de Advanced em Normal e depois do editor em Curve. Selo do clipe: o nome da curva ou "Curve".
 - **Reverse** (barra do clipe, depois de Freeze frame; `ReversedClipWriter`, `ReversedSound`, `ClipReversal`): o trecho do clipe é escrito de trás
   para a frente, imagem e som, como um vídeo próprio na mídia da edição (HEVC no tamanho, quadros por segundo e orientação da gravação; alguns
-  quadros por vez, no máximo ~100 MB na memória), e o clipe passa a tocá-lo, com a mesma velocidade, look e lugar; textos, mídias e voice-overs em
+  quadros por vez, no máximo ~100 MB na memória), e o clipe passa a tocá-lo, com a mesma velocidade, look e lugar, e o fundo da gravação que ele toca ao contrário (até ganhar um só dele;
+  Reset e Copy look o acham, e o Background aberto sobre ele mostra e muda o da gravação: `TakeEdit.backgroundRecording`); textos, mídias e voice-overs em
   cima ficam onde estavam no vídeo (também os da parte direita de um clipe dividido, que continuam nomeando a esquerda: `TakeEdit.layersStarting`;
   Duplicate copia os mesmos). As legendas da fala não aparecem sobre o clipe invertido (de propósito: as palavras tocam de trás para a frente)
   e voltam quando ele toca para a frente de novo. **Reverse de novo** volta ao original; mais uma vez, toca o vídeo invertido já escrito (ir e voltar nunca escreve
@@ -3279,7 +3303,8 @@ de uma vez. Trocar o corte, o preset, a fonte ou o tamanho nunca pede outra tran
   fica em frases curtas, só ela, sem fingir que acompanha a voz, e Format diz quantas são e onde acertar (More › Word timing). Cortar de novo usa os tempos que a linha guarda (nunca redistribui uma estimativa).
 - **O que o criador decidiu fica:** linhas divididas (Split) ou juntadas (Join next) à mão (`CaptionCue.keepsBlock`) e linhas com uma quebra feita à mão
   ficam como estão em qualquer formato; linhas de outra gravação da montagem e linhas com estilo próprio nunca se misturam com as outras. Trocar preset,
-  fonte, tamanho ou um look copiado corta de novo no mesmo passo de desfazer (o que cabia numa letra pode não caber em outra); cor e lugar não mexem.
+  fonte, tamanho, um look copiado ou um template corta de novo no mesmo passo de desfazer (o que cabia numa letra pode não caber em outra); mudar a
+  forma do vídeo (Aspect ratio e o Reset dele) também, porque um bloco cortado num quadro largo não cabe num estreito; cor e lugar não mexem.
   Trocar o preset mantém o formato; um My style salvo antes dos formatos também.
 - **Line break** (Caption › More, `breakCaptionLine`): a legenda vai para a linha de baixo onde está o cursor (sem cursor, na palavra da agulha), na
   mesma legenda; as palavras e os tempos ficam. A quebra mora no texto ("\n"), aparece no campo, e apagá-la no campo a tira. **Return continua indo
@@ -3951,7 +3976,9 @@ recusado).
   clipe); o som sobe do silêncio no começo e desce a ele no fim, nunca menos que a curva curta de um corte (`EditedComposition.levels`). O fade
   out espera a rampa de abertura do clipe (a do silêncio, a do corte ou a que leva ao volume dele): uma rampa que começa dentro de outra faz o
   AVFoundation encerrar o app (o fade out no máximo do slider começava 5 ms depois da rampa ao volume do clipe), e `VolumeRamp` ainda as põe uma
-  depois da outra no relógio da composição. O Reset do Volume zera os fades também. Numa foto ou vídeo por cima, o Reset do Volume mexe só no som
+  depois da outra no relógio da composição. Na prévia, que desenha o primeiro e o último clipe crescidos até a gravação inteira, os fades e a queda
+  do som de um Fade são medidos na edição como feita e postos onde ela toca (`RenderPlan.soundLevels`), como na exportação; mover uma alça que
+  leva um fade monta a prévia de novo ao soltar. O Reset do Volume zera os fades também. Numa foto ou vídeo por cima, o Reset do Volume mexe só no som
   dela e o volta a como entrou: mudo, ou 100% se a pessoa disse para manter o som (`MediaOverlay.keptSoundWhenAdded`); o clipe embaixo fica. Ali,
   barra, título e controle dizem **Volume** ("Video · its own volume"; dono, canvas 2 R6 e erro 9). Ao entrar um vídeo com som, a pergunta diz onde
   mudar depois: Volume na barra dele, ou **Sound** na barra de um apoio da tela dividida (`soundChoiceHint`, erro 12).
@@ -4024,7 +4051,8 @@ Cue pediu a sessão nesse meio tempo (`claim()` em cada ativação: câmera, rep
 o pararia.
 
 - **Música sob a fala** (Volume de uma música, `VolumePanel`, `AudioViewModel+Ducking`, `MusicDuck`, `MusicEnvelope`, `SpokenSpans`):
-  **Lower under voice** (interruptor) com o alcance embaixo, pelo que toca sob aquela música: "Under your voice", "Under your voice and 2
+  **Lower under voice** (interruptor) com o alcance embaixo, pelo que toca sob aquela música (os clipes com som, o som de um clipe extraído
+  para a sua faixa, os voice-overs): "Under your voice", "Under your voice and 2
   voice-overs", "Under 2 voice-overs" ou "Nobody speaks while it plays". Ligado: **Lower by** 3–30 dB (12 por padrão) e **In pauses** (segmentado):
   **Stays low** (pausas de até ~3 s não trazem a música de volta: nada de "bombear" entre frases) ou **Comes back up** (volta em pausas a partir de
   ~1,2 s). Embaixo do interruptor, uma nota diz onde a música fica **na mesma unidade do slider** (E4, "numa linguagem só"; `AudioViewModel.musicLevels`):
@@ -4722,13 +4750,14 @@ abrindo o último grupo da barra principal e nos atalhos depois de Clean up; nã
   cortes que existem depois da limpeza da fala, na mesma força; com ele já ligado pelo criador, desligada e "Already on in this video".
   Rodapé: "No music, effects, styles or other cuts are added." O botão **Auto edit** fica fixo embaixo.
   Studio Voice não é etapa (já vem ligado, suave, em todo take); aparar o começo (§61) também não (é escolha à parte do Clean up).
-- **Rodando:** "Listening to the speech…", "Making captions…", "Putting it together…" e **Cancel**. Ouvir não muda nada; tudo o que a passada
-  aplica é **um passo de desfazer** (`EditDocument.beginChange`), e Cancel (ou fechar a folha) enquanto roda deixa a edição como estava. A folha
+- **Rodando:** "Listening to the speech…", "Making captions…", "Putting it together…" e **Cancel**. Se o Clean up já está ouvindo (aberto e deixado), o Auto edit espera por ele e usa o que ele achar. Ouvir não muda nada; tudo o que a passada
+  aplica é **um passo de desfazer** (`EditDocument.beginChange`), e Cancel (ou fechar a folha) enquanto roda deixa a edição como estava (cancelado enquanto ouve, nada fica como ouvido: a próxima escuta ouve a take inteira, palavras inclusive). A folha
   não fecha arrastando enquanto roda.
 - **Depois:** **Before | After** (segmentado) troca a prévia entre a edição sem e com a passada, enquanto ela é o último passo (depois de outra
   mudança, a nota diz que o Desfazer ainda volta tudo); fechar em Before volta para After. Cada etapa com o que fez: "4 cuts · −3.2s", "12 lines
   to check", "Zoom on 2 lines", "Punch in on 3 clips", ou por que não fez ("Needs a cut in the video", "Nothing clear to take out", "Your captions stay", "No line with a clear number or name",
-  "Didn't run" quando a escuta falhou) e **Turn off**, que desfaz só ela, um passo de desfazer, com toast "Captions turned off" e Undo: os cortes da
+  "Couldn't listen to this take" quando a escuta falhou, a frase das legendas quando elas não saíram, como "No speech found in this take." (o Zoom
+  on key lines diz a mesma), e "Didn't run" numa etapa não escolhida) e **Turn off**, que desfaz só ela, um passo de desfazer, com toast "Captions turned off" e Undo: os cortes da
   fala voltam pelo Put back (§61), as legendas se escondem (as linhas ficam; Captions mostra de novo), os zooms dela saem (os do criador ficam),
   o Punch in on cuts desliga. **Run again** volta a escolher; a passada nova soma à anterior, e Turn off desfaz as duas. Reabrir o Auto edit mostra o resultado enquanto alguma etapa dele está ligada.
 - **Preserva a edição manual:** os cortes são os do Clean up, então legendas, textos, mídias e áudio presos ao vídeo andam juntos
@@ -4911,7 +4940,7 @@ trackpad ou outro app ao lado.
 - **Revisão da take:** espaço toca e pausa; ← e → vão à take anterior e à seguinte (as mesmas do menu do título). Parados durante uma exportação e
   com uma pergunta aberta.
 - **Barra de menus do iPad** (`CueCommands`): File › New script ⌘N e Start recording ⌘R (só abre Start recording; gravar continua no botão
-  vermelho, nunca numa tecla); Edit › Search ⌘F (a busca de Scripts); View › Scripts, Takes, Profile, Settings ⌘1–⌘4; Prompter (as seis teclas
+  vermelho, nunca numa tecla); Edit › Search ⌘F (a busca de Scripts); View › Scripts, Takes, Profile, Settings ⌘1–⌘4 (os comandos do app ficam parados enquanto a estrela de uma ideia está no ar); Prompter (as seis teclas
   do gravador, com o nome de cada uma); Video no editor: Play/Pause (espaço), Previous frame e Next frame (← →, parados enquanto um slider tem o
   foco do teclado), Split ⌘B, Duplicate ⌘D e Delete ⌫ do que está escolhido (a ferramenta da barra que está à mostra). Com a barra de menus, as
   teclas ficam só nela (sem duas teclas iguais na tela). **No Mac a barra de menus fica sem esses itens** (`KeyCommandRouting`): escolher um

@@ -1,0 +1,101 @@
+[
+  {
+    "attempts": 1,
+    "condition": "voice",
+    "idea": "Cómo armar un fondo de emergencia de 500 dólares en 90 días",
+    "ideaIndex": 0,
+    "persona": "finance-coach-es",
+    "run": "cues-after",
+    "seconds": 3.884730458,
+    "text": "Hay 5 consejos para crear un fondo de emergencia sólido.\n\nPrioriza tus gastos esenciales. Evita gastos inesperados. Usa ingresos recurrentes.\n\nGuarda este video.",
+    "title": "Fondos de emergencia: 5 consejos rápidos"
+  },
+  {
+    "attempts": 1,
+    "condition": "voice",
+    "idea": "Por qué tu cuenta de ahorros pierde dinero",
+    "ideaIndex": 1,
+    "persona": "finance-coach-es",
+    "run": "cues-after",
+    "seconds": 3.552083625,
+    "text": "Hay seis errores comunes. Estos afectan tu ahorro.\n\nNo confíes en promesas. Verifica tus gastos. Ajusta tus ingresos.\n\nGuarda este video.",
+    "title": "¿Por qué tu cuenta pierde dinero?"
+  },
+  {
+    "attempts": 1,
+    "condition": "voice",
+    "idea": "Tres hábitos de dinero que le enseñaría a mi yo más joven",
+    "ideaIndex": 2,
+    "persona": "finance-coach-es",
+    "run": "cues-after",
+    "seconds": 3.5468434589999998,
+    "text": "Tres hábitos simples cambian tu vida.\n\nPágate primero. Evita deudas. Guarda dinero regularmente.\n\nGuarda este video.",
+    "title": "Tres hábitos de dinero que le enseñaría a mi yo más joven"
+  },
+  {
+    "attempts": 1,
+    "condition": "voice",
+    "idea": "How I get two toddlers out the door in under ten minutes",
+    "ideaIndex": 0,
+    "persona": "mom-creator",
+    "run": "cues-after",
+    "seconds": 6.812781,
+    "text": "Two tiny legs out the door: no mess, no fuss, under ten minutes [pause]\n\nI’ll show you how to keep the chaos simple every day\n\nSet a clear zone at the door first, then grab shoes, and finally, pack essentials\n\nComment your tip below. What works for you?",
+    "title": "Two Toddlers, Out the Door Fast"
+  },
+  {
+    "attempts": 1,
+    "condition": "voice",
+    "idea": "The dinner my picky eater actually finishes",
+    "ideaIndex": 1,
+    "persona": "mom-creator",
+    "run": "cues-after",
+    "seconds": 3.532145459,
+    "text": "Three tips: simple swaps, sneaky sides, and flavor twists.\n\nSwap cheese for avocado: keeps meals mild. Hide veggies in sauces: surprises come naturally. Use herbs instead of salt: balances taste without fuss.\n\nWhat works for you? Comment your tip.",
+    "title": "Dinner My Picky Eater Actually Finishes"
+  },
+  {
+    "attempts": 1,
+    "condition": "voice",
+    "idea": "What nobody tells you about the first month with a newborn",
+    "ideaIndex": 2,
+    "persona": "mom-creator",
+    "run": "cues-after",
+    "seconds": 4.327179917,
+    "text": "Three things nobody says about the first month with a newborn. [pause]\n\nThe extra sleep is less predictable than you think. [smile] The quiet moments are harder to find. [look at camera] Small changes affect your mood more than you realize. [pause]\n\nWhat’s one thing you wish someone told you? Comment below. [pause]",
+    "title": "First Month with a Newborn: 3 Hidden Truths"
+  },
+  {
+    "attempts": 1,
+    "condition": "voice",
+    "idea": "Como eu saio de casa com dois filhos pequenos em dez minutos",
+    "ideaIndex": 0,
+    "persona": "mom-creator-pt-br",
+    "run": "cues-after",
+    "seconds": 4.820942709,
+    "text": "Duas horas com dois filhos pequenos. Quarenta dicas para sair em dez minutos.\n\nPlanejar o dia ajuda muito. Reservar roupas economiza tempo. Escolher refeições simples evita complicações. Organizar a bagagem evita confusão. Usar ferramentas úteis torna tudo mais rápido.\n\nMomento de mãe. Qual dica você usa? Comente aqui.",
+    "title": "Sai da casa com dois filhos em dez minutos"
+  },
+  {
+    "attempts": 1,
+    "condition": "voice",
+    "idea": "O jantar que meu filho enjoado realmente come até o fim",
+    "ideaIndex": 1,
+    "persona": "mom-creator-pt-br",
+    "run": "cues-after",
+    "seconds": 5.186385125,
+    "text": "Cinco dicas para transformar refeições difíceis. Foco direto no resultado.\n\nIncluir alimentos familiares cria conforto. Menos opções reduz a resistência. Preparar porções menores diminui a frustração. Apresentar a comida com cores atraentes desperta o interesse. Criar uma rotina positiva reforça hábitos.\n\nMomento de mãe. Qual dica você usaria hoje? Comente aqui.",
+    "title": "O jantar que meu filho enjoado realmente come até o fim"
+  },
+  {
+    "attempts": 1,
+    "condition": "voice",
+    "idea": "O que ninguém conta sobre o primeiro mês com um recém-nascido",
+    "ideaIndex": 2,
+    "persona": "mom-creator-pt-br",
+    "run": "cues-after",
+    "seconds": 4.776383917,
+    "text": "Três dicas para o primeiro mês com recém-nascido. Mudanças sutis podem fazer a diferença.\n\nOrganizar o espaço ajuda a manter a calma. Pequenas rotinas criam conforto. Ouvir o corpo ajuda a reconhecer sinais.\n\nMomento de mãe. Qual dica você acha mais importante? Comente aqui.",
+    "title": "Primeiro mês com recém-nascido: dicas cruzes"
+  }
+]

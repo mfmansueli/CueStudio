@@ -97,6 +97,25 @@ struct ShareQueueServiceTests {
         #expect(service.queue(forTake: other) == nil, "nothing left to post")
     }
 
+    /// Sharing a video again with networks it is already live on never drops the ones left for later, nor their reminders.
+    @Test func beginAgainKeepsTheNetworksLeftForLater() {
+        let (service, defaults) = make()
+        defer { defaults.tearDown() }
+        let take = UUID()
+        service.begin(takeID: take, operationID: UUID(), title: "A", networks: [.tiktok, .reels, .shorts])
+        service.markPosted(takeID: take, network: .tiktok)
+        service.postLater(takeID: take, network: .reels)
+        service.postLater(takeID: take, network: .shorts)
+        service.begin(takeID: take, operationID: UUID(), title: "A", networks: [.tiktok])
+        #expect(service.queue(forTake: take)?.posted == [.tiktok])
+        #expect(service.later(forTake: take).map(\.network) == [.reels, .shorts])
+
+        service.begin(takeID: take, operationID: UUID(), title: "A", networks: [.tiktok, .shorts])
+        let queue = service.queue(forTake: take)
+        #expect(queue?.current?.network == .shorts, "picked again: its turn now")
+        #expect(service.later(forTake: take).map(\.network) == [.reels], "not picked: still waits")
+    }
+
     @Test func aQueueGoesWhenEveryNetworkIsPosted() {
         let (service, defaults) = make()
         defer { defaults.tearDown() }
@@ -116,6 +135,19 @@ struct ShareQueueServiceTests {
         service.moveRestToLater(takeID: take)
         #expect(service.pending == nil, "no card: nothing is waiting its turn")
         #expect(service.later(forTake: take).map(\.network) == [.linkedin], "but POST TO LINKEDIN LATER is there")
+    }
+
+    /// The review's card is its own video's, even with an older video's queue paused before it.
+    @Test func theReviewsCardIsItsOwnVideosQueue() {
+        let (service, defaults) = make()
+        defer { defaults.tearDown() }
+        let older = UUID()
+        let this = UUID()
+        service.begin(takeID: older, operationID: UUID(), title: "Older", networks: [.tiktok])
+        service.begin(takeID: this, operationID: UUID(), title: "This", networks: [.reels])
+        #expect(service.pending(forTake: this)?.takeID == this)
+        service.moveRestToLater(takeID: this)
+        #expect(service.pending(forTake: this) == nil, "nothing waiting its turn: no card")
     }
 
     @Test func theCardTalksAboutTheOldestQueueWithATurn() {

@@ -37,7 +37,8 @@ struct ProPlansScreen: View {
     @State private var ring = ProGalaxyArt.RingLight(lit: 12, was: 12, since: .distantPast)
     @State private var finishedAt: Date?
     @State private var isRestoring = false
-    /// Apple's sheet for an offer code (a launch or a creator's code); a code that unlocks Pro comes back through the store's updates.
+    /// Apple's sheet for an offer code (a launch or a creator's code); a code that unlocks Pro comes back to the store (`redeemed`), and
+    /// Pro arriving completes the paywall like a purchase.
     @State private var redeemsCode = false
 
     /// At the accessibility text sizes the plans, the button and the small print grow with the text and scroll with the rest, under it.
@@ -67,6 +68,9 @@ struct ProPlansScreen: View {
             }
         }
         .task { await store.loadProducts() }
+        // Pro arriving while the paywall is up is welcomed here (`complete`), not a second time by the app (`StoreManager.proArrived`).
+        .onAppear { store.paywallAppeared() }
+        .onDisappear { store.paywallDisappeared() }
         .onChange(of: selectedPlan) { _, plan in light(for: plan) }
         // Pro arriving while the paywall is open (Ask to Buy approved, a purchase finished elsewhere) completes it in every context, so a
         // video waiting behind it carries on; Restore says its own word instead.
@@ -167,7 +171,7 @@ struct ProPlansScreen: View {
             .frame(minHeight: Metrics.hitTarget)
             .padding(.bottom, 4)
             .revealed(.links, at: time)
-            .offerCodeRedemption(options: [], isPresented: $redeemsCode) { _ in }
+            .offerCodeRedemption(options: [], isPresented: $redeemsCode) { result in Task { await store.redeemed(result) } }
         }
         .padding(.horizontal, 16)
     }

@@ -176,6 +176,52 @@ struct QuickEditExtractAudioTests {
         #expect(scenario.toast.message == "This video is muted · Turn its sound on to extract it")
     }
 
+    /// A clip with a voice effect gives its sound with the effect, as it plays (QA hunt 15/12/2026): the clip is muted after, so
+    /// an effect left behind would be heard nowhere.
+    @Test func aClipsVoiceEffectComesOutWithItsSound() async throws {
+        let scenario = await makeScenario()
+        let viewModel = scenario.viewModel
+        viewModel.perform(.selectClipAtPlayhead)
+        let setting = VoiceEffectSetting(effect: .robot, amount: 0.5)
+        var timeline = viewModel.edit.timeline
+        var clip = timeline.segments[0]
+        clip.voiceEffect = setting
+        timeline.replaceSegment(clip)
+        viewModel.commit(timeline)
+        await viewModel.audio.extractAudio()
+        let request = try #require(scenario.editor.extractions.first)
+        #expect(request.voiceEffect == setting)
+    }
+
+    /// "Mute all supports" silences every video over the take: its sound isn't there to take out, said like a muted video's
+    /// (QA hunt 15/12/2026), rather than coming back on the music track.
+    @Test func aVideoSilencedByMuteAllSupportsHasNothingToExtract() async {
+        let scenario = await makeScenario()
+        let viewModel = scenario.viewModel
+        var media = MediaOverlay(kind: .video, fileName: "react.mov", aspect: 1, mediaDuration: 8, span: TimeSpan(start: 4, end: 7))
+        media.hasSound = true
+        media.audioVolume = 0.6
+        viewModel.change { $0.media = [media] }
+        viewModel.changeEdit { $0.splitScreen.mutesMedia = true }
+        viewModel.selection = .media(media.id)
+        await viewModel.audio.extractAudio()
+        #expect(viewModel.edit.music.isEmpty && scenario.editor.extractions.isEmpty)
+        #expect(viewModel.edit.media.first?.audioVolume == 0.6)
+        #expect(scenario.toast.message == "This video is muted · Turn its sound on to extract it")
+    }
+
+    /// Music over a voice taken out to its own track lowers under it, and Volume says so (QA hunt 15/12/2026).
+    @Test func musicOverAnExtractedVoiceSaysItLowersUnderIt() async throws {
+        let scenario = await makeScenario()
+        let viewModel = scenario.viewModel
+        viewModel.perform(.selectClipAtPlayhead)
+        await viewModel.audio.extractAudio()
+        scenario.player.currentTime = 3
+        viewModel.audio.addMusic(ImportedAudio(fileName: "song.m4a", title: "Song", duration: 20))
+        let music = try #require(viewModel.edit.music.first { $0.extractedFrom == nil })
+        #expect(viewModel.audio.loweringScope(of: music) == "Under your voice")
+    }
+
     @Test func aCutWhileExtractingAddsNothing() async {
         let scenario = await makeScenario()
         let viewModel = scenario.viewModel

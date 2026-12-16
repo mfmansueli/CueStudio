@@ -92,7 +92,8 @@ final class CoverViewModel: EditorPart {
     /// enough for a cover.
     var coverSuggestions: [String] {
         let sentence = session.captionScript.flatMap { script in
-            script.text.split(whereSeparator: { ".!?\n".contains($0) }).first.map { $0.trimmingCharacters(in: .whitespaces) }
+            // The stage cues (`[smile]`) aren't said, and never title a cover.
+            CueParser.stripCues(script.text).split(whereSeparator: { ".!?\n".contains($0) }).first.map { $0.trimmingCharacters(in: .whitespaces) }
         }
         var seen = Set<String>()
         return [edit.texts.first { $0.graphic == nil }?.text, session.take.scriptTitle, sentence]

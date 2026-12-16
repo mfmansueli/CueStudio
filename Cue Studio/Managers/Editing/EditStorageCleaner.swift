@@ -78,7 +78,8 @@ nonisolated enum EditStorageCleaner {
             return
         }
         // A saved file that can't be read now (the iPhone locked since it started, a damaged file) might name any of them.
-        guard let saved = savedText(in: support, skipping: media) else { return }
+        guard let savedFiles = savedText(in: support, skipping: media) else { return }
+        let saved = savedFiles + rememberedLooks(in: defaults)
         let orphans = orphanedMedia(files: files, launchedAt: launchedAt) { saved.contains($0) }
         var left = Set<String>()
         for name in pending where files[name] != nil && !saved.contains(name) {
@@ -111,6 +112,12 @@ nonisolated enum EditStorageCleaner {
             text += read
         }
         return text
+    }
+
+    /// What Copy look remembers per take, kept in the settings rather than in a saved file (`EditorPreferencesStore`), as text: a photo
+    /// only a copied look names stays for Paste look.
+    static func rememberedLooks(in defaults: UserDefaults) -> String {
+        defaults.data(forKey: DefaultsKey.rememberedLooks).flatMap { String(bytes: $0, encoding: .utf8) } ?? ""
     }
 
     /// The files in `folder` and when each was last changed (also what `TakeRecovery` looks through): its bytes, or the file

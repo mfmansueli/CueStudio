@@ -30,6 +30,9 @@ final class DraftLearningService {
         } else {
             drafts = [:]
         }
+        // "Clear my answers" starts the voice over: a draft still waiting for its take would otherwise teach the cleared voice "Your edits"
+        // from a script written for the voice that was cleared.
+        profile.onVoiceCleared = { [weak self] in self?.clear() }
     }
 
     /// Cue drafted this script: its words as they arrived. A second draft of the same script (Try again) takes the first one's place.
@@ -62,7 +65,7 @@ final class DraftLearningService {
         })
     }
 
-    /// "Delete my Cue data".
+    /// "Delete my Cue data", and "Clear my answers" (`CreatorProfileService.onVoiceCleared`).
     func clear() {
         drafts = [:]
         defaults.removeObject(forKey: DefaultsKey.cueDrafts)

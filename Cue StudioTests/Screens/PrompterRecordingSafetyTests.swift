@@ -83,6 +83,34 @@ struct PrompterRecordingSafetyTests {
         #expect(TakeRecoveryNote.read(for: file) == nil, "the take is in the library: nothing left to recover")
     }
 
+    /// A take Cue loses mid-way comes back in the frame and with the background it was being recorded with, whatever the Creator
+    /// Setup says at the next launch.
+    @Test func aTakeLostMidwayComesBackInItsFrameAndBackground() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        let folder = URL.temporaryDirectory.appending(path: "lost-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appending(path: "take-lost.mov")
+        try Data("frames".utf8).write(to: file)
+        scenario.camera.clipURL = file
+        scenario.camera.background.style = .blur
+        await scenario.viewModel.appear()
+        scenario.viewModel.session.camera.aspect = .square
+        await scenario.viewModel.recordButtonTapped()
+        #expect(scenario.viewModel.isRecording)
+        // Cue ended mid-take: the next launch finds the recording.
+        let library = TakeLibraryService(repository: FakeTakeRepository())
+        let recovered = await TakeRecovery.recover(
+            into: library, camera: CameraSettings(), launchedAt: Date().addingTimeInterval(60), folder: folder
+        ) { _ in .recover(duration: 4) }
+        #expect(recovered == 1)
+        let take = try #require(library.takes.first)
+        #expect(take.aspect == .square)
+        #expect(take.edit?.background(for: nil)?.style == .blur)
+        await scenario.viewModel.disappear()
+    }
+
     @Test func leavingWhileTheTakeIsStartingStillFilesIt() async {
         let scenario = makeScenario()
         defer { scenario.defaults.tearDown() }
@@ -242,6 +270,23 @@ struct PrompterRecordingSafetyTests {
 
     // MARK: - Ending on its own while stopping
 
+    /// Play or pause from the Remote, a keyboard or a foot pedal while the take counts down (the creator walking to their spot presses the
+    /// pedal to start the text) never cancels the take: recording stays on the red button, as from the Apple Watch.
+    @Test func playFromTheRemoteOrAPedalDuringTheCountdownKeepsTheTake() async {
+        let scenario = makeScenario(countdownTick: .milliseconds(20))
+        defer { scenario.defaults.tearDown() }
+        await scenario.viewModel.appear()
+        scenario.viewModel.session.camera.countdown = .three
+        await scenario.viewModel.recordButtonTapped()
+        #expect(scenario.viewModel.countdown != nil)
+        scenario.viewModel.handle(.togglePlay)
+        scenario.viewModel.handle(.pause)
+        #expect(scenario.viewModel.countdown != nil, "the countdown goes on")
+        await Wait.until { scenario.viewModel.isRecording }
+        #expect(scenario.camera.recordingsStarted == 1)
+        await scenario.viewModel.disappear()
+    }
+
     @Test func aTakeThatEndsOnItsOwnAsStopComesIsFiledOnce() async {
         let scenario = makeScenario()
         defer { scenario.defaults.tearDown() }
@@ -311,5 +356,26 @@ struct PrompterRecordingSafetyTests {
         #expect(scenario.toast.message == "The take couldn't be saved")
         #expect(FileManager.default.fileExists(atPath: url.path(percentEncoded: false)), "the recording is still there for the next launch")
         #expect(!scenario.grace.isHeld)
+    }
+
+    /// The iPhone full: the library can't be written, the recording goes back where the camera left it and comes back at a launch with room
+    /// (`TakeRecovery`). The toast says so, not that the take is lost.
+    @Test func aTakeTheFullIPhoneCantSaveSaysItComesBack() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        let url = URL.temporaryDirectory.appending(path: "\(TakeRecovery.prefix)\(UUID().uuidString).mov")
+        try Data("a recording".utf8).write(to: url)
+        defer {
+            try? FileManager.default.removeItem(at: url)
+            TakeRecoveryNote.remove(for: url)
+        }
+        scenario.camera.clipURL = url
+        scenario.repository.failsToSave = true
+        await scenario.viewModel.appear()
+        await scenario.viewModel.recordButtonTapped()
+        await scenario.viewModel.stopAnyway()
+        #expect(scenario.takes.takes.isEmpty)
+        #expect(scenario.toast.message == "Storage full · The take comes back when there’s room")
+        #expect(FileManager.default.fileExists(atPath: url.path(percentEncoded: false)))
     }
 }
