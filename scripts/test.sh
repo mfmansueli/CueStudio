@@ -244,8 +244,9 @@ status=0
 parallel=()
 if [ -n "$workers" ] && [ "$workers" -gt 1 ]; then
     parallel=(-parallel-testing-enabled YES -parallel-testing-worker-count "$workers")
-    # Each clone is a copy of the simulator in ~/Library/Developer/XCTestDevices: gone when the run ends, passed or not.
-    trap 'xcrun simctl --set testing delete all >/dev/null 2>&1' EXIT
+    # Each clone is a copy of the simulator in ~/Library/Developer/XCTestDevices: gone when the run ends, passed or not. Never while
+    # another run holds the lock: a run stopped in the queue took the clones from under the one going (16/12/2026).
+    trap 'lockf -k -s -t 0 "$LOCK" xcrun simctl --set testing delete all >/dev/null 2>&1' EXIT
 fi
 
 if [ "$mode" = full ] && [ ${#parallel[@]} -gt 0 ]; then
