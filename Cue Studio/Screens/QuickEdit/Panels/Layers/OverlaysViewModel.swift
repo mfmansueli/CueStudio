@@ -26,8 +26,8 @@ final class OverlaysViewModel: EditorPart {
     var selectedArea: SplitArea = .support
     /// The newest Split screen / Window / Full screen tap (`setMediaLayout`): an older one still finding a face is dropped.
     @ObservationIgnored var layoutRequest: UUID?
-    /// Upright sizes of the recordings the main video plays (nil: the take), for the main area's gestures; read when a split
-    /// screen is edited (`loadRecordingSizes`).
+    /// Upright sizes of the recordings the main video plays (nil: the take, read as the editor opens), for the main area's
+    /// gestures; the others are read when a split screen is edited (`loadRecordingSizes`).
     var recordingSizes: [UUID?: CGSize] = [:]
     /// What Text style's look changes: this text or every text. The words, timing and motion are always the picked text's.
     var textStyleScope: TextStyleScope = .selected

@@ -276,6 +276,7 @@ final class QuickEditViewModel: EditorHost, EditorPart {
         if let rate = await editing.frameRate(ofVideoAt: videoURL) { session.frameRate = FrameGrid(rate: rate).rate }
         look.recordingUprightSize = await EditFraming.shape(of: videoURL)?.uprightSize
         guard !isClosed else { return }
+        if let upright = look.recordingUprightSize { overlays.recordingSizes[nil] = upright }
         // The file's own length wins over the take's saved one; a draft left behind comes back with its undo steps.
         var playhead: TimeInterval = 0
         let reading = drafts.reading(for: take.id)

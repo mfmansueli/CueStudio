@@ -99,6 +99,8 @@ extension OverlaysViewModel {
         change(key: key) { snapshot in
             guard let index = snapshot.texts.firstIndex(where: { $0.id == id }) else { return }
             update(&snapshot.texts[index])
+            // Other words or another face: its lines keep their room and its longest word stays whole.
+            snapshot.texts[index] = TextOverlayRenderer.fitted(snapshot.texts[index])
         }
     }
 
@@ -123,10 +125,20 @@ extension OverlaysViewModel {
         }
     }
 
-    /// The text's box on a preview of `size` (from the top left), measured like the export draws
-    /// it.
+    /// How wide the frame `text` is drawn on is, in the video's pixels (a text its keyframes enlarge is drawn larger). Its
+    /// lines are measured and broken there, never on the preview's few points: many faces draw small letters wider, so there
+    /// they can break elsewhere.
+    func drawnFrameWidth(of text: TextOverlay) -> CGFloat {
+        let width = recordingSizes[nil].map { EditFraming.cropRect(uprightSize: $0, edit: edit).width } ?? 0
+        // A recording whose size can't be read: as most are.
+        return (width > 0 ? width : 1080) * TextOverlayRenderer.drawnScale(for: text)
+    }
+
+    /// The text's box on a preview of `size` (from the top left), measured on the video's own frame, as the export draws it.
     func frame(ofText text: TextOverlay, in size: CGSize) -> CGRect {
-        var box = TextOverlayRenderer.size(for: text, frameWidth: size.width)
+        let drawnWidth = drawnFrameWidth(of: text)
+        let drawn = TextOverlayRenderer.size(for: text, frameWidth: drawnWidth)
+        var box = CGSize(width: drawn.width * size.width / drawnWidth, height: drawn.height * size.width / drawnWidth)
         var center = text.center.clamped
         if !text.keyframes.isEmpty {
             // Where its keyframes have it at the playhead.

@@ -88,6 +88,15 @@ struct TextEffectModelTests {
         #expect(keyframe.rotation == nil)
     }
 
+    @Test(arguments: [TextBlock.Room.frame, .lines(212.5)]) func aBlocksRoomReadsBackTheSame(_ room: TextBlock.Room) throws {
+        let block = TextBlock(width: 6, size: 12, room: room)
+        #expect(block.width == 6)
+        #expect(try roundTrip(block) == block)
+        // Saved before it had one: none, its width as it was.
+        let old = try JSONDecoder().decode(TextBlock.self, from: Data(#"{"width":329.72,"size":34}"#.utf8))
+        #expect(old == TextBlock(width: 329.72, size: 34) && old.room == nil)
+    }
+
     @Test func aBlockIsNeverNarrowerThanItsMinimum() {
         #expect(TextBlock(width: 3, size: 40).width == TextBlock.minimumWidth)
         #expect(abs(TextBlock(width: 200, size: 40).scale(at: 80) - 2) < 0.000_1)

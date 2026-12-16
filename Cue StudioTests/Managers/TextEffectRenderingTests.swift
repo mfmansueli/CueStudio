@@ -149,7 +149,7 @@ struct TextEffectRenderingTests {
         // Small enough to fit on one line.
         text.size = 24
         let longest = TextOverlayRenderer.longestWordWidth(of: text)
-        let narrow = OverlaysViewModel.text(text, withLineWidth: longest)
+        let narrow = TextOverlayRenderer.text(text, withLineWidth: longest)
         let box = TextOverlayRenderer.size(for: narrow, frameWidth: TextOverlayRenderer.referenceWidth)
         // One word a line: two lines, the long word whole on its own.
         let line = TextOverlayRenderer.size(for: text, frameWidth: TextOverlayRenderer.referenceWidth)

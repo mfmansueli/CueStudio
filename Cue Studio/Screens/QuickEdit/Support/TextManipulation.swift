@@ -8,8 +8,8 @@ import Foundation
 
 /// A text a gesture on the preview is moving, resizing, turning or making wider: how it was when the gesture began, how far
 /// the gesture has taken it, and its picture. The video leaves the text out meanwhile (`OverlaysViewModel.beginOverlayDrag`),
-/// so the picture is the only copy; it is drawn once and only moved, scaled and turned, so the fingers never wait for the
-/// text to be laid out again (a side tab is the exception: its lines break anew).
+/// so the picture is the only copy. It is moved, scaled and turned as it is, and drawn again only when the size the fingers
+/// reached breaks the lines elsewhere (or a side tab does), or shows it too large to stay sharp.
 struct TextManipulation {
     let id: UUID
     /// This gesture: a picture drawn for an earlier one never lands on it (`TextPictureDrawer`).
@@ -36,11 +36,23 @@ struct TextManipulation {
     var turn: Double = 0
     /// A side tab: its lines' new length, in points on the design's frame.
     var newLineWidth: Double?
-    /// Its picture and how many pixels per point of the preview it was drawn at (at the text's own size).
+    /// Its picture and how many pixels per point of the preview it was drawn at (at the text's own size: one drawn twice as
+    /// big has twice as many).
     var drawing: TextOverlayRenderer.Drawing?
     var pixels: CGFloat = 1
-    /// A sharper picture being drawn away from the main thread, its pixels per point.
+    /// How many pixels per point of the preview the video draws it at: the picture is drawn on the same frame, so its lines
+    /// break where the video's do.
+    var framePixels: CGFloat = 1
+    /// How many of those pixels it is drawn with: no more than the screen shows (`TextOverlayRenderer.drawing`).
+    var detail: CGFloat = 1
+    /// The picture's lines, and the text's at the size the fingers are at now.
+    var lines = TextLines()
+    var wantedLines = TextLines()
+    /// The picture was drawn again at another size: the box is the picture's.
+    private(set) var isBrokenAnew = false
+    /// A picture being drawn away from the main thread: its pixels per point, and its lines.
     var asked: CGFloat?
+    var askedLines: TextLines?
     /// Its turn is stuck to straight now, and its middle to the frame's middle lines.
     var turnSnapped = false
     var guides: (vertical: Bool, horizontal: Bool) = (false, false)
@@ -51,10 +63,10 @@ struct TextManipulation {
     /// Its turn now.
     var currentRotation: Double { rotation + turn }
 
-    /// Its box on the preview now: grown by the gesture, or as the side tab laid it out again.
+    /// Its box on the preview now: grown by the gesture, or as its lines were broken again.
     var currentBox: CGSize {
-        if grip.isSide, let drawing {
-            let points = CGFloat(shownScale) / max(0.001, pixels)
+        if grip.isSide || isBrokenAnew, let drawing {
+            let points = CGFloat(shownScale * factor) / max(0.001, pixels)
             return CGSize(width: drawing.box.width * points, height: drawing.box.height * points)
         }
         return CGSize(width: box.width * CGFloat(factor), height: box.height * CGFloat(factor))
@@ -63,7 +75,7 @@ struct TextManipulation {
     /// The picture's size on the preview, the room around the box its shadow or effect draws in included.
     var pictureSize: CGSize {
         guard let drawing else { return currentBox }
-        let points = CGFloat(shownScale * (grip.isSide ? 1 : factor)) / max(0.001, pixels)
+        let points = CGFloat(shownScale * factor) / max(0.001, pixels)
         return CGSize(width: drawing.image.size.width * points, height: drawing.image.size.height * points)
     }
 
@@ -76,6 +88,37 @@ struct TextManipulation {
 
     /// The picture's sharpness: drawn again bigger once it shows this much bigger than it was drawn (or is being drawn).
     func needsSharperPicture(displayScale: CGFloat) -> Bool {
-        CGFloat(shownScale * factor) * displayScale > max(pixels, asked ?? 0) * 1.35
+        CGFloat(shownScale * factor) * displayScale > max(pixels, asked ?? 0) * detail * Self.sharpness
     }
+
+    /// Whether the size the fingers reached needs another picture: the text's `lines` aren't the picture's there (nor the
+    /// one's being drawn), or it shows too large. Back to the picture's own lines, one still being drawn isn't needed.
+    mutating func needsPicture(withLines lines: TextLines, displayScale: CGFloat) -> Bool {
+        wantedLines = lines
+        let shown = CGFloat(shownScale * factor) * displayScale
+        if lines.look(like: self.lines), shown <= pixels * detail * Self.sharpness {
+            asked = nil
+            askedLines = nil
+            return false
+        }
+        guard let asked, let askedLines else { return true }
+        return !lines.look(like: askedLines) || shown > asked * detail * Self.sharpness
+    }
+
+    /// A picture of the text at a size the fingers were at, `pixels` per point of its own size, lands. One drawn aside can come
+    /// late: it takes the place of a picture whose lines are no longer right, never of one whose lines are.
+    mutating func land(_ picture: TextOverlayRenderer.Drawing, pixels: CGFloat, lines: TextLines) {
+        guard lines.look(like: wantedLines) || !self.lines.look(like: wantedLines) else { return }
+        drawing = picture
+        self.pixels = pixels
+        self.lines = lines
+        isBrokenAnew = true
+        if pixels == asked {
+            asked = nil
+            askedLines = nil
+        }
+    }
+
+    /// How much larger than it was drawn a picture can show.
+    private static let sharpness: CGFloat = 1.35
 }

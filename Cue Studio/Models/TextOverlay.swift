@@ -59,8 +59,8 @@ nonisolated struct TextOverlay: Codable, Hashable, Identifiable, Sendable {
     var effect: TextEffect?
     /// How far it is turned around its center, in radians, clockwise on the screen (two fingers in the preview).
     var rotation: Double = 0
-    /// Its block once resized as a whole or made wider or narrower (`TextBlock`): it then grows with its size, its lines
-    /// breaking where they did. Nil: its lines as long as the frame allows, as texts always were.
+    /// Its block once resized or made wider or narrower (`TextBlock`): what it draws around its letters then grows with its
+    /// size, and its lines keep their room on the video. Nil: its lines as long as the frame allows, as texts always were.
     var block: TextBlock?
     /// How its letters are drawn (`TextLettering`): a text saved before the outline went outside them keeps the first way.
     var lettering: TextLettering = .outside
