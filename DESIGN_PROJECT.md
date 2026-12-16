@@ -4244,7 +4244,10 @@ história, opinião defendida, antes e depois mostrado como contraste…), 89,6 
 não ajudou). **O título** de um roteiro que veio de uma ideia é o título da ideia, sem limite de palavras (decisão do dono, 04/11/2026; o editor o recebe e
 o app o garante); de um pedido digitado, um título curto de até oito palavras. O título volta a ter os acentos que o próprio roteiro usa
 (`UltraTitleAccents`: o modelo às vezes escreve "camera" sobre um roteiro que diz "câmera"). Só o roteiro polido vira o roteiro; uma checagem ou um
-polimento que falha é uma falha ("Ultra AI couldn’t polish the draft", com **Try again** no toast quando a falha não é de rede), sem o rascunho no lugar. A duração Auto é informação (não corta nem enche); uma escolhida no cartão ou pedida no
+polimento que falha é uma falha ("Ultra AI couldn’t polish the draft", com **Try again** no toast quando a falha não é de rede), sem o rascunho no lugar. Uma conexão
+perdida numa chamada em que o Cue saiu da tela não conta como falha de rede (`BackgroundWatch`: o iOS suspende o app e pode fechar as conexões dele):
+o toast diz "Ultra AI couldn’t draft it" (ou "couldn’t polish the draft") com **Try again**, nunca "needs the internet"; a ideia fica no campo e nada é
+pedido de novo sem o toque. A duração Auto é informação (não corta nem enche); uma escolhida no cartão ou pedida no
 texto é intenção. O pedido do criador vai palavra por palavra e vence o costume do perfil (abertura, formato, CTA). Antes de cada chamada confere permissão,
 limite e cancelamento. O cliente do Firebase só é criado no primeiro roteiro permitido. Nada do pedido, da voz ou da resposta vai ao Analytics ou ao
 Crashlytics; o Console (`studio.cue` / `Ultra`) recebe só tipos, tempos, tokens e custo.

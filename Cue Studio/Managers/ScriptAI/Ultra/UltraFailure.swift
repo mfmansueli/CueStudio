@@ -14,7 +14,8 @@ nonisolated enum UltraFailure: String, Hashable, Sendable {
     case rejected
     /// A safety filter blocked the request or the answer.
     case blocked
-    /// The answer stopped early (token cap, a dropped stream), was empty, or wasn't the polish's JSON.
+    /// The answer stopped early (token cap, a dropped stream, a connection lost while Cue was off the screen), was empty, or wasn't the
+    /// polish's JSON.
     case incomplete
     /// Anything else the provider said (a 500, "high demand").
     case provider

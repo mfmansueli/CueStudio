@@ -45,11 +45,12 @@ final class CueServerUltraClient: UltraModelClient, UltraAllowanceReporting {
     func generate(_ request: UltraStageRequest, progress: @escaping @MainActor (Int) -> Void) async throws -> UltraModelReply {
         // The library's ideas are a developer tool's, written with the lab's own access, never through the creators' server.
         guard request.stage != .ideas, let endpoint else { throw UltraClientError(failure: .rejected) }
+        let watch = BackgroundWatch()
         let token: String
         do {
             token = try await appCheckToken()
         } catch {
-            throw Self.appCheckFailure(error)
+            throw Self.appCheckFailure(error, leftCue: watch.leftScreen)
         }
         do {
             var call = URLRequest(url: endpoint)
@@ -72,19 +73,21 @@ final class CueServerUltraClient: UltraModelClient, UltraAllowanceReporting {
             if let model = reply.modelVersion { defaults.set(model, forKey: Self.lastModelKey) }
             return reply
         } catch {
-            throw ClaudeStreamReader.mapped(error)
+            throw ClaudeStreamReader.mapped(error, leftCue: watch.leftScreen)
         }
     }
 
     /// No App Check token. Offline, App Check's own error carries the network's underneath it: that is "Ultra AI needs the internet" (with
     /// Try again), not a refusal. Anything else (Firebase isn't running, the iPhone couldn't prove it is Cue) the server would refuse anyway.
-    nonisolated static func appCheckFailure(_ error: any Error) -> any Error {
+    nonisolated static func appCheckFailure(_ error: any Error, leftCue: Bool = false) -> any Error {
         var current: (any Error)? = error
         for _ in 0..<4 {
             guard let found = current else { break }
-            if let network = found as? URLError { return ClaudeStreamReader.mapped(network) }
+            if let network = found as? URLError { return ClaudeStreamReader.mapped(network, leftCue: leftCue) }
             let wrapped = found as NSError
-            if wrapped.domain == NSURLErrorDomain { return ClaudeStreamReader.mapped(URLError(URLError.Code(rawValue: wrapped.code))) }
+            if wrapped.domain == NSURLErrorDomain {
+                return ClaudeStreamReader.mapped(URLError(URLError.Code(rawValue: wrapped.code)), leftCue: leftCue)
+            }
             current = wrapped.userInfo[NSUnderlyingErrorKey] as? NSError
         }
         return UltraClientError(failure: .rejected)

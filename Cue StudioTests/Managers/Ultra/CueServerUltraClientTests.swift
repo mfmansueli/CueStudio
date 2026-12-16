@@ -171,6 +171,22 @@ struct CueServerUltraClientTests {
         }
     }
 
+    /// iOS takes the connections of an app it suspended: one lost while Cue was off the screen is an answer that stopped early (asking again may
+    /// work), never the creator's internet. Really offline, or lost with Cue on the screen, it still is the internet.
+    @Test func aConnectionLostWhileCueWasAwayIsNotTheInternet() {
+        func failure(_ code: URLError.Code, leftCue: Bool) -> UltraFailure? {
+            (ClaudeStreamReader.mapped(URLError(code), leftCue: leftCue) as? UltraClientError)?.failure
+        }
+        #expect(failure(.networkConnectionLost, leftCue: true) == .incomplete)
+        #expect(failure(.networkConnectionLost, leftCue: false) == .unreachable)
+        #expect(failure(.notConnectedToInternet, leftCue: true) == .unreachable)
+        #expect(UltraError.draftFailed(.incomplete).isWorthRetrying)
+        // The same for App Check's token, with the network's error underneath its own.
+        let token = NSError(domain: "com.firebase.appCheck", code: 0, userInfo: [NSUnderlyingErrorKey: URLError(.networkConnectionLost) as NSError])
+        #expect(CueServerUltraClient.appCheckFailure(token, leftCue: true) as? UltraClientError == UltraClientError(failure: .incomplete))
+        #expect(CueServerUltraClient.appCheckFailure(token) as? UltraClientError == UltraClientError(failure: .unreachable))
+    }
+
     @Test func theServersStatusesReadAsTheAppsFailures() {
         #expect(ClaudeStreamReader.failure(status: 401) == .rejected)
         #expect(ClaudeStreamReader.failure(status: 429) == .rejected)

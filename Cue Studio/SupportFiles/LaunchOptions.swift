@@ -24,6 +24,7 @@ import Foundation
 ///   in steps: about 24 s in all, the scene round the star filmed), `-uiTestUltraPacedLong` with a polish of 26 s (its comet),
 ///   `-uiTestUltraLong` polishes a script past a network's top whose own fit fails (the length bar's fit), `-uiTestUltraAllowed` starts with Google
 ///   processing already allowed,
+///   `-uiTestUltraServer <port>` sends its calls to a server the test runs on this Mac instead of the stub (`CueServerUltraClient`, never Cue's),
 ///   `-uiTestUltraScriptsLeft <0...3>` with that many free scripts left (3 without it), `-uiTestUltraInvite` with the AI used once before (the
 ///   invitation to try Ultra AI is due).
 /// - `-uiTestPCCGeneration`: real AI with PCC preferred, only in memory. `-uiTestInformativeDuration` removes the platform length target for A/B UI tests.
@@ -264,6 +265,10 @@ struct LaunchOptions {
         )
         options.ultraAvailable = true
         options.makeUltraClient = { stub }
+        if let index = arguments.firstIndex(of: "-uiTestUltraServer"), arguments.indices.contains(index + 1), let port = UInt16(arguments[index + 1]) {
+            let local = CueServerUltraClient(endpoint: URL(string: "http://127.0.0.1:\(port)"), defaults: options.defaults, appCheckToken: { "test" })
+            options.makeUltraClient = { local }
+        }
         options.ultraBudgetDefaults = options.defaults
         if arguments.contains("-uiTestUltraAllowed") { options.defaults.set(Date.now, forKey: UltraConsentService.key) }
         if arguments.contains("-uiTestUltraInvite") { options.defaults.set(UltraInviteService.usesBefore, forKey: UltraInviteService.usesKey) }
