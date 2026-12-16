@@ -33,6 +33,20 @@ struct CueParserTests {
         #expect(ReadTime.wordCount(in: text) == 14)
     }
 
+    /// A cue inside another becomes two; text with no such cue stays as it was.
+    @Test(arguments: [
+        ("no nosso faturamento. [pausa [sorria]]\n\nAntes:", "no nosso faturamento. [pausa] [sorria]\n\nAntes:"),
+        ("Olha. [pausa [sorria ] ] Vai.", "Olha. [pausa] [sorria] Vai."),
+        ("[pause [smile] slowly] go", "[pause] [smile] [slowly] go"),
+        ("Hi [[smile]] there", "Hi [smile] there"),
+        ("One [pause] two [smile] three", "One [pause] two [smile] three"),
+        ("I tried it [look at\n\nThe third one [smile] too.", "I tried it [look at\n\nThe third one [smile] too."),
+        ("A ] alone", "A ] alone"),
+    ])
+    func nestedCuesAreSeparated(_ written: String, _ expected: String) {
+        #expect(CueParser.separatingNestedCues(written) == expected)
+    }
+
     @Test func paragraphsAreTrimmedAndNonEmpty() {
         #expect(CueParser.paragraphs(in: "One\n\n  Two  \n\n\nThree") == ["One", "Two", "Three"])
     }
