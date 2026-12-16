@@ -961,6 +961,13 @@ acima). Tudo cabe sem rolar do SE ao Pro Max (a rolagem só existe para o Dynami
   espera a resposta, e um Restore que devolve o Pro fecha o paywall sem a boas-vindas da compra; vindo de "Ready to travel" (nada exporta depois), a
   boas-vindas é "Welcome to Cue Pro", sem "video exported". Settings › Cue Pro abre o gerenciamento da assinatura da Apple
   para quem já assina, como o Manage › do Profile.
+- **Até quando o Pro vale** (16/12/2026): quando a assinatura não vai renovar (cancelada, ou um código grátis com a renovação desligada), o lugar que já
+  diz "Cue Pro" diz o último dia: no cartão Plan do Profile, "UNTIL MAR 16" no lugar de "ANNUAL"/"MONTHLY" (`ProUntilHeader`; onde não cabe inteiro, vai
+  para baixo do nome, nunca cortado), e em Settings › Cue Pro, "Until Mar 16" no lugar de "Pro". Dia e mês na língua da interface, com o ano quando não
+  é este, sempre no calendário gregoriano. Enquanto renova nada muda; na carência e na nova tentativa de cobrança, com uma troca de plano marcada ou
+  sem a resposta verificada da App Store, nada é dito, nem uma data que já passou (`ProEnding`, puro). Quem lê é `StoreManager.refreshEnding`
+  (`willAutoRenew`): na abertura, na volta ao Cue e quando a renovação muda com ele aberto (`Status.updates`); nunca mexe no Pro em si. Sem alerta, selo,
+  notificação nem venda. `-uiTestProEnds <dias>` com `-uiTestPro`.
 - **Assinando** (também quando o Pro chega com o paywall aberto, um Ask to Buy aprovado ou uma compra feita fora: em todo contexto, para o vídeo
   que espera seguir): os nós correm para o núcleo, um clarão e uma onda dourada no plano da galáxia (0,9 s, `HapticPatterns.proWelcome`), e o Pro sai com o
   toast "Welcome to Cue Pro" ("· video exported" no calmo da exportação, "· 30 Ultra AI scripts this month" no da Ultra AI). O Pro que começa com o
@@ -1004,7 +1011,7 @@ volta às redes; nenhuma folha sobre outra), e na linha da revisão uma folha pr
 ## 13. Profile (9.1) e Edit Profile
 
 Rolagem de blocos sólidos sobre o céu (`profileBlock()`; redesenho do dono 21/10/2026, **enxuto**: "muita informação escrita"). **Plan**
-(`ProfilePlanCard`): "Free plan" e **Try Pro ›** (ou "Cue Pro", o plano e **Manage ›**) sobre uma barra por limite (dono, 30/10/2026): as
+(`ProfilePlanCard`): "Free plan" e **Try Pro ›** (ou "Cue Pro", o plano, ou até quando vale se não vai renovar (§12), e **Manage ›**) sobre uma barra por limite (dono, 30/10/2026): as
 exportações em cinza ("2 OF 3 EXPORTS LEFT", amarela na última, laranja sem nenhuma; só no grátis) e, onde a Ultra AI é oferecida, os roteiros dela
 em violeta ("ULTRA AI · 2 OF 3 FREE LEFT", laranja quando acabam), cada uma com o rótulo mono em cima. Nenhum botão Edit: **o cartão Você inteiro
 abre o Edit Profile**, com uma seta › no fim como a do Your universe (`ink3`, decorativa; nos tamanhos de acessibilidade, no canto de cima).

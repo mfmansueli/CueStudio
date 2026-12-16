@@ -7,7 +7,8 @@ import SwiftUI
 
 /// 9.1 · the plan in one card. Free: "Free plan" and "Try Pro ›" (opens 11.4) over one bar for each limit (the owner, 30/10/2026): the exports
 /// ("2 OF 3 EXPORTS LEFT", grey) and, where Ultra AI is offered, its scripts ("ULTRA AI · 2 OF 3 FREE LEFT", violet). Pro: "Cue Pro" with
-/// the plan and "Manage ›", and the Ultra AI bar. Every feature is free; only exporting and Ultra AI's scripts have a limit.
+/// the plan (or, when it won't renew, until when: `ProUntilHeader`) and "Manage ›", and the Ultra AI bar. Every feature is free; only exporting
+/// and Ultra AI's scripts have a limit.
 struct ProfilePlanCard: View {
     let onUpgrade: () -> Void
     let onManage: () -> Void
@@ -19,16 +20,20 @@ struct ProfilePlanCard: View {
     var body: some View {
         Button(action: store.tier.isPro ? onManage : onUpgrade) {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 12) {
-                    Text(store.tier.isPro ? "Cue Pro" : "Free plan").cueFont(14).foregroundStyle(Palette.ink)
-                    Spacer(minLength: 8)
-                    if store.tier.isPro {
-                        Text(detail).monoFont(size: 11, weight: .semibold).foregroundStyle(Palette.ink2).lineLimit(1)
+                if store.tier.isPro, let until = ProEnding.label(until: store.endDate) {
+                    ProUntilHeader(until: until)
+                } else {
+                    HStack(spacing: 12) {
+                        Text(store.tier.isPro ? "Cue Pro" : "Free plan").cueFont(14).foregroundStyle(Palette.ink)
+                        Spacer(minLength: 8)
+                        if store.tier.isPro {
+                            Text(detail).monoFont(size: 11, weight: .semibold).foregroundStyle(Palette.ink2).lineLimit(1)
+                        }
+                        Text(store.tier.isPro ? "Manage ›" : "Try Pro ›")
+                            .cueFont(14, weight: .semibold)
+                            .foregroundStyle(Palette.accText)
+                            .fixedSize()
                     }
-                    Text(store.tier.isPro ? "Manage ›" : "Try Pro ›")
-                        .cueFont(14, weight: .semibold)
-                        .foregroundStyle(Palette.accText)
-                        .fixedSize()
                 }
                 if !store.tier.isPro {
                     meter(

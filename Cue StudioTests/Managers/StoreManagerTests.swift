@@ -112,6 +112,70 @@ struct StoreManagerTests {
         await refresh(store, until: .subscriber)
         #expect(store.tier == .subscriber)
         #expect(store.activePlan == .monthly)
+        await store.refreshEnding()
+        #expect(store.endDate == nil, "never until a day already past")
+    }
+
+    // MARK: - Until when Pro lasts
+
+    /// Waits for the store to hear of the renewal by itself (at most 15 s): nothing here reads it.
+    private func hears(_ store: StoreManager, ending: Bool) async -> Bool {
+        for _ in 0..<150 {
+            if (store.endDate != nil) == ending { return true }
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        return false
+    }
+
+    /// While it renews nothing is said; renewal turned off with Cue open says the day it ends, and turned on again takes it back.
+    @Test func proThatWontRenewSaysItsLastDayAndForgetsItWhenItRenewsAgain() async throws {
+        let session = try session()
+        await nothingOwned()
+        let bought = try await session.buyProduct(identifier: ProPlan.monthly.productID)
+        let store = StoreManager()
+        store.hearRenewalChanges()
+        await refresh(store, until: .subscriber)
+        #expect(await renewalState(becomes: .subscribed) == .subscribed)
+        await store.refreshEnding()
+        #expect(store.endDate == nil, "it renews")
+
+        try session.disableAutoRenewForTransaction(identifier: UInt(bought.id))
+        #expect(await hears(store, ending: true), "renewal turned off")
+        #expect(store.endDate == store.renewalDate)
+        #expect(store.tier == .subscriber, "Pro lasts until then")
+
+        try session.enableAutoRenewForTransaction(identifier: UInt(bought.id))
+        #expect(await hears(store, ending: false), "renewal turned on again")
+    }
+
+    /// Renewal turned off before Cue opened, or in the App Store with Cue in the background: the read of a launch or a return says it.
+    @Test func aCancelledSubscriptionIsReadOnTheWayIn() async throws {
+        let session = try session()
+        await nothingOwned()
+        let bought = try await session.buyProduct(identifier: ProPlan.annual.productID)
+        try session.disableAutoRenewForTransaction(identifier: UInt(bought.id))
+        _ = try #require(await settled(.annual))
+        let store = StoreManager()
+        for _ in 0..<150 where store.endDate == nil {
+            await store.refreshEntitlements()
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        #expect(store.endDate != nil)
+        #expect(store.endDate == store.renewalDate)
+    }
+
+    /// Another plan chosen while one runs: the subscription still renews, so nothing is said.
+    @Test func aPlanChangeStillRenews() async throws {
+        let session = try session()
+        await nothingOwned()
+        try await session.buyProduct(identifier: ProPlan.annual.productID)
+        _ = try #require(await settled(.annual))
+        try await session.buyProduct(identifier: ProPlan.monthly.productID)
+        let store = StoreManager()
+        await refresh(store, until: .subscriber)
+        await store.refreshEnding()
+        #expect(store.tier == .subscriber)
+        #expect(store.endDate == nil)
     }
 
     // MARK: - Offer codes

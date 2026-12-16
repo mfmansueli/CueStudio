@@ -17,7 +17,7 @@ import Foundation
 /// - `-uiTestTypingProbe`: the script page's words say in their accessibility label how fluid typing in them was (`ScriptTypingProbe`).
 /// - `-uiTestAutoType`: a second after the script's words take the keyboard, a sentence is typed into them at a person's pace
 ///   (`ScriptTypingRobot`), for the probe.
-/// - `-uiTestPro`: starts on Cue Pro (read by `StoreManager`).
+/// - `-uiTestPro`: starts on Cue Pro (read by `StoreManager`); `-uiTestProEnds <days>` with it: Pro won't renew and ends in that many days.
 /// - `-uiTestStubAI` / `-uiTestNoAI`: instant, predictable AI, or none at all.
 /// - `-uiTestUltra`: AI Scripts Ultra with a stub instead of Gemini (`StubUltraClient`); `-uiTestUltraReviewFails` makes its polish fail,
 ///   `-uiTestUltraSlow` holds each call for two seconds, `-uiTestUltraPaced` paces each call as Gemini's usually go (a think, then the words
