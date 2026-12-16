@@ -216,7 +216,8 @@ final class TimelineContentView: UIView {
             place(.join(join.id), join) { _ in drawJoin(join) }
         }
         for item in geometry.items where item.frame.maxX >= drawn.minX - 4 && item.frame.minX <= drawn.maxX {
-            let inset = max(0, visible.minX - item.frame.minX)
+            // A Blur area's name follows the scroll by itself (`layoutGhosts`).
+            let inset = item.kind == .blur ? 0 : max(0, visible.minX - item.frame.minX)
             place(.item(item.kind, item.id), ItemSpec(item: item, labelInset: inset)) { waiting in
                 drawItem(item, labelInset: inset, pointsPerSecond: geometry.pointsPerSecond, waiting: &waiting)
             }
@@ -402,6 +403,7 @@ final class TimelineContentView: UIView {
 
     static let coverLabelBase: CGFloat = 10.5
     static let coverLabelInset: CGFloat = 3
+    private static let blurName = "blurName"
 
     /// The cover label's size: `base`, or smaller when the word is wider than the tile's room, by half points down to 7 pt (the
     /// French "Couverture" needs it; past that the word ends with "…"). Each size is measured: the system font draws a smaller
@@ -649,7 +651,7 @@ final class TimelineContentView: UIView {
             // A Blur area: its name on a dark badge, readable over the orange hatch of what's left unchecked.
             let badge = badgeLayer(item.label, color: .white, weight: .semibold, symbol: style.symbol, look: look)
             badge.frame.origin = CGPoint(x: x - 3, y: (item.frame.height - badge.frame.height) / 2)
-            if badge.frame.maxX > item.frame.width - 2 { badge.frame.size.width = max(0, item.frame.width - 2 - badge.frame.minX) }
+            badge.name = Self.blurName
             box.addSublayer(badge)
         } else if let strip = item.strip {
             // A photo or video: its frames, with its kind and how it shows on a dark badge over them.
@@ -709,7 +711,6 @@ final class TimelineContentView: UIView {
         return label
     }
 
-    /// Hints stay at a fixed place on screen, past the gutter, whatever the scroll.
     /// The ruler at the top of what shows, across its width: on black once tracks scroll under it.
     private func layoutRuler() {
         CATransaction.begin()
@@ -721,11 +722,21 @@ final class TimelineContentView: UIView {
         CATransaction.commit()
     }
 
+    /// Empty tracks' hints stay at their place on screen, and a Blur area's name in sight while its start is scrolled away (beside the
+    /// tracks' icons, cut short at its bar's end), at every point of a scroll: placed only with a new window, "Face" read "ace".
     private func layoutGhosts() {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         for layer in ghostLayers {
             layer.frame.origin.x = visible.minX + TimelineGeometry.hintLeading
+        }
+        for (key, piece) in pieces {
+            guard case .item(.blur, _) = key, let item = (piece.spec as? ItemSpec)?.item,
+                  let badge = piece.layer.sublayers?.last?.sublayers?.first(where: { $0.name == Self.blurName }),
+                  let text = badge.sublayers?.last else { continue }
+            let hidden = max(0, visible.minX + TimelineGeometry.stripLeading - item.frame.minX)
+            let x = TimelineLaneLook(laneHeight: item.frame.height).padding - 3 + min(hidden, max(0, item.frame.width - 60))
+            badge.frame = CGRect(x: x, y: badge.frame.minY, width: max(0, min(text.frame.maxX + 6, item.frame.width - 2 - x)), height: badge.frame.height)
         }
         CATransaction.commit()
     }
