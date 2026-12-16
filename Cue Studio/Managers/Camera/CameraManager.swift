@@ -23,8 +23,8 @@ final class CameraManager: CameraControlling {
 
     /// Rotation for recorded video, kept current by the preview's rotation coordinator.
     var captureRotationAngle: CGFloat = 90
-    /// Rotation the preview layer shows the image with (90° upright, 0° or 180° with an iPad in landscape), kept current by the
-    /// preview's rotation coordinator: the background effect's frames follow it.
+    /// Rotation the preview layer shows the image with, kept current by the preview's rotation coordinator: the background effect's frames
+    /// follow it. Upright is 90° on most cameras and 0° on the front one of the iPhone 17 and later, which is mounted upright.
     var previewRotationAngle: CGFloat = 90 {
         didSet {
             guard previewRotationAngle != oldValue else { return }

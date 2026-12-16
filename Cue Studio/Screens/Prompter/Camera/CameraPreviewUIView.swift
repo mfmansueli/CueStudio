@@ -18,7 +18,8 @@ final class CameraPreviewUIView: UIView {
 
     /// Reports the angle recordings must use to come out upright.
     var onCaptureRotationChange: ((CGFloat) -> Void)?
-    /// Reports the angle the preview turns the image by (90° upright, 0° or 180° in landscape): how the image lies on screen.
+    /// Reports the angle the preview turns the image by, for the background effect's frames. What it means depends on how the camera is mounted
+    /// (upright is 90° on most, 0° on the front camera of the iPhone 17 and later): how the image lies on screen is `onVideoRectChange`'s.
     var onPreviewRotationChange: ((CGFloat) -> Void)?
     /// Reports where the camera image sits, in window coordinates.
     var onVideoRectChange: ((CGRect) -> Void)?
