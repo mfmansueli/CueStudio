@@ -4247,7 +4247,7 @@ o app o garante); de um pedido digitado, um título curto de até oito palavras.
 polimento que falha é uma falha ("Ultra AI couldn’t polish the draft", com **Try again** no toast quando a falha não é de rede), sem o rascunho no lugar. Uma conexão
 perdida numa chamada em que o Cue saiu da tela não conta como falha de rede (`BackgroundWatch`: o iOS suspende o app e pode fechar as conexões dele):
 o toast diz "Ultra AI couldn’t draft it" (ou "couldn’t polish the draft") com **Try again**, nunca "needs the internet"; a ideia fica no campo e nada é
-pedido de novo sem o toque. A duração Auto é informação (não corta nem enche); uma escolhida no cartão ou pedida no
+pedido de novo sem o toque. Depois de um polimento que falha, o app pergunta ao servidor quanto resta: ele pode ter terminado, e contado, o que não chegou. A duração Auto é informação (não corta nem enche); uma escolhida no cartão ou pedida no
 texto é intenção. O pedido do criador vai palavra por palavra e vence o costume do perfil (abertura, formato, CTA). Antes de cada chamada confere permissão,
 limite e cancelamento. O cliente do Firebase só é criado no primeiro roteiro permitido. Nada do pedido, da voz ou da resposta vai ao Analytics ou ao
 Crashlytics; o Console (`studio.cue` / `Ultra`) recebe só tipos, tempos, tokens e custo.

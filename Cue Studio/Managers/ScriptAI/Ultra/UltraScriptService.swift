@@ -101,6 +101,11 @@ final class UltraScriptService: UltraScriptWriting {
         } catch UltraError.noScriptsLeft {
             await refreshAllowance()
             throw UltraError.noScriptsLeft
+        } catch let error as UltraError {
+            // The server may have finished, and counted, a polish Cue never got (iOS took the connection while Cue was away): what is left is
+            // asked again, so the creator sees the true count before "Try again" spends another script.
+            if case .reviewFailed = error { Task { [weak self] in await self?.refreshAllowance() } }
+            throw error
         }
     }
 
