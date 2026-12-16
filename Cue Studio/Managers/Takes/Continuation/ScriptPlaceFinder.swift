@@ -1,0 +1,65 @@
+//
+//  ScriptPlaceFinder.swift
+//  Cue Studio
+//
+
+import Foundation
+
+/// Finds a word of the text a take read in the script as it is now. The two texts are lined up word by word (`WordAlignment`), so what was
+/// added, cut or corrected elsewhere never moves the place; where the words around it are gone too, there is no place to trust.
+nonisolated struct ScriptPlaceFinder: Sendable {
+    /// Words looked at on each side of a place.
+    static let reach = 8
+
+    private let read: [String]
+    private let now: [String]
+    /// For each word of the text read, its word now; nil when the texts are the same.
+    private let matches: [Int: Int]?
+
+    init(read: ScriptWords, now: ScriptWords) {
+        self.read = read.tokens
+        self.now = now.tokens
+        if read.tokens == now.tokens {
+            matches = nil
+        } else {
+            let found = WordAlignment.reliable(WordAlignment.matches(read.tokens, now.tokens), keys: read.tokens)
+            matches = Dictionary(found.map { ($0.first, $0.second) }, uniquingKeysWith: { first, _ in first })
+        }
+    }
+
+    /// Where a take that stopped before `word` goes on: right after the last word read, so words written in since are read too.
+    func end(before word: Int) -> Int? {
+        find(word) { matches in
+            if let previous = matches[word - 1] { return previous + 1 }
+            if let same = matches[word] { return same }
+            return after(word, in: matches) ?? before(word, in: matches)
+        }
+    }
+
+    /// Where a take that started at `word` starts now.
+    func start(at word: Int) -> Int? {
+        find(word) { matches in
+            matches[word] ?? before(word, in: matches) ?? after(word, in: matches)
+        }
+    }
+
+    private func find(_ word: Int, _ place: ([Int: Int]) -> Int?) -> Int? {
+        guard let matches else { return min(word, now.count) }
+        guard word > 0 else { return 0 }
+        let around = max(0, word - Self.reach)..<min(read.count, word + Self.reach)
+        // At least half of the words around it are still there.
+        let kept = around.count { matches[$0] != nil }
+        guard kept * 2 >= around.count else { return nil }
+        return place(matches)
+    }
+
+    /// Right after the nearest word before `word` that is still there.
+    private func after(_ word: Int, in matches: [Int: Int]) -> Int? {
+        (max(0, word - Self.reach)..<max(0, min(word, read.count))).last { matches[$0] != nil }.flatMap { matches[$0] }.map { $0 + 1 }
+    }
+
+    /// The nearest word after `word` that is still there.
+    private func before(_ word: Int, in matches: [Int: Int]) -> Int? {
+        (min(word, read.count)..<min(read.count, word + Self.reach)).first { matches[$0] != nil }.flatMap { matches[$0] }
+    }
+}

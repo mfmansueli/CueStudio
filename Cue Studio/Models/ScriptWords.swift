@@ -18,6 +18,8 @@ nonisolated struct ScriptWords: Equatable, Sendable {
     /// left out.
     let tokens: [String]
     let locations: [Location]
+    /// Each word's first character in its paragraph's spoken text: the part of a `ScriptPlace` that `locations` only keeps as a share.
+    private let characters: [Int]
     /// Per paragraph, the index of its first token; one more at the end, so a paragraph's tokens are
     /// `starts[i]..<starts[i + 1]`.
     let paragraphStarts: [Int]
@@ -30,6 +32,7 @@ nonisolated struct ScriptWords: Equatable, Sendable {
     init(text: String, language: CueLanguage? = nil) {
         var tokens: [String] = []
         var locations: [Location] = []
+        var characters: [Int] = []
         var starts: [Int] = []
         for (index, paragraph) in CueParser.paragraphs(in: text).enumerated() {
             starts.append(tokens.count)
@@ -40,11 +43,13 @@ nonisolated struct ScriptWords: Equatable, Sendable {
                 for key in WordTokenizer.matchingKeys(of: word.text, language: language) {
                     tokens.append(key)
                     locations.append(Location(paragraph: index, fraction: Double(word.offset) / length))
+                    characters.append(word.offset)
                 }
             }
         }
         self.tokens = tokens
         self.locations = locations
+        self.characters = characters
         paragraphStarts = starts + [tokens.count]
     }
 
@@ -53,6 +58,26 @@ nonisolated struct ScriptWords: Equatable, Sendable {
     /// folded by `WordTokenizer`, the same as captions and Clean Up.
     static func tokens(in text: String, language: CueLanguage? = nil) -> [String] {
         WordTokenizer.matchingKeys(in: text, language: language)
+    }
+
+    // MARK: - Places
+
+    /// Where word `index` starts in the script; past the last word, the script's end.
+    func place(ofWord index: Int) -> ScriptPlace {
+        guard index < count else { return ScriptPlace(paragraph: paragraphStarts.count - 1, character: 0) }
+        let word = max(0, index)
+        return ScriptPlace(paragraph: locations[word].paragraph, character: characters[word])
+    }
+
+    /// The word that starts at `place`, or holds it: another language can cut the same letters elsewhere (Japanese, Thai) or spell a number
+    /// in more words, and reading on from a word's start never skips one.
+    func word(at place: ScriptPlace) -> Int {
+        guard place.paragraph >= 0 else { return 0 }
+        guard place.paragraph < paragraphStarts.count - 1 else { return count }
+        let paragraph = paragraphStarts[place.paragraph]..<paragraphStarts[place.paragraph + 1]
+        guard let last = paragraph.last(where: { characters[$0] <= place.character }) else { return paragraph.lowerBound }
+        // A number spelled out is several words at one place: its first.
+        return paragraph.first { characters[$0] == characters[last] } ?? last
     }
 
     // MARK: - Positions
