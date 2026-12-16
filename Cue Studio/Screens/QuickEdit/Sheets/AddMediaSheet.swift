@@ -265,8 +265,8 @@ struct AddMediaSheet: View {
     private var footerHint: String {
         guard mode.allowsSeveral else {
             return source == .takes
-                ? String(localized: "Tap a take to put it in at the playhead")
-                : String(localized: "Tap a video to put it in at the playhead")
+                ? String(localized: "Tap a take to add it")
+                : String(localized: "Tap a video to add it")
         }
         return pickedCount == 0
             ? String(localized: "Tap photos and videos in the order they’ll show, then Continue")

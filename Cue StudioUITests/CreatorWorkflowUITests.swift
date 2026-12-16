@@ -402,7 +402,7 @@ final class CreatorWorkflowUITests: XCTestCase {
 
     // MARK: - 7. Ad
 
-    /// Another take joins the sequence where the sheet says before the tap (at the playhead), picked and named; the texts
+    /// Another take joins the sequence where the sheet says before the tap (the cut nearest the playhead), picked and named; the texts
     /// already there are styled together; the cover.
     func testAdCombinesTakesTextsAndTheCover() {
         let app = EditorApp.open(demo: true)

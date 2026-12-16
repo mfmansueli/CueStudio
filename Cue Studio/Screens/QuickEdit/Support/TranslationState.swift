@@ -17,7 +17,7 @@ enum TranslationState: Equatable {
     case unsupported(source: String, target: CueLanguage)
     /// The captions' language couldn't be told.
     case unknownSource
-    /// `target` isn't on this iPhone: the download was closed, or didn't end.
+    /// `target` isn't on this iPhone: the download was closed (it may go on in the background), or didn't end.
     case needsDownload(CueLanguage)
     case failed
 
@@ -42,12 +42,12 @@ enum TranslationState: Equatable {
         case .idle: nil
         case .checking: String(localized: "Checking this iPhone can translate…")
         case .downloading(let target):
-            String(localized: "Downloading \(target.localizedName) to your iPhone… Only the first time. Then your captions are translated.")
+            String(localized: "Downloading \(target.localizedName), only the first time. Your captions are translated right after.")
         case .translating: String(localized: "Translating on your iPhone…")
         case .unsupported(let source, let target):
             String(localized: "This iPhone can’t translate \(source) to \(target.localizedName). You can write the translation yourself.")
         case .unknownSource: String(localized: "Pick the language spoken in Captions first.")
-        case .needsDownload(let target): String(localized: "\(target.localizedName) isn’t on your iPhone yet. Download it once to translate.")
+        case .needsDownload(let target): String(localized: "\(target.localizedName) isn’t downloaded yet. Your captions are translated when the download finishes.")
         case .failed: String(localized: "Couldn’t translate the captions. Try again.")
         }
     }

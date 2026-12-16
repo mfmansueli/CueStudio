@@ -243,7 +243,7 @@ struct CaptionsPanel: View {
         PanelButton(
             label: String(localized: "Edit translations"), systemImage: "character.bubble",
             identifier: "edit.captionsEditTranslation"
-        ) { viewModel.captions.showsTranslation = true }
+        ) { viewModel.captions.openTranslations() }
     }
 
     /// The lines, each a card. A long take's hundreds are made as they scroll into view (the few of a short video all at once,

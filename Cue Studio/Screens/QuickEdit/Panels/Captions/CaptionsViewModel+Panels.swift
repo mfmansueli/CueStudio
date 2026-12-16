@@ -129,10 +129,12 @@ extension CaptionsViewModel {
     /// iPhone and then shown. Nil goes back to the original.
     func pickCaptionTranslation(_ language: CueLanguage?) async {
         guard let language else {
+            cancelTranslation()
             if edit.captionDisplay != .original { setCaptionDisplay(.original) }
             return
         }
         if translation(language) != nil {
+            cancelTranslation()
             setCaptionDisplay(.translation(language))
             toast.show(String(localized: "Captions in \(language.localizedName)"))
             return

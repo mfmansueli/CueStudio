@@ -389,9 +389,9 @@
         "es": "Un kit de marca reúne tus colores, fuentes, logo y estilos para ponerlos en cualquier vídeo en un solo paso.",
         "es-419": "Un kit de marca reúne tus colores, fuentes, logo y estilos para ponerlos en cualquier video en un solo paso."
       },
-      "A clip of its own at the playhead · videos only.": {
-        "es": "Un clip propio en el cursor · solo vídeos.",
-        "es-419": "Un clip propio en el cursor · solo videos."
+      "A clip of its own in the sequence · videos only.": {
+        "es": "Un clip propio en la secuencia · solo vídeos.",
+        "es-419": "Un clip propio en la secuencia · solo videos."
       },
       "A font you imported isn’t on this iPhone · import it again or pick another": {
         "es": {
@@ -1118,8 +1118,8 @@
         "es-419": "Cue no encontró palabras en esa imagen. Puedes pegar el comentario."
       },
       "Cue couldn’t tell the language of one of your clips, so it has no captions. You can write its lines yourself.": {
-        "es": "Cue no ha podido reconocer el idioma de uno de tus clips, así que no tiene subtítulos. Puedes escribir tú sus líneas.",
-        "es-419": "Cue no pudo reconocer el idioma de uno de tus clips, así que no tiene subtítulos. Puedes escribir tú sus líneas."
+        "es": "Cue no ha podido reconocer el idioma de uno de tus clips, así que ese clip no tiene subtítulos. Puedes escribir tú sus líneas.",
+        "es-419": "Cue no pudo reconocer el idioma de uno de tus clips, así que ese clip no tiene subtítulos. Puedes escribir tú sus líneas."
       },
       "Cue couldn’t tell which language to listen in. You can type your idea instead.": {
         "es": "Cue no ha podido saber en qué idioma escuchar. Puedes escribir tu idea.",
@@ -2309,9 +2309,13 @@
         "es": "Vídeo hablando a cámara",
         "es-419": "Video hablando a cámara"
       },
-      "Tap a video to put it in at the playhead": {
-        "es": "Toca un vídeo para insertarlo en el cursor",
-        "es-419": "Toca un video para insertarlo en el cursor"
+      "Tap a take to add it": {
+        "es": "Toca una toma para añadirla",
+        "es-419": "Toca una toma para agregarla"
+      },
+      "Tap a video to add it": {
+        "es": "Toca un vídeo para añadirlo",
+        "es-419": "Toca un video para agregarlo"
       },
       "Tap again for “I never use”. Touch and hold an ending to make it the main one.": {
         "es": "Toca otra vez para «Nunca lo uso». Mantén pulsado un cierre para hacerlo el principal.",

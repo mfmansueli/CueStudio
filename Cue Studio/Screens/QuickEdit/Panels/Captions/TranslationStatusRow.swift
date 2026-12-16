@@ -5,8 +5,8 @@
 
 import SwiftUI
 
-/// Where translating the captions is ("Downloading Thai…", "Translating on your iPhone…") with Stop, or why they weren't ("Thai isn’t on
-/// your iPhone yet…") with Download or Try again when it may work.
+/// Where translating the captions is ("Downloading Thai…", "Translating on your iPhone…") with Stop, or why they weren't ("Thai isn’t
+/// downloaded yet…") with Download or Try again when it may work.
 struct TranslationStatusRow: View {
     let viewModel: QuickEditViewModel
 

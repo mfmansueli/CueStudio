@@ -54,6 +54,8 @@ final class CaptionsViewModel: EditorPart {
     var captionSampleWords: [String] = []
     /// The Translate sheet is open.
     var showsTranslation = false
+    /// The language picked in it (`openTranslations`).
+    var translationTarget: CueLanguage?
     /// Translating the captions (`+Translation`).
     var translationState: TranslationState = .idle
     /// The translation the view asks the system for; nil when none is wanted.

@@ -112,7 +112,7 @@ final class TimelineTracksUITests: XCTestCase {
     }
 
     /// "+" › Camera (owner, 16/12/2026): Cue's own recorder over the editor; ✕ comes back with nothing changed, and a recorded part goes
-    /// in at the playhead and is in Takes too.
+    /// in at the cut nearest the playhead and is in Takes too.
     func testAMissingPartIsRecordedFromTheTimelineAndGoesIn() {
         #if targetEnvironment(simulator)
         let camera = ["-uiTestDemoCamera"]

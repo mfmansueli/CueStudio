@@ -59,11 +59,14 @@ extension CaptionsViewModel {
             translationState = .unsupported(source: Self.name(of: source), target: target)
             return
         }
-        let needsDownload = support == .downloadable
-        translationState = needsDownload ? .downloading(target) : .translating
-        let request = TranslationRequest(
-            source: source, target: target, replacingRevised: replacingRevised, needsDownload: needsDownload, shows: shows
-        )
+        ask(TranslationRequest(
+            source: source, target: target, replacingRevised: replacingRevised, needsDownload: support == .downloadable, shows: shows
+        ))
+    }
+
+    /// Hands `request` to the view's translation task.
+    private func ask(_ request: TranslationRequest) {
+        translationState = request.needsDownload ? .downloading(request.target) : .translating
         lastTranslationRequest = request
         translationRequest = request
     }
@@ -72,6 +75,15 @@ extension CaptionsViewModel {
     func retryTranslation() async {
         guard let last = lastTranslationRequest else { return }
         await translateCaptions(to: last.target, replacingRevised: last.replacingRevised, shows: last.shows)
+    }
+
+    /// The system's download sheet closed half way says the download goes on in the background: once the language is on the iPhone, what
+    /// was asked for is translated, without another tap. Asked every few seconds while it is missing (`CaptionTranslationRunner`).
+    func translateOnceDownloaded() async {
+        guard case .needsDownload(let target) = translationState, let last = lastTranslationRequest, last.target == target else { return }
+        let support = await translations.support(from: last.source, to: target.locale.language)
+        guard support == .installed, translationState == .needsDownload(target), !isClosed, !edit.captions.isEmpty else { return }
+        ask(TranslationRequest(source: last.source, target: target, replacingRevised: last.replacingRevised, shows: last.shows))
     }
 
     /// The view's translation task gave a session for `request`: translates every sentence and
@@ -99,20 +111,25 @@ extension CaptionsViewModel {
             translationRequest = nil
             translationState = .idle
             toast.show(String(localized: "Translated to \(request.target.localizedName)"), kind: .cue)
-        } catch is CancellationError {
-            guard translationRequest == request else { return }
-            translationRequest = nil
-            translationState = .idle
         } catch CaptionTranslationError.unsupportedPair {
             // The system found out the pair can't be translated after all: said as it is, not as "try again".
             guard translationRequest == request else { return }
             translationRequest = nil
             translationState = .unsupported(source: Self.name(of: request.source), target: request.target)
         } catch {
+            // The system's download sheet closed comes here as a plain failure (measured on an iPhone 15 Pro, 16/12/2026): what is
+            // missing is the language, so that is what is said.
+            let support = await translations.support(from: request.source, to: request.target.locale.language)
             guard translationRequest == request else { return }
-            noteFailure(error, "translate")
             translationRequest = nil
-            translationState = .failed
+            if support == .downloadable {
+                translationState = .needsDownload(request.target)
+            } else if error is CancellationError {
+                translationState = .idle
+            } else {
+                noteFailure(error, "translate")
+                translationState = .failed
+            }
         }
     }
 
@@ -138,6 +155,13 @@ extension CaptionsViewModel {
     private static func name(of language: Locale.Language) -> String {
         if let cue = CueLanguage.matching(language: language), cue.isChinese { return cue.localizedName }
         return Locale.interface.localizedString(forLanguageCode: language.languageCode?.identifier ?? "") ?? language.maximalIdentifier
+    }
+
+    /// The Translate sheet, on the language the captions show in, or the first one there is. Which one is kept here and not in the
+    /// sheet: the system's download sheet takes its place, and it came back on another language (measured on an iPhone 15 Pro).
+    func openTranslations() {
+        translationTarget = edit.captionDisplay.language ?? edit.captionTranslations.first?.language
+        showsTranslation = true
     }
 
     /// Stops translating; what was there stays.

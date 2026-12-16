@@ -160,6 +160,60 @@ struct QuickEditTranslationTests {
         #expect(scenario.viewModel.edit.captionDisplay == .translation(.thai))
     }
 
+    /// The system's download sheet closed comes back as a plain failure: what is said is that the language is missing. Closed half way,
+    /// the download goes on in the background: the captions are translated once it ends, without another tap.
+    @Test func aDownloadThatEndsAfterItsSheetClosedIsTranslated() async throws {
+        let scenario = await makeScenario()
+        let captions = scenario.viewModel.captions
+        scenario.availability.support = .downloadable
+        await captions.pickCaptionTranslation(.thai)
+        let session = FakeTranslationSession()
+        session.fails = true
+        await captions.performTranslation(try #require(captions.translationRequest), with: session)
+        #expect(captions.translationState == .needsDownload(.thai))
+
+        await captions.translateOnceDownloaded()
+        #expect(captions.translationState == .needsDownload(.thai) && captions.translationRequest == nil)
+
+        scenario.availability.support = .installed
+        await captions.translateOnceDownloaded()
+        #expect(captions.translationState == .translating)
+        await captions.performTranslation(try #require(captions.translationRequest), with: FakeTranslationSession())
+        #expect(scenario.viewModel.edit.captionDisplay == .translation(.thai))
+        #expect(captions.translationState == .idle)
+    }
+
+    /// Off instead of downloading: nothing more is said, and nothing is translated if the language arrives later.
+    @Test func offForgetsTheLanguageThatWasMissing() async throws {
+        let scenario = await makeScenario()
+        let captions = scenario.viewModel.captions
+        scenario.availability.support = .downloadable
+        await captions.pickCaptionTranslation(.thai)
+        let session = FakeTranslationSession()
+        session.downloadError = CancellationError()
+        await captions.performTranslation(try #require(captions.translationRequest), with: session)
+        await captions.pickCaptionTranslation(nil)
+        #expect(captions.translationState == .idle)
+        scenario.availability.support = .installed
+        await captions.translateOnceDownloaded()
+        #expect(captions.translationState == .idle && captions.translationRequest == nil)
+    }
+
+    /// The Translate sheet opens on the language the captions show in, and keeps the one picked while the system's download sheet takes
+    /// its place.
+    @Test func theTranslateSheetOpensOnTheLanguageShownAndKeepsThePickedOne() async throws {
+        let scenario = await makeScenario()
+        let captions = scenario.viewModel.captions
+        await captions.pickCaptionTranslation(.spanish)
+        await captions.performTranslation(try #require(captions.translationRequest), with: FakeTranslationSession())
+        captions.openTranslations()
+        #expect(captions.showsTranslation && captions.translationTarget == .spanish)
+        captions.translationTarget = .thai
+        await captions.translateCaptions(to: .thai)
+        await captions.performTranslation(try #require(captions.translationRequest), with: FakeTranslationSession())
+        #expect(captions.translationTarget == .thai && captions.translation(.thai) != nil)
+    }
+
     /// Stop while it downloads: nothing is translated when the language arrives.
     @Test func stopWhileItDownloadsTranslatesNothing() async throws {
         let scenario = await makeScenario()
