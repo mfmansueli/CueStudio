@@ -177,7 +177,7 @@ nonisolated enum ScriptPromptBuilder {
         if voice != nil, case .prompt = request.source {
             let focus = request.modelRoute == .privateCloud
                 ? "Keep the current request's subject and explicit requirements; use usual voice preferences only where they fit."
-                : "Stay on the idea: \(videoText(for: request))"
+                : "Stay on the idea: \(IdeaPromptDraft.subject(of: videoText(for: request)))"
             closing = [closing, focus].compactMap { $0 }.joined(separator: " ")
         }
         if let closing { lines.append(closing) }
@@ -250,7 +250,7 @@ nonisolated enum ScriptPromptBuilder {
             return FormatGuide.guide(for: ScriptFormatDefinitions.format(for: kind)).ending(for: voice)
         }
         guard case .prompt(let idea) = request.source else { return FormatGuide.generic.ending(for: voice) }
-        return FormatGuide.guide(for: FormatGuess.format(for: idea, usual: request.voice?.formats ?? [])).ending(for: voice)
+        return FormatGuide.guide(for: FormatGuess.format(for: IdeaPromptDraft.subject(of: idea), usual: request.voice?.formats ?? [])).ending(for: voice)
     }
 
     /// What the video is about, as the creator's text says it: for an idea from Find inspiration, without the lines of its angle and its opening line,
@@ -439,7 +439,7 @@ nonisolated enum ScriptPromptBuilder {
     /// tutorial in the first person ("Minha rotina de manhã") is advice, not a story.
     static func isFirstPersonStory(_ request: ScriptRequest) -> Bool {
         if followsKind(of: request), request.type == nil, let kind = request.ideaKind { return ScriptFormatDefinitions.isLived(kind) }
-        let format = request.type ?? FormatGuess.format(for: request.creatorText, usual: request.voice?.formats ?? [])
+        let format = request.type ?? FormatGuess.format(for: IdeaPromptDraft.subject(of: request.creatorText), usual: request.voice?.formats ?? [])
         if format == .story { return true }
         guard format == nil else { return false }
         let code = request.language?.locale.language.languageCode?.identifier ?? "en"
@@ -769,7 +769,7 @@ nonisolated enum ScriptPromptBuilder {
     ///   - source: the creator's text a rewrite started from. A cue it repeats three times in a row ("[pause] [pause] [pause]") is theirs, on
     ///     purpose, and the answer keeps it (collapsed, the rewrite read as cues lost and the part was left as written).
     static func clean(_ response: String, language: Locale.Language? = nil, preserving: [String] = [], source: String? = nil) -> String {
-        let lines: [String] = response
+        let lines: [String] = CueParser.separatingNestedCues(response)
             .replacingOccurrences(of: "\r\n", with: "\n")
             .components(separatedBy: "\n")
             .compactMap { raw in

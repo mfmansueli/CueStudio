@@ -289,11 +289,15 @@ final class ScriptStarter {
         return id
     }
 
-    /// A blank draft named `title`, opened to write in; the dock's own draft stays. The card's choices only for the dock's own idea.
+    /// A blank draft named after `title`, the creator's idea, opened to write in; the dock's own draft stays. An idea too long to be a title names
+    /// the draft with its first words and is kept whole on the page, where they write from it. The card's choices only for the dock's own idea.
     @discardableResult
     private func openBlankDraft(title: String, format: ScriptType?, comment: ScriptComment?, fromDock: Bool, brand: BrandBrief? = nil) -> UUID {
-        newBlank(
-            title: title, platform: comment?.platform ?? (fromDock ? platform : defaultPlatform),
+        let idea = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let isLong = idea.count > IdeaPromptDraft.subjectCharacters
+        return newBlank(
+            title: isLong ? IdeaPromptDraft.subject(of: idea) : idea, text: isLong ? idea : "",
+            platform: comment?.platform ?? (fromDock ? platform : defaultPlatform),
             format: format ?? (fromDock ? ideaDraft.format : nil), comment: comment, brand: brand
         )
     }
@@ -308,10 +312,11 @@ final class ScriptStarter {
     /// Every blank draft the creator writes in: in the Script Language, a draft (not ready to record), opened with the keyboard.
     @discardableResult
     func newBlank(
-        title: String = "", platform: Platform, format: ScriptType? = nil, comment: ScriptComment? = nil, brand: BrandBrief? = nil
+        title: String = "", text: String = "", platform: Platform, format: ScriptType? = nil, comment: ScriptComment? = nil,
+        brand: BrandBrief? = nil
     ) -> UUID {
         let script = library.create(
-            title: title.trimmingCharacters(in: .whitespacesAndNewlines), text: "", platform: platform, type: format,
+            title: title.trimmingCharacters(in: .whitespacesAndNewlines), text: text, platform: platform, type: format,
             language: languages.scriptLanguage, comment: comment, isFinished: false, brand: format == .ad ? brand : nil
         )
         presentation.openScript(script.id, editing: true)

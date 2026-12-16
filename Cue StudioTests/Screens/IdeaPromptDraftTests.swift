@@ -283,7 +283,33 @@ struct IdeaPromptDraftTests {
         #expect(draft.text == "Hello world again")
     }
 
-    // MARK: - The limit (200 characters)
+    // MARK: - What a long idea is about
+
+    @Test func aShortIdeaIsItsOwnSubject() {
+        #expect(IdeaPromptDraft.subject(of: "  Three ways to focus\n") == "Three ways to focus")
+    }
+
+    @Test func aLongIdeasSubjectIsItsOpeningSentences() {
+        let opening = "A video about leaving my job to open a bakery. I want it honest."
+        let story = String(repeating: " We had four ovens and they broke in the first week", count: 10)
+        #expect(IdeaPromptDraft.subject(of: opening + story) == opening)
+        // With no sentence to end at, whole words.
+        let unbroken = String(repeating: "word ", count: 100)
+        let subject = IdeaPromptDraft.subject(of: unbroken)
+        #expect(subject.count <= IdeaPromptDraft.subjectCharacters && subject.hasSuffix("word"))
+        #expect(IdeaPromptDraft.subject(of: String(repeating: "長", count: 500)).count == IdeaPromptDraft.subjectCharacters)
+    }
+
+    // MARK: - The limit (2,000 characters)
+
+    /// A creator's whole story (16/12/2026): twice and more of the 200 characters the field used to hold.
+    @Test func aWholeStoryFits() {
+        let service = IdeaDraftService()
+        let story = String(repeating: "I left my job to open a bakery and this is how it went. ", count: 20)
+        service.text = story
+        #expect(service.text == story)
+        #expect(!service.draft.showsCounter)
+    }
 
     private let limit = IdeaPromptDraft.maxCharacters
 
@@ -295,7 +321,7 @@ struct IdeaPromptDraftTests {
 
     @Test func aPasteThatDoesNotFitGoesInAsFarAsItDoes() {
         let old = "Three ways to focus"
-        let pasted = String(repeating: "x", count: 300)
+        let pasted = String(repeating: "x", count: limit + 100)
         let result = IdeaPromptDraft.limited(old + pasted, replacing: old)
         #expect(result.count == limit)
         #expect(result.hasPrefix(old))
@@ -305,13 +331,13 @@ struct IdeaPromptDraftTests {
         let old = String(repeating: "a", count: limit)
         #expect(IdeaPromptDraft.limited(old + "b", replacing: old) == old)
         // In the middle, too: the end of the idea is never what gives way.
-        let middle = String(old.prefix(100)) + "b" + String(old.suffix(100))
+        let middle = String(old.prefix(100)) + "b" + String(old.suffix(limit - 100))
         #expect(IdeaPromptDraft.limited(middle, replacing: old) == old)
     }
 
     @Test func aPasteInTheMiddleKeepsBothSidesOfIt() {
         let head = String(repeating: "h", count: 90)
-        let tail = String(repeating: "t", count: 100)
+        let tail = String(repeating: "t", count: limit - 100)
         let old = head + tail
         let pasted = String(repeating: "p", count: 50)
         let result = IdeaPromptDraft.limited(head + pasted + tail, replacing: old)
@@ -329,7 +355,7 @@ struct IdeaPromptDraftTests {
 
     @Test func theServiceNeverHoldsMoreThanTheLimit() {
         let service = IdeaDraftService()
-        service.text = String(repeating: "a", count: 300)
+        service.text = String(repeating: "a", count: limit + 100)
         #expect(service.text.count == limit)
         service.text = "short"
         #expect(service.text == "short")
@@ -338,7 +364,7 @@ struct IdeaPromptDraftTests {
     @Test func aDictationStopsWritingWhereTheRoomEndsAndNeverCutsWhatWasThere() {
         var draft = IdeaPromptDraft()
         let before = String(repeating: "b", count: 100)
-        let after = String(repeating: "a", count: 80)
+        let after = String(repeating: "a", count: limit - 120)
         draft.text = before + after
         draft.beginDictation(caret: before.count)
         draft.hear("words " + String(repeating: "w", count: 100))
@@ -357,7 +383,7 @@ struct IdeaPromptDraftTests {
         #expect(draft.text == String(repeating: "a", count: limit))
     }
 
-    @Test func theCountShowsFromEightyPercentAndTheFieldIsFullAtTheLimit() {
+    @Test func theCountShowsNearTheLimitAndTheFieldIsFullAtIt() {
         var draft = IdeaPromptDraft()
         draft.text = String(repeating: "a", count: IdeaPromptDraft.counterStart - 1)
         #expect(!draft.showsCounter && !draft.isAtLimit)

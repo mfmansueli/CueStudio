@@ -113,7 +113,7 @@ struct IdeaBriefPromptTests {
             openingLine: "Most savings plans don’t fail because of willpower, they fail because of how they are built. Let’s fix yours today, together."
         )
         let idea = try #require(IdeaBriefReader.idea(from: answer, slot: slot, language: "en"))
-        #expect((idea.brief?.composerText.count ?? 999) <= IdeaPromptDraft.maxCharacters)
+        #expect((idea.brief?.composerText.count ?? 999) <= IdeaBrief.composerLimit)
         #expect(idea.length == .minutes2, "a story takes longer")
     }
 

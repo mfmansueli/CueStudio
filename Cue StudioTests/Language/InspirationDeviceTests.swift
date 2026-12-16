@@ -86,7 +86,7 @@ struct InspirationDeviceTests {
             claims.count
         ))
         for brief in claims { print("INSPIRATION   claim? “\(brief.openingLine)”") }
-        #expect(briefs.allSatisfy { $0.composerText.count <= IdeaPromptDraft.maxCharacters })
+        #expect(briefs.allSatisfy { $0.composerText.count <= IdeaBrief.composerLimit })
         #expect(claims.count <= 1, "Opening lines claimed things about the creator: \(claims.map(\.openingLine))")
     }
 
