@@ -35,6 +35,11 @@ struct ScriptPlaceFinderTests {
         #expect(goesOn(before: "Then I open", in: now) == "my dog wakes")
     }
 
+    @Test func wordsChangedAfterItDontMatter() {
+        let now = read.replacingOccurrences(of: "Then I open the window and breathe slowly.", with: "A cold shower follows.")
+        #expect(goesOn(before: "Then I open", in: now) == "a cold shower")
+    }
+
     @Test func aSentenceReadAndRewrittenGoesOnWithTheNext() {
         let now = read.replacingOccurrences(of: "I wake up early every single day.", with: "Mornings start at five.")
         #expect(goesOn(before: "Then I open", in: now) == "then i open")

@@ -46,11 +46,16 @@ nonisolated struct ScriptPlaceFinder: Sendable {
     private func find(_ word: Int, _ place: ([Int: Int]) -> Int?) -> Int? {
         guard let matches else { return min(word, now.count) }
         guard word > 0 else { return 0 }
-        let around = max(0, word - Self.reach)..<min(read.count, word + Self.reach)
-        // At least half of the words around it are still there.
-        let kept = around.count { matches[$0] != nil }
-        guard kept * 2 >= around.count else { return nil }
+        let before = max(0, word - Self.reach)..<min(read.count, word), after = min(read.count, word)..<min(read.count, word + Self.reach)
+        guard holds(before, in: matches) || holds(after, in: matches) else { return nil }
         return place(matches)
+    }
+
+    /// The words on one side of a place are still there: three in four of them. One side is enough: rewriting the next part, or the one just
+    /// read, leaves the other.
+    private func holds(_ side: Range<Int>, in matches: [Int: Int]) -> Bool {
+        let kept = side.count { matches[$0] != nil }
+        return kept >= min(3, read.count) && kept * 4 >= side.count * 3
     }
 
     /// Right after the nearest word before `word` that is still there.

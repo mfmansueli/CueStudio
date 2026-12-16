@@ -5,8 +5,146 @@
 
 import Foundation
 
-/// Where in the script a take starts and stops (`TakeReading`), kept as a place in the text and never as a scroll offset.
+/// Where the text waits before a take (`TakeContinuation`: the next take goes on where the last one stopped), and where in the script each take
+/// starts and stops (`TakeReading`): places in the text, never scroll offsets.
 extension PrompterViewModel {
+    // MARK: - Where the next take starts
+
+    /// Back (‹) from a take's review, "Record again", the watch and the Remote: the camera, for the next take.
+    func recordNextTake() async {
+        await leaveReview {
+            if TakeContinuation.backContinues { putTextWhereTheTakesStopped() } else { putTextAtTheTop() }
+        }
+    }
+
+    /// Retake on a take's review: the camera, from where that take started.
+    func retake() async {
+        let take = reviewingTake
+        await leaveReview {
+            if TakeContinuation.isEnabled, let take, let script, take.scriptID == script.id, let words = currentWords(),
+               let start = TakeContinuation.start(of: take, in: script) {
+                putText(at: words.word(at: start), of: words)
+                placedText = .retake(take: take.number)
+                textWasMoved = false
+            } else {
+                putTextAtTheTop()
+            }
+            isRetake = true
+        }
+    }
+
+    /// The text where the next take starts (`TakeContinuation`): opening the recorder, coming back from a review, entering Selfie for the first
+    /// time. Studio and the first flight's practice record nothing, so they start at the top.
+    func putTextWhereTheTakesStopped() {
+        guard TakeContinuation.isEnabled, mode == .selfie, !isPractice, let script, let video = recordingVideo,
+              let next = TakeContinuation(takes: takes.takes(in: video), script: script).next, let words = currentWords() else {
+            putTextAtTheTop()
+            return
+        }
+        putText(at: words.word(at: next.place), of: words)
+        placedText = .after(take: next.takeNumber)
+        textWasMoved = false
+        isRetake = false
+    }
+
+    /// The text at its top, for a script with nothing to go on from.
+    private func putTextAtTheTop() {
+        putText(at: nil, of: nil)
+        placedText = nil
+        textWasMoved = false
+        isRetake = false
+    }
+
+    /// A take came or went (a deleted one's Undo) or another network was chosen while the text waits where Cue put it: the next take may start
+    /// somewhere else. A text the creator moved stays where they left it.
+    func takesChanged() {
+        guard !textWasMoved, !isRetake, mode == .selfie, reviewingTake == nil, !recordsForEdit, !hasLeft,
+              !isRecording, !isStartingTake, !isSavingTake, countdown == nil else { return }
+        putTextWhereTheTakesStopped()
+    }
+
+    /// The text leaves the word it waited at: it scrolls, a finger moves it, or it goes back to the top.
+    func letTextMove() {
+        if layoutAnchor != nil { layoutAnchor = nil }
+        if placedText != nil { placedText = nil }
+        hearsLastWords = false
+        // Studio's text is its own: moving it never decides where a take starts.
+        if mode == .selfie { textWasMoved = true }
+    }
+
+    /// What the line over the controls says (`ContinuationLine`), while the text waits where Cue put it. The recommended setup is answered first.
+    var continuationNote: PlacedText? {
+        guard mode == .selfie, !isRecording, !isPractice, !showsRecommendation, reviewingTake == nil else { return nil }
+        return placedText
+    }
+
+    // MARK: - Each mode's place
+
+    /// Where a mode was left, and why its text was there.
+    struct PlaceLeft {
+        let place: ScriptPlace
+        let placedText: PlacedText?
+    }
+
+    /// Notes the place of the mode being left, while the layout is still its own.
+    func keepPlace(of mode: PrompterMode) {
+        guard let place = layoutAnchor?.place ?? wordOnTheGuide().flatMap({ currentWords()?.place(ofWord: $0) }) else { return }
+        readingPlaces[mode] = PlaceLeft(place: place, placedText: placedText)
+    }
+
+    /// Each mode keeps its own place: coming back puts that word on the guide again, so what one does never moves the other. A mode not
+    /// visited yet starts at the top, or in Selfie, which records, where the next take starts.
+    func putBackPlace(of newMode: PrompterMode) {
+        guard let words = currentWords() else { return }
+        let left = readingPlaces[newMode]
+        if left == nil, newMode == .selfie { return putTextWhereTheTakesStopped() }
+        let word = left.map { words.word(at: $0.place) } ?? 0
+        layoutAnchor = LayoutAnchor(words: words, word: word)
+        placedText = left?.placedText
+        resumeSpeech(at: word)
+    }
+
+    /// Reads on from `word` with a fresh transcript: the words heard before are still in the transcript's last words, and would match where
+    /// they were read.
+    func resumeSpeech(at word: Int) {
+        guard followsSpeech else { return }
+        speech.discardHeard()
+        speechTracker.reset(to: word)
+        speechLead.reset(to: word)
+    }
+
+    /// Recognition starts to follow: from the very word the text waits at, or else from what is on the guide.
+    func followFromTheText() {
+        guard let anchor = layoutAnchor else { return syncSpeechPosition() }
+        let word = scriptWords.word(at: anchor.place)
+        layoutAnchor = LayoutAnchor(words: scriptWords, word: word, holdsUntil: anchor.holdsUntil)
+        resumeSpeech(at: word)
+    }
+
+    // MARK: - The recording box
+
+    /// A take starts inside the script: its first word stays on the guide while the box narrows and its lines wrap again. At the top there is
+    /// nothing to hold, and at the text's end `play` goes back to the top.
+    func keepPlaceWhileTheBoxNarrows() {
+        guard mode == .selfie, !goesBackToTheTop, let words = currentWords(), let place = placeBeingRead else { return }
+        let word = words.word(at: place)
+        guard word > 0 else { return }
+        layoutAnchor = LayoutAnchor(words: words, word: word, holdsUntil: clock() + LayoutAnchor.boxNarrowing)
+    }
+
+    /// A take started inside the script a moment ago, and its box is still narrowing.
+    var isHeldInPlace: Bool {
+        guard let until = layoutAnchor?.holdsUntil else { return false }
+        return clock() < until
+    }
+
+    /// Recording starts the text over: it was read to its end, and not put there to go on from.
+    private var goesBackToTheTop: Bool {
+        engine.isAtEnd && placedText == nil && session.camera.scrollsWithRecording
+    }
+
+    // MARK: - The script's words
+
     /// The script cut into words for one text and language, kept: it is asked when a take starts and stops and when a mode is entered.
     struct CountedWords {
         let text: String
@@ -40,7 +178,7 @@ extension PrompterViewModel {
     /// `SpeechLead`), else the one the text was put at, else the one on the guide.
     private var placeBeingRead: ScriptPlace? {
         if followsSpeech { return scriptWords.place(ofWord: speechTracker.position) }
-        if let layoutAnchor { return layoutAnchor.words.place(ofWord: layoutAnchor.word) }
+        if let layoutAnchor { return layoutAnchor.place }
         guard let words = currentWords(), let word = wordOnTheGuide() else { return nil }
         return words.place(ofWord: word)
     }
@@ -51,10 +189,10 @@ extension PrompterViewModel {
             takeReading = nil
             return
         }
-        let start = engine.isAtEnd && layoutAnchor == nil ? .top : placeBeingRead ?? .top
-        takeReading = TakeReading(
-            start: start, end: start, followedVoice: followsSpeech, startsOver: words.word(at: start) == 0 && !recordsForEdit
-        )
+        let start = goesBackToTheTop ? .top : placeBeingRead ?? .top
+        let word = words.word(at: start)
+        takeReading = TakeReading(start: start, end: start, followedVoice: followsSpeech, startsOver: word == 0 && !isRetake && !recordsForEdit)
+        takeIsAPart = TakeContinuation.isEnabled && word > ScriptSentences.imprecision
     }
 
     /// The take stopped, however it did: where it got to. Asked before anything moves the text or lets go of recognition.

@@ -32,6 +32,7 @@
         "PrompterUITests/testSelfieModeSwitchesToStudio()",
         "StudioUITests/testStudioHasNoCameraAndNothingToRecord()",
         "RecorderUITests/testTheBoxOpensNearTheTop()",
+        "TakeContinuationUITests/testTheNextTakeGoesOnWhereTheLastOneStopped()",
         "TakesUITests/testDeletingATakeMovesToAnother()",
         "EditorUITests/testTheEditorOpensWithTheMainTools()",
         "CleanUpUITests/testRemovingWithUndoThenPuttingOnePauseBack()",

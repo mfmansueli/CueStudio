@@ -688,6 +688,22 @@ texto é um só nos dois modos: o que o Selfie muda, o Studio lê, e vice-versa;
 (`guidePosition`) e a contagem do Studio. Câmera, qualidade, microfone e a recomendação da plataforma são só da sessão; "Back to my setup" volta ao que
 estava ao abrir. A prática do onboarding não grava nada. Barra e controles: §22.
 
+**A próxima take continua de onde a última parou** (16/12/2026, pedido do dono; `TakeContinuation`): quem grava um roteiro em partes reencontra o texto no
+começo da frase em que a última take salva parou. Cada take guarda os lugares do roteiro em que começou e parou (`TakeReading`: parágrafo e letra, nunca a
+rolagem), então fonte, tamanho da caixa e rotação não mudam o ponto; num roteiro editado depois, as palavras em volta dizem onde ele ficou. Em Voice Following
+o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
+- **Quando vale:** ao abrir o gravador, no ‹ da revisão, em Record again, no relógio e no Remote. **Retake** na revisão volta ao começo **daquela** take; Retake de
+  um vídeo em Takes começa o roteiro de novo. Só contam as takes do mesmo roteiro e da mesma rede, desde a última que recomeçou do topo; uma take apagada deixa
+  de contar, e o Undo a traz de volta. O que outra take já cobre é pulado.
+- **Quem grava o roteiro inteiro numa take não vê nada de novo:** com takes inteiras, ou com o fim do roteiro já gravado, a próxima começa no topo.
+- **A linha** sobre os controles (`ContinuationLine`, cápsula opaca como a de pouco espaço): "Continues after Take 2 · Back to the top" ("From where Take 2 started"
+  no Retake). Some quando o texto anda, quando o criador o move e durante a take; espera a recomendação da rede ser respondida. O VoiceOver a lê ao aparecer.
+- **Mover o texto vence:** onde o criador o deixa, a take começa. Trocar de modo não mexe no lugar do outro; o Studio abre no topo.
+- Uma take que começa no meio não ouve que falta tempo para o mínimo da rede, e "Pick your best take" não abre sozinho num roteiro gravado em partes.
+- **Desligar:** `TakeContinuation.isEnabled` (em Debug, `-uiTestNoTakeContinuation`); as três escolhas do dono são constantes no mesmo arquivo.
+- **Testes:** `TakeContinuationTests`, `ScriptSentencesTests`, `ScriptPlaceFinderTests`, `PrompterTakeReadingTests`, `PrompterContinuationTests`,
+  `TakeContinuationUITests`; no aparelho, `TakeContinuationDeviceTests`.
+
 ## 6. Argumentos de teste
 
 Ver `CLAUDE.md` (Launch arguments) e `SupportFiles/LaunchOptions.swift`.
@@ -1219,7 +1235,7 @@ mostra os vídeos postados naquela rede pelo chip amarelo e deixa a ficha de red
 e em Takes; o ✕ tira o amarelo. **List | Grid** é `Picker` `.segmented` (`TakesLayoutToggle`). Card da grade (`TakeVideoCard`, 177:270): anel de 1 pt na
 cor do estágio, pílula do estágio, título e "● TIKTOK · 1:02" no pé. Uma take gravada depois da ★ (o vídeo foi gravado de novo) volta o vídeo
 para TO PICK e é a que abre (`TakeStage.takeAfterStar`, `Take.bestMarkedAt`); dar a ★ de novo, até à antiga, resolve. Segurar um vídeo importado não
-oferece Retake; o Retake de um vídeo abre o gravador na rede do vídeo (`PrompterLaunch.platform`). **Delete** (menu de contexto, deslize da lista)
+oferece Retake; o Retake de um vídeo abre o gravador na rede do vídeo (`PrompterLaunch.platform`), no topo do roteiro. **Delete** (menu de contexto, deslize da lista)
 apaga na hora, sem pergunta: o toast "Video deleted · 3 takes" ("Video deleted" com uma take) tem **Undo**, que traz todas de volta; os arquivos só
 somem quando o Undo sai de alcance (o mesmo caminho da lixeira da revisão, `TakeLibraryService.awaitPurge`). **A primeira estrela** (§16, `TakeFirstStarPill`): no primeiro vídeo, quando a revisão
 dele foi deixada sem postagem, a pílula **"✦ FIRST STAR"** (mono 10 heavy, `accText`) aparece sobre o título do cartão (no fundo `Palette.Takes.posterPill`)
@@ -1427,7 +1443,7 @@ sentir livre para escrever como quiser). **Sem dicas embaixo do texto** (gancho 
   linha rola de lado em vez de quebrar uma palavra. Inserir uma cue pela barra do teclado dá um tick. O texto da página cresce com o Dynamic Type
   sobre o tamanho do Aa (até o 3º tamanho de acessibilidade, `ScriptTextSize.points(for:)`: o Medium vai ao dobro).
 - **Record preso ao pé** (`ScriptRecordButton`, no `safeAreaBar`): cápsula de largura toda (`CueStudioButtonStyle` grande, Liquid Glass amarelo,
-  igual em Record e Retake: decisão do dono, 30/10/2026) sobre o efeito de borda do sistema. Sempre visível (sobe com o teclado do título); o teclado do texto põe as cues
+  igual em Record, Retake e Continue, que aparece num roteiro gravado em partes com algo por gravar, §5.4: decisão do dono, 30/10/2026) sobre o efeito de borda do sistema. Sempre visível (sobe com o teclado do título); o teclado do texto põe as cues
   no lugar dele; apagado enquanto a IA escreve. (A barra de baixo do sistema não dá largura toda.)
 - **Cues sobre o teclado** (`ScriptCuesBar`, no mesmo `safeAreaBar`): uma barra de Liquid Glass (tingida com `surface`), cues como etiquetas amarelas que
   rolam com degradê nas pontas, divisor e **+** fixo. A cue entra no cursor; com palavras selecionadas, entra antes delas e as palavras ficam (um espaço de cada lado, nunca dois). O + abre "New cue" (sem colchetes, até 24 caracteres, `ScriptCueName`): entra no cursor e fica na barra
@@ -1478,7 +1494,7 @@ antes e depois no iPhone 17 e no iPad Pro 13" (M5)):
 - **Deitado no editor** (ED-1): o editor deitado continua com a prévia em cima (1376 × 674 pt num 13" com a linha do tempo recolhida); prévia e
   ferramentas lado a lado é uma mudança maior, ainda não feita.
 
-**Revisão da take (6.3):** barra de navegação do sistema (`ReviewToolbar`, `NavigationStack` próprio, fundo escondido sobre o vídeo): voltar (‹ leva à câmera para outra take; a Takes quando a revisão foi aberta de lá ou a take já saiu do Cue, salva ou compartilhada, `PrompterView.leaveReview`), "TAKE 2 OF 3 ✦ ⌄"
+**Revisão da take (6.3):** barra de navegação do sistema (`ReviewToolbar`, `NavigationStack` próprio, fundo escondido sobre o vídeo): voltar (‹ leva à câmera para a próxima take, de onde esta parou, §5.4; a Takes quando a revisão foi aberta de lá ou a take já saiu do Cue, salva ou compartilhada, `PrompterView.leaveReview`), "TAKE 2 OF 3 ✦ ⌄"
 como título com menu (takes vizinhas, Suggest best) numa cápsula de vidro, estrela (`star` / `star.fill`) e lixeira numa cápsula à direita.
 A take ocupa a tela (`ReviewVideoFrame`): uma 9:16 preenche o iPhone (só os lados são cortados); numa tela mais larga que ela (iPad em pé ou deitado)
 cabe inteira, com preto ao lado, como na tela cheia do editor; os outros quadros aparecem no seu recorte, da largura da tela e nunca mais altos que ela.
@@ -2999,7 +3015,7 @@ de tela e os 25 estados). O relógio é **companion**: grava, encerra, ensaia e 
   relógio ouve "Prepare on your iPhone"), `WatchConnectivityTransport` (mensagem com resposta quando o relógio está ao alcance e o
   application context sempre, para o relógio ler ao abrir). `PrompterViewModel+Watch`: cada comando muda o que mudaria no iPhone e o estado
   diz qual comando já aconteceu (`answering`): **Gravar** começa a contagem ou o take como o botão vermelho (de um take salvo, **Gravar outro**
-  faz o Refazer da revisão e grava; sem microfone, como o botão vermelho apagado, não começa e o relógio ouve que não deu); **Encerrar** para e salva sem o aviso de monetização (o criador escolheu no pulso) e a revisão abre no
+  sai da revisão como o ‹ dela, de onde a última parou (§5.4), e grava; sem microfone, como o botão vermelho apagado, não começa e o relógio ouve que não deu); **Encerrar** para e salva sem o aviso de monetização (o criador escolheu no pulso) e a revisão abre no
   iPhone como depois do Stop dele; **Ensaiar** toca o roteiro sem gravar (pausado continua sendo ensaio); texto (ler/pausar, voltar 3 linhas,
   − e + de velocidade, a coroa com a velocidade exata). **Indisponível** no Studio (teleprompter para outra câmera) e na prática do primeiro voo.
 - **Relógio** (`Cue Studio Watch/`): `WatchSessionModel` (último estado do iPhone, comando à espera, Encerrar armado por 3 s, coroa, página),

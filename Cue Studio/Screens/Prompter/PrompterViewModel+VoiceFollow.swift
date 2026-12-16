@@ -129,7 +129,7 @@ extension PrompterViewModel {
         speechLead.initialRate = ReadTime.wordsPerMinute(speed: session.prompter.speed) / 60
         followsSpeech = true
         routeSpeechAudio()
-        syncSpeechPosition()
+        followFromTheText()
         voiceMetrics.listening(at: clock())
         for await heard in started.transcripts {
             let received = clock()

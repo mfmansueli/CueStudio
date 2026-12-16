@@ -54,6 +54,24 @@ struct ScriptStripTests {
         #expect(strip.signal == nil, "unchanged since its take: RECORDED says it all")
     }
 
+    /// Recorded in parts, the button goes on; without a take there is nothing to go on from.
+    @Test func aScriptWithPartsLeftContinues() {
+        let script = ContinuationData.script()
+        let first = ContinuationData.take(1, of: script, until: "Segunda parte", startsOver: true)
+        var left = TakesLeftToRecord()
+        #expect(left.answer(for: script, takes: [first]))
+        #expect(ScriptStrip(script: script, takes: [first], isEdited: false, hasPartsLeft: true).hasPartsLeft)
+        #expect(!ScriptStrip(script: script, takes: [], isEdited: false, hasPartsLeft: true).hasPartsLeft)
+        // The same question again, another network's takes, and the script read to its end.
+        #expect(left.answer(for: script, takes: [first]))
+        var elsewhere = script
+        elsewhere.platform = .tiktok
+        #expect(!left.answer(for: elsewhere, takes: [first]))
+        let rest = ContinuationData.take(2, of: script, from: "Segunda parte", until: nil)
+        #expect(!left.answer(for: script, takes: [rest, first]))
+        #expect(!left.answer(for: script, takes: [ContinuationData.oldTake(1, of: script, share: 0.3)]))
+    }
+
     @Test func aRecordedScriptThatChangedSaysSoInYellow() {
         var script = TestData.script(text: "Words")
         script.version = 2

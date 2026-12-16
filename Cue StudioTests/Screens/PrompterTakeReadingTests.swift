@@ -137,6 +137,16 @@ struct PrompterTakeReadingTests {
         await viewModel.disappear()
     }
 
+    @Test func aFreestyleTakeReadsNothing() async {
+        let recorder = ContinuationRecorder()
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open(PrompterLaunch(scriptID: nil, mode: .selfie))
+        await viewModel.recordButtonTapped()
+        await viewModel.stopRecording()
+        #expect(recorder.takes.takes.count == 1 && recorder.takes.takes.first?.reading == nil)
+        await viewModel.disappear()
+    }
+
     // MARK: - Takes that couldn't be saved, or were cut short
 
     /// A full iPhone: no take and no place now; both come back together at a launch with room.

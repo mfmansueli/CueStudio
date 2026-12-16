@@ -13,6 +13,8 @@ import SwiftUI
 struct TakeReviewView: View {
     @State private var viewModel: TakeReviewViewModel
     let onRetake: () -> Void
+    /// "Record again" in Pick your best take: one more take, not this one again.
+    let onRecordAgain: () -> Void
     let onBack: () -> Void
     /// Another take of the same script, from the strip.
     let onSelect: (Take) -> Void
@@ -82,7 +84,7 @@ struct TakeReviewView: View {
 
     init(
         takeID: UUID, services: AppServices,
-        onRetake: @escaping () -> Void, onBack: @escaping () -> Void,
+        onRetake: @escaping () -> Void, onRecordAgain: @escaping () -> Void, onBack: @escaping () -> Void,
         onSelect: @escaping (Take) -> Void, onDeleted: @escaping (Take?) -> Void,
         onOpenScript: @escaping (UUID) -> Void = { _ in },
         launchAction: ReviewLaunchAction? = nil, onLaunchActionDone: @escaping () -> Void = {}, arrivedFromNeighbor: Bool = false,
@@ -119,6 +121,7 @@ struct TakeReviewView: View {
         ))
         self.services = services
         self.onRetake = onRetake
+        self.onRecordAgain = onRecordAgain
         self.onBack = onBack
         self.onSelect = onSelect
         self.onDeleted = onDeleted
@@ -267,7 +270,7 @@ struct TakeReviewView: View {
                 },
                 onRecordAgain: {
                     self.proposal = nil
-                    onRetake()
+                    onRecordAgain()
                 },
                 onOpen: { opened in
                     self.proposal = nil

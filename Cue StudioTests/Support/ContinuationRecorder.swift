@@ -55,7 +55,7 @@ final class ContinuationRecorder {
             microphone: MicrophoneAccess(isDenied: { false }), clock: { [clock] in clock.now }
         )
         await viewModel.appear()
-        if preferences.prompter.scrollMode == .voice, viewModel.reviewingTake == nil { await Wait.until { viewModel.followsSpeech } }
+        if preferences.prompter.scrollMode == .voice, viewModel.reviewingTake == nil, viewModel.hasScript { await Wait.until { viewModel.followsSpeech } }
         return viewModel
     }
 

@@ -1,0 +1,410 @@
+//
+//  PrompterContinuationTests.swift
+//  Cue StudioTests
+//
+
+import Foundation
+import Testing
+@testable import Cue_Studio
+
+/// The recorder between two takes of one script: where its text waits, what the line over the controls says, and what still goes to the top.
+@MainActor
+@Suite("Prompter continuation")
+struct PrompterContinuationTests {
+    private let script: Script
+    /// The first two parts of the script, newest first.
+    private let twoParts: [Take]
+
+    init() {
+        let script = ContinuationData.script()
+        self.script = script
+        twoParts = [
+            ContinuationData.take(2, of: script, from: "Segunda parte", until: "Terceira parte"),
+            ContinuationData.take(1, of: script, until: "Segunda parte", startsOver: true),
+        ]
+    }
+
+    private func recorder(_ script: Script? = nil, takes: [Take] = [], scrollMode: ScrollMode = .voice) -> ContinuationRecorder {
+        ContinuationRecorder(script: script ?? self.script, takes: takes, scrollMode: scrollMode)
+    }
+
+    /// The words the text waits at, as a creator would read them.
+    private func waiting(_ viewModel: PrompterViewModel, in recorder: ContinuationRecorder) -> String {
+        recorder.words(at: viewModel.layoutAnchor?.place)
+    }
+
+    // MARK: - After a take
+
+    @Test func backFromTheReviewGoesOnWhereTheTakeStopped() async throws {
+        let recorder = recorder()
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        #expect(viewModel.placedText == nil && viewModel.engine.offset == 0, "the first take starts at the top, with nothing said")
+        await viewModel.recordButtonTapped()
+        await recorder.read(viewModel, until: "Segunda parte")
+        await viewModel.stopRecording()
+        #expect(viewModel.reviewingTake?.number == 1)
+
+        await viewModel.recordNextTake()
+        recorder.layOut(viewModel)
+        #expect(viewModel.placedText == .after(take: 1))
+        #expect(waiting(viewModel, in: recorder) == "segunda parte o")
+        #expect(viewModel.engine.offset > 0)
+
+        // Recognition listens from that very word, and the take knows where it started.
+        await Wait.until { viewModel.followsSpeech }
+        await viewModel.recordButtonTapped()
+        #expect(viewModel.speechTracker.position == viewModel.scriptWords.word(at: ContinuationData.place("Segunda parte", in: script)))
+        await recorder.read(viewModel, from: "Segunda parte", until: "Terceira parte")
+        #expect(viewModel.placedText == nil, "the line goes once the text moves")
+        await viewModel.stopRecording()
+        let reading = try #require(recorder.takes.takes.first?.reading)
+        #expect(recorder.words(at: reading.start) == "segunda parte o" && !reading.startsOver)
+        #expect(recorder.words(at: reading.end) == "terceira parte a")
+        #expect(!viewModel.reviewStartsWithPick, "parts aren't versions to choose from")
+        await viewModel.disappear()
+    }
+
+    @Test func wholeTakesStillOfferTheBestOne() async {
+        let recorder = recorder(takes: [ContinuationData.take(1, of: script, until: nil, startsOver: true)])
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        #expect(viewModel.placedText == nil && viewModel.engine.offset == 0)
+        await viewModel.recordButtonTapped()
+        await recorder.read(viewModel, until: nil)
+        await viewModel.stopRecording()
+        #expect(viewModel.reviewStartsWithPick)
+        await viewModel.recordNextTake()
+        #expect(viewModel.placedText == nil && viewModel.engine.offset == 0, "versions of the whole script: each one from the top")
+        await viewModel.disappear()
+    }
+
+    @Test func retakeStartsWhereThatTakeDid() async throws {
+        let recorder = recorder(takes: twoParts)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        viewModel.reviewingTake = recorder.takes.takes.first
+        await viewModel.retake()
+        recorder.layOut(viewModel)
+        #expect(viewModel.placedText == .retake(take: 2))
+        #expect(waiting(viewModel, in: recorder) == "segunda parte o")
+        await Wait.until { viewModel.followsSpeech }
+        await viewModel.recordButtonTapped()
+        await recorder.read(viewModel, from: "Segunda parte", until: "Terceira parte")
+        await viewModel.stopRecording()
+        #expect(recorder.words(at: try #require(recorder.takes.takes.first?.reading).start) == "segunda parte o")
+        await viewModel.recordNextTake()
+        #expect(viewModel.placedText == .after(take: 3))
+        #expect(waiting(viewModel, in: recorder) == "terceira parte a")
+        await viewModel.disappear()
+    }
+
+    /// The first part again keeps the rest: it starts at the top, but not over.
+    @Test func retakeOfTheFirstPartKeepsTheOthers() async throws {
+        let recorder = recorder(takes: twoParts)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        viewModel.reviewingTake = recorder.takes.takes.last
+        await viewModel.retake()
+        recorder.layOut(viewModel)
+        #expect(viewModel.placedText == nil && viewModel.engine.offset == 0)
+        await Wait.until { viewModel.followsSpeech }
+        await viewModel.recordButtonTapped()
+        await recorder.read(viewModel, until: "Segunda parte")
+        await viewModel.stopRecording()
+        #expect(try #require(recorder.takes.takes.first?.reading).startsOver == false)
+        await viewModel.recordNextTake()
+        #expect(viewModel.placedText == .after(take: 2), "the second part is already there")
+        #expect(waiting(viewModel, in: recorder) == "terceira parte a")
+        await viewModel.disappear()
+    }
+
+    // MARK: - Opening the recorder
+
+    /// Cue closed and opened again: the places are in the saved takes.
+    @Test func aNewLaunchGoesOnFromTheSavedTakes() async throws {
+        let directory = URL.temporaryDirectory.appending(path: "cue tests \(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try LocalTakeRepository(directory: directory).saveTakes(twoParts)
+        let recorder = recorder(takes: try LocalTakeRepository(directory: directory).loadTakes())
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        #expect(viewModel.placedText == .after(take: 2))
+        #expect(waiting(viewModel, in: recorder) == "terceira parte a")
+        await viewModel.disappear()
+    }
+
+    @Test func retakeOnAVideoInTakesOpensAtTheTopAndStartsOver() async throws {
+        let recorder = recorder(takes: twoParts)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open(PrompterLaunch(scriptID: script.id, mode: .selfie, startsAtTheTop: true))
+        recorder.layOut(viewModel)
+        #expect(viewModel.placedText == nil && viewModel.engine.offset == 0)
+        viewModel.takesChanged()
+        #expect(viewModel.placedText == nil, "asked for the top, it stays there")
+        await viewModel.recordButtonTapped()
+        await recorder.read(viewModel, until: "Segunda parte")
+        await viewModel.stopRecording()
+        #expect(try #require(recorder.takes.takes.first?.reading).startsOver)
+        await viewModel.recordNextTake()
+        #expect(viewModel.placedText == .after(take: 3))
+        #expect(waiting(viewModel, in: recorder) == "segunda parte o", "the takes from before aren't of this run")
+        await viewModel.disappear()
+    }
+
+    @Test func aScriptAddedToAFreestyleSessionGoesOnToo() async {
+        let recorder = recorder(takes: twoParts)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open(PrompterLaunch(scriptID: nil, mode: .selfie, platform: script.platform))
+        #expect(viewModel.placedText == nil)
+        viewModel.attach(script)
+        #expect(viewModel.placedText == .after(take: 2))
+        #expect(waiting(viewModel, in: recorder) == "terceira parte a")
+        await viewModel.disappear()
+    }
+
+    // MARK: - What changes while the text waits
+
+    @Test func aDeletedTakeGivesItsPlaceBackAndUndoTakesItAgain() async throws {
+        let recorder = recorder(takes: twoParts)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        let removed = try #require(recorder.takes.remove(twoParts[0].id))
+        viewModel.takesChanged()
+        #expect(viewModel.placedText == .after(take: 1))
+        #expect(waiting(viewModel, in: recorder) == "segunda parte o")
+        let first = try #require(recorder.takes.remove(twoParts[1].id))
+        viewModel.takesChanged()
+        #expect(viewModel.placedText == nil && viewModel.engine.offset == 0)
+        recorder.takes.restore(first)
+        recorder.takes.restore(removed)
+        viewModel.takesChanged()
+        #expect(viewModel.placedText == .after(take: 2))
+        await viewModel.disappear()
+    }
+
+    @Test func eachNetworkIsAVideoOfItsOwn() async {
+        let recorder = recorder(takes: twoParts)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        viewModel.setPlatform(.shorts)
+        #expect(viewModel.placedText == nil && viewModel.engine.offset == 0)
+        viewModel.setPlatform(script.platform)
+        #expect(viewModel.placedText == .after(take: 2))
+        await viewModel.disappear()
+    }
+
+    /// A finger on the text decides, and nothing takes the place back.
+    @Test func whereTheCreatorPutsTheTextWins() async throws {
+        let recorder = recorder(takes: twoParts, scrollMode: .steady)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        viewModel.drag(by: 3 * viewModel.lineHeight)
+        #expect(viewModel.placedText == nil && viewModel.continuationNote == nil)
+        let offset = viewModel.engine.offset
+        recorder.takes.delete(twoParts[0].id)
+        viewModel.takesChanged()
+        #expect(viewModel.engine.offset == offset)
+        let onTheLine = try #require(viewModel.wordOnTheGuide())
+        await viewModel.recordButtonTapped()
+        await viewModel.stopRecording()
+        let start = try #require(recorder.takes.takes.first?.reading?.start)
+        #expect(try #require(viewModel.currentWords()).word(at: start) == onTheLine)
+        await viewModel.disappear()
+    }
+
+    @Test func backToTheTopStartsTheScriptOver() async throws {
+        let recorder = recorder(takes: twoParts)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        viewModel.rewind()
+        #expect(viewModel.placedText == nil && viewModel.engine.offset == 0)
+        await viewModel.recordButtonTapped()
+        await recorder.read(viewModel, until: "Segunda parte")
+        await viewModel.stopRecording()
+        let reading = try #require(recorder.takes.takes.first?.reading)
+        #expect(reading.start == .top && reading.startsOver)
+        await viewModel.disappear()
+    }
+
+    // MARK: - The place on screen
+
+    /// A larger font, a wider box, a rotation: the same word, on another line.
+    @Test(arguments: [ScrollMode.voice, .steady])
+    func theWordStaysOnTheLineWhenTheTextWrapsAgain(_ scrollMode: ScrollMode) async throws {
+        let recorder = recorder(takes: twoParts, scrollMode: scrollMode)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        let words = try #require(viewModel.currentWords())
+        let wanted = words.word(at: ContinuationData.place("Terceira parte", in: script))
+        var offsets: Set<Double> = []
+        for wordsPerLine in [5, 3, 8] {
+            recorder.layOut(viewModel, wordsPerLine: wordsPerLine)
+            #expect(abs(try #require(viewModel.wordOnTheGuide()) - wanted) <= 1, "\(wordsPerLine) words to a line")
+            offsets.insert(viewModel.engine.offset)
+        }
+        #expect(offsets.count == 3, "the word was followed, not the offset")
+        // Voice to Steady and back, before anything moves.
+        viewModel.setScrollMode(scrollMode == .voice ? .steady : .voice)
+        viewModel.scrollModeChanged()
+        #expect(viewModel.placedText == .after(take: 2))
+        #expect(abs(try #require(viewModel.wordOnTheGuide()) - wanted) <= 1)
+        await viewModel.disappear()
+    }
+
+    /// As a take starts the box narrows and its lines wrap again: Steady waits for that, then scrolls from the same word.
+    @Test func steadyWaitsForTheBoxToNarrow() async throws {
+        let recorder = recorder(takes: twoParts, scrollMode: .steady)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        let words = try #require(viewModel.currentWords())
+        let wanted = words.word(at: ContinuationData.place("Terceira parte", in: script))
+        await viewModel.recordButtonTapped()
+        let before = viewModel.engine.offset
+        recorder.run(viewModel, for: 0.2)
+        #expect(viewModel.engine.offset == before)
+        recorder.layOut(viewModel, wordsPerLine: 4)
+        #expect(viewModel.engine.offset > before, "the same word is further down in the narrower box")
+        #expect(abs(try #require(viewModel.wordOnTheGuide()) - wanted) <= 1)
+        let narrowed = viewModel.engine.offset
+        recorder.run(viewModel, for: 0.5)
+        #expect(viewModel.engine.offset > narrowed && viewModel.placedText == nil)
+        await viewModel.disappear()
+    }
+
+    /// Nothing holds a take that starts at the top: it scrolls from the first frame, as always.
+    @Test func aTakeFromTheTopScrollsAtOnce() async {
+        let recorder = recorder(scrollMode: .steady)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        await viewModel.recordButtonTapped()
+        #expect(viewModel.layoutAnchor == nil)
+        recorder.run(viewModel, for: 0.1)
+        #expect(viewModel.engine.offset > 0)
+        await viewModel.disappear()
+    }
+
+    @Test func theCountdownLeavesTheTextWhereItWaits() async {
+        let recorder = recorder(takes: twoParts)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        viewModel.session.camera.countdown = .three
+        await viewModel.recordButtonTapped()
+        #expect(viewModel.countdown == 3)
+        viewModel.cancelCountdown()
+        #expect(viewModel.placedText == .after(take: 2))
+        #expect(waiting(viewModel, in: recorder) == "terceira parte a")
+        await viewModel.disappear()
+    }
+
+    /// The last line left to read is also where the text ends: it doesn't jump back to the top as a read script does.
+    @Test func goingOnFromTheLastLineDoesntStartOver() async throws {
+        let short = ContinuationData.script("Um dois três quatro cinco.\n\nSeis sete oito nove dez.", language: nil)
+        let recorder = recorder(short, takes: [ContinuationData.take(1, of: short, until: "Seis sete", startsOver: true)])
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        #expect(viewModel.placedText == .after(take: 1) && viewModel.engine.isAtEnd)
+        await viewModel.recordButtonTapped()
+        #expect(viewModel.engine.isAtEnd && viewModel.isPlaying)
+        await recorder.read(viewModel, from: "Seis sete", until: nil)
+        await viewModel.stopRecording()
+        let reading = try #require(recorder.takes.takes.first?.reading)
+        #expect(reading.start == ContinuationData.place("Seis sete", in: short) && reading.end == ContinuationData.place(nil, in: short))
+        await viewModel.disappear()
+    }
+
+    @Test func studioStartsAtTheTopAndSelfieWhereTheTakesStopped() async {
+        let recorder = recorder(takes: twoParts)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open(PrompterLaunch(scriptID: script.id, mode: .studio))
+        recorder.layOut(viewModel)
+        #expect(viewModel.placedText == nil && viewModel.engine.offset == 0)
+        viewModel.jump(lines: 2)
+        await viewModel.switchMode(to: .selfie)
+        recorder.layOut(viewModel)
+        #expect(viewModel.placedText == .after(take: 2), "moving Studio's text decides nothing here")
+        await viewModel.switchMode(to: .studio)
+        #expect(viewModel.placedText == nil && viewModel.continuationNote == nil)
+        await viewModel.switchMode(to: .selfie)
+        #expect(viewModel.placedText == .after(take: 2), "Selfie keeps its place, and why it was there")
+        await viewModel.disappear()
+    }
+
+    // MARK: - What the creator is told
+
+    @Test func theLineWaitsForTheRecommendedSetupAndGoesWithTheTake() async {
+        let recorder = recorder(takes: twoParts)
+        defer { recorder.tearDown() }
+        recorder.preferences.camera.aspect = .square
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        #expect(viewModel.showsRecommendation && viewModel.continuationNote == nil)
+        viewModel.keepAsIs()
+        #expect(viewModel.continuationNote == .after(take: 2))
+        await viewModel.recordButtonTapped()
+        #expect(viewModel.continuationNote == nil)
+        await viewModel.disappear()
+    }
+
+    /// A network's length to reach is the whole video's, never a part's.
+    @Test func aPartIsntAskedToBeAsLongAsTheVideo() async {
+        let tiktok = TestData.script(text: ContinuationData.portuguese, platform: .tiktok, language: .portugueseBrazil)
+        let recorder = recorder(tiktok, takes: [ContinuationData.take(1, of: tiktok, until: "Segunda parte", startsOver: true)])
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        await viewModel.recordButtonTapped()
+        #expect(viewModel.monetizationChip == nil && viewModel.stopWarningTitle == nil)
+        await viewModel.recordButtonTapped()
+        #expect(!viewModel.showsStopWarning && !viewModel.isRecording && recorder.takes.takes.count == 2)
+        // The whole script in one take is asked as before.
+        await viewModel.recordNextTake()
+        viewModel.rewind()
+        await viewModel.recordButtonTapped()
+        await viewModel.recordButtonTapped()
+        #expect(viewModel.showsStopWarning)
+        await viewModel.disappear()
+    }
+
+    // MARK: - Other ways in
+
+    /// "Record another" on the watch and the Remote's red button, from the review.
+    @Test func anotherDevicesNextTakeGoesOnToo() async throws {
+        let recorder = recorder(takes: twoParts)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        viewModel.reviewingTake = recorder.takes.takes.first
+        await viewModel.recordFromAnotherDevice()
+        #expect(viewModel.isRecording && viewModel.reviewingTake == nil)
+        await viewModel.stopRecording()
+        #expect(recorder.words(at: try #require(recorder.takes.takes.first?.reading).start) == "terceira parte a")
+        await viewModel.disappear()
+    }
+
+    /// The recorder over the editor: the next part, and a clip from the top never makes the video start over.
+    @Test func aClipForTheEditNeverStartsTheScriptOver() async throws {
+        let recorder = recorder(takes: twoParts)
+        defer { recorder.tearDown() }
+        let launch = PrompterLaunch(scriptID: script.id, mode: .selfie, platform: script.platform, editedTakeID: twoParts[1].id)
+        let viewModel = await recorder.open(launch)
+        recorder.layOut(viewModel)
+        #expect(viewModel.placedText == .after(take: 2))
+        viewModel.rewind()
+        await viewModel.recordButtonTapped()
+        await viewModel.stopRecording()
+        let reading = try #require(recorder.takes.takes.first?.reading)
+        #expect(reading.start == .top && !reading.startsOver)
+        await viewModel.disappear()
+    }
+}
