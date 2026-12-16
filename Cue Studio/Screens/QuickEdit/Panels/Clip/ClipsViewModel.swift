@@ -12,7 +12,7 @@ import Foundation
 /// gestures, are the editor's (`QuickEditViewModel+Timeline`, `+Layers`).
 ///
 /// Each part of the work is in its own extension (`+Cutting`, `+Settings`, `+SpeedCurve`, `+Transitions`, `+Montage`,
-/// `+Reverse`, `+ReplaceClip`, and Clean up's: `+CleanUpPanel`, `+Pauses`, `+CleanUp`, `+CleanUpStart`, `+PutBack`,
+/// `+Takes`, `+Reverse`, `+ReplaceClip`, and Clean up's: `+CleanUpPanel`, `+Pauses`, `+CleanUp`, `+CleanUpStart`, `+PutBack`,
 /// `+Retakes`, `+TranscriptEdit`).
 @MainActor
 @Observable
