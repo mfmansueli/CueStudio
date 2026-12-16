@@ -131,6 +131,19 @@ struct CaptionBlockingTests {
         #expect(slow.first == "The museum shows", "\(slow)")
     }
 
+    /// Hindi closes a sentence with "।", and words of one letter and its signs (« था », « है ») are words, not initials.
+    @Test func hindiSentencesEndABlock() {
+        #expect(blocks([line("मैं घर गया था. फिर सो गया।")], .twoLines).map(\.text) == ["मैं घर गया था.", "फिर सो गया।"])
+        #expect(blocks([line("यह अच्छा है। अब आगे चलो")], .twoLines).map(\.text) == ["यह अच्छा है।", "अब आगे चलो"])
+        #expect(blocks([line("डॉ. शर्मा और J. Silva आए")], .twoLines).map(\.text) == ["डॉ. शर्मा और J. Silva आए"])
+    }
+
+    /// A Korean syllable alone is a word (« 네. »), not an initial; a Latin letter alone still is one.
+    @Test func aKoreanWordOfOneSyllableEndsItsSentence() {
+        #expect(blocks([line("네. 시작할게요")], .twoLines).map(\.text) == ["네.", "시작할게요"])
+        #expect(!CaptionBlocking.endsSentence("J."))
+    }
+
     @Test func oneWordShowsEachMeasuredWordUntilTheNext() {
         let cut = blocks([line("Three habits that changed everything")], .oneWord)
         #expect(cut.map(\.text) == ["Three", "habits", "that", "changed", "everything"])

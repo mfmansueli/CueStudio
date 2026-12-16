@@ -209,13 +209,14 @@ nonisolated enum CaptionBlocking {
         return line.lineWords
     }
 
-    /// A sentence ends with the word (abbreviations like "Dr." and initials don't).
+    /// A sentence ends with the word (abbreviations like "Dr." and initials don't). An initial is one letter alone: Hindi's « था » is a
+    /// letter and its sign, and a Korean syllable (« 네. ») is a word.
     static func endsSentence(_ word: String) -> Bool {
         let trimmed = word.trimmingCharacters(in: CharacterSet(charactersIn: "\"'”’»)]"))
-        guard let mark = trimmed.last, ".!?…。！？؟".contains(mark) else { return false }
+        guard let mark = trimmed.last, ".!?…。！？؟।".contains(mark) else { return false }
         guard mark == "." else { return true }
         let bare = trimmed.dropLast().lowercased()
-        if bare.count == 1, bare.first?.isLetter == true { return false }
+        if bare.unicodeScalars.count == 1, let letter = bare.first, letter.isLetter, !("가"..."힣").contains(letter) { return false }
         return !abbreviations.contains(String(bare))
     }
 
@@ -233,7 +234,7 @@ nonisolated enum CaptionBlocking {
     }
 
     private static let abbreviations: Set<String> = [
-        "dr", "dra", "sr", "sra", "srta", "mr", "mrs", "ms", "st", "prof", "profa", "vs", "etc", "jr", "mt", "no", "nº", "av", "pág",
+        "dr", "dra", "sr", "sra", "srta", "mr", "mrs", "ms", "st", "prof", "profa", "vs", "etc", "jr", "mt", "no", "nº", "av", "pág", "डॉ", "प्रो", "पं",
     ]
 
     /// One list for every language, as a line doesn't say its own. Left out are the words that close a phrase in another one: « mais »
