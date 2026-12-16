@@ -109,4 +109,46 @@ final class FirstVoyageUITests: XCTestCase {
         back.tap()
         XCTAssertTrue(app.element("voyage.tip.6").exists(within: 10), "the tip above the dock moved on to sharing")
     }
+
+    // MARK: - ✕ on the last step
+
+    /// ✕ on Share's tip hides the whole guide: a toast says so, and its Undo brings the tip back, floating on Takes and in Share to universe.
+    func testClosingTheShareTipSaysTheGuideIsHiddenAndUndoBringsItBack() {
+        let app = CueApp.launch(seeded: true, sampleVideo: true, extraArguments: ["-uiTestVoyage"])
+        // ✕ on Polish it is its Skip: Share is next, and floats on Takes (Scripts stays quiet after a ✕).
+        XCTAssertTrue(app.element("voyage.tip.5").exists(within: 15))
+        app.buttons["voyage.tip.close"].tap()
+        XCTAssertTrue(waitForGone(app.element("voyage.tip.5")))
+        XCTAssertFalse(app.staticTexts["Guide hidden"].exists, "only the last step's ✕ hides the guide")
+        goToTab(app, "Takes")
+        let tip = app.element("voyage.tip.6")
+        XCTAssertTrue(tip.exists(within: 10))
+        closeAndUndo(app, tip)
+
+        // A freestyle take has no network of its own, so Share to universe shows the tip too.
+        app.takeRow(titled: "Freestyle recording").tap()
+        let share = app.buttons["review.shareButton"]
+        XCTAssertTrue(share.waitForHittable(timeout: 20))
+        share.tap()
+        let start = app.element("shareFlow.start")
+        XCTAssertTrue(start.exists(within: 120), "the video is made first")
+        XCTAssertTrue(tip.exists(within: 10), "no tip in Share to universe")
+        closeAndUndo(app, tip, notOver: start.frame)
+    }
+
+    /// The toast stays 4 s: nothing slow (a photo, a wait) between the ✕ and its Undo.
+    private func closeAndUndo(_ app: XCUIApplication, _ tip: XCUIElement, notOver button: CGRect? = nil) {
+        XCTAssertTrue(app.buttons["voyage.tip.close"].waitForHittable(timeout: 5))
+        app.buttons["voyage.tip.close"].tap()
+        let toast = app.element("toast")
+        XCTAssertTrue(toast.exists(within: 3), "✕ hid the guide and said nothing")
+        XCTAssertTrue(toast.label.contains("Guide hidden"), toast.label)
+        if let button { XCTAssertFalse(toast.frame.intersects(button), "the toast is over the button") }
+        // The review under Share to universe has its own toast host, hidden by the sheet: the button in reach is the one on screen.
+        let undo = app.buttons.matching(identifier: "toast.action").allElementsBoundByIndex.first { $0.isHittable }
+        XCTAssertNotNil(undo, "no Undo in reach")
+        undo?.tap()
+        XCTAssertTrue(tip.exists(within: 10), "Undo didn't bring the tip back")
+        XCTAssertTrue(waitForGone(toast))
+    }
 }

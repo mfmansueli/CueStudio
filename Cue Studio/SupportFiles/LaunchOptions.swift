@@ -45,7 +45,7 @@ import Foundation
 /// - `-uiTestRealTakeUnscripted`: with `-uiTestRealTake`, that copy plays as a take with no script linked (captions guess the
 ///   language spoken, as for a video recorded without one).
 /// - `-uiTestSampleVideo`: with the sample takes, writes small real videos behind the "3 morning
-///   habits" takes, so Quick edit can play, scrub and trim them.
+///   habits" takes, so Quick edit can play, scrub and trim them (with `-uiTestVoyage`, behind the freestyle take too).
 /// - `-uiTestDemoCamera`: the recorder's camera records with no hardware (a small real video per take), for the Simulator.
 /// - `-uiTestCameraScene <RRGGBB>`: a scene of that colour where the camera's picture goes, to measure what is drawn over it (`CameraBackdrop`).
 /// - `-uiTestAppsInstalled`: with the above, the platforms' apps count as installed and take the video (`DemoVideoSharing`:
@@ -416,6 +416,7 @@ struct LaunchOptions {
             options.usesContinuedTasks = arguments.contains("-uiTestContinuedTasks")
             options.slowExports = arguments.contains("-uiTestSlowExport")
             let habits = takes.filter { $0.scriptID == SampleScripts.morningHabits.id }
+            let freestyle = takes.filter { $0.scriptID == nil }
             // A long, full-size take with captions for measuring exports on a device (`-uiTestLongTake <seconds>`).
             if let flag = arguments.firstIndex(of: "-uiTestLongTake"), arguments.indices.contains(flag + 1),
                let seconds = Double(arguments[flag + 1]), let index = takes.firstIndex(where: {
@@ -432,11 +433,7 @@ struct LaunchOptions {
             // folder, with its motion analysis: the editor works on it in memory and the take itself, its edit and its draft are
             // never touched (`-uiTestRealTake <file name in Takes>`, device UI tests of Blur area on a real face).
             Self.openRealTake(asked: arguments, in: &takes, repository: repository)
-            if arguments.contains("-uiTestSampleVideo") {
-                SampleVideo.writeMissing(for: habits, in: repository)
-            } else {
-                SampleVideo.remove(for: habits, in: repository)
-            }
+            Self.filmSamples(asked: arguments, habits: habits, freestyle: freestyle, repository: repository)
             let suite = "studio.cue.uitests"
             if !arguments.contains("-uiTestKeepsDefaults") { UserDefaults().removePersistentDomain(forName: suite) }
             options.defaults = UserDefaults(suiteName: suite) ?? .standard
@@ -535,6 +532,20 @@ struct LaunchOptions {
     }
 
     #if DEBUG
+    /// `-uiTestSampleVideo`: real videos behind the "3 morning habits" takes. With `-uiTestVoyage` the freestyle take has one too: Share to
+    /// universe shows the first voyage's tip only for a take with no network of its own. A launch without them takes the files away (the
+    /// folder outlives launches).
+    private static func filmSamples(asked arguments: [String], habits: [Take], freestyle: [Take], repository: InMemoryTakeRepository) {
+        let films = arguments.contains("-uiTestSampleVideo")
+        for (takes, hasVideo) in [(habits, films), (freestyle, films && arguments.contains("-uiTestVoyage"))] {
+            if hasVideo {
+                SampleVideo.writeMissing(for: takes, in: repository)
+            } else {
+                SampleVideo.remove(for: takes, in: repository)
+            }
+        }
+    }
+
     /// With `-uiTestRealTake <file name>`, "3 morning habits" Take 3 made to play a hard link of the creator's recording (in
     /// Takes) and its motion analysis, from the temporary folder.
     private static func openRealTake(asked arguments: [String], in takes: inout [Take], repository: InMemoryTakeRepository) {

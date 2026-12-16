@@ -89,6 +89,11 @@ final class GuidanceGate {
         if closed { closedPlaces.insert(place) }
     }
 
+    /// Undo took a ✕ back: the place it closed opens again (the others stay as they are).
+    func reopen(_ place: GuidancePlace) {
+        closedPlaces.remove(place)
+    }
+
     /// The creator asked for the guidance again (the first video guide switched back on): the places closed this session open again.
     func reopenPlaces() {
         closedPlaces = []

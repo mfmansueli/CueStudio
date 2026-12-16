@@ -2104,13 +2104,17 @@ nem faixa (o dono pediu algo orgânico).
   · DONE" em `successText`, os botões saem, e ela vai embora em 1,4 s; o VoiceOver ouve "Step 2 done". Não há toast de passo feito.
 - **O ✕ vale pela sessão** (a do primeiro rascunho, uma vez só; a do Polish, opcional, para sempre, como Skip, sem o "DONE"; a do Share, o último passo,
   esconde o guia como "Hide guide", e Settings › Personalize o traz de volta), e nada toma o lugar da dica fechada naquela tela (§27).
+  Esse ✕ do Share mostra o toast **"Guide hidden"** com **Undo** (`ToastService.showGuideHidden`; nas dicas flutuantes no alto da tela, no Share to
+  universe no alto da folha, longe do botão de compartilhar): Undo devolve o guia e a dica como estavam (`undoHiding`; a flutuante volta
+  depois que o toast sai, `GuidanceGate.reopen`); sem Undo o guia fica escondido, e um Undo depois do primeiro compartilhamento ou de "Delete my Cue
+  data" não faz nada. O "Hide guide" da folha dos passos já diz onde o guia fica: sem toast.
 - **Telemetria** (`VoyageTelemetryEvent`, `cue_voyage`, só com "Help improve Cue"): dica vista, botão, ✕, passo feito (`noteStepsDone`); nunca texto.
 - Vistas do Cue, não TipKit (a ordem e o estado são da viagem; TipKit duplicaria e atrapalha os testes).
 - Contraste: `PaletteContrastTests.theFirstVoyageReadsOnItsTipsAndItsCard` (os tokens) e, na imagem renderizada sobre o céu (`FirstVoyageUITests`,
   `VoiceTipUITests` com `TEST_RUNNER_CUE_SCREENSHOT_DIR`, 30/10/2026): título 14,5:1 e 11,7:1, linha 9,9:1 e 8,1:1, "1 OF 6" 10,3:1, botão 9,2:1, ✕ 5,0:1
   e 4,6:1, ✦ no disco 4,6:1. O estado feito (✓ preto no verde do toast) usa os tokens do toast, já medidos.
 - Testes: `VoyageProgressTests`, `FirstVoyageServiceTests` (passos contados sem aviso, visto no lugar, um take só, importado, legendas da exportação,
-  `PracticeEvidence`, legendas no rascunho do editor, Skip e ✕ do Polish depois de reabrir, ✕ do Share escondendo o guia, Share sem flutuar com a postagem deixada para depois), `FirstVoyageUITests` (UISmoke); só com `-uiTestVoyage`.
+  `PracticeEvidence`, legendas no rascunho do editor, Skip e ✕ do Polish depois de reabrir, ✕ do Share escondendo o guia e o Undo, Share sem flutuar com a postagem deixada para depois), `FirstVoyageUITests` (UISmoke); só com `-uiTestVoyage`.
 
 ## 33. Você cria. O Cue facilita (pedido do dono)
 

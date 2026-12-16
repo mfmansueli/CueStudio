@@ -13,6 +13,7 @@ struct ShareNetworkPicker: View {
     let take: Take
 
     @Environment(FirstVoyageService.self) private var voyage
+    @Environment(ToastService.self) private var toast
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// The script's network is one of the list, so it came ticked.
@@ -42,7 +43,7 @@ struct ShareNetworkPicker: View {
                     VoyageTipCard(
                         step: .share, title: VoyageStep.share.tipTitle(network: take.platform?.label),
                         message: VoyageStep.share.tipMessage(network: take.platform?.label), isDone: isDone,
-                        onClose: { withAnimation(.smooth(duration: 0.25)) { voyage.closeTip(.share, at: .share) } }
+                        onClose: closeVoyageTip
                     )
                 }
                 GroupedCard(background: Palette.surface2, radius: 22) {
@@ -96,6 +97,15 @@ struct ShareNetworkPicker: View {
         // Its own width; at the accessibility text sizes at most the screen's, on two lines if it needs them.
         .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
         .accessibilityIdentifier("shareFlow.options")
+    }
+
+    /// ✕ on the first voyage's tip: it hides the guide, so a toast says so, with Undo.
+    private func closeVoyageTip() {
+        withAnimation(.smooth(duration: 0.25)) { voyage.closeTip(.share, at: .share) }
+        guard voyage.isHidden else { return }
+        toast.showGuideHidden { [voyage] in
+            _ = withAnimation(.smooth(duration: 0.25)) { voyage.undoHiding() }
+        }
     }
 
     private var header: some View {
