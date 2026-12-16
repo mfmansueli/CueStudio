@@ -184102,7 +184102,7 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hasta el %@"
+            "value" : "Vence: %@"
           }
         },
         "fr" : {
@@ -184180,7 +184180,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ถึง %@"
+            "value" : "ใช้ได้ถึง %@"
           }
         },
         "tr" : {
@@ -728402,13 +728402,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous pouvez la réactiver dans Réglages › Personnaliser."
+            "value" : "Vous pouvez le réactiver dans Réglages › Personnaliser."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous pouvez la réactiver dans Réglages › Personnaliser."
+            "value" : "Vous pouvez le réactiver dans Réglages › Personnaliser."
           }
         },
         "hi" : {
@@ -728462,7 +728462,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pode trazê-la de volta em Definições › Personalizar."
+            "value" : "Pode trazê-lo de volta em Definições › Personalizar."
           }
         },
         "sv" : {

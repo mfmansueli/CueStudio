@@ -2653,6 +2653,10 @@
         "es": "Desbloquea el icono %@",
         "es-419": "Desbloquea el ícono %@"
       },
+      "Until %@": {
+        "es": "Hasta el %@",
+        "es-419": "Vence: %@"
+      },
       "Usage data and crash reports, never videos or scripts": {
         "es": "Datos de uso e informes de fallos, nunca vídeos ni guiones",
         "es-419": "Datos de uso e informes de fallos, nunca videos ni guiones"
