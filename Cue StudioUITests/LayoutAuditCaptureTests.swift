@@ -303,6 +303,20 @@ final class LayoutAuditCaptureTests: XCTestCase {
         app.terminate()
     }
 
+    /// A toast with a button as long as "Move music along": a take put in the sequence before the demo's music.
+    func testEditorToast() throws {
+        try begin()
+        let app = openEditor()
+        EditorApp.tapTool(app, "addMedia")
+        // Not `tapTool`: in Arabic it would drag from ‹, on the right there, and close the menu; the tool is in sight.
+        guard tap(app, "edit.toolbar.mediaSequence") else { return }
+        let take = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'edit.addTake.'")).firstMatch
+        guard take.exists(within: 8) else { return miss("edit.addTake") }
+        take.tap()
+        guard app.buttons["toast.action"].exists(within: 10) else { return miss("toast.action") }
+        shot(app, "editor-toast")
+    }
+
     // MARK: - Helpers
 
     private func launch(seeded: Bool, sampleVideo: Bool = false, extra: [String] = []) -> XCUIApplication {

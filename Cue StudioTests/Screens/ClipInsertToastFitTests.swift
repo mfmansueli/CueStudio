@@ -30,8 +30,8 @@ struct ClipInsertToastFitTests {
         return UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: width, height: .infinity))
     }
 
-    /// At the default text size. (At the larger ones before the accessibility sizes, the button alone takes most of an SE's
-    /// pill in most languages, for every toast with a button: that is `ToastView`'s, not this toast's.)
+    /// At the default text size. (At the larger ones the button goes under the words where they don't fit beside it:
+    /// `ToastViewLayoutTests`.)
     @Test(arguments: [DynamicTypeSize.large])
     func theWordsBesideMoveMusicAlongFitTwoLinesInEveryLanguage(at type: DynamicTypeSize) throws {
         let languages = Bundle.main.localizations.filter { $0 != "Base" }

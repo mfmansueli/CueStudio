@@ -6,10 +6,10 @@
 import SwiftUI
 
 /// A toast (`ToastService`), the same in the whole app and the editor: its kind's round icon (`ToastIcon`), the message on a line
-/// (two when a language needs them, so an instruction is never cut; at the accessibility text sizes as many as it needs, with
-/// the buttons under it) and its button ("Undo") at the end, in the app's yellow, with
-/// a quieter second one before it when the toast has two ("Change"), on the toasts' pill (`toastSurface(in:)`). When work under
-/// way ends, the same pill turns into what came of it: a new icon arrives and the words cross-fade.
+/// (two when a language needs them, so an instruction is never cut; at the accessibility text sizes, and at the larger sizes
+/// before them when it doesn't fit beside the buttons, as many as it needs with the buttons under it) and its button ("Undo") at
+/// the end, in the app's yellow, with a quieter second one before it when the toast has two ("Change"), on the toasts' pill
+/// (`toastSurface(in:)`). When work under way ends, the same pill turns into what came of it: a new icon arrives and the words cross-fade.
 struct ToastView: View {
     var message: String
     var kind: ToastKind = .done
@@ -20,22 +20,29 @@ struct ToastView: View {
     var onSecondaryAction: () -> Void = {}
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Two lines of the message and half of one more: what its words may take beside the buttons before they go over them.
+    @ScaledMetric(relativeTo: .subheadline) private var twoLines: CGFloat = 45
 
     var body: some View {
         Group {
-            if stacksButtons {
-                // At the accessibility text sizes a row cut the words to "Look auf…" and broke "Ändern" (SE, 08/11/2026): the
-                // message gets the whole width and the buttons go under it.
-                VStack(alignment: .trailing, spacing: 4) {
-                    message(lineLimit: nil)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    HStack(spacing: 10) { buttons }
-                }
-                .padding(.vertical, 6)
-            } else {
+            if action == nil || dynamicTypeSize <= .large {
                 HStack(spacing: 10) {
                     message(lineLimit: 2)
                     buttons
+                }
+            } else if dynamicTypeSize.isAccessibilitySize {
+                stacked
+            } else {
+                // A button alone takes most of an SE's pill at these sizes ("Mover la música también" left 21 pt): the words stay
+                // beside it only where they fit two lines whole.
+                ProposedHeight(height: max(Metrics.hitTarget, twoLines + 12)) {
+                    ViewThatFits(in: .vertical) {
+                        HStack(spacing: 10) {
+                            message(lineLimit: nil)
+                            HStack(spacing: 10) { buttons }.fixedSize(horizontal: true, vertical: false)
+                        }
+                        stacked
+                    }
                 }
             }
         }
@@ -48,7 +55,16 @@ struct ToastView: View {
         .accessibilityElement(children: .contain)
     }
 
-    private var stacksButtons: Bool { action != nil && dynamicTypeSize.isAccessibilitySize }
+    /// At the accessibility text sizes a row cut the words to "Look auf…" and broke "Ändern" (SE, 08/11/2026): the message gets the
+    /// whole width and the buttons go under it.
+    private var stacked: some View {
+        VStack(alignment: .trailing, spacing: 4) {
+            message(lineLimit: nil)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 10) { buttons }
+        }
+        .padding(.vertical, 6)
+    }
 
     private func message(lineLimit: Int?) -> some View {
         HStack(spacing: 10) {
