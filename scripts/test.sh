@@ -149,6 +149,8 @@ case "$mode" in
             ScriptFontDeviceTests*) export TEST_RUNNER_CUE_FONT_E2E=1 ;;
             # A take asked in 4K at 60 fps on the front and back cameras: what the take says against the recorded file (A10).
             CameraFormatDeviceTests*) export TEST_RUNNER_CUE_CAMERA_FORMAT=1 ;;
+            # How this iPhone's cameras are mounted: the preview's image upright and whole, and a take upright.
+            CameraMountDeviceTests*) export TEST_RUNNER_CUE_CAMERA_MOUNT=1 ;;
             # The camera closed while it starts, and a take running when its session fails.
             CameraLifecycleDeviceTests*) export TEST_RUNNER_CUE_CAMERA_LIFECYCLE=1 ;;
             # A take, its review playing it, then Retake: the second take's sound and the microphone's live levels (Documents/RetakeAudio.txt).
@@ -244,8 +246,9 @@ status=0
 parallel=()
 if [ -n "$workers" ] && [ "$workers" -gt 1 ]; then
     parallel=(-parallel-testing-enabled YES -parallel-testing-worker-count "$workers")
-    # Each clone is a copy of the simulator in ~/Library/Developer/XCTestDevices: gone when the run ends, passed or not.
-    trap 'xcrun simctl --set testing delete all >/dev/null 2>&1' EXIT
+    # Each clone is a copy of the simulator in ~/Library/Developer/XCTestDevices: gone when the run ends, passed or not. Never while
+    # another run holds the lock: a run stopped in the queue took the clones from under the one going (16/12/2026).
+    trap 'lockf -k -s -t 0 "$LOCK" xcrun simctl --set testing delete all >/dev/null 2>&1' EXIT
 fi
 
 if [ "$mode" = full ] && [ ${#parallel[@]} -gt 0 ]; then

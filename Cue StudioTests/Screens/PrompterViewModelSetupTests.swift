@@ -142,9 +142,9 @@ struct PrompterViewModelSetupTests {
         }())
         defer { scenario.defaults.tearDown() }
         await scenario.viewModel.appear()
-        scenario.viewModel.measured { $0.previewAngle = 0 }
+        scenario.viewModel.cameraImageMoved(to: CGRect(x: 0, y: 100, width: 1180, height: 664))
         #expect(scenario.viewModel.captureSummary == BidiText.list(["606×1080", "9:16"]))
-        scenario.viewModel.measured { $0.previewAngle = 90 }
+        scenario.viewModel.cameraImageMoved(to: CGRect(x: 0, y: 44, width: 402, height: 715))
         #expect(scenario.viewModel.captureSummary == BidiText.list(["1080p", "9:16"]))
         await scenario.viewModel.disappear()
     }

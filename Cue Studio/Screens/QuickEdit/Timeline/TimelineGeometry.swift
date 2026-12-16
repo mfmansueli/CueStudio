@@ -294,7 +294,8 @@ nonisolated struct TimelineGeometry: Equatable, Sendable {
     static let chooserReach: CGFloat = 44
     static let coverWidth: CGFloat = 50
     static let coverGap: CGFloat = 20
-    static let addSize: CGFloat = 32
+    /// The "+" over the clips' frames, inside them, never over the waveform under them (owner, 16/12/2026: as in Instagram's Edits).
+    static let addSize: CGFloat = 28
     static let addGap: CGFloat = 14
     /// How far from the timeline's right edge the "+" stays while the video goes on past it.
     static let addTrailing: CGFloat = 14
@@ -505,7 +506,8 @@ nonisolated struct TimelineGeometry: Equatable, Sendable {
         self.ghosts = ghosts
 
         coverFrame = CGRect(x: -(Self.coverWidth + Self.coverGap), y: main.y, width: Self.coverWidth, height: main.height)
-        addFrame = CGRect(x: contentWidth + Self.addGap, y: main.y + (main.height - Self.addSize) / 2, width: Self.addSize, height: Self.addSize)
+        let frames = max(0, main.height - waveform), side = min(Self.addSize, frames)
+        addFrame = CGRect(x: contentWidth + Self.addGap, y: main.y + (frames - side) / 2, width: side, height: side)
     }
 
     /// ▾ beside `frame`'s icon: the gutter's whole cell across, reached up to the track above, never into it, and down as far
@@ -693,6 +695,11 @@ nonisolated struct TimelineGeometry: Equatable, Sendable {
         handles.first { $0.hitFrame.contains(point) }
     }
 
+    /// Whether a handle shows at `point`: its yellow tab, not the room around it.
+    func showsHandle(at point: CGPoint) -> Bool {
+        handles.contains { $0.frame.contains(point) }
+    }
+
     /// What a drag starting at `point` holds: a handle (trims), else the picked item's body (moves it).
     func dragTarget(at point: CGPoint) -> Handle? {
         handle(at: point) ?? bodies.first { $0.hitFrame.contains(point) }
@@ -705,7 +712,7 @@ nonisolated struct TimelineGeometry: Equatable, Sendable {
         guard lanes.contains(where: { $0.lane == .main }) else { return nil }
         var frame = addFrame.offsetBy(dx: -offsetX, dy: 0)
         if !isCompact, input.recording == nil {
-            frame.origin.x = min(frame.minX, viewportWidth - Self.addTrailing - Self.addSize)
+            frame.origin.x = min(frame.minX, viewportWidth - Self.addTrailing - frame.width)
         }
         return frame
     }

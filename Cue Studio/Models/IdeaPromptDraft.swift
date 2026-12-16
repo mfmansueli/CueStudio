@@ -10,12 +10,15 @@ import Foundation
 /// rules are here, apart from the views: nothing can be sent while the field holds only spaces or a
 /// dictation is still writing, and a dictation only ever writes its own segment of the text.
 nonisolated struct IdeaPromptDraft: Equatable, Sendable {
-    /// The most characters an idea can have. About five lines of the dock's field at the default text size and twice what it shows at
-    /// first: room for a few sentences, and a small slice of the model's 4096-token window in any writing (≈ 50 tokens in English,
-    /// 200 at most in Chinese or Japanese), so the idea never crowds out the script it asks for. The Logbook's ideas are cut at 160.
-    static let maxCharacters = 200
+    /// The most characters an idea can have: about 330 words, room for the whole story behind a video (a creator, 16/12/2026: 200 stopped
+    /// them halfway through their idea). The field shows five lines and scrolls; the same limit whoever writes, so changing the writer never
+    /// cuts an idea. Ultra AI takes far more; on the iPhone's own model (4096 tokens) it leaves the script its room.
+    static let maxCharacters = 2000
     /// From here the field says how many characters are left to use.
-    static let counterStart = 160
+    static let counterStart = 1800
+    /// The part of a long idea that names the video: what Cue itself reads for a length, a format or "five things", where a whole story would
+    /// mislead it ("it took me three minutes"). An idea up to this long is read whole.
+    static let subjectCharacters = 200
 
     var text = ""
     /// Set from the moment dictation starts until the last word has been written; nil otherwise.
@@ -43,6 +46,19 @@ nonisolated struct IdeaPromptDraft: Equatable, Sendable {
         let inserted = newer[head..<(newer.count - tail)]
         let kept = Array(newer[..<head]) + inserted.prefix(max(0, inserted.count - overshoot)) + Array(newer[(newer.count - tail)...])
         return String(kept.prefix(maxCharacters))
+    }
+
+    /// What `idea` is about, in its own first words: all of a short one; of a longer one its opening sentences within `subjectCharacters`,
+    /// or as many whole words of the first.
+    static func subject(of idea: String) -> String {
+        let text = idea.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard text.count > subjectCharacters else { return text }
+        let opening = text.prefix(subjectCharacters)
+        if let end = opening.lastIndex(where: { ".!?…。！？؟।\n".contains($0) }), opening.distance(from: opening.startIndex, to: end) >= 20 {
+            return String(opening[...end]).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        guard let space = opening.lastIndex(where: \.isWhitespace) else { return String(opening) }
+        return String(opening[..<space]).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     /// The text without the spaces around it: what is sent, and what decides whether anything can be.

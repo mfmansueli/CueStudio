@@ -13,14 +13,15 @@ struct CaptionTranslationSheet: View {
     let viewModel: QuickEditViewModel
 
     @Environment(\.dismiss) private var dismiss
-    @State private var target: CueLanguage?
     @State private var confirmsReplacing = false
+
+    private var target: CueLanguage? { viewModel.captions.translationTarget }
 
     var body: some View {
         NavigationStack {
             List {
                 Section {
-                    Picker("Translate to", selection: $target) {
+                    Picker("Translate to", selection: Bindable(viewModel.captions).translationTarget) {
                         Text("Choose").tag(CueLanguage?.none)
                         ForEach(viewModel.captions.translationTargets) { language in
                             Text(verbatim: language.nativeName).tag(Optional(language))
@@ -42,6 +43,12 @@ struct CaptionTranslationSheet: View {
                                     .font(.footnote.weight(.semibold))
                                     .buttonStyle(.borderless)
                                     .accessibilityIdentifier("translation.sheetStopButton")
+                            } else if let retry = viewModel.captions.translationState.retryLabel {
+                                Spacer(minLength: 0)
+                                Button(retry) { Task { await viewModel.captions.retryTranslation() } }
+                                    .font(.footnote.weight(.semibold))
+                                    .buttonStyle(.borderless)
+                                    .accessibilityIdentifier("translation.sheetRetryButton")
                             }
                         }
                     }
@@ -80,9 +87,6 @@ struct CaptionTranslationSheet: View {
                 Button("Keep my corrections") { start(replacingRevised: false) }
                 Button("Translate them again", role: .destructive) { start(replacingRevised: true) }
             }
-        }
-        .onAppear {
-            target = target ?? viewModel.edit.captionDisplay.language ?? viewModel.edit.captionTranslations.first?.language
         }
         .presentationDetents([.medium, .large])
         .cueSheetSurface()

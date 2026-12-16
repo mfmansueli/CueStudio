@@ -21,7 +21,7 @@ nonisolated enum UltraStudyComposer {
         var lines = [fitted.subject]
         if !fitted.angle.isEmpty { lines.append(String(format: table.angle, fitted.angle)) }
         if !fitted.openingLine.isEmpty { lines.append(String(format: table.opening, fitted.openingLine)) }
-        return String(lines.joined(separator: "\n").prefix(IdeaPromptDraft.maxCharacters))
+        return String(lines.joined(separator: "\n").prefix(IdeaBrief.composerLimit))
     }
 
     private static func strings(for language: CueLanguage) throws -> (angle: String, opening: String) {

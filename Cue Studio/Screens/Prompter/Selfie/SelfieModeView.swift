@@ -70,7 +70,6 @@ struct SelfieModeView: View {
             CameraBackdrop(
                 sensorRect: viewModel.isPractice ? CGRect(origin: .zero, size: screen) : sensorRect,
                 onVideoRectChange: { rect in viewModel.cameraImageMoved(to: rect) },
-                onPreviewAngleChange: { angle in viewModel.measured { $0.previewAngle = angle } },
                 fillsScreen: viewModel.isPractice,
                 captureMarkY: captureMarkY
             )

@@ -69,7 +69,7 @@ final class PrompterViewModel {
     /// doesn't move the sheet under the finger.
     private(set) var sheetCeiling: CGFloat?
     /// The take whose review covers the recorder: Voice Following doesn't listen behind it (`updateVoiceMonitoring`).
-    var reviewingTake: Take? { didSet { if oldValue == nil, reviewingTake != nil { stopVoiceMonitoring() } } }
+    var reviewingTake: Take? { didSet { if oldValue == nil, reviewingTake != nil { reviewOpened() } } }
     /// The take's review holds work that leaving it would drop (an export, the share sheet, the editor): a take asked for from the Apple
     /// Watch or Remote waits for it (`recordFromAnotherDevice`).
     var reviewHoldsWork = false
@@ -864,15 +864,15 @@ final class PrompterViewModel {
     // MARK: - Camera controls
 
     func cameraSettingsChanged() async {
-        guard !isRecording else { return }
+        // Behind a review the camera may be another recorder's (the timeline's "+" › Camera); Retake sets this one's again.
+        guard !isRecording, reviewingTake == nil else { return }
         await camera.apply(session.camera)
         noticeCaptureFallbacks()
     }
 
-    /// When the camera or microphone asked for isn't on this device right now, the take records
-    /// with another one instead of failing, and a toast says so, once for each ("AirPods Pro
-    /// unavailable · Using iPhone Microphone instead"). Cue doesn't touch Bluetooth itself. With Automatic, the headset it leaves
-    /// out (`noticeAutomaticMicrophone`).
+    /// When the camera or microphone asked for isn't on this device right now, the take records with another one instead of failing, and a
+    /// toast says so, once for each ("AirPods Pro unavailable · Using iPhone Microphone instead"). Cue doesn't touch Bluetooth itself.
+    /// With Automatic, the headset it leaves out (`noticeAutomaticMicrophone`).
     private func noticeCaptureFallbacks() {
         let requested = session.camera
         if let active = camera.activeLens, active != requested.lens, noticedLens != requested.lens {

@@ -36,6 +36,18 @@ nonisolated enum CueParser {
         return result
     }
 
+    /// A cue written inside another, "[pause [smile]]", as two: "[pause] [smile]". A model wrote it that way, and the page drew the cue as
+    /// "pause [smile" with a "]" left over (16/12/2026). Everything else stays as it was written.
+    static func separatingNestedCues(_ text: String) -> String {
+        text.replacing(/\[(?:[^\[\]\n]*\[)+[^\[\]\n]*\](?:[^\[\]\n]*\])*/) { match in
+            match.output.split(whereSeparator: { "[]".contains($0) })
+                .map { $0.trimmingCharacters(in: .whitespaces) }
+                .filter { !$0.isEmpty }
+                .map { "[\($0)]" }
+                .joined(separator: " ")
+        }
+    }
+
     /// How many stage cues the text has (`[pause]`, `[smile]`…): the "4 CUES" of a script's row and strip. An empty
     /// pair of brackets isn't one.
     static func count(in text: String) -> Int {

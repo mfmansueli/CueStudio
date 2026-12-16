@@ -58,6 +58,10 @@
         "pt": "O roteiro %@ está pronto. Agora só falta a sua voz.",
         "pt-PT": "O guião %@ está pronto. Agora só falta a sua voz."
       },
+      "%@ isn’t downloaded yet. Your captions are translated when the download finishes.": {
+        "pt": "%@ ainda não foi baixado. Suas legendas serão traduzidas quando o download terminar.",
+        "pt-PT": "%@ ainda não foi transferido. As legendas serão traduzidas quando a transferência terminar."
+      },
       "%@ isn’t on this iPhone · Pick another app": {
         "pt": {
           "__device__": {
@@ -1919,7 +1923,7 @@
         "pt-PT": "O Cue não encontrou palavras nessa imagem. Pode colar o comentário."
       },
       "Cue couldn’t tell the language of one of your clips, so it has no captions. You can write its lines yourself.": {
-        "pt": "O Cue não conseguiu identificar o idioma de um dos seus clipes, então ele ficou sem legendas. Você pode escrever as linhas.",
+        "pt": "O Cue não conseguiu identificar o idioma de um dos seus clipes, então esse clipe ficou sem legendas. Você pode escrever as linhas.",
         "pt-PT": "O Cue não conseguiu identificar o idioma de um dos seus clipes, por isso este ficou sem legendas. Pode escrever as linhas."
       },
       "Cue couldn’t tell which language to listen in. You can type your idea instead.": {
@@ -2226,6 +2230,10 @@
         "pt": "Não sugerir isso",
         "pt-PT": "Não sugerir isto"
       },
+      "Download": {
+        "pt": "Baixar",
+        "pt-PT": "Transferir"
+      },
       "Download video": {
         "pt": "Baixar vídeo",
         "pt-PT": "Transferir vídeo"
@@ -2249,6 +2257,10 @@
       "Downloading %@ · %@. Scrolls at %@ while you talk.": {
         "pt": "Baixando %1$@ · %2$@. Rola a %3$@ enquanto você fala.",
         "pt-PT": "A transferir %1$@ · %2$@. Desloca-se a %3$@ enquanto fala."
+      },
+      "Downloading %@, only the first time. Your captions are translated right after.": {
+        "pt": "%@ está sendo baixado, só na primeira vez. Suas legendas serão traduzidas logo depois.",
+        "pt-PT": "%@ está a ser transferido, só da primeira vez. As legendas serão traduzidas logo a seguir."
       },
       "Downloading fonts": {
         "pt": "Baixando fontes",
@@ -3607,6 +3619,10 @@
       "Keep how you clean up, set the sound and zoom: pauses, music level, Studio Voice, punch-ins. Nothing is cut until you tap Remove.": {
         "pt": "Guarde como você limpa, ajusta o som e o zoom: pausas, volume da música, Voz de estúdio, aproximações. Nada é cortado até você tocar em Remover.",
         "pt-PT": "Guarde a forma como limpa, ajusta o som e o zoom: pausas, volume da música, Voz de estúdio, aproximações. Nada é cortado até tocar em Remover."
+      },
+      "Keep it under 120 characters.": {
+        "pt": "Mantenha abaixo de 120 caracteres.",
+        "pt-PT": "Mantenha-o abaixo dos 120 caracteres."
       },
       "Keep it under 40 characters.": {
         "pt": "Mantenha abaixo de 40 caracteres.",
@@ -6487,6 +6503,14 @@
       "Tap a style to preview it on the current line.": {
         "pt": "Toque em um estilo para ver na linha atual.",
         "pt-PT": "Toque num estilo para o ver na linha atual."
+      },
+      "Tap a take to add it": {
+        "pt": "Toque num take para adicionar",
+        "pt-PT": "Toque num take para o adicionar"
+      },
+      "Tap a video to add it": {
+        "pt": "Toque num vídeo para adicionar",
+        "pt-PT": "Toque num vídeo para o adicionar"
       },
       "Tap again for “I never use”. Touch and hold an ending to make it the main one.": {
         "pt": "Toque de novo para “Nunca uso”. Toque e segure um fecho para torná-lo o principal.",

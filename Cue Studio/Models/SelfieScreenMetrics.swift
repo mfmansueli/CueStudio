@@ -23,8 +23,6 @@ nonisolated struct SelfieScreenMetrics: Equatable, Sendable {
     var cardTop: CGFloat?
     /// Where the preview layer draws the camera image, once the camera runs.
     var videoRect: CGRect?
-    /// The angle the preview layer turns the camera's image by (90° upright, 0° or 180° in landscape), once the camera runs.
-    var previewAngle: CGFloat?
     /// The front camera is beside the screen, at mid-height, on this side: an iPad whose camera is on the long edge, upright
     /// (`FrontCameraPlacement`). Nil when the lens is above the screen, as on every iPhone.
     var lensSide: FrontCameraPlacement.Side?
@@ -34,11 +32,13 @@ nonisolated struct SelfieScreenMetrics: Equatable, Sendable {
     /// measured from.
     var lensY: CGFloat { lensSide == nil ? topInset / 2 : (screen.height / 2).rounded() }
 
-    /// The camera's image is wider than tall: the interface is in landscape, where the sensor's long side lies across the screen. Read
-    /// from the preview's angle once the camera runs, from the screen's shape before (and with no camera, in the Simulator).
+    /// The camera's image is wider than tall: the interface is in landscape, where the image's long side lies across the screen. Read from
+    /// the image itself once the preview draws it, from the screen's shape before (and with no camera, in the Simulator). Never from the
+    /// angle it is turned by: the front camera of the iPhone 17, Air and later is mounted upright, so its upright image is at 0°, the angle
+    /// of a landscape one on every other camera (an iPhone 18 Pro showed the recorder's picture in a small frame, 16/12/2026).
     var cameraImageIsLandscape: Bool {
-        guard let previewAngle else { return screen.width > screen.height }
-        return Int(previewAngle.rounded()).isMultiple(of: 180)
+        guard let videoRect, videoRect.width > 0, videoRect.height > 0 else { return screen.width > screen.height }
+        return videoRect.width > videoRect.height
     }
 
     /// The height of the top bar's buttons (Liquid Glass, 44 pt), around the bar's middle.

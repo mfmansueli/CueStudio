@@ -22,7 +22,7 @@ struct TranslationTaskRun: Equatable {
             configuration = nil
             return
         }
-        var wanted = TranslationSession.Configuration(source: request.source, target: request.target.locale.language)
+        var wanted = AppleTranslationRoute.configuration(from: request.source, to: request.target.locale.language)
         if let index = given.firstIndex(where: { $0.source == wanted.source && $0.target == wanted.target }) {
             given[index].invalidate()
             wanted = given[index]

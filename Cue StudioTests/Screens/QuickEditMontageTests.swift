@@ -186,35 +186,48 @@ struct QuickEditMontageTests {
         #expect(FileManager.default.fileExists(atPath: original.path(percentEncoded: false)))
     }
 
-    /// Insert as clip goes where the sheet says before the pick: after the clip at the playhead (not at the end), picked, with the
-    /// playhead on its start and a toast that says which clip it became.
-    @Test func anAddedClipGoesInAtThePlayheadSplittingTheClipAndIsPicked() async throws {
+    /// A clip goes in between two others, at the cut nearest the playhead, never inside one: where the sheet says before the pick, picked,
+    /// with the playhead on its start and a toast that says which clip it became. One more after it goes after it, not before.
+    @Test func anAddedClipGoesInAtTheNearestCutAndTheNextOneAfterIt() async throws {
         let editor = FakeTakeEditor()
         editor.duration = 12
         let scenario = await makeScenario(editor: editor)
         let viewModel = scenario.viewModel
         let original = try writeVideo(of: scenario.other, in: viewModel)
         defer { try? FileManager.default.removeItem(at: original) }
-        // The take is 12 s here (the fake editor's length): cut at 6 s, the playhead back in the first clip.
+        // The take is 12 s here (the fake editor's length): cut at 6 s.
         scenario.player.seek(to: 6)
         viewModel.perform(.selectClipAtPlayhead)
         viewModel.perform(.splitClip)
         viewModel.selection = nil
-        scenario.player.seek(to: 3)
-        #expect(viewModel.clips.insertionNote == "Goes in at 00:03.0 · splits clip 1")
+        for (time, note) in [
+            (0, "Goes in at 00:00.0, before clip 1"), (2.5, "Goes in at 00:00.0, before clip 1"), (4, "Goes in at 00:06.0, before clip 2"),
+            (6, "Goes in at 00:06.0, before clip 2"), (8, "Goes in at 00:06.0, before clip 2"), (12, "Goes in at the end, at 00:12.0"),
+        ] {
+            scenario.player.seek(to: time)
+            #expect(viewModel.clips.insertionNote == note, "at \(time) s")
+        }
+        scenario.player.seek(to: 4)
         await viewModel.clips.addClip(from: scenario.other)
         let source = try #require(viewModel.edit.sources.first)
-        defer { EditMediaFiles.remove([source.fileName]) }
+        defer { EditMediaFiles.remove(Set(viewModel.edit.sources.map(\.fileName))) }
         let segments = viewModel.edit.timeline.segments
-        #expect(segments.count == 4)
-        #expect(segments[0].sourceEnd == 3 && segments[2].sourceStart == 3)
+        #expect(segments.count == 3)
+        #expect(segments[0].sourceEnd == 6 && segments[2].sourceStart == 6)
         #expect(segments[1].sourceID == source.id)
         #expect(viewModel.selection == .clip(segments[1].id))
-        #expect(scenario.player.currentTime == 3)
-        #expect(scenario.toast.message?.hasPrefix("B-roll walk · Take 1 added as clip 2, at 00:03.0 · the video is") == true)
-        // Close to a cut, it goes in at the cut, splitting nothing.
-        scenario.player.seek(to: viewModel.edit.timeline.editedStart(ofSegmentAt: 3) - 0.05)
-        #expect(viewModel.clips.insertionNote.hasSuffix("before clip 4"))
+        #expect(scenario.player.currentTime == 6)
+        #expect(scenario.toast.message?.hasPrefix("B-roll walk · Take 1 added as clip 2, at 00:06.0 · the video is") == true)
+        // The new clip is picked, the playhead on its start: the next one goes after it.
+        #expect(viewModel.clips.insertionNote.hasSuffix("before clip 3"))
+        await viewModel.clips.addClip(from: scenario.other)
+        let after = viewModel.edit.timeline.segments
+        #expect(after.count == 4 && after[1].id == segments[1].id)
+        #expect(viewModel.selection == .clip(after[2].id))
+        // A clip picked somewhere else doesn't count: the playhead says where.
+        viewModel.selection = .clip(after[0].id)
+        scenario.player.seek(to: viewModel.edit.editedDuration)
+        #expect(viewModel.clips.insertionNote.hasPrefix("Goes in at the end"))
     }
 
     /// A photo or video laid over the video starts at the playhead: the sheet says so, and how long, before the pick.

@@ -38,6 +38,14 @@ nonisolated extension VoicePersonalityItem {
         }
     }
 
+    /// How long a typed answer may be: what they say is a sentence, a format is a name.
+    var lengths: ClosedRange<Int> {
+        switch self {
+        case .openings, .endings, .phrases: VoiceTextValidator.sentenceLengths
+        case .formats, .swearing: VoiceTextValidator.lengths
+        }
+    }
+
     /// "Max 2 openings".
     var limitMessage: String {
         switch self {

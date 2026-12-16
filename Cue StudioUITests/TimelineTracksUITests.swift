@@ -112,7 +112,7 @@ final class TimelineTracksUITests: XCTestCase {
     }
 
     /// "+" › Camera (owner, 16/12/2026): Cue's own recorder over the editor; ✕ comes back with nothing changed, and a recorded part goes
-    /// in at the playhead and is in Takes too.
+    /// in at the cut nearest the playhead and is in Takes too.
     func testAMissingPartIsRecordedFromTheTimelineAndGoesIn() {
         #if targetEnvironment(simulator)
         let camera = ["-uiTestDemoCamera"]
@@ -146,13 +146,13 @@ final class TimelineTracksUITests: XCTestCase {
         XCTAssertTrue(EditorApp.toastSays(app, "Clip 1 added", timeout: 10), "The part never went in")
         XCTAssertFalse(app.buttons["review.editButton"].isHittable, "A review opened")
         EditorApp.capture(app, "recorded-part-in")
-        // It plays: the recorder gave the sound and the player back.
+        #if !targetEnvironment(simulator)
+        // It plays: the recorder gave the sound and the player back (the iOS 27 Simulator plays no video composition: `QuickEditPlayer.watch`).
         let time = app.staticTexts["edit.timeLabel"]
         let before = time.value as? String
         app.buttons["edit.playButton"].tap()
         XCTAssertTrue(waits { time.value as? String != before }, "The edit doesn't play after recording")
         EditorApp.capture(app, "recorded-part-plays")
-        #if !targetEnvironment(simulator)
         // The microphone's dot goes out: nothing of the recorder keeps listening behind the editor.
         Thread.sleep(forTimeInterval: 8)
         EditorApp.capture(app, "recorded-part-later")

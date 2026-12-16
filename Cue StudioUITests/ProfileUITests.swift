@@ -35,7 +35,7 @@ final class ProfileUITests: XCTestCase {
         app.scroll(to: row)
         row.tap()
         XCTAssertTrue(app.descendants(matching: .any)["voice.editor.phrases"].exists(within: 5))
-        let field = app.textFields["voice.phrases.field"]
+        let field = app.element("voice.phrases.field")
         app.scroll(to: field)
         field.tap()
         field.typeText("Bora")

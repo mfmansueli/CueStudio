@@ -110,19 +110,55 @@ final class TextPresetsUITests: XCTestCase {
         XCTAssertTrue(handle.exists(within: 5))
         let start = settledFrame(of: handle)
         handle.pinch(withScale: 1.7, velocity: 1.5)
-        XCTAssertTrue(waitUntil { handle.frame.width > start.width * 1.3 }, "\(handle.frame) vs \(start)")
-        let grown = handle.frame
+        // Its box keeps the room it has on the video: bigger letters break in more lines, so it grows taller.
+        XCTAssertTrue(waitUntil { handle.frame.height > start.height * 1.3 }, "\(handle.frame) vs \(start)")
+        let grown = settledFrame(of: handle)
         // Bigger by a pinch, and its middle where it was (give or take the fingers' drift).
         XCTAssertLessThan(hypot(middle(grown).x - middle(start).x, middle(grown).y - middle(start).y), 24)
         handle.rotate(.pi / 4, withVelocity: 1.5)
-        // Turned, its box stands taller on the screen than it was.
-        XCTAssertTrue(waitUntil { handle.frame.height > grown.height * 1.3 }, "\(handle.frame) vs \(grown)")
+        // Turned, its tall box reaches wider on the screen than it did.
+        XCTAssertTrue(waitUntil { handle.frame.width > grown.width * 1.3 }, "\(handle.frame) vs \(grown)")
         EditorApp.capture(app, "text-turned")
         let undo = app.buttons["edit.undoButton"]
         undo.tap()
-        XCTAssertTrue(waitUntil { abs(handle.frame.height - grown.height) < 3 }, "Undo takes the turn alone: \(handle.frame) vs \(grown)")
+        XCTAssertTrue(waitUntil { abs(handle.frame.width - grown.width) < 3 }, "Undo takes the turn alone: \(handle.frame) vs \(grown)")
         undo.tap()
-        XCTAssertTrue(waitUntil { abs(handle.frame.width - start.width) < 3 }, "Undo takes the pinch alone: \(handle.frame) vs \(start)")
+        XCTAssertTrue(waitUntil { abs(handle.frame.height - start.height) < 3 }, "Undo takes the pinch alone: \(handle.frame) vs \(start)")
+    }
+
+    /// Pinched, a title keeps its room on the video and breaks its lines anew: smaller, its words join in fewer lines; bigger, they break
+    /// in more instead of running off the screen. Undo brings the size and the lines back.
+    func testAPinchBreaksTheLinesAnew() {
+        let words = "Como gravar videos melhores"
+        let app = EditorApp.open(demo: true)
+        addTitle(app, words: words)
+        app.buttons["edit.panel.apply"].tap()
+        // By its words: the demo has titles of its own, each with a handle where it shows.
+        let handle = app.buttons.matching(NSPredicate(format: "identifier == 'edit.textHandle' AND label ==[c] %@", words)).firstMatch
+        XCTAssertTrue(handle.exists(within: 5))
+        let start = settledFrame(of: handle)
+        EditorApp.capture(app, "text-lines-1-before")
+        handle.pinch(withScale: 0.5, velocity: -1.5)
+        // The pinch starts at the box's corners, so with a finger on ✕: that doesn't delete the title.
+        XCTAssertFalse(EditorApp.toastSays(app, "Text deleted", timeout: 1))
+        XCTAssertTrue(waitUntil { handle.frame.height < start.height * 0.6 }, "\(handle.frame) vs \(start)")
+        let small = settledFrame(of: handle)
+        // Its letters are half as big, but its box is far wider than half: the words joined in fewer lines.
+        XCTAssertGreaterThan(small.width, start.width * 0.7, "\(small) vs \(start)")
+        EditorApp.capture(app, "text-lines-2-smaller")
+        let undo = app.buttons["edit.undoButton"]
+        undo.tap()
+        XCTAssertTrue(
+            waitUntil { abs(handle.frame.height - start.height) < 3 && abs(handle.frame.width - start.width) < 3 }, "\(handle.frame) vs \(start)"
+        )
+        handle.pinch(withScale: 1.5, velocity: 1.5)
+        // Taller than its letters grew, and no wider than the video: more lines.
+        XCTAssertTrue(waitUntil { handle.frame.height > start.height * 1.75 }, "\(handle.frame) vs \(start)")
+        let preview = app.descendants(matching: .any)["edit.preview"].firstMatch
+        XCTAssertLessThanOrEqual(settledFrame(of: handle).width, preview.frame.width + 1)
+        EditorApp.capture(app, "text-lines-3-bigger")
+        undo.tap()
+        XCTAssertTrue(waitUntil { abs(handle.frame.height - start.height) < 3 }, "\(handle.frame) vs \(start)")
     }
 
     /// Lock holds on the preview: a locked text dragged stays where it is, the toast says so with Unlock, and unlocked it moves.
@@ -176,9 +212,9 @@ final class TextPresetsUITests: XCTestCase {
 
     // MARK: - Helpers
 
-    /// Text › Title at the playhead, its words typed ("ola tudo bem", as a creator wrote them), the keyboard put away by the
-    /// Presets tab: Text style open on the new text.
-    private func addTitle(_ app: XCUIApplication) {
+    /// Text › Title at the playhead, its words typed (as a creator wrote them), the keyboard put away by the Presets tab: Text
+    /// style open on the new text.
+    private func addTitle(_ app: XCUIApplication, words: String = "ola tudo bem") {
         EditorApp.tapTool(app, "text")
         EditorApp.tapTool(app, "title")
         let field = app.textFields["edit.textField"]
@@ -186,7 +222,7 @@ final class TextPresetsUITests: XCTestCase {
         if let current = field.value as? String, !current.isEmpty, current != field.placeholderValue {
             field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
         }
-        field.typeText("ola tudo bem")
+        field.typeText(words)
         EditorApp.showTextTab(app, "animated")
         XCTAssertTrue(app.keyboards.firstMatch.isGone(within: 3))
     }

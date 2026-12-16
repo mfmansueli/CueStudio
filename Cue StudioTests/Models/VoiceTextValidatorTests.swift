@@ -16,8 +16,21 @@ struct VoiceTextValidatorTests {
         #expect(VoiceTextValidator.check("  Hey fam  ") == .accepted("Hey fam"))
         #expect(VoiceTextValidator.check("a") == .tooShort)
         #expect(VoiceTextValidator.check("") == .tooShort)
-        #expect(VoiceTextValidator.check(String(repeating: "x", count: 41)) == .tooLong)
+        #expect(VoiceTextValidator.check(String(repeating: "x", count: 41)) == .tooLong(limit: 40))
         #expect(VoiceTextValidator.check(String(repeating: "x", count: 40)) == .accepted(String(repeating: "x", count: 40)))
+    }
+
+    /// What a creator wrote under "How you usually end" on 16/12/2026 and couldn't keep: a call to action with what it offers is a sentence.
+    @Test func aSentenceOfTheirsHasRoomForAWholeCallToAction() {
+        let ending = "Clique no link da Bio e teste 14 dias grátis"
+        #expect(VoiceTextValidator.check(ending) == .tooLong(limit: 40))
+        #expect(VoiceTextValidator.check(ending, lengths: VoiceTextValidator.sentenceLengths) == .accepted(ending))
+        let long = String(repeating: "x", count: 121)
+        #expect(VoiceTextValidator.check(long, lengths: VoiceTextValidator.sentenceLengths) == .tooLong(limit: 120))
+        #expect(VoiceTextCheck.tooLong(limit: 40).message == "Keep it under 40 characters.")
+        #expect(VoiceTextCheck.tooLong(limit: 120).message == "Keep it under 120 characters.")
+        for item in [VoicePersonalityItem.endings, .openings, .phrases] { #expect(item.lengths == VoiceTextValidator.sentenceLengths) }
+        #expect(VoicePersonalityItem.formats.lengths == VoiceTextValidator.lengths)
     }
 
     @Test func aBlockedWordIsRefusedInAnyLanguageAndAnyCase() {

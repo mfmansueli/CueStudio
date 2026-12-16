@@ -30,6 +30,8 @@ import Foundation
 /// - `-uiTestPCCGeneration`: real AI with PCC preferred, only in memory. `-uiTestInformativeDuration` removes the platform length target for A/B UI tests.
 /// - `-uiTestLongTake <seconds>`: "3 morning habits" Take 3 becomes a full-size take that long, with captions (device export
 ///   measurements); `-uiTestContinuedTasks` turns iOS's continued tasks on for exports in UI tests.
+/// - `-uiTestTranslationDownloads`: captions are translated as on an iPhone without Apple Intelligence, which downloads each language the
+///   first time (`AppleTranslationRoute`; an iPhone only, the Simulator has no Apple translation).
 /// - `-uiTestSlowExport`: the review's exports take a few seconds, so its progress can be seen; `-uiTestStoppedExport`: Take 3's
 ///   export stopped with Cue the last time, and its review says so.
 /// - `-uiTestDemoEdit`: "3 morning habits" Take 3 opens in the editor as the v10 design's demo

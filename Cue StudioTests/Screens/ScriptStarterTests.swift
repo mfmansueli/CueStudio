@@ -213,6 +213,19 @@ struct ScriptStarterTests {
         #expect(scenario.ideaDraft.isEmpty && scenario.ideaDraft.platform == nil)
     }
 
+    /// An idea too long to be a title keeps all of itself on the page, named by its first words.
+    @Test func aLongIdeaWrittenByHandIsKeptWholeOnThePage() throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        let idea = "A video about leaving my job to open a bakery." + String(repeating: " The first oven broke in the first week.", count: 12)
+        scenario.ideaDraft.text = idea
+        let id = try #require(scenario.starter.writeByHand())
+        let script = try #require(scenario.library.script(id: id))
+        #expect(script.text == idea)
+        #expect(script.title.hasPrefix("A video about leaving my job to open a bakery.") && script.title.count <= IdeaPromptDraft.subjectCharacters)
+        #expect(scenario.ideaDraft.isEmpty)
+    }
+
     /// The script made for the AI to write into says so until its words arrive: a Cue closed under the star leaves no empty "Untitled".
     @Test func theScriptMadeForTheAIWaitsForItsWords() {
         let scenario = makeScenario()

@@ -20,7 +20,7 @@ extension QuickEditViewModel {
             openCaptions()
         case .captionTranslation:
             openCaptions()
-            if !edit.captions.isEmpty { captions.showsTranslation = true }
+            if !edit.captions.isEmpty { captions.openTranslations() }
         case .studioVoice:
             panel = .voice
         case .skinSmoothing:

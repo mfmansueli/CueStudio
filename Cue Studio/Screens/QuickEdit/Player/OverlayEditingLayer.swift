@@ -241,21 +241,10 @@ struct OverlayEditingLayer: View {
 
     /// A gesture took the text: the player stops, the text is picked and the video leaves it out; its picture follows.
     private func begin(_ grip: TextGrip, on text: TextOverlay) {
-        let overlays = viewModel.overlays
         viewModel.player.pause()
         if viewModel.selection != .text(text.id) { viewModel.selection = .text(text.id) }
-        let frame = overlays.frame(ofText: text, in: size)
-        let state = overlays.motionState(of: .text(text.id))
-        let shownScale = text.keyframes.isEmpty ? 1 : state.scale
-        var started = TextManipulation(
-            id: text.id, grip: grip, center: CGPoint(x: frame.midX, y: frame.midY), box: frame.size,
-            rotation: text.graphic.map(\.rotation) ?? overlays.rotation(ofText: text), shownScale: shownScale, opacity: state.opacity,
-            lineWidth: TextOverlayRenderer.laidOutLineWidth(of: text) ?? TextOverlayRenderer.currentLineWidth(of: text)
-        )
-        started.pixels = pickUpPixels(for: text, shownScale: shownScale)
-        started.drawing = overlays.drawing(ofText: text, width: size.width, pixels: started.pixels)
-        manipulation = started
-        overlays.beginOverlayDrag(.text(text.id))
+        manipulation = viewModel.overlays.pickUp(text, by: grip, in: size, displayScale: displayScale)
+        viewModel.overlays.beginOverlayDrag(.text(text.id))
     }
 
     /// The gesture so far: moved `translation` points, `scale` times as big, turned `rotation` radians.
@@ -274,11 +263,24 @@ struct OverlayEditingLayer: View {
         if turned.snapped && !next.turnSnapped { Haptics.snap() }
         next.turnSnapped = turned.snapped
         next.turn = turned.rotation - next.rotation
-        if next.needsSharperPicture(displayScale: displayScale) {
+        if text.keyframes.isEmpty, text.graphic == nil {
+            let aside = viewModel.overlays.breakLines(of: text, in: &next, width: size.width, displayScale: displayScale)
+            if let aside {
+                let gesture = next.gesture
+                drawer.draw(aside.work) { picture in
+                    guard var current = manipulation, current.gesture == gesture, let picture else { return }
+                    current.land(picture, pixels: aside.pixels, lines: aside.lines)
+                    manipulation = current
+                }
+            } else if next.asked == nil {
+                drawer.cancel()
+            }
+        } else if next.needsSharperPicture(displayScale: displayScale) {
             // Grown well past what it was drawn at: drawn again at its new size, so it stays sharp under the fingers.
             let pixels = min(displayScale * CGFloat(next.shownScale * next.factor), 4096 / max(1, size.width))
             if text.effect == nil {
                 next.pixels = pixels
+                next.detail = 1
                 next.drawing = viewModel.overlays.drawing(ofText: text, width: size.width, pixels: pixels) ?? next.drawing
             } else {
                 next.asked = pixels
@@ -300,11 +302,11 @@ struct OverlayEditingLayer: View {
         let width = min(max(next.lineWidth + change, longest, TextBlock.minimumWidth), Double(TextOverlayRenderer.referenceWidth) * 3)
         guard abs(width - (next.newLineWidth ?? next.lineWidth)) >= 0.5 else { return }
         next.newLineWidth = width
-        let widened = OverlaysViewModel.text(text, withLineWidth: width)
+        let widened = TextOverlayRenderer.text(text, withLineWidth: width)
         if text.effect != nil {
             // Its lines break anew as they are painted; the side holds still as the picture lands.
             redraw(widened, pixels: next.pixels, for: next.gesture)
-        } else if let drawing = viewModel.overlays.drawing(ofText: widened, width: size.width, pixels: next.pixels) {
+        } else if let drawing = viewModel.overlays.drawing(ofText: widened, width: size.width, pixels: next.pixels, detail: next.detail) {
             next.drawing = drawing
         }
         next.offset = next.sideHeldOffset
@@ -331,15 +333,6 @@ struct OverlayEditingLayer: View {
         manipulation = nil
         drawer.cancel()
         viewModel.overlays.endOverlayDrag()
-    }
-
-    /// How sharp the picture under the fingers is drawn: a text with an effect as the video draws it, so its painting is found
-    /// in the cache instead of painted again while the fingers wait; any other at the screen's own sharpness.
-    private func pickUpPixels(for text: TextOverlay, shownScale: Double) -> CGFloat {
-        let screen = displayScale * CGFloat(max(1, shownScale))
-        guard text.effect != nil, let upright = viewModel.look.recordingUprightSize, size.width > 0 else { return screen }
-        let frameWidth = EditFraming.cropRect(uprightSize: upright, edit: viewModel.edit).width * TextOverlayRenderer.drawnScale(for: text)
-        return frameWidth > 0 ? frameWidth / size.width : screen
     }
 
     /// `text`'s picture at `pixels` per point, painted away from the main thread; it lands on the gesture if it is still the

@@ -332,6 +332,27 @@ struct TimelineGeometryTests {
         #expect(end.size == CGSize(width: TimelineGeometry.addSize, height: TimelineGeometry.addSize))
     }
 
+    /// Inside the clips' frames, in their middle: centered on the whole track it ran over the waveform, between two bars (owner, 16/12/2026).
+    @Test(arguments: [false, true])
+    func theAddButtonSitsInTheMiddleOfTheFrames(withAPanelOpen: Bool) throws {
+        let geometry = TimelineGeometry(input { $0.panelIsOpen = withAPanelOpen })
+        let clip = try #require(geometry.clips.first)
+        let frames = CGRect(x: clip.frame.minX, y: clip.frame.minY, width: clip.frame.width, height: clip.thumbnailHeight)
+        #expect(geometry.addFrame.midY == frames.midY)
+        #expect(geometry.addFrame.minY >= frames.minY && geometry.addFrame.maxY <= frames.maxY)
+    }
+
+    /// The last clip's end handle, right before the "+", shows outside its square: there the handle takes the finger, not the 44 pt around "+".
+    @Test func theLastClipsEndHandleShowsBesideTheAddButton() throws {
+        let geometry = TimelineGeometry(input { $0.selection = .clip(second) })
+        let end = try #require(geometry.handles.last)
+        #expect(end.target == .clip(second, .end))
+        #expect(end.frame.minX < geometry.addFrame.minX - 8, "most of the tab is outside the +")
+        #expect(geometry.showsHandle(at: CGPoint(x: geometry.addFrame.minX - 4, y: geometry.addFrame.midY)))
+        #expect(!geometry.showsHandle(at: CGPoint(x: geometry.addFrame.midX, y: geometry.addFrame.midY)))
+        #expect(!geometry.showsHandle(at: CGPoint(x: end.frame.minX - 4, y: geometry.addFrame.midY)), "only where it shows")
+    }
+
     /// Out of the way while something is worked on: with a panel open or a voice-over recording it keeps to the end of the video.
     @Test func theAddButtonKeepsToTheEndWhileAPanelIsOpenOrAVoiceRecords() throws {
         let width: CGFloat = 393

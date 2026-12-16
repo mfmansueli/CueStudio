@@ -82,7 +82,7 @@ amarelo), o aviso de Pouca Energia e a dica da barra de ferramentas vestem a mes
   violeta e dourada girando devagar, uma volta a cada 4 s (`DockSendArrow`, `UltraSendRim`); o violeta se espalha do meio e volta para ele (nunca uma
   mistura das duas cores, que passava pelo cinza). O ↻ de "Another idea" gira uma vez a cada toque; no fim das ideias, com mais a caminho, vira espera
   (`DockAnotherIdeaButton`). Reduzir Movimento: só aparecem e somem.
-- **Linha 2:** o campo (2 linhas em repouso, até 5 editando, 200 caracteres: §25; a ideia sugerida enquanto vazio), ↻, microfone e a seta amarela
+- **Linha 2:** o campo (2 linhas em repouso, até 5 editando, 2.000 caracteres: §25; a ideia sugerida enquanto vazio), ↻, microfone e a seta amarela
   (**Write it** sem Apple Intelligence ou com a Script Language num idioma que o modelo não escreve, com a nota do motivo: §8). Uma sugestão nova (↻, ou a seguinte depois de enviar) chega palavra por palavra saindo da luz violeta
   (`WordsFromLight`, 50 ms entre palavras; a que já estava quando Scripts abre só aparece); o ↻ é `arrow.triangle.2.circlepath` e gira a cada toque.
 - **Luz do Apple Intelligence** (`AIGlow`, cores `dockGlow`; a mesma do microfone do Logbook): borda fina colorida girando em volta do vidro, com um halo
@@ -285,7 +285,10 @@ não mostra número. Teste: `-uiTestWriterStalls`.
   no Fotos não diz) e o "Write me as" do termo de tratamento do iOS, só onde o idioma do roteiro concorda com o gênero ("From your iPhone"). **Yes** vira
   a resposta; **Change** abre o campo. Nada vai ao modelo antes do Yes; só aparece o que ainda não foi respondido.
 - **Also true about me** (`VoiceNotesField`, linha "Also true" em PERSONALITY): as notas nas palavras do criador que nenhuma pergunta guarda
-  (`CreatorProfile.notes`, as `customTags` sem as tags de formato), cada uma com tocar para mudar e ✕, e um campo para adicionar. O "+ Something
+  (`CreatorProfile.notes`, as `customTags` sem as tags de formato), cada uma com tocar para mudar e ✕, e um campo para adicionar. **Uma frase cabe até 120 caracteres; um nome, até 40**
+  (`VoiceTextValidator.sentenceLengths` / `lengths`, `VoicePersonalityItem.lengths`): como abre, como termina, os bordões, estas notas e o público nas
+  palavras do criador são frases ("Clique no link da bio e…"); temas, formatos, papel e o que o Cue nunca escreve são nomes. O campo cresce até 4 linhas,
+  para a frase ser vista inteira, Return adiciona (`returnSubmits`) e o chip dela quebra em linhas (`FilterChip(wraps:)`). O "+ Something
   else" da dica vai para o lugar do editor: um tipo de criador vira o dele (`customRole`), um público vira a descrição (`audienceNote`); o que não tem
   lugar (um tom, uma plataforma) vira nota.
 - **Stories and facts** (`VoiceStoriesField`, linha da seção WHAT’S TRUE ABOUT YOU; o item 9): "Tell real moments from your work. Cue uses them as
@@ -663,6 +666,11 @@ o Selfie desenha no máximo 56 pt e 40 pt, `PrompterSettings.heldToSelfie`; o sl
 só existe aberto, `showsSlider`), Mirror para rig (espelha o texto, a linha do tempo de cima e a contagem, para tudo se ler certo no vidro), Aa abre a folha do Aa (§22). Acima do texto, "0:42 LEFT" e "1:12 · IDEAL 1:15–2:30" (`StudioTimeLine`).
 **Contagem:** play do começo usa a de Settings › Prompter (Off, 3, 5, 10 s); a barra some e um toque cancela; retomar toca na hora. Voice Following ouve
 pelo medidor do microfone.
+
+**AI Coach é ligado de fábrica** (dono, 16/12/2026: quem marca o roteiro com cues quer lê-las; `PrompterSettings.showsCues`): PAUSE, SMILE e as outras
+marcas aparecem pequenas e amarelas entre as palavras, no Selfie e no Studio; um roteiro sem marcas fica igual. Quem vinha de uma versão em que ele
+nascia desligado o vê ligado uma vez (`cuesRevision`); desligado no Aa › Reading ou em Settings › Prompter depois disso, fica desligado. O botão
+**Cues** da página do roteiro é outro (só o que a página mostra).
 
 **Voice Following é o padrão** (dono, 30/10/2026: é o que traz mais valor; `PrompterSettings.scrollMode`): toda sessão (Selfie, Studio, a que o Remote
 ou o Apple Watch acompanham, a que uma notificação abre) começa nele até o criador escolher **Steady**, escolha que fica guardada. Um Steady salvo por
@@ -1476,8 +1484,10 @@ antes e depois no iPhone 17 e no iPad Pro 13" (M5)):
   Settings › Prompter continua 50–93%.
 - **Deitado** (CAM-1, CAM-3): a câmera grava de pé em relação à interface, então com o iPad deitado o sensor é 16:9 (`FrameGeometry(landscape:)`,
   `sensorRect(landscape:)`, nunca preenche a tela) e o quadro é o recorte dele; o chip diz o tamanho que o arquivo vai ter quando o recorte perde pixels
-  ("606×1080 · 9:16", `PrompterViewModel.landscapeCropSize`, como Export options diz), e o nome da qualidade quando não perde. O ângulo da prévia vem do
-  `RotationCoordinator` (`SelfieScreenMetrics.previewAngle`), então o efeito de fundo e o quadro seguem a imagem que a câmera dá (CAM-5).
+  ("606×1080 · 9:16", `PrompterViewModel.landscapeCropSize`, como Export options diz), e o nome da qualidade quando não perde. A forma
+  da imagem (em pé ou deitada) é lida de **onde a prévia a desenha** (`SelfieScreenMetrics.cameraImageIsLandscape`, `videoRect`), nunca do ângulo do
+  `RotationCoordinator`: a câmera frontal do iPhone 17, Air e seguintes é montada em pé, e nela 0° é a imagem em pé (nas outras, 90°). O ângulo só vira
+  a prévia, os quadros do efeito de fundo (CAM-5) e a gravação. Num iPhone novo, `CameraMountDeviceTests` (aparelho) confere a frontal e a traseira.
 - **A orientação trava da contagem ao fim da take** (CAM-4; `OrientationLockProbe`, `InterfaceOrientationLock`: `prefersInterfaceOrientationLocked`
   do sistema, TN3192): virar o iPad no meio de uma take não gira a interface nem a gravação; destrava ao parar, ao cancelar a contagem e ao abrir a
   revisão. O iOS só honra a trava com o app em tela cheia.
@@ -1535,17 +1545,18 @@ borda de baixo do card do vídeo: pílula escura (`Palette.Takes.durationBadge`,
 na tela cheia (logo acima do aviso); tocar nela faz o mesmo que o botão (VoiceOver: "Full screen" / "Exit full screen"). Some com um painel aberto e
 gravando narração; o aviso de trabalho e o de Pouca Energia ficam acima dela.
 
-**"+" sempre à mão** (dono, 16/12/2026, como no Edits do Instagram; `TimelineAddView`): um quadrado branco de 32 pt com "+" preto, por cima da faixa
-do vídeo, parado a 14 pt da borda direita em qualquer momento do vídeo; quando o fim do último clipe aparece, ele fica 14 pt depois dele. Um toque abre o
-menu do sistema (`TimelineAddSource`), e o que vier entra na agulha, em In sequence:
+**"+" sempre à mão** (dono, 16/12/2026, como no Edits do Instagram; `TimelineAddView`): um quadrado branco de 28 pt com "+" preto, por cima dos
+quadros do vídeo e no meio deles (nunca sobre a onda do som), com 44 pt de toque, parado a 14 pt da borda direita em qualquer momento do vídeo; quando o fim do último clipe aparece, ele fica 14 pt depois dele. Um toque abre o
+menu do sistema (`TimelineAddSource`), e o que vier entra em sequência, entre dois clipes, no corte mais perto da agulha (§48):
 - **Camera**: o gravador do próprio Cue por cima do editor (`RecorderForEdit`, `PrompterViewModel+ForEdit`), com o roteiro do vídeo no teleprompter e no
   formato da take editada (quadro, resolução e quadros por segundo, só nesta sessão). Sem Selfie | Studio, rede, recomendação, última take nem aviso de
   duração curta: é uma parte do vídeo ("Record a take" no meio da barra). ✕ volta sem mudar nada; ao parar, a take fica em Takes e entra no vídeo.
+  O que se muda ali no Aa fica: o gravador por baixo da revisão segue com isso, e não mexe na câmera enquanto a revisão está aberta.
 - **Photos**: a folha de foto ou vídeo em In sequence, aberta em Photos (os cartões trocam a forma).
 - **Files**: o app Arquivos (só vídeos); depois, a escolha da parte, como um vídeo do Photos. Um vídeo no iCloud Drive é baixado antes, com Cancel.
 - **Your takes**, quando há outras: a mesma folha, em Your takes.
 
-Um arraste que começa no "+" arrasta a timeline. Ele sai da frente enquanto um dedo segura uma alça, e com um painel aberto ou gravando narração fica só
+Um arraste que começa no "+" arrasta a timeline; em volta do quadrado, a alça do clipe escolhido, onde aparece, vale mais que o "+". Ele sai da frente enquanto um dedo segura uma alça, e com um painel aberto ou gravando narração fica só
 depois do fim do vídeo. VoiceOver: "Add photo or video".
 
 **Uma faixa por vez sob o vídeo** (canvas "Faixas recolhíveis do editor", aprovado pelo dono em 27/10/2026; `TimelineTrackChoice`): com nada
@@ -1808,17 +1819,19 @@ Profile, todas as páginas de Settings, Remote): o translúcido de Settings deix
   (listas do sistema), o dock e o Pro.
 - Testes: `CardDepthTests`, `CardRowPositionTests`, `CardDepthCaptureTests` (opt-in, `TEST_RUNNER_CUE_FIDELITY_DIR`).
 
-## 25. O campo do dock: 2 a 5 linhas, 200 caracteres (pedido do dono)
+## 25. O campo do dock: 2 a 5 linhas, 2.000 caracteres (pedido do dono)
 
 Em repouso, 2 linhas; editando (teclado ou ditado), uma linha por vez até 5 (`ScriptsDock.minLines` / `maxLines`, `isExpanded`; `TextField` `axis: .vertical`,
 `lineLimit(2...5)` só editando); passando de 5 rola. Ao sair do teclado (ou enviar, ou apagar) volta em 0,25 s (sem animação com Reduzir Movimento). O dock
 inteiro cresce (é o `safeAreaInset`). O editor define a altura também ditando (o texto ditado fica por cima, somente leitura). Botões alinhados à última
 linha, 5 pt acima do fundo.
-- **Limite de 200** (`IdeaPromptDraft.maxCharacters`, caracteres como o criador vê): poucos tokens em qualquer escrita (≤ 200 em zh/ja), a ideia nunca tira o
-  lugar do roteiro. **O que não cabe não é escrito; o que já estava nunca é cortado** (`IdeaPromptDraft.limited(_:replacing:)`, todo caminho passa por
+- **Limite de 2.000** (`IdeaPromptDraft.maxCharacters`, caracteres como o criador vê): cabe o contexto todo de quem quer contar a ideia do seu jeito; o
+  cartão para nas 5 linhas e o texto rola dentro dele. O roteiro lê a ideia inteira; onde só cabe o assunto (o título, o formato adivinhado, "Stay on the
+  idea"), entra `IdeaPromptDraft.subject(of:)`: a ideia curta como está, ou as primeiras frases de uma longa (até 200). O brief de um cartão de Find
+  inspiration segue com 200 (`IdeaBrief.composerLimit`, §30). **O que não cabe não é escrito; o que já estava nunca é cortado** (`IdeaPromptDraft.limited(_:replacing:)`, todo caminho passa por
   `IdeaDraftService.text`; ditado: `DictationSegment.hear(_:limit:)`, termina quando enche).
-- **Contagem** ("184 / 200", mono 10,5 pt, `ink`; `warnText` cheio) a partir de 160 (`counterStart`); `Haptics.soft` ao encher; VoiceOver "184 of 200
-  characters".
+- **Contagem** ("1840 / 2000", mono 10,5 pt, `ink`; `warnText` cheio) a partir de 1.800 (`counterStart`); `Haptics.soft` ao encher; VoiceOver diz o
+  mesmo por extenso.
 - Testes: `IdeaPromptDraftTests`, `DockGrowthUITests`.
 
 ## 26. Gravação e espelhamento da tela: a marca do Cue no plano grátis
@@ -2299,8 +2312,8 @@ O dono revisou no iPhone, tela a tela, o primeiro voo, o Pro e Your universe. On
 
 O editor trata cada gravação de uma montagem (o take, outros takes, vídeos do Fotos) como a dona do que foi achado ou escolhido nela. Progresso e
 auditoria: `reports/editor-award-checklist.md`.
-- **Outra take na montagem:** Media › **In sequence** abre em **Your takes** (as outras takes do criador, a mais nova primeiro; script, número e
-  duração, uma por linha), a terceira opção da origem ao lado de Photos e Your library; tocar uma a põe como clipe na agulha, e ela fica escolhida
+- **Outra take na montagem:** Media › **In sequence** abre em **Your takes** (as outras takes do criador, a mais nova primeiro; uma por linha,
+  com a imagem dela como em Takes (`TakeThumbnail`, 54 × 84 pt), o título em até duas linhas, número e duração), a terceira opção da origem ao lado de Photos e Your library; tocar uma a põe na sequência, e ela fica escolhida
   (§48; `addableTakes`, `addClip(from:)`, `AddMediaSheet`). Ela entra com o fundo com que foi gravada (o da gravação na receita dela, no mesmo passo
   de desfazer); uma foto de fundo vira uma cópia na mídia desta edição, que fica se aquela take for apagada.
 - **Narração sobre outra gravação** (`TakeEdit.pin`, `VoiceOverClip.clipAnchor`): um voice-over gravado, ou uma voz do Text to speech, presa ao
@@ -2495,8 +2508,8 @@ auditoria: `reports/editor-award-checklist.md`.
   clipe, com Clean up (§48, §55).
 - **Mídia na barra principal** (**Media**, `.openMenu(.media)`): abre a barra Media, como Texto e Áudio (§55 e a timeline acima): as quatro formas
   de pôr uma foto ou vídeo e **Your library**. Cada forma abre a folha nela (`.addMediaAs`), e a folha diz onde a escolha vai (§51) —
-  **Sobreposição, ao mesmo tempo que o vídeo**: **Split screen**, **Window**, **Full screen** (B-roll); ou **Sequence**: **In sequence** ("Adds
-  time: becomes a clip of its own at the playhead, and the video gets longer. Videos only.") — e diz, antes de escolher, onde e por quanto tempo
+  **Sobreposição, ao mesmo tempo que o vídeo**: **Split screen**, **Window**, **Full screen** (B-roll); ou **Sequence**: **In sequence** ("A clip of its
+  own in the sequence · videos only.") — e diz, antes de escolher, onde e por quanto tempo
   (§48). **Your library** (`.addMediaFromLibrary`) abre na última sobreposição usada, já na biblioteca.
 - **Animações prontas** (`MotionPreset`, `OverlayAnimation`, `MotionPresetPicker` no topo do painel de movimento de textos, gráficos e mídias):
   **Pop** primeiro, depois Fade, Slide up, Slide in, Gentle zoom e In and out (`MotionPreset.panelOrder`; o que já está salvo não muda), com
@@ -2930,6 +2943,14 @@ Prévia e exportação passam pelo mesmo compositor (`CueVideoCompositor`), ent�
 - **Traduzir as legendas:** enquanto traduz, o painel mostra só a linha de estado com **Stop** (na folha Translate captions também); pedir de novo o
   mesmo idioma, depois de Undo ou de Stop, traduz de novo (`TranslationTaskRun`: o `translationTask` só roda para uma configuração diferente da última que
   rodou, mesmo com nenhuma no meio; conferido num iPhone, `CaptionTranslationDeviceUITests`).
+- **Idioma que falta no iPhone:** um iPhone com Apple Intelligence traduz com ela e já tem todos os idiomas; os outros baixam cada um na primeira
+  vez, numa folha da Apple ("Required Downloads") que o sistema abre. Enquanto ela trabalha, a linha de estado diz "Downloading Italian, only the
+  first time…" com **Stop**; fechada sem baixar, ou no meio do download (que segue em segundo plano), "Italian isn’t downloaded yet. Your captions
+  are translated when the download finishes." com **Download**. Quando o idioma chega, as legendas são traduzidas sem outro toque
+  (`translateOnceDownloaded`, perguntado a cada 3 s enquanto o editor está aberto); **Off** esquece o pedido. "This iPhone can’t translate…" só
+  depois de três perguntas (`PatientTranslationAvailability`: logo ao abrir o app, o sistema às vezes nega um par que oferece em seguida). A folha
+  Translate captions guarda o idioma escolhido enquanto a da Apple ocupa o lugar dela (`translationTarget`). Para ver o download num iPhone que não
+  precisa dele: `-uiTestTranslationDownloads`. Conferido num iPhone 15 Pro em 16/12/2026.
 - **Linhas:** palavras com horários redistribuídos (o reconhecedor errou os horários) formam linhas como as medidas, nunca uma palavra
   por linha. Uma linha cheia passa para a seguinte as palavras que se apoiam nela ("um copo | de água"), como os formatos do §49: são as linhas
   que um vídeo nunca editado leva na exportação (`CaptionBuilderTests/aFullLineNeverEndsOnAWordThatLeansOnTheNext`).
@@ -3118,9 +3139,18 @@ iguais ou melhores; o fundo e o recorte num painel só, de propósito.
 - **Texto à mão na prévia** (`TextTransformRecognizer`, `TextHandle`, `OverlaysViewModel+TextTransform`): um dedo arrasta; dois dedos aumentam e giram
   juntos, sem saltos (a cópia sob os dedos é o mesmo desenho do vídeo; num texto com efeito, a pintura que a prévia já fez, 4–7 ms no iPhone 15 Pro);
   a alça do canto gira e redimensiona; as laterais mudam o comprimento das linhas sem cortar palavra (`TextBlock`); num texto com efeito, a pintura
-  nova (6–65 ms) fica fora da linha principal, uma por vez, e o lado oposto não sai do lugar quando ela chega (`TextPictureDrawer`). Redimensionado como um todo, o texto cresce sem quebrar as linhas de outro jeito. O giro gruda no reto perto de
+  nova (6–65 ms) fica fora da linha principal, uma por vez, e o lado oposto não sai do lugar quando ela chega (`TextPictureDrawer`). O giro gruda no reto perto de
   cada 90° (com háptico), e o arraste nas guias do centro. Cada gesto é um passo de desfazer, com os mesmos limites durante e ao soltar; com keyframes, o gesto muda o keyframe da
   agulha. VoiceOver gira de 15° em 15°; Custom › Font › Turn faz o mesmo por slider.
+- **O tamanho de um texto muda as quebras de linha** (`TextOverlayRenderer.resized`, a mesma regra na pinça, na alça do canto, em Custom › Font › Size e no
+  Bigger/Smaller do VoiceOver): as linhas guardam o espaço que têm no vídeo, então letras menores se juntam em menos linhas e maiores quebram em mais. O
+  espaço (`TextBlock.room`) é o limite do quadro, ou o comprimento que o criador deu com uma alça lateral (no máximo a largura do quadro). Palavra nunca é
+  cortada: se a maior passa do espaço, as linhas ficam do tamanho dela, e voltam ao espaço quando o texto diminui; em japonês, chinês e tailandês a linha
+  quebra onde a escrita deixa. As quebras digitadas ficam, e o preenchimento da caixa, os cantos, a sombra, o contorno e o brilho crescem com as letras. Sob
+  os dedos a cópia só escala enquanto as quebras são as mesmas; quando mudam, é desenhada de novo no tamanho do momento, sobre o quadro do vídeo, e o que se
+  vê é o que fica (`OverlaysViewModel.breakLines`, `TextManipulation`). Um dedo da pinça sobre o ✕ não apaga o texto (o ✕ fica desligado
+  durante o gesto). Com keyframes o gesto muda a escala do keyframe e as linhas não mudam; gráficos só
+  mudam de tamanho. Um vídeo salvo antes (bloco sem `room`) abre e exporta como era; a regra vale a partir do próximo redimensionar.
 - **Toque não é arraste** (`OverlayEditingLayer`, `TextTransformRecognizer.slop`): um texto, foto, vídeo ou legenda ainda não escolhido só começa a
   andar depois de 10 pt (a distância do pan do sistema; um toque que rola um pouco escolhe, ou dá play); o escolhido anda já (4 pt no texto, 3 pt na
   mídia e na legenda). Mover e pinçar uma foto ou vídeo no mesmo gesto é **um** passo de desfazer, e o gesto seguinte é outro, por mais rápido que
@@ -3291,9 +3321,11 @@ InShot, Edits, Descript e Captions (pesquisa de 24/10: os apps põem a limpeza d
   "Subheading", "Hook", "Callout") ou do gráfico ("Arrow", "Circle", "Tag"); "Caption", "Music", "Voice-over", "Transition"; o menu aberto. O tipo
   continua sendo a identidade das ferramentas (`toolbarContextLabel`): escolher outro clipe não volta a barra para o começo.
 - **Inserir mídia diz onde e quanto tempo, antes de escolher** (`AddMediaSheet`, linha com ↧): por cima do vídeo, "Starts at 00:07.0 · room until
-  00:30.0" (`OverlaysViewModel.insertionNote(for:)`); na sequência, "Goes in at 00:07.2 · splits clip 2" (`ClipsViewModel.insertionNote`). O clipe
-  entra **na agulha**, dividindo o clipe ali (perto de um corte, naquele corte), o resto da sequência vai para depois, fica escolhido, a agulha vai
-  para o começo dele e o aviso diz "Morning habits · Take 2 added as clip 2, at 00:12.4 · the video is 8.0s longer" com Undo. Por cima do vídeo,
+  00:30.0" (`OverlaysViewModel.insertionNote(for:)`); na sequência, "Goes in at 00:07.2, before clip 2" (`ClipsViewModel.insertionNote`). O clipe
+  entra **em sequência, no corte mais perto da agulha**, sem nunca dividir um clipe (dono, 16/12/2026; é o que fazem o Edits do Instagram, medido no
+  iPhone, e o iMovie): na primeira metade de um clipe, antes dele; na segunda, depois. Com o clipe sob a agulha escolhido, logo depois dele: o que
+  acabou de entrar fica escolhido, então vários postos um atrás do outro ficam na ordem em que vieram. Para pôr algo no meio de um clipe, Split antes.
+  O resto da sequência vai para depois, o novo fica escolhido, a agulha vai para o começo dele e o aviso diz "Morning habits · Take 2 added as clip 2, at 00:12.4 · the video is 8.0s longer" com Undo. Por cima do vídeo,
   o que foi escolhido entra na agulha, escolhido, com "Photo added at 00:07.0" (§51).
 - **Palavras que não se confundem:** **Captions** são as linhas da fala (Auto captions, ou **Write captions** à mão, no tempo da fala); **Text** é o
   que se põe em qualquer lugar (Title, **Subheading**, Hook, Callout). "Subtitle" virou "Subheading": em espanhol e francês o texto e a legenda eram a
@@ -3543,7 +3575,7 @@ máscara do CapCut/InShot (o iMovie tem um "Split Screen" fixo em 50/50).
   sozinha (o Fotos do sistema, ou a biblioteca inteira numa rolagem só: busca e **+** numa linha, filtros, grade). Um rodapé nativo sobre a
   área segura (`safeAreaBar`) tem sempre a mesma altura: **Continue** (do sistema, desligado até haver escolha, depois **Continue · N**) e a dica
   ("Tap photos and videos in the order they’ll show, then Continue" / "Tap more to add them too, in the order you tap"); em In sequence um toque
-  basta, então só a dica aparece ("Tap a take to put it in at the playhead") e o botão guarda o lugar. Alturas: a do meio é 80% da tela (na
+  basta, então só a dica aparece ("Tap a take to add it") e o botão guarda o lugar. Alturas: a do meio é 80% da tela (na
   metade do sistema a galeria não tinha espaço) e a cheia; arrastar troca entre elas, nada as muda sozinho. Pouco espaço a partir da agulha
   (menos de 3 s) é dito antes de escolher, em `warnText`: "Starts at 00:22.8 · only 1.6s of room · move the playhead back for more".
   `MediaSheetLayoutUITests` mede que nada se move nos quatro modos e nas duas alturas e que Continue fica na tela com zero, uma e duas escolhas e

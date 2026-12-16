@@ -5,7 +5,8 @@
 
 import SwiftUI
 
-/// Lays children out left to right, wrapping to a new line when the row is full.
+/// Lays children out left to right, wrapping to a new line when the row is full. A child wider than the row (a chip with a whole sentence)
+/// gets the row's width, to wrap inside it, instead of running off the edge.
 struct FlowLayout: Layout {
     var spacing: CGFloat = 6
     var lineSpacing: CGFloat = 6
@@ -28,7 +29,7 @@ struct FlowLayout: Layout {
             let room = bounds.width - row.width
             var x = bounds.minX + (alignment == .center ? room / 2 : alignment == .trailing ? room : 0)
             for index in row.indices {
-                let size = subviews[index].sizeThatFits(.unspecified)
+                let size = size(of: subviews[index], within: bounds.width)
                 subviews[index].place(at: CGPoint(x: x, y: y + (row.height - size.height) / 2), proposal: ProposedViewSize(size))
                 x += size.width + spacing
             }
@@ -56,11 +57,17 @@ struct FlowLayout: Layout {
         return high
     }
 
+    private func size(of subview: LayoutSubview, within width: CGFloat) -> CGSize {
+        let ideal = subview.sizeThatFits(.unspecified)
+        guard width.isFinite, width > 0, ideal.width > width else { return ideal }
+        return subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
+    }
+
     private func arrange(width: CGFloat, subviews: Subviews) -> [Row] {
         var rows: [Row] = []
         var current = Row()
         for index in subviews.indices {
-            let size = subviews[index].sizeThatFits(.unspecified)
+            let size = size(of: subviews[index], within: width)
             let needed = current.indices.isEmpty ? size.width : current.width + spacing + size.width
             if needed > width && !current.indices.isEmpty {
                 rows.append(current)

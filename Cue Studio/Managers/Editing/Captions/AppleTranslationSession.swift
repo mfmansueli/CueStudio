@@ -16,6 +16,10 @@ nonisolated final class AppleTranslationSession: CaptionTranslationSession, @unc
         self.session = session
     }
 
+    func prepare() async throws {
+        try await session.prepareTranslation()
+    }
+
     /// Sentence by sentence: each one is translated whole, with its own context.
     func translate(_ texts: [String]) async throws -> [String] {
         guard !texts.isEmpty else { return [] }

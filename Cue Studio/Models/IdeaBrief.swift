@@ -43,12 +43,15 @@ nonisolated struct IdeaBrief: Hashable, Codable, Sendable {
         self.topic = topic
     }
 
-    /// What "Start with it" puts in the composer: the whole brief, as text the creator can change. Never longer than the composer takes
-    /// (`IdeaPromptDraft.maxCharacters`): a brief that is longer loses the end of its opening line, then of its angle, at a word, never
+    /// The most characters of a brief the composer shows: about its five lines, so an idea is read whole before it is sent.
+    static let composerLimit = 200
+
+    /// What "Start with it" puts in the composer: the whole brief, as text the creator can change. Never longer than the composer shows
+    /// (`composerLimit`): a brief that is longer loses the end of its opening line, then of its angle, at a word, never
     /// in the middle of one (`fitted`).
     var composerText: String {
         let fitted = fitted()
-        return String(fitted.layout.prefix(IdeaPromptDraft.maxCharacters))
+        return String(fitted.layout.prefix(Self.composerLimit))
     }
 
     /// The three parts as the composer holds them, each on its line; a part with nothing left in it has no line.
@@ -65,7 +68,7 @@ nonisolated struct IdeaBrief: Hashable, Codable, Sendable {
     /// then words from the end of the longer of the two, so neither is cut to nothing while the other runs on; the subject (the headline) is only
     /// shortened past `limit` itself. A part that was cut ends in "…", and never in half a word. The card shows the brief whole (in German or
     /// French a starter's three parts often run past 200 characters); only the field is fitted, and what still stands of it is the whole part.
-    func fitted(to limit: Int = IdeaPromptDraft.maxCharacters) -> IdeaBrief {
+    func fitted(to limit: Int = IdeaBrief.composerLimit) -> IdeaBrief {
         var brief = self
         brief.subject = Self.trimmed(subject)
         brief.angle = Self.trimmed(angle)

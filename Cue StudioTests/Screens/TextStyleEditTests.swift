@@ -29,6 +29,8 @@ struct TextStyleEditTests {
         #expect(abs(changed.size - 30) < 0.000_1)
         TextStyleEdit.size(300).apply(to: &changed)
         #expect(changed.size == TextOverlay.sizeRange.upperBound)
+        // The same text a pinch to that size gives.
+        #expect(changed == TextOverlayRenderer.resized(text, to: 300))
     }
 
     @Test func shadowStylesMapToShadowAndOutline() {

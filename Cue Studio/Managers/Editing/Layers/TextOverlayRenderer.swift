@@ -61,10 +61,11 @@ nonisolated enum TextOverlayRenderer {
 
     /// The text as the video shows it, on a frame `frameWidth` wide, with the room around its box its shadow or its effect
     /// draws in: its effect `time` seconds into a text shown for `length` (at rest without a time). What the editor's copy
-    /// under the finger, the panel's cards and the cover's title show.
+    /// under the finger, the panel's cards and the cover's title show. `detail` (pixels per pixel of the frame, for a text
+    /// without an effect) draws the very same lines with fewer of them: a 4K frame's text under a finger.
     static func drawing(
         for text: TextOverlay, frameWidth: CGFloat, widthFraction: CGFloat = maxWidthFraction, time: TimeInterval? = nil,
-        length: TimeInterval = 0
+        length: TimeInterval = 0, detail: CGFloat = 1
     ) -> Drawing? {
         if let item = text.coverItem {
             guard !text.isEmpty, let image = CoverCompositionRenderer.image(of: item, coverWidth: frameWidth) else { return nil }
@@ -80,7 +81,7 @@ nonisolated enum TextOverlayRenderer {
             return Drawing(image: UIImage(cgImage: image), box: sprites.layout.boxSize, bleed: sprites.layout.room)
         }
         guard let layout = layout(for: text, frameWidth: frameWidth, widthFraction: widthFraction, room: true),
-              let image = render(layout, text: text, frameWidth: frameWidth, emphasis: nil, highlight: nil) else { return nil }
+              let image = render(layout, text: text, frameWidth: frameWidth, emphasis: nil, highlight: nil, detail: detail) else { return nil }
         return Drawing(image: image, box: layout.size, bleed: layout.bleed)
     }
 
@@ -147,9 +148,11 @@ nonisolated enum TextOverlayRenderer {
 
     // MARK: - Drawing
 
-    private static func render(_ layout: Layout, text: TextOverlay, frameWidth: CGFloat, emphasis: WordEmphasis?, highlight: UIColor?) -> UIImage? {
+    private static func render(
+        _ layout: Layout, text: TextOverlay, frameWidth: CGFloat, emphasis: WordEmphasis?, highlight: UIColor?, detail: CGFloat = 1
+    ) -> UIImage? {
         let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
+        format.scale = detail
         format.opaque = false
         let range = emphasis?.range(in: text.displayText, uppercased: text.isUppercase)
         let room = layout.bleed
@@ -415,22 +418,17 @@ nonisolated enum TextOverlayRenderer {
         return Double(layout.textRect.width)
     }
 
-    /// How long `text`'s longest word is, in points on the design's frame: a side handle never makes its lines shorter, so
-    /// no word is cut in two.
+    /// How long `text`'s longest word is (`unbreakablePieces`), in points on the design's frame: neither a side handle nor a
+    /// resize makes its lines shorter, so no word is cut in two. Measured at the design's own size, where the faces that fit
+    /// their letters to their size draw them widest: on the video it always fits.
     static func longestWordWidth(of text: TextOverlay) -> Double {
-        let pointSize = CGFloat(text.size)
-        var attributes: [NSAttributedString.Key: Any] = [.font: font(for: text, size: pointSize)]
-        if abs(text.tracking) > 0.000_1, TextShaping.allowsLetterSpacing(in: text.displayText) {
-            attributes[.kern] = CGFloat(text.tracking) * pointSize
-        }
-        let widest = text.displayText.split(whereSeparator: \.isWhitespace).map { word in
-            NSAttributedString(string: String(word), attributes: attributes).size().width
-        }.max() ?? 0
+        let attributes = wordAttributes(of: text, pointSize: CGFloat(text.size))
+        let widest = unbreakablePieces(of: text.displayText).map { NSAttributedString(string: $0, attributes: attributes).size().width }.max() ?? 0
         return Double(ceil(widest) + 1)
     }
 
     /// The longest a line of `text` can be now, in points on the design's frame at its size: its block's, or the frame's.
-    /// What a block starts from when the text is first resized as a whole.
+    /// What a block starts from when the text is first resized.
     static func currentLineWidth(of text: TextOverlay, widthFraction: CGFloat = maxWidthFraction) -> Double {
         if let block = text.block { return block.width * block.scale(at: text.size) }
         let unit: CGFloat = 1

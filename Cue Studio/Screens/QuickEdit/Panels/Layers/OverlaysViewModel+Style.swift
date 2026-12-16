@@ -95,6 +95,7 @@ extension OverlaysViewModel {
                     Self.wearing(look, &snapshot.texts[index])
                     snapshot.texts[index].preset = preset
                     if !keepingCustomizations { snapshot.texts[index].customized = placed }
+                    snapshot.texts[index] = TextOverlayRenderer.fitted(snapshot.texts[index])
                 }
             }
             sayApplied(name, on: before, every: true, effect: look.effect)

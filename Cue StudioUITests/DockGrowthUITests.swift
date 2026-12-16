@@ -5,15 +5,15 @@
 
 import XCTest
 
-/// The dock's idea field (Scripts): two lines at first, growing to five as the idea needs them, and at most 200 characters
-/// (`IdeaPromptDraft.maxCharacters`), with a count from 160 on.
+/// The dock's idea field (Scripts): two lines at first, growing to five as the idea needs them, then scrolling inside, with room for a whole
+/// story (`IdeaPromptDraft.maxCharacters`, 2,000) and a count near the end of it.
 @MainActor
 final class DockGrowthUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
     }
 
-    func testTheFieldGrowsToFiveLinesAndStopsAtTwoHundredCharacters() throws {
+    func testTheFieldGrowsToFiveLinesAndALongerIdeaScrollsInsideIt() throws {
         let app = CueApp.launch(seeded: true)
         let field = app.element("ideaCard.field")
         XCTAssertTrue(field.exists(within: 15))
@@ -27,21 +27,21 @@ final class DockGrowthUITests: XCTestCase {
         XCTAssertGreaterThan(grown, twoLines, "The field did not grow with the idea")
         try shot(app, "1-three-lines")
 
-        // Past five lines (170 characters, and the count shows from 160): it stops growing and scrolls inside.
+        // Past five lines (170 characters): it stops growing and scrolls inside.
         field.typeText(String(repeating: "more ", count: 20))
         let atFiveLines = field.frame.height
         XCTAssertGreaterThan(atFiveLines, grown)
         XCTAssertLessThanOrEqual(atFiveLines, twoLines * 2.6, "The field is taller than five lines")
-        XCTAssertTrue(app.element("ideaCard.counter").exists(within: 3), "No count near the limit")
         try shot(app, "2-five-lines")
 
-        // More than the limit: what does not fit is not written.
-        field.typeText(String(repeating: "extra ", count: 30))
+        // The rest of the idea goes in too (200 characters used to be all), the field the same size and no count yet.
+        field.typeText(String(repeating: "extra ", count: 30) + "the end")
         let value = try XCTUnwrap(field.value as? String)
-        XCTAssertEqual(value.count, 200)
+        XCTAssertEqual(value.count, 170 + 180 + 7)
+        XCTAssertTrue(value.hasSuffix("the end"))
         XCTAssertEqual(field.frame.height, atFiveLines, accuracy: 1, "The field kept growing past five lines")
-        XCTAssertEqual(app.element("ideaCard.counter").label, "200 of 200 characters")
-        try shot(app, "3-at-the-limit")
+        XCTAssertFalse(app.element("ideaCard.counter").exists, "The count only shows near the limit")
+        try shot(app, "3-longer-than-the-field")
 
         // At rest again (the keyboard goes away) it is the two lines it started with, and opens again to what the idea needs.
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)).tap()
@@ -49,6 +49,20 @@ final class DockGrowthUITests: XCTestCase {
         try shot(app, "4-at-rest")
         field.tap()
         XCTAssertTrue(waitUntil(5) { abs(field.frame.height - atFiveLines) <= 1 }, "The field did not open again to five lines")
+    }
+
+    /// A story longer than the field takes, dictated: what fits is kept, the count says it is full, and the field is still five lines.
+    func testAFullFieldSaysSo() throws {
+        let story = String(repeating: String(repeating: "a", count: 59) + " ", count: 35)
+        let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestDictation", "speech", "-uiTestDictationText", story])
+        let field = app.element("ideaCard.field")
+        XCTAssertTrue(field.exists(within: 15))
+        let twoLines = field.frame.height
+        app.buttons["ideaCard.dictate"].tap()
+        let counter = app.element("ideaCard.counter")
+        XCTAssertTrue(waitUntil(20) { counter.exists && counter.label == "2,000 of 2,000 characters" }, "The full field doesn't say so")
+        XCTAssertLessThanOrEqual(app.element("ideaCard.transcript").frame.height, twoLines * 2.6, "The field is taller than five lines")
+        try shot(app, "5-at-the-limit")
     }
 
     func testAShortIdeaKeepsTheFieldTheSizeItHad() throws {

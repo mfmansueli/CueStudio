@@ -91,6 +91,45 @@ struct PrompterForEditTests {
         #expect(handed == 0)
     }
 
+    /// What is set in Aa in the recorder over the editor stays: the recorder under the review goes on with it, and closing it doesn't put
+    /// its older settings back.
+    @Test func whatTheRecorderOverTheEditorSetIsKeptWhenTheOneUnderItCloses() async throws {
+        let scenario = try makeScenario()
+        defer { scenario.defaults.tearDown() }
+        let outer = scenario.viewModel
+        await outer.appear()
+        outer.session.prompter.speed = 1.4
+        outer.reviewingTake = scenario.takes.takes.first
+        #expect(scenario.preferences.prompter.speed == 1.4, "the recorder over the editor opens with it")
+        let inner = SessionSetupService(preferences: scenario.preferences)
+        inner.prompter.font = .newYork
+        inner.prompter.showsCues = false
+        inner.rememberReadingLayout()
+        outer.takeDevicesBack()
+        #expect(outer.session.prompter.font == .newYork)
+        #expect(outer.session.prompter.speed == 1.4)
+        await outer.disappear()
+        #expect(scenario.preferences.prompter.font == .newYork)
+        #expect(!scenario.preferences.prompter.showsCues)
+        #expect(scenario.preferences.prompter.speed == 1.4)
+    }
+
+    /// Both recorders read the camera's saved options and share the camera: a grid or countdown changed in the one over the editor must not
+    /// make the one under the review put its own lens and format on it.
+    @Test func behindAReviewTheRecorderLeavesTheCameraAlone() async throws {
+        let scenario = try makeScenario()
+        defer { scenario.defaults.tearDown() }
+        let camera = try #require(scenario.viewModel.camera as? FakeCamera)
+        await scenario.viewModel.appear()
+        scenario.viewModel.reviewingTake = scenario.takes.takes.first
+        let applied = camera.appliedSettings.count
+        await scenario.viewModel.cameraSettingsChanged()
+        #expect(camera.appliedSettings.count == applied)
+        scenario.viewModel.reviewingTake = nil
+        await scenario.viewModel.cameraSettingsChanged()
+        #expect(camera.appliedSettings.count == applied + 1)
+    }
+
     /// Closing the recorder and the one over its editor at once: the outer one is told last, and must not take the devices from a recorder
     /// opened meanwhile.
     @Test func aRecorderThatLeftTakesNoDevicesBack() async throws {

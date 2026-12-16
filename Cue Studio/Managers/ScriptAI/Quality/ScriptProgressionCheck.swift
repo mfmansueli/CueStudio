@@ -31,10 +31,11 @@ nonisolated enum ScriptProgressionCheck {
         return found
     }
 
-    /// What the script promised: the angle of an idea from Find inspiration, else the idea the creator typed.
+    /// What the script promised: the angle of an idea from Find inspiration, else what the idea the creator typed is about (the numbers
+    /// further into a long one, "my three kids", promise nothing).
     static func promiseSource(of request: ScriptRequest) -> String? {
         if let angle = request.brief?.angle, !angle.isEmpty { return angle }
-        if case .prompt(let idea) = request.source { return idea }
+        if case .prompt(let idea) = request.source { return IdeaPromptDraft.subject(of: idea) }
         return nil
     }
 

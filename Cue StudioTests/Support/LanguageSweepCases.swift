@@ -9,7 +9,7 @@ import Foundation
 /// One case for each of the 24 languages Cue writes in (the twenty and their four regional variants), in `CueLanguage`'s order; none is
 /// missing (`LanguageSweepCasesTests` checks it). The topics change from one language to the next (food, fitness, money, study, travel,
 /// beauty, productivity, parenting, tech…) and so do the angles, so a language is never judged on one subject alone. Every brief fits the
-/// composer whole, whatever the interface's labels (`IdeaPromptDraft.maxCharacters`), so the model gets all of it.
+/// composer whole, whatever the interface's labels (`IdeaBrief.composerLimit`), so the model gets all of it.
 nonisolated enum LanguageSweepCases {
     static let all: [LanguageSweepCase] = [
         LanguageSweepCase(

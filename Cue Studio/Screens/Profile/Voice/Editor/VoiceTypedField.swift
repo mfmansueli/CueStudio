@@ -5,9 +5,10 @@
 
 import SwiftUI
 
-/// A field for the creator's own words in the voice editor ("+ Something else"): checked as it is added (2–40 characters, no repeats, nothing Apple
-/// Intelligence refuses, a "Did you mean…" for a likely typo) and the limit said as "Max n". The one place that turns what the service answers
-/// (`VoiceEditResult`) into a line under the field or a toast, so every answer of the editor behaves the same.
+/// A field for the creator's own words in the voice editor ("+ Something else"): checked as it is added (2–40 characters for a name, up to 120 for
+/// a sentence, which the field shows whole over up to four lines; no repeats, nothing Apple Intelligence refuses, a "Did you mean…" for a likely
+/// typo) and the limit said as "Max n". The one place that turns what the service answers (`VoiceEditResult`) into a line under the field or a
+/// toast, so every answer of the editor behaves the same.
 struct VoiceTypedField: View {
     let placeholder: String
     /// Tries to keep the text; `keepingTyped` is true after "Keep mine".
@@ -32,11 +33,12 @@ struct VoiceTypedField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-                TextField(placeholder, text: $text)
+                TextField(placeholder, text: $text, axis: .vertical)
+                    .lineLimit(1...4)
                     .textInputAutocapitalization(.sentences)
-                    .submitLabel(.done)
                     .focused($isFocused)
-                    .onSubmit { add() }
+                    .returnSubmits($text) { add() }
+                    .padding(.vertical, 10)
                     .accessibilityIdentifier(identifier)
                 Button(addLabel) { add() }
                     .buttonStyle(.cueSecondary(.compact, expands: false))

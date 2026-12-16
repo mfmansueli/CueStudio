@@ -129,7 +129,7 @@ extension ClipsViewModel {
         }
     }
 
-    /// Adds a video from Photos at the playhead (`addSource`), from the part picked (`pick`).
+    /// Adds a video from Photos to the sequence (`addSource`), from the part picked (`pick`).
     func addClip(_ pick: MediaPick) {
         guard isReady, !isClosed else { return }
         importedFiles.insert(pick.imported.fileName)
@@ -141,25 +141,28 @@ extension ClipsViewModel {
         addSource(ClipSource(fileName: pick.imported.fileName, duration: duration, title: String(localized: "Video")), part: part)
     }
 
-    /// Where a clip added to the sequence goes: at the playhead, the clip there split in two around it; closer to a cut than
-    /// a split can leave, at that cut. `index` is its place among the clips once it's in.
-    var sequenceInsertion: (index: Int, splits: Bool, time: TimeInterval) {
+    /// Where a clip added to the sequence goes: between two clips, never inside one (to put something in the middle of a clip, Split
+    /// it first). At the cut nearest the playhead, as in Instagram's Edits and iMovie (owner, 16/12/2026); with the clip under the
+    /// playhead picked, right after it, so clips added one after the other stay in the order they came (each new one is picked).
+    /// `index` is its place among the clips once it's in, `time` where it starts.
+    var sequenceInsertion: (index: Int, time: TimeInterval) {
         let timeline = edit.timeline
         let time = min(max(0, player.currentTime), timeline.editedDuration)
-        let index = timeline.segmentIndex(atEdited: time)
+        let picked = timeline.segments.firstIndex { segment in
+            guard selection == .clip(segment.id), let index = timeline.index(ofSegment: segment.id) else { return false }
+            let start = timeline.editedStart(ofSegmentAt: index)
+            return time > start - EditTimeline.minimumDuration && time < start + segment.duration + EditTimeline.minimumDuration
+        }
+        let index = picked ?? timeline.segmentIndex(atEdited: time)
         let start = timeline.editedStart(ofSegmentAt: index)
-        let end = start + timeline.segments[index].duration
-        if time - start < EditTimeline.minimumDuration { return (index, false, start) }
-        if end - time < EditTimeline.minimumDuration { return (index + 1, false, end) }
-        return (index + 1, true, time)
+        let length = timeline.segments[index].duration
+        return picked == nil && time - start < length / 2 ? (index, start) : (index + 1, start + length)
     }
 
-    /// "Goes in at 00:07.2 · splits clip 2", "Goes in at 00:12.4, before clip 3": where an added clip will start, under the
-    /// choice.
+    /// "Goes in at 00:12.4, before clip 3": where an added clip will start, under the choice.
     var insertionNote: String {
         let place = sequenceInsertion
         let at = DurationText.editor(place.time)
-        if place.splits { return String(localized: "Goes in at \(at) · splits clip \(place.index)") }
         if place.index >= edit.timeline.segments.count { return String(localized: "Goes in at the end, at \(at)") }
         return String(localized: "Goes in at \(at), before clip \(place.index + 1)")
     }
@@ -170,7 +173,6 @@ extension ClipsViewModel {
     private func addSource(_ source: ClipSource, part: TimeSpan? = nil, background: BackgroundEffect = BackgroundEffect()) {
         let place = sequenceInsertion
         var next = arranged(edit)
-        if place.splits { next.timeline.split(atEdited: place.time) }
         guard let id = next.timeline.insertClip(source: source.id, duration: source.duration, span: part, at: place.index) else {
             toast.show(String(localized: "Video too short to add"), kind: .problem)
             return

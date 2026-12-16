@@ -47,7 +47,7 @@ struct IdeaLibraryTests {
         for idea in Niche.offered.flatMap({ IdeaLibrary.ideas(for: $0, in: pack) }) {
             let brief = try #require(idea.brief)
             #expect(brief.fitted(to: IdeaBriefReader.cardLimit) == brief, "\(localization): \(idea.title)")
-            #expect(brief.composerText.count <= IdeaPromptDraft.maxCharacters, "\(localization): \(idea.title)")
+            #expect(brief.composerText.count <= IdeaBrief.composerLimit, "\(localization): \(idea.title)")
             #expect(idea.title == brief.subject)
         }
     }
