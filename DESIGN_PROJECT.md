@@ -3102,9 +3102,18 @@ iguais ou melhores; o fundo e o recorte num painel só, de propósito.
 - **Texto à mão na prévia** (`TextTransformRecognizer`, `TextHandle`, `OverlaysViewModel+TextTransform`): um dedo arrasta; dois dedos aumentam e giram
   juntos, sem saltos (a cópia sob os dedos é o mesmo desenho do vídeo; num texto com efeito, a pintura que a prévia já fez, 4–7 ms no iPhone 15 Pro);
   a alça do canto gira e redimensiona; as laterais mudam o comprimento das linhas sem cortar palavra (`TextBlock`); num texto com efeito, a pintura
-  nova (6–65 ms) fica fora da linha principal, uma por vez, e o lado oposto não sai do lugar quando ela chega (`TextPictureDrawer`). Redimensionado como um todo, o texto cresce sem quebrar as linhas de outro jeito. O giro gruda no reto perto de
+  nova (6–65 ms) fica fora da linha principal, uma por vez, e o lado oposto não sai do lugar quando ela chega (`TextPictureDrawer`). O giro gruda no reto perto de
   cada 90° (com háptico), e o arraste nas guias do centro. Cada gesto é um passo de desfazer, com os mesmos limites durante e ao soltar; com keyframes, o gesto muda o keyframe da
   agulha. VoiceOver gira de 15° em 15°; Custom › Font › Turn faz o mesmo por slider.
+- **O tamanho de um texto muda as quebras de linha** (`TextOverlayRenderer.resized`, a mesma regra na pinça, na alça do canto, em Custom › Font › Size e no
+  Bigger/Smaller do VoiceOver): as linhas guardam o espaço que têm no vídeo, então letras menores se juntam em menos linhas e maiores quebram em mais. O
+  espaço (`TextBlock.room`) é o limite do quadro, ou o comprimento que o criador deu com uma alça lateral (no máximo a largura do quadro). Palavra nunca é
+  cortada: se a maior passa do espaço, as linhas ficam do tamanho dela, e voltam ao espaço quando o texto diminui; em japonês, chinês e tailandês a linha
+  quebra onde a escrita deixa. As quebras digitadas ficam, e o preenchimento da caixa, os cantos, a sombra, o contorno e o brilho crescem com as letras. Sob
+  os dedos a cópia só escala enquanto as quebras são as mesmas; quando mudam, é desenhada de novo no tamanho do momento, sobre o quadro do vídeo, e o que se
+  vê é o que fica (`OverlaysViewModel.breakLines`, `TextManipulation`). Um dedo da pinça sobre o ✕ não apaga o texto (o ✕ fica desligado
+  durante o gesto). Com keyframes o gesto muda a escala do keyframe e as linhas não mudam; gráficos só
+  mudam de tamanho. Um vídeo salvo antes (bloco sem `room`) abre e exporta como era; a regra vale a partir do próximo redimensionar.
 - **Toque não é arraste** (`OverlayEditingLayer`, `TextTransformRecognizer.slop`): um texto, foto, vídeo ou legenda ainda não escolhido só começa a
   andar depois de 10 pt (a distância do pan do sistema; um toque que rola um pouco escolhe, ou dá play); o escolhido anda já (4 pt no texto, 3 pt na
   mídia e na legenda). Mover e pinçar uma foto ou vídeo no mesmo gesto é **um** passo de desfazer, e o gesto seguinte é outro, por mais rápido que
