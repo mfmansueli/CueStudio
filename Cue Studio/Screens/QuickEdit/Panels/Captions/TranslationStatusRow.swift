@@ -5,7 +5,8 @@
 
 import SwiftUI
 
-/// Where translating the captions is ("Translating on your iPhone…") with Stop, or why they weren't ("This iPhone can’t translate…").
+/// Where translating the captions is ("Downloading Thai…", "Translating on your iPhone…") with Stop, or why they weren't ("Thai isn’t on
+/// your iPhone yet…") with Download or Try again when it may work.
 struct TranslationStatusRow: View {
     let viewModel: QuickEditViewModel
 
@@ -24,6 +25,10 @@ struct TranslationStatusRow: View {
                 if viewModel.captions.translationState.isWorking {
                     CaptionStatusButton(label: String(localized: "Stop"), identifier: "translation.stopButton") {
                         viewModel.captions.cancelTranslation()
+                    }
+                } else if let retry = viewModel.captions.translationState.retryLabel {
+                    CaptionStatusButton(label: retry, identifier: "translation.retryButton") {
+                        Task { await viewModel.captions.retryTranslation() }
                     }
                 }
             }

@@ -59,8 +59,19 @@ extension CaptionsViewModel {
             translationState = .unsupported(source: Self.name(of: source), target: target)
             return
         }
-        translationState = .translating
-        translationRequest = TranslationRequest(source: source, target: target, replacingRevised: replacingRevised, shows: shows)
+        let needsDownload = support == .downloadable
+        translationState = needsDownload ? .downloading(target) : .translating
+        let request = TranslationRequest(
+            source: source, target: target, replacingRevised: replacingRevised, needsDownload: needsDownload, shows: shows
+        )
+        lastTranslationRequest = request
+        translationRequest = request
+    }
+
+    /// Download or Try again at the end of the status line: what was asked for last, once more.
+    func retryTranslation() async {
+        guard let last = lastTranslationRequest else { return }
+        await translateCaptions(to: last.target, replacingRevised: last.replacingRevised, shows: last.shows)
     }
 
     /// The view's translation task gave a session for `request`: translates every sentence and
@@ -68,6 +79,7 @@ extension CaptionsViewModel {
     /// dropped.
     func performTranslation(_ request: TranslationRequest, with session: CaptionTranslationSession) async {
         guard translationRequest == request else { return }
+        if request.needsDownload, await !downloads(request, with: session) { return }
         let captions = edit.captions
         let sentences = CaptionTranslationBuilder.sentences(from: captions)
         do {
@@ -101,6 +113,23 @@ extension CaptionsViewModel {
             noteFailure(error, "translate")
             translationRequest = nil
             translationState = .failed
+        }
+    }
+
+    /// Waits for the language `request` needs; false when there is nothing to translate after it. A download closed or lost (no
+    /// connection) is said with Download at hand: going quiet looked like nothing had happened.
+    private func downloads(_ request: TranslationRequest, with session: CaptionTranslationSession) async -> Bool {
+        do {
+            try await session.prepare()
+            guard translationRequest == request, !isClosed else { return false }
+            translationState = .translating
+            return true
+        } catch {
+            guard translationRequest == request else { return false }
+            if !(error is CancellationError) { noteFailure(error, "translateDownload") }
+            translationRequest = nil
+            translationState = .needsDownload(request.target)
+            return false
         }
     }
 

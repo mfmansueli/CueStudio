@@ -13,6 +13,8 @@ struct TranslationRequest: Equatable, Identifiable {
     let target: CueLanguage
     /// Lines the creator corrected are translated again too.
     let replacingRevised: Bool
+    /// `target` isn't on this iPhone yet: it is downloaded first.
+    var needsDownload = false
     /// The captions show in `target` once translated (picked under Translate in Captions).
     var shows = false
 }

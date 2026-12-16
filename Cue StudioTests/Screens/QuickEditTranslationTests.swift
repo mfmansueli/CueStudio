@@ -120,6 +120,60 @@ struct QuickEditTranslationTests {
         #expect(viewModel.captions.translation(.german) == nil)
     }
 
+    /// A language this iPhone doesn't have yet: said while it downloads, then translated without another tap.
+    @Test func aLanguageToDownloadSaysSoAndThenTranslates() async throws {
+        let scenario = await makeScenario()
+        let captions = scenario.viewModel.captions
+        scenario.availability.support = .downloadable
+        await captions.pickCaptionTranslation(.thai)
+        #expect(captions.translationState == .downloading(.thai))
+        #expect(captions.translationState.isWorking)
+        let session = FakeTranslationSession()
+        var whileDownloading: TranslationState?
+        session.whileDownloading = { whileDownloading = captions.translationState }
+        await captions.performTranslation(try #require(captions.translationRequest), with: session)
+        #expect(whileDownloading == .downloading(.thai))
+        #expect(captions.translation(.thai) != nil)
+        #expect(scenario.viewModel.edit.captionDisplay == .translation(.thai))
+        #expect(captions.translationState == .idle)
+    }
+
+    /// The download closed, or lost without a connection: said, and Download asks for the same thing again.
+    @Test(arguments: [true, false])
+    func aDownloadThatDoesNotEndIsSaidAndCanBeAskedForAgain(closed: Bool) async throws {
+        let scenario = await makeScenario()
+        let captions = scenario.viewModel.captions
+        scenario.availability.support = .downloadable
+        await captions.pickCaptionTranslation(.thai)
+        let first = try #require(captions.translationRequest)
+        let session = FakeTranslationSession()
+        session.downloadError = closed ? CancellationError() : URLError(.notConnectedToInternet)
+        await captions.performTranslation(first, with: session)
+        #expect(session.asked.isEmpty)
+        #expect(captions.translationState == .needsDownload(.thai))
+        #expect(captions.translationState.retryLabel != nil)
+        #expect(captions.translationRequest == nil)
+        await captions.retryTranslation()
+        let second = try #require(captions.translationRequest)
+        #expect(second != first && second.target == .thai && second.shows)
+        await captions.performTranslation(second, with: FakeTranslationSession())
+        #expect(scenario.viewModel.edit.captionDisplay == .translation(.thai))
+    }
+
+    /// Stop while it downloads: nothing is translated when the language arrives.
+    @Test func stopWhileItDownloadsTranslatesNothing() async throws {
+        let scenario = await makeScenario()
+        let captions = scenario.viewModel.captions
+        scenario.availability.support = .downloadable
+        await captions.pickCaptionTranslation(.thai)
+        let session = FakeTranslationSession()
+        session.whileDownloading = { captions.cancelTranslation() }
+        await captions.performTranslation(try #require(captions.translationRequest), with: session)
+        #expect(session.asked.isEmpty)
+        #expect(captions.translationState == .idle)
+        #expect(captions.translation(.thai) == nil)
+    }
+
     /// Undone and asked for again: another request, translated again.
     @Test func theSameLanguageIsTranslatedAgainAfterUndo() async throws {
         let scenario = await makeScenario()

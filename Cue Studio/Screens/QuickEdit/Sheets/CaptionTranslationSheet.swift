@@ -42,6 +42,12 @@ struct CaptionTranslationSheet: View {
                                     .font(.footnote.weight(.semibold))
                                     .buttonStyle(.borderless)
                                     .accessibilityIdentifier("translation.sheetStopButton")
+                            } else if let retry = viewModel.captions.translationState.retryLabel {
+                                Spacer(minLength: 0)
+                                Button(retry) { Task { await viewModel.captions.retryTranslation() } }
+                                    .font(.footnote.weight(.semibold))
+                                    .buttonStyle(.borderless)
+                                    .accessibilityIdentifier("translation.sheetRetryButton")
                             }
                         }
                     }

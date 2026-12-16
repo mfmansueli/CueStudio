@@ -58,6 +58,8 @@ final class CaptionsViewModel: EditorPart {
     var translationState: TranslationState = .idle
     /// The translation the view asks the system for; nil when none is wanted.
     var translationRequest: TranslationRequest?
+    /// The last one asked for, to ask again when it didn't end.
+    @ObservationIgnored var lastTranslationRequest: TranslationRequest?
     /// The availability check under way (`translateCaptions`): Cancel clears it, and a check that comes back after isn't used.
     @ObservationIgnored var translationCheck: UUID?
     /// Listening was asked for Edit by text: the captions it makes stay hidden if they were.
