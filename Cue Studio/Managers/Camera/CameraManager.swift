@@ -49,9 +49,10 @@ final class CameraManager: CameraControlling {
     @ObservationIgnored private var sessionInterrupted = false
     /// The session's interruption and error notices; the manager lives as long as the app.
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
-    /// A stop still finishing (a prompter closing): a start waits for it, or the closing one's stop would end the session the next prompter
-    /// just started (a queued "Record" shortcut opens one as the last one leaves).
-    @ObservationIgnored private var stopping: Task<Void, Never>?
+    /// The last start or stop asked for: each waits for the one before it, so the last one wins. Interleaved, a stop during a start (✕ right
+    /// after Record, Selfie to Studio at once) left the session running behind a closed prompter, or `.running` over a stopped session, a
+    /// black preview from then on; and a closing prompter's stop ended the session the next one just started (a queued "Record" shortcut).
+    @ObservationIgnored private var lastSessionCall: Task<Void, Never>?
     /// What the open prompter asked the camera for, until it stops: a camera plugged in or out is applied to it (`camerasChanged`).
     @ObservationIgnored private var wantedSettings: CameraSettings?
 
@@ -140,15 +141,28 @@ final class CameraManager: CameraControlling {
     // MARK: - Session
 
     func start(with settings: CameraSettings) async {
-        if let stopping { await stopping.value }
-        switch status {
-        case .running:
+        await inTurn { await self.startNow(with: settings) }
+    }
+
+    func stop() async {
+        await inTurn { await self.stopNow() }
+    }
+
+    /// Runs a start or a stop once the ones asked for before it are done.
+    private func inTurn(_ call: @escaping @MainActor () async -> Void) async {
+        let previous = lastSessionCall
+        let task = Task {
+            await previous?.value
+            await call()
+        }
+        lastSessionCall = task
+        await task.value
+    }
+
+    private func startNow(with settings: CameraSettings) async {
+        if status == .running {
             await apply(settings)
             return
-        case .starting:
-            return
-        default:
-            break
         }
         status = .starting
         wantedSettings = settings
@@ -214,17 +228,6 @@ final class CameraManager: CameraControlling {
         showsBackgroundLive = await engine.setBackgroundPreview(render, mirrored: activeLens == .front, handler: handler)
     }
 
-    func stop() async {
-        if let stopping {
-            await stopping.value
-            return
-        }
-        let task = Task { await stopNow() }
-        stopping = task
-        await task.value
-        stopping = nil
-    }
-
     private func stopNow() async {
         wantedSettings = nil
         if isRecording { _ = await stopRecording() }
@@ -233,7 +236,7 @@ final class CameraManager: CameraControlling {
         await engine.stop()
         interruption = nil
         sessionInterrupted = false
-        if status == .running || status == .starting { status = .idle }
+        if status == .running { status = .idle }
     }
 
     // MARK: - Recording

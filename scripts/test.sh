@@ -15,7 +15,7 @@
 #                                    PromptBudgetDeviceTests, WritingImportDeviceTests, PlatformLengthDeviceTests,
 #                                    LengthVariantsDeviceTests, ScriptToolsDeviceTests, IdeaRelevanceDeviceTests, IdeaSuggestionsDeviceTests, IdeaLanguageDeviceTests,
 #                                    CreatorDayDeviceTests,
-#                                    InspirationDeviceTests, QuickEditPreviewLatencyTests, EditorExportDeviceTests, RetakeAudioDeviceTests, SkinSmoothingDeviceTests,
+#                                    InspirationDeviceTests, QuickEditPreviewLatencyTests, EditorExportDeviceTests, RetakeAudioDeviceTests, CameraLifecycleDeviceTests, SkinSmoothingDeviceTests,
 #                                    BackgroundDeviceTests, ContinuedTaskDeviceTests, MotionAnalysisDeviceTests, EditorMotionDeviceTests,
 #                                    SplitScreenDeviceTests, BlurAreaDeviceTests, BlurTrackingDeviceTests, CustomFontStoreTests,
 #                                    MediaLibraryStoreTests, TextEffectDeviceTests, UltraDeviceTests, UltraCostDeviceTests, IdeaLibraryDeviceTests,
@@ -147,6 +147,8 @@ case "$mode" in
             ScriptFontDeviceTests*) export TEST_RUNNER_CUE_FONT_E2E=1 ;;
             # A take asked in 4K at 60 fps on the front and back cameras: what the take says against the recorded file (A10).
             CameraFormatDeviceTests*) export TEST_RUNNER_CUE_CAMERA_FORMAT=1 ;;
+            # The camera closed while it starts, and a take running when its session fails.
+            CameraLifecycleDeviceTests*) export TEST_RUNNER_CUE_CAMERA_LIFECYCLE=1 ;;
             # A take, its review playing it, then Retake: the second take's sound and the microphone's live levels (Documents/RetakeAudio.txt).
             RetakeAudioDeviceTests*) export TEST_RUNNER_CUE_RETAKE_AUDIO=1 ;;
             # Real exports that only an iPhone can run (an HLG take: the Simulator's VideoToolbox can't convert it), with no flag.
