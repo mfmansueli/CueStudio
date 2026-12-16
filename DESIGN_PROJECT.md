@@ -3308,10 +3308,11 @@ de uma vez. Trocar o corte, o preset, a fonte ou o tamanho nunca pede outra tran
   formatos). As três escolhas cabem inteiras no seu terço (110 pt; a maior no padrão, "Phrase courte", 89 pt); no maior, as de duas palavras
   quebram entre as palavras, nunca no meio de uma.
 - **Medido como o desenho mede** (`CaptionBlocking`, `CaptionCollectionRenderer.measure`): fonte, peso, tamanho, maiúsculas, espaçamento entre letras, o
-  contorno e a sobra das margens e da caixa, no formato do vídeo. Um bloco termina no fim de uma frase ("Dr." e iniciais não contam) ou numa pausa de
-  0,6 s; uma frase curta gosta de terminar numa vírgula ou numa pausa de 0,3 s; nunca termina numa palavra que se apoia na seguinte ("the", "de", "and",
-  em inglês, português, espanhol, francês, italiano e alemão) quando dá para evitar; não deixa a última palavra de uma frase sozinha depois de um
-  bloco que precisou terminar (ela leva a anterior: « شيء جميل. »); e termina antes de pedir mais linhas do que o formato deixa. Por
+  contorno e a sobra das margens e da caixa, no formato do vídeo. Um bloco termina no fim de uma frase ("Dr." e iniciais não contam) ou numa pausa de 0,6 s; uma frase curta gosta de terminar numa vírgula ou numa pausa de
+  0,3 s; nunca termina em palavras que se apoiam na seguinte (artigos, preposições e conjunções: "of the", "de um", "met een"; quantas vierem
+  seguidas, nos idiomas que as escrevem separadas) quando dá para evitar, isto é, se o que sobra ainda fica 0,7 s na tela (0,8 s se for uma palavra só): em fala sem respiro a linha dura só o que é dita e piscaria. Antes de uma
+  vírgula a palavra fecha o que veio antes ("schreibe ich auf, die…") e pode terminar o bloco. Também não deixa a última palavra de uma frase sozinha
+  depois de um bloco que precisou terminar (ela leva a anterior: « شيء جميل. »); e termina antes de pedir mais linhas do que o formato deixa. Por
   isso nada encolhe para caber: o desenho só diminui um bloco que ainda não caiba (uma palavra mais larga que a tela inteira, que fica sozinha no bloco,
   ou uma linha escrita à mão). Idiomas sem espaço (japonês, chinês, tailandês) são cortados pela largura de verdade; árabe e hebraico, igual.
 - **Tempo de leitura:** um bloco fica pelo menos 0,8 s e o tempo de ler a 20 caracteres por segundo, quando o silêncio depois dele deixa; entre dois
@@ -3351,8 +3352,7 @@ de uma vez. Trocar o corte, o preset, a fonte ou o tamanho nunca pede outra tran
   (`CaptionMap`) os leva junto como levava as linhas.
 - **Limites desta entrega:** uma correção que deixa um bloco grande demais não o corta de novo sozinha (o desenho encolhe aquele bloco até o próximo Format
   ou troca de letra); cortar de novo um vídeo de 30 minutos mede cada bloco na hora (alguns décimos de segundo).
-- **Testes:** `CaptionBlockingTests` (palavras em ordem, uma linha na frase curta, nunca três, frase e pausa, palavras que se apoiam, a última palavra da frase nunca sozinha, uma palavra só com
-  tempo medido, palavra larga sozinha, japonês, árabe, linhas feitas à mão, correções e marcas, cortar de novo não muda nada, outra gravação, quebra de
+- **Testes:** `CaptionBlockingTests` (palavras em ordem, uma linha na frase curta, nunca três, frase e pausa, palavras que se apoiam em 11 idiomas e sem piscar, a última palavra da frase nunca sozinha, uma palavra só com tempo medido, palavra larga sozinha, japonês, árabe, linhas feitas à mão, correções e marcas, cortar de novo não muda nada, outra gravação, quebra de
   linha desenhada e acesa, Return), `QuickEditCaptionFormatTests` (Short phrase nas novas, edição antiga intacta, um passo de desfazer, traduções, linha
   escolhida, Split à mão, `keepsBlock` gravado só quando há, Line break no cursor, Word timing: um arraste é um passo de desfazer),
   `CreatorWorkflowUITests.testCaptionsInAShortPhraseALineBreakAndWordTiming` (o demo, de antes dos formatos, sem nada marcado; Short phrase corta as
