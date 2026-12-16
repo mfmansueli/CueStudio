@@ -40,6 +40,26 @@ struct PrompterViewModelLayoutTests {
         return Scenario(viewModel: viewModel, preferences: preferences, toast: toast, defaults: defaults)
     }
 
+    // MARK: - Measuring
+
+    @Test func aScreenWithNoSizeYetNeverShrinksTheTextWindow() {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        let viewModel = scenario.viewModel
+        viewModel.screenMeasured(CGSize(width: 402, height: 874))
+        viewModel.measured { $0.toolbarTop = 600 }
+        let window = viewModel.readingLayout.windowRect
+        #expect(window.width > 300)
+
+        viewModel.screenMeasured(.zero)
+        viewModel.screenMeasured(CGSize(width: 402, height: 0))
+        #expect(viewModel.readingLayout.windowRect == window)
+
+        // A real change of size (an iPad's window) still counts.
+        viewModel.screenMeasured(CGSize(width: 744, height: 1133))
+        #expect(viewModel.screenMetrics.screen == CGSize(width: 744, height: 1133))
+    }
+
     // MARK: - Recording
 
     @Test func theSafeZoneStaysOnWhileRecordingAndAfterTheTakeStops() async {
