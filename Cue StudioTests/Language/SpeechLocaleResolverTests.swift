@@ -53,6 +53,29 @@ struct SpeechLocaleResolverTests {
         #expect(route.locale.identifier(.bcp47) == "en-GB")
     }
 
+    /// An English or Spanish iPhone in a country the recognizer has no model for: the system's own pick changes from one time to the
+    /// next, so Voice Following and captions would each download another model. Cue's default is heard, the one a picked language uses.
+    @Test func aRegionTheRecognizerLacksIsHeardInCuesDefault() async throws {
+        let phone = FakeSpeechLocaleCatalog(
+            transcriber: ["en-US", "en-GB", "en-NZ", "es-ES", "es-MX", "es-US", "fr-FR", "fr-BE"],
+            defaults: ["en-TR": "en-NZ", "en-001": "en-GB", "en": "en-NZ", "es-TR": "es-US", "es-AR": "es-US", "es-419": "es-US", "fr-TR": "fr-BE"]
+        )
+        let heard = [
+            "en-TR": "en-US", "en-001": "en-US", "en": "en-US", "en-GB": "en-GB", "es-TR": "es-ES", "es-AR": "es-MX", "es-419": "es-MX",
+            "es-US": "es-US", "fr-TR": "fr-FR", "fr-BE": "fr-BE",
+        ]
+        for (system, expected) in heard {
+            let route = try await route(.detect(text: "", systemLanguages: [system]), on: phone).get()
+            #expect(route.locale.identifier(.bcp47) == expected, "\(system)")
+        }
+    }
+
+    @Test func theRecognizersOwnPickIsTakenWhenItHasNeitherRegion() async throws {
+        let phone = FakeSpeechLocaleCatalog(transcriber: ["en-AU"], defaults: ["en-TR": "en-AU"])
+        let route = try await route(.detect(text: "", systemLanguages: ["en-TR"]), on: phone).get()
+        #expect(route.locale.identifier(.bcp47) == "en-AU")
+    }
+
     // MARK: - More languages
 
     @Test func languagesTheOriginalRecognizerLacksUseDictation() async throws {

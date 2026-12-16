@@ -40,7 +40,8 @@ struct CaptionsPanel: View {
                         PanelNote(text: conflict.message, tint: Palette.warnText)
                             .accessibilityIdentifier("edit.captionsLanguageNote")
                     }
-                    CaptionStatusRow(viewModel: viewModel)
+                    // The list opened by itself says what is asked on top of it.
+                    if !(isAsked && picker == .language) { CaptionStatusRow(viewModel: viewModel) }
                     switch picker {
                     case .language: languageList
                     case .translation: translationList
@@ -67,6 +68,14 @@ struct CaptionsPanel: View {
             // Select's actions stay at hand while the lines scroll.
             if viewModel.captions.isPickingCaptions { CaptionPickTools(viewModel: viewModel, part: .actions) }
         })
+        // Cue couldn't tell the language spoken: the list opens by itself, and the language tapped there makes the captions.
+        .onChange(of: isAsked, initial: true) { _, isAsked in
+            if isAsked { picker = .language }
+        }
+        // Translated: back to the lines, now in that language.
+        .onChange(of: viewModel.captions.translationState) { before, now in
+            if before == .translating, now == .idle, viewModel.edit.captionDisplay != .original, picker == .translation { picker = nil }
+        }
         // Also on opening: "Fix caption text" opens the panel already asking for the keyboard.
         .onChange(of: viewModel.captions.focusesCaptionField, initial: true) { _, focuses in
             guard focuses else { return }
@@ -197,9 +206,11 @@ struct CaptionsPanel: View {
 
     // MARK: - Lists
 
+    private var isAsked: Bool { viewModel.captions.captionState == .unavailable(.unknownLanguage) }
+
     private var languageList: some View {
         PanelInlineList(
-            note: String(localized: "Spoken language"),
+            note: isAsked ? SpeechUnavailableReason.unknownLanguage.captionMessage : String(localized: "Spoken language"),
             options: [PanelOption(CueLanguage?.none, String(localized: "Automatic"), key: "automatic")]
                 + CueLanguage.allCases.map { PanelOption(Optional($0), $0.nativeName, key: $0.rawValue) },
             selection: viewModel.edit.captionLanguage, identifier: "edit.captionsLanguage"
@@ -209,18 +220,15 @@ struct CaptionsPanel: View {
         }
     }
 
+    /// While it translates, only where it is and Stop: the list is long, and a language picked far down hid both above it.
     @ViewBuilder
     private var translationList: some View {
-        if let message = viewModel.captions.translationState.message {
-            HStack(spacing: 10) {
-                if viewModel.captions.translationState.isWorking { ProgressView().controlSize(.small).tint(Palette.ink) }
-                Text(message)
-                    .font(.system(.footnote))
-                    .foregroundStyle(viewModel.captions.translationState.isWorking ? Palette.ink2 : Palette.warnText)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("translation.status")
-            }
-        }
+        TranslationStatusRow(viewModel: viewModel)
+        if !viewModel.captions.translationState.isWorking { translationChoices }
+    }
+
+    @ViewBuilder
+    private var translationChoices: some View {
         PanelInlineList(
             note: String(localized: "Translated on your iPhone · Nothing is sent"),
             options: [PanelOption(CueLanguage?.none, String(localized: "Off"), key: "off")]
@@ -232,7 +240,6 @@ struct CaptionsPanel: View {
                 if !viewModel.captions.translationState.isWorking, viewModel.captions.translationState.message == nil { picker = nil }
             }
         }
-        .disabled(viewModel.captions.translationState.isWorking)
         PanelButton(
             label: String(localized: "Edit translations"), systemImage: "character.bubble",
             identifier: "edit.captionsEditTranslation"

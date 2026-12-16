@@ -63,7 +63,6 @@ final class TimelineContentView: UIView {
         case gap(UUID)
         case item(TimelineGeometry.ItemKind, UUID)
         case ghost(Int)
-        case add
         case handle(Int)
 
         /// The clip or item it draws (a cut's mark goes with the clip that starts there).
@@ -229,9 +228,6 @@ final class TimelineContentView: UIView {
             place(.ghost(index), ghost) { _ in drawGhost(ghost) }
             if let layer = next[.ghost(index)]?.layer { ghosts.append(layer) }
         }
-        if geometry.addFrame.minX <= drawn.maxX {
-            place(.add, geometry.addFrame) { _ in drawAdd(geometry.addFrame) }
-        }
         for (index, handle) in geometry.handles.enumerated() where handle.frame.intersects(drawn.insetBy(dx: -40, dy: -40)) {
             place(.handle(index), handle) { _ in drawHandle(handle) }
         }
@@ -255,10 +251,9 @@ final class TimelineContentView: UIView {
             leavingRoot.addSublayer(piece.layer)
             TimelineMotion.leave(piece.layer)
         }
-        let lastClip = geometry.clips.last?.id
         for (key, piece) in pieces {
             let isNew = previous[key]?.layer !== piece.layer
-            if let distance = (key == .add ? lastClip : key.subject).flatMap({ change.shifts[$0] }) {
+            if let distance = key.subject.flatMap({ change.shifts[$0] }) {
                 TimelineMotion.shift(piece.layer, by: distance)
             }
             if let id = key.subject, change.added.contains(id) {
@@ -739,18 +734,6 @@ final class TimelineContentView: UIView {
             badge.frame = CGRect(x: x, y: badge.frame.minY, width: max(0, min(text.frame.maxX + 6, item.frame.width - 2 - x)), height: badge.frame.height)
         }
         CATransaction.commit()
-    }
-
-    private func drawAdd(_ frame: CGRect) -> CALayer {
-        let add = CALayer()
-        add.frame = frame
-        add.cornerRadius = 8
-        add.backgroundColor = UIColor.white.cgColor
-        if let icon = symbolLayer("plus", size: 14, weight: .bold, color: .black) {
-            icon.frame.origin = CGPoint(x: (frame.width - icon.frame.width) / 2, y: (frame.height - icon.frame.height) / 2)
-            add.addSublayer(icon)
-        }
-        return add
     }
 
     private func drawHandle(_ handle: TimelineGeometry.Handle) -> CALayer {

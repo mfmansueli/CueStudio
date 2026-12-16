@@ -18,6 +18,8 @@ import os
 final class OverlaysViewModel: EditorPart {
     /// Where "Add photo or video" puts what is picked.
     var mediaInsertMode: MediaInsertMode = .split
+    /// What it opens on, asked for by the timeline's "+" (`QuickEditViewModel+Adding`); taken once, as the sheet opens.
+    @ObservationIgnored var mediaSheetOpening: MediaSheetOpening?
     /// The overlay picked last, which Media opens on again (the "+" after the clips opens the sequence).
     var lastOverlayMode: MediaInsertMode = .split
     /// The area of the picked support's split screen its panel and the preview's gestures change.

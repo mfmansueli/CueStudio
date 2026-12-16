@@ -68,12 +68,16 @@ final class PrompterViewModel {
     /// script stays in sight. Kept while the sheet is open, so changing the layout in Display
     /// doesn't move the sheet under the finger.
     private(set) var sheetCeiling: CGFloat?
-    var reviewingTake: Take?
+    /// The take whose review covers the recorder: Voice Following doesn't listen behind it (`updateVoiceMonitoring`).
+    var reviewingTake: Take? { didSet { if oldValue == nil, reviewingTake != nil { stopVoiceMonitoring() } } }
     /// The take's review holds work that leaving it would drop (an export, the share sheet, the editor): a take asked for from the Apple
     /// Watch or Remote waits for it (`recordFromAnotherDevice`).
     var reviewHoldsWork = false
     /// True when the prompter opened straight on a take (from the Takes tab).
     private(set) var openedOnReview: Bool
+    /// The take being edited, when this recorder is open over its editor for one more clip, and where that clip goes (`+ForEdit`).
+    let editedTakeID: UUID?
+    @ObservationIgnored var onClipForEdit: ((Take) -> Void)?
     /// The first flight's practice run: nothing is recorded (it ends in `leavePractice()`, in `PrompterViewModel+Practice`).
     var isPractice: Bool
     /// Where the practice run is (waiting, counting in, reading, done); moved only by `PrompterViewModel+Practice`.
@@ -241,6 +245,8 @@ final class PrompterViewModel {
         reviewingTake = takes.take(id: launch.reviewTakeID)
         openedOnReview = launch.reviewTakeID != nil
         isPractice = launch.isPractice
+        editedTakeID = launch.editedTakeID
+        matchEditedTake()
     }
 
     // MARK: - Reading
@@ -278,7 +284,7 @@ final class PrompterViewModel {
 
     /// The network's rules (frame, length goals, safe zone). Nil freestyle: no length to reach without a script.
     var preset: PlatformPreset? {
-        guard hasScript else { return nil }
+        guard hasScript, !recordsForEdit else { return nil }
         return rules.preset(for: platform, monetizationGoals: profile.profile.monetizationGoals)
     }
 
@@ -294,12 +300,7 @@ final class PrompterViewModel {
     func appear() async {
         hasLeft = false
         startSessionOnce()
-        remote.attach(
-            onCommand: { [weak self] command in self?.handle(command) },
-            status: { [weak self] in self?.remoteStatus ?? .idle }
-        )
-        camera.onRecordingEnded = { [weak self] clip, reason in self?.recordingEndedByItself(clip, reason: reason) }
-        attachWatch()
+        attachDevices()
         refreshFreeSpace()
         guard reviewingTake == nil else { return }
         preparePractice()
@@ -795,7 +796,7 @@ final class PrompterViewModel {
                 fileAt: clip.url, duration: clip.duration, script: script, camera: session.camera, background: camera.background,
                 delivered: (clip.resolution, clip.frameRate), platform: platform
             )
-            if openReview {
+            if openReview, let onClipForEdit { onClipForEdit(take) } else if openReview {
                 reviewStartsWithPick = shouldPickBest(after: take)
                 reviewingTake = take
             }

@@ -13,14 +13,26 @@ extension ClipsViewModel {
 
     // MARK: - Analysis
 
-    /// The script a recording is heard against and the language it's heard in: the take's own, or a montage's other take's
-    /// (`ClipSource.script`); a video without a script is heard in the take's language.
-    func cleanUpScript(of source: UUID?) -> (script: Script?, language: SpeechLanguageRequest) {
-        guard let source else { return (captionScript, speechLanguage) }
-        guard let script = edit.sources.first(where: { $0.id == source })?.script(takes: takes, library: library) else {
-            return (nil, speechLanguage)
+    /// What a recording is heard against and in: the take's own script, or a montage's other take's (`ClipSource.script`; a video has
+    /// none), and the language captions hear it in. That is the one picked for them, the one they were heard in, or the script's;
+    /// a recording without any of these is heard in the one of `candidates` it turns out to be spoken in.
+    func cleanUpRequest(of source: UUID?) -> (script: Script?, language: SpeechLanguageRequest, candidates: [CueLanguage]) {
+        let script = if let source {
+            edit.sources.first { $0.id == source }?.script(takes: takes, library: library)
+        } else {
+            captionScript
         }
-        return (script, speechLanguageFor(script))
+        if let picked = edit.captionLanguage { return (script, .language(picked), []) }
+        let transcript = source == nil ? edit.captionTranscript : edit.sourceTranscripts.first { $0.sourceID == source }
+        if script == nil, let transcript, transcript.isCurrent, let heard = CueLanguage.matching(languageCode: transcript.languageCode) {
+            return (nil, .language(heard), [])
+        }
+        guard source != nil, script == nil else { return (script, speechLanguageFor(script), likelySpokenLanguagesFor(script)) }
+        // A video brought into the montage: most likely in the take's language.
+        let take = cleanUpRequest(of: nil)
+        let first = SpeechLocaleResolver.target(for: take.language)?.language.map { [$0] } ?? []
+        let others = likelySpokenLanguagesFor(nil).filter { $0.base != first.first?.base }
+        return (nil, take.language, others.isEmpty ? [] : first + others)
     }
 
     /// Starts listening for Clean Up (`analyzeIfNeeded`) unless it already is: opening Pauses, and its Try again.
@@ -31,7 +43,7 @@ extension ClipsViewModel {
 
     /// Listens to each recording the edit plays the first time Clean Up opens on it (the take, then a montage's other takes
     /// and videos): loudness for pauses, the transcript (in the Voice Following language, or the script's) for filler words and
-    /// retakes, and each recording's own script for its lines said more than once (`cleanUpScript`). Nothing is removed. A
+    /// retakes, and each recording's own script for its lines said more than once (`cleanUpRequest`). Nothing is removed. A
     /// recording that can't be listened to leaves the others' suggestions in. What it learned about the take's words is kept
     /// (`TakeEdit.cleanUpHearing`), and how sure it could be of each recording's pauses (`TakeEdit.pauseHearings`, D16).
     func analyzeIfNeeded() async {
@@ -54,8 +66,10 @@ extension ClipsViewModel {
             do {
                 // Each recording's own script finds its lines said more than once, in its language: the take's, a montage's other
                 // take's (owner, 07/11/2026); a video brought in has none and is heard in the take's language.
-                let (script, language) = cleanUpScript(of: source)
-                let heard = try await editing.cleanUpFindings(forVideoAt: url, language: language, script: script?.text ?? "")
+                let (script, language, candidates) = cleanUpRequest(of: source)
+                let heard = try await editing.cleanUpFindings(
+                    forVideoAt: url, language: language, spokenAmong: candidates, script: script?.text ?? ""
+                )
                 try Task.checkCancellation()
                 found += heard.suggestions.map { suggestion in
                     var mine = suggestion

@@ -42,7 +42,9 @@ extension PrompterViewModel {
     func updateVoiceMonitoring() {
         // The recorder closed (`disappear` stopped it all): it listens no more, so it never fights the next one for the recognizer.
         guard !hasLeft else { return }
-        guard session.prompter.scrollMode == .voice, script != nil else {
+        // Nor while a take is reviewed: the iPhone runs only a few recognizers for an app at once ("Maximum number of recognizers
+        // reached"), and captions made right after recording, which use two, failed in every language with this one still listening.
+        guard session.prompter.scrollMode == .voice, script != nil, reviewingTake == nil else {
             stopVoiceMonitoring()
             return
         }
@@ -66,9 +68,10 @@ extension PrompterViewModel {
     }
 
     /// Starts recognition for the script in Voice Following's language, unless it already listens
-    /// (or gets ready to) for the same text and language. Nothing starts once the recorder has closed (a restart included).
+    /// (or gets ready to) for the same text and language. Nothing starts once the recorder has closed (a restart included), nor
+    /// behind a take's review.
     func startSpeechIfNeeded() {
-        guard !hasLeft, session.prompter.scrollMode == .voice, let script else { return }
+        guard !hasLeft, reviewingTake == nil, session.prompter.scrollMode == .voice, let script else { return }
         let wanted = SpeechSession(text: script.text, language: languages.speechRequest(for: script))
         guard wanted != speechSession else { return }
         stopFollowingSpeech()

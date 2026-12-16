@@ -116,13 +116,24 @@ final class EditorSession {
     /// The picked photo or video copied in (from iCloud first when it isn't on the iPhone), with how far it got said over the
     /// preview; Cancel (or leaving) stops it with `CancellationError`, and a copy that lands as Cancel comes goes.
     func importPicked(_ item: PhotosPickerItem) async throws -> ImportedMedia {
+        try await importing { [importer] report in try await importer.importMedia(item, progress: report) }
+    }
+
+    /// A video picked in Files copied in, the same way.
+    func importVideo(from url: URL) async throws -> ImportedMedia {
+        try await importing { [importer] _ in try await importer.importVideo(from: url) }
+    }
+
+    private func importing(
+        _ copy: @escaping @MainActor (_ report: @escaping @MainActor (Double) -> Void) async throws -> ImportedMedia
+    ) async throws -> ImportedMedia {
         let job = EditorJobs.Kind.importing(UUID())
         work = EditorWork(kind: .importing, job: job)
         defer { if work?.job == job { work = nil } }
         return try await jobs.run(
             job,
             discard: { EditMediaFiles.remove([$0.fileName]) },
-            work: { [weak self, importer] in try await importer.importMedia(item) { fraction in self?.reportWork(job, fraction) } }
+            work: { [weak self] in try await copy { fraction in self?.reportWork(job, fraction) } }
         )
     }
 

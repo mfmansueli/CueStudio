@@ -29,6 +29,8 @@ struct TakeReviewView: View {
     /// True while the review holds work that leaving would drop (an export, the share sheet, the editor): the prompter refuses a take
     /// asked for from the Apple Watch or Remote meanwhile.
     var onBusyChange: (Bool) -> Void = { _ in }
+    /// The recorder its editor opened for one more clip is gone: the prompter takes the camera, the Remote and the Apple Watch back.
+    var onEditorRecorderGone: () -> Void = {}
 
     @State private var flow: ShareFlow
     @State private var playback = ReviewPlayback()
@@ -84,7 +86,7 @@ struct TakeReviewView: View {
         onSelect: @escaping (Take) -> Void, onDeleted: @escaping (Take?) -> Void,
         onOpenScript: @escaping (UUID) -> Void = { _ in },
         launchAction: ReviewLaunchAction? = nil, onLaunchActionDone: @escaping () -> Void = {}, arrivedFromNeighbor: Bool = false,
-        onBusyChange: @escaping (Bool) -> Void = { _ in }
+        onBusyChange: @escaping (Bool) -> Void = { _ in }, onEditorRecorderGone: @escaping () -> Void = {}
     ) {
         let store = services.store
         let languages = services.languages
@@ -125,6 +127,7 @@ struct TakeReviewView: View {
         self.onLaunchActionDone = onLaunchActionDone
         self.arrivedFromNeighbor = arrivedFromNeighbor
         self.onBusyChange = onBusyChange
+        self.onEditorRecorderGone = onEditorRecorderGone
     }
 
     /// An export running, its share sheet or celebration, the editor, the share flow or "Pick your best take" up.
@@ -246,7 +249,7 @@ struct TakeReviewView: View {
         .cueFullScreenCover(item: $editingTake, onDismiss: handleEditorOutcome, escape: .screenDecides) { take in
             QuickEditView(
                 take: take, services: services, opening: editingTool, exportNote: { viewModel.doneExportNote(for: $0) },
-                review: viewModel,
+                review: viewModel, onRecorderGone: onEditorRecorderGone,
                 onClose: { outcome in
                     pendingOutcome = outcome
                     editingTool = nil

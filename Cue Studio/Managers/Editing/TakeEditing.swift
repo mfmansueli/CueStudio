@@ -18,13 +18,15 @@ protocol TakeEditing: AnyObject {
     /// `language` (pauses only when no speech model can listen), with the lines of `script` ("" for none) said more than once;
     /// and whether the words were heard, and in what language (`CleanUpFindings.hearing`). None for a take without sound. Throws
     /// when the sound can't be read.
-    func cleanUpFindings(forVideoAt url: URL, language: SpeechLanguageRequest, script: String) async throws -> CleanUpFindings
+    func cleanUpFindings(
+        forVideoAt url: URL, language: SpeechLanguageRequest, spokenAmong candidates: [CueLanguage], script: String
+    ) async throws -> CleanUpFindings
     /// Captions from what is said in the take, heard in `language`. The voice decides the words and
     /// when; `script` (empty for a take without one) only lends its spelling where it reliably
     /// matches. Nothing is ever spread over the take: without sound, speech or a model for the
-    /// language, the outcome says so. With `spokenAmong` (the language it would be heard in first,
-    /// then other likely ones), the first seconds are heard in each and the take is heard in the one
-    /// spoken (`SpokenLanguageIdentifier`). Reports where it is through `progress`; throws
+    /// language, the outcome says so. With `spokenAmong` (a take without a script: the language it would be
+    /// heard in first, then other likely ones), the first seconds are heard in each and the take is heard in
+    /// the one spoken (`SpokenLanguageIdentifier`), or the outcome asks which it is (`.unknownLanguage`). Reports where it is through `progress`; throws
     /// `CancellationError` when the task is cancelled, and other errors when the sound can't be
     /// read.
     func captions(

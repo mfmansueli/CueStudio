@@ -31,15 +31,35 @@ struct SelfieTopBar: ToolbarContent {
                     .accessibilityIdentifier("prompter.closeButton")
             }
             ToolbarItem(placement: .principal) {
-                ModeSwitcher(mode: .selfie) { mode in
-                    Task { await viewModel.switchMode(to: mode) }
-                }
-                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).midY } action: { y in
-                    viewModel.measured { $0.topBarCenter = y }
+                middle
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).midY } action: { y in
+                        viewModel.measured { $0.topBarCenter = y }
+                    }
+            }
+            if !viewModel.recordsForEdit {
+                ToolbarItem(placement: .topBarTrailing) {
+                    aspectButton
                 }
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                aspectButton
+        }
+    }
+
+    /// Selfie | Studio; over the editor, what is recorded here: a clip for it (Studio records nothing, and the network is the edited video's).
+    @ViewBuilder
+    private var middle: some View {
+        if viewModel.recordsForEdit {
+            Text("Record a take")
+                .cueFont(.subheadline, weight: .semibold)
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 36)
+                .glassEffect(.regular, in: .capsule)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("prompter.forEditTitle")
+        } else {
+            ModeSwitcher(mode: .selfie) { mode in
+                Task { await viewModel.switchMode(to: mode) }
             }
         }
     }

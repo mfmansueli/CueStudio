@@ -204,6 +204,39 @@ struct PrompterViewModelVoiceTests {
 
     /// ✕ while the camera is still starting: once the camera is up, the recorder that closed starts no recognition and keeps no
     /// microphone, so it never fights the next recorder for the recognizer they share.
+    /// Captions, made in the review's Quick edit, need the recognizers this would hold: with the recorder still listening behind a first
+    /// video's review they failed in every language ("Maximum number of recognizers reached").
+    @Test func nothingListensBehindATakesReviewAndTheRecorderListensAgainAfterIt() async {
+        let scenario = makeScenario(mode: .selfie)
+        defer { scenario.defaults.tearDown() }
+        let viewModel = scenario.viewModel
+        await startListening(scenario)
+        await viewModel.recordButtonTapped()
+        await Wait.until { viewModel.isRecording }
+        #expect(viewModel.followsSpeech)
+        let (started, stopped) = (scenario.speech.startCount, scenario.speech.stopCount)
+        await viewModel.stopRecording()
+        #expect(viewModel.reviewingTake != nil)
+        #expect(scenario.speech.stopCount > stopped)
+        #expect(!viewModel.followsSpeech)
+        // What turns it on in the recorder doesn't behind the review.
+        viewModel.updateVoiceMonitoring()
+        viewModel.startSpeechIfNeeded()
+        viewModel.resumeSpeechIfStopped()
+        await settle()
+        #expect(scenario.speech.startCount == started)
+
+        await viewModel.retake()
+        await Wait.until { viewModel.followsSpeech }
+        #expect(scenario.speech.startCount == started + 1)
+
+        // The last take, opened from the recorder: the same.
+        viewModel.openLastTake()
+        #expect(viewModel.reviewingTake != nil && !viewModel.followsSpeech)
+        await settle()
+        #expect(scenario.speech.startCount == started + 1)
+    }
+
     @Test func closingWhileTheCameraStartsLeavesNothingListening() async {
         let scenario = makeScenario(mode: .selfie)
         defer { scenario.defaults.tearDown() }

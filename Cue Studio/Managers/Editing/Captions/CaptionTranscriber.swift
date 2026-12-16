@@ -85,7 +85,8 @@ nonisolated enum CaptionTranscriber {
         return heard.rawValue
     }
 
-    /// The take heard in one language.
+    /// The take heard in one language. `SpeechTranscriber` that can't run or download here, or that hears nothing, gives its place to
+    /// the system's dictation in the same language (`SecondListen`).
     private static func listen(
         in audio: URL, route: SpeechRoute, script: String, myWords: [String], progress: (@Sendable (CaptionProgress) -> Void)?
     ) async throws -> [TimedWord] {
@@ -93,30 +94,66 @@ nonisolated enum CaptionTranscriber {
         let terms = RecognitionHints.merged(script: ScriptVocabulary.terms(in: script, language: route.language), myWords: myWords)
         // The system holds only a few languages at a time: take a place for this one first.
         await SpeechLocaleReservation.reserve(route.locale)
-        switch route.engine {
-        case .transcriber:
-            let transcriber = SpeechTranscriber(locale: route.locale, transcriptionOptions: [], reportingOptions: [], attributeOptions: [.audioTimeRange])
-            try await install(transcriber, progress: progress)
-            progress?(.transcribing(0))
-            let length = try Self.length(of: audio)
-            let heard = words(of: transcriber.results, language: route.language, length: length, progress: progress) { $0.text }
-            // Dictation times the same words closer to the voice (`DictationTiming`), in the same pass over the take.
-            guard let dictation = await dictationForTiming(route) else {
+        guard route.engine == .transcriber else {
+            return try await dictate(audio, route: route, terms: terms, progress: progress)
+        }
+        return try await SecondListen.words(whenNothingIsHeard: true) {
+            try await transcribe(audio, route: route, terms: terms, progress: progress)
+        } second: {
+            // Never a download for it: it's there for a take the recognizer couldn't hear, most often without a connection.
+            guard let locale = await DictationTranscriber.supportedLocale(equivalentTo: route.locale),
+                  route.language?.accepts(locale) ?? true else { return [] }
+            let dictation = SpeechRoute(engine: .dictation, locale: locale, language: route.language)
+            return try await dictate(audio, route: dictation, terms: terms, mayDownload: false, progress: progress)
+        }
+    }
+
+    private static func transcribe(
+        _ audio: URL, route: SpeechRoute, terms: [String], progress: (@Sendable (CaptionProgress) -> Void)?
+    ) async throws -> [TimedWord] {
+        func recognizer() -> SpeechTranscriber {
+            SpeechTranscriber(locale: route.locale, transcriptionOptions: [], reportingOptions: [], attributeOptions: [.audioTimeRange])
+        }
+        let transcriber = recognizer()
+        try await install(transcriber, language: route.language, progress: progress)
+        progress?(.transcribing(0))
+        let length = try Self.length(of: audio)
+        // A recognizer that was refused can't be used again: each try has its own.
+        func alone() async throws -> [TimedWord] {
+            try await RecognizerLimit.waitingForRoom {
+                let transcriber = recognizer()
+                let heard = words(of: transcriber.results, language: route.language, length: length, progress: progress) { $0.text }
                 return try await analyze(audio, with: [transcriber], terms: terms, collecting: [heard])[0]
             }
+        }
+        // Dictation times the same words closer to the voice (`DictationTiming`), in the same pass over the take.
+        guard let dictation = await dictationForTiming(route) else { return try await alone() }
+        return try await SecondListen.words(whenNothingIsHeard: false) {
+            let heard = words(of: transcriber.results, language: route.language, length: length, progress: progress) { $0.text }
             let timed = words(of: dictation.results, language: route.language, length: length, progress: nil) { $0.text }
             let both = try await analyze(audio, with: [transcriber, dictation], terms: terms, collecting: [heard, timed])
             return DictationTiming.retimed(both[0], by: both[1])
-        case .dictation:
-            let dictation = DictationTranscriber(
-                locale: route.locale, contentHints: [], transcriptionOptions: [], reportingOptions: [],
-                attributeOptions: [.audioTimeRange]
+        } second: {
+            // The dictation only lends its times: one that can't run here, or has no room beside another part of Cue that listens,
+            // never costs the captions.
+            try await alone()
+        }
+    }
+
+    private static func dictate(
+        _ audio: URL, route: SpeechRoute, terms: [String], mayDownload: Bool = true, progress: (@Sendable (CaptionProgress) -> Void)?
+    ) async throws -> [TimedWord] {
+        func recognizer() -> DictationTranscriber {
+            DictationTranscriber(
+                locale: route.locale, contentHints: [], transcriptionOptions: [], reportingOptions: [], attributeOptions: [.audioTimeRange]
             )
-            try await install(dictation, progress: progress)
-            progress?(.transcribing(0))
-            let heard = words(of: dictation.results, language: route.language, length: try Self.length(of: audio), progress: progress) {
-                $0.text
-            }
+        }
+        guard try await install(recognizer(), language: route.language, mayDownload: mayDownload, progress: progress) else { return [] }
+        progress?(.transcribing(0))
+        let length = try Self.length(of: audio)
+        return try await RecognizerLimit.waitingForRoom {
+            let dictation = recognizer()
+            let heard = words(of: dictation.results, language: route.language, length: length, progress: progress) { $0.text }
             return try await analyze(audio, with: [dictation], terms: terms, collecting: [heard])[0]
         }
     }
@@ -149,21 +186,19 @@ nonisolated enum CaptionTranscriber {
         }
     }
 
-    /// Downloads `module`'s model when this iPhone doesn't have it yet, reporting the system's progress.
-    private static func install(_ module: any SpeechModule, progress: (@Sendable (CaptionProgress) -> Void)?) async throws {
-        if let request = try await AssetInventory.assetInstallationRequest(supporting: [module]) {
-            progress?(.downloading(nil))
-            let watcher = Task {
-                // The system's download reports its own progress; read it while it runs.
-                while !Task.isCancelled {
-                    progress?(.downloading(request.progress.fractionCompleted))
-                    try? await Task.sleep(for: .milliseconds(300))
-                }
-            }
-            defer { watcher.cancel() }
-            try await request.downloadAndInstall()
+    /// Puts `module`'s model on this iPhone when it doesn't have it yet, reporting the system's progress; whether it's there. A
+    /// download that fails says the language has to be downloaded, which the creator can do something about.
+    @discardableResult
+    private static func install(
+        _ module: any SpeechModule, language: CueLanguage?, mayDownload: Bool = true, progress: (@Sendable (CaptionProgress) -> Void)?
+    ) async throws -> Bool {
+        do {
+            return try await SpeechModelInstaller.install(module, mayDownload: mayDownload, progress: progress)
+        } catch {
+            try Task.checkCancellation()
+            if error is CancellationError { throw error }
+            throw SpeechUnavailableReason.needsDownload(language)
         }
-        try Task.checkCancellation()
     }
 
     private static func length(of audio: URL) throws -> TimeInterval {

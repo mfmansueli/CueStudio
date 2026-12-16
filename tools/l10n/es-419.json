@@ -1117,6 +1117,10 @@
         "es": "Cue no ha encontrado palabras en esa imagen. Puedes pegar el comentario.",
         "es-419": "Cue no encontró palabras en esa imagen. Puedes pegar el comentario."
       },
+      "Cue couldn’t tell the language of one of your clips, so it has no captions. You can write its lines yourself.": {
+        "es": "Cue no ha podido reconocer el idioma de uno de tus clips, así que no tiene subtítulos. Puedes escribir tú sus líneas.",
+        "es-419": "Cue no pudo reconocer el idioma de uno de tus clips, así que no tiene subtítulos. Puedes escribir tú sus líneas."
+      },
       "Cue couldn’t tell which language to listen in. You can type your idea instead.": {
         "es": "Cue no ha podido saber en qué idioma escuchar. Puedes escribir tu idea.",
         "es-419": "Cue no pudo saber en qué idioma escuchar. Puedes escribir tu idea."

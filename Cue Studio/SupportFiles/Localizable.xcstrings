@@ -52640,6 +52640,143 @@
         }
       }
     },
+    "Cue couldn’t tell the language of one of your clips, so it has no captions. You can write its lines yourself." : {
+      "comment" : "Captions panel, after captions were made for a video of several clips: one clip is in a language Cue didn't recognize, so it got no caption lines",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يتمكن Cue من معرفة لغة أحد مقاطعك، لذا لا توجد له تسميات توضيحية. يمكنك كتابة سطوره بنفسك."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue kunne ikke genkende sproget i et af dine klip, så det har ingen undertekster. Du kan selv skrive linjerne."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue konnte die Sprache eines deiner Clips nicht erkennen, daher hat er keine Untertitel. Du kannst die Zeilen selbst schreiben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue no ha podido reconocer el idioma de uno de tus clips, así que no tiene subtítulos. Puedes escribir tú sus líneas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue no pudo reconocer el idioma de uno de tus clips, así que no tiene subtítulos. Puedes escribir tú sus líneas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue n’a pas pu reconnaître la langue de l’un de vos clips : il n’a donc pas de sous-titres. Vous pouvez écrire ses lignes vous-même."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue n’a pas pu reconnaître la langue de l’un de vos clips : il n’a donc pas de sous-titres. Vous pouvez écrire ses lignes vous-même."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue आपकी एक क्लिप की भाषा नहीं पहचान सका, इसलिए उसमें कैप्शन नहीं हैं। उसकी लाइनें आप खुद लिख सकते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue tidak bisa mengenali bahasa salah satu klipmu, jadi klip itu tidak punya teks. Kamu bisa menulis barisnya sendiri."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue non ha riconosciuto la lingua di una delle tue clip, quindi non ha sottotitoli. Puoi scrivere le righe tu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クリップの1つで話されている言語を判別できなかったため、そのクリップには字幕がありません。行は自分で入力できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "클립 하나의 언어를 알아내지 못해 그 클립에는 자막이 없어요. 줄은 직접 입력할 수 있어요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue kunne ikke gjenkjenne språket i et av klippene dine, så det har ingen undertekster. Du kan skrive linjene selv."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue kon de taal van een van je clips niet herkennen, dus die heeft geen ondertitels. Je kunt de regels zelf schrijven."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Cue não conseguiu identificar o idioma de um dos seus clipes, então ele ficou sem legendas. Você pode escrever as linhas."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Cue não conseguiu identificar o idioma de um dos seus clipes, por isso este ficou sem legendas. Pode escrever as linhas."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue kunde inte känna igen språket i ett av dina klipp, så det har inga undertexter. Du kan skriva raderna själv."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue ระบุภาษาของคลิปหนึ่งของคุณไม่ได้ คลิปนั้นจึงไม่มีคำบรรยาย คุณเขียนบรรทัดเองได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue kliplerinden birinin dilini tanıyamadı, bu yüzden o klibin altyazısı yok. Satırlarını kendin yazabilirsin."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue không nhận ra ngôn ngữ của một clip của bạn nên clip đó không có phụ đề. Bạn có thể tự viết các dòng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue 无法识别你其中一个片段的语言，因此该片段没有字幕。你可以自己写。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue 無法辨識你其中一個片段的語言，因此該片段沒有字幕。你可以自己寫。"
+          }
+        }
+      }
+    },
     "Cue cuts you out and puts this behind you" : {
       "comment" : "Quick edit › photo or video panel: what the Behind you switch does",
       "localizations" : {
@@ -73539,6 +73676,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "父親節"
+          }
+        }
+      }
+    },
+    "Files" : {
+      "comment" : "The timeline's + menu in the editor: a video from Apple's Files app (the app's own name in each language)",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الملفات"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arkiver"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichiers"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichiers"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ाइलें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestanden"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivos"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ficheiros"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filer"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไฟล์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosyalar"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檔案"
           }
         }
       }

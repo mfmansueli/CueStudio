@@ -17,9 +17,7 @@ nonisolated enum AudioCeiling {
         let file = try AVAudioFile(forReading: url)
         guard let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: 16_384) else { return 0 }
         var peak: Float = 0
-        while file.framePosition < file.length {
-            try file.read(into: buffer)
-            guard buffer.frameLength > 0 else { break }
+        while try file.readNext(into: buffer) {
             peak = max(peak, self.peak(of: buffer))
         }
         return peak
@@ -70,11 +68,10 @@ nonisolated enum AudioCeiling {
         let output = try AVAudioFile(forWriting: outputURL, settings: format.settings, commonFormat: format.commonFormat, interleaved: format.isInterleaved)
         do {
             guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 16_384) else { throw AudioEnhancer.RenderError.noBuffer }
-            while input.framePosition < input.length {
+            while try input.readNext(into: buffer) {
                 // A cancelled export stops here; the half-made copy goes.
                 try Task.checkCancellation()
-                try input.read(into: buffer)
-                guard buffer.frameLength > 0, let channels = buffer.floatChannelData else { break }
+                guard let channels = buffer.floatChannelData else { break }
                 let layout = layout(of: buffer)
                 for channel in 0..<layout.pointers {
                     for index in 0..<layout.samples { channels[channel][index] *= gain }

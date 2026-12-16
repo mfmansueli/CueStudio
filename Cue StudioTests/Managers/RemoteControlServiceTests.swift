@@ -64,6 +64,23 @@ struct RemoteControlServiceTests {
         #expect(received == [.togglePlay, .faster])
     }
 
+    /// A recorder opened over another one's editor speaks for both: the one under it told again sends what the attached one does.
+    @Test func onlyTheAttachedPrompterIsToldAgain() {
+        let (remote, transport) = makeService()
+        remote.startHosting()
+        transport.emit(.connected(deviceName: "iPad"))
+        var recording = RemoteStatus.idle
+        recording.isRecording = true
+        remote.publishCurrent()
+        #expect(transport.sentStatuses == [.idle], "nothing attached yet: only what the connection itself sent")
+        remote.attach(onCommand: { _ in }, status: { recording })
+        remote.publishCurrent()
+        #expect(transport.sentStatuses.suffix(2) == [recording, recording])
+        remote.detach()
+        remote.publishCurrent()
+        #expect(transport.sentStatuses.last == .idle)
+    }
+
     @Test func statusIsSentOnlyWhileConnected() {
         let (remote, transport) = makeService()
         remote.startHosting()

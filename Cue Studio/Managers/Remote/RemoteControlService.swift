@@ -85,6 +85,12 @@ final class RemoteControlService {
         publish(.idle)
     }
 
+    /// What the attached prompter is doing, told again. A recorder with another one open over its editor never speaks for it.
+    func publishCurrent() {
+        guard let statusProvider else { return }
+        publish(statusProvider())
+    }
+
     /// Tells the remote what the teleprompter is doing.
     func publish(_ status: RemoteStatus) {
         guard role == .teleprompter, isConnected else { return }

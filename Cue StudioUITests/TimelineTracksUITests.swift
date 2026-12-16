@@ -80,6 +80,85 @@ final class TimelineTracksUITests: XCTestCase {
         XCTAssertTrue(app.buttons["edit.toolbar.editCaption"].exists(within: 5))
     }
 
+    /// The "+" over the end of the video track is there from the first second to the last (owner, 16/12/2026): held at the right edge
+    /// while the video goes on, after the last clip once the playhead is at the end; a tap opens its menu (Camera, Photos, Files), and a
+    /// drag that starts on it still scrubs.
+    func testTheAddButtonIsInReachFromAnyMoment() {
+        let app = EditorApp.open(demo: true)
+        let timeline = timeline(of: app)
+        let add = app.descendants(matching: .any)["edit.timeline.add"]
+        XCTAssertTrue(add.exists(within: 5), "No + at the start")
+        XCTAssertGreaterThan(add.frame.midX, timeline.frame.maxX - 60)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "timeline-add-start"
+        shot.lifetime = .keepAlways
+        self.add(shot)
+        let time = app.staticTexts["edit.timeLabel"]
+        let before = time.value as? String
+        let held = add.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        held.press(forDuration: 0.05, thenDragTo: held.withOffset(CGVector(dx: -150, dy: 0)), withVelocity: 400, thenHoldForDuration: 0.1)
+        XCTAssertTrue(waits { time.value as? String != before }, "A drag from the + didn't scrub")
+        XCTAssertFalse(app.buttons["edit.timeline.add.photos"].exists, "A drag from the + opened its menu")
+        XCTAssertGreaterThan(add.frame.midX, timeline.frame.maxX - 60, "The + went with the clips")
+        add.tap()
+        let photos = app.buttons["edit.timeline.add.photos"]
+        XCTAssertTrue(photos.exists(within: 5), "The + didn't open its menu")
+        for id in ["camera", "files"] { XCTAssertTrue(app.buttons["edit.timeline.add.\(id)"].exists, id) }
+        EditorApp.capture(app, "timeline-add-menu")
+        photos.tap()
+        XCTAssertTrue(app.buttons["edit.mediaMode.sequence"].exists(within: 5), "Photos didn't open the gallery")
+        XCTAssertTrue(app.buttons["edit.mediaMode.sequence"].isSelected, "The gallery didn't open on In sequence")
+        XCTAssertTrue(app.segmentedControls["edit.mediaSource"].buttons["Photos"].isSelected, "The gallery didn't open on Photos")
+    }
+
+    /// "+" › Camera (owner, 16/12/2026): Cue's own recorder over the editor; ✕ comes back with nothing changed, and a recorded part goes
+    /// in at the playhead and is in Takes too.
+    func testAMissingPartIsRecordedFromTheTimelineAndGoesIn() {
+        #if targetEnvironment(simulator)
+        let camera = ["-uiTestDemoCamera"]
+        #else
+        // On an iPhone (device-ui) the part is recorded for real.
+        let camera: [String] = []
+        #endif
+        let app = EditorApp.open(demo: true, arguments: camera)
+        let add = app.descendants(matching: .any)["edit.timeline.add"]
+        XCTAssertTrue(add.exists(within: 5))
+        add.tap()
+        app.buttons["edit.timeline.add.camera"].tap()
+        let record = app.buttons["prompter.recordButton"]
+        XCTAssertTrue(record.exists(within: 10), "Camera didn't open the recorder")
+        XCTAssertTrue(app.descendants(matching: .any)["prompter.forEditTitle"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["prompter.mode"].exists, "Studio records nothing: not offered here")
+        EditorApp.capture(app, "recorder-for-edit")
+        app.buttons["prompter.closeButton"].tap()
+        XCTAssertTrue(record.isGone(within: 5), "✕ didn't come back to the editor")
+        XCTAssertTrue(add.exists(within: 5))
+        add.tap()
+        app.buttons["edit.timeline.add.camera"].tap()
+        XCTAssertTrue(record.exists(within: 10))
+        record.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["prompter.recordingBadge"].exists(within: 12), "The take didn't start")
+        Thread.sleep(forTimeInterval: 2)
+        record.tap()
+        XCTAssertFalse(app.buttons["prompter.stopAnywayButton"].exists, "A part of a video was asked for the network's length")
+        XCTAssertTrue(record.isGone(within: 10), "Stop didn't come back to the editor")
+        // The demo has music after the playhead: the toast offers to move it along.
+        XCTAssertTrue(EditorApp.toastSays(app, "Clip 1 added", timeout: 10), "The part never went in")
+        XCTAssertFalse(app.buttons["review.editButton"].isHittable, "A review opened")
+        EditorApp.capture(app, "recorded-part-in")
+        // It plays: the recorder gave the sound and the player back.
+        let time = app.staticTexts["edit.timeLabel"]
+        let before = time.value as? String
+        app.buttons["edit.playButton"].tap()
+        XCTAssertTrue(waits { time.value as? String != before }, "The edit doesn't play after recording")
+        EditorApp.capture(app, "recorded-part-plays")
+        #if !targetEnvironment(simulator)
+        // The microphone's dot goes out: nothing of the recorder keeps listening behind the editor.
+        Thread.sleep(forTimeInterval: 8)
+        EditorApp.capture(app, "recorded-part-later")
+        #endif
+    }
+
     /// Every track has its own bar (owner, 28/10/2026): Photos and videos, the first under the video, comes chosen with the ways
     /// to add a photo or video, and Window opens the gallery on its card.
     func testTheMediaTrackOpensItsBarAndAWayOpensTheGalleryOnIt() {

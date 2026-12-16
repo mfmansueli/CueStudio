@@ -120,6 +120,24 @@ struct QuickEditTranslationTests {
         #expect(viewModel.captions.translation(.german) == nil)
     }
 
+    /// Undone and asked for again: another request, translated again.
+    @Test func theSameLanguageIsTranslatedAgainAfterUndo() async throws {
+        let scenario = await makeScenario()
+        let viewModel = scenario.viewModel
+        await viewModel.captions.pickCaptionTranslation(.spanish)
+        let first = try #require(viewModel.captions.translationRequest)
+        await viewModel.captions.performTranslation(first, with: FakeTranslationSession())
+        #expect(viewModel.edit.captionDisplay == .translation(.spanish))
+        viewModel.undo()
+        #expect(viewModel.captions.translation(.spanish) == nil)
+        await viewModel.captions.pickCaptionTranslation(.spanish)
+        let second = try #require(viewModel.captions.translationRequest)
+        #expect(second != first)
+        await viewModel.captions.performTranslation(second, with: FakeTranslationSession())
+        #expect(viewModel.captions.translation(.spanish) != nil)
+        #expect(viewModel.captions.translationState == .idle)
+    }
+
     @Test func changingTheOriginalMarksTheTranslationOutdated() async throws {
         let scenario = await makeScenario()
         let viewModel = scenario.viewModel

@@ -61,6 +61,40 @@ struct CaptionTimelineMappingTests {
         #expect(instances == edit.editedCaptions)
     }
 
+    /// The recognizer gave the last word of a line 0.11 s past the first of the next: both lines were drawn, one over the other
+    /// (a creator, 16/12/2026).
+    @Test func aLineLeavesAsTheNextOneComesIn() {
+        var edit = TakeEdit(sourceDuration: 20, aspect: .portrait)
+        edit.captions = [
+            CaptionCue(words: [CaptionWord(text: "Aí", start: 13.6, end: 14), CaptionWord(text: "bom", start: 14, end: 14.61)]),
+            CaptionCue(words: [CaptionWord(text: "ela", start: 14.5, end: 14.7), CaptionWord(text: "diz", start: 14.7, end: 15)]),
+        ]
+        let shown = edit.editedCaptions
+        #expect(shown.map(\.span) == [TimeSpan(start: 13.6, end: 14.5), TimeSpan(start: 14.5, end: 15)])
+        #expect(shown[0].words.last?.end == 14.5)
+        #expect(shown.allSatisfy { $0.hasWordTiming })
+        // What was heard stays as it was heard.
+        #expect(edit.captions[0].end == 14.61)
+    }
+
+    @Test func linesThatStartTogetherShareTheTimeAndNoneIsLost() {
+        var edit = TakeEdit(sourceDuration: 20, aspect: .portrait)
+        edit.captions = [
+            CaptionCue(text: "long", start: 1, end: 4), CaptionCue(text: "inside", start: 1.02, end: 1.1), CaptionCue(text: "after", start: 1.3, end: 3),
+        ]
+        let shown = edit.editedCaptions
+        #expect(shown.map(\.text) == ["long", "inside", "after"])
+        for (line, next) in zip(shown, shown.dropFirst()) { #expect(line.end <= next.start) }
+        #expect(shown.allSatisfy { $0.end - $0.start >= CaptionCue.minimumDuration - 0.000_1 })
+    }
+
+    @Test func linesComeOneAtATimeAtAnySpeed() {
+        var edit = TakeEdit(sourceDuration: 20, aspect: .portrait)
+        edit.captions = [CaptionCue(text: "one", start: 1, end: 2.1), CaptionCue(text: "two", start: 2, end: 3)]
+        edit.timeline.setSpeed(2, forSegmentAt: 0)
+        #expect(edit.editedCaptions.map(\.span) == [TimeSpan(start: 0.5, end: 1), TimeSpan(start: 1, end: 1.5)])
+    }
+
     @Test func anotherTakeNeverUsesTheMainTakesCaptions() {
         var edit = TakeEdit(sourceDuration: 4, aspect: .portrait)
         let source = UUID()

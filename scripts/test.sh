@@ -111,8 +111,10 @@ case "$mode" in
         require_unlocked
         # The suites skip themselves unless their flag is on (TEST_RUNNER_ reaches the tests without the prefix).
         case "${ids[0]}" in
-            VoiceFollowingSpeechTests* | VoiceFollowingLatencyTests* | CaptionSpeechTests* | SpokenLanguageDeviceTests* | EditByTextDeviceTests* | \
+            VoiceFollowingSpeechTests* | VoiceFollowingLatencyTests* | CaptionSpeechTests* | SpokenLanguageDeviceTests* | CaptionLanguageDeviceTests* | CaptionRegionDeviceTests* | SpeechModelDownloadDeviceTests* | RecognizersAtOnceDeviceTests* | EditByTextDeviceTests* | \
             SpeechResultsDeviceTests*) export TEST_RUNNER_CUE_SPEECH_E2E=1 ;;
+            SpokenLanguageScoresDeviceTests*) export TEST_RUNNER_CUE_SPOKEN_SCORES=1 ;;
+            SpontaneousSpeechDeviceTests*) export TEST_RUNNER_CUE_SPONTANEOUS=1 ;;
             LanguageModelDeviceTests* | ScriptGenerationFlowDeviceTests* | VoicePersonaDeviceTests* | PromptBudgetDeviceTests* | WritingImportDeviceTests* | PlatformLengthDeviceTests* | LengthVariantsDeviceTests* | ScriptToolsDeviceTests* | IdeaRelevanceDeviceTests* | IdeaSuggestionsDeviceTests* | IdeaLanguageDeviceTests* | CreatorDayDeviceTests* | InspirationDeviceTests* | ScriptQualityDeviceTests* | CreatorInputsDeviceTests*)
                 export TEST_RUNNER_CUE_AI_E2E=1 ;;
             QuickEditPreviewLatencyTests*) export TEST_RUNNER_CUE_PREVIEW_LATENCY=1 ;;

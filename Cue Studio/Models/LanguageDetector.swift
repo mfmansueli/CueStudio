@@ -68,6 +68,14 @@ nonisolated enum LanguageDetector {
         dominantLanguage(in: text, preferring: preferred).flatMap(CueLanguage.matching(language:))
     }
 
+    /// Whether Natural Language reads `text` as English, at least this sure: a recognizer that writes another language in Latin letters
+    /// (Hindi's) gives no better sign that it heard English.
+    static func isEnglish(_ text: String, certainty: Double) -> Bool {
+        let recognizer = NLLanguageRecognizer()
+        recognizer.processString(text)
+        return recognizer.languageHypotheses(withMaximum: 1)[.english] ?? 0 >= certainty
+    }
+
     /// The language of a text read at once from its first 600 characters, for what only needs the language roughly and asks often: how long a
     /// script runs at its language's pace (`ReadTime.pace(for:)`), in every row of the list. Nil for a text too short to tell by (three words).
     static func quickLanguage(in text: String) -> CueLanguage? {

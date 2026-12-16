@@ -19,4 +19,6 @@ struct PrompterLaunch: Identifiable, Hashable {
     var isPractice = false
     /// What the review does as it opens: the Takes tab's swipe and peek go straight to Share or Edit.
     var reviewAction: ReviewLaunchAction?
+    /// The take being edited, when the recorder opens over its editor for one more clip (`PrompterViewModel+ForEdit`).
+    var editedTakeID: UUID?
 }

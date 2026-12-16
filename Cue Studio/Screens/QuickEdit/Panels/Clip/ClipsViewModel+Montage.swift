@@ -111,6 +111,24 @@ extension ClipsViewModel {
         }
     }
 
+    /// A video picked in Files, copied into the edit's media; nil when it can't be (said) or Cancel stopped it.
+    func importVideoFile(at url: URL) async -> ImportedMedia? {
+        guard isReady, !isImportingMedia else { return nil }
+        isImportingMedia = true
+        defer { isImportingMedia = false }
+        do {
+            let video = try await session.importVideo(from: url)
+            importedFiles.insert(video.fileName)
+            return video
+        } catch is CancellationError {
+            return nil
+        } catch {
+            noteFailure(error, "importVideoFile")
+            toast.show(EditorErrorMessage.text(for: error, otherwise: String(localized: "Can't add this file")), kind: .problem)
+            return nil
+        }
+    }
+
     /// Adds a video from Photos at the playhead (`addSource`), from the part picked (`pick`).
     func addClip(_ pick: MediaPick) {
         guard isReady, !isClosed else { return }

@@ -11,6 +11,7 @@ import UIKit
 ///   the preview), and its value says the clip and the playhead; double-tapped it picks the clip at the playhead; its actions jump between cuts,
 ///   pick that clip or the nearest cut's transition, and zoom.
 /// - **▾** (All tracks), while the tracks can come out: selected while every track is out.
+/// - **+** (Add photo or video), the square over the end of the video track (`TimelineAddView`).
 /// - **Every bar** on the tracks shown (`TimelineBar`), off screen ones too, as a list's rows are: "Music, Quiet Hours, 00:04.0 to 00:21.0". Each
 ///   is where it is drawn (held inside the tracks' strip when it is scrolled away, so VoiceOver's outline stays on the timeline), double-tapped
 ///   it is picked as a tap picks it (its tools, Volume, Replace, Delete…, take the toolbar), and its actions move it as a finger drags it
@@ -31,6 +32,10 @@ extension TimelineScrollingView {
             if let chooser = geometry.chooser {
                 parts.append(chooserPart(chooser))
                 kept.insert("chooser")
+            }
+            if addReach?.intersects(bounds) == true {
+                parts.append(addPart())
+                kept.insert("add")
             }
             let bars = accessibilityBars ?? geometry.bars
             accessibilityBars = bars
@@ -100,6 +105,23 @@ extension TimelineScrollingView {
             // The bars of the tracks that came out (or went) are new: VoiceOver stays on ▾.
             UIAccessibility.post(notification: .layoutChanged, argument: part)
             return true
+        }
+        return part
+    }
+
+    /// "+": its menu (Camera, Photos, Files, Your takes).
+    private func addPart() -> TimelineAccessibilityElement {
+        let part = part("add")
+        part.accessibilityIdentifier = "edit.timeline.add"
+        part.accessibilityLabel = String(localized: "Add photo or video")
+        part.accessibilityTraits = .button
+        part.frameInTimeline = { [weak self] in
+            guard let self, let reach = self.addReach else { return .zero }
+            return self.withReach(reach.intersection(self.bounds))
+        }
+        part.onActivate = { [weak self] in
+            self?.openAddMenu()
+            return self != nil
         }
         return part
     }

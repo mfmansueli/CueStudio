@@ -33,6 +33,7 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
     private let scrollView = UIScrollView()
     private let content = TimelineContentView()
     private let gutter = TimelineLaneGutterView()
+    private let add = TimelineAddView()
     private let playhead = UIView()
     private let bubble = PaddedLabel()
     /// Over the bottom edge while tracks are hidden under it.
@@ -78,7 +79,9 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
     /// A tap with every track out was handed to the editor, the tracks held out: if it put them away they go on the spring.
     private var awaitsTapResult = false
     /// The handle being dragged, the time it froze the playhead at, and the content's shift.
-    private var handle: (target: TimelineGeometry.HandleTarget, time: TimeInterval, compensation: TimeInterval)?
+    private var handle: (target: TimelineGeometry.HandleTarget, time: TimeInterval, compensation: TimeInterval)? {
+        didSet { add.isAside = handle != nil }
+    }
     private var touchDown: CGPoint?
     private var pinchStart: (zoom: CGFloat, time: TimeInterval)?
     private var zoom: CGFloat = 1
@@ -109,6 +112,7 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
         addSubview(backdrop)
         addSubview(scrollView)
         addSubview(gutter)
+        addSubview(add)
         backdrop.clipsToBounds = true
         gutter.clipsToBounds = true
 
@@ -306,7 +310,9 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
         gutter.show(geometry, change: change)
         sizeContent()
         content.show(geometry, sources: sources, change: change)
+        let addX = add.place?.minX
         setOffset(for: displayedTime)
+        if !change.shifts.isEmpty, let addX { add.slide(from: addX) }
         setNeedsLayout()
     }
 
@@ -352,7 +358,7 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
         let y = scrollView.contentOffset.y
         let top = geometry?.tracksTop ?? 0
         let below = CGRect(x: 0, y: top, width: bounds.width, height: max(0, bounds.height - top))
-        for view in [backdrop, gutter] as [UIView] {
+        for view in [backdrop, gutter, add] as [UIView] {
             if view.frame != below { view.frame = below }
             if view.bounds.origin.y != top + y { view.bounds.origin.y = top + y }
         }
@@ -360,6 +366,7 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
         // Under a finger the editor gives the timeline its height a moment after the tracks move: nothing is hidden for long.
         fade.isHidden = isRevealing || lastTrackEnd <= y + bounds.height + 0.5
         content.scrolled(to: CGRect(origin: scrollView.contentOffset, size: bounds.size))
+        add.place = geometry?.addFrame(atOffsetX: scrollView.contentOffset.x, viewportWidth: bounds.width)
     }
 
     /// The track to keep in sight: the picked item's, else the first whose tools are open.
@@ -549,6 +556,7 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
 
     func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
         stopTrackScroll()
+        add.press(false)
         isScrubbing = true
         hasScrubbed = false
         dragStartX = scrollView.contentOffset.x
@@ -621,6 +629,21 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
         return true
     }
 
+    /// The "+" as it shows, where a finger reaches it.
+    var addReach: CGRect? {
+        guard let place = add.place, !add.isAside else { return nil }
+        return place.offsetBy(dx: 0, dy: -scrollView.contentOffset.y).insetBy(dx: -6, dy: -6)
+    }
+
+    /// "+": Camera, Photos, Files, Your takes.
+    func openAddMenu() {
+        add.openMenu(actions.addSources()) { [weak self] source in self?.actions.addClip(source) }
+    }
+
+    private func isOnAdd(_ onScreen: CGPoint) -> Bool {
+        addReach?.contains(onScreen) == true && !isOverRuler(onScreen)
+    }
+
     /// The point is on the ruler while tracks are scrolled under it: what is under the ruler can't be reached there.
     private func isOverRuler(_ onScreen: CGPoint) -> Bool {
         scrollView.contentOffset.y > 0.5 && onScreen.y < (geometry?.tracksTop ?? 0)
@@ -639,11 +662,12 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
         if gestureRecognizer === press {
             let onScreen = gestureRecognizer.location(in: self)
             guard let geometry, !isOverRuler(onScreen) else { return false }
-            return geometry.chooserHit(atViewportX: onScreen.x, y: gestureRecognizer.location(in: content).y)
+            return isOnAdd(onScreen) || geometry.chooserHit(atViewportX: onScreen.x, y: gestureRecognizer.location(in: content).y)
         }
         if gestureRecognizer is UILongPressGestureRecognizer, gestureRecognizer.view === scrollView {
             // A hold begins only on a clip (Reorder): anywhere else a finger that rests before moving still scrubs.
-            guard let geometry, !isOverRuler(gestureRecognizer.location(in: self)) else { return false }
+            let onScreen = gestureRecognizer.location(in: self)
+            guard let geometry, !isOverRuler(onScreen), !isOnAdd(onScreen) else { return false }
             let point = gestureRecognizer.location(in: content)
             guard geometry.handle(at: point) == nil, case .clip? = geometry.hit(at: point) else { return false }
             return true
@@ -651,7 +675,7 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
         guard let pan = gestureRecognizer as? UIPanGestureRecognizer else { return super.gestureRecognizerShouldBegin(gestureRecognizer) }
         if pan.view === scrollView, pan !== scrollView.panGestureRecognizer {
             // A handle's pan only starts on a handle, or on the picked item's body (to move it).
-            guard let point = touchDown, let geometry, touchDownOnScreen.map(isOverRuler(_:)) != true else { return false }
+            guard let point = touchDown, let geometry, touchDownOnScreen.map({ isOverRuler($0) || isOnAdd($0) }) != true else { return false }
             return geometry.dragTarget(at: point) != nil
         }
         if pan === wheelScrub {
@@ -673,6 +697,11 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
         guard let geometry else { return }
         let point = recognizer.location(in: content)
         let onScreen = recognizer.location(in: self)
+        // Over whatever scrolls under it, a handle too.
+        if isOnAdd(onScreen) {
+            openAddMenu()
+            return
+        }
         guard !isOverRuler(onScreen) else {
             actions.tap(nil)
             return
@@ -710,9 +739,12 @@ final class TimelineScrollingView: UIView, UIScrollViewDelegate, UIGestureRecogn
 
     @objc private func pressed(_ recognizer: UILongPressGestureRecognizer) {
         switch recognizer.state {
-        case .began: gutter.press(true)
+        case .began:
+            if isOnAdd(recognizer.location(in: self)) { add.press(true) } else { gutter.press(true) }
         case .changed: break
-        default: gutter.press(false)
+        default:
+            gutter.press(false)
+            add.press(false)
         }
     }
 

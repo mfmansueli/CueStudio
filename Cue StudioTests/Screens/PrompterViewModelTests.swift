@@ -223,6 +223,7 @@ struct PrompterViewModelTests {
         scenario.preferences.camera.countdown = .three
         scenario.viewModel.remote.startHosting()
         scenario.remote.emit(.connected(deviceName: "iPad"))
+        scenario.viewModel.attachDevices()
         await scenario.viewModel.recordButtonTapped()
         await Wait.until { scenario.remote.sentStatuses.last?.isCountingDown == true }
         #expect(scenario.remote.sentStatuses.last?.isCountingDown == true)

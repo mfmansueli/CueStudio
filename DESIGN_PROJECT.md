@@ -1209,7 +1209,7 @@ câmera, fecha a câmera (nunca outra take por cima do Profile).
 qual aquela gravação foi feita; dono, 09/11/2026); uma take sem roteiro (freestyle, importada) é um vídeo sozinho. Um roteiro gravado para Reels e de
 novo para Shorts são dois cartões com o mesmo título e pés diferentes ("● REELS · 0:58", "● SHORTS · 0:41"), sem selo de versão. ★, estágio, "TAKE i
 OF n", Pick best, UP NEXT, os fatos das notificações, a primeira estrela, a primeira viagem e a última take do gravador contam por vídeo. A rede onde o
-vídeo foi postado (`ShareRecord.platforms`) nunca muda filtro nem agrupamento. Título com **Import video** à esquerda (ícone em `Palette.ink`, como os outros botões de barra, dono 30/10/2026) e List | Grid à
+vídeo foi postado (`ShareRecord.platforms`) nunca muda filtro nem agrupamento. Título com **Import** à esquerda (a palavra, sem ícone: a seta para a bandeja era lida como "salvar", dono 16/12/2026; em `Palette.ink`, como os outros botões de barra; o VoiceOver diz "Import video") e List | Grid à
 direita; sob o título, nenhuma contagem (dono, 30/10/2026); **trilha de status** (`TakePipelineCard`: quatro nós de 28 pt, TO PICK cinza, IN EDIT ciano, READY verde com
 anel que pulsa a cada 2 s, ✦ SHARED lilás; tocar filtra, de novo limpa); **Up next** (`TakeUpNextCard`: pôster 40 × 56, "UP NEXT · POST IT", botão amarelo
 Share/Edit/Pick que abre a take naquele passo; some enquanto a dica da primeira viagem está na tela, que diz o mesmo passo); a trilha e o UP NEXT contam
@@ -1518,6 +1518,19 @@ e o vídeo fica no card. **A seta** no meio da
 borda de baixo do card do vídeo: pílula escura (`Palette.Takes.durationBadge`, a dos selos sobre o vídeo) com uma seta em `ink`, ▾ no editor e ▴
 na tela cheia (logo acima do aviso); tocar nela faz o mesmo que o botão (VoiceOver: "Full screen" / "Exit full screen"). Some com um painel aberto e
 gravando narração; o aviso de trabalho e o de Pouca Energia ficam acima dela.
+
+**"+" sempre à mão** (dono, 16/12/2026, como no Edits do Instagram; `TimelineAddView`): um quadrado branco de 32 pt com "+" preto, por cima da faixa
+do vídeo, parado a 14 pt da borda direita em qualquer momento do vídeo; quando o fim do último clipe aparece, ele fica 14 pt depois dele. Um toque abre o
+menu do sistema (`TimelineAddSource`), e o que vier entra na agulha, em In sequence:
+- **Camera**: o gravador do próprio Cue por cima do editor (`RecorderForEdit`, `PrompterViewModel+ForEdit`), com o roteiro do vídeo no teleprompter e no
+  formato da take editada (quadro, resolução e quadros por segundo, só nesta sessão). Sem Selfie | Studio, rede, recomendação, última take nem aviso de
+  duração curta: é uma parte do vídeo ("Record a take" no meio da barra). ✕ volta sem mudar nada; ao parar, a take fica em Takes e entra no vídeo.
+- **Photos**: a folha de foto ou vídeo em In sequence, aberta em Photos (os cartões trocam a forma).
+- **Files**: o app Arquivos (só vídeos); depois, a escolha da parte, como um vídeo do Photos. Um vídeo no iCloud Drive é baixado antes, com Cancel.
+- **Your takes**, quando há outras: a mesma folha, em Your takes.
+
+Um arraste que começa no "+" arrasta a timeline. Ele sai da frente enquanto um dedo segura uma alça, e com um painel aberto ou gravando narração fica só
+depois do fim do vídeo. VoiceOver: "Add photo or video".
 
 **Uma faixa por vez sob o vídeo** (canvas "Faixas recolhíveis do editor", aprovado pelo dono em 27/10/2026; `TimelineTrackChoice`): com nada
 aberto a timeline mostra a régua, a faixa do vídeo e **a faixa atual** (Texto numa edição nova), e a prévia fica com o resto: no iPhone 17 a timeline
@@ -2875,21 +2888,32 @@ Prévia e exportação passam pelo mesmo compositor (`CueVideoCompositor`), ent�
 
 ## 41. Legendas: o idioma falado (20 de outubro de 2026; pedido do dono)
 
-- **Vídeo sem roteiro, idioma em Auto:** antes de ouvir, as legendas ouvem os primeiros 10 s de fala em até quatro idiomas
-  prováveis (o padrão de antes, os do iPhone, o do app e inglês) e legendam no que o reconhecedor entendeu melhor
-  (`SpokenLanguageIdentifier`, regras em `LOCALIZATION.md` §1, medidas no §5). A linha de estado diz "Finding the language you speak…" / "Descobrindo o
-  idioma que você fala…" (1–3 s num iPhone 15 Pro). Também vale para as legendas feitas na exportação de um vídeo nunca editado.
-- **Com roteiro:** no Auto, o idioma do roteiro, sem espera. Um idioma escolhido no seletor diferente do roteiro é tratado como
-  engano provável: compara os dois, legenda no falado e o seletor passa a mostrar esse. Sem aviso (decisão do dono).
+- **Com roteiro:** no Auto, o idioma do roteiro, sem espera. **Um idioma escolhido à mão sempre vale** (dono, 16/12/2026).
+- **Vídeo sem roteiro, idioma em Auto:** antes de ouvir, as legendas e o Clean up ouvem 10 s de fala em até quatro idiomas
+  prováveis (o padrão de antes, o último escolhido num vídeo, os do iPhone, o do app e inglês) e seguem no que o reconhecedor entendeu
+  (`SpokenLanguageIdentifier`, `SpokenLanguageJudge`; regras em `LOCALIZATION.md` §1, medidas no §5). A linha de estado diz "Finding the language
+  you speak…" / "Descobrindo o idioma que você fala…" (1–3 s num iPhone 15 Pro). Também vale para as legendas feitas na exportação de um vídeo
+  nunca editado.
+- **Na dúvida, pergunta** (dono, 16/12/2026): quando há fala e nenhum idioma provável a entendeu, o painel Auto captions abre a lista de
+  idiomas com "Pick the language spoken in this take to caption it." em cima, sem pop-up; tocar num idioma faz as legendas e o Cue o lembra nos próximos vídeos.
+- **Um clipe que ninguém entendeu** numa montagem fica sem legendas e o painel diz isso (`CaptionState.clipsLeftOut`), sem perder as linhas dos outros.
+- **Uma linha por vez na tela** (16/12/2026): na fala livre o reconhecedor devolve trechos cujos horários se cruzam (em 5 de 50 pessoas falando livremente,
+  por menos de 0,4 s, num iPhone 15 Pro), e as duas linhas saíam uma sobre a outra. Uma linha sai quando a seguinte entra, e as que começam juntas dividem
+  o tempo (`CaptionTimelineMapping.instances`): vale para prévia, exportação, timeline, traduções e edições já salvas; nenhuma linha se perde.
+- **Trocar o idioma com linhas feitas** ouve de novo no idioma escolhido; com linhas corrigidas à mão, pergunta antes de trocá-las.
+- **Nunca por falta de vaga:** o iOS deixa um app ouvir com dois reconhecedores ao mesmo tempo, e as legendas usam dois. O Voice Following para
+  enquanto a revisão de uma take cobre o gravador, e quem for recusado espera a vez (`RecognizerLimit`).
 - **O chip diz o que ouviu:** no Auto, com linhas feitas, o chip de idioma mostra "Auto · Português" (o nome sem a região, para caber ao lado de
   Translate e Style); antes das linhas, só "Auto". Assim legendas ouvidas no idioma errado dizem isso onde se troca (dono, 07/11/2026).
-- **Onde não julga:** idiomas que só o ditado ouve (id, ar, tr, th, vi, nl, sv, da, nb no iPhone; todos num aparelho sem
-  `SpeechTranscriber`, como o iPad Pro A12Z) seguem no idioma de antes.
 - **Como decide:** além da confiança de cada reconhecedor, lê o texto que cada um escreveu. Um reconhecedor escreve o que ouve no
   idioma em que ouve (o do espanhol escreveu inglês numa leitura em inglês), então quem escreveu outro idioma sai da disputa; o do
-  hindi escreve em letras latinas, que não dá para ler, e fica. Um idioma bem entendido e muito à frente dos outros vence mesmo
-  abaixo de 0,85. Os idiomas comparados guardam o lugar entre os cinco que o sistema reserva (`SpeechLocaleReservation`).
-  Medido com vozes de pessoas (FLEURS) num iPhone 15 Pro: 55 de 55 achados nos 11 idiomas que ele julga.
+  hindi escreve em letras latinas, que não dá para ler, e fica. Os idiomas que só o ditado ouve (id, ar, tr, th, vi, nl, sv, da, nb no iPhone)
+  têm cada um o seu limite, e o inglês falado livremente num iPhone em outro idioma tem o dele. Se ninguém entendeu o começo, ouve um trecho do meio.
+  Os idiomas comparados guardam o lugar entre os cinco que o sistema reserva (`SpeechLocaleReservation`). Medido num iPhone 15 Pro com leituras de
+  pessoas e com 165 pessoas falando livremente (`LOCALIZATION.md` §5).
+- **Traduzir as legendas:** enquanto traduz, o painel mostra só a linha de estado com **Stop** (na folha Translate captions também); pedir de novo o
+  mesmo idioma, depois de Undo ou de Stop, traduz de novo (`TranslationTaskRun`: o `translationTask` só roda para uma configuração diferente da última que
+  rodou, mesmo com nenhuma no meio; conferido num iPhone, `CaptionTranslationDeviceUITests`).
 - **Linhas:** palavras com horários redistribuídos (o reconhecedor errou os horários) formam linhas como as medidas, nunca uma palavra
   por linha. Uma linha cheia passa para a seguinte as palavras que se apoiam nela ("um copo | de água"), como os formatos do §49: são as linhas
   que um vídeo nunca editado leva na exportação (`CaptionBuilderTests/aFullLineNeverEndsOnAWordThatLeansOnTheNext`).
@@ -2912,7 +2936,7 @@ Prévia e exportação passam pelo mesmo compositor (`CueVideoCompositor`), ent�
 - **Testes:** `ScriptSpellingTests`, `SoundKeyTests`, `SoundAlignmentTests`, `ScriptNamesTests`, `SettledLastWordTests`, `DictationTimingTests`, `CaptionReplayTests`,
   `SpokenLanguageIdentifierTests`, `SpeechLocaleReservationTests`, `TranscriptTimingCheckTests`,
   `LanguageServiceTests/aTakeWithoutAScriptIsComparedInItsLikelyLanguages`,
-  `QuickEditLanguageTests/aLanguagePickedUnlikeTheScriptsIsCheckedAgainstIt`, `CaptionBuilderTests/wordsSpreadOverTheSpeechMakeWholeLines`;
+  `CaptionBuilderTests/wordsSpreadOverTheSpeechMakeWholeLines`;
   aparelho `SpokenLanguageDeviceTests` e `CaptionSpeechTests`, com a voz do sistema ou de pessoas (`TEST_RUNNER_CUE_SPEECH_VOICE`);
   `CaptionSpeechTests` também grava o que ouviu para o replay (`tools/speech/heard_fixture.py`).
 - **Variantes regionais** (21/11/2026): uma variante escolhida (pt-PT, es-MX, en-GB, fr-CA) é ouvida só nela, nunca na outra do idioma; em Auto, a
@@ -3496,7 +3520,7 @@ máscara do CapCut/InShot (o iMovie tem um "Split Screen" fixo em 50/50).
   Com algo escolhido, arrastar a folha não a fecha, e **Cancel** (ou Back na revisão de vários) pergunta "Discard what you picked?" ·
   "Picked: 3 · nothing is added" · **Discard 3** / **Keep picking** (dono, canvas 2 R11); sem nada escolhido, fecha direto. Tudo entra num passo
   de desfazer, mudo, e o aviso diz "3 added to the split screen from 00:07.0 · muted" com Undo. A última sobreposição usada é
-  a que Your library (da barra Media) abre de novo; o "+" depois dos clipes abre na sequência.
+  a que Your library (da barra Media) abre de novo; o "+" da timeline abre na sequência.
 - **A folha fica parada** (pedido do dono, 25/10: os elementos pulavam ao trocar de modo e Continue ficava fora da folha): título, cartões, a
   explicação (que guarda o espaço da mais longa das quatro) e a nota de onde entra (duas linhas guardadas) nunca mudam de lugar; a origem é o
   controle segmentado do sistema (**Photos · Your library**, e **Your takes** em In sequence, que abre nelas); a galeria ocupa o que sobra e rola

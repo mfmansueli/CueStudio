@@ -245,6 +245,61 @@ struct QuickEditMontageTests {
         #expect(viewModel.edit.editedCaptions.count == 2)
     }
 
+    /// A clip in a language none of the likely ones understood gets no lines, and the creator is told instead of finding out.
+    @Test func aClipInALanguageNobodyUnderstoodIsSaid() async throws {
+        let editor = FakeTakeEditor()
+        editor.duration = 12
+        editor.captionOutcomeOfOthers = .unavailable(.unknownLanguage)
+        let scenario = await makeScenario(editor: editor)
+        let viewModel = scenario.viewModel
+        let original = try writeVideo(of: scenario.other, in: viewModel)
+        defer { try? FileManager.default.removeItem(at: original) }
+        await viewModel.clips.addClip(from: scenario.other)
+        let source = try #require(viewModel.edit.sources.first)
+        defer { EditMediaFiles.remove([source.fileName]) }
+        viewModel.captions.makeCaptions()
+        await viewModel.jobs.finished(.captions)
+        #expect(Set(viewModel.edit.captions.map(\.sourceID)) == [nil])
+        #expect(viewModel.captions.captionState == .clipsLeftOut)
+        #expect(viewModel.captions.captionState.message != nil)
+    }
+
+    /// A video from Files takes its turn after what is being brought in, and its part is asked for only once nothing else is open.
+    @Test func aVideoFromFilesWaitsItsTurnAndNeverTakesAnotherSheetsPlace() async {
+        let viewModel = await makeScenario().viewModel
+        viewModel.session.isImportingMedia = true
+        let adding = Task { await viewModel.addVideoFile(at: URL(filePath: "/clip.mov")) }
+        try? await Task.sleep(for: .milliseconds(300))
+        #expect(viewModel.sheet == nil)
+        viewModel.sheet = .clipOrder
+        viewModel.session.isImportingMedia = false
+        try? await Task.sleep(for: .seconds(1))
+        #expect(viewModel.sheet == .clipOrder)
+        viewModel.sheet = nil
+        await adding.value
+        #expect(viewModel.sheet == .media)
+        guard case .picked(let pick) = viewModel.overlays.mediaSheetOpening else {
+            Issue.record("The video's part isn't what the sheet opens on")
+            return
+        }
+        #expect(pick.imported.fileName == "file.mov")
+    }
+
+    /// The recorder just closed takes a moment to let go of the camera: one opened meanwhile would have it stopped under it.
+    @Test func cameraAskedForAgainWaitsForTheLastOneToLetGo() async {
+        let viewModel = await makeScenario().viewModel
+        viewModel.addClip(from: .camera)
+        viewModel.clips.recorderHoldsCamera = true
+        viewModel.clips.recorder = nil
+        viewModel.addClip(from: .camera)
+        #expect(viewModel.clips.recorder == nil)
+        viewModel.recorderGone()
+        #expect(viewModel.clips.recorder?.editedTakeID == viewModel.take.id)
+        viewModel.clips.recorder = nil
+        viewModel.recorderGone()
+        #expect(viewModel.clips.recorder == nil)
+    }
+
     @Test func aCopiedSectionShowsItsCaptionsAgain() async {
         let scenario = await makeScenario()
         let viewModel = scenario.viewModel

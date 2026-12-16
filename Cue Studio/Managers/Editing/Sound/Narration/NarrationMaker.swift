@@ -148,9 +148,8 @@ nonisolated enum NarrationMaker {
             commonFormat: .pcmFormatFloat32, interleaved: false
         )
         var frames: AVAudioFramePosition = 0
-        while input.framePosition < input.length {
-            try input.read(into: buffer)
-            guard buffer.frameLength > 0, let from = buffer.floatChannelData?[0], let into = monoBuffer.floatChannelData?[0] else { break }
+        while try input.readNext(into: buffer) {
+            guard let from = buffer.floatChannelData?[0], let into = monoBuffer.floatChannelData?[0] else { break }
             into.update(from: from, count: Int(buffer.frameLength))
             monoBuffer.frameLength = buffer.frameLength
             try output.write(from: monoBuffer)

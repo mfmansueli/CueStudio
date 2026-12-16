@@ -16,6 +16,8 @@ struct PrompterView: View {
     /// The review on screen was reached by a swipe from another take.
     @State private var arrivedFromNeighbor = false
     private let services: AppServices
+    /// Open over the editor for one more clip (the timeline's "+" › Camera).
+    private let forEdit: RecorderForEdit?
 
     @Environment(PresentationService.self) private var presentation
     @Environment(ScriptLibraryService.self) private var library
@@ -26,9 +28,10 @@ struct PrompterView: View {
     @Environment(FirstVoyageService.self) private var voyage
     @Environment(\.scenePhase) private var scenePhase
 
-    init(launch: PrompterLaunch, services: AppServices) {
+    init(launch: PrompterLaunch, services: AppServices, forEdit: RecorderForEdit? = nil) {
         self.services = services
-        _viewModel = State(initialValue: PrompterViewModel(
+        self.forEdit = forEdit
+        let model = PrompterViewModel(
             launch: launch,
             library: services.library,
             takes: services.takes,
@@ -45,7 +48,9 @@ struct PrompterView: View {
             toast: services.toast,
             // The first flight's answers (stubbed in UI tests), the system's otherwise.
             microphone: MicrophoneAccess(isDenied: { services.permissions.microphone() == .denied })
-        ))
+        )
+        model.onClipForEdit = forEdit?.onTake
+        _viewModel = State(initialValue: model)
     }
 
     var body: some View {
@@ -76,7 +81,8 @@ struct PrompterView: View {
                     launchAction: launchActionTaken ? nil : (viewModel.reviewStartsWithPick ? .pickBest : presentation.prompter?.reviewAction),
                     onLaunchActionDone: { launchActionTaken = true },
                     arrivedFromNeighbor: arrivedFromNeighbor,
-                    onBusyChange: { viewModel.reviewHoldsWork = $0 }
+                    onBusyChange: { viewModel.reviewHoldsWork = $0 },
+                    onEditorRecorderGone: { viewModel.takeDevicesBack() }
                 )
                 .id(take.id)
                 .transition(.opacity)
@@ -87,7 +93,7 @@ struct PrompterView: View {
                 NavigationStack {
                     switch viewModel.mode {
                     case .selfie:
-                        SelfieModeView(viewModel: viewModel, onClose: presentation.closePrompter, onPractice: finishPractice)
+                        SelfieModeView(viewModel: viewModel, onClose: close, onPractice: finishPractice)
                     case .studio:
                         StudioModeView(viewModel: viewModel, onClose: presentation.closePrompter)
                     }
@@ -101,7 +107,7 @@ struct PrompterView: View {
         // review answers it itself (its Back), nearer the focus.
         .screenEscape {
             guard viewModel.reviewingTake == nil, viewModel.escape() else { return }
-            presentation.closePrompter()
+            close()
         }
         // A take keeps the orientation it started in, from the countdown to its end, however it ends (CAM-4).
         .background { OrientationLockProbe(isLocked: viewModel.locksOrientation).accessibilityHidden(true) }
@@ -114,12 +120,15 @@ struct PrompterView: View {
         .toastHost()
         .task {
             // Reading a long script must not let the screen sleep.
-            ScreenAwake.shared.hold("prompter")
+            ScreenAwake.shared.hold(awakeOwner)
             await viewModel.appear()
         }
         .onDisappear {
-            ScreenAwake.shared.release("prompter")
-            Task { await viewModel.disappear() }
+            ScreenAwake.shared.release(awakeOwner)
+            Task {
+                await viewModel.disappear()
+                forEdit?.onGone()
+            }
         }
         // The session's camera: the Creator Setup, an accepted recommendation or a change for this take.
         .onChange(of: viewModel.session.camera) {
@@ -155,6 +164,13 @@ struct PrompterView: View {
         // After the sheets, so they read the same session.
         .environment(viewModel.session)
     }
+
+    private func close() {
+        if let forEdit { forEdit.onClose() } else { presentation.closePrompter() }
+    }
+
+    /// The recorder under the editor holds the screen on by itself: this one closing never lets its hold go.
+    private var awakeOwner: String { forEdit == nil ? "prompter" : "prompter.forEdit" }
 
     /// The practice run's end: the first flight is over, and the prompter either records for real or goes to the studio.
     private func finishPractice(_ outcome: PracticeOutcome) {

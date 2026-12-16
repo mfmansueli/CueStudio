@@ -102,6 +102,14 @@ struct AddMediaSheet: View {
         }
         .onAppear {
             source = startingSource(for: mode)
+            let opening = overlays.mediaSheetOpening
+            overlays.mediaSheetOpening = nil
+            switch opening {
+            case .photos: source = .photos
+            case .takes: source = .takes
+            case .picked(let pick): proceed(with: [pick])
+            case nil: break
+            }
         }
         .onDisappear {
             if !isDone { EditMediaFiles.remove(Set(picks.map(\.imported.fileName))) }

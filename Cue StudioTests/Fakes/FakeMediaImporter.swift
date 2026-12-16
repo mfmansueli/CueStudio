@@ -34,6 +34,16 @@ final class FakeMediaImporter: EditMediaImporting {
         return media
     }
 
+    /// What `importVideo` hands back; nil throws, like a file that can't be read.
+    var video: ImportedMedia? = ImportedMedia(kind: .video, fileName: "file.mov", aspect: 9.0 / 16, duration: 6, hasSound: true)
+    private(set) var importedVideos: [URL] = []
+
+    func importVideo(from url: URL) async throws -> ImportedMedia {
+        importedVideos.append(url)
+        guard let video else { throw EditMediaImportError.unreadable }
+        return video
+    }
+
     /// What `importAudio` hands back; nil throws, like a file that can't be read.
     var audio: ImportedAudio? = ImportedAudio(fileName: "song.m4a", title: "Morning song", duration: 95)
     private(set) var importedAudio: [URL] = []

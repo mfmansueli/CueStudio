@@ -36,6 +36,13 @@ struct CaptionTranslationSheet: View {
                                 .font(.footnote)
                                 .foregroundStyle(Palette.ink2)
                                 .accessibilityIdentifier("translation.status")
+                            if viewModel.captions.translationState.isWorking {
+                                Spacer(minLength: 0)
+                                Button("Stop") { viewModel.captions.cancelTranslation() }
+                                    .font(.footnote.weight(.semibold))
+                                    .buttonStyle(.borderless)
+                                    .accessibilityIdentifier("translation.sheetStopButton")
+                            }
                         }
                     }
                     if let target {

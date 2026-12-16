@@ -20,6 +20,8 @@ enum CaptionState: Equatable {
     /// Captions were made, but a language the script uses for a stretch couldn't be heard (the codes),
     /// so those stretches may be missing from them.
     case missingLanguages([String])
+    /// Captions were made, but a clip brought into the montage is in a language none of the likely ones understood: it has no lines.
+    case clipsLeftOut
 
     var isWorking: Bool {
         if case .working = self { true } else { false }
@@ -41,6 +43,8 @@ enum CaptionState: Equatable {
         case .noSpeech: String(localized: "No speech found in this take.")
         case .unavailable(let reason): reason.captionMessage
         case .failed: String(localized: "Couldn’t listen to this take.")
+        case .clipsLeftOut:
+            String(localized: "Cue couldn’t tell the language of one of your clips, so it has no captions. You can write its lines yourself.")
         case .missingLanguages(let codes):
             String(localized: "Captions couldn’t listen for \(Self.names(of: codes)) in this take, so those parts may be missing. Check the lines or write them yourself.")
         }

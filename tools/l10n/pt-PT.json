@@ -1918,6 +1918,10 @@
         "pt": "O Cue não encontrou palavras nessa imagem. Você pode colar o comentário.",
         "pt-PT": "O Cue não encontrou palavras nessa imagem. Pode colar o comentário."
       },
+      "Cue couldn’t tell the language of one of your clips, so it has no captions. You can write its lines yourself.": {
+        "pt": "O Cue não conseguiu identificar o idioma de um dos seus clipes, então ele ficou sem legendas. Você pode escrever as linhas.",
+        "pt-PT": "O Cue não conseguiu identificar o idioma de um dos seus clipes, por isso este ficou sem legendas. Pode escrever as linhas."
+      },
       "Cue couldn’t tell which language to listen in. You can type your idea instead.": {
         "pt": "O Cue não conseguiu saber em que idioma ouvir. Você pode digitar sua ideia.",
         "pt-PT": "O Cue não conseguiu perceber em que idioma ouvir. Pode escrever a sua ideia."
@@ -2673,6 +2677,10 @@
       "File": {
         "pt": "Arquivo",
         "pt-PT": "Ficheiro"
+      },
+      "Files": {
+        "pt": "Arquivos",
+        "pt-PT": "Ficheiros"
       },
       "Fill the screen": {
         "pt": "Preencher a tela",

@@ -16,7 +16,7 @@ struct ReadingVersionTests {
         #expect(ReadingVersion.look.current == 2)
         #expect(ReadingVersion.audio.current == 3)
         #expect(ReadingVersion.captionStyle.current == 3)
-        #expect(ReadingVersion.captionTranscript.current == 2)
+        #expect(ReadingVersion.captionTranscript.current == 3)
         #expect(ReadingVersion.autoCorrection.current == 1)
         #expect(ReadingVersion.allCases.allSatisfy { $0.first == 1 })
         // Each type's own constant is the table's.
@@ -34,8 +34,9 @@ struct ReadingVersionTests {
         }
         #expect(ReadingVersion.look.read(nil, usedOldNumbers: false) == 2)
         #expect(!ReadingVersion.captionTranscript.isCurrent(nil))
-        #expect(ReadingVersion.captionTranscript.isCurrent(2))
+        #expect(!ReadingVersion.captionTranscript.isCurrent(2))
         #expect(ReadingVersion.captionTranscript.isCurrent(3))
+        #expect(ReadingVersion.captionTranscript.isCurrent(4))
         #expect(CaptionSettings(theme: .pop).styleVersion == 3)
     }
 

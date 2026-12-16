@@ -226,7 +226,6 @@ nonisolated struct TimelineGeometry: Equatable, Sendable {
         /// A short space before the support `UUID` (`Gap`).
         case gap(UUID)
         case cover
-        case addClip
         /// A track's strip or gutter, or its hint: opens the track's tools.
         case lane(TimelineLane)
         /// ▾ or ▴ beside the current track's icon: every track out, or put away.
@@ -297,6 +296,8 @@ nonisolated struct TimelineGeometry: Equatable, Sendable {
     static let coverGap: CGFloat = 20
     static let addSize: CGFloat = 32
     static let addGap: CGFloat = 14
+    /// How far from the timeline's right edge the "+" stays while the video goes on past it.
+    static let addTrailing: CGFloat = 14
     /// A cut's mark, and the least room each clip beside it needs for it to show.
     static let joinSize: CGFloat = 20
     /// How wide a cut's mark is reached with no clip picked (no handles near it).
@@ -697,11 +698,22 @@ nonisolated struct TimelineGeometry: Equatable, Sendable {
         handle(at: point) ?? bodies.first { $0.hitFrame.contains(point) }
     }
 
-    /// What a tap at `point` lands on, after handles: the cover, the "+", a pause, a cut's mark, a
+    /// Where the "+" shows on a timeline `viewportWidth` wide, its content scrolled to `offsetX` (across as on the timeline, down as in
+    /// the content): after the last clip, held near the right edge while the video goes on past it, so media can be added from any
+    /// moment. With a panel open, or a voice-over recording, it keeps to the end of the video, out of the way. Nil without the video track.
+    func addFrame(atOffsetX offsetX: CGFloat, viewportWidth: CGFloat) -> CGRect? {
+        guard lanes.contains(where: { $0.lane == .main }) else { return nil }
+        var frame = addFrame.offsetBy(dx: -offsetX, dy: 0)
+        if !isCompact, input.recording == nil {
+            frame.origin.x = min(frame.minX, viewportWidth - Self.addTrailing - Self.addSize)
+        }
+        return frame
+    }
+
+    /// What a tap at `point` lands on, after handles and the "+": the cover, a pause, a cut's mark, a
     /// track item, a clip. Nil is empty space (`laneHit` says whether it was on a track).
     func hit(at point: CGPoint) -> Hit? {
         if coverFrame.contains(point) { return .cover }
-        if addFrame.insetBy(dx: -6, dy: -6).contains(point) { return .addClip }
         if let pause = pauses.first(where: { $0.frame.contains(point) }) { return .pause(pause.id) }
         if let gap = gaps.first(where: { $0.frame.insetBy(dx: -6, dy: 0).contains(point) }) { return .gap(gap.id) }
         if let join = joins.first(where: { $0.hitFrame.contains(point) }) { return .join(join.id) }

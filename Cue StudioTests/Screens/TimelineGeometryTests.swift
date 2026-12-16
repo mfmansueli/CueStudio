@@ -313,11 +313,35 @@ struct TimelineGeometryTests {
         })
         let main = geometry.lane(.main)!
         #expect(geometry.hit(at: CGPoint(x: -40, y: main.y + 10)) == .cover)
-        #expect(geometry.hit(at: CGPoint(x: geometry.addFrame.midX, y: geometry.addFrame.midY)) == .addClip)
         #expect(geometry.hit(at: CGPoint(x: 4.5 * 44, y: main.y + 10)) == .pause(caption))
         #expect(geometry.hit(at: CGPoint(x: 2 * 44, y: main.y + 10)) == .clip(first))
         #expect(geometry.hit(at: CGPoint(x: 2 * 44, y: geometry.lane(.text)!.y + 5)) == .item(.text, text))
         #expect(geometry.hit(at: CGPoint(x: 15 * 44, y: geometry.lane(.text)!.y + 5)) == nil)
+    }
+
+    /// The "+" is always in reach: near the right edge while the video goes on past it, after the last clip once that shows.
+    @Test func theAddButtonStaysAtTheRightEdgeUntilTheVideoEnds() throws {
+        let geometry = TimelineGeometry(input())
+        let width: CGFloat = 393, held = width - TimelineGeometry.addTrailing - TimelineGeometry.addSize
+        let start = try #require(geometry.addFrame(atOffsetX: -width / 2, viewportWidth: width))
+        #expect(start.minX == held)
+        #expect(start.minY == geometry.addFrame.minY)
+        // The playhead at the end: the last clip ends in the middle, and the "+" comes right after it.
+        let end = try #require(geometry.addFrame(atOffsetX: geometry.contentWidth - width / 2, viewportWidth: width))
+        #expect(end.minX == width / 2 + TimelineGeometry.addGap)
+        #expect(end.size == CGSize(width: TimelineGeometry.addSize, height: TimelineGeometry.addSize))
+    }
+
+    /// Out of the way while something is worked on: with a panel open or a voice-over recording it keeps to the end of the video.
+    @Test func theAddButtonKeepsToTheEndWhileAPanelIsOpenOrAVoiceRecords() throws {
+        let width: CGFloat = 393
+        for geometry in [
+            TimelineGeometry(input { $0.panelIsOpen = true }), TimelineGeometry(input { $0.recording = TimeSpan(start: 3, end: 5) }),
+        ] {
+            let frame = try #require(geometry.addFrame(atOffsetX: -width / 2, viewportWidth: width))
+            #expect(frame.minX == geometry.contentWidth + TimelineGeometry.addGap + width / 2)
+            #expect(frame.minX > width)
+        }
     }
 
     @Test func handlesComeFirst() throws {

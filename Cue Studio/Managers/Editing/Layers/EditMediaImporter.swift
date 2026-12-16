@@ -77,6 +77,32 @@ final class EditMediaImporter: EditMediaImporting {
         }
     }
 
+    func importVideo(from url: URL) async throws -> ImportedMedia {
+        let copy = try await Task.detached { try Self.copyVideo(at: url) }.value
+        return try await Self.describeVideo(at: copy)
+    }
+
+    /// The copy is made under the file's provider: a video still in iCloud Drive is downloaded before it is read. Off the main thread, as it waits.
+    nonisolated private static func copyVideo(at url: URL) throws -> URL {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let file = try EditMediaFiles.newFile(pathExtension: url.pathExtension)
+        var refused: NSError?
+        var failed: (any Error)?
+        NSFileCoordinator().coordinate(readingItemAt: url, error: &refused) { readable in
+            do {
+                try FileManager.default.copyItem(at: readable, to: file.url)
+            } catch {
+                failed = error
+            }
+        }
+        if let error = failed ?? refused {
+            EditMediaFiles.discardPartial(file.url)
+            throw error
+        }
+        return file.url
+    }
+
     func importAudio(from url: URL) async throws -> ImportedAudio {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }

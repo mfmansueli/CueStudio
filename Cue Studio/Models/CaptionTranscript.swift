@@ -21,8 +21,13 @@ nonisolated struct CaptionTranscript: Codable, Hashable, Sendable {
     /// missing (nil when every one was heard, and in a transcript saved before this was kept).
     var unheardLanguages: [String]?
 
-    /// 2: a script in more than one language is heard in each of them (`MixedLanguageMerge`).
+    /// 2: a script in more than one language is heard in each of them (`MixedLanguageMerge`). 3: a take without a script is heard in
+    /// the language it's spoken in, whichever of Cue's it is (`SpokenLanguageIdentifier`).
     static var currentVersion: Int { ReadingVersion.captionTranscript.current }
 
     var isCurrent: Bool { ReadingVersion.captionTranscript.isCurrent(version) }
+
+    /// Heard in each language its script uses: all that newer ways changed for a take whose language was known (its script's, or
+    /// the one picked).
+    var hearsEveryScriptLanguage: Bool { ReadingVersion.captionTranscript.read(version) >= 2 }
 }
