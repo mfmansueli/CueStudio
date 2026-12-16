@@ -153,7 +153,7 @@ struct CreatorProfileServiceVoiceDetailsTests {
         #expect(service.profile.audienceNote == nil && service.profile.audienceGroup == .students)
         #expect(service.setAudienceNote("") == .removed)
         #expect(service.setAudienceNote("x") == .rejected(.tooShort))
-        #expect(service.setAudienceNote(String(repeating: "a", count: 41)) == .rejected(.tooLong))
+        #expect(service.setAudienceNote(String(repeating: "a", count: 121)) == .rejected(.tooLong(limit: 120)))
         #expect(service.setAudienceNote("what the fuck") == .rejected(.blocked))
         #expect(service.profile.audienceGroup == .students, "a refused text changes nothing")
     }

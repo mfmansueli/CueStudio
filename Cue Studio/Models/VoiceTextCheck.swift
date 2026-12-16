@@ -11,8 +11,8 @@ nonisolated enum VoiceTextCheck: Equatable, Sendable {
     case accepted(String)
     /// Under 2 characters.
     case tooShort
-    /// Over 40 characters.
-    case tooLong
+    /// Over what the answer takes: 40 characters for a name, 120 for a sentence of theirs.
+    case tooLong(limit: Int)
     /// A word Apple Intelligence won't write: it is not saved.
     case blocked
     /// Already in the list: the existing one gets selected.
@@ -25,6 +25,7 @@ nonisolated enum VoiceTextCheck: Equatable, Sendable {
         switch self {
         case .accepted: nil
         case .tooShort: String(localized: "Add a word or two.")
+        case .tooLong(let limit) where limit > VoiceTextValidator.lengths.upperBound: String(localized: "Keep it under 120 characters.")
         case .tooLong: String(localized: "Keep it under 40 characters.")
         case .blocked: String(localized: "Apple Intelligence can’t use this word.")
         case .duplicate: String(localized: "Already added.")

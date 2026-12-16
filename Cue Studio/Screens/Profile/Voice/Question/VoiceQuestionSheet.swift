@@ -167,11 +167,11 @@ struct VoiceQuestionSheet: View {
         if model.showsSomethingElse {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 10) {
-                    TextField(String(localized: "Type yours"), text: $model.typed)
+                    TextField(String(localized: "Type yours"), text: $model.typed, axis: .vertical)
+                        .lineLimit(1...4)
                         .textInputAutocapitalization(.sentences)
-                        .submitLabel(.done)
                         .focused($fieldIsFocused)
-                        .onSubmit { model.addSomethingElse() }
+                        .returnSubmits($model.typed) { model.addSomethingElse() }
                         .accessibilityIdentifier("voice.field")
                     Button("Save") { model.addSomethingElse() }
                         .buttonStyle(.cueSecondary(.compact, expands: false))

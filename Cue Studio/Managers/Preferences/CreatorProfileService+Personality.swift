@@ -48,9 +48,9 @@ extension CreatorProfileService {
     @discardableResult
     func addCustom(_ raw: String, for item: VoicePersonalityItem, keepingTyped: Bool = false) -> VoiceEditResult {
         let existing = values(of: item, in: profile)
-        switch VoiceTextValidator.check(raw, existing: existing, vocabulary: keepingTyped ? [] : item.options) {
+        switch VoiceTextValidator.check(raw, existing: existing, vocabulary: keepingTyped ? [] : item.options, lengths: item.lengths) {
         case .tooShort, .tooLong, .blocked:
-            return .rejected(VoiceTextValidator.check(raw, existing: existing))
+            return .rejected(VoiceTextValidator.check(raw, existing: existing, lengths: item.lengths))
         case .duplicate:
             return .alreadyThere
         case .typo(let suggestion, let original):

@@ -5,17 +5,23 @@
 
 import Foundation
 
-/// The rules for free text in My Cue Voice: 2–40 characters, no repeats, no words Apple Intelligence refuses, and a
-/// gentle "did you mean" when it looks like a typo of an option the app already offers.
+/// The rules for free text in My Cue Voice: 2–40 characters for a name, up to 120 for something they say or tell, no repeats, no words Apple
+/// Intelligence refuses, and a gentle "did you mean" when it looks like a typo of an option the app already offers.
 nonisolated enum VoiceTextValidator {
+    /// A name: a topic, a format, a credential, what Cue never writes.
     static let lengths = 2...40
+    /// A sentence of theirs: how they open or end a video, a phrase they say, who watches, something true about them. Room for a call to action
+    /// with what it offers ("Tap the link in my bio and try it free for 14 days"; a creator, 16/12/2026).
+    static let sentenceLengths = 2...120
     /// An example is something the creator wrote: a few sentences, not a word.
     static let exampleLengths = 20...600
 
-    static func check(_ raw: String, existing: [String] = [], vocabulary: [String] = []) -> VoiceTextCheck {
+    static func check(
+        _ raw: String, existing: [String] = [], vocabulary: [String] = [], lengths: ClosedRange<Int> = Self.lengths
+    ) -> VoiceTextCheck {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "\"“”"))
         guard text.count >= lengths.lowerBound else { return .tooShort }
-        guard text.count <= lengths.upperBound else { return .tooLong }
+        guard text.count <= lengths.upperBound else { return .tooLong(limit: lengths.upperBound) }
         if isBlocked(text) { return .blocked }
         if let same = existing.first(where: { key($0) == key(text) }) { return .duplicate(existing: same) }
         if vocabulary.contains(where: { key($0) == key(text) }) { return .accepted(text) }

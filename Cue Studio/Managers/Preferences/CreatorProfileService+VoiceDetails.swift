@@ -113,7 +113,7 @@ extension CreatorProfileService {
     /// "Describe them in your words": text the creator typed, checked first. An empty text clears the note.
     @discardableResult
     func setAudienceNote(_ raw: String) -> VoiceEditResult {
-        let result = setTyped(raw, clear: { $0.audienceNote = nil }, store: {
+        let result = setTyped(raw, lengths: VoiceTextValidator.sentenceLengths, clear: { $0.audienceNote = nil }, store: {
             $0.audienceNote = $1
             $0.audienceGroup = nil
             $0.confirm(.audience)
@@ -204,9 +204,10 @@ extension CreatorProfileService {
 
     // MARK: - Helpers
 
-    /// A single answer the creator types: empty clears it, otherwise it is checked (2–40 characters, nothing the model refuses) and kept.
+    /// A single answer the creator types: empty clears it, otherwise it is checked (`lengths`, nothing the model refuses) and kept.
     private func setTyped(
-        _ raw: String, clear: (inout CreatorProfile) -> Void, store: (inout CreatorProfile, String) -> Void
+        _ raw: String, lengths: ClosedRange<Int> = VoiceTextValidator.lengths, clear: (inout CreatorProfile) -> Void,
+        store: (inout CreatorProfile, String) -> Void
     ) -> VoiceEditResult {
         var updated = profile
         if raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -214,7 +215,7 @@ extension CreatorProfileService {
             profile = updated
             return .removed
         }
-        let check = VoiceTextValidator.check(raw)
+        let check = VoiceTextValidator.check(raw, lengths: lengths)
         guard case .accepted(let text) = check else { return .rejected(check) }
         store(&updated, text)
         profile = updated

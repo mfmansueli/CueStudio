@@ -27,9 +27,9 @@ struct VoiceUseNeverChips: View {
                     Haptics.selection()
                     onTapExtra(value)
                 } label: {
-                    FilterChip(label: value, isSelected: true, systemImage: "checkmark")
+                    // Their own sentence, whole: it wraps when it is wider than the row.
+                    FilterChip(label: value, isSelected: true, systemImage: "checkmark", wraps: true)
                         .frame(minHeight: Metrics.hitTarget)
-                        .fixedSize()
                 }
                 .buttonStyle(.cuePress)
                 .accessibilityIdentifier("voice.\(question.rawValue).typed")
