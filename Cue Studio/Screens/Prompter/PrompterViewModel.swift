@@ -177,7 +177,12 @@ final class PrompterViewModel {
     /// The word each mode was left on (see `putBackPlace(of:)`).
     private var readingPlaces: [PrompterMode: Int] = [:]
     /// The word to put back on the guide until the layout of the mode just entered has settled.
-    private var layoutAnchor: LayoutAnchor?
+    private(set) var layoutAnchor: LayoutAnchor?
+    // What the take being recorded reads, for PrompterViewModel+Continuation.
+    @ObservationIgnored var takeReading: TakeReading?
+    /// Words heard still count though the text stands still: the last line was reached, or Stop was tapped, while the take is recorded.
+    @ObservationIgnored var hearsLastWords = false
+    @ObservationIgnored var countedWords: CountedWords?
     private var hasStartedSession = false
     /// The camera and mic the creator was already told are missing, so the notice shows once.
     private var noticedLens: CameraLens?
@@ -314,6 +319,8 @@ final class PrompterViewModel {
         countdownTask?.cancel()
         autoStopTask?.cancel()
         practiceTask?.cancel()
+        // Before recognition stops, which is who knows the last word read.
+        if isRecording { noteTakeEnd() }
         stopVoiceMonitoring()
         pause()
         if isRecording { await stopRecording(openReview: false) }
@@ -414,21 +421,6 @@ final class PrompterViewModel {
         reanchorToReadingWord()
     }
 
-    /// The words the script is counted in, the ones recognition follows while it does.
-    private func currentWords() -> ScriptWords? {
-        guard let script else { return nil }
-        let words = followsSpeech ? scriptWords : ScriptWords(text: script.text, language: script.language)
-        return words.count > 0 ? words : nil
-    }
-
-    /// The word on the guide now, in this mode's layout.
-    private func wordOnTheGuide() -> Int? {
-        guard !paragraphFrames.isEmpty, let words = currentWords() else { return nil }
-        return words.wordIndex(
-            atOffset: engine.offset, paragraphFrames: paragraphFrames, lineHeight: lineHeight, endOffset: engine.endOffset
-        )
-    }
-
     /// Each mode keeps its own place (`readingPlaces`, noted before the mode changes, while the
     /// layout is still its own): coming back puts that word on the guide again, and a mode not
     /// visited yet starts at the top, so what one does never moves the other.
@@ -499,6 +491,7 @@ final class PrompterViewModel {
         heardFirstWord = false
         speechOnset.reset()
         if followsSpeech { speech.discardHeard() }
+        hearsLastWords = false
         isPlaying = true
         if driver == nil {
             driver = DisplayLinkDriver { [weak self] seconds in self?.advance(by: seconds) }
@@ -568,6 +561,7 @@ final class PrompterViewModel {
         }
         if reachedEnd {
             pause()
+            hearsLastWords = isRecording
             scriptDidEnd()
         }
     }
@@ -698,12 +692,14 @@ final class PrompterViewModel {
         do {
             // Written before a frame is: a take Cue loses mid-way (closed, out of memory) comes back under this script and network, in
             // this frame and quality (what the camera in use records of it) and with this background.
-            if let file = try await camera.startRecording() {
+            let file = try await camera.startRecording()
+            noteTakeStart()
+            if let file {
                 let asked = session.camera
                 TakeRecoveryNote(
                     scriptID: script?.id, scriptVersion: script?.version, platform: platform, aspect: asked.aspect,
                     resolution: camera.recordableResolution(asked.resolution, frameRate: asked.frameRate) ?? asked.resolution,
-                    frameRate: asked.frameRate, background: camera.background.isActive ? camera.background : nil
+                    frameRate: asked.frameRate, background: camera.background.isActive ? camera.background : nil, reading: takeReading
                 ).write(for: file)
             }
         } catch {
@@ -750,6 +746,8 @@ final class PrompterViewModel {
         autoStopTask?.cancel()
         showsStopWarning = false
         isSavingTake = true
+        // The last words said before Stop are still on their way from the recognizer while the camera closes the file.
+        hearsLastWords = hearsLastWords || isPlaying
         pause()
         let clip = await camera.stopRecording()
         // The take ended on its own while it was stopping, and `recordingEndedByItself` filed it: the same clip again would
@@ -777,11 +775,15 @@ final class PrompterViewModel {
 
     /// The recorded clip becomes a take; `message` (why it stopped) replaces nothing when the take can't be saved.
     private func file(_ clip: RecordedClip?, openReview: Bool, message: String?) {
+        // Leaving noted it already, while recognition was still there to ask (`disappear`).
+        if !hasLeft { noteTakeEnd() }
         // Filed or not, the take no longer needs time in the background; the watch hears how it ended.
         defer {
             endRecordingGrace?()
             endRecordingGrace = nil
             isSavingTake = false
+            takeReading = nil
+            hearsLastWords = false
             recordingStartedAt = nil
             refreshFreeSpace()
             publishRemoteStatus()
@@ -794,7 +796,7 @@ final class PrompterViewModel {
         do {
             let take = try takes.addTake(
                 fileAt: clip.url, duration: clip.duration, script: script, camera: session.camera, background: camera.background,
-                delivered: (clip.resolution, clip.frameRate), platform: platform
+                delivered: (clip.resolution, clip.frameRate), platform: platform, reading: takeReading
             )
             if openReview, let onClipForEdit { onClipForEdit(take) } else if openReview {
                 reviewStartsWithPick = shouldPickBest(after: take)

@@ -20,6 +20,8 @@ nonisolated struct TakeRecoveryNote: Codable, Equatable, Sendable {
     var resolution: VideoResolution?
     var frameRate: FrameRate?
     var background: BackgroundEffect?
+    /// What it read of the script: where it started, until a take that couldn't be saved says where it stopped too.
+    var reading: TakeReading?
 
     /// The camera settings to file the take with: `camera` (the Creator Setup) with what the note kept in place of its own.
     func settings(over camera: CameraSettings) -> CameraSettings {
