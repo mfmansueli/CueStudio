@@ -2878,7 +2878,8 @@ Prévia e exportação passam pelo mesmo compositor (`CueVideoCompositor`), ent�
   por linha.
 - **Horários:** o trecho falado é lido contra o ruído da própria sala (12 dB acima dele, nunca um chiado de −40 dBFS tomado por
   fala), e nenhuma palavra começa no silêncio antes da voz (o coreano esticava a primeira palavra até 0,00 s, até 2,4 s antes de
-  alguém falar) (`TranscriptTimingCheck`).
+  alguém falar). Uma última frase espremida num instante (mais de 8 palavras por segundo, com a voz seguindo mais de 1 s depois dela)
+  dura até a voz parar: em português, oito palavras vieram em meio segundo e a legenda sumia 2 s antes do fim (`TranscriptTimingCheck`).
 - **O roteiro na legenda** (`ScriptSpelling`): a voz decide o que foi dito e quando; o roteiro só empresta como se escreve. Numa
   take lida do roteiro: palavras quase iguais; o mesmo número escrito de outro jeito ("3" → "ba", "2 00 6" → "(2006)"; um número
   diferente nunca troca, nem um artigo que também conta um, "einen"/"ein"); um nome que o reconhecedor ouviu como outras palavras
