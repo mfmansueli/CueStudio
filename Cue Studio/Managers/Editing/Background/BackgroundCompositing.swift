@@ -12,8 +12,10 @@ import CoreImage.CIFilterBuiltins
 nonisolated enum BackgroundCompositing {
     /// `image` (the frame, cropped, origin at zero) with its background changed: `backdrop` (a photo or video shown Behind you) when
     /// there is one, else the effect's. `mask` is asked only for a person cutout; without one (no outline to show) the frame stays as
-    /// it is.
-    static func apply(_ image: CIImage, render: BackgroundRender, backdrop: CIImage? = nil, mask: (CIImage) -> CIImage?) -> CIImage {
+    /// it is. Over a plain color the person's edge loses the light of the room they were in (`PersonEdge`), unless `cleansEdge` is off.
+    static func apply(
+        _ image: CIImage, render: BackgroundRender, backdrop: CIImage? = nil, cleansEdge: Bool = true, mask: (CIImage) -> CIImage?
+    ) -> CIImage {
         let extent = image.extent
         let effect = render.effect
         let behind = backdrop.flatMap { filled($0, in: extent) }
@@ -22,7 +24,9 @@ nonisolated enum BackgroundCompositing {
         switch effect.cutout {
         case .person:
             guard let mask = mask(image) else { return image }
-            person = cutOut(image, mask: mask)
+            // A photo or a blurred room hides the light of the old room on the edge; a plain color shows it as a line.
+            let color = cleansEdge && behind == nil && effect.style == .color ? self.background(for: image, render: render) : nil
+            person = color.flatMap { PersonEdge.cutOut(image, mask: mask, over: $0) } ?? cutOut(image, mask: mask)
         case .colorKey:
             guard let cube = render.cube else { return image }
             let key = CIFilter.colorCubeWithColorSpace()

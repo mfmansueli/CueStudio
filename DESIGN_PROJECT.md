@@ -2075,12 +2075,16 @@ verde/azul, e num vídeo sem tela verde Color "não fazia nada".
   menos que antes, mantém o último contorno por 0,5 s; depois, em 0,3 s, passa à máscara nova (a pessoa saiu) ou ao quadro como gravado. Um corte,
   um salto da agulha ou 0,25 s sem quadro recomeçam do zero, então a exportação (que lê em ordem) é sempre igual e a prévia chega a ela poucos
   quadros depois de um salto. A capa e a câmera ao vivo usam a máscara do quadro, sem suavizar.
+- **Borda limpa sobre uma cor** (`PersonEdge`; só Automatic com Color, sem mídia Behind you): a borda macia do cabelo e dos ombros também guarda a luz
+  da sala, que sobre uma cor mais escura virava uma linha clara. Cada pixel da borda perde a parte da sala (as duas cores lidas ali perto) e só
+  escurece: nunca além da cor da própria pessoa ali, da cor nova, nem mais do que a luz que a sala tinha. Uma cor clara, uma foto e um desfoque ficam
+  como eram, e uma contraluz numa sala escura continua. A câmera ao vivo não limpa a borda (a máscara rápida dela é grossa demais para isso).
 - Última linha: "Changes show in the preview and are saved as you make them. ✓ closes the panel."
 - Continua `.medium` (não expande: depende da trilha e da agulha), com a folga do Home Indicator (`EditorPanel.scrollsClearOfHomeIndicator`).
 - Contraste: `PaletteContrastTests.theBackgroundPanelsCutoutCardReads`; `PanelAdvancedButton` usa `ink2`; Where you are e Check the cutout só usam
   `ink`, `ink2`, `warnText` e `successText` (já medidos).
 - Testes: `QuickEditBackgroundPanelTests`, `QuickEditCutoutTests`, `PersonMaskTrackTests`, `BackgroundPanelUITests` (6,1" e SE),
-  `BackgroundCompositingTests`, `BackgroundCompositionTests`, `PreviewMatchesExportTests` (`behindYou`), `BackgroundDeviceTests` (no iPhone: estabilidade
+  `BackgroundCompositingTests`, `PersonEdgeTests`, `BackgroundCompositionTests`, `PreviewMatchesExportTests` (`behindYou`), `BackgroundDeviceTests` (no iPhone: estabilidade
   do contorno antes e depois, falhas seguidas, pan rápido e pouca luz, prévia contra exportação com a pessoa movida).
 
 ## 32. A primeira viagem: o guia do primeiro vídeo, em dicas
