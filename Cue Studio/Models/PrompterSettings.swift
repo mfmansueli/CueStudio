@@ -108,9 +108,12 @@ nonisolated struct PrompterSettings: Codable, Hashable, Sendable {
     /// once, even if they said Steady (the owner, 31/10/2026); written again, they carry today's revision, so a Steady picked from now on stays.
     private(set) var scrollModeRevision: Int = PrompterSettings.voiceForEveryoneRevision
     var studioBackground: StudioBackground = .black
-    /// AI Coach: performance cues like PAUSE or SMILE in the prompter. Off until the creator turns
-    /// it on.
-    var showsCues: Bool = false
+    /// AI Coach: performance cues like PAUSE or SMILE in the prompter. On unless the creator turned it off (the owner, 16/12/2026: a script
+    /// marked with cues is marked to be read with them).
+    var showsCues: Bool = true
+    /// Which rule saved `showsCues`, as `scrollModeRevision` does: settings saved while AI Coach was off from the start open with it on
+    /// once, and an off picked from now on stays.
+    private(set) var cuesRevision: Int = PrompterSettings.cuesForEveryoneRevision
     /// "Custom" safe zone margins.
     var customSafeZone = SafeZoneMargins()
     // MARK: - The text box and the reading line (v29 · L8)
@@ -185,6 +188,9 @@ nonisolated struct PrompterSettings: Codable, Hashable, Sendable {
     /// The `scrollModeRevision` from which a saved Steady is the creator's choice.
     static let voiceForEveryoneRevision = 1
 
+    /// The `cuesRevision` from which a saved AI Coach off is the creator's choice.
+    static let cuesForEveryoneRevision = 1
+
     /// Every field is optional so settings saved by older builds keep what they can: a new field
     /// never resets the creator's font, size or speed.
     init(from decoder: Decoder) throws {
@@ -214,7 +220,9 @@ nonisolated struct PrompterSettings: Codable, Hashable, Sendable {
         let savedRevision = (try? container.decodeIfPresent(Int.self, forKey: .scrollModeRevision)) ?? 0
         scrollMode = savedRevision < Self.voiceForEveryoneRevision ? defaults.scrollMode : savedMode
         studioBackground = (try? container.decodeIfPresent(StudioBackground.self, forKey: .studioBackground)) ?? defaults.studioBackground
-        showsCues = try container.decodeIfPresent(Bool.self, forKey: .showsCues) ?? defaults.showsCues
+        let savedCues = try container.decodeIfPresent(Bool.self, forKey: .showsCues) ?? defaults.showsCues
+        let savedCuesRevision = (try? container.decodeIfPresent(Int.self, forKey: .cuesRevision)) ?? 0
+        showsCues = savedCuesRevision < Self.cuesForEveryoneRevision ? defaults.showsCues : savedCues
         customSafeZone = (try? container.decodeIfPresent(SafeZoneMargins.self, forKey: .customSafeZone)) ?? defaults.customSafeZone
     }
 }
