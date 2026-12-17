@@ -101,6 +101,11 @@ final class TakeLibraryService {
         takes.reduce(0) { $0 + ($1.scriptID == scriptID ? 1 : 0) }
     }
 
+    /// The script's videos (`TakeVideoKey`): the cards Takes shows for it.
+    func videoCount(for scriptID: UUID) -> Int {
+        TakeVideoKey.count(in: takes(for: scriptID))
+    }
+
     func videoURL(for take: Take) -> URL {
         repository.videoURL(named: take.fileName)
     }

@@ -398,7 +398,7 @@ struct ScriptsView: View {
 
     private func row(for script: Script, state: ScriptState) -> some View {
         let rowView = ScriptRow(
-            script: script, state: state, line: line(of: script, state: state), takeCount: takes.count(for: script.id),
+            script: script, state: state, line: line(of: script, state: state), videoCount: takes.videoCount(for: script.id),
             topic: tagging.world(of: script).map { ($0.topic.label, $0.color) }, showsTrailing: !viewModel.isSelecting,
             isSelected: viewModel.isSelecting ? viewModel.selection.contains(script.id) : nil,
             onRecord: { actions.record(script) },
