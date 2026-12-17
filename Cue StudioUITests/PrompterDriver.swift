@@ -260,7 +260,14 @@ struct PrompterDriver {
     mutating func playAndPause(_ step: String, file: StaticString = #filePath, line: UInt = #line) {
         let play = app.buttons["prompter.playButton"]
         if !play.isHittable { bringReadingControlsOut() }
-        XCTAssertTrue(play.waitForHittable(timeout: 10), "\(step): no ▶", file: file, line: line)
+        guard play.waitForHittable(timeout: 10) else {
+            let probe = app.element("prompter.probe")
+            XCTFail(
+                "\(step): no ▶ (exists \(play.exists), frame \(play.frame), enabled \(play.isEnabled); \(probe.exists ? probe.label : "no probe"))",
+                file: file, line: line
+            )
+            return
+        }
         play.tap()
         var reading = read("\(step) · play", file: file, line: line)
         // Studio from the top may count in first.
@@ -296,14 +303,20 @@ struct PrompterDriver {
     /// ⤒ › Back to the top (or the plain ⤒ before the video has a take).
     mutating func backToTheTop(_ step: String, file: StaticString = #filePath, line: UInt = #line) {
         bringReadingControlsOut()
-        let menu = app.buttons["prompter.topMenu"]
-        if menu.exists {
-            menu.tap()
-            let top = app.buttons["Back to the top"].firstMatch
-            XCTAssertTrue(top.exists(within: 5), "\(step): no Back to the top in ⤒", file: file, line: line)
-            top.tap()
-        } else {
-            app.buttons["Back to the top"].firstMatch.tap()
+        // By its label: the plain ⤒ has no identifier, the menu is `prompter.topMenu`, and a folded row keeps one in the tree.
+        let tops = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Back to the top'"))
+        _ = tops.firstMatch.exists(within: 5)
+        guard let top = tops.allElementsBoundByIndex.first(where: \.isHittable) else {
+            XCTFail("\(step): no ⤒ to touch", file: file, line: line)
+            return
+        }
+        top.tap()
+        if top.identifier == "prompter.topMenu" {
+            let item = app.buttons.matching(
+                NSPredicate(format: "identifier != 'prompter.topMenu' AND (label BEGINSWITH 'Back to the top' OR label CONTAINS 'Redo the start')")
+            ).firstMatch
+            XCTAssertTrue(item.exists(within: 5), "\(step): no Back to the top in ⤒", file: file, line: line)
+            item.tap()
         }
         let reading = read("\(step) · top", file: file, line: line)
         XCTAssertEqual(reading.offset, 0, accuracy: 0.6, "\(step): not at the top", file: file, line: line)

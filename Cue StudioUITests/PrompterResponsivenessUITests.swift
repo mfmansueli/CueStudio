@@ -21,7 +21,7 @@ final class PrompterResponsivenessUITests: XCTestCase {
     /// The owner's freeze: a take in parts, Steady, the 3 s countdown and the real animations. The second part starts where the first
     /// stopped, through the countdown; Retake; Back to the top.
     func testPartsThroughTheCountdownWithRealAnimations() {
-        var driver = PrompterDriver.openRecorder(script: "Oat & Co. · sponsored read", animations: true)
+        var driver = PrompterDriver.openRecorder(animations: true)
         driver.expectStill("opened")
         driver.recordAPart("part 1")
         driver.backFromReview("after part 1")
@@ -36,6 +36,7 @@ final class PrompterResponsivenessUITests: XCTestCase {
 
     /// First-use look at the largest Dynamic Type, no countdown: parts, a practice play in Selfie, New video.
     func testFirstUseLookAtTheLargestTextWithoutCountdown() {
+        // The Oat script: at the largest text the long one's row on Scripts doesn't open its page to a tap.
         var driver = PrompterDriver.openRecorder(
             script: "Oat & Co. · sponsored read", look: "firstUse", contentSize: "UICTContentSizeCategoryAccessibilityXXXL"
         )
@@ -160,24 +161,20 @@ final class PrompterResponsivenessUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 2.5)
         XCTAssertGreaterThan(driver.read("after the beat").offset, after.offset + 3, "the text didn't go on after the finger")
         // ⤒ mid-take (in the recording row): at the top, still playing.
-        let menu = driver.app.element("prompter.topMenu")
         // Two ⤒: the reading row's (folded away while recording) and the recording row's, the lowest one on screen.
         let tops = driver.app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Back to the top'"))
         XCTAssertTrue(tops.firstMatch.exists(within: 5), "no ⤒ while recording")
         let top = tops.allElementsBoundByIndex.filter(\.isHittable).max { $0.frame.minY < $1.frame.minY } ?? tops.firstMatch
-        (menu.exists ? menu : top).tap()
-        if menu.exists {
-            let item = driver.app.buttons["Back to the top"].firstMatch
-            if item.exists(within: 3) { item.tap() }
+        top.tap()
+        // Once the video has a take, ⤒ is a menu: its Back to the top item (not the menu button, which has the same label).
+        if top.identifier == "prompter.topMenu" {
+            let item = driver.app.buttons.matching(
+                NSPredicate(format: "identifier != 'prompter.topMenu' AND (label BEGINSWITH 'Back to the top' OR label CONTAINS 'Redo the start')")
+            ).firstMatch
+            if item.exists(within: 3) { item.tap() } else { print(driver.app.debugDescription) }
         }
         Thread.sleep(forTimeInterval: 0.5)
-        var atTop = driver.read("back to the top mid-take")
-        // The compact row's first touch may only bring the whole bar back: ⤒ again, there.
-        if atTop.offset >= after.offset, top.exists, top.isHittable {
-            top.tap()
-            Thread.sleep(forTimeInterval: 0.5)
-            atTop = driver.read("back to the top mid-take, again")
-        }
+        let atTop = driver.read("back to the top mid-take")
         XCTAssertTrue(atTop.isPlaying, "⤒ paused the text mid-take")
         XCTAssertLessThan(atTop.offset, after.offset, "⤒ didn't take the text up")
         driver.stopTake("stop")
