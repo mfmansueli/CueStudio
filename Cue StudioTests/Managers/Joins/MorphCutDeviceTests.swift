@@ -30,7 +30,9 @@ struct MorphCutDeviceTests {
     private let frames = JoinLabFrames()
 
     /// One frame of `take` upright at `width` (the first at or after `time`).
-    private func frame(_ take: URL, at time: TimeInterval, orientation: CGImagePropertyOrientation, width: Int = MorphCutDeviceTests.width) async throws -> CVPixelBuffer {
+    private func frame(
+        _ take: URL, at time: TimeInterval, orientation: CGImagePropertyOrientation, width: Int = MorphCutDeviceTests.width
+    ) async throws -> CVPixelBuffer {
         let read = try await JoinLabMedia.frames(of: take, from: time, to: time + 0.05)
         let first = try #require(read.first, "No frame at \(time)")
         return try frames.upright(first.buffer, orientation: orientation, width: width)
@@ -115,6 +117,217 @@ struct MorphCutDeviceTests {
         }
         try frames.writeSheet(sheet, tile: 128, to: folder.appending(path: "truth-sheet.jpg"))
         try lines.joined(separator: "\n").write(to: folder.appending(path: "truth.txt"), atomically: true, encoding: .utf8)
+    }
+
+    // MARK: - Real joins
+
+    /// A join: the last frame kept before it and the first after it, in one take or two.
+    private struct Join {
+        var name: String
+        var take: Int
+        var end: TimeInterval
+        var other: Int
+        var start: TimeInterval
+    }
+
+    private struct Sound {
+        var samples: [Float]
+        var rate: Double
+        var pauses: [TimeSpan]
+        var speech: TimeSpan
+    }
+
+    private func sound(_ take: URL) async throws -> Sound {
+        let read = try await JoinLabMedia.samples(of: take)
+        let levels = JoinLabMedia.levels(read.samples, rate: read.rate)
+        let limit = PauseFinder.threshold(of: levels)
+        let first = Double(levels.firstIndex { $0 >= limit } ?? 0) * PauseFinder.interval
+        let last = Double((levels.lastIndex { $0 >= limit } ?? levels.count - 1) + 1) * PauseFinder.interval
+        return Sound(samples: read.samples, rate: read.rate, pauses: PauseFinder.pauses(levels: levels), speech: TimeSpan(start: first, end: last))
+    }
+
+    private func slice(_ sound: Sound, _ from: TimeInterval, _ to: TimeInterval) -> [Float] {
+        let start = max(0, Int(from * sound.rate)), end = min(sound.samples.count, Int(to * sound.rate))
+        return start < end ? Array(sound.samples[start..<end]) : []
+    }
+
+    /// Every pause cut as today (0.12 s kept each side) and every pair of takes (the end of one's speech to the start of the other's).
+    private func joins(_ sounds: [Sound]) -> [Join] {
+        var list: [Join] = []
+        for (index, sound) in sounds.enumerated() {
+            for (number, pause) in sound.pauses.enumerated() {
+                list.append(Join(name: "take \(index) pause \(number)", take: index, end: pause.start + 0.12, other: index, start: pause.end - 0.12))
+            }
+        }
+        for one in sounds.indices {
+            for two in sounds.indices where one != two {
+                list.append(Join(
+                    name: "take \(one) → take \(two)", take: one, end: sounds[one].speech.end + 0.12, other: two,
+                    start: max(0, sounds[two].speech.start - 0.12)
+                ))
+            }
+        }
+        return list
+    }
+
+    @Test func morphAcrossRealJoins() async throws {
+        KeepScreenAwake.enable()
+        let folder = try JoinLabMedia.folder("morph")
+        let takes = try JoinLabMedia.linkedTakes()
+        defer { JoinLabMedia.remove(takes) }
+        var orientations: [CGImagePropertyOrientation] = []
+        var sounds: [Sound] = []
+        for take in takes {
+            orientations.append(try await JoinLabMedia.orientation(of: take))
+            sounds.append(try await sound(take))
+        }
+        var lines: [String] = []
+        var within: [[CIImage]] = [], between: [[CIImage]] = []
+        var clips = (within: 0, between: 0)
+        for join in joins(sounds) {
+            let a = try await frame(takes[join.take], at: join.end, orientation: orientations[join.take])
+            let b = try await frame(takes[join.other], at: join.start, orientation: orientations[join.other])
+            guard let faceA = frames.face(in: a), let faceB = frames.face(in: b) else {
+                log("\(join.name) · no face", into: &lines)
+                continue
+            }
+            let renderer = try MorphCutRenderer(width: CVPixelBufferGetWidth(a), height: CVPixelBufferGetHeight(a))
+            let region = JoinLabFrames.square(around: faceA.box.union(faceB.box), margin: 0.2)
+            let union = faceA.box.union(faceB.box)
+            let flow = try await renderer.flow(from: a, to: b, face: CGRect(x: union.minX, y: 1 - union.maxY, width: union.width, height: union.height))
+            let shift = faceA.shift(to: faceB)
+            let planeA = frames.facePlane(a, region: region), planeB = frames.facePlane(b, region: region)
+            var parts = [
+                join.name,
+                String(
+                    format: "face move %.2f widths scale %.2f turn %.2f rad mouth %.2f→%.2f · flow face %.1f px bg %.1f px unexplained face %.0f%% all %.0f%% · hard cut ssim %.3f",
+                    shift.move, shift.scale, faceA.turn(to: faceB), faceA.mouth, faceB.mouth, flow.faceMotion, flow.backgroundMotion,
+                    flow.faceInconsistency * 100, flow.inconsistency * 100, planeA.ssim(planeB)
+                ),
+            ]
+            var made: [MorphCutRenderer.Method: [CVPixelBuffer]] = [:]
+            for (method, count) in [(MorphCutRenderer.Method.frameRateConversion, 6), (.lowLatency, 7)] {
+                let started = ContinuousClock.now
+                guard let sequence = try? await renderer.frames(between: a, and: b, count: count, method: method) else {
+                    parts.append("\(method.rawValue) failed")
+                    continue
+                }
+                let milliseconds = (ContinuousClock.now - started) / .milliseconds(1)
+                made[method] = sequence
+                let planes = [planeA] + sequence.map { frames.facePlane($0, region: region) } + [planeB]
+                let steps = zip(planes, planes.dropFirst()).map { 1 - $0.ssim($1) }
+                let middle = planes[planes.count / 2]
+                let sharp = middle.sharpness / max(1e-9, (planeA.sharpness + planeB.sharpness) / 2)
+                let ghost = middle.ssim(planeA.blended(with: planeB))
+                parts.append(String(
+                    format: "%@ %d frames %.0f ms · largest step %.3f (hard cut %.3f) · middle sharpness %.2f · middle like a dissolve %.3f",
+                    method.rawValue, count, milliseconds, steps.max() ?? 0, 1 - planeA.ssim(planeB), sharp, ghost
+                ))
+            }
+            log(parts.joined(separator: " · "), into: &lines)
+            let isWithin = join.take == join.other
+            for method in [MorphCutRenderer.Method.frameRateConversion, .lowLatency] {
+                guard let sequence = made[method] else { continue }
+                let row = [a] + sequence + [b]
+                if isWithin ? within.count < 26 : between.count < 12 {
+                    let images = row.map { frames.crop($0, region: region, size: 120) }
+                    if isWithin { within.append(images) } else { between.append(images) }
+                }
+            }
+            // Clips: before (today's cut) and after (the frames made, the room's tone under them).
+            if let sequence = made[.frameRateConversion], isWithin ? clips.within < 3 : clips.between < 2 {
+                let number = isWithin ? clips.within + 1 : clips.between + 1
+                let prefix = (isWithin ? "within-" : "between-") + "\(number)"
+                try await writeClips(
+                    prefix, join: join, takes: takes, orientations: orientations, sounds: sounds, made: sequence, folder: folder
+                )
+                if isWithin { clips.within += 1 } else { clips.between += 1 }
+            }
+        }
+        try frames.writeSheet(within, tile: 120, to: folder.appending(path: "within-takes-sheet.jpg"))
+        try frames.writeSheet(between, tile: 120, to: folder.appending(path: "between-takes-sheet.jpg"))
+        try lines.joined(separator: "\n").write(to: folder.appending(path: "morph.txt"), atomically: true, encoding: .utf8)
+    }
+
+    private func writeClips(
+        _ prefix: String, join: Join, takes: [URL], orientations: [CGImagePropertyOrientation], sounds: [Sound], made: [CVPixelBuffer],
+        folder: URL
+    ) async throws {
+        let one = sounds[join.take], two = sounds[join.other]
+        let before = try await JoinLabMedia.frames(of: takes[join.take], from: max(0, join.end - 1.5), to: join.end)
+            .map { try frames.upright($0.buffer, orientation: orientations[join.take], width: 720) }
+        let after = try await JoinLabMedia.frames(of: takes[join.other], from: join.start, to: join.start + 1.5)
+            .map { try frames.upright($0.buffer, orientation: orientations[join.other], width: 720) }
+        let a = slice(one, join.end - Double(before.count) / 30, join.end)
+        let b = slice(two, join.start, join.start + Double(after.count) / 30)
+        let fade = Int(RoomTone.fade * one.rate)
+        try await JoinClipWriter.write(
+            frames: before + after, sound: RoomTone.dipped(a, b, fade: Int(EditedComposition.cutFade * one.rate)), rate: one.rate,
+            to: folder.appending(path: "\(prefix)-today.mp4"), context: frames.context
+        )
+        let gap = Int(Double(made.count) / 30 * one.rate)
+        let longest = { (sound: Sound) -> [Float] in
+            guard let pause = sound.pauses.max(by: { $0.duration < $1.duration }) else { return [] }
+            return self.slice(sound, pause.start + 0.05, pause.end - 0.05)
+        }
+        let toneA = RoomTone.make(from: longest(one), count: gap + 2 * fade, rate: one.rate)
+        let toneB = RoomTone.make(from: longest(two), count: gap + 2 * fade, rate: two.rate, seed: 2)
+        try await JoinClipWriter.write(
+            frames: before + made + after, sound: RoomTone.join(a, b, toneA: toneA, toneB: toneB, gap: gap, fade: fade), rate: one.rate,
+            to: folder.appending(path: "\(prefix)-morph.mp4"), context: frames.context
+        )
+    }
+
+    // MARK: - Cost
+
+    @Test func whatAJoinCosts() async throws {
+        KeepScreenAwake.enable()
+        let folder = try JoinLabMedia.folder("morph-cost")
+        let takes = try JoinLabMedia.linkedTakes()
+        defer { JoinLabMedia.remove(takes) }
+        let take = try #require(takes.first)
+        let orientation = try await JoinLabMedia.orientation(of: take)
+        var lines: [String] = []
+        for (width, height) in [(1080, 1920), (2160, 3840)] {
+            let a = try await frame(take, at: 3, orientation: orientation, width: width)
+            let b = try await frame(take, at: 3.6, orientation: orientation, width: width)
+            let renderer = try MorphCutRenderer(width: CVPixelBufferGetWidth(a), height: CVPixelBufferGetHeight(a))
+            let runs: [(MorphCutRenderer.Method, Int)] = [
+                (.frameRateConversion, 4), (.frameRateConversion, 6), (.frameRateConversion, 10), (.lowLatency, 3), (.lowLatency, 7),
+            ]
+            for (method, count) in runs {
+                let memory = MotionAnalysisDeviceTests.footprint()
+                var times: [Double] = []
+                var failure: String?
+                for _ in 0..<4 {
+                    let started = ContinuousClock.now
+                    do {
+                        _ = try await renderer.frames(between: a, and: b, count: count, method: method)
+                    } catch {
+                        failure = "\(error)"
+                        break
+                    }
+                    times.append((ContinuousClock.now - started) / .milliseconds(1))
+                }
+                let grown = Double(MotionAnalysisDeviceTests.footprint() - memory) / 1_048_576
+                let line: String
+                if let failure {
+                    line = "\(width)×\(height) \(method.rawValue) \(count) frames failed: \(failure)"
+                } else {
+                    let warm = times.dropFirst().sorted()
+                    line = String(
+                        format: "%d×%d %@ %d frames · first %.0f ms (model load) · then median %.0f ms · memory +%.0f MB · thermal %@",
+                        width, height, method.rawValue, count, times.first ?? 0, warm[warm.count / 2], grown,
+                        MotionAnalysisDeviceTests.name(ProcessInfo.processInfo.thermalState)
+                    )
+                }
+                log(line, into: &lines)
+            }
+            let started = ContinuousClock.now
+            _ = try? await renderer.flow(from: a, to: b, face: CGRect(x: 0.3, y: 0.2, width: 0.4, height: 0.3))
+            log(String(format: "%d×%d optical flow %.0f ms", width, height, (ContinuousClock.now - started) / .milliseconds(1)), into: &lines)
+        }
+        try lines.joined(separator: "\n").write(to: folder.appending(path: "cost.txt"), atomically: true, encoding: .utf8)
     }
 }
 #endif
