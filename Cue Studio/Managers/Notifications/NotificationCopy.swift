@@ -20,6 +20,11 @@ nonisolated enum NotificationCopy {
                 title: String(localized: "Your \(count) parts are safe in Takes"),
                 body: String(localized: "Put them together in one tap, then share.")
             )
+        case .partsToRecord:
+            return NotificationContent(
+                title: String(localized: "Record what’s left of your video"),
+                body: String(localized: "Your parts are safe in Takes. Pick up where you stopped.")
+            )
         case .entryPoint:
             return NotificationContent(
                 title: String(localized: "Room for one more star"),

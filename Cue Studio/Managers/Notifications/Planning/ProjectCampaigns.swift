@@ -107,10 +107,11 @@ nonisolated enum ProjectCampaigns {
         let inEdit = takes.filter { $0.draftSavedAt != nil }.max { ($0.draftSavedAt ?? .distantPast) < ($1.draftSavedAt ?? .distantPast) }
         var destination: NotificationDestination = latest.stage == .edit ? .takeEditor((inEdit ?? latest).id, tool: nil) : .takeReview(latest.id)
         var subject = NotificationSubject.project(.recordingToFinish, title: title, network: nil)
-        // Parts not put together yet are put together from the review ("Edit video · 3 parts"), never by opening one part in the editor.
+        // Parts not put together yet are put together from the review ("Edit video · 3 parts"), never by opening one part in the editor; while
+        // words of the script are still to record, the review's Next part comes first.
         if latest.partsApart > 0, inEdit == nil {
             destination = .takeReview(latest.id)
-            subject = .parts(count: latest.partsApart)
+            subject = latest.partsToRecord > 0 ? .partsToRecord : .parts(count: latest.partsApart)
         }
         return CampaignCandidate(
             campaign: .recordingToFinish, feature: nil, projectKey: key,

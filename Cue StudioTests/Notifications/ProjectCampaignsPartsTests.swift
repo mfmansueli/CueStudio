@@ -39,6 +39,21 @@ struct ProjectCampaignsPartsTests {
         #expect(words.body == String(localized: "Put them together in one tap, then share."))
     }
 
+    /// Two days off with the script's end not recorded yet: the reminder asks for what is left, never to put half a video together and share it.
+    @Test func partsStillToRecordAskForThemNotToShare() throws {
+        let script = Fixtures.script(.recorded)
+        var facts = NotificationFacts(now: monday)
+        facts.scripts = [script]
+        facts.takes = [part(of: script, at: 0, apart: 2), part(of: script, at: 1, apart: 2)]
+        for index in facts.takes.indices { facts.takes[index].partsToRecord = 1 }
+        let found = try #require(candidates(facts).first)
+        #expect(found.destination == .takeReview(facts.takes[1].id), "the review, whose Next part records what is left")
+        #expect(found.subject == .partsToRecord)
+        let words = NotificationCopy.content(for: found.subject, showsTitles: false)
+        #expect(words.title == String(localized: "Record what’s left of your video"))
+        #expect(!words.body.localizedCaseInsensitiveContains("share"))
+    }
+
     @Test func anEditLeftOpenIsStillFinishedWhereItWas() throws {
         let script = Fixtures.script(.recorded)
         var facts = NotificationFacts(now: monday)
