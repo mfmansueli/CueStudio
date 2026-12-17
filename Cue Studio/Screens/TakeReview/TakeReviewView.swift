@@ -502,7 +502,6 @@ struct TakeReviewView: View {
                 // An imported video wasn't recorded here: nothing to record again.
                 onRetake: take.isImported ? nil : onRetake,
                 onSave: { export(.save) },
-                onSaveTake: { Task { await viewModel.saveTake() } },
                 onScript: take.scriptID.map { id in { playback.pause(); onOpenScript(id) } },
                 onShare: { export(.share) }
             )
@@ -520,6 +519,15 @@ struct TakeReviewView: View {
             if viewModel.photosDenied {
                 PhotosDeniedCard { viewModel.photosDenied = false }.padding(.top, 10)
             }
+            if viewModel.arePartsApart {
+                // A part stays in Cue (decision A): nothing to export or count until the parts are one video.
+                Text("Kept in Takes")
+                    .textCase(.uppercase)
+                    .monoFont(size: 10.5, weight: .heavy)
+                    .foregroundStyle(Palette.ink2)
+                    .frame(minHeight: Metrics.hitTarget)
+                    .accessibilityIdentifier("review.keptInTakes")
+            } else {
             ReviewExportFooter(
                 label: viewModel.exportLabel, showsGoPro: viewModel.exportsLeft != nil,
                 later: services.shareQueue.later(forTake: viewModel.takeID).first?.network,
@@ -536,6 +544,7 @@ struct TakeReviewView: View {
             }
             .frame(maxWidth: .infinity)
             .disabled(viewModel.runningAction != nil)
+            }
         }
         .padding(.horizontal, Metrics.gutter)
         .padding(.bottom, 6)

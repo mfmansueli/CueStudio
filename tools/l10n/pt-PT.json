@@ -1754,10 +1754,6 @@
         "pt": "Não foi possível salvar as edições · Tente de novo",
         "pt-PT": "Não foi possível guardar as edições · Tente de novo"
       },
-      "Couldn't save the take · Try again": {
-        "pt": "Não foi possível salvar o take · Tente de novo",
-        "pt-PT": "Não foi possível guardar o take · Tente de novo"
-      },
       "Couldn't save your work · Free up space on this iPhone": {
         "pt": {
           "__device__": {
@@ -5541,10 +5537,6 @@
       "Save style": {
         "pt": "Salvar estilo",
         "pt-PT": "Guardar estilo"
-      },
-      "Save take": {
-        "pt": "Salvar take",
-        "pt-PT": "Guardar take"
       },
       "Save the look on screen to use it in your next videos.": {
         "pt": "Salve o visual da tela para usar nos próximos vídeos.",

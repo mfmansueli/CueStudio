@@ -66,32 +66,6 @@ struct TakeReviewPartsApartTests {
         #expect(scenario.viewModel.partsToPutTogether() == nil)
     }
 
-    /// Save take on a part apart (decision A): the recording goes to Photos, and nothing else changes: not shared, no free export spent,
-    /// no "Ready to travel", so the camera and the parts' reminder stay.
-    @Test func savingAPartKeepsTheCameraAndTheReminder() async throws {
-        let all = parts()
-        let scenario = review(all)
-        defer { scenario.defaults.tearDown() }
-        let photos = try #require(scenario.viewModel.photos as? FakePhotoSaver)
-        let left = scenario.viewModel.exportsLeft
-        await scenario.viewModel.saveTake()
-        #expect(photos.savedURLs == [scenario.viewModel.takes.videoURL(for: all[0])])
-        #expect(scenario.viewModel.savesToPhotos == 1)
-        #expect(scenario.viewModel.takes.take(id: all[0].id)?.isExported == false)
-        #expect(scenario.viewModel.exportsLeft == left)
-        #expect(scenario.viewModel.celebration == nil && scenario.viewModel.runningAction == nil)
-    }
-
-    @Test func savingAPartWithoutPhotosShowsTheCard() async throws {
-        let scenario = review(parts())
-        defer { scenario.defaults.tearDown() }
-        let photos = try #require(scenario.viewModel.photos as? FakePhotoSaver)
-        photos.error = PhotoLibraryError.notAuthorized
-        await scenario.viewModel.saveTake()
-        #expect(scenario.viewModel.photosDenied)
-        #expect(scenario.viewModel.savesToPhotos == 0)
-    }
-
     /// The review's trash on the take holding the edit: the other part keeps it.
     @Test func deletingTheTakeHoldingTheEditHandsItOn() throws {
         var all = parts()
