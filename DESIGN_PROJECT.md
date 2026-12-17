@@ -724,15 +724,28 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   agora com "Script changed since this take" (`warnText`). Desmarcar tira a parte do vídeo, e ela continua desmarcada quando a folha volta
   (`EditorPreferencesStore.partsLeftOut`). Embaixo fica **Cut long pauses** / "Keeps a natural breath", ligado de fábrica e lembrado; numa sala que já foi ouvida
   barulhenta demais, ele fica desligado e cinza, com "Pauses can't be found reliably here". O cabeçalho diz "3 parts · 1:20 · in the script's order" ou
-  "Nothing selected", e o botão **Edit video · 3 parts** fica preso embaixo. Depois disso, Edit abre a take que guarda a edição (a aberta antes da salva).
+  "Nothing selected", e o botão **Edit video · 3 parts** fica preso embaixo. Depois disso, Edit abre a take que guarda a edição (um rascunho que já tem as
+  partes antes da edição salva). Um rascunho de uma parte editada sozinha, antes das outras serem gravadas, não conta: a folha abre, e as partes entram por cima
+  dele num passo de Undo, com a mudança dele mantida. Toda entrada da revisão no editor (Edit, Open editor, Keep editing, Edit first, uma ferramenta pedida ao
+  abrir) passa por essa chamada, então Share com as partes separadas nunca volta ao mesmo lugar.
 - **O editor junta as partes ao abrir** (`QuickEditViewModel+VideoParts`): o cartão de abertura diz "Putting your 3 parts in the script's order"; a take da
   edição fica no lugar dela, e as outras entram antes e depois. Juntar não é um passo de Undo, mas fica como mudança não salva. Uma parte cujo arquivo sumiu
   aparece no aviso "1 part couldn't be found. The others are in.". Com Cut long pauses, o Clean up ouve cada parte e corta as pausas longas que ouviu com
   clareza, num passo só: "Cutting long pauses…", depois "7 long pauses cut · Undo", e o Undo tira só esses cortes. Não entra Punch in. Esses cortes ficam
   marcados como do Cue (`CleanUpSuggestion.cutWhenOpened`, fora da receita da exportação), então o Polish da primeira viagem espera um corte do criador.
+- **Juntas das pausas** (`PauseJoin`, puro; vale para todo corte de pausa, o Remove silences do Clean up inclusive): o corte fica entre as palavras ouvidas, e o
+  respiro deixado segue a pontuação do roteiro (fim de frase mais longo, vírgula médio, nada mais curto) quando a take seguiu o roteiro. Sob uma junta de pausa
+  o som da sala continua, sem o mergulho de 12 ms das outras juntas (`EditedComposition.levels(quietJoins:)`).
+- **Uma parte gravada depois** (`QuickEditViewModel+NewParts`, `PartsPlacement`): ao abrir de novo um vídeo já juntado, a parte nova entra no lugar dela no
+  roteiro ("New part added, in the script's order") ou no fim, se o criador mudou a ordem ("New part added at the end"), num passo de Undo. Desfeita ou
+  apagada, ela não volta (`TakeEdit.partsSeen` não entra no Undo). Se o vídeo tem legendas, só ela é ouvida e as linhas dela entram no mesmo passo; as que já
+  existiam, corrigidas inclusive, ficam como estão. Uma take nova de uma parte que já está no vídeo não entra sozinha.
+- **Números de take:** só como nome (título da revisão, Takes, linhas do Before you edit, nome do clipe); o que o Cue diz não nomeia take pelo número
+  (`TakeNumberWordsTests`).
 - **Desligar:** `TakeContinuation.isEnabled` (em Debug, `-uiTestNoTakeContinuation`); as três escolhas do dono são constantes no mesmo arquivo.
 - **Testes:** `TakePartsTests`, `TakeOrderTests`, `ScriptSentencesTests`, `ScriptPlaceFinderTests`, `PrompterTakeReadingTests`, `PrompterContinuationTests`,
-  `TakeContinuationUITests`; no aparelho, `TakeContinuationDeviceTests`.
+  `TakeContinuationUITests`, `BeforeYouEditTests`, `QuickEditPartsOpeningTests`, `QuickEditNewPartsTests`, `PartsPlacementTests`, `PauseJoinTests`,
+  `PauseJoinExportTests`, `TakeReviewPartsApartTests`, `TakeNumberWordsTests`; no aparelho, `TakeContinuationDeviceTests`.
 
 ## 6. Argumentos de teste
 
