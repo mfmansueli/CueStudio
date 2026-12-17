@@ -86,6 +86,22 @@ enum SampleVideo {
         finished.wait()
     }
 
+    /// The same file, awaited without blocking the main actor: the Simulator's stand-in camera ends a take with it, and a blocked main
+    /// thread there read as a two-second freeze of the recorder in its UI tests (17/12/2026).
+    static func writing(to url: URL, seconds: TimeInterval) async {
+        let partial = partialURL(for: url)
+        try? FileManager.default.removeItem(at: partial)
+        await Task.detached {
+            do {
+                try await writeFrames(to: partial, seconds: seconds, size: size, framesPerSecond: framesPerSecond, compressed: compresses)
+                try FileManager.default.moveItem(at: partial, to: url)
+            } catch {
+                print("SampleVideo: couldn't write \(url.lastPathComponent): \(error)")
+                try? FileManager.default.removeItem(at: partial)
+            }
+        }.value
+    }
+
     /// A full-size take (1080 × 1920, 30 fps, HEVC) for export measurements on a device (`-uiTestLongTake`): ten seconds are
     /// encoded and copied end to end without encoding again, so even a long take is written in seconds (a launch that took
     /// longer would be ended by iOS). The Simulator's encoder may stall: device only.

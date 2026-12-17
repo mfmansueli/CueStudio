@@ -36,7 +36,9 @@ final class PrompterResponsivenessUITests: XCTestCase {
 
     /// First-use look at the largest Dynamic Type, no countdown: parts, a practice play in Selfie, New video.
     func testFirstUseLookAtTheLargestTextWithoutCountdown() {
-        var driver = PrompterDriver.openRecorder(look: "firstUse", contentSize: "UICTContentSizeCategoryAccessibilityXXXL")
+        var driver = PrompterDriver.openRecorder(
+            script: "Oat & Co. · sponsored read", look: "firstUse", contentSize: "UICTContentSizeCategoryAccessibilityXXXL"
+        )
         driver.setCountdown("Off")
         driver.expectStill("opened")
         driver.recordAPart("part 1")
@@ -96,7 +98,7 @@ final class PrompterResponsivenessUITests: XCTestCase {
         driver.recordAPart("voice part 2 from the middle", seconds: 2, moves: false)
         driver.backFromReview("after voice part 2")
         driver.bringReadingControlsOut()
-        let steady = driver.app.element("prompter.scrollMode").descendants(matching: .any).matching(NSPredicate(format: "label == 'Steady'")).firstMatch
+        let steady = driver.app.buttons.matching(NSPredicate(format: "label == 'Steady'")).firstMatch
         XCTAssertTrue(steady.waitForHittable(timeout: 10), "no Steady")
         steady.tap()
         driver.expectStill("to Steady")
@@ -157,18 +159,19 @@ final class PrompterResponsivenessUITests: XCTestCase {
         // A beat, then Steady goes on from where the finger left it.
         Thread.sleep(forTimeInterval: 2.5)
         XCTAssertGreaterThan(driver.read("after the beat").offset, after.offset + 3, "the text didn't go on after the finger")
-        // ⤒ mid-take: at the top, still playing.
-        driver.app.element("prompter.showControlsArea").tap()
-        let top = driver.app.buttons["prompter.topMenu"].exists ? driver.app.buttons["prompter.topMenu"] : driver.app.buttons["Back to the top"].firstMatch
-        if top.waitForHittable(timeout: 5) {
-            top.tap()
+        // ⤒ mid-take (in the recording row): at the top, still playing.
+        let menu = driver.app.element("prompter.topMenu")
+        let top = driver.app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Back to the top'")).firstMatch
+        XCTAssertTrue(top.exists(within: 5), "no ⤒ while recording")
+        (menu.exists ? menu : top).tap()
+        if menu.exists {
             let item = driver.app.buttons["Back to the top"].firstMatch
-            if item.exists(within: 2), item.isHittable { item.tap() }
-            let atTop = driver.read("back to the top mid-take")
-            XCTAssertTrue(atTop.isPlaying, "⤒ paused the text mid-take")
-        } else {
-            XCTFail("no ⤒ while recording")
+            if item.exists(within: 3) { item.tap() }
         }
+        Thread.sleep(forTimeInterval: 0.5)
+        let atTop = driver.read("back to the top mid-take")
+        XCTAssertTrue(atTop.isPlaying, "⤒ paused the text mid-take")
+        XCTAssertLessThan(atTop.offset, after.offset, "⤒ didn't take the text up")
         driver.stopTake("stop")
         print(driver.report())
     }
@@ -177,7 +180,7 @@ final class PrompterResponsivenessUITests: XCTestCase {
     /// largest Dynamic Type. Selfie's sheet gathering into its row is checked by every `recordAPart`.
     func testStudioBarFoldsOnFirstPlay() {
         for size in [nil, "UICTContentSizeCategoryAccessibilityXXXL"] {
-            var driver = PrompterDriver.openRecorder(look: "firstUse", contentSize: size)
+            var driver = PrompterDriver.openRecorder(script: "Oat & Co. · sponsored read", look: "firstUse", contentSize: size)
             driver.switchMode(to: "Studio", "to Studio")
             // The sheet's top is its chevron: the controls are laid out whole and only clipped, so the sheet's own frame doesn't shrink.
             let before = driver.sheetTop

@@ -34,7 +34,7 @@ final class DemoCamera: CameraControlling {
         isRecording = false
         let seconds = max(2, Date.now.timeIntervalSince(startedAt ?? .now))
         let url = URL.temporaryDirectory.appending(path: "demo-take-\(UUID().uuidString).mov")
-        SampleVideo.write(to: url, seconds: 2)
+        await SampleVideo.writing(to: url, seconds: 2)
         return RecordedClip(url: url, duration: seconds)
     }
 
