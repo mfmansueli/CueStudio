@@ -161,8 +161,10 @@ final class PrompterResponsivenessUITests: XCTestCase {
         XCTAssertGreaterThan(driver.read("after the beat").offset, after.offset + 3, "the text didn't go on after the finger")
         // ⤒ mid-take (in the recording row): at the top, still playing.
         let menu = driver.app.element("prompter.topMenu")
-        let top = driver.app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Back to the top'")).firstMatch
-        XCTAssertTrue(top.exists(within: 5), "no ⤒ while recording")
+        // Two ⤒: the reading row's (folded away while recording) and the recording row's, the lowest one on screen.
+        let tops = driver.app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Back to the top'"))
+        XCTAssertTrue(tops.firstMatch.exists(within: 5), "no ⤒ while recording")
+        let top = tops.allElementsBoundByIndex.filter(\.isHittable).max { $0.frame.minY < $1.frame.minY } ?? tops.firstMatch
         (menu.exists ? menu : top).tap()
         if menu.exists {
             let item = driver.app.buttons["Back to the top"].firstMatch
