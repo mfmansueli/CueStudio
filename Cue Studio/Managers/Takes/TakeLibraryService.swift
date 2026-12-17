@@ -213,8 +213,10 @@ final class TakeLibraryService {
         guard let target = take(id: id) else { return }
         let key = target.videoKey
         var video = takes.indices.filter { takes[$0].videoKey == key }
-        if let part = TakeParts(video: video.map { takes[$0] }, script: script)?.part(holding: target) {
-            let tries = Set(([part.take] + part.tries).map(\.id))
+        if let parts = TakeParts(video: video.map { takes[$0] }, script: script), parts.isInParts {
+            // A video in parts: the star picks among one part's tries. A take with no place in it (its words gone from the script) touches
+            // only itself, never the other parts' stars.
+            let tries = parts.part(holding: target).map { Set(([$0.take] + $0.tries).map(\.id)) } ?? [target.id]
             video = video.filter { tries.contains(takes[$0].id) }
         }
         // The star settles every take the video has now, whatever the clock says about their dates (`TakeStage.takeAfterStar`).

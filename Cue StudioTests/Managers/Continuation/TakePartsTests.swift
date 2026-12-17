@@ -173,6 +173,18 @@ struct TakePartsTests {
         return script
     }
 
+    /// Words written into a recorded part of a video in parts are missing (M9): the part plays around them, Record what's left asks for them.
+    @Test func wordsWrittenIntoARecordedPartAreMissing() throws {
+        let script = edited("caderno azul,", "caderno azul, depois releio tudo com calma e com muita atenção,")
+        let video = try video(Array(parts.prefix(2)), in: script)
+        let open = video.missing.filter(\.heldBy.isEmpty).map { ContinuationData.words(at: $0.start, in: script) }
+        #expect(open.first == "depois releio tudo")
+        #expect(numbers(video) == [1, 1, 2])
+        // A video of whole takes is never taken apart by an edit of its script.
+        let whole = try video([take(1, until: nil)], in: script)
+        #expect(!whole.isInParts && whole.missing.isEmpty)
+    }
+
     @Test func anEditedScriptKeepsThePlace() {
         let taken = Array(parts.prefix(1))
         #expect(next(taken, in: edited("Primeira parte: a ideia.", "Oi, gente! Primeira parte: a ideia.")) == "segunda parte o")

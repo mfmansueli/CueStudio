@@ -49,6 +49,24 @@ nonisolated struct ScriptPlaceFinder: Sendable {
         return Double(words.count { matches[$0] != nil }) / Double(words.count)
     }
 
+    /// Runs of more than `longer` words now inside `span` that none of the words read (`read`) stand for: written into a passage after it
+    /// was recorded, so no take says them. None when the texts are the same.
+    func added(in span: Range<Int>, read words: Range<Int>, longerThan longer: Int) -> [Range<Int>] {
+        guard let matches, !span.isEmpty else { return [] }
+        let said = Set(words.compactMap { matches[$0] })
+        var runs: [Range<Int>] = []
+        var start: Int?
+        for word in span.lowerBound...span.upperBound {
+            let isNew = word < span.upperBound && !said.contains(word)
+            if isNew, start == nil { start = word }
+            if !isNew, let from = start {
+                if word - from > longer { runs.append(from..<word) }
+                start = nil
+            }
+        }
+        return runs
+    }
+
     private func find(_ word: Int, _ place: ([Int: Int]) -> Int?) -> Int? {
         guard let matches else { return min(word, now.count) }
         guard word > 0 else { return 0 }

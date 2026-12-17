@@ -342,13 +342,13 @@ final class TakeReviewViewModel {
 
     /// "Use take 2": it becomes the video's best take.
     func markBest(_ chosen: Take) {
-        takes.setBest(chosen.id, isBest: true)
+        takes.setBest(chosen.id, isBest: true, script: library.script(id: chosen.scriptID))
         toast.show(String(localized: "\(chosen.label) marked as best"))
     }
 
     func toggleBest() {
         guard let take else { return }
-        takes.setBest(takeID, isBest: !take.isBest)
+        takes.setBest(takeID, isBest: !take.isBest, script: library.script(id: take.scriptID))
         if !take.isBest {
             toast.show(String(localized: "\(take.label) marked as best"))
         }

@@ -20,12 +20,16 @@ nonisolated struct ScriptTakePlaces: Sendable {
         let isRewritten: Bool
         /// Stretches inside it that a drag forward jumped over (`TakeReading.skipped`), from a sentence's start to where it read on.
         var skipped: [Range<Int>] = []
+        /// Words written into its passage since it was recorded (more than a few in a row): no take says them.
+        var added: [Range<Int>] = []
 
-        /// What it plays: the whole of it, or the pieces between the stretches it skipped.
-        var pieces: [Range<Int>] {
+        /// What it plays: the whole of it, or the pieces between the stretches no one said (those written in since only when asked: a
+        /// video of whole takes isn't taken apart by an edit of its script).
+        func pieces(withAdded: Bool) -> [Range<Int>] {
             var pieces: [Range<Int>] = []
             var from = start
-            for gap in skipped.sorted(by: { $0.lowerBound < $1.lowerBound }) where gap.lowerBound > from && gap.upperBound < end {
+            let gaps = skipped + (withAdded ? added : [])
+            for gap in gaps.sorted(by: { $0.lowerBound < $1.lowerBound }) where gap.lowerBound > from && gap.upperBound < end {
                 pieces.append(from..<gap.lowerBound)
                 from = gap.upperBound
             }
@@ -45,8 +49,11 @@ nonisolated struct ScriptTakePlaces: Sendable {
     /// Nil when it covers nothing, or where it started or stopped is gone from the script.
     mutating func place(_ take: Take) -> Placed? {
         guard let start = start(of: take), let end = end(of: take), end.next > start, let read = readWords(of: take) else { return nil }
+        let added = read.kept < 0.5 ? [] : text(of: take)?.finder.added(
+            in: start..<end.next, read: read.words, longerThan: ScriptSentences.imprecision
+        ) ?? []
         return Placed(
-            take: take, start: start, end: end.next, stopped: end.stopped, isRewritten: read.kept < 0.5, skipped: skipped(by: take)
+            take: take, start: start, end: end.next, stopped: end.stopped, isRewritten: read.kept < 0.5, skipped: skipped(by: take), added: added
         )
     }
 

@@ -84,9 +84,13 @@ nonisolated struct TakeParts: Equatable, Sendable {
             placed = own.compactMap { places.place($0) }
             isStillWritten = false
         }
-        let pieces = placed.flatMap { here in here.pieces.enumerated().map { Piece(placed: here, index: $0.offset, words: $0.element) } }
-        let spans = pieces.map(\.span)
-        let playing = TakeOrder.playing(spans)
+        // Words written into a recorded part are missing too, in a video already in parts (M9): never what takes a video of whole takes apart.
+        var pieces = Self.pieces(of: placed, withAdded: false)
+        var playing = TakeOrder.playing(pieces.map(\.span))
+        if playing.count > 1, placed.contains(where: { !$0.added.isEmpty }) {
+            pieces = Self.pieces(of: placed, withAdded: true)
+            playing = TakeOrder.playing(pieces.map(\.span))
+        }
         let isInParts = playing.count > 1
         // A video of whole takes goes on with its best one, as it always did, and one that has the whole script already has nothing missing.
         // Only one recorded after the newest take that knows what it read: a part recorded since goes on from it (M11).
@@ -171,6 +175,12 @@ nonisolated struct TakeParts: Equatable, Sendable {
             return TakeOrder.Span(
                 id: TakeParts.pieceID(of: take.id, index), start: words.lowerBound, end: words.upperBound, recordedAt: take.recordedAt, star: star
             )
+        }
+    }
+
+    private static func pieces(of placed: [ScriptTakePlaces.Placed], withAdded: Bool) -> [Piece] {
+        placed.flatMap { here in
+            here.pieces(withAdded: withAdded).enumerated().map { Piece(placed: here, index: $0.offset, words: $0.element) }
         }
     }
 
