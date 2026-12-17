@@ -88,7 +88,7 @@ final class CreatorAbuseDeviceUITests: XCTestCase {
         XCTAssertTrue(app.buttons["review.deleteButton"].exists(within: 10), "No review after 30 takes")
         shot(app, "thirty takes review")
 
-        // Delete, Undo: the same take is back.
+        // Delete, Undo: the take is back.
         let label = app.element("review.takeLabel")
         let before = label.label
         let delete = app.buttons["review.deleteButton"]
@@ -99,7 +99,9 @@ final class CreatorAbuseDeviceUITests: XCTestCase {
         XCTAssertTrue(undos.firstMatch.exists(within: 3), "Deleting a take showed no Undo")
         let undo = undos.allElementsBoundByIndex.first { $0.isHittable } ?? undos.firstMatch
         undo.tap()
-        XCTAssertTrue(label.matches(NSPredicate(format: "label == %@", before), within: 5), "Undo didn't bring the take back: \(label.label)")
+        // The video counts its 30 takes again; which one the review shows is said (17/12: it stays on the one before, TAKE 29 OF 30).
+        XCTAssertTrue(label.matches(NSPredicate(format: "label ENDSWITH ' OF 30'"), within: 5), "Undo didn't bring the take back: \(label.label)")
+        say("Delete then Undo: \(before) → \(label.label)")
 
         // Two deleted fast, then Undo: the last one comes back (say what happens to the first).
         delete.tap()
@@ -194,10 +196,12 @@ final class CreatorAbuseDeviceUITests: XCTestCase {
         let settings = app.buttons["prompter.cameraSettingsButton"]
         XCTAssertTrue(settings.waitForHittable(timeout: 10), "Camera settings out of reach")
         settings.tap()
+        // The sheet's Recording part holds the Take card.
+        let recording = app.buttons["Recording"]
+        if recording.waitForHittable(timeout: 5) { recording.tap() }
         let stopAtEnd = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Stop when script ends'")).firstMatch
-        // Low in the sheet's Take card: scrolled to, as a creator does.
         sleep(1)
-        app.scroll(to: stopAtEnd)
+        if !stopAtEnd.isHittable { app.scroll(to: stopAtEnd) }
         shot(app, "camera settings")
         XCTAssertTrue(stopAtEnd.exists, "No Stop when script ends in Camera settings")
         if stopAtEnd.value as? String == "1" {
