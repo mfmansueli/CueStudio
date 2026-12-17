@@ -15,6 +15,8 @@ struct TakeReviewView: View {
     let onRetake: () -> Void
     /// "Record again" in Pick your best take: one more take, not this one again.
     let onRecordAgain: () -> Void
+    /// Before you edit's Record › on a part not recorded yet: the recorder at its words (`PrompterViewModel.recordPart(at:)`).
+    let onRecordPart: (ScriptPlace) -> Void
     let onBack: () -> Void
     /// Another take of the same script, from the strip.
     let onSelect: (Take) -> Void
@@ -88,7 +90,7 @@ struct TakeReviewView: View {
     init(
         takeID: UUID, services: AppServices,
         onRetake: @escaping () -> Void, onRecordAgain: @escaping () -> Void, onBack: @escaping () -> Void,
-        onSelect: @escaping (Take) -> Void, onDeleted: @escaping (Take?) -> Void,
+        onSelect: @escaping (Take) -> Void, onDeleted: @escaping (Take?) -> Void, onRecordPart: @escaping (ScriptPlace) -> Void,
         onOpenScript: @escaping (UUID) -> Void = { _ in },
         launchAction: ReviewLaunchAction? = nil, onLaunchActionDone: @escaping () -> Void = {}, arrivedFromNeighbor: Bool = false,
         onBusyChange: @escaping (Bool) -> Void = { _ in }, onEditorRecorderGone: @escaping () -> Void = {}
@@ -125,6 +127,7 @@ struct TakeReviewView: View {
         self.services = services
         self.onRetake = onRetake
         self.onRecordAgain = onRecordAgain
+        self.onRecordPart = onRecordPart
         self.onBack = onBack
         self.onSelect = onSelect
         self.onDeleted = onDeleted
@@ -264,7 +267,7 @@ struct TakeReviewView: View {
                 }
             )
         }
-        .beforeYouEdit($partsSheet, onRecord: { _ in onRecordAgain() }, onEdit: { opening in
+        .beforeYouEdit($partsSheet, onRecord: onRecordPart, onEdit: { opening in
             editingParts = opening
             editingTake = opening.takes.first
         })
@@ -570,7 +573,7 @@ struct TakeReviewView: View {
     private func export(_ request: ReviewExport) {
         if request == .share, let take = viewModel.partsToPutTogether() {
             playback.pause()
-            editingTake = take
+            openEditor(on: take)
             return
         }
         guard viewModel.hasUnfinishedEdit else { return run(request) }

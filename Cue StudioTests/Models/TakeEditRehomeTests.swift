@@ -75,6 +75,8 @@ struct TakeEditRehomeTests {
             "captionAnimation", "captionTranslations", "captionDisplay", "captions", "captionTranscript", "sourceTranscripts", "captionLanguage",
             "texts", "media", "splitScreen", "blurRegions", "blurLook", "brandKit", "voiceOvers", "creatorStyle", "textLook", "textPreset", "cover",
             "copiedLook", "pasteLookChoice",
+            // Take ids, not recordings: the deleted take stays seen, the heir was seen already.
+            "partsSeen",
         ]
         #expect(Set(fields).subtracting(known).isEmpty, "new fields: \(Set(fields).subtracting(known).sorted())")
     }
