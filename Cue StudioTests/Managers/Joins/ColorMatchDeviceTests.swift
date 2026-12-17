@@ -27,7 +27,8 @@ struct ColorMatchDeviceTests {
     /// A frame's patches: the skin (between the eyes and the mouth) and six of the background (corners and sides), linear sRGB.
     private struct Patches {
         var skin: ColorMatch.RGB
-        var background: [ColorMatch.RGB]
+        /// One per `backgroundRegions`, nil where the person covers it.
+        var background: [ColorMatch.RGB?]
         var buffer: CVPixelBuffer
         var face: CGRect
     }
@@ -64,9 +65,7 @@ struct ColorMatchDeviceTests {
         let image = CIImage(cvPixelBuffer: buffer)
         let box = face.box
         let skin = CGRect(x: box.minX + box.width * 0.3, y: box.minY + box.height * 0.3, width: box.width * 0.4, height: box.height * 0.2)
-        let person = box.insetBy(dx: -box.width * 0.6, dy: -box.height * 0.6)
-        let background = Self.backgroundRegions.filter { !$0.intersects(person) }.map { mean(region(image, $0)) }
-        return Patches(skin: mean(region(image, skin)), background: background, buffer: buffer, face: box)
+        return Patches(skin: mean(region(image, skin)), background: background(image, face: box), buffer: buffer, face: box)
     }
 
     private func corrected(_ buffer: CVPixelBuffer, gains: ColorMatch.RGB) throws -> CVPixelBuffer {
@@ -84,9 +83,22 @@ struct ColorMatchDeviceTests {
         return made
     }
 
+    /// The background patches the person leaves free: the head with some hair and the shoulders below it are left out (a close
+    /// framing covers the sides, 17/12).
+    private func background(_ image: CIImage, face box: CGRect) -> [ColorMatch.RGB?] {
+        let head = box.insetBy(dx: -box.width * 0.25, dy: -box.height * 0.3)
+        let body = CGRect(x: box.minX - box.width * 0.6, y: 0, width: box.width * 2.2, height: box.minY)
+        return Self.backgroundRegions.map { $0.intersects(head) || $0.intersects(body) ? nil : mean(region(image, $0)) }
+    }
+
+    /// The background patches both frames show, side by side.
+    private func shared(_ a: Patches, _ b: Patches) -> [(ColorMatch.RGB, ColorMatch.RGB)] {
+        zip(a.background, b.background).compactMap { pair in pair.0.flatMap { first in pair.1.map { (first, $0) } } }
+    }
+
     private func deltas(_ a: Patches, _ b: Patches) -> (skin: Double, background: Double) {
-        let count = min(a.background.count, b.background.count)
-        let background = count == 0 ? -1 : (0..<count).map { ColorMatch.deltaE(a.background[$0], b.background[$0]) }.reduce(0, +) / Double(count)
+        let both = shared(a, b)
+        let background = both.isEmpty ? -1 : both.map { ColorMatch.deltaE($0.0, $0.1) }.reduce(0, +) / Double(both.count)
         return (ColorMatch.deltaE(a.skin, b.skin), background)
     }
 
@@ -124,10 +136,9 @@ struct ColorMatchDeviceTests {
             let a = first, b = second
             let before = deltas(a.check, b.check)
             let skinGains = ColorMatch.gains(from: [b.fit.skin], to: [a.fit.skin])
-            let count = min(a.fit.background.count, b.fit.background.count)
+            let common = shared(b.fit, a.fit)
             let both = ColorMatch.gains(
-                from: [b.fit.skin] + b.fit.background.prefix(count), to: [a.fit.skin] + a.fit.background.prefix(count),
-                weights: [3] + Array(repeating: 1, count: count)
+                from: [b.fit.skin] + common.map(\.0), to: [a.fit.skin] + common.map(\.1), weights: [3] + Array(repeating: 1, count: common.count)
             )
             let opening = String(
                 format: "%@ → %@ · before skin ΔE %.2f background ΔE %.2f", catalog[pair.to].label, catalog[pair.from].label, before.skin,
@@ -140,9 +151,7 @@ struct ColorMatchDeviceTests {
                 let image = CIImage(cvPixelBuffer: fixed)
                 let box = b.check.face
                 let skin = CGRect(x: box.minX + box.width * 0.3, y: box.minY + box.height * 0.3, width: box.width * 0.4, height: box.height * 0.2)
-                let person = box.insetBy(dx: -box.width * 0.6, dy: -box.height * 0.6)
-                let background = Self.backgroundRegions.filter { !$0.intersects(person) }.map { mean(region(image, $0)) }
-                let after = deltas(a.check, Patches(skin: mean(region(image, skin)), background: background, buffer: fixed, face: box))
+                let after = deltas(a.check, Patches(skin: mean(region(image, skin)), background: background(image, face: box), buffer: fixed, face: box))
                 parts.append(String(
                     format: "%@ (%.2f %.2f %.2f) after skin ΔE %.2f background ΔE %.2f", name, gains.r, gains.g, gains.b, after.skin, after.background
                 ))
