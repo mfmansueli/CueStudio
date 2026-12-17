@@ -22,10 +22,11 @@ struct QuickEditCaptionsTests {
 
     private func makeScenario(
         script: Script? = TestData.script(text: "Okay, real talk."), editor: FakeTakeEditor = FakeTakeEditor(),
-        languages: LanguageService? = nil
+        languages: LanguageService? = nil, edit: TakeEdit? = nil
     ) async -> Scenario {
         var take = TestData.take(scriptID: script?.id, number: 3)
         take.duration = 64
+        if let edit { take.edit = edit }
         let takes = TakeLibraryService(repository: FakeTakeRepository(takes: [take]))
         takes.load()
         let library = ScriptLibraryService(repository: FakeScriptRepository(scripts: script.map { [$0] } ?? []))
@@ -71,6 +72,66 @@ struct QuickEditCaptionsTests {
         let scenario = await makeScenario(script: script, languages: languages)
         #expect(scenario.viewModel.captions.captionLanguageConflict == nil)
         #expect(scenario.viewModel.captions.captionSpeechLanguage == .language(.portugueseBrazil))
+    }
+
+    /// A language picked by mistake and undone: the lines come back, and so does what they were heard in, so the chip, a
+    /// translation and Edit by text read the take's own words again, not the other language's. Redo brings the pick back whole, and
+    /// so do lines deleted after it and brought back.
+    @Test func undoingALanguagePickBringsBackWhatTheLinesWereHeardIn() async throws {
+        let editor = FakeTakeEditor()
+        let scenario = await makeScenario(editor: editor)
+        let viewModel = scenario.viewModel
+        viewModel.captions.makeCaptions()
+        await finish(viewModel)
+        let english = viewModel.edit.captions
+        #expect(viewModel.captions.captionLanguageLabel == "Auto · English")
+        let words = [
+            CaptionWord(text: "Tá,", start: 0, end: 0.3), CaptionWord(text: "papo", start: 0.35, end: 0.6), CaptionWord(text: "reto.", start: 0.65, end: 1),
+        ]
+        editor.captionOutcome = .captions([CaptionCue(words: words)], transcript: CaptionTranscript(words: words, languageCode: "pt"))
+        viewModel.captions.setCaptionLanguage(.portugueseBrazil)
+        await finish(viewModel)
+        #expect(viewModel.edit.captionTranscript?.languageCode == "pt")
+        #expect(viewModel.edit.captions.map(\.text) == ["Tá, papo reto."])
+
+        viewModel.undo()
+        #expect(viewModel.edit.captionLanguage == nil)
+        #expect(viewModel.edit.captions == english)
+        #expect(viewModel.edit.captionTranscript?.languageCode == "en", "the transcript the English lines were made from")
+        #expect(viewModel.edit.captionTranscript?.words.map(\.text) == ["Okay,", "real", "talk."])
+        #expect(viewModel.captions.captionLanguageLabel == "Auto · English")
+        #expect(viewModel.captions.captionSourceLanguage?.languageCode?.identifier == "en")
+
+        viewModel.redo()
+        #expect(viewModel.edit.captionLanguage == .portugueseBrazil)
+        #expect(viewModel.edit.captions.map(\.text) == ["Tá, papo reto."])
+        #expect(viewModel.edit.captionTranscript?.languageCode == "pt")
+        viewModel.captions.deleteAllCaptions()
+        viewModel.undo()
+        #expect(viewModel.edit.captionTranscript?.languageCode == "pt", "Delete all keeps what the lines were heard in")
+        viewModel.undo()
+        #expect(viewModel.edit.captionTranscript?.languageCode == "en")
+        #expect(editor.captionRequests == 2, "nothing is heard again: the transcripts were kept")
+    }
+
+    /// Lines made outside the editor (the review's captions after recording, an export) come with their transcript alone: a language
+    /// picked over them in the editor and undone brings that transcript back too.
+    @Test func undoingALanguagePickOverLinesMadeAtTheReviewBringsBackTheirTranscript() async {
+        let editor = FakeTakeEditor()
+        var made = TakeEdit(sourceDuration: 64, aspect: .portrait)
+        made.captions = editor.captions
+        made.captionTranscript = CaptionTranscript(words: editor.captions.flatMap(\.words), languageCode: "en")
+        let scenario = await makeScenario(editor: editor, edit: made)
+        let viewModel = scenario.viewModel
+        let words = [CaptionWord(text: "Tá,", start: 0, end: 0.3), CaptionWord(text: "certo.", start: 0.35, end: 1)]
+        editor.captionOutcome = .captions([CaptionCue(words: words)], transcript: CaptionTranscript(words: words, languageCode: "pt"))
+        viewModel.captions.setCaptionLanguage(.portugueseBrazil)
+        await finish(viewModel)
+        #expect(viewModel.edit.captionTranscript?.languageCode == "pt")
+        viewModel.undo()
+        #expect(viewModel.edit.captionLanguage == nil)
+        #expect(viewModel.edit.captionTranscript?.languageCode == "en")
+        #expect(viewModel.edit.captions == editor.captions)
     }
 
     /// Waits for the listening started by `makeCaptions`.

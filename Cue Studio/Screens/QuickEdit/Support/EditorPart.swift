@@ -140,6 +140,11 @@ extension EditorPart {
         session.document.changeEdit(key: key, update)
     }
 
+    /// Anything the creator decides, as one undo step with `taken` while that is still the last one (`EditDocument`).
+    func changeEdit(finishing taken: (before: EditSnapshot, after: EditSnapshot)?, _ update: (inout TakeEdit) -> Void) {
+        session.document.changeEdit(finishing: taken, update)
+    }
+
     /// A new timeline (and decisions about suggestions) as an undo step.
     func commit(_ timeline: EditTimeline, suggestions: [CleanUpSuggestion]? = nil, key: String? = nil) {
         session.document.commit(timeline, suggestions: suggestions, key: key)

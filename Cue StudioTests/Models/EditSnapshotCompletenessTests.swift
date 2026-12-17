@@ -16,6 +16,7 @@ struct EditSnapshotCompletenessTests {
     /// What listening found: never an undo step (`QuickEditViewModel.updateFindings`).
     static let findings: Set<String> = [
         "cleanUpAnalyzed", "cleanUpAnalyzedSources", "cleanUpHearing", "pauseHearings", "captionTranscript", "sourceTranscripts",
+        "setAsideTranscripts",
     ]
     /// What Paste look remembers in the project: never an undo step (`EditDocument.remember`).
     static let remembered: Set<String> = ["copiedLook", "pasteLookChoice"]

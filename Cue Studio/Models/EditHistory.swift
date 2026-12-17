@@ -57,6 +57,8 @@ nonisolated struct EditHistory<State: Codable & Hashable & Sendable>: Codable, H
     }
 
     var canUndo: Bool { !past.isEmpty }
+    /// The step the next undo goes back to.
+    var lastStep: State? { past.last }
     var canRedo: Bool { !future.isEmpty }
 
     /// Remembers the state before a change. A new change forgets what was undone.

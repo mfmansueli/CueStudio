@@ -29,8 +29,11 @@ final class EditDocument {
     @ObservationIgnored var onChange: (_ previous: TakeEdit) -> Void = { _ in }
 
     init(_ edit: TakeEdit) {
-        original = edit
-        self.edit = edit
+        // Lines made outside the editor (the review, an export) and edits saved before say here what they were heard in, so an undo
+        // step keeps it from the start.
+        let known = edit.sayingWhatLinesWereHeardIn
+        original = known
+        self.edit = known
     }
 
     /// What Copy and Paste look remember (`RememberedLook`) isn't a change: copying alone saves nothing and asks for no draft.
@@ -49,7 +52,7 @@ final class EditDocument {
     @discardableResult
     func open(sourceDuration duration: TimeInterval, draft: QuickEditDraft?) -> Bool {
         original.timeline = original.timeline.fitted(toSourceDuration: duration)
-        guard let draft, draft.edit.forgettingRememberedLook != original.forgettingRememberedLook else {
+        guard let draft, draft.edit.sayingWhatLinesWereHeardIn.forgettingRememberedLook != original.forgettingRememberedLook else {
             edit = original
             return false
         }
@@ -63,7 +66,7 @@ final class EditDocument {
             if step.captions?.isEmpty == true, step.captionChanges == nil { step.captions = nil }
             return step
         }
-        edit = caught
+        edit = caught.sayingWhatLinesWereHeardIn
         return true
     }
 
@@ -109,6 +112,21 @@ final class EditDocument {
         commit(EditSnapshot(changed), key: key)
     }
 
+    /// `changeEdit` ending a change that began with a step of its own (`taken`: the language picked before listening in it): while that
+    /// is still the last step and nothing changed since, the two are one, and Undo goes back to before both (the language and the lines
+    /// heard in it together). Else a step of its own.
+    func changeEdit(finishing taken: (before: EditSnapshot, after: EditSnapshot)?, _ update: (inout TakeEdit) -> Void) {
+        guard let taken, changeBase == nil, history.lastStep == taken.before, snapshot == taken.after else { return changeEdit(update) }
+        var changed = edit
+        update(&changed)
+        assert(Self.findings(of: changed) == Self.findings(of: edit), "What listening found changes with updateFindings")
+        let next = EditSnapshot(changed)
+        guard next != taken.after else { return }
+        var joined = edit
+        joined.apply(next)
+        edit = joined
+    }
+
     /// Puts what listening found on the edit (transcripts, Clean Up's suggestions, which recordings were heard): never an
     /// undo step, and Undo leaves it (`restore` keeps new suggestions waiting for review). Everything the creator decides
     /// stays as it is.
@@ -138,7 +156,7 @@ final class EditDocument {
     private static func findings(of edit: TakeEdit) -> [AnyHashable] {
         [
             edit.cleanUpAnalyzed, edit.cleanUpAnalyzedSources, edit.cleanUpHearing, edit.pauseHearings, edit.captionTranscript,
-            edit.sourceTranscripts,
+            edit.sourceTranscripts, edit.setAsideTranscripts,
         ]
     }
 

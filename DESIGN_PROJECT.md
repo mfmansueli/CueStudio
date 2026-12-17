@@ -3191,7 +3191,9 @@ O editor por dentro, para milhares de criadores: nada se perde, nada some, nada 
 - **Desfazer cobre tudo:** a edição só muda por um caminho (`edit` é `private(set)`; `changeEdit`, `change`, `commit` fazem um passo; `restore` é
   Desfazer/Refazer; `updateFindings` põe o que a escuta achou, transcrições e Clean Up, fora do histórico). O enquadramento arrastado é um passo (o
   Follow face para dentro dele), e o botão de legendas, o cadeado e o idioma das legendas entram no desfazer; um Desfazer em outra coisa nunca os leva
-  junto. `EditSnapshotCompletenessTests` falha quando um campo novo de `TakeEdit` não volta num passo nem é listado como achado.
+  junto. Escolher um idioma que pede escuta e as linhas que ela traz são **um** passo; o passo guarda em que idioma as linhas foram ouvidas
+  (`captionsHeardIn`) e Desfazer traz de volta a transcrição daquele idioma (as de outro idioma ficam guardadas de lado, até 3 por gravação:
+  `setAsideTranscripts`), também depois de Delete all e para legendas feitas na revisão ou salvas antes (o documento diz o idioma ao abrir). `EditSnapshotCompletenessTests` falha quando um campo novo de `TakeEdit` não volta num passo nem é listado como achado.
 - **Edições salvas por uma versão mais nova abrem:** filtros, fontes, cores, pesos, transições, temas de legenda, formato… desconhecidos viram um padrão
   seguro (`LenientChoice`); um som, adesivo ou tipo de mídia que não dá para mostrar sai sozinho da lista; uma edição ilegível abre a take como gravada; um
   rascunho com passos ilegíveis mantém a edição. O que ficou de fora é anotado (`DecodingReport`), vai ao Console e o `takes.json` é guardado ao lado
