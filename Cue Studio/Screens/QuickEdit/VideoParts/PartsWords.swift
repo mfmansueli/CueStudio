@@ -71,6 +71,11 @@ enum PartsWords {
         String(localized: "beforeYouEdit.record", defaultValue: "Record", comment: "Before you edit: records a part not recorded yet")
     }
 
+    /// Under a part whose words were rewritten since its take: the row shows what the script says there now.
+    static var scriptChanged: String {
+        String(localized: "Script changed since this take", comment: "A part whose words were rewritten in the script after it was recorded")
+    }
+
     static var notInYourVideo: String {
         String(localized: "Not in your video", comment: "A part or take left out of the video")
     }

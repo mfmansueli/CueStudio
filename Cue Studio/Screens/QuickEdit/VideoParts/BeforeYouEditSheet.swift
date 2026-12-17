@@ -88,6 +88,12 @@ struct BeforeYouEditSheet: View {
                         Text(verbatim: included ? viewModel.chosenTake(row).map(PartsWords.take) ?? "" : PartsWords.notInYourVideo)
                             .cueFont(.footnote)
                             .foregroundStyle(Palette.ink2)
+                        if row.isRewritten {
+                            Text(verbatim: PartsWords.scriptChanged)
+                                .cueFont(.footnote)
+                                .foregroundStyle(Palette.warnText)
+                                .accessibilityIdentifier("beforeYouEdit.scriptChanged.\(index)")
+                        }
                     }
                     Spacer(minLength: 0)
                 }

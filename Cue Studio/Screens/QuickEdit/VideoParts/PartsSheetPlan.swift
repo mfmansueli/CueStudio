@@ -29,7 +29,7 @@ nonisolated enum PartsSheetPlan {
             let part = parts.parts[position]
             rows.append(PartsSheetRow(
                 id: "part-\(part.take.id.uuidString)", opening: opening(of: part.take, script: script), takes: [part.take] + part.tries,
-                reason: part.tries.isEmpty ? nil : part.reason, kind: .recorded, startsIncluded: true
+                reason: part.tries.isEmpty ? nil : part.reason, kind: .recorded, startsIncluded: true, isRewritten: part.isRewritten
             ))
         }
         return rows

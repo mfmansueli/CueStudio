@@ -23,6 +23,8 @@ nonisolated struct PartsSheetRow: Identifiable, Equatable, Sendable {
     let kind: Kind
     /// In the video unless the creator unticks it; a stretch only a take left out of the video says starts out of it.
     let startsIncluded: Bool
+    /// Most of what its take reads was rewritten in the script since: `opening` is what the script says there now.
+    var isRewritten = false
 
     var isRecorded: Bool { kind == .recorded }
 

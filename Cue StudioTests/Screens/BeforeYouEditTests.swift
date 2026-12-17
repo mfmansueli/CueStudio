@@ -58,6 +58,22 @@ struct BeforeYouEditTests {
         #expect(rows.map(\.startsIncluded) == [true, true, false, true])
     }
 
+    /// A part rewritten since its take shows what the script says there now, and says the script changed.
+    @Test func aRewrittenPartShowsTheWordsNowAndSaysSo() throws {
+        var rewritten = script
+        rewritten.text = rewritten.text.replacingOccurrences(
+            of: String(script.text.split(separator: "\n\n")[1]),
+            with: "Uma mudança completa. Hoje falo sobre equipamento barato, microfone de lapela e tripé, coisas que qualquer pessoa encontra."
+        )
+        rewritten.version += 1
+        let parts = TakeParts(of: try #require(takes.last), among: takes.reversed(), script: rewritten, isOn: true)
+        let rows = PartsSheetPlan.rows(of: parts, script: rewritten)
+        let row = try #require(rows.first { $0.takes.contains { $0.number == 3 } })
+        #expect(row.isRewritten)
+        #expect(row.opening == "Uma mudança completa.")
+        #expect(rows.filter(\.isRewritten).count == 1)
+    }
+
     /// Only the first time a video in parts is put together; never for a take alone.
     @Test func itIsNeededOnlyBeforeThePartsWereEverPutTogether() throws {
         #expect(PartsSheetPlan.needsSheet(try parts()))
