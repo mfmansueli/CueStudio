@@ -37,10 +37,15 @@ struct BeforeYouEditTests {
     }
 
     private func viewModel(
-        _ takes: [Take]? = nil, preferences: FakeEditorPreferencesStore = FakeEditorPreferencesStore(),
-        onChoose: @escaping (Take, PartsSheetRow) -> Void = { _, _ in }
+        _ takes: [Take]? = nil, preferences: FakeEditorPreferencesStore = FakeEditorPreferencesStore(), library: TakeLibraryService? = nil
     ) throws -> BeforeYouEditViewModel {
-        BeforeYouEditViewModel(parts: try parts(takes), script: script, preferences: preferences, onChoose: onChoose)
+        let takes = takes ?? self.takes
+        let library = library ?? {
+            let library = TakeLibraryService(repository: FakeTakeRepository(takes: takes))
+            library.load()
+            return library
+        }()
+        return BeforeYouEditViewModel(parts: try parts(takes), script: script, takes: library, preferences: preferences)
     }
 
     private func numbers(_ opening: PartsOpening?) -> [Int] { opening?.takes.map(\.number) ?? [] }
@@ -75,14 +80,22 @@ struct BeforeYouEditTests {
         #expect(sheet.summary.hasPrefix("3 parts · "))
     }
 
+    /// The take picked becomes its part's star; the star of another part stays.
     @Test func anotherTakeOfAPartIsChosenInPlaceAndBecomesItsPick() throws {
-        var picked: [Int] = []
-        let sheet = try viewModel(onChoose: { take, _ in picked.append(take.number) })
+        var starred = takes
+        starred[0].isBest = true
+        starred[0].bestMarkedAt = ContinuationData.recordedBefore.addingTimeInterval(3600)
+        let library = TakeLibraryService(repository: FakeTakeRepository(takes: starred))
+        library.load()
+        let sheet = try viewModel(starred, library: library)
         let row = sheet.rows[1]
         #expect(sheet.notes(for: row.takes[0], in: row).contains("In your video"))
         sheet.choose(row.takes[1], in: row)
         #expect(numbers(sheet.opening) == [1, 2, 4])
-        #expect(picked == [2])
+        #expect(library.take(id: takes[1].id)?.isBest == true)
+        #expect(library.take(id: takes[0].id)?.isBest == true, "part one keeps its star")
+        // Asked again, the part stands with the pick.
+        #expect(try viewModel(library.takes, library: library).rows[1].takes.first?.number == 2)
         #expect(sheet.notes(for: row.takes[1], in: row).first == "In your video")
     }
 

@@ -26,16 +26,20 @@ final class BeforeYouEditViewModel {
     let pausesUnreliable: Bool
 
     private let video: UUID?
+    private let script: Script?
+    private let takes: TakeLibraryService
     private var preferences: EditorPreferencesStoring
-    private let onChoose: (Take, PartsSheetRow) -> Void
 
-    /// - Parameter onChoose: a take picked for its part, which becomes that part's pick (so nothing asks again).
-    init(parts: TakeParts, script: Script?, preferences: EditorPreferencesStoring, onChoose: @escaping (Take, PartsSheetRow) -> Void = { _, _ in }) {
+    /// - Parameters:
+    ///   - script: the video's script as it is now; nil reads what its takes read.
+    ///   - takes: where a take picked for its part becomes that part's star (so nothing asks again).
+    init(parts: TakeParts, script: Script?, takes: TakeLibraryService, preferences: EditorPreferencesStoring) {
         let rows = PartsSheetPlan.rows(of: parts, script: script)
         self.rows = rows
         video = parts.video
+        self.script = script
+        self.takes = takes
         self.preferences = preferences
-        self.onChoose = onChoose
         let leftOut = parts.video.map(preferences.partsLeftOut(inVideo:)) ?? []
         included = Set(rows.filter { row in
             row.isRecorded && row.startsIncluded && !row.takes.contains { leftOut.contains($0.id) }
@@ -105,7 +109,8 @@ final class BeforeYouEditViewModel {
             included.insert(row.id)
             rememberLeftOut()
         }
-        onChoose(take, row)
+        // Only the other takes of this part lose their star (`TakeLibraryService.setBest`).
+        takes.setBest(take.id, isBest: true, script: script)
     }
 
     /// What the editor opens with; nil with nothing ticked.
