@@ -15,6 +15,8 @@ struct TextWindowResizeHandle: View {
     let viewModel: PrompterViewModel
     let layout: ReadingLayout
     @Binding var isResizing: Bool
+    /// On an iPad the double-tap puts back an iPad's first window.
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     @State private var start: (width: Double, height: Double)?
     @State private var resize: TextWindowResize?
@@ -57,7 +59,7 @@ struct TextWindowResizeHandle: View {
             .frame(width: Self.target, height: Self.target)
             .contentShape(Rectangle())
             .gesture(drag)
-            .simultaneousGesture(TapGesture(count: 2).onEnded { viewModel.resetTextWindow() })
+            .simultaneousGesture(TapGesture(count: 2).onEnded { viewModel.resetTextWindow(regularWidth: sizeClass == .regular) })
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Resize text window"))
             .accessibilityValue(Text(accessibilityValue))
@@ -69,7 +71,7 @@ struct TextWindowResizeHandle: View {
                 @unknown default: break
                 }
             }
-            .accessibilityAction(named: Text("Reset text window")) { viewModel.resetTextWindow() }
+            .accessibilityAction(named: Text("Reset text window")) { viewModel.resetTextWindow(regularWidth: sizeClass == .regular) }
             .accessibilityIdentifier("prompter.textWindowResizeHandle")
     }
 

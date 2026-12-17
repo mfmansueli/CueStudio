@@ -136,8 +136,8 @@ struct V29MigrationTests {
 
     @Test func settingsWithNoBoxAtAllOpenAtTodaysSizeAndTheRecommendedLine() throws {
         let settings = try JSONDecoder().decode(PrompterSettings.self, from: Data(#"{"size":30}"#.utf8))
-        #expect(settings.boxWidth == 0.93)
-        #expect(settings.boxHeight == 380)
+        #expect(settings.boxWidth == PrompterSettings.defaultReadingWidth)
+        #expect(settings.boxHeight == PrompterSettings.defaultTextWindowHeight)
         #expect(settings.readingLineOffset == nil)
         // "Absent" keeps the line where it is today (118 pt under the lens), whatever percent that is on this screen.
         #expect(settings.readingLine(on: .standard) == ReadingLinePercent.standard.percent(for: ReadingLinePlacement(offset: nil)) / 100)

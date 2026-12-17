@@ -29,10 +29,20 @@ nonisolated struct PrompterSettings: Codable, Hashable, Sendable {
     /// Studio's margins may take up to this much of the screen's width on each side on a regular-width screen (40 pt elsewhere).
     static let regularWidthMarginFraction: Double = 0.3
     static let textWindowHeightRange: ClosedRange<Double> = 160...380
-    /// Original window defaults when the creator has not saved another size. New sessions keep
-    /// the saved dimensions, and layout clamps them to the space on the current device.
-    static let defaultReadingWidth: Double = 0.93
-    static let defaultTextWindowHeight: Double = 380
+    /// The text window an iPhone opens with the first time (the owner, 17/12/2026): 68% of the screen's width, 290 points tall. New sessions
+    /// keep the saved dimensions, and layout clamps them to the space on the current device. A regular-width screen opens with its own
+    /// (`firstUse(regularWidth:)`).
+    static let defaultReadingWidth: Double = 0.68
+    static let defaultTextWindowHeight: Double = 290
+    /// The widest window: the one a lens beside the screen keeps its gap from (`ReadingLayout`), and a width the drag settles on.
+    static var widestReadingWidth: Double { readingWidthRange.upperBound }
+    /// The reading line an iPhone opens with the first time: 10% down the screen (the owner, 17/12/2026), the Reading line slider's "Near
+    /// camera" end. Stored as a dragged line is, in points below the lens: 10% of the design iPhone (874 points tall, the lens 31 down) is 56,
+    /// which reads 10% on every iPhone; the layout holds the line just under the top bar's buttons.
+    static let firstUseReadingLineOffset: Double = 56
+    /// An iPad's first window: 52% of the screen, 434 points on an 11-inch iPad (834). With `marginRange`'s 40-point margins it leaves
+    /// 354 points of text at 30 points, the 23 characters a line the iPhone's 68% window reads at 22 (`firstUse(regularWidth:)`).
+    static let regularWidthReadingWidth: Double = 0.52
     /// Studio mode is read from further away, so its text is bigger than the selfie panel's.
     static let studioScale: Double = 1.35
 
@@ -73,11 +83,11 @@ nonisolated struct PrompterSettings: Codable, Hashable, Sendable {
     /// stored), reads 1× (`SpeedScale`).
     var speed: Double = ReadTime.naturalSpeed
     var font: PrompterFont = .lexend
-    var size: Double = 36
-    var lineSpacing: Double = 1.35
+    var size: Double = 22
+    var lineSpacing: Double = 1
     var alignment: LineAlignment = .center
     var textColor: PrompterTextColor = .white
-    var margin: Double = 20
+    var margin: Double = 8
     /// Selfie text window width as a fraction of the screen, 50% to 93% (narrower on a wide screen:
     /// `readingWidthRange(screenWidth:)`). Narrowing it keeps the eyes stiller. The same fraction fits other screen sizes.
     var readingWidth: Double = PrompterSettings.defaultReadingWidth
@@ -88,13 +98,15 @@ nonisolated struct PrompterSettings: Codable, Hashable, Sendable {
     /// Kept as a distance from the lens so the line lands in the same place on any iPhone.
     var readingLineOffset: Double?
     /// How dark the Selfie panel is behind the text. Preview only, never recorded.
-    var backgroundOpacity: Double = 0.25
+    /// 43%, not the 40% first asked for: the least shade under which white text reads 3:1 over a white wall (3.14:1; 40% gave 2.85:1;
+    /// the owner, 17/12/2026; `PrompterSettingsTests.whiteTextReadsOverAWhiteWall`).
+    var backgroundOpacity: Double = 0.43
     /// Blur of the camera behind the Selfie panel, 0 (off) to 20 (see `CameraBlurLevel`). Preview
     /// only, never recorded.
     var cameraBlur: Double = 0
     var showsGuide: Bool = true
     /// Studio reading line position, as a fraction of the text area height.
-    var guidePosition: Double = 0.3
+    var guidePosition: Double = 0.1
     var isMirrored: Bool = false
     /// Turns the text upside down, for rigs that reflect it from below (Settings › Prompter › Rigs).
     var isFlippedVertically: Bool = false
@@ -152,6 +164,32 @@ nonisolated struct PrompterSettings: Codable, Hashable, Sendable {
     private(set) var speedCalibration: Double = ReadTime.wordsPerMinuteAtOneX
 
     init() {}
+
+    // MARK: - First use
+
+    /// What the prompter opens with the first time, and after Reset my setup. An iPhone: 22-point text, lines 1.00 apart, a window 68% wide
+    /// and 290 points tall with 8-point margins, the line 10% down the screen, a 43% shade and no blur (the owner, 17/12/2026); Studio reads
+    /// the same text `studioScale` bigger (30 points) with its line 10% down. A regular-width screen (an iPad) scales the iPhone's look by
+    /// `studioScale`, as Studio does for a screen read from further away: 30-point text (41 in Studio), a window as tall as it goes (290 ×
+    /// 1.35 is past the 380 of `textWindowHeightRange`: 12.7 lines, the iPhone's 13.2) and 52% wide with 40-point margins
+    /// (`regularWidthReadingWidth`), and the line where Cue puts it under (or beside) the lens.
+    static func firstUse(regularWidth: Bool) -> PrompterSettings {
+        var settings = PrompterSettings()
+        settings.resetWindow(regularWidth: regularWidth)
+        settings.readingLineOffset = regularWidth ? nil : firstUseReadingLineOffset
+        guard regularWidth else { return settings }
+        settings.size = (settings.size * studioScale).rounded()
+        return settings
+    }
+
+    /// The text window's first size and margins on an iPhone (`regularWidth` false) or an iPad.
+    mutating func resetWindow(regularWidth: Bool) {
+        readingWidth = regularWidth ? Self.regularWidthReadingWidth : Self.defaultReadingWidth
+        textWindowHeight = regularWidth
+            ? min(Self.textWindowHeightRange.upperBound, (Self.defaultTextWindowHeight * Self.studioScale).rounded())
+            : Self.defaultTextWindowHeight
+        margin = regularWidth ? Self.marginRange.upperBound : PrompterSettings().margin
+    }
 
     /// "1×": how many times the natural reading pace (`SpeedScale`).
     var speedLabel: String {

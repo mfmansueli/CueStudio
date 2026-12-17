@@ -154,10 +154,11 @@ extension PrompterViewModel {
         session.prompter.textWindowHeight = min(range.upperBound, max(range.lowerBound, prompter.textWindowHeight + Double(lines) * line))
     }
 
-    /// Double-tap on the corner: the window's own size back to the original.
-    func resetTextWindow() {
-        session.prompter.readingWidth = PrompterSettings.defaultReadingWidth
-        session.prompter.textWindowHeight = PrompterSettings.defaultTextWindowHeight
+    /// Double-tap on the corner: the window's own size back to the first one (an iPad's on a regular-width screen).
+    func resetTextWindow(regularWidth: Bool = false) {
+        let first = PrompterSettings.firstUse(regularWidth: regularWidth)
+        session.prompter.readingWidth = first.readingWidth
+        session.prompter.textWindowHeight = first.textWindowHeight
         toast.show(String(localized: "Text window reset"))
     }
 
@@ -172,6 +173,13 @@ extension PrompterViewModel {
     }
 
     // MARK: - Selfie layout state
+
+    /// The size of the screen. As the recorder opens, iOS 27.0 can lay it out once with no size at all: the text was then measured as one letter
+    /// a line, eleven times its height, and that height stayed, so Steady ran past the whole script in three seconds (17/12/2026).
+    func screenMeasured(_ size: CGSize) {
+        guard size.width > 0, size.height > 0 else { return }
+        measured { $0.screen = size }
+    }
 
     /// Applies what the Selfie screen measured, only when something changed.
     func measured(_ update: (inout SelfieScreenMetrics) -> Void) {

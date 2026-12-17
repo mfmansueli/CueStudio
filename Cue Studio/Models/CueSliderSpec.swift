@@ -25,22 +25,24 @@ nonisolated struct CueSliderSpec: Equatable, Sendable {
 
     /// Words a minute: 30–300 (0.2× to 2× of `SpeedScale`), a stop every 15 (0.1×), 150 is the natural pace.
     static let speed = CueSliderSpec(30...300, step: 15, default: 150)
-    /// Selfie points, 12–56 in whole points (`PrompterSettings.sizeRange`), 36 by default.
+    /// Selfie points, 12–56 in whole points (`PrompterSettings.sizeRange`), an iPhone's first size by default.
     static let textSize = CueSliderSpec(PrompterSettings.sizeRange, step: 1, default: PrompterSettings().size)
     /// Percent of the screen's height, from the camera (10%) to the middle (50%).
     static let readingLine = CueSliderSpec(10...50, step: 1, default: 22)
-    /// Points on each side of the text.
-    static let margins = CueSliderSpec(8...40, step: 2, default: 20)
+    /// Points on each side of the text, an iPhone's first margins by default.
+    static let margins = CueSliderSpec(PrompterSettings.marginRange, step: 2, default: PrompterSettings().margin)
 
     /// Selfie points on a screen of that width class: up to 80 on a regular-width one (Studio on an iPad, `PrompterSettings`).
     static func textSize(regularWidth: Bool) -> CueSliderSpec {
-        regularWidth ? CueSliderSpec(PrompterSettings.sizeRange(regularWidth: true), step: 1, default: textSize.defaultValue) : textSize
+        guard regularWidth else { return textSize }
+        return CueSliderSpec(PrompterSettings.sizeRange(regularWidth: true), step: 1, default: PrompterSettings.firstUse(regularWidth: true).size)
     }
 
     /// Margins on a screen `screenWidth` wide: up to 30% of it a side on a regular-width one (Studio on an iPad behind glass).
     static func margins(screenWidth: Double, regularWidth: Bool) -> CueSliderSpec {
         guard regularWidth else { return margins }
-        return CueSliderSpec(PrompterSettings.marginRange(screenWidth: screenWidth, regularWidth: true), step: 2, default: margins.defaultValue)
+        let first = PrompterSettings.firstUse(regularWidth: true).margin
+        return CueSliderSpec(PrompterSettings.marginRange(screenWidth: screenWidth, regularWidth: true), step: 2, default: first)
     }
 
     // MARK: - Editor

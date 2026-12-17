@@ -39,7 +39,7 @@ struct TextWindowResizeTests {
         // 0.62 is within 2.5% of 0.6.
         let result = resize(width: 0.5, by: CGSize(width: 0.12 * 402 / 2, height: 0))
         #expect(result.width == 0.6)
-        #expect(resize(width: 0.93, by: CGSize(width: -1, height: 0)).width == PrompterSettings.defaultReadingWidth)
+        #expect(resize(width: 0.93, by: CGSize(width: -1, height: 0)).width == PrompterSettings.widestReadingWidth)
     }
 
     @Test func heightFollowsTheFingerScaledForTheReadingLine() {

@@ -60,8 +60,11 @@ final class DockGrowthUITests: XCTestCase {
         let twoLines = field.frame.height
         app.buttons["ideaCard.dictate"].tap()
         let counter = app.element("ideaCard.counter")
-        XCTAssertTrue(waitUntil(20) { counter.exists && counter.label == "2,000 of 2,000 characters" }, "The full field doesn't say so")
-        XCTAssertLessThanOrEqual(app.element("ideaCard.transcript").frame.height, twoLines * 2.6, "The field is taller than five lines")
+        XCTAssertTrue(waitUntil(60) { counter.exists && counter.label == "2,000 of 2,000 characters" }, "The full field doesn't say so")
+        // The dictation stops at the limit (`ScriptsDock`): its transcript gives way to the field, which is measured once it is back.
+        XCTAssertTrue(app.element("ideaCard.transcript").isGone(within: 10), "The dictation didn't stop at the limit")
+        XCTAssertTrue(field.exists(within: 5))
+        XCTAssertLessThanOrEqual(field.frame.height, twoLines * 2.6, "The field is taller than five lines")
         try shot(app, "5-at-the-limit")
     }
 

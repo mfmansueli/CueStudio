@@ -85,8 +85,8 @@ nonisolated struct ReadingLayout: Equatable, Sendable {
         let fullWidth = (span * widthFraction).rounded()
         let inset = isRecording ? Self.recordingInset : 0
         let width = max(0, fullWidth - inset * 2)
-        // Beside the lens the window keeps the default window's gap to that edge; the recording's narrower box moves in from it.
-        let sideGap = (span * (1 - PrompterSettings.defaultReadingWidth) / 2).rounded()
+        // Beside the lens the window keeps the widest window's gap to that edge; the recording's narrower box moves in from it.
+        let sideGap = (span * (1 - PrompterSettings.widestReadingWidth) / 2).rounded()
         let x: CGFloat = switch metrics.lensSide {
         case nil: ((span - width) / 2).rounded()
         case .right?: span - sideGap - fullWidth + inset

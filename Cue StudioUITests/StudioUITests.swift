@@ -38,7 +38,7 @@ final class StudioUITests: XCTestCase {
         XCTAssertTrue(size.isSelected)
         // Points, over the range of Settings › Prompter (12 to 56).
         let sizeSlider = app.sliders["studio.slider.size"]
-        XCTAssertEqual(sizeSlider.value as? String, "36 pt")
+        XCTAssertEqual(sizeSlider.value as? String, "22 pt")
         sizeSlider.adjust(toNormalizedSliderPosition: 0)
         XCTAssertEqual(sizeSlider.value as? String, "12 pt")
         try capture(app, "studio_size")
