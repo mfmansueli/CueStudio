@@ -16,14 +16,22 @@ final class DisplayLinkDriver: NSObject {
         self.onFrame = onFrame
     }
 
+    var isRunning: Bool { link != nil }
+
     func start() {
         guard link == nil else { return }
         let link = CADisplayLink(target: self, selector: #selector(step(_:)))
         link.add(to: .main, forMode: .common)
         self.link = link
+        #if DEBUG
+        PrompterProbe.liveDisplayLinks += 1
+        #endif
     }
 
     func stop() {
+        #if DEBUG
+        if link != nil { PrompterProbe.liveDisplayLinks -= 1 }
+        #endif
         link?.invalidate()
         link = nil
         lastTimestamp = nil

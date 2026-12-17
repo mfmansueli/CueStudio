@@ -15,6 +15,8 @@ struct PrompterView: View {
     @State private var launchActionTaken = false
     /// The review on screen was reached by a swipe from another take.
     @State private var arrivedFromNeighbor = false
+    /// Reports a frozen teleprompter, with "Help improve Cue" on (`PrompterHangWatchdog`).
+    @State private var hangWatchdog = PrompterHangWatchdog()
     private let services: AppServices
     /// Open over the editor for one more clip (the timeline's "+" › Camera).
     private let forEdit: RecorderForEdit?
@@ -118,13 +120,30 @@ struct PrompterView: View {
             viewModel.measured { $0.topInset = top }
         }
         .background(Color.black.ignoresSafeArea())
+        #if DEBUG
+        .overlay(alignment: .leading) {
+            // Away from the edge, whose touches the system's back swipe takes first.
+            if PrompterProbe.isOn, viewModel.reviewingTake == nil { PrompterProbe(viewModel: viewModel).padding(.leading, 30) }
+        }
+        #endif
         .toastHost()
         .task {
             // Reading a long script must not let the screen sleep.
             ScreenAwake.shared.hold(awakeOwner)
             await viewModel.appear()
         }
+        // The main thread's heartbeat, twice a second while Cue is on screen: silent for two seconds, the watchdog reports a freeze.
+        .task {
+            guard TelemetryManager.watchesPrompterHangs else { return }
+            hangWatchdog.start()
+            while !Task.isCancelled {
+                if UIApplication.shared.applicationState == .active { hangWatchdog.beat(hangState) } else { hangWatchdog.pause() }
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+            hangWatchdog.stop()
+        }
         .onDisappear {
+            hangWatchdog.stop()
             ScreenAwake.shared.release(awakeOwner)
             Task {
                 await viewModel.disappear()
@@ -153,6 +172,7 @@ struct PrompterView: View {
         }
         // Leaving Cue stops a countdown, and so does a call taking the camera: a take never starts unseen.
         .onChange(of: scenePhase) { _, phase in
+            if phase != .active { hangWatchdog.pause() }
             viewModel.sceneChanged(isActive: phase == .active)
         }
         .onChange(of: viewModel.camera.interruption) {
@@ -168,6 +188,18 @@ struct PrompterView: View {
         }
         // After the sheets, so they read the same session.
         .environment(viewModel.session)
+    }
+
+    /// What the watchdog says the prompter was doing if it freezes: never the script.
+    private var hangState: PrompterHangReport.State {
+        PrompterHangReport.State(
+            mode: viewModel.reviewingTake == nil ? "\(viewModel.mode)" : "review",
+            scrollMode: "\(viewModel.session.prompter.scrollMode)",
+            isPlaying: viewModel.isPlaying,
+            isRecording: viewModel.isRecording,
+            isCountingDown: viewModel.countdown != nil,
+            isPlaced: viewModel.placedText != nil
+        )
     }
 
     private func close() {

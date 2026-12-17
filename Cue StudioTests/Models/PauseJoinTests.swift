@@ -23,7 +23,7 @@ struct PauseJoinTests {
     }
 
     @Test func theBreathFollowsThePunctuationAndTheChoice() {
-        for stop in [PauseJoin.Stop.sentence, .clause, .none, nil] {
+        for stop in [PauseJoin.Stop.sentence, .clause, PauseJoin.Stop.none, nil] {
             #expect(PauseJoin.breath(.tight, after: stop) < PauseJoin.breath(.natural, after: stop))
             #expect(PauseJoin.breath(.natural, after: stop) < PauseJoin.breath(.relaxed, after: stop))
         }

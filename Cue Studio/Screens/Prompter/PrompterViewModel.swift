@@ -273,7 +273,7 @@ final class PrompterViewModel {
 
     var hasScript: Bool { script != nil }
 
-    var paragraphs: [String] { CueParser.paragraphs(in: script?.text ?? "") }
+    @ObservationIgnored var paragraphCache: (text: String, paragraphs: [String])?
 
     /// Which way the script reads: its language's direction, whatever the interface's is. The
     /// text view asks every frame, so the answer is kept until the script changes.
@@ -330,6 +330,7 @@ final class PrompterViewModel {
         hasLeft = true
         rememberPrompterSettings()
         countdownTask?.cancel()
+        countdown = nil
         autoStopTask?.cancel()
         practiceTask?.cancel()
         // Before recognition stops, which is who knows the last word read.
@@ -472,7 +473,7 @@ final class PrompterViewModel {
     }
 
     func play() {
-        guard hasScript else { return }
+        guard hasScript, !hasLeft else { return }
         // Read to its end, it starts over; not when Cue put it on its last line to go on from there.
         if engine.isAtEnd, placedText == nil {
             letTextMove()
@@ -493,6 +494,8 @@ final class PrompterViewModel {
         driver?.start()
         publishRemoteStatus()
     }
+
+    var drivesText: Bool { driver?.isRunning == true } // The display link runs: only while the text plays.
 
     func pause() {
         isPlaying = false

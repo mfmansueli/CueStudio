@@ -52,11 +52,19 @@ struct PrompterTextView: View {
             paragraphs: viewModel.paragraphs,
             settings: settings,
             fontSize: viewModel.fontSize,
-            onParagraphFrame: { viewModel.updateParagraphFrame($1, at: $0) }
+            onParagraphFrame: { index, frame in
+                #if DEBUG
+                PrompterProbe.layoutReports += 1
+                #endif
+                viewModel.updateParagraphFrame(frame, at: index)
+            }
         )
             .equatable()
             .shadow(color: castsShadow ? Palette.textShadow : .clear, radius: 1.5, x: 0, y: 1)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                #if DEBUG
+                PrompterProbe.layoutReports += 1
+                #endif
                 viewModel.updateLayout(contentHeight: height)
             }
             .offset(y: guideY - lineHeight / 2 - viewModel.engine.offset)

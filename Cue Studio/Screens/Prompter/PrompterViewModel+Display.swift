@@ -16,6 +16,16 @@ extension PrompterViewModel {
 
     var lineHeight: Double { fontSize * session.prompter.lineSpacing }
 
+    /// The script's paragraphs. The text view asks every frame while the text plays, so they are kept (`paragraphCache`) until the script's
+    /// text changes: parsing a long script 60 to 120 times a second kept the main thread busy for nothing (17/12/2026, the freeze's samples).
+    var paragraphs: [String] {
+        let text = script?.text ?? ""
+        if let paragraphCache, paragraphCache.text == text { return paragraphCache.paragraphs }
+        let paragraphs = CueParser.paragraphs(in: text)
+        paragraphCache = (text, paragraphs)
+        return paragraphs
+    }
+
     /// Newest take of the video being recorded (this script, this network; `recordingVideo`), or of the freestyle recordings.
     /// None over the editor: a review there would open another editor.
     var lastTake: Take? {

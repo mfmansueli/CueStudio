@@ -1,0 +1,266 @@
+//
+//  PrompterDriver.swift
+//  Cue StudioUITests
+//
+
+import XCTest
+
+/// Drives the recorder as a creator does and checks, after every step, that it still answers: the invisible probe
+/// (`-uiTestPrompterProbe`, `PrompterProbe`) is tapped and must say so within `answerTime`, the text must move while it plays and stand
+/// still when it doesn't, and its layout must stop reporting itself once nothing changes (a layout loop froze the prompter on 17/12/2026).
+@MainActor
+struct PrompterDriver {
+    let app: XCUIApplication
+    /// Every step's answer time, for the log.
+    private(set) var timings: [(step: String, seconds: Double)] = []
+
+    /// A tap on the screen answered within this (the tap's own trip through XCTest included).
+    static let answerTime: TimeInterval = 2
+    /// Layout reports allowed while nothing changes for `stillTime`: a measure or two settling, never a loop.
+    static let quietLayoutReports = 6
+    static let stillTime: TimeInterval = 1.5
+
+    /// What the probe said.
+    struct Reading {
+        let fields: [String: String]
+        var offset: Double { Double(fields["offset"] ?? "") ?? -1 }
+        var end: Double { Double(fields["end"] ?? "") ?? -1 }
+        var layout: Int { Int(fields["layout"] ?? "") ?? -1 }
+        var links: Int { Int(fields["links"] ?? "") ?? -1 }
+        var isPlaying: Bool { fields["playing"] == "1" }
+        var isRecording: Bool { fields["recording"] == "1" }
+        var countdown: Int? { fields["countdown"].flatMap(Int.init) }
+        var placed: String { fields["placed"] ?? "-" }
+    }
+
+    // MARK: - Opening
+
+    /// The recorder on `script` (from its page), with the stand-in camera in the Simulator.
+    static func openRecorder(
+        script: String = "Oat & Co. · sponsored read", look: String? = nil, contentSize: String? = nil, animations: Bool = false,
+        extra: [String] = []
+    ) -> PrompterDriver {
+        var arguments = ["-uiTestPrompterProbe"] + extra
+        #if targetEnvironment(simulator)
+        arguments.append("-uiTestDemoCamera")
+        #endif
+        if let look { arguments += ["-uiTestPrompterLook", look] }
+        let app = CueApp.launch(seeded: true, contentSize: contentSize, animations: animations, extraArguments: arguments)
+        app.openScriptPage(titled: script)
+        app.buttons["detail.recordButton"].tap()
+        XCTAssertTrue(app.buttons["prompter.recordButton"].waitForHittable(timeout: 15), "the recorder didn't open")
+        return PrompterDriver(app: app)
+    }
+
+    var probe: XCUIElement { app.buttons["prompter.probe"] }
+
+    // MARK: - Answering
+
+    /// Taps the probe and waits for its new label: the screen answered. Fails when it took longer than `answerTime`.
+    @discardableResult
+    mutating func read(_ step: String, file: StaticString = #filePath, line: UInt = #line) -> Reading {
+        XCTAssertTrue(probe.exists(within: 10), "\(step): no probe (a sheet or the review over the recorder?)", file: file, line: line)
+        let before = probe.label
+        let start = Date()
+        probe.tap()
+        let answered = probe.matches(NSPredicate(format: "label != %@", before), within: 10)
+        let seconds = Date().timeIntervalSince(start)
+        timings.append((step, seconds))
+        XCTAssertTrue(answered, "\(step): the screen never answered a tap", file: file, line: line)
+        XCTAssertLessThan(seconds, Self.answerTime, "\(step): a tap took \(seconds) s to be answered", file: file, line: line)
+        return Self.parse(probe.label)
+    }
+
+    static func parse(_ label: String) -> Reading {
+        var fields: [String: String] = [:]
+        for pair in label.split(separator: " ") {
+            let parts = pair.split(separator: "=", maxSplits: 1).map(String.init)
+            if parts.count == 2 { fields[parts[0]] = parts[1] }
+        }
+        return Reading(fields: fields)
+    }
+
+    /// Nothing plays: the text stays where it is and its layout goes quiet (no loop).
+    mutating func expectStill(_ step: String, file: StaticString = #filePath, line: UInt = #line) {
+        let first = read("\(step) · still 1", file: file, line: line)
+        Thread.sleep(forTimeInterval: Self.stillTime)
+        let second = read("\(step) · still 2", file: file, line: line)
+        XCTAssertFalse(second.isPlaying, "\(step): the text plays", file: file, line: line)
+        XCTAssertEqual(first.offset, second.offset, accuracy: 0.6, "\(step): the text moved by itself", file: file, line: line)
+        XCTAssertLessThanOrEqual(
+            second.layout - first.layout, Self.quietLayoutReports, "\(step): the layout keeps reporting itself (a loop)", file: file, line: line
+        )
+        XCTAssertEqual(second.links, 0, "\(step): a display link runs while nothing plays", file: file, line: line)
+    }
+
+    /// The text plays and moves on.
+    mutating func expectMoving(_ step: String, file: StaticString = #filePath, line: UInt = #line) {
+        let first = read("\(step) · moving 1", file: file, line: line)
+        Thread.sleep(forTimeInterval: 2)
+        let second = read("\(step) · moving 2", file: file, line: line)
+        XCTAssertTrue(second.isPlaying, "\(step): the text doesn't play", file: file, line: line)
+        XCTAssertGreaterThan(second.offset, first.offset + 3, "\(step): the text stands still while it plays", file: file, line: line)
+        XCTAssertLessThanOrEqual(second.links, 1, "\(step): more than one display link", file: file, line: line)
+    }
+
+    // MARK: - The recorder's controls
+
+    /// The countdown in ••• (Off, 3 s, 5 s, 10 s).
+    mutating func setCountdown(_ label: String) {
+        let more = app.buttons["prompter.moreButton"]
+        XCTAssertTrue(more.waitForHittable(timeout: 10), "no •••")
+        more.tap()
+        let countdown = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Countdown'")).firstMatch
+        XCTAssertTrue(countdown.exists(within: 5), "no Countdown in •••\n\(app.debugDescription)")
+        countdown.tap()
+        let option = app.buttons[label].firstMatch
+        XCTAssertTrue(option.exists(within: 5), "no \(label) in Countdown")
+        option.tap()
+        // The menu closes by itself; a second tap outside it would land on the camera.
+        _ = app.buttons["prompter.recordButton"].waitForHittable(timeout: 5)
+    }
+
+    /// The control sheet's height now.
+    var sheetHeight: CGFloat {
+        let sheet = app.element("prompter.controlSheet")
+        return sheet.exists ? sheet.frame.height : 0
+    }
+
+    /// Record, through the countdown (each second answered and counting down), until the take records and its text moves; the sheet
+    /// gathers into its row. `seconds` of the take, then Stop and the review.
+    mutating func recordAPart(
+        _ step: String, seconds: UInt32 = 5, moves: Bool = true, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let record = app.buttons["prompter.recordButton"]
+        XCTAssertTrue(record.waitForHittable(timeout: 10), "\(step): no Record", file: file, line: line)
+        let sheetBefore = sheetHeight
+        record.tap()
+        var lastCount = Int.max
+        let deadline = Date().addingTimeInterval(20)
+        var reading = read("\(step) · record tapped", file: file, line: line)
+        while !reading.isRecording, Date() < deadline {
+            if let count = reading.countdown {
+                XCTAssertLessThanOrEqual(count, lastCount, "\(step): the countdown went back up", file: file, line: line)
+                lastCount = count
+            }
+            Thread.sleep(forTimeInterval: 0.4)
+            reading = read("\(step) · counting \(reading.countdown.map(String.init) ?? "-")", file: file, line: line)
+        }
+        XCTAssertTrue(reading.isRecording, "\(step): the take never started (stuck at \(lastCount))", file: file, line: line)
+        XCTAssertTrue(app.element("prompter.recordingBadge").exists(within: 10), "\(step): no REC", file: file, line: line)
+        // The sheet gathers into one row as the take starts (0.8 s), and stays so.
+        Thread.sleep(forTimeInterval: 1)
+        let sheetRecording = sheetHeight
+        XCTAssertGreaterThan(sheetBefore, 0, "\(step): no control sheet before the take", file: file, line: line)
+        XCTAssertLessThan(sheetRecording, sheetBefore * 0.75, "\(step): the sheet didn't gather (\(sheetBefore) → \(sheetRecording))", file: file, line: line)
+        if moves {
+            expectMoving("\(step) · recording", file: file, line: line)
+        } else {
+            // Voice Following with nobody speaking: the text waits for the first word, and nothing loops meanwhile.
+            let first = read("\(step) · waits 1", file: file, line: line)
+            Thread.sleep(forTimeInterval: Self.stillTime)
+            let second = read("\(step) · waits 2", file: file, line: line)
+            XCTAssertEqual(first.offset, second.offset, accuracy: 0.6, "\(step): the text moved with nobody speaking", file: file, line: line)
+            XCTAssertLessThanOrEqual(second.layout - first.layout, Self.quietLayoutReports, "\(step): the layout loops", file: file, line: line)
+        }
+        Thread.sleep(forTimeInterval: TimeInterval(seconds))
+        _ = read("\(step) · before stop", file: file, line: line)
+        // The compact bar: a tap on the picture brings Stop back if it folded.
+        if !record.isHittable { app.element("prompter.showControlsArea").tap() }
+        record.tap()
+        let stopAnyway = app.buttons["prompter.stopAnywayButton"]
+        if stopAnyway.exists(within: 2) { stopAnyway.tap() }
+        XCTAssertTrue(app.buttons["review.backButton"].waitForHittable(timeout: 20), "\(step): no review after the take", file: file, line: line)
+    }
+
+    /// From the review back to the camera (‹), the text where the take stopped.
+    mutating func backFromReview(_ step: String, file: StaticString = #filePath, line: UInt = #line) {
+        app.buttons["review.backButton"].tap()
+        XCTAssertTrue(app.buttons["prompter.recordButton"].waitForHittable(timeout: 15), "\(step): no camera after ‹", file: file, line: line)
+        expectStill("\(step) · back", file: file, line: line)
+    }
+
+    /// Retake from the review.
+    mutating func retake(_ step: String, file: StaticString = #filePath, line: UInt = #line) {
+        app.buttons["review.retakeButton"].tap()
+        XCTAssertTrue(app.buttons["prompter.recordButton"].waitForHittable(timeout: 15), "\(step): no camera after Retake", file: file, line: line)
+        expectStill("\(step) · retake", file: file, line: line)
+    }
+
+    /// Play without recording (Selfie's ▶ or Studio's), then pause: it moves, then stops.
+    mutating func playAndPause(_ step: String, file: StaticString = #filePath, line: UInt = #line) {
+        let play = app.buttons["prompter.playButton"]
+        if !play.isHittable { bringReadingControlsOut() }
+        XCTAssertTrue(play.waitForHittable(timeout: 10), "\(step): no ▶", file: file, line: line)
+        play.tap()
+        var reading = read("\(step) · play", file: file, line: line)
+        // Studio from the top may count in first.
+        let deadline = Date().addingTimeInterval(15)
+        while !reading.isPlaying, reading.countdown != nil, Date() < deadline {
+            Thread.sleep(forTimeInterval: 0.5)
+            reading = read("\(step) · counting in", file: file, line: line)
+        }
+        expectMoving(step, file: file, line: line)
+        if !play.isHittable { bringReadingControlsOut() }
+        play.tap()
+        expectStill("\(step) · paused", file: file, line: line)
+    }
+
+    /// The chevron brings the reading controls out of the sheet.
+    func bringReadingControlsOut() {
+        let handle = app.element("prompter.sheetHandle")
+        guard handle.exists, handle.isHittable else { return }
+        handle.tap()
+        Thread.sleep(forTimeInterval: 0.8)
+    }
+
+    /// Selfie | Studio.
+    mutating func switchMode(to name: String, _ step: String, file: StaticString = #filePath, line: UInt = #line) {
+        let control = app.segmentedControls["prompter.mode"].buttons[name]
+        XCTAssertTrue(control.waitForHittable(timeout: 10), "\(step): no \(name)", file: file, line: line)
+        control.tap()
+        expectStill("\(step) · \(name)", file: file, line: line)
+    }
+
+    /// ⤒ › Back to the top (or the plain ⤒ before the video has a take).
+    mutating func backToTheTop(_ step: String, file: StaticString = #filePath, line: UInt = #line) {
+        bringReadingControlsOut()
+        let menu = app.buttons["prompter.topMenu"]
+        if menu.exists {
+            menu.tap()
+            let top = app.buttons["Back to the top"].firstMatch
+            XCTAssertTrue(top.exists(within: 5), "\(step): no Back to the top in ⤒", file: file, line: line)
+            top.tap()
+        } else {
+            app.buttons["Back to the top"].firstMatch.tap()
+        }
+        let reading = read("\(step) · top", file: file, line: line)
+        XCTAssertEqual(reading.offset, 0, accuracy: 0.6, "\(step): not at the top", file: file, line: line)
+        expectStill(step, file: file, line: line)
+    }
+
+    /// ⤒ › New video.
+    mutating func newVideo(_ step: String, file: StaticString = #filePath, line: UInt = #line) {
+        bringReadingControlsOut()
+        let menu = app.buttons["prompter.topMenu"]
+        XCTAssertTrue(menu.waitForHittable(timeout: 10), "\(step): no ⤒ menu", file: file, line: line)
+        menu.tap()
+        let newVideo = app.buttons["prompter.newVideo"].firstMatch
+        XCTAssertTrue(newVideo.exists(within: 5), "\(step): no New video", file: file, line: line)
+        newVideo.tap()
+        expectStill(step, file: file, line: line)
+    }
+
+    /// Leaves Cue for the Home Screen and comes back.
+    mutating func throughTheHomeScreen(_ step: String, seconds: UInt32 = 2, file: StaticString = #filePath, line: UInt = #line) {
+        XCUIDevice.shared.press(.home)
+        sleep(seconds)
+        app.activate()
+        XCTAssertTrue(probe.exists(within: 15) || app.buttons["review.backButton"].exists(within: 5), "\(step): Cue didn't come back", file: file, line: line)
+    }
+
+    /// Every step's answer time, slowest first, for the test's log.
+    func report() -> String {
+        timings.sorted { $0.seconds > $1.seconds }.prefix(8).map { String(format: "%.2f s  %@", $0.seconds, $0.step) }.joined(separator: "\n")
+    }
+}
