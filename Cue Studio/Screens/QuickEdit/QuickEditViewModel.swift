@@ -175,7 +175,7 @@ final class QuickEditViewModel: EditorHost, EditorPart {
     /// Auto edit while its sheet is open (`+AutoEdit`).
     var autoEdit: AutoEditSession?
     @ObservationIgnored var reportFailure: (EditorFailureReport) -> Void = { $0.send() }
-    /// A video recorded in parts, opened the first time from Before you edit (`+Parts`); nil for a take opened on its own.
+    /// A video recorded in parts, opened the first time from Before you edit (`+VideoParts`); nil for a take opened on its own.
     let partsOpening: PartsOpening?
     /// The parts were put together as this visit opened, so Cut long pauses can follow.
     @ObservationIgnored var partsAssembled = false

@@ -67,7 +67,7 @@ final class EditDocument {
         return true
     }
 
-    /// A video recorded in parts, put together as the editor opened (`QuickEditViewModel+Parts`): where the edit starts, before any
+    /// A video recorded in parts, put together as the editor opened (`QuickEditViewModel+VideoParts`): where the edit starts, before any
     /// undo step (Undo never takes the parts apart), and not saved yet, so Done or a draft keeps it.
     func startAssembled(_ assembled: TakeEdit) {
         assert(!history.canUndo && !history.canRedo && changeBase == nil, "A video is put together only as the editor opens")
