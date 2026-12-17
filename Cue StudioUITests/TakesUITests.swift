@@ -40,18 +40,16 @@ final class TakesUITests: XCTestCase {
         XCTAssertTrue(videoRow(app, containing: "Unboxing the Lumen").exists(within: 5))
     }
 
-    /// The tag on a card is the step it waits for, a button of its own: "PICK A TAKE ›" opens Pick best on that video, and "✦ SHARED" is
+    /// The tag on a card is the step it waits for, a button of its own: "POST ›" opens the video on its way to Share, and "✦ SHARED" is
     /// no button.
     func testTheStageTagGoesStraightToItsStep() {
         let app = openTakes()
-        let shared = stageTag(app, "Shared")
         XCTAssertTrue(app.takeRow(titled: "Unboxing the Lumen").exists(within: 5))
-        XCTAssertFalse(shared.exists, "a shared video's tag leads nowhere")
-        let pick = stageTag(app, "Pick a take")
-        app.scroll(to: pick)
-        XCTAssertTrue(pick.exists(within: 5), "the video filmed again after its star waits for a pick")
-        pick.tap()
-        XCTAssertTrue(app.element("pick.sheet").exists(within: 5), "Pick a take › opens Pick best")
+        XCTAssertFalse(stageTag(app, "Shared").exists, "a shared video's tag leads nowhere")
+        let post = stageTag(app, "Post")
+        XCTAssertTrue(post.exists(within: 5), "a ready video's tag asks to post it")
+        post.tap()
+        XCTAssertTrue(app.element("review.takeLabel").exists(within: 5), "Post › opens the video on its way to Share")
     }
 
     /// In the list the tag sits in the row's chips (a button there, an action for VoiceOver on the row); the rest of the row opens the review.
