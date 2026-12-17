@@ -84,7 +84,7 @@ enum JoinClipWriter {
     }
 
     /// `count` samples of `sound` from `start`, made fresh each time so the receiver can take it.
-    private static func chunk(_ sound: [Float], from start: Int, count: Int, format: CMAudioFormatDescription, rate: Double) -> CMSampleBuffer? {
+    private nonisolated static func chunk(_ sound: [Float], from start: Int, count: Int, format: CMAudioFormatDescription, rate: Double) -> CMSampleBuffer? {
         var block: CMBlockBuffer?
         CMBlockBufferCreateWithMemoryBlock(
             allocator: nil, memoryBlock: nil, blockLength: count * 4, blockAllocator: nil, customBlockSource: nil, offsetToData: 0,
