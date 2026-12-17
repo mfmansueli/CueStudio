@@ -8,6 +8,8 @@ import SwiftUI
 /// "Opening your edit": while the take is being read, the editor's layout shows as quiet blocks and a violet card says
 /// what is happening, with a bar that moves until the take is ready. Nothing is claimed that isn't happening.
 struct EditorOpeningOverlay: View {
+    /// A video recorded in parts being put together: what the card says in place of "Getting your take ready".
+    var partsTitle: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -46,7 +48,7 @@ struct EditorOpeningOverlay: View {
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Text("✦").foregroundStyle(Palette.aiText)
-                Text("Getting your take ready")
+                (partsTitle.map { Text(verbatim: $0) } ?? Text("Getting your take ready"))
                     .font(.system(.callout, weight: .semibold))
                     .foregroundStyle(Palette.aiTextStrong)
             }

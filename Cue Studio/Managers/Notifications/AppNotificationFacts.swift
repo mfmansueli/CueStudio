@@ -87,9 +87,13 @@ final class AppNotificationFacts: NotificationFactsSource {
         // A take's stage is its video's (`TakeVideoKey`): its script's takes for the same network, as Takes shows it.
         let byVideo = Dictionary(grouping: takes, by: \.videoKey)
         let drafts = sources.drafts
+        // Once per video: a video in parts is worked out from its script's words.
+        let parts = byVideo.mapValues { video in TakeParts(video: video, script: nil).flatMap { $0.isInParts ? $0 : nil } }
         return takes.map { take in
             let video = byVideo[take.videoKey] ?? [take]
-            let stage = TakeStage(takes: video, hasDraft: { drafts.hasDraft(for: $0) })
+            let inParts = parts[take.videoKey] ?? nil
+            let stage = TakeStage(takes: video, hasDraft: { drafts.hasDraft(for: $0) }, isInParts: inParts != nil)
+            let partsApart = inParts.map { TakeStage.isPutTogether(video) ? 0 : $0.parts.count } ?? 0
             // An edit still open is what the creator sees; the file is read only when there is one.
             let draft = drafts.hasDraft(for: take.id) ? drafts.draft(for: take.id) : nil
             let edit = draft?.edit ?? take.edit
@@ -97,7 +101,7 @@ final class AppNotificationFacts: NotificationFactsSource {
                 id: take.id, scriptID: take.scriptID, title: take.scriptTitle, recordedAt: take.recordedAt, duration: take.duration,
                 stage: stage, isExported: take.isExported, videoExported: video.contains(where: \.isExported), platform: take.platform,
                 language: nil, hasCaptions: !(edit?.captions.isEmpty ?? true), cleanUpAnalyzed: edit?.cleanUpAnalyzed ?? false,
-                toolsUsed: FeatureAdoption.tools(in: edit), draftSavedAt: draft?.savedAt
+                toolsUsed: FeatureAdoption.tools(in: edit), draftSavedAt: draft?.savedAt, video: take.videoKey.video, partsApart: partsApart
             )
         }
     }

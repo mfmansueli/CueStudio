@@ -436,7 +436,7 @@ struct ScriptPageView: View {
                             .padding(.bottom, 10)
                     }
                 }
-                ScriptRecordButton(title: strip.recordsAgain ? "Retake" : "Record", action: record)
+                ScriptRecordButton(title: strip.hasPartsLeft ? "Continue" : strip.recordsAgain ? "Retake" : "Record", action: record)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
             }
         }

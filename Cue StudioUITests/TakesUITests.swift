@@ -40,6 +40,30 @@ final class TakesUITests: XCTestCase {
         XCTAssertTrue(videoRow(app, containing: "Unboxing the Lumen").exists(within: 5))
     }
 
+    /// The tag on a card is the step it waits for, a button of its own: "PICK A TAKE ›" opens Pick best on that video, and "✦ SHARED" is
+    /// no button.
+    func testTheStageTagGoesStraightToItsStep() {
+        let app = openTakes()
+        let shared = stageTag(app, "Shared")
+        XCTAssertTrue(app.takeRow(titled: "Unboxing the Lumen").exists(within: 5))
+        XCTAssertFalse(shared.exists, "a shared video's tag leads nowhere")
+        let pick = stageTag(app, "Pick a take")
+        app.scroll(to: pick)
+        XCTAssertTrue(pick.exists(within: 5), "the video filmed again after its star waits for a pick")
+        pick.tap()
+        XCTAssertTrue(app.element("pick.sheet").exists(within: 5), "Pick a take › opens Pick best")
+    }
+
+    /// In the list the tag sits in the row's chips (a button there, an action for VoiceOver on the row); the rest of the row opens the review.
+    func testAListRowOpensItsReviewBesideItsTag() {
+        let app = openTakes()
+        layoutSegment(app, "List").tap()
+        let row = videoRow(app, containing: "3 morning habits")
+        XCTAssertTrue(row.exists(within: 5))
+        row.tap()
+        XCTAssertTrue(app.element("review.takeLabel").exists(within: 5), "the row opens the review")
+    }
+
     func testTheNextLineOpensTheVideoThatWaitsTheLongest() {
         let app = openTakes()
         let next = app.buttons["takes.next"]
@@ -145,6 +169,10 @@ final class TakesUITests: XCTestCase {
     /// List | Grid: a segment of the system's segmented control in the navigation bar.
     private func layoutSegment(_ app: XCUIApplication, _ label: String) -> XCUIElement {
         app.segmentedControls["takes.layout"].buttons[label]
+    }
+
+    private func stageTag(_ app: XCUIApplication, _ step: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.stageTag.' AND label == %@", step)).firstMatch
     }
 
     private func videoRow(_ app: XCUIApplication, containing text: String) -> XCUIElement {

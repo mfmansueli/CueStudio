@@ -133,13 +133,16 @@ final class TakesViewModel {
         return [nil] + Platform.allCases.filter { used.contains($0) || filter.platform == $0 }
     }
 
-    /// "Today · 9:12 AM", "Sep 18 · 4:10 PM"
+    /// "Today · 9:12 AM", "Sep 18 · 4:10 PM", "Oct 12, 2025 · 4:10 PM"
     func whenLabel(for take: Take) -> String {
         let time = take.recordedAt.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: .interface))
         switch TakeDay(date: take.recordedAt, now: now(), calendar: .current) {
         case .today: return String(localized: "Today · \(time)")
         case .yesterday: return String(localized: "Yesterday · \(time)")
-        case .earlier: return take.recordedAt.formatted(.dateTime.month(.abbreviated).day().locale(.interface)) + " · " + time
+        case .month(_, _, isThisYear: false):
+            return take.recordedAt.formatted(.dateTime.month(.abbreviated).day().year().locale(.interface)) + " · " + time
+        case .thisWeek, .thisMonth, .month:
+            return take.recordedAt.formatted(.dateTime.month(.abbreviated).day().locale(.interface)) + " · " + time
         }
     }
 
@@ -205,11 +208,17 @@ final class TakesViewModel {
     /// A video "In edit" (and its Edit) opens on the take whose edit is open, not on the best one, where a new edit would start.
     func open(_ video: TakeVideo, then action: ReviewLaunchAction? = nil) {
         let inEdit = action == .edit || video.stage == .edit ? drafts.takeInEdit(among: video.takes) : nil
-        guard let take = inEdit ?? video.best else { return }
+        guard let take = inEdit ?? video.opening else { return }
         presentation.openReview(of: take, then: action)
     }
 
+    /// The video again, from its script's top (a Retake on one take's review starts where that take did).
     func retake(_ video: TakeVideo) {
+        presentation.openPrompter(scriptID: video.best?.scriptID, mode: .selfie, platform: video.platform, startsAtTheTop: true)
+    }
+
+    /// A video in parts, from where its takes stopped (the recorder puts the text at what is missing).
+    func recordWhatsLeft(_ video: TakeVideo) {
         presentation.openPrompter(scriptID: video.best?.scriptID, mode: .selfie, platform: video.platform)
     }
 

@@ -105,7 +105,7 @@ extension PrompterViewModel {
         watchPhase != .unavailable && !microphone.isDenied()
     }
 
-    /// Record from another device: from a saved take, the take again ("Record another"), then the countdown or the take, as the red
+    /// Record from another device: from a saved take, the next one ("Record another"), then the countdown or the take, as the red
     /// button does. How it went is in `watchOutcome`.
     func recordFromAnotherDevice() async {
         guard watchPhase != .unavailable else { return }
@@ -118,7 +118,7 @@ extension PrompterViewModel {
                 watchOutcome = .failedStart
                 return
             }
-            await retake()
+            await recordNextTake()
             // The camera starts again for the new take: a moment, never long.
             for _ in 0..<30 where camera.status != .running { try? await Task.sleep(for: .milliseconds(100)) }
         }

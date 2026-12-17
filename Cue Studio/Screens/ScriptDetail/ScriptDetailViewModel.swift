@@ -40,6 +40,8 @@ final class ScriptDetailViewModel {
     @ObservationIgnored var typingPauseTask: Task<Void, Never>?
     /// When the measures last caught up while the creator kept typing.
     @ObservationIgnored var measuredAt: ContinuousClock.Instant?
+    /// Whether its takes stopped before the script's end (the page's "Continue").
+    @ObservationIgnored var leftToRecord = TakesLeftToRecord()
     /// The model writing into the page, if it is.
     var pageWritingTask: Task<Void, Never>?
     /// The voice preview's "Without", being written (`prewriteNeutralVersion()`).

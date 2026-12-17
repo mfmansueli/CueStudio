@@ -175,6 +175,10 @@ final class QuickEditViewModel: EditorHost, EditorPart {
     /// Auto edit while its sheet is open (`+AutoEdit`).
     var autoEdit: AutoEditSession?
     @ObservationIgnored var reportFailure: (EditorFailureReport) -> Void = { $0.send() }
+    /// A video recorded in parts, opened the first time from Before you edit (`+VideoParts`); nil for a take opened on its own.
+    let partsOpening: PartsOpening?
+    /// The parts were put together as this visit opened, so Cut long pauses can follow.
+    @ObservationIgnored var partsAssembled = false
     /// Everything the editor started and waits for (`EditorJobs`): Auto, captions, Track, the cover, a short preview, the
     /// sound compared, the draft, beats, Clean Up and tools' work. Closing cancels it all.
     @ObservationIgnored let jobs: EditorJobs
@@ -193,9 +197,11 @@ final class QuickEditViewModel: EditorHost, EditorPart {
         speechLanguage: @escaping (Script?) -> SpeechLanguageRequest = SpeechLanguageRequest.script,
         likelySpokenLanguages: @escaping (Script?) -> [CueLanguage] = { _ in [] },
         rememberSpokenLanguage: @escaping (CueLanguage) -> Void = { _ in },
-        languageConflict: @escaping (Script?) -> SpeechLanguageConflict? = { _ in nil }
+        languageConflict: @escaping (Script?) -> SpeechLanguageConflict? = { _ in nil },
+        parts: PartsOpening? = nil
     ) {
         self.take = take
+        partsOpening = parts
         let styles = styles ?? TextStyleStore()
         let mediaImporter = mediaImporter ?? EditMediaImporter()
         let preferences = editorPreferences ?? EditorPreferencesStore()
@@ -300,6 +306,8 @@ final class QuickEditViewModel: EditorHost, EditorPart {
         }
         let partial = if case .draft(_, partial: true) = reading { restored } else { false }
         draftKeeper.opened(onDraft: restored && !partial)
+        await assembleParts(restored: restored)
+        guard !isClosed else { return }
         sayMissingMedia()
         clips.opened()
         source = .ready
@@ -321,6 +329,7 @@ final class QuickEditViewModel: EditorHost, EditorPart {
         // Stabilize opens (an hour of video is a lot to analyze for nothing).
         look.requestMotionAnalysisIfNeeded()
         audio.findBeatsIfNeeded()
+        cleanUpAssembledParts()
     }
 
     /// Files the edit names that are gone from the iPhone, said as it opens (never a silent black stretch), with Remove as one undo step

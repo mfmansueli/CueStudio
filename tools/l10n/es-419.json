@@ -697,6 +697,10 @@
         "es": "Vuelta al cole",
         "es-419": "Regreso a clases"
       },
+      "Back to your video": {
+        "es": "De vuelta a tu vídeo",
+        "es-419": "De vuelta a tu video"
+      },
       "Before you add these to your cart, hear me out.": {
         "es": "Antes de añadir esto al carrito, escúchame.",
         "es-419": "Antes de agregar esto al carrito, escúchame."
@@ -872,6 +876,10 @@
       "Contact support": {
         "es": "Contactar con soporte",
         "es-419": "Contactar a soporte"
+      },
+      "Couldn't clean up this time. Your video is as recorded.": {
+        "es": "Esta vez no se pudo limpiar. Tu vídeo está como lo grabaste.",
+        "es-419": "Esta vez no se pudo limpiar. Tu video está como lo grabaste."
       },
       "Couldn't draw the cover": {
         "es": "No se ha podido dibujar la portada",
@@ -1287,6 +1295,20 @@
         "es": "Editar por texto · corta palabras del vídeo",
         "es-419": "Editar por texto · corta palabras del video"
       },
+      "Edit video": {
+        "es": "Editar vídeo",
+        "es-419": "Editar video"
+      },
+      "Edit video · %lld parts": {
+        "es": {
+          "one": "Editar vídeo · %lld parte",
+          "other": "Editar vídeo · %lld partes"
+        },
+        "es-419": {
+          "one": "Editar video · %lld parte",
+          "other": "Editar video · %lld partes"
+        }
+      },
       "Enter a code": {
         "es": "Introducir un código",
         "es-419": "Ingresar un código"
@@ -1453,6 +1475,10 @@
         "es": "Cuesta leerlo en escenas claras. Añade un fondo, un contorno grueso o un halo.",
         "es-419": "Cuesta leerlo en escenas claras. Agrega un fondo, un contorno grueso o un halo."
       },
+      "Here’s the reminder you set. Your parts are ready to put together.": {
+        "es": "Aquí tienes el recordatorio que has puesto. Tus partes están listas para juntarlas.",
+        "es-419": "Aquí está el recordatorio que pusiste. Tus partes están listas para juntarlas."
+      },
       "Here’s the reminder you set. Your script is ready to edit or record.": {
         "es": "Aquí tienes el recordatorio que has puesto. Tu guion está listo para editar o grabar.",
         "es-419": "Aquí está el recordatorio que pusiste. Tu guion está listo para editar o grabar."
@@ -1574,6 +1600,10 @@
       "In the video": {
         "es": "En el vídeo",
         "es-419": "En el video"
+      },
+      "In your video": {
+        "es": "En tu vídeo",
+        "es-419": "En tu video"
       },
       "Install the app and go to Profile › Invite friends › type the code above before you export your first video. ✨": {
         "es": "Instala la app y ve a Perfil › Invitar amigos › escribe el código de arriba antes de exportar tu primer vídeo. ✨",
@@ -1806,6 +1836,10 @@
       "Not in the video": {
         "es": "No está en el vídeo",
         "es-419": "No está en el video"
+      },
+      "Not in your video": {
+        "es": "No está en tu vídeo",
+        "es-419": "No está en tu video"
       },
       "Nothing Cue could read in that. Texts need a dozen words or more.": {
         "es": "Cue no ha podido leer nada ahí. Los textos necesitan una docena de palabras o más.",
@@ -2070,6 +2104,10 @@
       "Records that you reviewed this version": {
         "es": "Registra que has revisado esta versión",
         "es-419": "Registra que revisaste esta versión"
+      },
+      "Redo it as often as you like. Cue keeps the takes that go in your video.": {
+        "es": "Repítelo cuantas veces quieras. Cue guarda las tomas que van en tu vídeo.",
+        "es-419": "Repítelo cuantas veces quieras. Cue guarda las tomas que van en tu video."
       },
       "Rendering the video": {
         "es": "Renderizando el vídeo",

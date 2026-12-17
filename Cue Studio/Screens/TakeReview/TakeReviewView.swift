@@ -13,6 +13,8 @@ import SwiftUI
 struct TakeReviewView: View {
     @State private var viewModel: TakeReviewViewModel
     let onRetake: () -> Void
+    /// "Record again" in Pick your best take: one more take, not this one again.
+    let onRecordAgain: () -> Void
     let onBack: () -> Void
     /// Another take of the same script, from the strip.
     let onSelect: (Take) -> Void
@@ -40,6 +42,9 @@ struct TakeReviewView: View {
     /// "Pick your best take", opened by ✦ Suggest best.
     @State private var proposal: BestTakeProposal?
     @State private var editingTake: Take?
+    /// The parts the editor puts together as it opens (Before you edit's Edit video); nil opens the take as it is.
+    @State private var editingParts: PartsOpening?
+    @State private var partsSheet: BeforeYouEditViewModel?
     /// The tool the editor opens on (a notification's "Try it"), for the next time it opens.
     @State private var editingTool: EditorTool?
     /// How the editor was left, acted on once its cover is gone (share, download, ready later).
@@ -82,7 +87,7 @@ struct TakeReviewView: View {
 
     init(
         takeID: UUID, services: AppServices,
-        onRetake: @escaping () -> Void, onBack: @escaping () -> Void,
+        onRetake: @escaping () -> Void, onRecordAgain: @escaping () -> Void, onBack: @escaping () -> Void,
         onSelect: @escaping (Take) -> Void, onDeleted: @escaping (Take?) -> Void,
         onOpenScript: @escaping (UUID) -> Void = { _ in },
         launchAction: ReviewLaunchAction? = nil, onLaunchActionDone: @escaping () -> Void = {}, arrivedFromNeighbor: Bool = false,
@@ -119,6 +124,7 @@ struct TakeReviewView: View {
         ))
         self.services = services
         self.onRetake = onRetake
+        self.onRecordAgain = onRecordAgain
         self.onBack = onBack
         self.onSelect = onSelect
         self.onDeleted = onDeleted
@@ -249,14 +255,19 @@ struct TakeReviewView: View {
         .cueFullScreenCover(item: $editingTake, onDismiss: handleEditorOutcome, escape: .screenDecides) { take in
             QuickEditView(
                 take: take, services: services, opening: editingTool, exportNote: { viewModel.doneExportNote(for: $0) },
-                review: viewModel, onRecorderGone: onEditorRecorderGone,
+                review: viewModel, parts: editingParts, onRecorderGone: onEditorRecorderGone,
                 onClose: { outcome in
                     pendingOutcome = outcome
                     editingTool = nil
+                    editingParts = nil
                     editingTake = nil
                 }
             )
         }
+        .beforeYouEdit($partsSheet, onRecord: { _ in onRecordAgain() }, onEdit: { opening in
+            editingParts = opening
+            editingTake = opening.takes.first
+        })
         .cueFullScreenCover(item: $proposal, escape: .screenDecides) { proposal in
             PickBestTakeView(
                 proposal: proposal,
@@ -267,7 +278,7 @@ struct TakeReviewView: View {
                 },
                 onRecordAgain: {
                     self.proposal = nil
-                    onRetake()
+                    onRecordAgain()
                 },
                 onOpen: { opened in
                     self.proposal = nil
@@ -494,7 +505,7 @@ struct TakeReviewView: View {
                 editTitle: viewModel.hasOpenEdit ? String(localized: "Continue") : String(localized: "Edit"),
                 onEdit: {
                     playback.pause()
-                    editingTake = take
+                    openEditor(on: take)
                 },
                 // An imported video wasn't recorded here: nothing to record again.
                 onRetake: take.isImported ? nil : onRetake,
@@ -624,6 +635,14 @@ struct TakeReviewView: View {
         }
     }
 
+    /// Edit: the take alone as always, Before you edit the first time a video in parts is put together, else the take holding its edit.
+    private func openEditor(on take: Take) {
+        switch viewModel.editEntry(for: take) {
+        case .beforeYouEdit(let parts): partsSheet = viewModel.beforeYouEdit(parts)
+        case .alone(let take), .together(let take): editingTake = take
+        }
+    }
+
     /// The Takes tab's Share or Edit, once, as the review opens.
     private func applyLaunchAction() {
         guard let launchAction, let take = viewModel.take else { return }
@@ -632,7 +651,7 @@ struct TakeReviewView: View {
         case .share: export(.share)
         case .continueQueue: continueQueue(nil)
         case .postLater(let network): continueQueue(network)
-        case .edit: editingTake = take
+        case .edit: openEditor(on: take)
         case .editTool(let tool):
             editingTool = tool
             editingTake = take
@@ -744,9 +763,11 @@ struct TakeReviewView: View {
         viewModel.take != nil && editingTake == nil && viewModel.celebration == nil
     }
 
-    /// The take on screen, when it has siblings to compare with ("Compare" opens "Pick the best take").
+    /// The take on screen, when it has siblings to compare with ("Compare" opens "Pick the best take"); never the parts of a video.
     private var comparableTake: Take? {
-        guard let take = viewModel.take, services.takes.siblings(of: take).count > 1 else { return nil }
+        guard let take = viewModel.take else { return nil }
+        let siblings = services.takes.siblings(of: take)
+        guard siblings.count > 1, TakeParts(video: siblings, script: nil)?.isInParts != true else { return nil }
         return take
     }
 

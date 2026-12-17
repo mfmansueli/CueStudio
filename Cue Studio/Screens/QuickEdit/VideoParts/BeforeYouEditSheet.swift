@@ -1,0 +1,176 @@
+//
+//  BeforeYouEditSheet.swift
+//  Cue Studio
+//
+
+import SwiftUI
+
+/// Before you edit (DESIGN_PROJECT §37): a system list of the video's parts in the script's order, each by its first words with the
+/// take that plays ("3 takes ›" opens the others in place), a part not recorded dashed with Record ›, Cut long pauses, and Edit video
+/// pinned at the bottom. Opened by Edit video the first time a video in parts is put together (`PartsSheetPlan.needsSheet`).
+struct BeforeYouEditSheet: View {
+    @State private var viewModel: BeforeYouEditViewModel
+    /// Record › on a part not recorded: the recorder at its words.
+    let onRecord: (ScriptPlace) -> Void
+    /// Edit video: the editor opens on the first take with the rest.
+    let onEdit: (PartsOpening) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    init(viewModel: BeforeYouEditViewModel, onRecord: @escaping (ScriptPlace) -> Void, onEdit: @escaping (PartsOpening) -> Void) {
+        _viewModel = State(initialValue: viewModel)
+        self.onRecord = onRecord
+        self.onEdit = onEdit
+    }
+
+    var body: some View {
+        @Bindable var viewModel = viewModel
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(Array(viewModel.rows.enumerated()), id: \.element.id) { index, row in
+                        rowView(row, index: index)
+                        if viewModel.expanded == row.id {
+                            ForEach(row.takes) { take in takeRow(take, in: row) }
+                        }
+                    }
+                } header: {
+                    Text(verbatim: viewModel.summary)
+                        .accessibilityIdentifier("beforeYouEdit.summary")
+                }
+                Section {
+                    Toggle(isOn: $viewModel.cutsLongPauses) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: PartsWords.cutLongPauses).cueFont(.body)
+                            Text(verbatim: viewModel.pausesUnreliable ? PartsWords.pausesUnreliable : PartsWords.keepsABreath)
+                                .cueFont(.footnote)
+                                .foregroundStyle(Palette.ink2)
+                        }
+                    }
+                    .disabled(viewModel.pausesUnreliable)
+                    .accessibilityIdentifier("beforeYouEdit.cutPauses")
+                }
+            }
+            .safeAreaInset(edge: .bottom) { editButton }
+            .navigationTitle(Text(verbatim: PartsWords.beforeYouEdit))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }.accessibilityIdentifier("beforeYouEdit.cancel")
+                }
+            }
+        }
+        .tint(Palette.ink)
+        .presentationDetents([.fraction(0.62), .large])
+        .cueSheetSurface()
+        .accessibilityIdentifier("beforeYouEdit.sheet")
+    }
+
+    // MARK: - Rows
+
+    @ViewBuilder
+    private func rowView(_ row: PartsSheetRow, index: Int) -> some View {
+        switch row.kind {
+        case .recorded: recordedRow(row, index: index)
+        case .notRecorded(let place): missingRow(row, place: place, index: index)
+        }
+    }
+
+    private func recordedRow(_ row: PartsSheetRow, index: Int) -> some View {
+        let included = viewModel.isIncluded(row)
+        return HStack(spacing: 12) {
+            Button { viewModel.toggle(row) } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: included ? "checkmark.circle.fill" : "circle")
+                        .font(.title3)
+                        .foregroundStyle(included ? Palette.acc : Palette.ink2)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: PartsWords.quoted(row.opening)).cueFont(.body).foregroundStyle(Palette.ink).lineLimit(1)
+                        Text(verbatim: included ? viewModel.chosenTake(row).map(PartsWords.take) ?? "" : PartsWords.notInYourVideo)
+                            .cueFont(.footnote)
+                            .foregroundStyle(Palette.ink2)
+                        if row.isRewritten {
+                            Text(verbatim: PartsWords.scriptChanged)
+                                .cueFont(.footnote)
+                                .foregroundStyle(Palette.warnText)
+                                .accessibilityIdentifier("beforeYouEdit.scriptChanged.\(index)")
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(included ? .isSelected : [])
+            .accessibilityIdentifier("beforeYouEdit.row.\(index)")
+            if row.takes.count > 1 {
+                Button { viewModel.toggleTakes(row) } label: {
+                    HStack(spacing: 2) {
+                        Text(verbatim: PartsWords.takes(row.takes.count))
+                        Image(systemName: viewModel.expanded == row.id ? "chevron.down" : "chevron.forward").imageScale(.small)
+                    }
+                    .cueFont(.footnote, weight: .semibold)
+                    .foregroundStyle(Palette.ink)
+                    .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("beforeYouEdit.takes.\(index)")
+            }
+        }
+    }
+
+    private func missingRow(_ row: PartsSheetRow, place: ScriptPlace, index: Int) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "circle.dashed").font(.title3).foregroundStyle(Palette.ink2).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: PartsWords.quoted(row.opening)).cueFont(.body).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(verbatim: PartsWords.notRecorded).cueFont(.footnote).foregroundStyle(Palette.ink2)
+            }
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 0)
+            Button { onRecord(place) } label: {
+                HStack(spacing: 2) {
+                    Text(verbatim: PartsWords.record)
+                    Image(systemName: "chevron.forward").imageScale(.small)
+                }
+                .cueFont(.footnote, weight: .semibold)
+                .foregroundStyle(Palette.ink)
+                .frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("beforeYouEdit.record.\(index)")
+        }
+    }
+
+    private func takeRow(_ take: Take, in row: PartsSheetRow) -> some View {
+        let isChosen = viewModel.chosenTake(row)?.id == take.id
+        return Button { viewModel.choose(take, in: row) } label: {
+            HStack(spacing: 12) {
+                Image(systemName: isChosen ? "largecircle.fill.circle" : "circle")
+                    .foregroundStyle(isChosen ? Palette.acc : Palette.ink2)
+                    .accessibilityHidden(true)
+                Text(verbatim: ([PartsWords.take(take)] + viewModel.notes(for: take, in: row)).joined(separator: " · "))
+                    .cueFont(.subheadline)
+                    .foregroundStyle(Palette.ink)
+                Spacer(minLength: 0)
+            }
+            .padding(.leading, 36)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isChosen ? .isSelected : [])
+        .accessibilityIdentifier("beforeYouEdit.take.\(take.number)")
+    }
+
+    private var editButton: some View {
+        Button {
+            if let opening = viewModel.opening { onEdit(opening) }
+        } label: {
+            Text(verbatim: viewModel.editTitle)
+        }
+        .buttonStyle(CueStudioButtonStyle(variant: .primary, size: .large, expands: true))
+        .disabled(!viewModel.canEdit)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .accessibilityIdentifier("beforeYouEdit.edit")
+    }
+}

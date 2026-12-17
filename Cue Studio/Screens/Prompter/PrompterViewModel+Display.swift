@@ -33,14 +33,17 @@ extension PrompterViewModel {
 
     var monetizationChip: String? {
         guard isRecording, hasScript else { return nil }
-        return MonetizationCheck.chipLabel(elapsed: TimeInterval(recordingSeconds), preset: preset)
+        return MonetizationCheck.chipLabel(elapsed: TimeInterval(recordingSeconds), preset: lengthGoal)
     }
+
+    /// The network's length to reach, which is the whole video's: none for a take that started inside the script.
+    var lengthGoal: PlatformPreset? { takeIsAPart ? nil : preset }
 
     var stopWarningTitle: String? {
-        MonetizationCheck.warningTitle(elapsed: TimeInterval(recordingSeconds), preset: preset)
+        MonetizationCheck.warningTitle(elapsed: TimeInterval(recordingSeconds), preset: lengthGoal)
     }
 
-    var stopWarningMessage: String? { preset?.goal?.stopWarning }
+    var stopWarningMessage: String? { lengthGoal?.goal?.stopWarning }
 
     /// "About 9 min left in 4K" over the Selfie controls while the iPhone has little room left, before a take (`RecordingRoom`).
     var storageNotice: String? {

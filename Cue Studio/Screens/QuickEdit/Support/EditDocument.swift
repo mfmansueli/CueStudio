@@ -67,6 +67,23 @@ final class EditDocument {
         return true
     }
 
+    /// A video recorded in parts, put together as the editor opened (`QuickEditViewModel+VideoParts`): where the edit starts, before any
+    /// undo step (Undo never takes the parts apart), and not saved yet, so Done or a draft keeps it.
+    func startAssembled(_ assembled: TakeEdit) {
+        assert(!history.canUndo && !history.canRedo && changeBase == nil, "A video is put together only as the editor opens")
+        edit = assembled
+    }
+
+    /// Takes the editor offered (`TakeEdit.partsSeen`): never an undo step, and Undo leaves them seen.
+    func see(_ takeIDs: [UUID]) {
+        let seen = edit.partsSeen ?? []
+        let new = takeIDs.filter { !seen.contains($0) }
+        guard !new.isEmpty else { return }
+        var changed = edit
+        changed.partsSeen = seen + new
+        edit = changed
+    }
+
     // MARK: - Changing
 
     /// A change undo can take back: a new timeline, and new decisions about suggestions.
@@ -221,6 +238,7 @@ final class EditDocument {
             var restored = suggestion
             restored.status = decisions[suggestion.id]?.status ?? .pending
             restored.removedSpan = decisions[suggestion.id]?.removedSpan
+            restored.cutWhenOpened = decisions[suggestion.id]?.cutWhenOpened
             restored.attempt?.kept = decisions[suggestion.id]?.attempt?.kept
             return restored
         }

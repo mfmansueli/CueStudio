@@ -144,7 +144,11 @@ extension ScriptDetailViewModel {
         // The strip reads the words on the page, which may be ahead of what was saved a moment ago (or still arriving): as the page measures
         // them (`measuredText`), so a letter typed never redraws the page around the words.
         if page.isLoaded { current.text = page.isWriting ? (page.revealed ?? "") : measuredText }
-        return ScriptStrip(script: current, takes: scriptTakes, isEdited: page.isEdited && !page.isDone)
+        let recorded = scriptTakes
+        return ScriptStrip(
+            script: current, takes: recorded, isEdited: page.isEdited && !page.isDone,
+            hasPartsLeft: !page.isWriting && leftToRecord.answer(for: current, takes: recorded)
+        )
     }
 
     /// "✦ Shape": adds cues where they help the delivery, named in the script's language (never changes the words, never changes the state).

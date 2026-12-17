@@ -113,6 +113,10 @@ nonisolated struct TakeEdit: Codable, Hashable, Sendable {
     var phraseZooms: [PhraseZoom] = []
     /// What the last Auto edit did, so each of its steps can be turned off on its own (`AutoEditRecord`); nil before one ran.
     var autoEdit: AutoEditRecord?
+    /// A video recorded in parts: the takes the editor has offered, put in or not (a part unticked, a newer take of a part waiting in
+    /// Replace), so none comes in by itself again and a clip deleted never comes back. Nil for an edit of one take. Not an undo step
+    /// (`EditDocument.see`), and not part of the video (`ExportFingerprint`).
+    var partsSeen: [UUID]?
     /// Zoom › Punch in on cuts (`CutZoom`): every other clip closer; nil plays the clips as they are. Only by the creator's choice
     /// (or their kit's, `BrandKitZoom`).
     var cutZoom: CutZoom?
@@ -465,6 +469,7 @@ nonisolated struct TakeEdit: Codable, Hashable, Sendable {
         case newMusic
         case copiedLook, pasteLookChoice
         case autoEdit
+        case partsSeen
     }
 
     /// Edits saved before the timeline had pieces: trim handles, cut points, deleted sections and
@@ -537,6 +542,7 @@ nonisolated struct TakeEdit: Codable, Hashable, Sendable {
         suggestsEmphasis = (try? container.decodeIfPresent(Bool.self, forKey: .suggestsEmphasis)) ?? false
         phraseZooms = (try? container.decodeIfPresent([PhraseZoom].self, forKey: .phraseZooms)) ?? []
         autoEdit = try? container.decodeIfPresent(AutoEditRecord.self, forKey: .autoEdit)
+        partsSeen = try? container.decodeIfPresent([UUID].self, forKey: .partsSeen)
         // Added with Punch in on cuts and kits' Zoom (08/11/2026): edits saved before play their clips as they are.
         cutZoom = try? container.decodeIfPresent(CutZoom.self, forKey: .cutZoom)
         phraseZoomStrength = try? container.decodeIfPresent(PhraseZoom.Strength.self, forKey: .phraseZoomStrength)

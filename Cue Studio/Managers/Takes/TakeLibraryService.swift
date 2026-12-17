@@ -101,6 +101,11 @@ final class TakeLibraryService {
         takes.reduce(0) { $0 + ($1.scriptID == scriptID ? 1 : 0) }
     }
 
+    /// The script's videos (`TakeVideoKey`): the cards Takes shows for it.
+    func videoCount(for scriptID: UUID) -> Int {
+        TakeVideoKey.count(in: takes(for: scriptID))
+    }
+
     func videoURL(for take: Take) -> URL {
         repository.videoURL(named: take.fileName)
     }
@@ -120,10 +125,13 @@ final class TakeLibraryService {
     /// `TakeRecovery` finds it at the next launch: never a video in the library that no take points to.
     /// - Parameter platform: the network the recording was made for (the recorder's, which the creator may have changed for this session);
     ///   nil takes the script's (a freestyle take then has none). It decides which video the take joins (`TakeVideoKey`).
+    /// - Parameter reading: what of the script it read, written with the take, so there is never a place to go on from without its video.
+    /// - Parameter part: the video it belongs to, as decided when its recording started.
     @discardableResult
     func addTake(
         fileAt url: URL, duration: TimeInterval, script: Script?, camera: CameraSettings, background: BackgroundEffect? = nil,
-        delivered: (resolution: VideoResolution?, frameRate: FrameRate?) = (nil, nil), platform: Platform? = nil
+        delivered: (resolution: VideoResolution?, frameRate: FrameRate?) = (nil, nil), platform: Platform? = nil, reading: TakeReading? = nil,
+        part: TakePart? = nil
     ) throws -> Take {
         let platform = platform ?? script?.platform
         let fileName = try repository.storeVideo(from: url)
@@ -141,6 +149,8 @@ final class TakeLibraryService {
             platform: platform
         )
         take.scriptReference = script
+        take.reading = script == nil ? nil : reading
+        take.part = part
         if let background, background.isActive {
             var edit = TakeEdit(sourceDuration: duration, aspect: camera.aspect)
             edit.setBackground(background, for: nil)
@@ -158,7 +168,7 @@ final class TakeLibraryService {
                 TakeRecoveryNote(
                     scriptID: script?.id, scriptVersion: script?.version, platform: platform, aspect: camera.aspect,
                     resolution: delivered.resolution ?? camera.resolution, frameRate: delivered.frameRate ?? camera.frameRate,
-                    background: background?.isActive == true ? background : nil
+                    background: background?.isActive == true ? background : nil, reading: take.reading, part: part
                 ).write(for: url)
             } catch {
                 logger.error("Could not put the unsaved take's video back: \(error.localizedDescription)")
@@ -196,11 +206,17 @@ final class TakeLibraryService {
     }
 
     /// One best take per video (`TakeVideoKey`): marking a take unmarks the others of its video, never those the script has for another
-    /// network. A freestyle take is a video of its own, so it never unmarks other freestyle takes.
-    func setBest(_ id: UUID, isBest: Bool) {
+    /// network. A freestyle take is a video of its own, so it never unmarks other freestyle takes. In a video recorded in parts
+    /// (`TakeParts`) each part has its own: only the other tries of the take's part lose theirs.
+    /// - Parameter script: the take's script as it is now, for its parts; nil reads the text its takes read.
+    func setBest(_ id: UUID, isBest: Bool, script: Script? = nil) {
         guard let target = take(id: id) else { return }
         let key = target.videoKey
-        let video = takes.indices.filter { takes[$0].videoKey == key }
+        var video = takes.indices.filter { takes[$0].videoKey == key }
+        if let part = TakeParts(video: video.map { takes[$0] }, script: script)?.part(holding: target) {
+            let tries = Set(([part.take] + part.tries).map(\.id))
+            video = video.filter { tries.contains(takes[$0].id) }
+        }
         // The star settles every take the video has now, whatever the clock says about their dates (`TakeStage.takeAfterStar`).
         let markedAt = max(.now, video.map { takes[$0].recordedAt }.max() ?? .now)
         for index in video {
@@ -222,8 +238,9 @@ final class TakeLibraryService {
     }
 
     /// Recognition is source data, not a destructive edit. Repeated exports and editor sessions
-    /// reuse it without changing the timeline, caption visibility, or the Edited mark.
-    func cacheCaptions(_ lines: [CaptionCue], transcript: CaptionTranscript, for id: UUID) {
+    /// reuse it without changing the timeline, caption visibility, or the Edited mark. `others`: the transcripts of the other recordings
+    /// the lines were heard in (a video in parts), nil to leave them as they are.
+    func cacheCaptions(_ lines: [CaptionCue], transcript: CaptionTranscript?, others: [CaptionTranscript]? = nil, for id: UUID) {
         guard let index = takes.firstIndex(where: { $0.id == id }) else { return }
         var edit = takes[index].edit ?? TakeEdit(sourceDuration: takes[index].duration, aspect: takes[index].aspect)
         guard edit.captions.isEmpty else { return }
@@ -234,6 +251,7 @@ final class TakeLibraryService {
         }
         edit.captions = lines
         edit.captionTranscript = transcript
+        if let others { edit.sourceTranscripts = others }
         takes[index].edit = edit
         persist()
     }

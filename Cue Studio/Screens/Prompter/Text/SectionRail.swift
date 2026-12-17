@@ -13,6 +13,8 @@ struct SectionRail: View {
     /// The section being read, and how far through the whole script (0...1).
     let current: Int
     let progress: Double
+    /// Cue put the text inside the script: the section it waits in wasn't reached by reading, so no star pops and nothing is felt.
+    var isPlaced = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var popped: Int?
@@ -37,7 +39,7 @@ struct SectionRail: View {
         }
         .frame(width: Self.star + 4)
         .onChange(of: current) { old, new in
-            guard new > old else { return }
+            guard new > old, !isPlaced else { return }
             Haptics.selection()
             guard !reduceMotion else { return }
             popped = new

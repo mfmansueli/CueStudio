@@ -37,11 +37,12 @@ struct VoyageNavigator {
         }
     }
 
-    /// The latest take has siblings in its video to compare with and none is the best yet: Pick opens "Pick the best take".
+    /// The latest take has siblings in its video to compare with and none is the best yet: Pick opens "Pick the best take". Never the
+    /// parts of a video (`TakeParts`): they aren't versions of one another.
     var canCompare: Bool {
         guard let take = latestTake else { return false }
         let siblings = takes.takes(in: take.videoKey)
-        return siblings.count > 1 && !siblings.contains(where: \.isBest)
+        return siblings.count > 1 && !siblings.contains(where: \.isBest) && TakeParts(video: siblings, script: nil)?.isInParts != true
     }
 
     var latestScript: Script? {

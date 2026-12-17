@@ -6,7 +6,7 @@
 import SwiftUI
 
 /// What to do next in Takes (6.2): the video that has waited longest, with its poster, "UP NEXT · POST IT" and one button for the step (Share, Edit
-/// or Pick). The card opens the video; the button opens it at that step.
+/// or Pick; Edit opens the review of a video in parts). The card opens the video; the button opens it at that step.
 struct TakeUpNextCard: View {
     let next: TakePipeline.Next
     let onOpen: () -> Void
@@ -36,7 +36,7 @@ struct TakeUpNextCard: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("\(next.stage.nextVerb ?? ""), \(next.video.title)"))
+            .accessibilityLabel(Text("\(verb), \(next.video.title)"))
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("takes.next")
             Button(action: onAct) {
@@ -84,7 +84,12 @@ struct TakeUpNextCard: View {
 
     /// "UP NEXT · POST IT"
     private var eyebrow: String {
-        "\(String(localized: "Up next").uppercased()) · \((next.stage.nextVerb ?? "").uppercased())"
+        "\(String(localized: "Up next").uppercased()) · \(verb.uppercased())"
+    }
+
+    /// A video in parts not put together yet: "EDIT VIDEO · 3 PARTS", not an edit already started.
+    private var verb: String {
+        next.video.isApart ? String(localized: "Edit video · \(next.video.parts.count) parts") : next.stage.nextVerb ?? ""
     }
 
     private var actionTitle: String {
