@@ -15,7 +15,7 @@ struct TakeReviewPartsApartTests {
     private let script = ContinuationData.script()
 
     private func review(
-        _ all: [Take], drafts: FakeDraftStore = FakeDraftStore()
+        _ all: [Take], reviewing index: Int = 0, exporter: FakeVideoExporter = FakeVideoExporter(), drafts: FakeDraftStore = FakeDraftStore()
     ) -> (viewModel: TakeReviewViewModel, toast: ToastService, defaults: TestDefaults) {
         let defaults = TestDefaults()
         let takes = TakeLibraryService(repository: FakeTakeRepository(takes: all), drafts: drafts)
@@ -25,8 +25,8 @@ struct TakeReviewPartsApartTests {
         let toast = ToastService()
         let quota = UsageQuotaService(counter: FakeExportCountStore(), defaults: defaults.defaults)
         let viewModel = TakeReviewViewModel(
-            takeID: all[0].id, takes: takes, quota: quota, tier: { .free },
-            exporter: FakeVideoExporter(), photos: FakePhotoSaver(), sharing: FakeVideoSharing(),
+            takeID: all[index].id, takes: takes, quota: quota, tier: { .free },
+            exporter: exporter, photos: FakePhotoSaver(), sharing: FakeVideoSharing(),
             ledger: ExportLedgerService(store: FakeExportLedgerStore(), quota: quota), editing: FakeTakeEditor(),
             library: library, rules: TestData.rulesService(), profile: CreatorProfileService(defaults: defaults.defaults),
             preferences: PreferencesService(defaults: defaults.defaults), drafts: drafts, toast: toast
@@ -64,6 +64,42 @@ struct TakeReviewPartsApartTests {
         defer { scenario.defaults.tearDown() }
         #expect(!scenario.viewModel.arePartsApart)
         #expect(scenario.viewModel.partsToPutTogether() == nil)
+    }
+
+    /// Every way a part apart could leave Cue (Save, Share to a network, Ready to travel's file, a queue's file) says so and asks for the
+    /// editor: nothing is made, nothing counted.
+    @Test func everyWayOutOfAPartApartOpensTheEditor() async {
+        let all = parts()
+        let exporter = FakeVideoExporter()
+        let scenario = review(all, exporter: exporter)
+        defer { scenario.defaults.tearDown() }
+        let viewModel = scenario.viewModel
+        await viewModel.save()
+        #expect(viewModel.partsEditRequest?.id == all[0].id)
+        viewModel.partsEditRequest = nil
+        await viewModel.share(to: .tiktok)
+        await viewModel.render()
+        #expect(await viewModel.prepare(alsoSavingToPhotos: true) == nil)
+        #expect(viewModel.partsEditRequest?.id == all[0].id)
+        #expect(exporter.sources.isEmpty)
+        #expect(viewModel.exportsLeft == viewModel.freeExportLimit)
+        #expect(scenario.toast.message == "Put your parts together first")
+    }
+
+    /// Once an edit puts the parts together, Share or Save on a part that doesn't hold it sends the video: the holder's recording and edit.
+    @Test func shareFromNonHolderPartExportsTheVideo() async throws {
+        var all = parts()
+        all[0].edit = TakeEdit(sourceDuration: all[0].duration, aspect: all[0].aspect)
+        all[0].isEdited = true
+        let exporter = FakeVideoExporter()
+        let scenario = review(all, reviewing: 1, exporter: exporter)
+        defer { scenario.defaults.tearDown() }
+        let viewModel = scenario.viewModel
+        #expect(viewModel.videoTake?.id == all[0].id)
+        await viewModel.render()
+        #expect(exporter.sources == [viewModel.takes.videoURL(for: all[0])])
+        #expect(exporter.exports.first?.edit != nil)
+        #expect(viewModel.partsEditRequest == nil)
     }
 
     /// The review's trash on the take holding the edit: the other part keeps it.

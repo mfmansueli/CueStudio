@@ -26,6 +26,21 @@ extension TakeReviewViewModel {
         return String(localized: "TAKE \(index + 1) OF \(siblings.count)")
     }
 
+    /// The take whose file and edit leave Cue from this review: the take itself, or, once its video's parts are put together, the take holding
+    /// the edit that makes them one video (Share or Save on any part sends the video, never that part alone).
+    var videoTake: Take? {
+        guard let take, partsState?.stage == .together, !take.isEdited else { return take }
+        return siblings.first { $0.isEdited && $0.edit != nil } ?? take
+    }
+
+    /// Every way a part apart could leave Cue (Save, Share, a queue, Ready to travel, the share sheet) stops here: it says so and asks the view
+    /// to open the editor on the take (`partsEditRequest`), where the parts become one video. False when the export can go ahead.
+    func refusesAPart() -> Bool {
+        guard let take = partsToPutTogether() else { return false }
+        partsEditRequest = take
+        return true
+    }
+
     /// Share on a video whose parts are apart, from any way in (the review's button, Takes, the first voyage, a reminder): it says so and
     /// gives the take to open the editor on, where the parts become one video; nil when Share can go ahead.
     func partsToPutTogether() -> Take? {
