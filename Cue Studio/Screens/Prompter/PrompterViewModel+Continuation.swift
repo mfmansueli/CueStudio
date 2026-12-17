@@ -34,9 +34,30 @@ extension PrompterViewModel {
         }
     }
 
-    /// The text where the next take starts (`TakeParts.next`): opening the recorder, coming back from a review, entering Selfie for the first
-    /// time. Studio and the first flight's practice record nothing, so they start at the top.
+    /// Before you edit's Record on a part still to record, from a review: the camera for the reviewed take's video, with the text at `part`
+    /// ("Picking up the part still to record"), whichever part `TakeParts.next` would have given.
+    func recordPart(at part: ScriptPlace) async {
+        let video = reviewingTake?.videoKey.video
+        await leaveReview {
+            if let video, TakeContinuation.isEnabled {
+                startedVideo = video
+                askedPart = part
+            }
+            putTextWhereTheTakesStopped()
+        }
+    }
+
+    /// The text where the next take starts (`TakeParts.next`, or the part asked for, `askedPart`): opening the recorder, coming back from a
+    /// review, entering Selfie for the first time. Studio and the first flight's practice record nothing, so they start at the top.
     func putTextWhereTheTakesStopped() {
+        if mode == .selfie, !isPractice, let part = askedPart, let words = currentWords() {
+            putText(at: words.word(at: part), of: words)
+            placedText = .missingPart
+            textWasMoved = false
+            isRetake = false
+            retakenVideo = nil
+            return
+        }
         guard mode == .selfie, !isPractice, let script, let row = recordingVideo, let newest = takes.takes(in: row).first,
               case let video = takes.parts(of: newest, script: script), let next = video.next, let words = currentWords() else {
             putTextAtTheTop()
@@ -208,6 +229,7 @@ extension PrompterViewModel {
     /// The camera started recording: the take starts at the word on the line. At the text's end `play` goes back to the top first.
     func noteTakeStart() {
         takePart = partBeingRecorded
+        askedPart = nil
         guard let words = currentWords() else {
             takeReading = nil
             return

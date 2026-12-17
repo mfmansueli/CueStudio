@@ -458,4 +458,56 @@ struct PrompterContinuationTests {
         #expect(clip.reading?.start == .top && clip.part == twoParts[1].part)
         await viewModel.disappear()
     }
+
+    // MARK: - A part asked for
+
+    /// Two parts missing: Before you edit's Record on the later one opens there, not at the first gap `TakeParts.next` gives; once that take
+    /// is in, the other gap is next.
+    @Test func aPartAskedForOpensThereFromOutside() async throws {
+        let parts = [
+            ContinuationData.take(2, of: script, from: "Última parte", until: nil),
+            ContinuationData.take(1, of: script, until: "Segunda parte"),
+        ]
+        let recorder = recorder(takes: parts)
+        defer { recorder.tearDown() }
+        let video = parts[0].videoKey.video
+        let launch = PrompterLaunch(
+            scriptID: script.id, mode: .selfie, video: video, part: ContinuationData.place("Terceira parte", in: script)
+        )
+        let viewModel = await recorder.open(launch)
+        recorder.layOut(viewModel)
+        #expect(viewModel.placedText == .missingPart)
+        #expect(waiting(viewModel, in: recorder) == "terceira parte a")
+        viewModel.takesChanged()
+        #expect(waiting(viewModel, in: recorder) == "terceira parte a", "it stays at the part asked for")
+        await viewModel.recordButtonTapped()
+        await recorder.read(viewModel, from: "Terceira parte", until: "Última parte")
+        await viewModel.stopRecording()
+        let take = try #require(recorder.takes.takes.first)
+        #expect(take.videoKey.video == video)
+        await viewModel.recordNextTake()
+        recorder.layOut(viewModel)
+        #expect(viewModel.placedText == .missingPart)
+        #expect(waiting(viewModel, in: recorder) == "segunda parte o")
+        await viewModel.disappear()
+    }
+
+    /// The same from a take's review (Before you edit opened there): the camera for that take's video, at the part asked for.
+    @Test func aPartAskedForFromTheReviewOpensThere() async {
+        let parts = [
+            ContinuationData.take(2, of: script, from: "Última parte", until: nil),
+            ContinuationData.take(1, of: script, until: "Segunda parte"),
+        ]
+        let recorder = recorder(takes: parts)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open(PrompterLaunch(scriptID: script.id, mode: .selfie, reviewTakeID: parts[1].id))
+        #expect(viewModel.reviewingTake?.id == parts[1].id)
+        await viewModel.recordPart(at: ContinuationData.place("Terceira parte", in: script))
+        recorder.layOut(viewModel)
+        #expect(viewModel.reviewingTake == nil)
+        #expect(viewModel.placedText == .missingPart)
+        #expect(waiting(viewModel, in: recorder) == "terceira parte a")
+        #expect(viewModel.recordingVideo?.video == parts[1].videoKey.video)
+        await viewModel.disappear()
+    }
 }
