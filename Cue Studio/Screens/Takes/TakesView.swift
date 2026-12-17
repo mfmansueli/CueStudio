@@ -8,7 +8,7 @@ import SwiftUI
 
 /// Every recording, one card or row per video (takes grouped by script and the network they were recorded for), under the pipeline: how
 /// many videos are to pick, in edit, ready and shared, and what to do next. A 9:16 grid by default,
-/// a list on request, filtered by platform and by stage, in Today, Yesterday and Earlier. "Import video" brings a video from
+/// a list on request, filtered by platform and by stage, in Today, Yesterday, This week, This month and then by month. "Import video" brings a video from
 /// Photos in to edit, shown as imported (not as a take).
 struct TakesView: View {
     @State private var viewModel: TakesViewModel
@@ -244,7 +244,7 @@ struct TakesView: View {
     }
 
     private func dayTitle(_ day: TakeDay) -> some View {
-        Text(day.label)
+        Text(day.label())
             .cueFont(.title3, weight: .bold)
             .padding(EdgeInsets(top: 22, leading: Metrics.textGutter, bottom: 8, trailing: Metrics.textGutter))
             .accessibilityAddTraits(.isHeader)
@@ -296,7 +296,7 @@ struct TakesView: View {
                         .accessibilityIdentifier("takes.video.\(video.id)")
                     }
                 } header: {
-                    Text(section.day.label)
+                    Text(section.day.label())
                         .cueFont(.title3, weight: .bold)
                         .foregroundStyle(Palette.ink)
                         .textCase(nil)

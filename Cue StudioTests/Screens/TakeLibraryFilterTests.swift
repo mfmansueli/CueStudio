@@ -121,7 +121,8 @@ struct TakeLibraryFilterTests {
             take(nil, 1, hoursAgo: 24 * 9, platform: nil),
         ])
         let sections = TakeLibraryFilter().sections(of: videos, now: now, calendar: calendar)
-        #expect(sections.map(\.day) == [.today, .yesterday, .earlier])
+        let older = TakeDay(date: now.addingTimeInterval(-24 * 9 * 3600), now: now, calendar: calendar)
+        #expect(sections.map(\.day) == [.today, .yesterday, older])
         #expect(sections[0].videos.first?.takes.count == 2)
     }
 

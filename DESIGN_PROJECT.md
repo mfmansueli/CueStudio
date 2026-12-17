@@ -1256,7 +1256,10 @@ ou à frente das fichas da linha (no `surface2`): abre de 60% com uma mola depoi
 aparece. Um toque `.soft`, o VoiceOver ouve "Your first video. Your first star." e o rótulo do cartão ganha "First star". Acende uma vez, quando o vídeo
 está na lista da frente (um filtro que o esconde faz esperar), e fica no cartão até o Cue fechar; um take apagado deixa a estrela esperando a próxima revisão. Lista (`TakeVideoRow`, título 16 medium, §53): §24. Lista vazia por filtro: "No videos for Shorts here" + **Show every video**.
 Segurar um vídeo abre o menu de contexto (a prévia recebe `.environment(services)` e o pôster lê os serviços como opcionais: o sistema redesenha o cartão
-fora do ambiente do app). **Não feito (decisão do dono):** Select (sem seleção em massa), bolinha de tema no card; títulos de dia (Today, Yesterday) ficam.
+fora do ambiente do app). **Seções por data** (`TakeDay`, pela gravação mais nova do vídeo: uma parte gravada hoje o traz para cima): Today, Yesterday, This week (a
+semana começa onde o calendário do aparelho a começa), This month e depois o nome de cada mês ("November"; de outro ano, "October 2025", na forma que a
+língua escreve, "novembro de 2026"); a linha da lista diz a data com o ano quando é de outro ano ("Oct 12, 2025 · 4:10 PM"). **Não feito (decisão do
+dono):** Select (sem seleção em massa), bolinha de tema no card.
 
 **Diferenças em aberto para o dono:** a fonte é SF (o quadro usa Geist, mais larga): títulos que quebram no quadro têm escala
 mínima (9.2).

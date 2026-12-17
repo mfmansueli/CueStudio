@@ -133,13 +133,16 @@ final class TakesViewModel {
         return [nil] + Platform.allCases.filter { used.contains($0) || filter.platform == $0 }
     }
 
-    /// "Today · 9:12 AM", "Sep 18 · 4:10 PM"
+    /// "Today · 9:12 AM", "Sep 18 · 4:10 PM", "Oct 12, 2025 · 4:10 PM"
     func whenLabel(for take: Take) -> String {
         let time = take.recordedAt.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: .interface))
         switch TakeDay(date: take.recordedAt, now: now(), calendar: .current) {
         case .today: return String(localized: "Today · \(time)")
         case .yesterday: return String(localized: "Yesterday · \(time)")
-        case .earlier: return take.recordedAt.formatted(.dateTime.month(.abbreviated).day().locale(.interface)) + " · " + time
+        case .month(_, _, isThisYear: false):
+            return take.recordedAt.formatted(.dateTime.month(.abbreviated).day().year().locale(.interface)) + " · " + time
+        case .thisWeek, .thisMonth, .month:
+            return take.recordedAt.formatted(.dateTime.month(.abbreviated).day().locale(.interface)) + " · " + time
         }
     }
 
