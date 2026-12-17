@@ -154,6 +154,8 @@ final class PrompterSoakDeviceUITests: XCTestCase {
 
     /// Four parts recorded in 4K, put together in the editor and shared while Cue is away for 40 s: the video is ready on return.
     func testFourPartsIn4KExportedWithCueAway() {
+        // Four parts, the editor, 40 s away and the export: more than the plan's 300 s.
+        executionTimeAllowance = 600
         var driver = PrompterDriver.openRecorder(extra: ["-uiTestPro"])
         let app = driver.app
         let settings = app.buttons["prompter.cameraSettingsButton"]

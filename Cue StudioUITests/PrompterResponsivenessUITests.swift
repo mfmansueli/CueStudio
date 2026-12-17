@@ -21,7 +21,7 @@ final class PrompterResponsivenessUITests: XCTestCase {
     /// The owner's freeze: a take in parts, Steady, the 3 s countdown and the real animations. The second part starts where the first
     /// stopped, through the countdown; Retake; Back to the top.
     func testPartsThroughTheCountdownWithRealAnimations() {
-        var driver = PrompterDriver.openRecorder(animations: true)
+        var driver = PrompterDriver.openRecorder(script: "Oat & Co. · sponsored read", animations: true)
         driver.expectStill("opened")
         driver.recordAPart("part 1")
         driver.backFromReview("after part 1")
@@ -169,7 +169,13 @@ final class PrompterResponsivenessUITests: XCTestCase {
             if item.exists(within: 3) { item.tap() }
         }
         Thread.sleep(forTimeInterval: 0.5)
-        let atTop = driver.read("back to the top mid-take")
+        var atTop = driver.read("back to the top mid-take")
+        // The compact row's first touch may only bring the whole bar back: ⤒ again, there.
+        if atTop.offset >= after.offset, top.exists, top.isHittable {
+            top.tap()
+            Thread.sleep(forTimeInterval: 0.5)
+            atTop = driver.read("back to the top mid-take, again")
+        }
         XCTAssertTrue(atTop.isPlaying, "⤒ paused the text mid-take")
         XCTAssertLessThan(atTop.offset, after.offset, "⤒ didn't take the text up")
         driver.stopTake("stop")

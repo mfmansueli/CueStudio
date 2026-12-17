@@ -278,8 +278,10 @@ struct PrompterDriver {
     /// The chevron brings the reading controls out of the sheet.
     func bringReadingControlsOut() {
         let handle = app.element("prompter.sheetHandle")
-        guard handle.exists else { return }
+        // Only when they are folded: a tap on the chevron of a sheet that is out folds it.
+        guard handle.exists, (handle.value as? String) != "Shown" else { return }
         handle.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        if !handle.matches(NSPredicate(format: "value == 'Shown'"), within: 2) { handle.swipeUp() }
         Thread.sleep(forTimeInterval: 0.8)
     }
 
