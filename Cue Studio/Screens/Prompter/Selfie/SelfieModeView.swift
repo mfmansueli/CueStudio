@@ -116,7 +116,7 @@ struct SelfieModeView: View {
         }
         // Measured inside `ignoresSafeArea`: outside it the size is the safe area's, not the screen's.
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
-            viewModel.measured { $0.screen = size }
+            viewModel.screenMeasured(size)
         }
         // Where the front camera is: beside the screen on an iPad with it on the long edge, upright and full screen (owner, 23/11/2026).
         .background {
