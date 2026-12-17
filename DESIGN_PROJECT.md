@@ -874,7 +874,8 @@ sozinha (`RemoteControlService.role`, `ScreenAwake` "remoteHost"): bloquear derr
 a câmera do iOS lendo o QR) espera o onboarding e o gravador fecharem, como a Siri e as notificações (`RootView.handleRemoteLink`), para nunca
 fechar uma gravação; o próprio código deste aparelho, quando é ele o teleprompter, é ignorado. **O controle** (`RemoteControllerView`, o outro iPhone
 ou iPad; dono, 09/11/2026): o cartão do roteiro, um **Record grande** (o mesmo botão do gravador) que vira **Stop** enquanto a take grava (ou cancela a
-contagem), com "TAKE 3" embaixo e, gravando, "TAKE 3 · 0:42", e os controles do texto abaixo. Grava e para pelo mesmo caminho do Apple Watch
+contagem), com o título que o gravador dá à take ao lado do REC, em maiúsculas ("TAKE 3"; `RemoteStatus.takeTitle`, de `PrompterViewModel.recordingTitle`;
+um teleprompter de antes dele manda só o número) embaixo e, gravando, "TAKE 3 · 0:42", e os controles do texto abaixo. Grava e para pelo mesmo caminho do Apple Watch
 (`RemoteCommand.record`/`.stop` → `recordFromAnotherDevice`/`stopFromAnotherDevice`): só no Selfie ou na revisão de uma take, com o microfone
 permitido (`RemoteStatus.canRecord`); com a revisão exportando, no compartilhar ou no editor (`TakeReviewView.onBusyChange`), a take não começa e o
 relógio ou o controle ouvem que não deu, para nunca fechar a revisão no meio de uma exportação; o teleprompter manda o número da take e quanto já gravou, e o controle conta o tempo a partir daí. O Remote
@@ -1276,7 +1277,11 @@ dele, onde o amarelo "Edit video" junta, "● EDIT ›" abre a edição, "● PO
 pílula, 24); o resto do cartão abre o vídeo como antes. No pôster, o fundo é `Palette.Takes.stageTag` (`#0E101C` a 86%, mais escuro que `posterPill`: o
 verde de READY lê 4,5:1 sobre o quadro mais claro, `PaletteContrastTests.theStageTagsReadOverAnyPoster`); na lista, a etiqueta fica na linha das fichas
 sobre `surface2`, a linha não é mais um botão (o resto dela abre o vídeo) e o VoiceOver tem o passo como ação da linha. Um vídeo em partes conta como
-IN EDIT na trilha e o Up next diz "UP NEXT · EDIT VIDEO · 3 PARTS" com **Edit**, que abre a revisão. Uma take gravada depois da ★ (o vídeo foi gravado de novo) volta o vídeo
+IN EDIT na trilha e o Up next diz "UP NEXT · EDIT VIDEO · 3 PARTS" com **Edit**, que abre a revisão; o VoiceOver do cartão e da linha
+lê "Put together" enquanto as partes não estão juntas (`TakeVideo.stageSentence`). Na lista, o tempo no pôster é o do vídeo (as partes somadas, ou a
+edição que as juntou), sem ★: um vídeo em partes não tem take melhor. Segurar um vídeo em partes nunca oferece **Mark as best**, e oferece
+**Record what's left** (que grava nesse vídeo, mesmo que outro mais novo exista) enquanto falta texto, juntas ou não. Os toasts de take não citam o
+número (o número de uma parte muda com a ordem em que se grava): "Marked as best", "Take deleted". Uma take gravada depois da ★ (o vídeo foi gravado de novo) volta o vídeo
 para TO PICK e é a que abre (`TakeStage.takeAfterStar`, `Take.bestMarkedAt`); dar a ★ de novo, até à antiga, resolve. Segurar um vídeo importado não
 oferece Retake; o Retake de um vídeo abre o gravador na rede do vídeo (`PrompterLaunch.platform`), no topo do roteiro. **Delete** (menu de contexto, deslize da lista)
 apaga na hora, sem pergunta: o toast "Video deleted · 3 takes" ("Video deleted" com uma take) tem **Undo**, que traz todas de volta; os arquivos só
@@ -4938,7 +4943,7 @@ O dono declara no App Store Connect Interface Escura, Movimento Reduzido e Contr
 Cor depois desta passada. `AccessibilityAuditUITests` roda a auditoria do Xcode (descrição, detecção, traço e área de toque) nas telas das tarefas
 comuns: Scripts, página do roteiro e seu •••, criar um roteiro (New script, Format, Import, Answer a comment, o convite e a permissão do Ultra AI,
 a estrela enquanto a IA escreve, a página com as palavras chegando, Hooks, Improve e a rede), Logbook (vazio e com ideias), Find inspiration (cartão
-e tópicos abertos), gravador, contagem e gravando, o aviso ao parar uma take curta (Stop anyway · Keep going), revisão, Pick your best take,
+e tópicos abertos), gravador, contagem e gravando, o aviso ao parar uma take curta (Stop anyway · Keep recording), revisão, Pick your best take,
 a exportação (rodando, parada, "Your video is ready" e seu Pro), o
 Share to universe (redes, Export options, explicação, passo de uma rede, "foi ao ar?"), o editor e seus painéis (todas as faixas, a música escolhida e
 seu Volume, Captions, Caption style, Text style e suas abas, Voice-over, Speed, Done, tela cheia), os cartões de pausa do Clean up (também contraste),
