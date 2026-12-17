@@ -61,7 +61,7 @@ struct BeforeYouEditSheet: View {
         }
         .tint(Palette.ink)
         .presentationDetents([.fraction(0.62), .large])
-        .presentationBackground(Palette.sheetNight)
+        .cueSheetSurface()
         .accessibilityIdentifier("beforeYouEdit.sheet")
     }
 

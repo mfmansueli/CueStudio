@@ -10,7 +10,8 @@ import Foundation
 /// one tap. Nothing is claimed that wasn't heard: no count of pauses, and the switch greyed only where a take was already heard as too noisy.
 @MainActor
 @Observable
-final class BeforeYouEditViewModel {
+final class BeforeYouEditViewModel: Identifiable {
+    let id = UUID()
     let rows: [PartsSheetRow]
     /// The rows that go in.
     private(set) var included: Set<String>

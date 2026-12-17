@@ -147,7 +147,7 @@ final class TakeReviewViewModel {
     private let rules: PlatformRulesService
     private let profile: CreatorProfileService
     private let preferences: PreferencesService
-    private let drafts: QuickEditDraftStoring
+    let drafts: QuickEditDraftStoring
     let toast: ToastService
     private let background: BackgroundExportRunning
     /// Bytes free on the iPhone (`StorageSpace.available`); a test gives its own.

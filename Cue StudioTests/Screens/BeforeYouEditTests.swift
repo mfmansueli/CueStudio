@@ -74,6 +74,24 @@ struct BeforeYouEditTests {
         #expect(rows.filter(\.isRewritten).count == 1)
     }
 
+    /// Edit from any take: a whole take opens as in 1.0.2; parts never put together open Before you edit; after that, the take holding the
+    /// edit (the one open first).
+    @Test func editGoesWhereTheVideoIs() throws {
+        let whole = take(1, until: nil)
+        #expect(PartsEditEntry.of(whole, parts: try parts([whole]), hasDraft: { _ in false }).take?.id == whole.id)
+        guard case .beforeYouEdit = PartsEditEntry.of(takes[3], parts: try parts(), hasDraft: { _ in false }) else {
+            Issue.record("parts never put together")
+            return
+        }
+        var saved = takes
+        var edit = TakeEdit(sourceDuration: 30, aspect: .portrait)
+        edit.partsSeen = []
+        saved[0].edit = edit
+        #expect(PartsEditEntry.of(saved[3], parts: try parts(saved), hasDraft: { _ in false }).take?.id == saved[0].id)
+        let open = takes[2].id
+        #expect(PartsEditEntry.of(saved[3], parts: try parts(saved), hasDraft: { $0 == open }).take?.id == open)
+    }
+
     /// Only the first time a video in parts is put together; never for a take alone.
     @Test func itIsNeededOnlyBeforeThePartsWereEverPutTogether() throws {
         #expect(PartsSheetPlan.needsSheet(try parts()))
