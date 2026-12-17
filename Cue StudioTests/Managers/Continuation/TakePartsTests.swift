@@ -176,7 +176,7 @@ struct TakePartsTests {
         ]
         let video = try video(shuffled)
         #expect(numbers(video) == [2, 4, 3, 1])
-        #expect(video.video == ContinuationData.video && video.missing.isEmpty && video.next == nil && video.unplaced.isEmpty)
+        #expect(video.video == TakeVideoKey.firstVideo(of: script.id, platform: script.platform) && video.missing.isEmpty && video.next == nil && video.unplaced.isEmpty)
         #expect(video.parts.allSatisfy { $0.tries.isEmpty && $0.reason == nil && $0.repeatedWords == 0 })
         for other in shuffled {
             #expect(TakeParts(of: other, among: shuffled, script: script) == video, "whichever of its takes is asked about")
