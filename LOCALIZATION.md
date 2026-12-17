@@ -701,22 +701,40 @@ a question in their own words (`SpontaneousSpeechDeviceTests`; the clips are nev
   English got limits of its own); 7% of the words wrong.
 - **A language the iPhone doesn't list** (only English listed) can't be compared: captions nearly always ask. Taken for English without
   asking: German 3 of 24, Thai 2 of 12, Portuguese 1 of 14, the others none.
-- **Not measured yet with people talking freely:** Italian, Dutch, Swedish, Norwegian, Japanese, Korean, Simplified and
-  Traditional Chinese, Hindi, Indonesian, Arabic and Vietnamese (their limits come from readings, above).
+- Spanish and read clips in five more languages: the next section.
 
 ### More languages from Common Voice (iPhone 15 Pro, iOS 27.2, 17 Dec 2026)
 
-The same suite on Spanish people talking freely (Spontaneous Speech, 21 clips from 12 speakers, 4–36 s) and on Common Voice 28 **read**
-clips (2.7–9 s, distinct speakers where the partial pack had them). Arabic's partial pack holds no clips: not measured.
+The same suite (`SpontaneousSpeechDeviceTests`) on Spanish people talking freely (Spontaneous Speech: 21 clips from 12 speakers, 4–36 s)
+and on Common Voice 28 **read** clips, 15 a language (2.7–9 s; Italian from 9 speakers, the others from 15). Read clips are shorter than
+a take and cleaner than free talk. Arabic's partial pack holds no clips: not measured. "English unasked" is captions in English for a
+take in another language, without asking; numbers in brackets are the same clips before the fix below.
 
 | Spoken | Clips | iPhone in that language | iPhone in English, the language listed too | iPhone in English only | Words wrong (median) |
 |---|---|---|---|---|---|
-| Spanish (free) | 21 | 20 found, 1 asks | 18 found, 2 ask, 1 English unasked | 15 ask, 6 English unasked | 3% |
-| Italian (read, 9 speakers) | 15 | 15 found | 14 found, 1 asks | 13 ask, 2 English unasked | 4% |
+| Spanish (free) | 21 | 20 found, 1 asks | 18 found, 2 ask, 1 English unasked | 20 ask, 1 English unasked (6) | 3% |
+| Italian (read) | 15 | 15 found | 14 found, 1 asks | 15 ask (2 English unasked) | 4% |
+| Japanese (read) | 15 | 15 found | 14 found, 1 asks | 15 ask | 9% (by letters) |
+| Korean (read) | 15 | 15 found | 14 found, 1 English unasked | 12 ask, 3 English unasked¹ | 5% (by letters) |
+| Hindi (read) | 15 | 14 found, 1 asks | 6 found, 7 ask, 2 English unasked | 13 ask, 2 English unasked (6) | 29% (100% before: Latin letters) |
+| Indonesian (read) | 15 | 15 kept² | 12 ask, 2 English unasked, 1 English | 12 ask, 2 English unasked, 1 English | 0% |
 
-- Finding the language took 0.1–1.3 s a clip.
-- **Spanish on an iPhone in English only**: English's recognizer wrote Spanish (5 of the 6 kept) at 0.51–0.66, above the "foreign" line
-  (0.5), so captions came in English nonsense without asking. Japanese, Korean, Hindi and Indonesian: run pending.
+¹ English's recognizer heard nothing (0 words) or one word: nothing to judge by. ² Indonesian is the first language there, so it keeps
+the take without a judgement: its dictation rates no words, and needs 11 words written in Indonesian to be found, which these 3–7 s
+clips never have (`SpokenLanguageJudge.unratedWords`, set on 10 s of speech); so with English first, Indonesian is never found in a
+short take and the creator is asked.
+
+- Finding the language took 0.2–0.3 s a clip (median), 3 s at most (Hindi, 0.9 s median: dictation).
+- **Found and fixed by these voices:** on an iPhone in English only, English's recognizer wrote what it heard in Spanish, Italian or
+  Indonesian (7 Spanish and Italian takes of 36 at 0.50–0.66), over the line where its words count as nonsense (0.5), so captions came
+  in English without asking. A take the first language's recognizer wrote in another language is now asked about
+  (`SpokenLanguageJudge.wroteAnother`), never given to another language for it. A recognizer hearing its own language wrote another one in
+  1 of about 370 takes (people talking freely and reading, FLEURS included): one French take is asked about where it was kept.
+- **Hindi without a script** (a take with none, or an idea dictated into an empty card) was written in Latin letters by `SpeechTranscriber`,
+  0 of the words in Hindi's writing in 15 of 15 takes; it is now heard by dictation in Devanagari (`SpeechLocaleResolver.writing`), 29% of
+  the words wrong, as Hindi read from a script (§5 above). A script in Latin letters is still heard in them.
+- **Not measured with people talking freely** yet: Italian, Japanese, Korean, Hindi and Indonesian (read clips only), Arabic (no clips),
+  Dutch, Swedish, Norwegian, Simplified and Traditional Chinese and Vietnamese.
 
 ### The regional variants (iPhone 15 Pro, iOS 27.2.1, 21 Nov 2026)
 

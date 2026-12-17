@@ -2943,8 +2943,11 @@ Prévia e exportação passam pelo mesmo compositor (`CueVideoCompositor`), ent�
   idioma em que ouve (o do espanhol escreveu inglês numa leitura em inglês), então quem escreveu outro idioma sai da disputa; o do
   hindi escreve em letras latinas, que não dá para ler, e fica. Os idiomas que só o ditado ouve (id, ar, tr, th, vi, nl, sv, da, nb no iPhone)
   têm cada um o seu limite, e o inglês falado livremente num iPhone em outro idioma tem o dele. Se ninguém entendeu o começo, ouve um trecho do meio.
+  Se o primeiro idioma escreveu o que ouviu em outro (o inglês escrevendo espanhol, num iPhone só em inglês), pergunta, em vez de legendas
+  nesse primeiro idioma (`SpokenLanguageJudge.wroteAnother`). Uma take em hindi sem roteiro sai em devanágari (o ditado), não em letras latinas.
   Os idiomas comparados guardam o lugar entre os cinco que o sistema reserva (`SpeechLocaleReservation`). Medido num iPhone 15 Pro com leituras de
-  pessoas e com 165 pessoas falando livremente (`LOCALIZATION.md` §5).
+  pessoas, com 165 pessoas falando livremente e com o Common Voice em espanhol, italiano, japonês, coreano, hindi e indonésio
+  (`LOCALIZATION.md` §5).
 - **Traduzir as legendas:** enquanto traduz, o painel mostra só a linha de estado com **Stop** (na folha Translate captions também); pedir de novo o
   mesmo idioma, depois de Undo ou de Stop, traduz de novo (`TranslationTaskRun`: o `translationTask` só roda para uma configuração diferente da última que
   rodou, mesmo com nenhuma no meio; conferido num iPhone, `CaptionTranslationDeviceUITests`).
