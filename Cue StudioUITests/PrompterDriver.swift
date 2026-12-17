@@ -258,27 +258,28 @@ struct PrompterDriver {
 
     /// Play without recording (Selfie's ▶ or Studio's), then pause: it moves, then stops.
     mutating func playAndPause(_ step: String, file: StaticString = #filePath, line: UInt = #line) {
-        let play = app.buttons["prompter.playButton"]
-        if !play.isHittable { bringReadingControlsOut() }
-        guard play.waitForHittable(timeout: 10) else {
+        // Two ▶ in the tree at the largest text (the reading row's and the recording row's): the one a finger can reach.
+        let plays = app.buttons.matching(identifier: "prompter.playButton")
+        func reachable() -> XCUIElement? { plays.allElementsBoundByIndex.first { $0.isHittable } }
+        if reachable() == nil { bringReadingControlsOut() }
+        let deadline = Date().addingTimeInterval(10)
+        while reachable() == nil, Date() < deadline { Thread.sleep(forTimeInterval: 0.3) }
+        guard let play = reachable() else {
             let probe = app.element("prompter.probe")
-            XCTFail(
-                "\(step): no ▶ (exists \(play.exists), frame \(play.frame), enabled \(play.isEnabled); \(probe.exists ? probe.label : "no probe"))",
-                file: file, line: line
-            )
+            XCTFail("\(step): no ▶ (\(plays.count) in the tree; \(probe.exists ? probe.label : "no probe"))", file: file, line: line)
             return
         }
         play.tap()
         var reading = read("\(step) · play", file: file, line: line)
         // Studio from the top may count in first.
-        let deadline = Date().addingTimeInterval(15)
-        while !reading.isPlaying, reading.countdown != nil, Date() < deadline {
+        let countIn = Date().addingTimeInterval(15)
+        while !reading.isPlaying, reading.countdown != nil, Date() < countIn {
             Thread.sleep(forTimeInterval: 0.5)
             reading = read("\(step) · counting in", file: file, line: line)
         }
         expectMoving(step, file: file, line: line)
-        if !play.isHittable { bringReadingControlsOut() }
-        play.tap()
+        if reachable() == nil { bringReadingControlsOut() }
+        (reachable() ?? play).tap()
         expectStill("\(step) · paused", file: file, line: line)
     }
 

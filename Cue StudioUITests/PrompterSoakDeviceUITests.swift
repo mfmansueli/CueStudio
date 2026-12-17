@@ -156,7 +156,8 @@ final class PrompterSoakDeviceUITests: XCTestCase {
     func testFourPartsIn4KExportedWithCueAway() {
         // Four parts, the editor, 40 s away and the export: more than the plan's 300 s.
         executionTimeAllowance = 600
-        var driver = PrompterDriver.openRecorder(extra: ["-uiTestPro"])
+        // The Oat script: the long one's seeded takes include a whole one, so its takes would each start a video of their own.
+        var driver = PrompterDriver.openRecorder(script: "Oat & Co. · sponsored read", extra: ["-uiTestPro"])
         let app = driver.app
         let settings = app.buttons["prompter.cameraSettingsButton"]
         XCTAssertTrue(settings.waitForHittable(timeout: 10), "no camera settings")

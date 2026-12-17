@@ -21,7 +21,8 @@ final class PrompterResponsivenessUITests: XCTestCase {
     /// The owner's freeze: a take in parts, Steady, the 3 s countdown and the real animations. The second part starts where the first
     /// stopped, through the countdown; Retake; Back to the top.
     func testPartsThroughTheCountdownWithRealAnimations() {
-        var driver = PrompterDriver.openRecorder(animations: true)
+        // The Oat script: the long one's seeded takes include a whole one, so its next take starts a video from the top.
+        var driver = PrompterDriver.openRecorder(script: "Oat & Co. · sponsored read", animations: true)
         driver.expectStill("opened")
         driver.recordAPart("part 1")
         driver.backFromReview("after part 1")
