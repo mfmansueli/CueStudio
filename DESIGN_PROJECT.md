@@ -689,7 +689,9 @@ só existe aberto, `showsSlider`), Mirror para rig (espelha o texto, a linha do 
 **Contagem:** play do começo usa a de Settings › Prompter (Off, 3, 5, 10 s); a barra some e um toque cancela; retomar toca na hora. Voice Following ouve
 pelo medidor do microfone.
 
-**AI Coach é ligado de fábrica** (dono, 16/12/2026: quem marca o roteiro com cues quer lê-las; `PrompterSettings.showsCues`): PAUSE, SMILE e as outras
+**Cues é ligado de fábrica** (dono, 16/12/2026: quem marca o roteiro com cues quer lê-las; `PrompterSettings.showsCues`; a chave se chama
+**Cues**, a palavra das marcações no app, com "Cues like PAUSE or SMILE in the text" embaixo: dono, 17/12/2026, nada de "AI" nela; a busca de
+Settings ainda acha "coach"): PAUSE, SMILE e as outras
 marcas aparecem pequenas e amarelas entre as palavras, no Selfie e no Studio, cada uma sobre a sua placa escura (`Palette.Cues.prompterPlate`,
 `PrompterParagraphs.cueBackground`: o amarelo lê ≥ 4,5:1 sobre ela por cima da cena mais clara, branco puro com a janela a 0%, e da mais escura;
 `PaletteContrastTests.theAICoachCuesReadOverAnyCameraScene`); um roteiro sem marcas fica igual. Quem vinha de uma versão em que ele
@@ -1716,7 +1718,7 @@ sessão; a Custom salva continua) e diz "Using TikTok setup". Some quando nada m
 Freestyle, só aparece quando o criador troca a rede. A janela de texto e a legenda da zona segura terminam acima de tudo o que fica sobre os controles enquanto aparece (o cartão, a linha de espaço, os avisos; `SelfieScreenMetrics.cardTop`): numa tela baixa (SE) nada cobre as palavras, e a janela volta à altura toda quando eles saem. A zona segura nunca diz outra rede que não a do vídeo (`SafeZoneChoice.resolve`): YouTube em 9:16 é um Short (a zona do Shorts), 1:1 fica Custom, e uma rede sem zona medida nesse quadro (TikTok em 4:5) não mostra nenhuma. Num quadro que deixa parte da câmera de fora (16:9, 1:1, 4:5), a primeira linha sobre os controles diz "16:9 · ONLY THE FRAME IS RECORDED" (`FrameMaskCaption`, branco `Palette.Camera.frameCaption`, medido sobre a máscara na imagem mais clara): ali ela sempre tem lugar, acima da linha de espaço e dos avisos, e a janela termina acima dela. A borda do quadro tem 1 pt. Gravar sem responder é Keep as is. A folha **This take** (`RecordingSetupSheet`, aberta pela
 pílula "1080P · 9:16 ›") mostra a mesma recomendação com as mesmas linhas e os mesmos dois nomes (Keep as is, Use Recommended).
 **Aa** (`AaSettingsSheet`): no topo um `Picker` `.segmented` do sistema com as abas e o ✕ de vidro; Selfie **Reading | Text | Window | Camera**
-(Reading: Voice Following, velocidade, AI coach; Text: tamanho, fonte, espaçamento, alinhamento, cor; Window: caixa do texto, linha de leitura, rigs e
+(Reading: Voice Following, velocidade, Cues; Text: tamanho, fonte, espaçamento, alinhamento, cor; Window: caixa do texto, linha de leitura, rigs e
 a **Safe zone** da rede ou **Custom** com as quatro margens, `AaSafeZoneSection`; Camera: fundo e desfoque sobre a câmera), Studio **Reading | Text |
 Studio** (Studio: linha de leitura e posição, fundo, margens, contagem, rigs). No Selfie, a contagem fica no Camera e no •••, não no Aa. A folha do
 Studio para acima da linha de leitura (`textWindowBottom`); a do Selfie, abaixo da janela do texto. O que muda no Aa

@@ -6,7 +6,7 @@
 import SwiftUI
 
 /// The prompter's text itself, paragraph by paragraph, as the teleprompter draws it (font, size, spacing, alignment, colour, margins and
-/// the AI Coach cues). Equatable so scrolling never re-lays it out. Also drawn by Settings › Prompter's preview, so the preview's text is
+/// the cues). Equatable so scrolling never re-lays it out. Also drawn by Settings › Prompter's preview, so the preview's text is
 /// the prompter's own.
 struct PrompterParagraphs: View, Equatable {
     let paragraphs: [String]
@@ -16,7 +16,7 @@ struct PrompterParagraphs: View, Equatable {
     var onParagraphFrame: (Int, Range<Double>) -> Void = { _, _ in }
 
     private nonisolated static let space = "prompter.paragraphs"
-    /// Behind each AI Coach cue's yellow words: its own dark plate, read over the brightest camera scene.
+    /// Behind each cue's yellow words: its own dark plate, read over the brightest camera scene.
     static let cueBackground = Palette.Cues.prompterPlate
 
     var body: some View {
@@ -48,7 +48,7 @@ struct PrompterParagraphs: View, Equatable {
         CueAttributedText.make(
             WordSegmenter.keepingWordsWhole(paragraph),
             showsCues: settings.showsCues,
-            // AI Coach cues stay small and quiet so the spoken words lead.
+            // Cues stay small and quiet so the spoken words lead.
             cueFont: settings.font.font(size: fontSize * 0.42).weight(.bold),
             cueBackground: Self.cueBackground
         )

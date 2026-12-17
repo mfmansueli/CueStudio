@@ -118,10 +118,10 @@ nonisolated struct PrompterSettings: Codable, Hashable, Sendable {
     /// once, even if they said Steady (the owner, 31/10/2026); written again, they carry today's revision, so a Steady picked from now on stays.
     private(set) var scrollModeRevision: Int = PrompterSettings.voiceForEveryoneRevision
     var studioBackground: StudioBackground = .black
-    /// AI Coach: performance cues like PAUSE or SMILE in the prompter. On unless the creator turned it off (the owner, 16/12/2026: a script
-    /// marked with cues is marked to be read with them).
+    /// Cues: performance cues like PAUSE or SMILE in the prompter (the switch "Cues", in Settings › Prompter › Reading and Aa › Reading).
+    /// On unless the creator turned it off (the owner, 16/12/2026: a script marked with cues is marked to be read with them).
     var showsCues: Bool = true
-    /// Which rule saved `showsCues`, as `scrollModeRevision` does: settings saved while AI Coach was off from the start open with it on
+    /// Which rule saved `showsCues`, as `scrollModeRevision` does: settings saved while the cues were off from the start open with it on
     /// once, and an off picked from now on stays.
     private(set) var cuesRevision: Int = PrompterSettings.cuesForEveryoneRevision
     /// "Custom" safe zone margins.
@@ -224,7 +224,7 @@ nonisolated struct PrompterSettings: Codable, Hashable, Sendable {
     /// The `scrollModeRevision` from which a saved Steady is the creator's choice.
     static let voiceForEveryoneRevision = 1
 
-    /// The `cuesRevision` from which a saved AI Coach off is the creator's choice.
+    /// The `cuesRevision` from which a saved Cues off is the creator's choice.
     static let cuesForEveryoneRevision = 1
 
     /// Every field is optional so settings saved by older builds keep what they can: a new field

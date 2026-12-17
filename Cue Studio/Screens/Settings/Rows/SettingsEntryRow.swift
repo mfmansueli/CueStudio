@@ -25,7 +25,7 @@ struct SettingsEntryRow: View {
             SettingsRootRow(entry: entry, bindings: bindings)
         case .startsWith, .resolution, .frameRate, .defaultFormat, .microphone, .countdown, .countdownBeforePlay, .grid:
             RecordingEntryRow(entry: entry, camera: bindings.camera)
-        case .followVoice, .speed, .aiCoach, .textSize, .font, .lineSpacing, .alignment, .textColor, .showReadingLine,
+        case .followVoice, .speed, .cues, .textSize, .font, .lineSpacing, .alignment, .textColor, .showReadingLine,
              .readingLinePosition, .resetReadingLine, .windowHeight, .windowWidth, .sideMargins, .backgroundOpacity,
              .cameraBlur, .socialSafeZone, .studioBackground, .mirrorText, .flipVertically:
             PrompterEntryRow(entry: entry, bindings: bindings)

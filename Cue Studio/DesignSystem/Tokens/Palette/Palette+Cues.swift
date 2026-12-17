@@ -13,7 +13,7 @@ extension Palette {
         static let chipFill = Color(hex: 0xFFD60A, opacity: 0.14)
         static let chipRim = Color(hex: 0xFFD60A, opacity: 0.35)
         static let chipInk = Palette.accText
-        /// Behind an AI Coach cue in the prompter (`PrompterParagraphs`): a dark warm plate, so the cue's `accText` reads 4.5:1 and more over
+        /// Behind a cue in the prompter (`PrompterParagraphs`): a dark warm plate, so the cue's `accText` reads 4.5:1 and more over
         /// any camera scene (a white wall with the text window's shade at 0%: 6.4:1) and over Studio's black (`PaletteContrastTests`).
         static let prompterPlate = Color(hex: 0x1A1606, opacity: 0.78)
     }

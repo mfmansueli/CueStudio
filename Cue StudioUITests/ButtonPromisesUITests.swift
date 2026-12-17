@@ -232,7 +232,7 @@ final class ButtonPromisesUITests: XCTestCase {
         let app = CueApp.launch(seeded: true)
         let pages: [(page: String, switches: [String])] = [
             ("recording", ["settings.grid"]),
-            ("prompter", ["settings.aiCoach", "settings.showReadingLine", "settings.mirrorText", "settings.flipVertically"]),
+            ("prompter", ["settings.cues", "settings.showReadingLine", "settings.mirrorText", "settings.flipVertically"]),
             ("personalize", ["settings.autoTag", "settings.celebrations", "settings.haptics"]),
         ]
         // Each page once to flip every switch, once to see each kept its value and flip it back.

@@ -696,7 +696,7 @@ struct PaletteContrastTests {
         }
     }
 
-    /// An AI Coach cue in the prompter over the camera's worst scene (white, the window's shade at 0%) and over Studio's black.
+    /// A cue in the prompter over the camera's worst scene (white, the window's shade at 0%) and over Studio's black.
     @Test func theAICoachCuesReadOverAnyCameraScene() {
         for appearance in Appearance.allCases {
             for scene in [ColorContrast.RGB(red: 1, green: 1, blue: 1), ColorContrast.RGB(red: 0, green: 0, blue: 0)] {

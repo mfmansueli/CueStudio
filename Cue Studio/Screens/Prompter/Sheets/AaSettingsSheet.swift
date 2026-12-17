@@ -73,7 +73,7 @@ struct AaSettingsSheet: View {
         List {
             switch tab {
             case .reading:
-                section(nil, [.followVoice, .speed, .aiCoach], bindings)
+                section(nil, [.followVoice, .speed, .cues], bindings)
             case .text:
                 section(nil, [.textSize, .font, .lineSpacing, .alignment, .textColor], bindings)
             case .window:

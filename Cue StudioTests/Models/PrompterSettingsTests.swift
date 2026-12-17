@@ -220,7 +220,7 @@ struct PrompterSettingsTests {
         #expect(try JSONDecoder().decode(PrompterSettings.self, from: Data(rewritten.utf8)).scrollMode == .voice)
     }
 
-    // MARK: - AI Coach for everyone (16/12/2026)
+    // MARK: - Cues for everyone (16/12/2026)
 
     /// Off was how every install started: it isn't a choice anyone made.
     @Test func aCoachOffSavedByAnOlderBuildOpensOn() throws {

@@ -8,7 +8,7 @@ import Foundation
 /// The tabs of the recorder's Aa sheet (`AaSettingsSheet`), one short page each instead of a long scroll. Selfie: Reading, Text, Window and
 /// Camera; Studio, which has no camera: Reading, Text and Studio.
 enum AaTab: String, CaseIterable, Identifiable {
-    /// Voice Following, the speed and AI Coach.
+    /// Voice Following, the speed and Cues.
     case reading
     /// Size, font, spacing, alignment and color: the same in both modes.
     case text
