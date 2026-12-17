@@ -41,6 +41,8 @@ nonisolated struct RenderPlan: Equatable, Sendable {
     let options: EditedComposition.Options
     /// The frames an export draws at its morphed cuts (`MorphCutMaking`), found once the plan is made; nil in the preview.
     var morphFrames: MorphFrames?
+    /// The room's sound under an export's cuts between two recordings (`RoomTonePlan`); nil in the preview.
+    var roomTone: RoomToneTrack?
 
     init(_ edit: TakeEdit, options: EditedComposition.Options) {
         let grows = options.reachesWholeRecording

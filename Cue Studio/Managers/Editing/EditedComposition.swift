@@ -170,7 +170,7 @@ nonisolated struct EditedComposition: @unchecked Sendable {
         var mediaFrames = placedMedia
         if options.showsPickedWhole { for index in mediaFrames.indices { mediaFrames[index].readsPreviewHold = true } }
         let videoMedia = mediaFrames.filter(\.isVideo).flatMap(\.shownSpans)
-        let voices = try await placeVoiceOvers(of: edit, at: plan.voiceOvers, in: composition)
+        let voices = try await placeVoiceOvers(of: edit, at: plan.voiceOvers, in: composition) + placeRoomTone(plan.roomTone, in: composition)
         let window = plan.window ?? TimeSpan(start: 0, end: cursor.seconds)
         let spoken = SpokenSpans(edit: edit, voiceOvers: plan.voiceOvers, speech: speech, window: window)
         let music = await placeMusic(of: edit, window: window, speech: spoken, in: composition)
@@ -703,6 +703,21 @@ nonisolated struct EditedComposition: @unchecked Sendable {
             placed.append((track, points))
         }
         return placed
+    }
+
+    /// The room's sound under the cuts between two recordings (`RoomToneTrack`), on a sound track of its own; its levels are in it.
+    private static func placeRoomTone(
+        _ tone: RoomToneTrack?, in composition: AVMutableComposition
+    ) async -> [(track: AVMutableCompositionTrack, volume: Float)] {
+        guard let tone, let source = try? await AVURLAsset(url: tone.url).loadTracks(withMediaType: .audio).first,
+              let track = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) else { return [] }
+        for piece in tone.pieces {
+            let range = CMTimeRange(
+                start: CMTime(seconds: piece.start, preferredTimescale: 44_100), duration: CMTime(seconds: piece.duration, preferredTimescale: 44_100)
+            )
+            try? track.insertTimeRange(range, of: source, at: CMTime(seconds: max(0, piece.at), preferredTimescale: 44_100))
+        }
+        return [(track, 1)]
     }
 
     /// Each voice-over on its own sound track, where it plays (`spans`, one per voice-over: `RenderPlan.voiceOvers`) and from
