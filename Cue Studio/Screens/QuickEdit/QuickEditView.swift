@@ -266,7 +266,7 @@ struct QuickEditView: View {
             .onChange(of: viewModel.isFullScreen) { _, isFullScreen in settleFullScreen(isFullScreen, lands: true) }
             .overlay {
                 if viewModel.source == .loading {
-                    EditorOpeningOverlay().transition(.opacity)
+                    EditorOpeningOverlay(partsTitle: viewModel.partsOpeningTitle).transition(.opacity)
                 }
             }
             .animation(reduceMotion ? nil : .easeOut(duration: 0.35), value: viewModel.source == .loading)
