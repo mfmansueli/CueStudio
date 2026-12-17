@@ -174,6 +174,24 @@ struct SpokenLanguageIdentifierTests {
         #expect(short.stretches == 1)
     }
 
+    /// Spanish on an iPhone in English only (Common Voice, 17/12/2026): English's recognizer wrote Spanish at 0.63, over the line where
+    /// it would be nonsense. The creator is asked rather than given English captions; English that wrote English is kept as before.
+    @Test func aTakeTheFirstWroteInAnotherLanguageIsAskedAbout() async throws {
+        let spanish = FakeSpokenLanguageListener([.english: SpokenLanguageScore(confidence: 0.63, words: 12, writtenIn: .spanish)])
+        #expect(try await finding(spanish, among: [.english]) == .notUnderstood)
+        let english = FakeSpokenLanguageListener([.english: SpokenLanguageScore(confidence: 0.63, words: 12, writtenIn: .english)])
+        #expect(try await finding(english, among: [.english]) == .unsure)
+        // Too few words to tell what they were written in: kept.
+        let short = FakeSpokenLanguageListener([.english: SpokenLanguageScore(confidence: 0.69, words: 2, writtenIn: .portugueseBrazil)])
+        #expect(try await finding(short, among: [.english]) == .unsure)
+        // Never a reason for another language to win: Portuguese and English both wrote Spanish, and the creator is asked.
+        let both = FakeSpokenLanguageListener([
+            .portugueseBrazil: SpokenLanguageScore(confidence: 0.6, words: 12, writtenIn: .spanish),
+            .english: SpokenLanguageScore(confidence: 0.63, words: 12, writtenIn: .spanish),
+        ])
+        #expect(try await finding(both, among: [.portugueseBrazil, .english]) == .notUnderstood)
+    }
+
     /// It opens with a song or a guest in another language and goes on in the creator's.
     @Test func aStretchFurtherOnDecidesWhereTheStartWasntUnderstood() async throws {
         let listener = FakeSpokenLanguageListener([.english: score(0.31)], later: [.english: score(0.96)])
