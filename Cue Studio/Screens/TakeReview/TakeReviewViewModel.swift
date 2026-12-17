@@ -320,8 +320,8 @@ final class TakeReviewViewModel {
 
     // MARK: - Best take
 
-    /// "Suggest best" sits after a script's takes once there are two or more.
-    var offersBestSuggestion: Bool { take?.isFreestyle == false && siblings.count > 1 }
+    /// "Suggest best" sits after a script's takes once there are two or more; never in a video in parts, whose takes are pieces of it.
+    var offersBestSuggestion: Bool { take?.isFreestyle == false && siblings.count > 1 && partsState.map { ![.apart, .together].contains($0.stage) } != false }
 
     /// The complete take closest to the script's timing, preferring the platform's ideal range, with why. The
     /// "Pick your best take" screen shows it; the creator still decides.
@@ -342,13 +342,13 @@ final class TakeReviewViewModel {
 
     /// "Use take 2": it becomes the video's best take.
     func markBest(_ chosen: Take) {
-        takes.setBest(chosen.id, isBest: true)
+        takes.setBest(chosen.id, isBest: true, script: library.script(id: chosen.scriptID))
         toast.show(String(localized: "\(chosen.label) marked as best"))
     }
 
     func toggleBest() {
         guard let take else { return }
-        takes.setBest(takeID, isBest: !take.isBest)
+        takes.setBest(takeID, isBest: !take.isBest, script: library.script(id: take.scriptID))
         if !take.isBest {
             toast.show(String(localized: "\(take.label) marked as best"))
         }

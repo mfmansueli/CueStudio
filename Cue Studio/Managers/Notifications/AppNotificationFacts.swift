@@ -84,11 +84,15 @@ final class AppNotificationFacts: NotificationFactsSource {
     // MARK: - Takes
 
     private func takeFacts(_ takes: [Take]) -> [NotificationFacts.TakeFact] {
+        let library = sources.library
         // A take's stage is its video's (`TakeVideoKey`): its script's takes for the same network, as Takes shows it.
         let byVideo = Dictionary(grouping: takes, by: \.videoKey)
         let drafts = sources.drafts
         // Once per video: a video in parts is worked out from its script's words.
-        let parts = byVideo.mapValues { video in TakeParts(video: video, script: nil).flatMap { $0.isInParts ? $0 : nil } }
+        // Read against the script as it is now, as Takes and the review read it.
+        let parts = byVideo.mapValues { video in
+            TakeParts(video: video, script: library.script(id: video.first?.scriptID)).flatMap { $0.isInParts ? $0 : nil }
+        }
         return takes.map { take in
             let video = byVideo[take.videoKey] ?? [take]
             let inParts = parts[take.videoKey] ?? nil

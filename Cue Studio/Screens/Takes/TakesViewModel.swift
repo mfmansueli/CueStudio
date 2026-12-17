@@ -33,11 +33,14 @@ final class TakesViewModel {
     private(set) var firstStarVideoID: String?
     private let onboarding: OnboardingService?
     private let guidance: GuidanceGate?
+    /// The scripts as they are now: a video in parts is read against them, as the review and the reminders read it.
+    private let library: ScriptLibraryService?
 
     init(
         takes: TakeLibraryService, drafts: QuickEditDraftStoring,
         presentation: PresentationService, toast: ToastService, importer: TakeVideoImporting? = nil,
-        onboarding: OnboardingService? = nil, guidance: GuidanceGate? = nil, now: @escaping () -> Date = Date.init
+        onboarding: OnboardingService? = nil, guidance: GuidanceGate? = nil, library: ScriptLibraryService? = nil,
+        now: @escaping () -> Date = Date.init
     ) {
         self.takes = takes
         self.drafts = drafts
@@ -46,6 +49,7 @@ final class TakesViewModel {
         self.importer = importer ?? TakeVideoImporter()
         self.onboarding = onboarding
         self.guidance = guidance
+        self.library = library
         self.now = now
     }
 
@@ -106,7 +110,9 @@ final class TakesViewModel {
     /// Every video, newest first, with its stage.
     var allVideos: [TakeVideo] {
         _ = editRevision
-        return TakeLibraryFilter.videos(from: takes.takes, hasDraft: { [drafts] in drafts.hasDraft(for: $0) })
+        return TakeLibraryFilter.videos(
+            from: takes.takes, hasDraft: { [drafts] in drafts.hasDraft(for: $0) }, script: { [library] in library?.script(id: $0) }
+        )
     }
 
     /// The header: how many at each stage, and the next step, for the platform picked, inside the scope when there is one.
@@ -224,7 +230,7 @@ final class TakesViewModel {
 
     func markBest(_ video: TakeVideo) {
         guard let best = video.best, !best.isBest else { return }
-        takes.setBest(best.id, isBest: true)
+        takes.setBest(best.id, isBest: true, script: library?.script(id: best.scriptID))
         toast.show(String(localized: "\(best.label) marked as best"))
     }
 

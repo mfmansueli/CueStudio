@@ -125,6 +125,16 @@ struct TakeReviewPartsApartTests {
         #expect(viewModel.partsEditRequest == nil)
     }
 
+    /// A video in parts has no "Suggest best": a part compared with the whole script would always lose.
+    @Test func noSuggestBestInParts() {
+        let scenario = review(parts())
+        defer { scenario.defaults.tearDown() }
+        #expect(!scenario.viewModel.offersBestSuggestion)
+        let whole = review([ContinuationData.take(1, of: script, until: nil), ContinuationData.take(2, of: script, until: nil)])
+        defer { whole.defaults.tearDown() }
+        #expect(whole.viewModel.offersBestSuggestion)
+    }
+
     /// The review's trash on the take holding the edit: the other part keeps it.
     @Test func deletingTheTakeHoldingTheEditHandsItOn() throws {
         var all = parts()

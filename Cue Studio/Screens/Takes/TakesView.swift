@@ -35,7 +35,8 @@ struct TakesView: View {
         self.services = services
         _viewModel = State(initialValue: TakesViewModel(
             takes: services.takes, drafts: services.drafts,
-            presentation: services.presentation, toast: services.toast, onboarding: services.onboarding, guidance: services.guidance
+            presentation: services.presentation, toast: services.toast, onboarding: services.onboarding, guidance: services.guidance,
+            library: services.library
         ))
     }
 

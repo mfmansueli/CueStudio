@@ -24,7 +24,8 @@ nonisolated struct VoyageProgress: Equatable, Sendable {
     /// The steps done, whatever their order.
     let done: Set<VoyageStep>
 
-    init(scripts: Int, takes: [Take], shares: Int, marks: VoyageMarks) {
+    /// - Parameter script: the scripts as they are now, for a video in parts (as Takes reads it).
+    init(scripts: Int, takes: [Take], shares: Int, marks: VoyageMarks, script: (UUID) -> Script? = { _ in nil }) {
         let shared = shares > 0
         let recordings = takes.filter { $0.origin != .imported }
         let recorded = !recordings.isEmpty
@@ -33,7 +34,7 @@ nonisolated struct VoyageProgress: Equatable, Sendable {
         // Recording reads the script on the teleprompter too: "Skip, record now" never leaves the step behind.
         if marks.practiced || recorded || shared { done.insert(.practice) }
         if recorded || shared { done.insert(.record) }
-        if shared || takes.contains(where: \.isBest) || Self.hasSingleTake(takes) || Self.hasVideoInParts(takes) { done.insert(.pick) }
+        if shared || takes.contains(where: \.isBest) || Self.hasSingleTake(takes) || Self.hasVideoInParts(takes, script: script) { done.insert(.pick) }
         if shared || marks.skippedPolish || marks.polished || takes.contains(where: { Self.isPolished($0.edit) }) { done.insert(.polish) }
         if shared { done.insert(.share) }
         done.formUnion(marks.announced)
@@ -47,8 +48,10 @@ nonisolated struct VoyageProgress: Equatable, Sendable {
     }
 
     /// A video recorded in parts, from the text its takes read.
-    static func hasVideoInParts(_ takes: [Take]) -> Bool {
-        Dictionary(grouping: takes, by: \.videoKey).values.contains { TakeParts(video: $0, script: nil)?.isInParts == true }
+    static func hasVideoInParts(_ takes: [Take], script: (UUID) -> Script? = { _ in nil }) -> Bool {
+        Dictionary(grouping: takes, by: \.videoKey).values.contains { video in
+            TakeParts(video: video, script: video.first?.scriptID.flatMap(script))?.isInParts == true
+        }
     }
 
     /// Captions turned on, or a pause or word cut by Clean Up. Captions only cached by an export (shown off) don't count, nor the

@@ -153,13 +153,15 @@ struct TakePartsTests {
     @Test func takesFromBeforeCountOnlyWhenWhole() {
         let whole = ContinuationData.oldTake(1, of: script, share: 0.8), part = ContinuationData.oldTake(1, of: script, share: 0.3)
         #expect(next([whole]) == "the top" && next([part]) == "the top")
-        #expect(next([whole, take(2, until: "Segunda parte")]) == "the top")
+        // A part recorded after an old whole take goes on from it (M11): the old take doesn't stand for the video any more.
+        #expect(next([whole, take(2, until: "Segunda parte")]) == "segunda parte o")
         #expect(next([part, take(2, until: "Segunda parte")]) == "segunda parte o")
-        // Trimmed in Quick edit, it is still the recording it was.
-        var trimmed = whole
-        trimmed.edit = TakeEdit(sourceDuration: whole.duration, aspect: .portrait)
+        // An old whole take recorded after the part still stands for the video; trimmed in Quick edit, it is still the recording it was.
+        var trimmed = ContinuationData.oldTake(3, of: script, share: 0.8)
+        #expect(next([take(2, until: "Segunda parte"), trimmed]) == "the top")
+        trimmed.edit = TakeEdit(sourceDuration: trimmed.duration, aspect: .portrait)
         trimmed.duration = 5
-        #expect(next([trimmed, take(2, until: "Segunda parte")]) == "the top")
+        #expect(next([take(2, until: "Segunda parte"), trimmed]) == "the top")
     }
 
     // MARK: - An edited script
@@ -169,6 +171,26 @@ struct TakePartsTests {
         script.text = script.text.replacingOccurrences(of: old, with: new)
         script.version += 1
         return script
+    }
+
+    /// Words written into a recorded part of a video in parts are missing (M9): the part plays around them, Record what's left asks for them.
+    @Test func wordsWrittenIntoARecordedPartAreMissing() throws {
+        let script = edited("caderno azul,", "caderno azul, depois releio tudo com calma e com muita atenção,")
+        let video = try video(Array(parts.prefix(2)), in: script)
+        let open = video.missing.filter(\.heldBy.isEmpty).map { ContinuationData.words(at: $0.start, in: script) }
+        #expect(open.first == "eu anoto a", "the whole sentence")
+        #expect(numbers(video) == [1, 1, 2])
+        // Recorded later, it plays between the pieces.
+        var gap = ContinuationData.take(3, of: script, from: "Eu anoto a minha", until: "Se a ideia")
+        gap.part = video.parts[0].take.part
+        let filled = try self.video(Array(parts.prefix(2)) + [gap], in: script)
+        #expect(numbers(filled) == [1, 3, 1, 2])
+        #expect(filled.missing.filter(\.heldBy.isEmpty).map { ContinuationData.words(at: $0.start, in: script) } == ["terceira parte a"])
+        // A first part alone is a part too.
+        #expect(try self.video([parts[0]], in: script).missing.contains { ContinuationData.words(at: $0.start, in: script) == "eu anoto a" })
+        // A whole take is never taken apart by an edit of its script.
+        let whole = try self.video([take(1, until: nil)], in: script)
+        #expect(!whole.isInParts && whole.missing.isEmpty)
     }
 
     @Test func anEditedScriptKeepsThePlace() {

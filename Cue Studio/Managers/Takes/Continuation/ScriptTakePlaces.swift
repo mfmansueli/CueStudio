@@ -20,16 +20,32 @@ nonisolated struct ScriptTakePlaces: Sendable {
         let isRewritten: Bool
         /// Stretches inside it that a drag forward jumped over (`TakeReading.skipped`), from a sentence's start to where it read on.
         var skipped: [Range<Int>] = []
+        /// Words written into its passage since it was recorded (more than a few in a row): no take says them.
+        var added: [Range<Int>] = []
+        /// For the words where it starts, ends or is cut (`skipped`, `added`), the word of the text it read (`Take.scriptReference`).
+        var readWords: [Int: Int] = [:]
 
-        /// What it plays: the whole of it, or the pieces between the stretches it skipped.
-        var pieces: [Range<Int>] {
+        /// `words` of the script now as words of the text it read, to cut its video by the transcript.
+        func read(_ words: Range<Int>) -> Range<Int>? {
+            guard let lower = readWords[words.lowerBound], let upper = readWords[words.upperBound], upper >= lower else { return nil }
+            return lower..<upper
+        }
+
+        /// What it plays: the whole of it, or the pieces between the stretches no one said (those written in since only when asked: a
+        /// video of whole takes isn't taken apart by an edit of its script).
+        func pieces(withAdded: Bool) -> [Range<Int>] {
             var pieces: [Range<Int>] = []
             var from = start
-            for gap in skipped.sorted(by: { $0.lowerBound < $1.lowerBound }) where gap.lowerBound > from && gap.upperBound < end {
-                pieces.append(from..<gap.lowerBound)
-                from = gap.upperBound
+            let gaps = skipped + (withAdded ? added : [])
+            for gap in gaps.sorted(by: { $0.lowerBound < $1.lowerBound }) {
+                let lower = max(gap.lowerBound, from), upper = min(gap.upperBound, end)
+                guard upper > lower else { continue }
+                if lower > from { pieces.append(from..<lower) }
+                from = upper
             }
-            return pieces + [from..<end]
+            if from < end { pieces.append(from..<end) }
+            // All of it unsaid (written over since): it keeps its place, as a rewritten take does.
+            return pieces.isEmpty ? [start..<end] : pieces
         }
     }
 
@@ -45,9 +61,18 @@ nonisolated struct ScriptTakePlaces: Sendable {
     /// Nil when it covers nothing, or where it started or stopped is gone from the script.
     mutating func place(_ take: Take) -> Placed? {
         guard let start = start(of: take), let end = end(of: take), end.next > start, let read = readWords(of: take) else { return nil }
-        return Placed(
-            take: take, start: start, end: end.next, stopped: end.stopped, isRewritten: read.kept < 0.5, skipped: skipped(by: take)
+        // Whole sentences: the gap is recorded as a sentence, and a take placed there starts and stops at sentences.
+        let added = read.kept < 0.5 ? [] : (text(of: take)?.finder.added(
+            in: start..<end.next, read: read.words, longerThan: ScriptSentences.imprecision
+        ) ?? []).map { now.sentence(around: $0.lowerBound).lowerBound..<now.sentence(around: $0.upperBound - 1).upperBound }
+        var placed = Placed(
+            take: take, start: start, end: end.next, stopped: end.stopped, isRewritten: read.kept < 0.5, skipped: skipped(by: take), added: added
         )
+        if let finder = text(of: take)?.finder {
+            let cuts = [start, end.next] + (placed.skipped + added).flatMap { [$0.lowerBound, $0.upperBound] }
+            placed.readWords = Dictionary(cuts.map { ($0, finder.readWord(at: $0)) }) { first, _ in first }
+        }
+        return placed
     }
 
     /// The stretches `take` jumped over, in words now: from the sentence it had got to (as a stop there would go on) to the sentence it
