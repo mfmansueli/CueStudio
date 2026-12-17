@@ -138948,143 +138948,6 @@
         }
       }
     },
-    "Put your parts together" : {
-      "comment" : "Takes, the Up next card: what to do with a video recorded in parts that aren't joined into one video yet. Shown in capitals after “UP NEXT ·”.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اجمع أجزاءك معًا"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sæt dine dele sammen"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Füg deine Teile zusammen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Junta tus partes"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Junta tus partes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assemblez vos parties"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assemblez vos parties"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अपने हिस्से जोड़ें"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gabungkan bagianmu"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unisci le tue parti"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "パートをつなげよう"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "파트를 하나로 이으세요"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sett sammen delene dine"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voeg je delen samen"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Junte suas partes"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Junte as suas partes"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sätt ihop dina delar"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "รวมส่วนต่างๆ ของคุณ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bölümlerini birleştir"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ghép các phần của bạn"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "把各部分拼起来"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "把各部分拼起來"
-          }
-        }
-      }
-    },
     "Putting it together…" : {
       "comment" : "Auto edit stage: applying the steps",
       "localizations" : {
@@ -141964,6 +141827,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已重做 · %@"
+          }
+        }
+      }
+    },
+    "Redo it as often as you like. Cue keeps the takes that go in your video." : {
+      "comment" : "First voyage, the Record step's tip: the creator can record again as many times as they want; Cue keeps the takes their video is made of (one whole take or several parts).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أعده كما تشاء. يحتفظ Cue باللقطات التي تدخل في الفيديو."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag det om, så tit du vil. Cue gemmer de optagelser, der kommer med i din video."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederhole es, so oft du willst. Cue behält die Takes, die in dein Video kommen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repítelo cuantas veces quieras. Cue guarda las tomas que van en tu vídeo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repítelo cuantas veces quieras. Cue guarda las tomas que van en tu video."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommencez autant de fois que vous voulez. Cue garde les prises qui composent votre vidéo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommencez autant de fois que vous voulez. Cue garde les prises qui composent votre vidéo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जितनी बार चाहें दोबारा करें। जो टेक आपके वीडियो में जाते हैं, Cue उन्हें रखता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulangi sesukamu. Cue menyimpan take yang masuk ke videomu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rifalla quante volte vuoi. Cue tiene le riprese che entrano nel tuo video."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "何度でも撮り直せます。動画に使うテイクは Cue が残します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원하는 만큼 다시 찍으세요. 영상에 들어갈 테이크는 Cue가 챙겨 둬요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta det om så ofte du vil. Cue tar vare på opptakene som skal i videoen din."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doe het zo vaak als je wilt. Cue bewaart de opnames die in je video komen."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refaça quantas vezes quiser. O Cue guarda os takes que entram no seu vídeo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refaça quantas vezes quiser. O Cue guarda os takes que entram no seu vídeo."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gör om så många gånger du vill. Cue sparar tagningarna som hamnar i din video."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ถ่ายใหม่ได้ตามใจ Cue เก็บเทคที่จะอยู่ในวิดีโอของคุณไว้ให้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İstediğin kadar tekrarla. Videona girecek çekimleri Cue saklar."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quay bao nhiêu lần cũng được. Cue giữ lại những cảnh quay có trong video của bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "想重来几次都行。用在视频里的镜头，Cue 都会留着。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "想重來幾次都行。用在影片裡的鏡頭，Cue 都會留著。"
           }
         }
       }
@@ -565083,143 +565083,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重做"
-          }
-        }
-      }
-    },
-    "Redo it as often as you like. You pick the take that's posted." : {
-      "comment" : "First voyage record tip line",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "أعده كما تشاء. أنت تختار اللقطة التي تُنشر."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tag det om, så tit du vil. Du vælger den optagelse, der skal deles."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wiederhole es, so oft du willst. Du wählst den Take, den du postest."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Repítelo cuantas veces quieras. Tú eliges la toma que se publica."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Repítelo cuantas veces quieras. Tú eliges la toma que se publica."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recommencez autant de fois que vous voulez. Vous choisissez la prise publiée."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recommencez autant de fois que vous voulez. Vous choisissez la prise publiée."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "जितनी बार चाहें दोबारा करें। कौन-सा टेक पोस्ट होगा, आप चुनते हैं।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ulangi sesukamu. Kamu yang memilih take yang akan diposting."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rifalla quante volte vuoi. Scegli tu la ripresa da pubblicare."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "何度でも撮り直せます。投稿するテイクはあなたが選びます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "원하는 만큼 다시 찍으세요. 올릴 테이크는 직접 골라요."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ta det om så ofte du vil. Du velger opptaket som legges ut."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Doe het zo vaak als je wilt. Jij kiest de opname die online gaat."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Refaça quantas vezes quiser. Você escolhe o take que vai ao ar."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Refaça quantas vezes quiser. Escolha o take que vai ser publicado."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gör om så många gånger du vill. Du väljer tagningen som läggs upp."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ถ่ายใหม่ได้ตามใจ คุณเลือกเทคที่จะโพสต์เอง"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İstediğin kadar tekrarla. Paylaşılacak çekimi sen seçersin."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quay bao nhiêu lần cũng được. Bạn chọn cảnh quay được đăng."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "想重来几次都行。发哪个镜头由你选。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "想重來幾次都行。發哪個鏡頭由你選。"
           }
         }
       }
