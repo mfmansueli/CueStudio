@@ -99,9 +99,7 @@ struct PrompterConvergenceTests {
         #expect((viewModel.placedText != nil) == placed)
         let offset = viewModel.engine.offset
         let redrawn = redraws(of: { _ = viewModel.engine; _ = viewModel.paragraphFrames }, rounds: 10, act: { _ in recorder.layOut(viewModel) })
-        withKnownIssue("fixed by feature/take-continuation's freeze fix (PrompterLayoutSettlingTests); merged next", isIntermittent: true) {
-            #expect(redrawn == 0, "the same layout redrew the text \(redrawn) times")
-        }
+        #expect(redrawn == 0, "the same layout redrew the text \(redrawn) times")
         #expect(viewModel.engine.offset == offset)
         await viewModel.disappear()
     }
@@ -120,9 +118,7 @@ struct PrompterConvergenceTests {
         let redrawn = redraws(of: { _ = viewModel.engine }, rounds: 400, act: { round in
             recorder.layOut(viewModel, wordsPerLine: round.isMultiple(of: 2) ? 5 : 6)
         })
-        withKnownIssue("fixed by feature/take-continuation's freeze fix (LayoutAnchor.seekBudget); merged next", isIntermittent: true) {
-            #expect(redrawn <= 80, "the layouts moved the text \(redrawn) times in 400 rounds")
-        }
+        #expect(redrawn <= 80, "the layouts moved the text \(redrawn) times in 400 rounds")
         await viewModel.disappear()
     }
 
