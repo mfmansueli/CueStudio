@@ -10,9 +10,8 @@ import Testing
 
 /// Sound at a join on this iPhone's takes (links, only read): today's cut (0.12 s of the pause kept each side, a 12 ms dip to
 /// silence), a hard cut, and the room's own tone under the join (`RoomTone`, the pause as long as the script's punctuation asks,
-/// `PausePlan`), inside one take and between two. Measured without listening (`JoinSoundMetrics`: the floor's step, a hole
-/// under the floor, a click), and the natural pauses after each mark measured on the takes (the words heard by the iPhone's own
-/// recognizer, only their punctuation used, never logged). Clips in `Documents/JoinLab/sound`; printed as `JOIN SOUND …`.
+/// `PausePlan`), inside one take and between two. Measured without listening (`JoinSoundMetrics`: the level's step, a hole
+/// under it, a click), and the natural pauses measured on the takes. Clips in `Documents/JoinLab/sound`; printed as `JOIN SOUND …`.
 ///
 /// Opt-in and on a device: `CUE_DEVICE="<iPhone>" scripts/test.sh device JoinSoundDeviceTests`.
 @MainActor
@@ -35,19 +34,12 @@ struct JoinSoundDeviceTests {
         var url: URL
     }
 
-    private func load(_ url: URL, listen: Bool) async -> Take? {
+    /// The take's sound and pauses. The marks would come from the take's script (the recognizer's words came back without
+    /// punctuation on 17/12), so the lab leaves them unknown: every pause keeps an unmarked pause's length.
+    private func load(_ url: URL) async -> Take? {
         guard let sound = try? await JoinLabMedia.samples(of: url), !sound.samples.isEmpty else { return nil }
         let pauses = PauseFinder.pauses(levels: JoinLabMedia.levels(sound.samples, rate: sound.rate))
-        var marks: [PausePlan.Mark?] = Array(repeating: nil, count: pauses.count)
-        if listen, let heard = try? await CaptionTranscriber.transcript(in: url, language: .language(.portugueseBrazil)) {
-            for (index, pause) in pauses.enumerated() {
-                // The last word that ends before the pause starts (with a little slack for the recognizer's timing).
-                if let word = heard.words.last(where: { $0.end <= pause.start + 0.15 && $0.end >= pause.start - 0.6 }) {
-                    marks[index] = PausePlan.mark(after: word.text)
-                }
-            }
-        }
-        return Take(samples: sound.samples, rate: sound.rate, pauses: pauses, marks: marks, url: url)
+        return Take(samples: sound.samples, rate: sound.rate, pauses: pauses, marks: Array(repeating: nil, count: pauses.count), url: url)
     }
 
     private func slice(_ take: Take, _ from: TimeInterval, _ to: TimeInterval) -> [Float] {
@@ -71,25 +63,15 @@ struct JoinSoundDeviceTests {
         }
         var takes: [Take] = []
         for link in links {
-            if let take = await load(link, listen: true) { takes.append(take) }
+            if let take = await load(link) { takes.append(take) }
         }
-        // Natural pauses after each mark.
-        var natural: [PausePlan.Mark: [Double]] = [:]
-        for take in takes {
-            for (pause, mark) in zip(take.pauses, take.marks) { natural[mark ?? .unmarked, default: []].append(pause.duration) }
-        }
-        for mark in PausePlan.Mark.allCases {
-            let values = (natural[mark] ?? []).sorted()
-            guard !values.isEmpty else { continue }
-            log(String(
-                format: "natural pause after %@ · n %d · median %.2f s · quartiles %.2f–%.2f s · plan keeps %.2f s", mark.rawValue, values.count,
-                values[values.count / 2], values[values.count / 4], values[values.count * 3 / 4], PausePlan.kept(mark)
-            ))
-        }
+        for line in naturalPauses(takes) { log(line) }
         var worst: [String: [JoinSoundMetrics.Report]] = [:]
+        let began = ContinuousClock.now
         var clips = 0
         for (takeIndex, take) in takes.enumerated() {
             for (index, pause) in take.pauses.enumerated() where pause.duration >= 0.5 {
+                if ContinuousClock.now - began > .seconds(200) { break }
                 let rate = take.rate
                 let fade = Int(RoomTone.fade * rate)
                 // Today: the pause cut but 0.12 s each side, a 12 ms dip; a hard cut at the same places.
@@ -133,6 +115,7 @@ struct JoinSoundDeviceTests {
         // Between takes: the end of one take's speech to the start of the other's.
         for one in takes.indices {
             for two in takes.indices where one != two {
+                if ContinuousClock.now - began > .seconds(230) { break }
                 let a = takes[one], b = takes[two]
                 guard let lastSpeech = a.pauses.last?.end, let firstPause = b.pauses.first else { continue }
                 let rate = a.rate
@@ -169,6 +152,22 @@ struct JoinSoundDeviceTests {
             ))
         }
         try lines.joined(separator: "\n").write(to: folder.appending(path: "sound.txt"), atomically: true, encoding: .utf8)
+    }
+
+    /// How long the creator's own pauses are, after each mark.
+    private func naturalPauses(_ takes: [Take]) -> [String] {
+        var natural: [PausePlan.Mark: [Double]] = [:]
+        for take in takes {
+            for (pause, mark) in zip(take.pauses, take.marks) { natural[mark ?? .unmarked, default: []].append(pause.duration) }
+        }
+        return PausePlan.Mark.allCases.compactMap { mark in
+            let values = (natural[mark] ?? []).sorted()
+            guard !values.isEmpty else { return nil }
+            return String(
+                format: "natural pause after %@ · n %d · median %.2f s · quartiles %.2f–%.2f s · plan keeps %.2f s", mark.rawValue, values.count,
+                values[values.count / 2], values[values.count / 4], values[values.count * 3 / 4], PausePlan.kept(mark)
+            )
+        }
     }
 
     private func worse(_ one: JoinSoundMetrics.Report, _ two: JoinSoundMetrics.Report) -> JoinSoundMetrics.Report {

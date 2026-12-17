@@ -60,12 +60,14 @@ struct MorphCutDeviceTests {
         var lines: [String] = []
         var results: [String: [(ssim: Double, sharp: Double, motion: Double, bad: Double)]] = [:]
         var sheet: [[CIImage]] = []
+        let began = ContinuousClock.now
         for (takeIndex, take) in takes.enumerated() {
+            if ContinuousClock.now - began > .seconds(200) { break }
             let orientation = try await JoinLabMedia.orientation(of: take)
             let duration = try await AVURLAsset(url: take).load(.duration).seconds
             let probe = try await frame(take, at: 0.5, orientation: orientation)
             let renderer = try MorphCutRenderer(width: CVPixelBufferGetWidth(probe), height: CVPixelBufferGetHeight(probe))
-            let spots = stride(from: 2.0, to: duration - 2, by: max(1, (duration - 4) / 6)).prefix(6)
+            let spots = stride(from: 2.0, to: duration - 2, by: max(1, (duration - 4) / 4)).prefix(4)
             for start in spots {
                 for gap in [0.1, 0.5, 1.0] {
                     let a = try await frame(take, at: start, orientation: orientation)
@@ -185,6 +187,7 @@ struct MorphCutDeviceTests {
         }
         var lines: [String] = []
         var sheet: [[CIImage]] = []
+        var verdicts: [MorphCutGate.Verdict] = []
         log("\(kind) · takes read in \(Int((ContinuousClock.now - began) / .seconds(1))) s", into: &lines)
         for join in joins(sounds) where (join.take == join.other) == (kind == "within") {
             // Each test has 5 minutes: what's left waits for another run.
@@ -217,6 +220,11 @@ struct MorphCutDeviceTests {
                 ),
                 String(format: "read %.0f ms flow %.0f ms", read, flowTime),
             ]
+            let gate = MorphCutGate.verdict(
+                faceUnexplained: flow.faceInconsistency, pictureUnexplained: flow.inconsistency, move: shift.move, turn: faceA.turn(to: faceB)
+            )
+            verdicts.append(gate.0)
+            parts.append("gate \(gate.0.rawValue)" + (gate.1.map { " (\($0))" } ?? ""))
             for (method, count) in [(MorphCutRenderer.Method.frameRateConversion, 6), (.lowLatency, 7)] {
                 let started = ContinuousClock.now
                 guard let sequence = try? await renderer.frames(between: a, and: b, count: count, method: method) else {
@@ -237,6 +245,7 @@ struct MorphCutDeviceTests {
             }
             log(parts.joined(separator: " · "), into: &lines)
         }
+        log("SUMMARY \(kind) · joins with a face \(verdicts.count) · morph \(verdicts.filter { $0 == .morph }.count)", into: &lines)
         try frames.writeSheet(sheet, tile: 120, to: folder.appending(path: "\(kind)-sheet.jpg"))
         try lines.joined(separator: "\n").write(to: folder.appending(path: "\(kind).txt"), atomically: true, encoding: .utf8)
     }
@@ -253,19 +262,30 @@ struct MorphCutDeviceTests {
             orientations.append(try await JoinLabMedia.orientation(of: take))
             sounds.append(try await sound(take))
         }
-        let list = joins(sounds)
-        // The two within-take joins the morph handled best and one between takes, picked by the gate's measure later; here the first ones.
-        let within = list.filter { $0.take == $0.other }.prefix(3), between = list.filter { $0.take != $0.other }.prefix(2)
+        // Two within a take the gate passes and one it sends to a plain cut; one of each between takes. Each clip pair: today's
+        // cut and the morph (written for the failing ones too, to see why they fail).
+        var wanted: [String: Int] = ["within morph": 2, "within plainCut": 1, "between morph": 1, "between plainCut": 1]
         var lines: [String] = []
-        for (number, join) in (Array(within) + Array(between)).enumerated() {
-            let started = ContinuousClock.now
+        let began = ContinuousClock.now
+        for join in joins(sounds) {
+            if ContinuousClock.now - began > .seconds(200) || wanted.values.allSatisfy({ $0 == 0 }) { break }
             let a = try await frame(takes[join.take], at: join.end, orientation: orientations[join.take])
             let b = try await frame(takes[join.other], at: join.start, orientation: orientations[join.other])
+            guard let faceA = frames.face(in: a), let faceB = frames.face(in: b) else { continue }
             let renderer = try MorphCutRenderer(width: CVPixelBufferGetWidth(a), height: CVPixelBufferGetHeight(a))
+            let union = faceA.box.union(faceB.box)
+            let flow = try await renderer.flow(from: a, to: b, face: CGRect(x: union.minX, y: 1 - union.maxY, width: union.width, height: union.height))
+            let gate = MorphCutGate.verdict(
+                faceUnexplained: flow.faceInconsistency, pictureUnexplained: flow.inconsistency, move: faceA.shift(to: faceB).move,
+                turn: faceA.turn(to: faceB)
+            )
+            let key = (join.take == join.other ? "within " : "between ") + gate.0.rawValue
+            guard let left = wanted[key], left > 0 else { continue }
+            wanted[key] = left - 1
             let made = try await renderer.frames(between: a, and: b, count: 6, method: .frameRateConversion)
-            let prefix = (join.take == join.other ? "within-" : "between-") + "\(number + 1)"
+            let prefix = key.replacingOccurrences(of: " ", with: "-") + "-\(left)"
             try await writeClips(prefix, join: join, takes: takes, orientations: orientations, sounds: sounds, made: made, folder: folder)
-            log("\(prefix): \(join.name) · \(Int((ContinuousClock.now - started) / .seconds(1))) s", into: &lines)
+            log("\(prefix): \(join.name)" + (gate.1.map { " · \($0)" } ?? ""), into: &lines)
         }
         try lines.joined(separator: "\n").write(to: folder.appending(path: "clips.txt"), atomically: true, encoding: .utf8)
     }
@@ -343,6 +363,18 @@ struct MorphCutDeviceTests {
                     )
                 }
                 log(line, into: &lines)
+            }
+            if width > 1080 {
+                // 4K: the frame processors refuse it (17/12), so the frames are made at 1080p and scaled back up.
+                let started = ContinuousClock.now
+                let smallA = try frames.upright(a, orientation: .up, width: 1080), smallB = try frames.upright(b, orientation: .up, width: 1080)
+                let small = try MorphCutRenderer(width: CVPixelBufferGetWidth(smallA), height: CVPixelBufferGetHeight(smallA))
+                let made = try await small.frames(between: smallA, and: smallB, count: 6, method: .frameRateConversion)
+                let upscaled = try made.map { try frames.upright($0, orientation: .up, width: width) }
+                log(String(
+                    format: "%d×%d through 1080p: frameRateConversion 6 frames, scaled down and up, %.0f ms (%d frames)", width, height,
+                    (ContinuousClock.now - started) / .milliseconds(1), upscaled.count
+                ), into: &lines)
             }
             let started = ContinuousClock.now
             _ = try? await renderer.flow(from: a, to: b, face: CGRect(x: 0.3, y: 0.2, width: 0.4, height: 0.3))

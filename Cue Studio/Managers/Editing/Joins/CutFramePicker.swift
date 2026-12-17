@@ -30,12 +30,17 @@ nonisolated enum CutFramePicker {
         face.eyes < usualEyes * blinkFraction
     }
 
-    /// The pair of candidates (one from `ends`, one from `starts`) whose faces are most alike, both with open eyes.
-    static func pick(ends: [Candidate], starts: [Candidate], usualEyes: Double) -> Choice? {
+    /// How much of the pause a join keeps (both sides together, seconds): never the whole pause, never none of it.
+    static let kept: ClosedRange<TimeInterval> = 0.1...0.35
+
+    /// The pair of candidates (one from `ends`, one from `starts`) whose faces are most alike, both with open eyes, keeping
+    /// `kept` of `pause` (the end of A after the pause starts, the start of B before it ends).
+    static func pick(ends: [Candidate], starts: [Candidate], usualEyes: Double, pause: TimeSpan, kept: ClosedRange<TimeInterval> = kept) -> Choice? {
         var best: Choice?
         for (endIndex, end) in ends.enumerated() {
             for (startIndex, start) in starts.enumerated() {
-                guard let a = end.face, let b = start.face else { continue }
+                let keeps = (end.time - pause.start) + (pause.end - start.time)
+                guard kept.contains(keeps), end.time < start.time, let a = end.face, let b = start.face else { continue }
                 var score = a.distance(to: b)
                 if blinks(a, usualEyes: usualEyes) { score += blinkCost }
                 if blinks(b, usualEyes: usualEyes) { score += blinkCost }

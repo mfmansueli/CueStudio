@@ -102,7 +102,8 @@ struct ColorMatchDeviceTests {
         }
         // Each take at its start and its end: the start fits a correction, the end judges it (held out).
         var samples: [(fit: Patches, check: Patches)] = []
-        for (index, take) in takes.enumerated() {
+        let began = ContinuousClock.now
+        for (index, take) in takes.prefix(12).enumerated() {
             let duration = try await AVURLAsset(url: take).load(.duration).seconds
             guard let fit = try await patches(take, at: 1.5), let check = try await patches(take, at: max(2, duration - 1.5)) else {
                 log("take \(index): no face")
@@ -115,6 +116,7 @@ struct ColorMatchDeviceTests {
         var sheet: [[CIImage]] = []
         for a in samples.indices {
             for b in samples.indices where a != b {
+                if ContinuousClock.now - began > .seconds(230) { break }
                 let before = deltas(samples[a].check, samples[b].check)
                 let skinGains = ColorMatch.gains(from: [samples[b].fit.skin], to: [samples[a].fit.skin])
                 let count = min(samples[a].fit.background.count, samples[b].fit.background.count)

@@ -5,14 +5,14 @@
 
 import Foundation
 
-/// How a join sounds, measured without listening: whether the room's floor stays the same across it (a step is a room that
-/// changes), whether the sound falls into a hole there (the floor drops for a moment: the "breathing" of a cut), and whether
+/// How a join sounds, measured without listening: whether the level right before and right after it is the same (a step is a
+/// room that changes), whether the sound falls into a hole there (the floor drops for a moment: the "breathing" of a cut), and whether
 /// it clicks (a jump in the waveform far sharper than anything around it).
 nonisolated enum JoinSoundMetrics {
     struct Report: Equatable, Sendable {
         /// dB between the floor before and after (0 the same room).
         var floorStep: Double
-        /// dB the quietest 10 ms at the join falls under the floor around it (0 or less: no hole).
+        /// dB the quietest 5 ms at the join falls under the level around it (0 or less: no hole).
         var hole: Double
         /// The sharpest jump at the join over the sharpest around it (under 2: no click).
         var click: Double
@@ -33,13 +33,14 @@ nonisolated enum JoinSoundMetrics {
         return values.isEmpty ? -120 : values[Int(Double(values.count - 1) * 0.2)]
     }
 
-    /// The report at `join` (a sample index).
+    /// The report at `join` (a sample index), against the sound right around it (15–60 ms each side: the kept pause, the room).
     static func measure(_ samples: [Float], rate: Double, join: Int) -> Report {
-        let span = Int(0.4 * rate), near = Int(0.1 * rate)
-        let before = floor(samples, from: join - span, to: join - near, rate: rate)
-        let after = floor(samples, from: join + near, to: join + span, rate: rate)
-        let reach = Int(0.04 * rate)
-        let quietest = levels(samples, from: join - reach, to: join + reach, window: max(1, Int(0.01 * rate))).min() ?? before
+        let window = max(1, Int(0.005 * rate))
+        let near = Int(0.015 * rate), far = Int(0.06 * rate)
+        func median(_ values: [Double]) -> Double { values.isEmpty ? -120 : values.sorted()[values.count / 2] }
+        let before = median(levels(samples, from: join - far, to: join - near, window: window))
+        let after = median(levels(samples, from: join + near, to: join + far, window: window))
+        let quietest = levels(samples, from: join - near, to: join + near, window: window).min() ?? min(before, after)
         func jump(_ index: Int) -> Float {
             guard index >= 2, index < samples.count else { return 0 }
             return abs(samples[index] - 2 * samples[index - 1] + samples[index - 2])

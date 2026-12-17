@@ -56,12 +56,15 @@ struct CutFrameDeviceTests {
         var today: [(distance: Double, ssim: Double, blink: Bool)] = []
         var picked: [(distance: Double, ssim: Double, blink: Bool)] = []
         var keptChange: [Double] = []
+        let began = ContinuousClock.now
         for (takeIndex, take) in takes.enumerated() {
+            // Each test has 5 minutes: the takes left wait for another run.
+            if ContinuousClock.now - began > .seconds(200) { break }
             let orientation = try await JoinLabMedia.orientation(of: take)
             let sound = try await JoinLabMedia.samples(of: take)
             let pauses = PauseFinder.pauses(levels: JoinLabMedia.levels(sound.samples, rate: sound.rate)).filter { $0.duration >= 0.4 }
             var windows: [(pause: TimeSpan, ends: [Seen], starts: [Seen])] = []
-            for pause in pauses.prefix(14) {
+            for pause in pauses.prefix(8) {
                 let depth = min(reach, pause.duration / 2)
                 let ends = try await seen(take, from: pause.start + 0.03, to: pause.start + depth, orientation: orientation)
                 let starts = try await seen(take, from: pause.end - depth, to: pause.end - 0.03, orientation: orientation)
@@ -72,7 +75,7 @@ struct CutFrameDeviceTests {
                 guard let todayEnd = nearest(ends, to: pause.start + padding), let todayStart = nearest(starts, to: pause.end - padding),
                       let choice = CutFramePicker.pick(
                           ends: ends.map { .init(time: $0.time, face: $0.face) }, starts: starts.map { .init(time: $0.time, face: $0.face) },
-                          usualEyes: usual
+                          usualEyes: usual, pause: pause
                       ) else { continue }
                 func judge(_ a: Seen, _ b: Seen) -> (distance: Double, ssim: Double, blink: Bool)? {
                     guard let faceA = a.face, let faceB = b.face else { return nil }
