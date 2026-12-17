@@ -34,10 +34,10 @@ extension PrompterViewModel {
         return !takes.parts(of: take, script: script).isInParts
     }
 
-    /// The video this session's takes join: the script's takes for the network this session records for (`platform`, which every new
-    /// take is filed with). Nil in Freestyle, where every take is a video of its own.
+    /// The video this session's takes join: of the script's takes for the network this session records for (`platform`, which every new
+    /// take is filed with), the one the newest is in (`TakeVideoKey.current`). Nil in Freestyle, where every take is a video of its own.
     var recordingVideo: TakeVideoKey? {
-        scriptID.map { TakeVideoKey.script($0, platform) }
+        scriptID.map { takes.currentVideo(ofScript: $0, platform: platform) }
     }
 
     /// The camera recorded in less than was asked for (no 4K at 60 fps on this camera): said once per format this session, so the take's

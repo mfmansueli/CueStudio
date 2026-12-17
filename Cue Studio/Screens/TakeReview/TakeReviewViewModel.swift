@@ -219,7 +219,7 @@ final class TakeReviewViewModel {
 
     /// Where this video is on its way out (the takes of its video): derived, never set by hand.
     var stage: TakeStage {
-        TakeStage(takes: siblings, hasDraft: { [drafts] in drafts.hasDraft(for: $0) })
+        TakeStage(video: siblings, hasDraft: { [drafts] in drafts.hasDraft(for: $0) }, script: library.script(id: take?.scriptID))
     }
 
     /// An edit left open on this take would change its video: Save and Share ask first, since they export the finished one (B4).

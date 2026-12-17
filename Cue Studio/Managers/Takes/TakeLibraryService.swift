@@ -201,11 +201,17 @@ final class TakeLibraryService {
     }
 
     /// One best take per video (`TakeVideoKey`): marking a take unmarks the others of its video, never those the script has for another
-    /// network. A freestyle take is a video of its own, so it never unmarks other freestyle takes.
-    func setBest(_ id: UUID, isBest: Bool) {
+    /// network. A freestyle take is a video of its own, so it never unmarks other freestyle takes. In a video recorded in parts
+    /// (`TakeParts`) each part has its own: only the other tries of the take's part lose theirs.
+    /// - Parameter script: the take's script as it is now, for its parts; nil reads the text its takes read.
+    func setBest(_ id: UUID, isBest: Bool, script: Script? = nil) {
         guard let target = take(id: id) else { return }
         let key = target.videoKey
-        let video = takes.indices.filter { takes[$0].videoKey == key }
+        var video = takes.indices.filter { takes[$0].videoKey == key }
+        if let part = TakeParts(video: video.map { takes[$0] }, script: script)?.part(holding: target) {
+            let tries = Set(([part.take] + part.tries).map(\.id))
+            video = video.filter { tries.contains(takes[$0].id) }
+        }
         // The star settles every take the video has now, whatever the clock says about their dates (`TakeStage.takeAfterStar`).
         let markedAt = max(.now, video.map { takes[$0].recordedAt }.max() ?? .now)
         for index in video {

@@ -13,8 +13,8 @@ extension TakeLibraryService {
         TakeParts(of: take, among: takes, script: script)
     }
 
-    /// The video recorded last among `row`'s takes: the one the next take joins. Nil before any take noted one.
-    func newestTakeWithPart(in row: TakeVideoKey) -> Take? {
-        takes(in: row).first { $0.part != nil }
+    /// The video a script's next take for `platform` joins (`TakeVideoKey.current`).
+    func currentVideo(ofScript scriptID: UUID, platform: Platform?) -> TakeVideoKey {
+        TakeVideoKey.current(ofScript: scriptID, platform: platform, in: takes)
     }
 }

@@ -25,9 +25,13 @@ nonisolated enum TakeStage: Int, CaseIterable, Identifiable, Comparable, Sendabl
 
     /// The first rule that matches wins: more than one take and none starred, or one recorded after the star, is **pick**; an edit
     /// still open (a Quick edit draft on any of the takes) is **edit**; nothing exported yet is
-    /// **ready**; otherwise **shared**.
-    init(takes: [Take], hasDraft: (UUID) -> Bool) {
-        if takes.count > 1 && (!takes.contains(where: \.isBest) || Self.takeAfterStar(in: takes) != nil) {
+    /// **ready**; otherwise **shared**. A video recorded in parts (`TakeParts.isInParts`) is never to pick: its takes aren't versions of one
+    /// another. Until an edit puts them together it is **edit**, and so is a draft open on it.
+    init(takes: [Take], hasDraft: (UUID) -> Bool, isInParts: Bool = false) {
+        if isInParts {
+            self = takes.contains(where: { hasDraft($0.id) }) || !Self.isPutTogether(takes) ? .edit
+                : takes.contains(where: \.isExported) ? .shared : .ready
+        } else if takes.count > 1 && (!takes.contains(where: \.isBest) || Self.takeAfterStar(in: takes) != nil) {
             self = .pick
         } else if takes.contains(where: { hasDraft($0.id) }) {
             self = .edit
@@ -36,6 +40,12 @@ nonisolated enum TakeStage: Int, CaseIterable, Identifiable, Comparable, Sendabl
         } else {
             self = .shared
         }
+    }
+
+    /// A video in parts is put together once an edit holds it (Quick edit's Done on one of its takes): until then each part is a file of its
+    /// own, and sharing one would post a piece of the video.
+    static func isPutTogether(_ takes: [Take]) -> Bool {
+        takes.contains(where: \.isEdited)
     }
 
     /// The pipeline header: "TO PICK", "IN EDIT", "READY", "SHARED".

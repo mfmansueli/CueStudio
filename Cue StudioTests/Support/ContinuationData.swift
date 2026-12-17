@@ -8,7 +8,7 @@ import Foundation
 
 /// Scripts and takes for the tests of where the next take starts and which takes play (`TakeParts`).
 enum ContinuationData {
-    /// The video the takes belong to, unless a test says another.
+    /// A video id for takes without a script.
     static let video = UUID()
     /// The takes' recording times, a minute apart from 14/11/2023: before any take a test records now, as the takes of a library are.
     static let recordedBefore = Date(timeIntervalSince1970: 1_700_000_000)
@@ -49,14 +49,15 @@ enum ContinuationData {
 
     /// A take of `script` that started at the words `start` (nil: the top) and stopped right before the words `stop` (nil: its end).
     static func take(
-        _ number: Int, of script: Script, from start: String? = nil, until stop: String?, heard: Bool = true, video: UUID = video
+        _ number: Int, of script: Script, from start: String? = nil, until stop: String?, heard: Bool = true, video: UUID? = nil
     ) -> Take {
         var take = TestData.take(scriptID: script.id, number: number, recordedAt: recordedBefore.addingTimeInterval(Double(number) * 60))
         take.platform = script.platform
         take.scriptVersion = script.version
         take.scriptReference = script
         take.reading = TakeReading(start: start.map { place($0, in: script) } ?? .top, end: place(stop, in: script), followedVoice: heard)
-        take.part = TakePart(video: video)
+        // Unless a test says another, the script's first video for its network: the one its takes from before are in too.
+        take.part = TakePart(video: video ?? TakeVideoKey.firstVideo(of: script.id, platform: script.platform))
         return take
     }
 

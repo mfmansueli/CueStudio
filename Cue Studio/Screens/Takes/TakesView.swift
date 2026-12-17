@@ -152,9 +152,9 @@ struct TakesView: View {
             TakePipelineCard(pipeline: pipeline, selected: viewModel.filter.stage, onSelect: { viewModel.toggle($0) })
             // UP NEXT and the first voyage's tip would say the same next step twice: the tip, while it is up, is the one.
             if let next = pipeline.next, voyage.floatingStep == nil {
-                TakeUpNextCard(
-                    next: next, onOpen: { viewModel.open(next.video) }, onAct: { viewModel.open(next.video, then: Self.action(for: next.stage)) }
-                )
+                // A video in parts opens on its review, where "Edit video" puts them together.
+                let action = next.video.isApart ? nil : Self.action(for: next.stage)
+                TakeUpNextCard(next: next, onOpen: { viewModel.open(next.video) }, onAct: { viewModel.open(next.video, then: action) })
             }
             TakesFilterChips(
                 scope: viewModel.scope, onClearScope: { viewModel.clearScope() },

@@ -105,6 +105,20 @@ nonisolated struct TakeParts: Equatable, Sendable {
         )
     }
 
+    /// The parts of one video's takes (`TakeVideoKey`), asked only of one that can have them: two takes or more that know their video and
+    /// what they read. Nil for any other.
+    init?(video takes: [Take], script: Script?) {
+        let known = takes.filter { $0.part != nil && $0.reading != nil }
+        guard known.count > 1, let newest = known.max(by: { $0.recordedAt < $1.recordedAt }) else { return nil }
+        self.init(of: newest, among: takes, script: script)
+    }
+
+    /// The part `take` plays or is a try of; nil when it is none (the video isn't in parts, or the take has no place in it).
+    func part(holding take: Take) -> Part? {
+        guard isInParts else { return nil }
+        return parts.first { $0.take.id == take.id || $0.tries.contains { $0.id == take.id } }
+    }
+
     /// Where `take` started, for its Retake; nil is the top (a take from before takes noted it, or whose place is gone).
     static func start(of take: Take, in script: Script) -> ScriptPlace? {
         var places = ScriptTakePlaces(script: script)

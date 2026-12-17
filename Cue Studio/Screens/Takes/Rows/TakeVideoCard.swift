@@ -89,8 +89,8 @@ struct TakeVideoCard: View {
 
     private var hudText: String {
         let platform = video.platform?.label ?? String(localized: "Freestyle")
-        guard let best = video.best else { return platform }
-        return platform + " · " + DurationText.clock(best.duration)
+        guard let duration = video.duration else { return platform }
+        return platform + " · " + DurationText.clock(duration)
     }
 
     private var accessibilityText: String {
