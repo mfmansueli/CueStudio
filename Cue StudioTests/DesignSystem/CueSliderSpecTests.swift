@@ -19,9 +19,9 @@ struct CueSliderSpecTests {
 
     fileprivate static let rows = [
         Row(name: "speed", spec: .speed, expected: CueSliderSpec(30...300, step: 15, default: 150)),
-        Row(name: "textSize", spec: .textSize, expected: CueSliderSpec(12...56, step: 1, default: 36)),
+        Row(name: "textSize", spec: .textSize, expected: CueSliderSpec(12...56, step: 1, default: 22)),
         Row(name: "readingLine", spec: .readingLine, expected: CueSliderSpec(10...50, step: 1, default: 22)),
-        Row(name: "margins", spec: .margins, expected: CueSliderSpec(8...40, step: 2, default: 20)),
+        Row(name: "margins", spec: .margins, expected: CueSliderSpec(8...40, step: 2, default: 8)),
         Row(name: "textPoints", spec: .textPoints, expected: CueSliderSpec(24...120, step: 2, default: 64)),
         Row(name: "textGlow", spec: .textGlow, expected: CueSliderSpec(0...100, step: 5, default: 35)),
         Row(name: "voice", spec: .voice, expected: CueSliderSpec(0...200, step: 5, default: 100)),
@@ -62,12 +62,13 @@ struct CueSliderSpecTests {
         #expect(CueSliderSpec.textSize.range == PrompterSettings.sizeRange)
     }
 
-    /// Studio on an iPad: the same steps and defaults, the text up to 80 pt and the margins up to 30% of the width a side.
+    /// Studio on an iPad: the same steps, an iPad's first look as defaults (`PrompterSettings.firstUse`), the text up to 80 pt and the
+    /// margins up to 30% of the width a side.
     @Test func regularWidthWidensTextSizeAndMargins() {
         #expect(CueSliderSpec.textSize(regularWidth: false) == .textSize)
         #expect(CueSliderSpec.margins(screenWidth: 1032, regularWidth: false) == .margins)
-        #expect(CueSliderSpec.textSize(regularWidth: true) == CueSliderSpec(12...80, step: 1, default: 36))
-        #expect(CueSliderSpec.margins(screenWidth: 1032, regularWidth: true) == CueSliderSpec(8...308, step: 2, default: 20))
+        #expect(CueSliderSpec.textSize(regularWidth: true) == CueSliderSpec(12...80, step: 1, default: 30))
+        #expect(CueSliderSpec.margins(screenWidth: 1032, regularWidth: true) == CueSliderSpec(8...308, step: 2, default: 40))
         #expect(CueSliderSpec.textSize.range == PrompterSettings.sizeRange)
     }
 }

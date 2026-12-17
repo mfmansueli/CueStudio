@@ -21,6 +21,29 @@ struct PreferencesServiceTests {
         #expect(reloaded.camera.codec == .h264)
     }
 
+    /// A new install opens with the first look of its screen, and Reset my setup brings it back; what a creator saved stays as it was.
+    @Test func aNewInstallOpensWithTheFirstLookOfItsScreen() throws {
+        let store = TestDefaults()
+        defer { store.tearDown() }
+        let phone = PreferencesService(defaults: store.defaults, regularWidth: false)
+        #expect(phone.prompter == PrompterSettings.firstUse(regularWidth: false))
+        #expect(phone.prompter.readingLineOffset == PrompterSettings.firstUseReadingLineOffset)
+        phone.prompter.size = 36
+        phone.resetPrompter()
+        #expect(phone.prompter == PrompterSettings.firstUse(regularWidth: false))
+
+        let padStore = TestDefaults()
+        defer { padStore.tearDown() }
+        #expect(PreferencesService(defaults: padStore.defaults, regularWidth: true).prompter == PrompterSettings.firstUse(regularWidth: true))
+
+        var saved = PrompterSettings()
+        saved.size = 36
+        saved.textWindowHeight = 380
+        store.defaults.set(try JSONEncoder().encode(saved), forKey: DefaultsKey.prompterSettings)
+        let reopened = PreferencesService(defaults: store.defaults, regularWidth: false).prompter
+        #expect(reopened.size == 36 && reopened.textWindowHeight == 380 && reopened.readingLineOffset == nil)
+    }
+
     @Test func theCreatorsCuesPersist() {
         let store = TestDefaults()
         defer { store.tearDown() }
@@ -90,10 +113,11 @@ struct PreferencesServiceTests {
         service.camera.countdown = .ten
         service.prompter.font = .newYork
         service.resetCreatorSetup()
-        #expect(service.creatorSetup == CreatorSetup())
+        let firstLook = PrompterSettings.firstUse(regularWidth: PreferencesService.isRegularWidthDevice)
+        #expect(service.creatorSetup == CreatorSetup(prompter: firstLook))
         // "Reset my setup" is the whole camera too, the countdown included.
         #expect(service.camera == CameraSettings())
-        #expect(service.prompter == PrompterSettings())
+        #expect(service.prompter == firstLook)
     }
 
     @Test func existingStoredAppearanceBecomesTheCreatorDefaultWithoutRewritingIt() throws {
@@ -123,7 +147,8 @@ struct PreferencesServiceTests {
         defer { store.tearDown() }
         store.defaults.set(Data("not json".utf8), forKey: DefaultsKey.prompterSettings)
         let service = PreferencesService(defaults: store.defaults)
-        #expect(service.prompter == PrompterSettings())
+        // Nothing readable is a first open: the screen's first look.
+        #expect(service.prompter == PrompterSettings.firstUse(regularWidth: PreferencesService.isRegularWidthDevice))
     }
 
     // MARK: - Voice Following for everyone (31/10/2026)

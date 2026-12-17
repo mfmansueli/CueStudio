@@ -154,10 +154,11 @@ extension PrompterViewModel {
         session.prompter.textWindowHeight = min(range.upperBound, max(range.lowerBound, prompter.textWindowHeight + Double(lines) * line))
     }
 
-    /// Double-tap on the corner: the window's own size back to the original.
-    func resetTextWindow() {
-        session.prompter.readingWidth = PrompterSettings.defaultReadingWidth
-        session.prompter.textWindowHeight = PrompterSettings.defaultTextWindowHeight
+    /// Double-tap on the corner: the window's own size back to the first one (an iPad's on a regular-width screen).
+    func resetTextWindow(regularWidth: Bool = false) {
+        let first = PrompterSettings.firstUse(regularWidth: regularWidth)
+        session.prompter.readingWidth = first.readingWidth
+        session.prompter.textWindowHeight = first.textWindowHeight
         toast.show(String(localized: "Text window reset"))
     }
 

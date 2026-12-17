@@ -305,7 +305,7 @@ struct LaunchOptions {
     /// the recognition (`-uiTestVoiceFollowing`).
     private static func readPrompterMode(_ arguments: [String], into defaults: UserDefaults) {
         guard !arguments.contains("-uiTestVoiceFollowing") else { return }
-        var steady = PrompterSettings()
+        var steady = PrompterSettings.firstUse(regularWidth: PreferencesService.isRegularWidthDevice)
         steady.scrollMode = .steady
         defaults.set(try? JSONEncoder().encode(steady), forKey: DefaultsKey.prompterSettings)
     }

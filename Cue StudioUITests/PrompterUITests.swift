@@ -123,7 +123,7 @@ final class PrompterUITests: XCTestCase {
 
         let handle = app.element("prompter.readingLineHandle")
         XCTAssertTrue(handle.exists(within: 5))
-        // Where the line rests once the page is laid out, the place Reset brings it back to.
+        // Where the line rests the first time: by the camera, just under the top bar (10% of the screen).
         handle.waitUntilStill()
         let lineY = handle.frame.midY
         app.buttons["prompter.displayButton"].tap()
@@ -140,13 +140,15 @@ final class PrompterUITests: XCTestCase {
         XCTAssertTrue(position.exists(within: 5))
         position.adjust(toNormalizedSliderPosition: 0.9)
         XCTAssertNotEqual(handle.frame.midY, lineY, accuracy: 1)
+        let movedY = handle.frame.midY
 
         let reset = app.element("settings.resetReadingLine")
         XCTAssertTrue(reset.exists(within: 5))
         reset.tap()
-        // The line glides back to where it is recommended: wait for it to arrive.
-        XCTAssertTrue(waitUntil(4) { abs(handle.frame.midY - lineY) <= 2 }, "The reading line didn't glide back")
-        XCTAssertEqual(handle.frame.midY, lineY, accuracy: 2)
+        // The line glides back up to where it is recommended, just under the lens: at or a little below the first one, far above the moved one.
+        let recommendedY = (lineY - 2)...(lineY + 40)
+        XCTAssertTrue(waitUntil(4) { recommendedY.contains(handle.frame.midY) }, "The reading line didn't glide back")
+        XCTAssertLessThan(handle.frame.midY, movedY - 100)
         app.buttons["display.doneButton"].tap()
     }
 

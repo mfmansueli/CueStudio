@@ -120,7 +120,7 @@ final class SettingsUITests: XCTestCase {
         XCTAssertEqual(speed.value as? String, "1×")
         let size = app.sliders["settings.textSize"]
         app.scroll(to: size)
-        XCTAssertEqual(size.value as? String, "36 pt")
+        XCTAssertEqual(size.value as? String, "22 pt")
 
         tab(app, label: "Scripts").tap()
         let record = app.buttons["row.recordButton"].firstMatch

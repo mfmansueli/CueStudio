@@ -13,7 +13,7 @@ import Foundation
 /// the usual widths and on whole lines of text, so a quick drag lands on tidy sizes.
 nonisolated struct TextWindowResize: Equatable, Sendable {
     /// Widths the drag settles on when it comes close (fractions of the screen).
-    static let widthSnaps: [Double] = [0.6, 0.75, PrompterSettings.defaultReadingWidth]
+    static let widthSnaps: [Double] = [0.6, PrompterSettings.defaultReadingWidth, 0.75, PrompterSettings.widestReadingWidth]
     static let widthSnapReach = 0.025
     /// How close, in points, the height has to be to a whole number of lines to settle on it.
     static let heightSnapReach: CGFloat = 8

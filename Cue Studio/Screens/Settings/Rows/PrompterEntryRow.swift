@@ -11,6 +11,8 @@ struct PrompterEntryRow: View {
     let bindings: SettingsBindings
 
     @Environment(ToastService.self) private var toast
+    /// On an iPad, Reset to recommended puts back an iPad's first window.
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     private var settings: Binding<PrompterSettings> { bindings.prompter }
 
@@ -174,9 +176,7 @@ struct PrompterEntryRow: View {
     /// "Reset to recommended": the line, the text window and the margins go back to where Cue puts them.
     private func resetToRecommended() {
         settings.wrappedValue.readingLineOffset = nil
-        settings.wrappedValue.readingWidth = PrompterSettings.defaultReadingWidth
-        settings.wrappedValue.textWindowHeight = PrompterSettings.defaultTextWindowHeight
-        settings.wrappedValue.margin = PrompterSettings().margin
+        settings.wrappedValue.resetWindow(regularWidth: sizeClass == .regular)
         toast.show(String(localized: "Back to recommended"))
     }
 
