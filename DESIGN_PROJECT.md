@@ -1246,7 +1246,11 @@ só o que o chip amarelo deixa na lista, quando há um; **fichas** (`TakesFilter
 rede para a qual há vídeos gravados (a rede da take, não a atual do roteiro nem onde foi postado), nenhuma com 0, na mesma linha que se recolhe na escolhida de Scripts, `FilterFan`, §2; a escolhida branca com texto preto). O "See in Takes ›" de um planeta
 mostra os vídeos postados naquela rede pelo chip amarelo e deixa a ficha de rede em All: um vídeo de Reels postado no TikTok aparece no planeta TikTok
 e em Takes; o ✕ tira o amarelo. **List | Grid** é `Picker` `.segmented` (`TakesLayoutToggle`). Card da grade (`TakeVideoCard`, 177:270): anel de 1 pt na
-cor do estágio, pílula do estágio, título e "● TIKTOK · 1:02" no pé. Uma take gravada depois da ★ (o vídeo foi gravado de novo) volta o vídeo
+cor do estágio, pílula do estágio, título e "● TIKTOK · 1:02" no pé; **embaixo do pôster ele diz o que tem dentro, nunca as duas palavras**: um vídeo de
+takes inteiras com mais de uma ganha uma pilha discreta de dois cartões espiando acima do pôster (`Palette.Takes.stackNear`/`stackFar`, decorativa) e
+"3 takes" ("1 take" com uma); um vídeo em partes ganha uma faixa fina (`TakePartsStrip`, 5 pt, `ink2`) com um segmento por parte na ordem do roteiro,
+do tamanho que ela toca, e um tracejado para o trecho que falta gravar (até 8; depois, uma faixa só), e "3 parts · 1 to record" (ou "3 parts · 1:20"
+quando nada falta). Todo cartão tem a mesma altura, com pilha ou sem. Uma take gravada depois da ★ (o vídeo foi gravado de novo) volta o vídeo
 para TO PICK e é a que abre (`TakeStage.takeAfterStar`, `Take.bestMarkedAt`); dar a ★ de novo, até à antiga, resolve. Segurar um vídeo importado não
 oferece Retake; o Retake de um vídeo abre o gravador na rede do vídeo (`PrompterLaunch.platform`), no topo do roteiro. **Delete** (menu de contexto, deslize da lista)
 apaga na hora, sem pergunta: o toast "Video deleted · 3 takes" ("Video deleted" com uma take) tem **Undo**, que traz todas de volta; os arquivos só

@@ -25,8 +25,12 @@ extension Palette {
         static let thumbnailTop = Color(hex: 0x7A6250)
         static let thumbnailBottom = Color(hex: 0x2A211C)
 
-        /// The dark glass pill over a poster (a stage, "×3").
+        /// The dark glass pill over a poster (a stage).
         static let posterPill = Color(hex: 0x0E101C, opacity: 0.7)
+
+        /// The two cards peeking above a video with several whole takes, the nearer lighter (decorative: "3 takes" says it in words).
+        static let stackNear = Color(hex: 0x666B8F)
+        static let stackFar = Color(hex: 0x454966)
 
         /// Duration label over a thumbnail.
         static let durationBadge = Color.black.opacity(0.6)

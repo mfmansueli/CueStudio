@@ -45,7 +45,9 @@ nonisolated struct TakeLibraryFilter: Hashable, Sendable {
             )
             if let inParts, inParts.isInParts {
                 video.parts = inParts.parts.map(\.take)
-                video.partsToRecord = inParts.missing.count { $0.heldBy.isEmpty }
+                let toRecord = inParts.missing.filter { $0.heldBy.isEmpty }
+                video.partsToRecord = toRecord.count
+                video.segments = TakeVideo.segments(of: video.parts, missingAt: toRecord.map(\.position))
             }
             return video
         }
