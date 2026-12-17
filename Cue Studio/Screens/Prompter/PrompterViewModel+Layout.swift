@@ -173,6 +173,13 @@ extension PrompterViewModel {
 
     // MARK: - Selfie layout state
 
+    /// The size of the screen. As the recorder opens, iOS 27.0 can lay it out once with no size at all: the text was then measured as one letter
+    /// a line, eleven times its height, and that height stayed, so Steady ran past the whole script in three seconds (17/12/2026).
+    func screenMeasured(_ size: CGSize) {
+        guard size.width > 0, size.height > 0 else { return }
+        measured { $0.screen = size }
+    }
+
     /// Applies what the Selfie screen measured, only when something changed.
     func measured(_ update: (inout SelfieScreenMetrics) -> Void) {
         var metrics = screenMetrics
