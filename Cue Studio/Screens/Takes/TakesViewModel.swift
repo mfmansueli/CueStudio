@@ -230,7 +230,7 @@ final class TakesViewModel {
     func markBest(_ video: TakeVideo) {
         guard let best = video.best, !best.isBest else { return }
         takes.setBest(best.id, isBest: true)
-        toast.show(String(localized: "\(best.label) marked as best"))
+        toast.show(String(localized: "Marked as best"))
     }
 
     /// Delete on a video: its takes go at once, with no question, and the toast's Undo brings them all back (the review's way: each video

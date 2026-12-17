@@ -60,7 +60,7 @@ final class FreePlanUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["pick.bestBadge"].firstMatch.exists(within: 5))
         XCTAssertTrue(app.buttons["pick.recordAgain"].exists && app.buttons["pick.use"].exists)
         app.buttons["pick.use"].tap()
-        let toast = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'marked as best'")).firstMatch
+        let toast = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'marked as best'")).firstMatch
         XCTAssertTrue(toast.exists(within: 5))
     }
 

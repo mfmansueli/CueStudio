@@ -400,7 +400,7 @@ struct TakeReviewViewModelTests {
         defer { scenario.defaults.tearDown() }
         scenario.viewModel.toggleBest()
         #expect(scenario.viewModel.take?.isBest == true)
-        #expect(scenario.toast.message == "Take 1 marked as best")
+        #expect(scenario.toast.message == "Marked as best")
     }
 
     @Test func savingMarksTheTakeShared() async {
@@ -450,7 +450,7 @@ struct TakeReviewViewModelTests {
         #expect(scenario.viewModel.siblings.allSatisfy { !$0.isBest })
         scenario.viewModel.markBest(scenario.takes[1])
         #expect(scenario.viewModel.siblings.filter(\.isBest).map(\.id) == [scenario.takes[1].id])
-        #expect(scenario.toast.message == "Take 2 marked as best")
+        #expect(scenario.toast.message == "Marked as best")
     }
 
     @Test func aSingleTakeHasNothingToCompare() {
@@ -487,7 +487,7 @@ struct TakeReviewViewModelTests {
         defer { scenario.defaults.tearDown() }
         #expect(scenario.viewModel.delete() == nil)
         #expect(scenario.takes.takes.isEmpty)
-        #expect(scenario.toast.message == "Take 1 deleted")
+        #expect(scenario.toast.message == "Take deleted")
     }
 
     @Test func deleteIsUndoneWithinTheToastAndTheVideoGoesAfterwards() throws {

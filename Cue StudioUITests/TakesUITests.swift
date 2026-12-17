@@ -117,7 +117,7 @@ final class TakesUITests: XCTestCase {
         XCTAssertTrue(app.element("review.takeLabel").label.localizedCaseInsensitiveContains("Take 1"))
 
         app.buttons["review.bestButton"].tap()
-        XCTAssertTrue(app.staticTexts["Take 1 marked as best"].exists(within: 5))
+        XCTAssertTrue(app.staticTexts["Marked as best"].exists(within: 5))
         XCTAssertEqual(app.buttons["review.bestButton"].value as? String, "On")
     }
 
@@ -130,7 +130,7 @@ final class TakesUITests: XCTestCase {
         XCTAssertTrue(delete.exists(within: 5))
         delete.tap()
         // No question first: it is gone at once, and the toast brings Undo for 4 s (04 · F4).
-        XCTAssertTrue(app.staticTexts["Take 3 deleted"].exists(within: 5))
+        XCTAssertTrue(app.staticTexts["Take deleted"].exists(within: 5))
         XCTAssertTrue(app.buttons["toast.action"].exists)
         XCTAssertTrue(app.element("review.takeLabel").label.localizedCaseInsensitiveContains("Take 2"))
     }
