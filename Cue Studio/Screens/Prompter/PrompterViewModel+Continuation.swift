@@ -35,6 +35,7 @@ extension PrompterViewModel {
             }
             isRetake = true
             retakenVideo = take?.videoKey.video
+            refreshPartsInCamera()
         }
     }
 
@@ -54,6 +55,7 @@ extension PrompterViewModel {
     /// The text where the next take starts (`TakeParts.next`, or the part asked for, `askedPart`): opening the recorder, coming back from a
     /// review, entering Selfie for the first time. Studio and the first flight's practice record nothing, so they start at the top.
     func putTextWhereTheTakesStopped() {
+        refreshPartsInCamera()
         if mode == .selfie, !isPractice, let part = askedPart, let words = currentWords() {
             putText(at: words.word(at: part), of: words)
             placedText = .missingPart
@@ -72,6 +74,57 @@ extension PrompterViewModel {
         textWasMoved = false
         isRetake = false
         retakenVideo = nil
+    }
+
+    // MARK: - Parts in the camera
+
+    /// The video's parts as the camera shows them (`PartsInCamera`), and what the newest take was of them: nil for a video of whole takes,
+    /// one not started, or no script (the camera as it always was).
+    func refreshPartsInCamera() {
+        guard TakeContinuation.isEnabled, let script, let row = recordingVideo, let newest = takes.takes(in: row).first else {
+            partsInCamera = nil
+            return
+        }
+        let video = takes.parts(of: newest, script: script)
+        var places = ScriptTakePlaces(script: script)
+        let spans = video.parts.compactMap { part -> Range<Int>? in
+            guard let start = places.start(of: part.take), let end = places.end(of: part.take)?.next else { return nil }
+            return start..<max(start, end)
+        }
+        var parts = PartsInCamera(spans: spans, wordCount: places.now.count, isWhole: video.isInParts && video.next == nil)
+        guard parts.partCount > 1 || parts.segments.contains(where: { !$0.isRecorded }) else {
+            partsInCamera = nil
+            return
+        }
+        let tries = video.part(holding: newest).map { $0.tries.count + 1 } ?? 1
+        parts.newest = .init(number: parts.part(startingAt: places.start(of: newest) ?? 0).number, isRedone: tries > 1)
+        partsInCamera = parts
+    }
+
+    /// What the line over the controls says of the parts: after a take that is a part, while the text waits where the next one starts, and
+    /// once the video is whole, while the text waits at the top.
+    var partsNote: CameraPartsNote? {
+        guard mode == .selfie, !isRecording, !isPractice, !showsRecommendation, reviewingTake == nil, let parts = partsInCamera else { return nil }
+        if parts.isWhole { return placedText == nil && !textWasMoved && engine.offset == 0 ? .allIn(parts.partCount) : nil }
+        guard placedText == .continues, let newest = parts.newest else { return nil }
+        return newest.isRedone ? .redone(newest.number) : .partIn(newest.number)
+    }
+
+    /// "Redo this part": the camera again from where the newest take started; the new try becomes that part, the first one stays in Takes.
+    func redoThisPart() {
+        guard let script, let row = recordingVideo, let newest = takes.takes(in: row).first, let words = currentWords() else { return }
+        putText(at: words.word(at: TakeParts.start(of: newest, in: script) ?? .top), of: words)
+        placedText = .retake
+        textWasMoved = false
+        isRetake = true
+        retakenVideo = newest.videoKey.video
+    }
+
+    /// "Done · Edit video · N parts": the newest take's review, opening the editor on the video (where Before you edit puts the parts in order).
+    func editTheVideo() {
+        guard let row = recordingVideo, let newest = takes.takes(in: row).first else { return }
+        reviewOpensEditor = true
+        reviewingTake = newest
     }
 
     // MARK: - Keeping the text at its word
@@ -265,11 +318,13 @@ extension PrompterViewModel {
         guard let words = currentWords() else {
             takeReading = nil
             videoSecondsBefore = 0
+            recordingPart = nil
             return
         }
         let start = goesBackToTheTop ? .top : placeBeingRead ?? .top
         let word = words.word(at: start)
         takeReading = TakeReading(start: start, end: start, followedVoice: followsSpeech)
+        recordingPart = partsInCamera?.part(startingAt: word)
         videoSecondsBefore = secondsOfTheVideo(before: word, of: words)
     }
 

@@ -79,8 +79,12 @@ struct PrompterView: View {
                         presentation.closePrompter()
                         presentation.openScript(id)
                     },
-                    launchAction: launchActionTaken ? nil : (viewModel.reviewStartsWithPick ? .pickBest : presentation.prompter?.reviewAction),
-                    onLaunchActionDone: { launchActionTaken = true },
+                    launchAction: viewModel.reviewOpensEditor
+                        ? .edit : launchActionTaken ? nil : (viewModel.reviewStartsWithPick ? .pickBest : presentation.prompter?.reviewAction),
+                    onLaunchActionDone: {
+                        launchActionTaken = true
+                        viewModel.reviewOpensEditor = false
+                    },
                     arrivedFromNeighbor: arrivedFromNeighbor,
                     onBusyChange: { viewModel.reviewHoldsWork = $0 },
                     onEditorRecorderGone: { viewModel.takeDevicesBack() }

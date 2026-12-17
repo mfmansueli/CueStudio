@@ -492,6 +492,77 @@ struct PrompterContinuationTests {
         #expect(VideoLengthGoal.secondsBefore(57, parts: parts) == 25, "a retake of part 2 counts only part 1")
     }
 
+    // MARK: - Parts in the camera
+
+    @Test func afterAPartTheLineSaysItIsInAndTheStripShowsTheRest() async throws {
+        let recorder = recorder(takes: [ContinuationData.take(1, of: script, until: "Segunda parte")])
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        let parts = try #require(viewModel.partsInCamera)
+        #expect(parts.segments.map(\.isRecorded) == [true, false] && !parts.isWhole)
+        #expect(viewModel.partsNote == .partIn(1))
+        await viewModel.disappear()
+    }
+
+    @Test func theRecordingTitleNamesThePartNeverTheTake() async {
+        let recorder = recorder(takes: [ContinuationData.take(1, of: script, until: "Segunda parte")])
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        await viewModel.recordButtonTapped()
+        #expect(viewModel.recordingPart?.number == 2 && viewModel.recordingPart?.isAgain == false)
+        await viewModel.stopRecording()
+        await viewModel.disappear()
+    }
+
+    /// A whole take of a fresh script is the camera as it always was: no strip, no part, "Take 1".
+    @Test func aFreshScriptHasNoParts() async {
+        let recorder = recorder()
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        #expect(viewModel.partsInCamera == nil && viewModel.partsNote == nil)
+        await viewModel.recordButtonTapped()
+        #expect(viewModel.recordingPart == nil)
+        await viewModel.stopRecording()
+        await viewModel.disappear()
+    }
+
+    @Test func redoThisPartReopensAtThePartsStart() async throws {
+        let recorder = recorder(takes: twoParts)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        #expect(viewModel.partsNote == .partIn(2))
+        viewModel.redoThisPart()
+        recorder.layOut(viewModel)
+        #expect(waiting(viewModel, in: recorder) == "segunda parte o")
+        await viewModel.recordButtonTapped()
+        #expect(viewModel.recordingPart?.number == 2 && viewModel.recordingPart?.isAgain == true)
+        await recorder.read(viewModel, from: "Segunda parte", until: "Terceira parte")
+        await viewModel.stopRecording()
+        await viewModel.recordNextTake()
+        recorder.layOut(viewModel)
+        #expect(viewModel.partsNote == .redone(2))
+        let video = recorder.takes.parts(of: try #require(recorder.takes.takes.first), script: script)
+        #expect(video.parts.count == 2 && video.parts[1].tries.count == 1, "the first try stays in Takes")
+        await viewModel.disappear()
+    }
+
+    @Test func aVideoWithNothingLeftOffersDoneEditVideo() async throws {
+        let whole = twoParts + [ContinuationData.take(3, of: script, from: "Terceira parte", until: nil)]
+        let recorder = recorder(takes: whole)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        #expect(try #require(viewModel.partsInCamera).isWhole)
+        #expect(viewModel.partsNote == .allIn(3))
+        viewModel.editTheVideo()
+        #expect(viewModel.reviewOpensEditor && viewModel.reviewingTake?.number == 3)
+        await viewModel.disappear()
+    }
+
     // MARK: - Other ways in
 
     /// "Record another" on the watch and the Remote's red button, from the review.

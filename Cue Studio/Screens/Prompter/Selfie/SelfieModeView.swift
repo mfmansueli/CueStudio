@@ -236,6 +236,7 @@ struct SelfieModeView: View {
         .animation(.spring(duration: 0.3), value: viewModel.showsStopWarning)
         .animation(.spring(duration: 0.3), value: viewModel.showsRecommendation)
         .animation(.easeOut(duration: 0.25), value: viewModel.continuationNote)
+        .animation(.easeOut(duration: 0.25), value: viewModel.partsNote)
         // The controls start under the navigation bar: that is where the text window may begin.
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { top in
             viewModel.measured { $0.topBarBottom = top }
@@ -273,8 +274,11 @@ struct SelfieModeView: View {
                     .padding(.bottom, 10)
                     .transition(.opacity)
             }
-            if let note = viewModel.continuationNote {
-                ContinuationLine(note: note) { viewModel.rewind() }
+            if viewModel.continuationNote != nil || viewModel.partsNote != nil {
+                ContinuationLine(
+                    note: viewModel.continuationNote, partsNote: viewModel.partsNote, parts: viewModel.partsInCamera,
+                    onBackToTheTop: { viewModel.rewind() }, onRedo: { viewModel.redoThisPart() }, onDone: { viewModel.editTheVideo() }
+                )
                     .padding(.horizontal, 18)
                     .padding(.bottom, 10)
                     .transition(.opacity)

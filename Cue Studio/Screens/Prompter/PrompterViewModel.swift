@@ -196,6 +196,10 @@ final class PrompterViewModel {
     @ObservationIgnored var takePart: TakePart?
     /// What the video's parts before the take being recorded already last: its length goal counts them (`videoSeconds`).
     @ObservationIgnored var videoSecondsBefore: TimeInterval = 0
+    /// The video's parts as the camera shows them, the part being recorded, and Done's review opening the editor (`+Continuation`).
+    var partsInCamera: PartsInCamera?
+    var recordingPart: PartsInCamera.PartNumber?
+    var reviewOpensEditor = false
     /// Words heard still count though the text stands still: the last line was reached, or Stop was tapped, while the take is recorded.
     @ObservationIgnored var hearsLastWords = false
     @ObservationIgnored var countedWords: CountedWords?

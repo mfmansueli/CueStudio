@@ -2438,6 +2438,10 @@
         "pt": "Edição salva · %@",
         "pt-PT": "Edição guardada · %@"
       },
+      "Edit them into one video, or record another try.": {
+        "pt": "Edite tudo num vídeo só ou grave outra tentativa.",
+        "pt-PT": "Edite tudo num só vídeo ou grave outra tentativa."
+      },
       "Editing idea": {
         "pt": "Editando a ideia",
         "pt-PT": "A editar a ideia"
@@ -4267,6 +4271,10 @@
       "Next: %@ · %@": {
         "pt": "Próximo: %@ · %@",
         "pt-PT": "A seguir: %@ · %@"
+      },
+      "Next: Part %lld, right where the text is.": {
+        "pt": "Próxima: parte %lld, bem onde o texto está.",
+        "pt-PT": "A seguir: parte %lld, mesmo onde o texto está."
       },
       "Next: brand brief. #ad is added for you.": {
         "pt": "Próximo: briefing da marca. #ad entra automaticamente.",
@@ -8533,6 +8541,10 @@
       "personPlace.you": {
         "pt": "Você",
         "pt-PT": "A sua figura"
+      },
+      "recorder.partAgain": {
+        "pt": "Parte %lld de novo",
+        "pt-PT": "Parte %lld outra vez"
       },
       "status.recording": {
         "pt": "Gravando",
