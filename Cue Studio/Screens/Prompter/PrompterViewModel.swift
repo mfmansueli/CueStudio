@@ -25,7 +25,8 @@ final class PrompterViewModel {
 
     // MARK: Recording state
     private(set) var isRecording = false
-    private(set) var recordingSeconds = 0
+    /// The take's seconds, from the recording clock (`startRecordingClock`; tests set it).
+    var recordingSeconds = 0
     private(set) var countdown: Int?
     var reviewStartsWithPick = false
     private(set) var showsStopWarning = false
@@ -193,8 +194,12 @@ final class PrompterViewModel {
     @ObservationIgnored var askedPart: ScriptPlace?
     @ObservationIgnored var takeReading: TakeReading?
     @ObservationIgnored var takePart: TakePart?
-    /// The take being recorded started inside the script: it is a part of the video, with no length of its own to reach.
-    @ObservationIgnored var takeIsAPart = false
+    /// What the video's parts before the take being recorded already last: its length goal counts them (`videoSeconds`).
+    @ObservationIgnored var videoSecondsBefore: TimeInterval = 0
+    /// The video's parts as the camera shows them, the part being recorded, and Done's review opening the editor (`+Continuation`).
+    var partsInCamera: PartsInCamera?
+    var recordingPart: PartsInCamera.PartNumber?
+    var reviewOpensEditor = false
     /// Words heard still count though the text stands still: the last line was reached, or Stop was tapped, while the take is recorded.
     @ObservationIgnored var hearsLastWords = false
     @ObservationIgnored var countedWords: CountedWords?
@@ -585,8 +590,9 @@ final class PrompterViewModel {
         // A take starting, or one being filed: a second tap (or the watch, the remote at the same moment) changes nothing.
         if isStartingTake || isSavingTake { return }
         if isRecording {
-            if !showsStopWarning, hasScript,
-               MonetizationCheck.secondsMissing(elapsed: TimeInterval(recordingSeconds), preset: lengthGoal) != nil {
+            // A part stopped inside the script is never asked to be the video's length: only a take that read to the end is.
+            if !showsStopWarning, hasScript, !TakeContinuation.isEnabled || takeReadsToTheEnd,
+               MonetizationCheck.secondsMissing(elapsed: videoSeconds, preset: preset) != nil {
                 showsStopWarning = true
                 return
             }
@@ -783,7 +789,7 @@ final class PrompterViewModel {
             isSavingTake = false
             takeReading = nil
             takePart = nil
-            takeIsAPart = false
+            videoSecondsBefore = 0
             hearsLastWords = false
             recordingStartedAt = nil
             refreshFreeSpace()
@@ -819,10 +825,14 @@ final class PrompterViewModel {
         }
     }
 
-    /// "Stop when script ends": a short beat after the last line, then stop.
+    /// "Stop when script ends": a short beat after the last line, then stop; a video still short of its length goal asks first, as Stop does.
     private func scriptDidEnd() {
         if isPractice { practiceTextEnded() }
         guard isRecording, session.camera.stopsWhenScriptEnds else { return }
+        if hasScript, MonetizationCheck.secondsMissing(elapsed: videoSeconds, preset: preset) != nil {
+            showsStopWarning = true
+            return
+        }
         autoStopTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(1.2))
             guard let self, !Task.isCancelled, self.isRecording else { return }
