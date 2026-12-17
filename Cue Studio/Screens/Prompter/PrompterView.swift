@@ -61,6 +61,7 @@ struct PrompterView: View {
                     takeID: take.id,
                     services: services,
                     onRetake: { Task { await viewModel.retake() } },
+                    onRecordAgain: { Task { await viewModel.recordNextTake() } },
                     onBack: leaveReview,
                     onSelect: { next in
                         arrivedFromNeighbor = true
@@ -157,6 +158,10 @@ struct PrompterView: View {
         .onChange(of: viewModel.camera.interruption) {
             viewModel.cameraInterruptionChanged()
         }
+        // A deleted take that comes back (Undo) gives the script its place back too, while the text waits where Cue put it.
+        .onChange(of: viewModel.takes.takes.count) {
+            viewModel.takesChanged()
+        }
         // What Aa (or any sheet) changed in the prompter is kept as Settings keeps it, as soon as the sheet closes.
         .cueSheet(item: $viewModel.sheet, onDismiss: viewModel.rememberPrompterSettings) { sheet in
             sheetContent(sheet)
@@ -241,7 +246,7 @@ struct PrompterView: View {
     }
 
     /// Back from a take: to the Takes tab when the review was opened from there or the take has left Cue (saved or shared: the video is
-    /// done, and Takes is where it now lives), otherwise to the camera for another take.
+    /// done, and Takes is where it now lives), otherwise to the camera for the next take.
     private func leaveReview() {
         arrivedFromNeighbor = false
         let isDone = viewModel.takes.take(id: viewModel.reviewingTake?.id)?.isExported == true
@@ -251,7 +256,7 @@ struct PrompterView: View {
             presentation.selectedTab = .takes
             presentation.closePrompter()
         } else {
-            Task { await viewModel.retake() }
+            Task { await viewModel.recordNextTake() }
         }
     }
 

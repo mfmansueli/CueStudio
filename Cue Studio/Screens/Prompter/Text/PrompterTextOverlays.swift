@@ -17,7 +17,9 @@ struct PrompterTextOverlays: View {
         let current = isMeaningful ? sections.index(atParagraph: viewModel.readingParagraph) : 0
         ZStack {
             if isMeaningful {
-                SectionRail(sections: sections, current: current, progress: viewModel.engine.progress)
+                SectionRail(
+                    sections: sections, current: current, progress: viewModel.engine.progress, isPlaced: viewModel.placedText != nil
+                )
                     .padding(.vertical, 18)
                     .padding(.trailing, 8)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)

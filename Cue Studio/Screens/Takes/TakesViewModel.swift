@@ -209,8 +209,9 @@ final class TakesViewModel {
         presentation.openReview(of: take, then: action)
     }
 
+    /// The video again, from its script's top (a Retake on one take's review starts where that take did).
     func retake(_ video: TakeVideo) {
-        presentation.openPrompter(scriptID: video.best?.scriptID, mode: .selfie, platform: video.platform)
+        presentation.openPrompter(scriptID: video.best?.scriptID, mode: .selfie, platform: video.platform, startsAtTheTop: true)
     }
 
     func markBest(_ video: TakeVideo) {

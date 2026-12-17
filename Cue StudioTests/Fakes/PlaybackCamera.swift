@@ -4,6 +4,7 @@
 //
 
 import AVFAudio
+import Foundation
 @testable import Cue_Studio
 
 /// A camera whose microphone is a recording: `play(_:)` feeds it through the app's own
@@ -17,6 +18,8 @@ final class PlaybackCamera: CameraControlling {
     var background = BackgroundEffect()
     var onRecordingEnded: (@MainActor (RecordedClip?, RecordingEndReason) -> Void)?
     let tap = AudioBufferTap()
+    /// Set, a take that stops gives a clip (with no file behind it) to save.
+    var givesClips = false
 
     func start(with settings: CameraSettings) async {}
     func apply(_ settings: CameraSettings) async {}
@@ -30,7 +33,8 @@ final class PlaybackCamera: CameraControlling {
 
     func stopRecording() async -> RecordedClip? {
         isRecording = false
-        return nil
+        guard givesClips else { return nil }
+        return RecordedClip(url: URL.temporaryDirectory.appending(path: "playback-\(UUID().uuidString).mov"), duration: 20)
     }
 
     func setAudioHandler(_ handler: (@Sendable (AVAudioPCMBuffer) -> Void)?) {
