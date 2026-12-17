@@ -54,9 +54,10 @@ nonisolated enum TakeVideoKey: Hashable, Sendable {
     /// ("<script>.reels"); another video, its own id; a take alone, its own id.
     var id: String {
         switch self {
-        case .script(let scriptID, let platform, let video):
-            if video != Self.firstVideo(of: scriptID, platform: platform) { video.uuidString }
-            else { platform.map { "\(scriptID.uuidString).\($0.rawValue)" } ?? scriptID.uuidString }
+        case .script(let scriptID, let platform, let video) where video != Self.firstVideo(of: scriptID, platform: platform):
+            video.uuidString
+        case .script(let scriptID, let platform, _):
+            platform.map { "\(scriptID.uuidString).\($0.rawValue)" } ?? scriptID.uuidString
         case .alone(let takeID): takeID.uuidString
         }
     }
