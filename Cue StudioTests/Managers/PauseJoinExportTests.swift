@@ -10,8 +10,8 @@ import Testing
 
 extension RealExports {
     /// The room under a join, in a real export (`PauseJoin.quietJoins`): a take whose sound never stops (a steady tone standing for the room)
-    /// with a pause cut out and a filler cut out. Under the pause's join the sound dips only to `EditedComposition.roomFloor`; under the
-    /// filler's it still goes to silence, as every cut did.
+    /// with a pause cut out and a filler cut out. Under the pause's join the sound doesn't dip; under the filler's it still dips, as every
+    /// cut did. (The encoder smooths a 12 ms dip: the two joins are compared with each other, not with silence.)
     @MainActor
     @Suite("Pause join export", .serialized)
     struct PauseJoinExportTests {
@@ -49,8 +49,8 @@ extension RealExports {
             // In the export the pause's join is at 3 s and the filler's at 5 s (one second and half a second gone before them).
             let underPause = hole(in: sound, at: 3)
             let underFiller = hole(in: sound, at: 5)
-            #expect(underPause > -9, "the room dips to half, never to silence: \(underPause) dB")
-            #expect(underFiller < -20, "a cut after a word still dips to silence: \(underFiller) dB")
+            #expect(underPause > -3, "no hole under the pause's join: \(underPause) dB")
+            #expect(underFiller < underPause - 3, "a cut after a word still dips: \(underFiller) dB against \(underPause) dB")
         }
     }
 }

@@ -32,8 +32,6 @@ import CoreImage
 nonisolated struct EditedComposition: @unchecked Sendable {
     /// How long the sound fades out and back in around a cut that removed something.
     static let cutFade: TimeInterval = 0.012
-    /// How far the sound dips at a join where a pause was cut: the room is heard on both sides, so it never falls to silence.
-    static let roomFloor: Float = 0.5
 
     let asset: AVMutableComposition
     let videoComposition: AVVideoComposition
@@ -748,9 +746,9 @@ nonisolated struct EditedComposition: @unchecked Sendable {
     /// while muted, or where it plays on another track: `plays` says which clips this track
     /// carries), the dips at the cuts scaled to it, a clip's own fades from and to silence (as
     /// long as the dip there at least), and a quick ramp where two clips that run on from each
-    /// other have different volumes. A `Fade` without duration sets the level at its start. At a join where a pause was cut
-    /// (`quietJoins`, `PauseJoin.quietJoins`) both sides are the room's own sound: the dip only goes down to `roomFloor`, so the
-    /// room never drops to digital silence under the join.
+    /// other have different volumes. A `Fade` without duration sets the level at its start. A join where a pause was cut
+    /// (`quietJoins`, `PauseJoin.quietJoins`) has the room's own sound on both sides: it has no dip, so the room never drops out
+    /// under it (the join lab, 17/12/2026: a dip there is a measurable hole, and room sound on both edges doesn't click without one).
     static func levels(for timeline: EditTimeline, quietJoins: Set<Int> = [], plays: (EditSegment) -> Bool) -> [Fade] {
         var dips: [Int: TransitionWindow] = [:]
         for window in TransitionWindow.windows(in: timeline) where window.transition == .fade {
@@ -777,15 +775,14 @@ nonisolated struct EditedComposition: @unchecked Sendable {
             var rise: TimeInterval?
             if let dip = dips[index] {
                 rise = dip.halfDuration
-            } else if index > 0, !timeline.isSeamless(index) {
+            } else if index > 0, !timeline.isSeamless(index), !quietJoins.contains(index) {
                 rise = length
             }
             // How long the clip's opening ramp lasts, whichever it is: the fade out waits for it (two ramps at once crash).
             var opening: TimeInterval = 0
             if fadeIn > 0 || rise != nil {
                 opening = min(max(fadeIn, rise ?? 0), segment.duration)
-                let room = fadeIn <= 0 && dips[index] == nil && quietJoins.contains(index)
-                fades.append(Fade(start: elapsed, duration: opening, fromVolume: room ? volume * roomFloor : 0, toVolume: volume))
+                fades.append(Fade(start: elapsed, duration: opening, fromVolume: 0, toVolume: volume))
             } else if !uniform {
                 let previous = index > 0 ? reached : volume
                 if index > 0, previous != volume {
@@ -798,13 +795,12 @@ nonisolated struct EditedComposition: @unchecked Sendable {
             var fall: TimeInterval?
             if let dip = dips[index + 1] {
                 fall = dip.halfDuration
-            } else if index < segments.count - 1, !timeline.isSeamless(index + 1) {
+            } else if index < segments.count - 1, !timeline.isSeamless(index + 1), !quietJoins.contains(index + 1) {
                 fall = length
             }
             if fadeOut > 0 || fall != nil {
                 let out = min(max(fadeOut, fall ?? 0), max(0, segment.duration - opening))
-                let room = fadeOut <= 0 && dips[index + 1] == nil && quietJoins.contains(index + 1)
-                fades.append(Fade(start: end - out, duration: out, fromVolume: volume, toVolume: room ? volume * roomFloor : 0))
+                fades.append(Fade(start: end - out, duration: out, fromVolume: volume, toVolume: 0))
             }
             reached = fadeOut > 0 ? 0 : volume
             elapsed = end

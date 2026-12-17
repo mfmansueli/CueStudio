@@ -67,7 +67,7 @@ nonisolated enum PauseJoin {
 
     /// The joins of `timeline` (the index of the clip after each) where a pause was cut out of one recording, the clip before ending
     /// where the cut starts and the one after starting where it ends: the room's own sound is on both sides, kept under the join
-    /// (`EditedComposition.roomFloor`). Joins after words, fillers or retakes keep their dip to silence.
+    /// with no dip (`EditedComposition.levels`). Joins after words, fillers or retakes keep their dip against a click.
     static func quietJoins(in timeline: EditTimeline, suggestions: [CleanUpSuggestion]) -> Set<Int> {
         let cuts = suggestions.filter { $0.kind == .pause && $0.status == .removed }.map { ($0.sourceID, $0.removedSpan ?? $0.span) }
         guard !cuts.isEmpty else { return [] }
