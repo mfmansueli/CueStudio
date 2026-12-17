@@ -93,9 +93,10 @@ final class PresentationService {
 
     /// - Parameter platform: the network to record for (a Retake of a video keeps its own); nil, the script's.
     /// - Parameter startsAtTheTop: the whole script again, instead of where its takes stopped.
-    func openPrompter(scriptID: UUID?, mode: PrompterMode, platform: Platform? = nil, startsAtTheTop: Bool = false) {
+    /// - Parameter video: the video the takes go in (an older card's in Takes), where its own takes stopped; nil, the script's newest.
+    func openPrompter(scriptID: UUID?, mode: PrompterMode, platform: Platform? = nil, startsAtTheTop: Bool = false, video: UUID? = nil) {
         sheet = nil
-        prompter = PrompterLaunch(scriptID: scriptID, mode: mode, platform: platform, startsAtTheTop: startsAtTheTop)
+        prompter = PrompterLaunch(scriptID: scriptID, mode: mode, platform: platform, startsAtTheTop: startsAtTheTop, video: video)
     }
 
     /// A part still to record of `video` (Before you edit's Record, from outside the recorder): the recorder with the text at `part`

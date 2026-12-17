@@ -212,14 +212,19 @@ final class TakesViewModel {
         presentation.openReview(of: take, then: action)
     }
 
-    /// The video again, from its script's top (a Retake on one take's review starts where that take did).
+    /// The video again, from its script's top (a Retake on one take's review starts where that take did), into that video: an older card's
+    /// takes never go to the script's newest video.
     func retake(_ video: TakeVideo) {
-        presentation.openPrompter(scriptID: video.best?.scriptID, mode: .selfie, platform: video.platform, startsAtTheTop: true)
+        let take = video.best
+        presentation.openPrompter(
+            scriptID: take?.scriptID, mode: .selfie, platform: video.platform, startsAtTheTop: true, video: take?.videoKey.video
+        )
     }
 
-    /// A video in parts, from where its takes stopped (the recorder puts the text at what is missing).
+    /// A video in parts, from where its own takes stopped (the recorder puts the text at what is missing), even on an older card.
     func recordWhatsLeft(_ video: TakeVideo) {
-        presentation.openPrompter(scriptID: video.best?.scriptID, mode: .selfie, platform: video.platform)
+        let take = video.best
+        presentation.openPrompter(scriptID: take?.scriptID, mode: .selfie, platform: video.platform, video: take?.videoKey.video)
     }
 
     func markBest(_ video: TakeVideo) {

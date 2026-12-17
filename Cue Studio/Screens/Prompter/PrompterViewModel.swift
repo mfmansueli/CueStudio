@@ -272,7 +272,7 @@ final class PrompterViewModel {
         isPractice = launch.isPractice
         editedTakeID = launch.editedTakeID
         textWasMoved = launch.startsAtTheTop
-        (startedVideo, askedPart) = (launch.video, launch.part)
+        (startedVideo, askedPart) = (launch.video ?? olderVideoUnderReview, launch.part)
         matchEditedTake()
     }
 
