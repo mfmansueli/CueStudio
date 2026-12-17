@@ -701,8 +701,22 @@ a question in their own words (`SpontaneousSpeechDeviceTests`; the clips are nev
   English got limits of its own); 7% of the words wrong.
 - **A language the iPhone doesn't list** (only English listed) can't be compared: captions nearly always ask. Taken for English without
   asking: German 3 of 24, Thai 2 of 12, Portuguese 1 of 14, the others none.
-- **Not measured yet with people talking freely:** Spanish, Italian, Dutch, Swedish, Norwegian, Japanese, Korean, Simplified and
+- **Not measured yet with people talking freely:** Italian, Dutch, Swedish, Norwegian, Japanese, Korean, Simplified and
   Traditional Chinese, Hindi, Indonesian, Arabic and Vietnamese (their limits come from readings, above).
+
+### More languages from Common Voice (iPhone 15 Pro, iOS 27.2, 17 Dec 2026)
+
+The same suite on Spanish people talking freely (Spontaneous Speech, 21 clips from 12 speakers, 4–36 s) and on Common Voice 28 **read**
+clips (2.7–9 s, distinct speakers where the partial pack had them). Arabic's partial pack holds no clips: not measured.
+
+| Spoken | Clips | iPhone in that language | iPhone in English, the language listed too | iPhone in English only | Words wrong (median) |
+|---|---|---|---|---|---|
+| Spanish (free) | 21 | 20 found, 1 asks | 18 found, 2 ask, 1 English unasked | 15 ask, 6 English unasked | 3% |
+| Italian (read, 9 speakers) | 15 | 15 found | 14 found, 1 asks | 13 ask, 2 English unasked | 4% |
+
+- Finding the language took 0.1–1.3 s a clip.
+- **Spanish on an iPhone in English only**: English's recognizer wrote Spanish (5 of the 6 kept) at 0.51–0.66, above the "foreign" line
+  (0.5), so captions came in English nonsense without asking. Japanese, Korean, Hindi and Indonesian: run pending.
 
 ### The regional variants (iPhone 15 Pro, iOS 27.2.1, 21 Nov 2026)
 
