@@ -500,6 +500,18 @@ struct TakeReviewViewModelTests {
         #expect(scenario.takes.takes.count == 1)
     }
 
+    /// Undo hands the take it put back to the review, which shows it again instead of staying on the take shown after the delete.
+    @Test func undoHandsBackTheDeletedTake() throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        let deleted = try #require(scenario.viewModel.take)
+        var restored: Take?
+        _ = scenario.viewModel.delete { restored = $0 }
+        #expect(restored == nil)
+        try #require(scenario.toast.action).perform()
+        #expect(restored?.id == deleted.id)
+    }
+
     @Test func aRefusedPhotosPermissionShowsTheCardAndNoToast() async {
         let scenario = makeScenario()
         defer { scenario.defaults.tearDown() }

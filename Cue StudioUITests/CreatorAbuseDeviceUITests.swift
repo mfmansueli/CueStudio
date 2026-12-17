@@ -99,8 +99,8 @@ final class CreatorAbuseDeviceUITests: XCTestCase {
         XCTAssertTrue(undos.firstMatch.exists(within: 3), "Deleting a take showed no Undo")
         let undo = undos.allElementsBoundByIndex.first { $0.isHittable } ?? undos.firstMatch
         undo.tap()
-        // The video counts its 30 takes again; which one the review shows is said (17/12: it stays on the one before, TAKE 29 OF 30).
-        XCTAssertTrue(label.matches(NSPredicate(format: "label ENDSWITH ' OF 30'"), within: 5), "Undo didn't bring the take back: \(label.label)")
+        // The take put back is the one the review shows (17/12: it stayed on the one before, TAKE 29 OF 30).
+        XCTAssertTrue(label.matches(NSPredicate(format: "label == %@", before), within: 5), "Undo didn't bring the take back: \(label.label)")
         say("Delete then Undo: \(before) → \(label.label)")
 
         // Two deleted fast, then Undo: the last one comes back (say what happens to the first).
@@ -209,7 +209,9 @@ final class CreatorAbuseDeviceUITests: XCTestCase {
             if control.exists { control.tap() } else { stopAtEnd.tap() }
         }
         XCTAssertEqual(stopAtEnd.value as? String, "0", "Stop when script ends didn't turn off")
-        closeSheet(app)
+        // The settings sheet closes with Done.
+        let done = app.buttons["Done"]
+        if done.waitForHittable(timeout: 3) { done.tap() } else { closeSheet(app) }
         let shutter = app.buttons["prompter.recordButton"]
         XCTAssertTrue(shutter.waitForHittable(timeout: 10))
         shutter.tap()
@@ -234,7 +236,10 @@ final class CreatorAbuseDeviceUITests: XCTestCase {
         EditorApp.waitUntilReady(app)
         let length = EditorApp.length(app)
         say("editor ready \(String(format: "%.1f", Date().timeIntervalSince(opening))) s after Edit · length \(length)")
+        #if !targetEnvironment(simulator)
+        // The Simulator's demo camera files a 2 s video for any take: only a real camera's take is three minutes in the editor.
         XCTAssertTrue(length.hasPrefix("03:") || length.hasPrefix("02:5"), "The editor's length isn't the take's: \(length)")
+        #endif
         shot(app, "three-minute take in the editor")
     }
 
