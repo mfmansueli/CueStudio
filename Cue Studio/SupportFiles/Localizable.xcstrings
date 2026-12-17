@@ -120098,13 +120098,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parte nueva añadida al final"
+            "value" : "Nueva parte añadida al final"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parte nueva agregada al final"
+            "value" : "Nueva parte agregada al final"
           }
         },
         "fr" : {
@@ -120164,7 +120164,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parte nova entrou no fim"
+            "value" : "Parte nova adicionada no fim"
           }
         },
         "pt-PT" : {
@@ -120217,7 +120217,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أُضيف جزء جديد بترتيب النص"
+            "value" : "أُضيف جزء جديد حسب ترتيب النص"
           }
         },
         "da" : {
@@ -120235,13 +120235,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parte nueva añadida en el orden del guion"
+            "value" : "Nueva parte añadida según el orden del guion"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parte nueva agregada en el orden del guion"
+            "value" : "Nueva parte agregada según el orden del guion"
           }
         },
         "fr" : {
@@ -120301,7 +120301,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parte nova entrou na ordem do roteiro"
+            "value" : "Parte nova adicionada na ordem do roteiro"
           }
         },
         "pt-PT" : {
@@ -120325,7 +120325,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yeni bölüm senaryo sırasına eklendi"
+            "value" : "Yeni bölüm senaryo sırasına göre eklendi"
           }
         },
         "vi" : {
