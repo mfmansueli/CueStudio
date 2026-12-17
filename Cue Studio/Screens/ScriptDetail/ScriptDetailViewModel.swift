@@ -516,8 +516,9 @@ final class ScriptDetailViewModel {
             }
             // A translation is a new script in the new language; the original stays as written. What the AI writes is a draft until the
             // creator says it is ready (the owner's call, 20/10/2026), and an Ultra AI draft stays one in any language.
+            let translated = await translatedTitle(of: script.title, context: context)
             library.create(
-                title: String(localized: "\(script.displayTitle) (\(language.localizedName))"),
+                title: translated,
                 text: result.text, platform: script.platform, type: script.type, folder: script.folder,
                 factCheck: copiesNeedFactCheck, language: language, isFinished: false, draftedBy: script.draftedBy, brand: script.brand
             )
@@ -532,6 +533,17 @@ final class ScriptDetailViewModel {
         } catch {
             sayFailure(error, about: title) { await $0.run(.translate, language: language) }
         }
+    }
+
+    /// The copy's title in its own language, asked of the same writer as the words: "Title (Portuguese (Brazil))" read as the source's words with
+    /// a language glued on (owner, 17/12/2026). The source's title as it is when the writer can't (the copy says its language in its words).
+    private func translatedTitle(of title: String, context: RewriteContext) async -> String {
+        let source = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !source.isEmpty, let result = try? await writer.rewriteReported(source, with: .translate, context: context), !result.isUntouched else {
+            return source
+        }
+        let line = ScriptPromptBuilder.cleanTitle(result.text, language: context.language?.locale.language)
+        return line.isEmpty ? source : line
     }
 
     // MARK: - Versions

@@ -330,7 +330,9 @@ final class UltraScriptService: UltraScriptWriting {
         // A script from an idea keeps the idea's title, the one the creator picked on the card (`UltraPayload.keptTitleLine`).
         if let kept = request.ideaTitle { title = kept }
         if title.isEmpty, case .prompt(let idea) = request.source {
-            title = idea.split(whereSeparator: \.isWhitespace).prefix(8).joined(separator: " ")
+            // The idea's first line: a brief's "Angle: …" never runs into the title.
+            let line = ScriptTitle.draftParts(of: idea).title
+            title = line.split(whereSeparator: \.isWhitespace).prefix(8).joined(separator: " ")
         }
         return GeneratedScript(
             title: title, text: text, usedLanguageModel: true, needsFactCheck: true, model: nil, engine: .ultra,

@@ -179,11 +179,24 @@ struct ScriptDetailViewModelTests {
         let scenario = makeScenario(script: script)
         defer { scenario.defaults.tearDown() }
         scenario.writer.rewrittenText = "Hola."
+        scenario.writer.rewrittenBySource = ["Habits": "Hábitos"]
         await scenario.viewModel.run(.translate, language: .spanish)
         let copy = scenario.library.scripts.first { $0.id != script.id }
-        #expect(copy?.title == "Habits (Spanish)")
+        #expect(copy?.title == "Hábitos", "the title in the copy's language, never \"Habits (Spanish)\"")
         #expect(copy?.text == "Hola.")
         #expect(scenario.writer.lastRewrite?.context.language == .spanish)
+    }
+
+    /// The title the writer couldn't translate stays the source's, with nothing glued to it.
+    @Test func aTitleTheWriterLeavesKeepsTheSourcesWords() async {
+        let script = TestData.script(title: "Habits", text: "Calm words.")
+        let scenario = makeScenario(script: script)
+        defer { scenario.defaults.tearDown() }
+        scenario.writer.rewrittenText = "Hola."
+        scenario.writer.rewrittenBySource = ["Habits": "Habits"]
+        await scenario.viewModel.run(.translate, language: .spanish)
+        let copy = scenario.library.scripts.first { $0.id != script.id }
+        #expect(copy?.title == "Habits")
     }
 
     /// There is no default language to translate into: without the creator's pick nothing is sent.

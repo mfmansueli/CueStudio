@@ -395,6 +395,23 @@ final class TakeLibraryService {
         return migrated.changed
     }
 
+    /// The one-time repair of take titles (`ScriptTitle.repaired(takeTitle:)`): a take still named as its repaired script was takes the script's
+    /// new title; any other is repaired by the same rule, in its script's language (`language`). Returns how many changed.
+    @discardableResult
+    func repairTitles(renamed: [(id: UUID, old: String, new: String)], language: (Take) -> CueLanguage?) -> Int {
+        var changed = 0
+        for index in takes.indices {
+            let take = takes[index]
+            let renamedScript = renamed.first { $0.id == take.scriptID && $0.old == take.scriptTitle }
+            guard let title = renamedScript?.new ?? ScriptTitle.repaired(takeTitle: take.scriptTitle, language: language(take)),
+                  title != take.scriptTitle else { continue }
+            takes[index].scriptTitle = title
+            changed += 1
+        }
+        if changed > 0 { persist() }
+        return changed
+    }
+
     /// Keeps take titles in step when a script is renamed.
     func renameScript(_ scriptID: UUID, to title: String) {
         var changed = false

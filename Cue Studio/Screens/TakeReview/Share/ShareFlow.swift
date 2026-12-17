@@ -122,6 +122,17 @@ final class ShareFlow {
         step = .picker
     }
 
+    /// "Other apps", the last row of the networks: the system share sheet with the same file, for AirDrop, Messages, Files or any app that isn't
+    /// one of the networks (it was the share icon on Ready to travel until the owner's 17/12/2026). The networks close first, so the sheet comes
+    /// up over Ready to travel and leaves the creator there, as the icon did; it counts, and asks for Pro with none left, as the icon did
+    /// (`TakeReviewViewModel.share(_:)`). The networks picked stay picked.
+    func shareToOtherApps() async {
+        guard let video else { return }
+        step = nil
+        try? await Task.sleep(for: settle)
+        review.share(video)
+    }
+
     func toggle(_ network: ShareDestination) {
         if let index = picked.firstIndex(of: network) { picked.remove(at: index) } else { picked.append(network) }
     }

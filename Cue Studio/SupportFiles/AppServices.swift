@@ -288,6 +288,7 @@ struct AppServices {
         library.load()
         takes.load()
         migrateTakeNetworks()
+        repairScriptTitles()
         brands.load()
         // Before anything draws words: the imported fonts are registered for Cue.
         fonts.load()
@@ -318,6 +319,7 @@ struct AppServices {
         library.reloadIfUnread()
         takes.reloadIfUnread()
         migrateTakeNetworks()
+        repairScriptTitles()
         brands.reloadIfUnread()
         quota.reloadIfUnread()
         ledger.reloadIfUnread()
@@ -341,6 +343,19 @@ struct AppServices {
         if ideaDraft.isEmpty { ideaDraft.platform = nil }
         guard !takes.saveFailed else { return }
         defaults.set(TakePlatformMigration.version, forKey: DefaultsKey.takeNetworkMigration)
+    }
+
+    /// Once, with both libraries read: titles saved as a whole Find inspiration brief, or as a translation named "Title (Portuguese (Brazil))", are
+    /// one line again, the takes' copies with them (`ScriptTitle`). Marked done only once both were written.
+    private func repairScriptTitles() {
+        guard defaults.integer(forKey: DefaultsKey.scriptTitleRepair) < ScriptTitle.version, library.isRead, takes.isRead else { return }
+        let renamed = library.repairTitles()
+        let languages = Dictionary(library.scripts.map { ($0.id, $0.language) }, uniquingKeysWith: { first, _ in first })
+        takes.repairTitles(renamed: renamed) { take in
+            take.scriptID.flatMap { languages[$0] ?? nil } ?? take.scriptReference?.language
+        }
+        guard !library.saveFailed, !takes.saveFailed else { return }
+        defaults.set(ScriptTitle.version, forKey: DefaultsKey.scriptTitleRepair)
     }
 
     /// Scripts or takes changed but couldn't be written: kept in memory, lost if Cue is closed before a save works.

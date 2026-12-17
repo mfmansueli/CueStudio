@@ -1155,6 +1155,10 @@
           }
         }
       },
+      "Cue listens to the whole video": {
+        "es": "Cue escucha todo el vídeo",
+        "es-419": "Cue escucha todo el video"
+      },
       "Cue lost you in %lld moments": {
         "es": {
           "one": "Cue te ha perdido en %lld momento",

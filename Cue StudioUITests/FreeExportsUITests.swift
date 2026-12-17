@@ -5,7 +5,7 @@
 
 import XCTest
 
-/// The free exports running out (09): the line under Share counts them down, and with none left Share, Save and the share icon ask "Your video
+/// The free exports running out (09): the line under Share counts them down, and with none left Share, Save and Other apps ask "Your video
 /// is ready" before anything else; "Not now" keeps the take ready, "Export with Cue Pro" goes to the calm Pro.
 @MainActor
 final class FreeExportsUITests: XCTestCase {

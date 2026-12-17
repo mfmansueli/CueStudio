@@ -289,14 +289,15 @@ final class ScriptStarter {
         return id
     }
 
-    /// A blank draft named after `title`, the creator's idea, opened to write in; the dock's own draft stays. An idea too long to be a title names
-    /// the draft with its first words and is kept whole on the page, where they write from it. The card's choices only for the dock's own idea.
+    /// A blank draft named after `title`, the creator's idea, opened to write in; the dock's own draft stays. The title is one line
+    /// (`ScriptTitle.draftParts(of:)`): a Find inspiration brief is named by its headline, its angle and opening line on the page; an idea too
+    /// long to be a title names the draft with its first words and is kept whole on the page, where they write from it. The card's choices only
+    /// for the dock's own idea.
     @discardableResult
     private func openBlankDraft(title: String, format: ScriptType?, comment: ScriptComment?, fromDock: Bool, brand: BrandBrief? = nil) -> UUID {
-        let idea = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        let isLong = idea.count > IdeaPromptDraft.subjectCharacters
+        let parts = ScriptTitle.draftParts(of: title)
         return newBlank(
-            title: isLong ? IdeaPromptDraft.subject(of: idea) : idea, text: isLong ? idea : "",
+            title: parts.title, text: parts.page,
             platform: comment?.platform ?? (fromDock ? platform : defaultPlatform),
             format: format ?? (fromDock ? ideaDraft.format : nil), comment: comment, brand: brand
         )

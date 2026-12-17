@@ -9,7 +9,8 @@ import SwiftUI
 /// when the format's crop makes it smaller ("This format exports at 606×1080 · never enlarged"). The review's sheet (`ShareExportOptions`:
 /// Ready to travel's "Options · 1080p", the review's quiet line) and the editor's Done, as its second page, show this same form on the
 /// review's `TakeReviewViewModel`. The captions start from the editor; a choice that differs from it says it is for the export only, and the
-/// saved edit never changes. 4K is Cue Pro (owner, 06/11/2026): "4K · Pro" until then, and a 4K recording says it exports in 1080p. Only a
+/// saved edit never changes. Under the switch, where the captions come from: the edit's own ("From your edit") or, when it has none, made at export
+/// ("Cue listens to the whole video"). 4K is Cue Pro (owner, 06/11/2026): "4K · Pro" until then, and a 4K recording says it exports in 1080p. Only a
 /// 4K recording has a quality to pick; any other shows its own.
 struct ExportOptionsForm: View {
     @Bindable var review: TakeReviewViewModel
@@ -23,11 +24,22 @@ struct ExportOptionsForm: View {
     var body: some View {
         VStack(spacing: 14) {
             GroupedCard(background: Palette.surface2, radius: 22) {
-                Toggle("Burn in captions", isOn: captionsBinding)
-                    .tint(Palette.success)
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 52)
-                    .accessibilityIdentifier("share.captionsToggle")
+                Toggle(isOn: captionsBinding) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Burn in captions")
+                        if let source = review.captionSource(for: edit) {
+                            Text(source.text)
+                                .cueFont(.footnote)
+                                .foregroundStyle(Palette.ink2)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .tint(Palette.success)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .frame(minHeight: 52)
+                .accessibilityIdentifier("share.captionsToggle")
                 if review.output(for: edit).burnsInCaptions, let translations = edit?.captionTranslations, !translations.isEmpty {
                     Picker("Captions", selection: languageBinding) {
                         Text("Original").tag(CaptionDisplay.original)

@@ -779,7 +779,12 @@ ajuda um idioma, então o idioma vem antes). Escrever à mão, importar, telepro
   app sem o entitlement de Siri (medido no aparelho), então a frase dá a saída sem afirmar a causa. Num aparelho que **não roda** o Apple Intelligence, enquanto o convite da Ultra AI está no dock
   (§57) a nota sai: o convite é a resposta; fechado o convite, ela volta; com a Ultra AI escolhida não há nota. Em **Auto-detect** nada é julgado antes de enviar (nunca pelo idioma da interface): no toque da seta,
   o idioma real do pedido (o detectado na ideia, ou o da interface se a ideia não diz) decide; se o modelo não escreve, a estrela não sai, nada abre, a
-  ideia fica no campo e um toast dá o motivo com **Write it** (só esse toque faz o rascunho em branco com a ideia como título). O mesmo vale para o
+  ideia fica no campo e um toast dá o motivo com **Write it** (só esse toque faz o rascunho em branco com a ideia como título). O título é sempre uma linha
+  (`ScriptTitle.draftParts`): um brief do Find inspiration dá o título dele, e "Angle: …" e "Open with: “…”" ficam na página para escrever a partir deles
+  (até 17/12/2026 o brief inteiro virava o título e aparecia sob "Ready to travel."); uma ideia longa de uma linha dá as primeiras palavras e fica inteira na
+  página. Os títulos salvos assim antes, e os das traduções salvas como "Título (Portuguese (Brazil))", são consertados uma vez ao abrir
+  (`ScriptTitle.repaired`, `DefaultsKey.scriptTitleRepair`; as takes acompanham). **Translate** dá à cópia o título traduzido pelo mesmo modelo (o do
+  original, sem nada colado, quando ele não traduz). O mesmo vale para o
   Logbook (a ideia continua esperando), Find inspiration, a última pergunta do My Cue Voice ("Done" em vez de "✦ Draft my script") e "+ › Let Cue draft
   it" (some, como sem IA). Com a **Ultra AI escolhida** no chip, nada disso vale para o Logbook, o "+ › Let Cue draft it" e o patrocinado: ela escreve
   sem o Apple Intelligence e em qualquer idioma (§57). O dock pergunta de novo ao voltar para o app e, enquanto o modelo se prepara, a cada 30 s.
@@ -1068,7 +1073,9 @@ volta às redes; nenhuma folha sobre outra), e na linha da revisão uma folha pr
   inteira teria; uma gravação menor que o nome da qualidade não é obra do recorte e não aparece aqui), a linha e "Options ·" dizem o tamanho
   ("606×1080 · captions on", um vídeo deitado de 1080p em 9:16; "1080×606" de uma gravação do Cue em 16:9) e sob Quality aparece "This format
   exports at 606×1080 · never enlarged" (`share.outputSize`); o "Ready to travel" diz "606×1080 · 9:16". A revisão lê a forma da gravação no
-  arquivo ao abrir; antes disso uma gravação do Cue conta como o sensor em pé inteiro e um vídeo importado não diz tamanho. As legendas começam do editor (mostradas ou não, no
+  arquivo ao abrir; antes disso uma gravação do Cue conta como o sensor em pé inteiro e um vídeo importado não diz tamanho. Sob **Burn in captions**, ligado, de onde vêm as legendas (`ExportOutputChoice.CaptionSource`, a mesma regra da exportação):
+  **"From your edit"** quando a edição tem linhas (mostradas no editor ou escondidas, tradução incluída), **"Cue listens to the whole video"** quando não tem
+  nenhuma (take nunca legendada, ou todas as linhas apagadas: elas são feitas na exportação); desligado, nada. As legendas começam do editor (mostradas ou não, no
   idioma que ele mostra, tradução incluída); uma escolha diferente vale só para a exportação daquela versão e diz isso sob o cartão
   ("Captions in this export only · your edit stays as it is", "No captions in this export · your edit keeps them", "Caption language for this
   export only · your edit keeps its own"); a edição salva nunca muda. Se o editor muda as legendas dele, a exportação volta a partir dele. A
@@ -1143,11 +1150,14 @@ os ícones (§16), e só promete um ícone ainda não destravado; passado o últ
 
 Na revisão, o botão amarelo **Share to universe** renderiza o arquivo (1080 × 1920, sem marca d'água; nada sai do Cue, nada é contado) e abre **Ready to
 travel** com as redes (`ShareNetworkPicker`: TikTok "· from your script", Reels, Shorts, YouTube ("POSTS AS A SHORT" até 3 min na vertical), LinkedIn, "Also
-save to Photos" (desligado no primeiro vídeo compartilhado, ligado daí em diante: `ShareFlow`), "Share to n networks", "Uses 1 free export · k left after this"; no canto, o botão de vidro **Options · 1080p** (ou "· 4K",
+save to Photos" (desligado no primeiro vídeo compartilhado, ligado daí em diante: `ShareFlow`), "Share to n networks", "Uses 1 free export · k left after this"; a última linha da lista é **Other apps** ("AirDrop, Messages, Files…", `ShareOtherAppsRow`,
+`shareFlow.otherApps`: o símbolo de compartilhar no lugar do círculo, nada para marcar), que fecha as redes e abre a folha do sistema sobre Ready com o mesmo
+arquivo (`ShareFlow.shareToOtherApps`: conta uma exportação quando o arquivo sai e, sem exportações grátis, abre "Your video is ready", como o Save); no canto, o botão de vidro **Options · 1080p** (ou "· 4K",
 "· 720p": a qualidade com que o arquivo sai, com a regra do Pro aplicada) abre **Export options**: legendas e qualidade, 1080p ou 4K, que é Pro
 (§12); a qualidade escolhida vale também para os próximos vídeos, `PreferencesService.exportQuality`, e um 4K guardado só volta com Pro numa
 gravação 4K); a dica 6/6 da primeira viagem só aparece aqui quando não há rede marcada pelo roteiro (marcada, o botão já é o passo). Fechado o sheet, Ready mostra **Share to
-universe · Save video · compartilhar** (folha do sistema). **Uma exportação por envio** (um arquivo para todas as redes; reexportar na fila não gasta
+universe · Save video** e o ✕; não há ícone de compartilhar no canto (era o mesmo ícone do botão amarelo e parecia a mesma coisa duas vezes, decisão do
+dono, 17/12/2026: a folha do sistema é o Other apps das redes). **Uma exportação por envio** (um arquivo para todas as redes; reexportar na fila não gasta
 outra: `ExportLedgerService.begin(inheritingCountFrom:)`). Num vídeo com redes ainda esperando (deixadas para depois ou pausadas), as redes
 abrem com elas marcadas, não com a do roteiro (`ShareFlow.openPicker`).
 **A fila** (`ShareQueue`, `ShareQueueService`, `ShareFlow`): "Posting to n networks" (com 2+, nas 2 primeiras vezes; só as redes que faltam postar;
@@ -1791,7 +1801,7 @@ teclado o toque é do que está embaixo); digitando ou ouvindo, deslizar para ba
 linhas (um toque no cartão abre a ideia inteira, outro fecha), e embaixo **uma linha só**: o microfone amarelo (falada) ou o lápis (digitada), 11 pt,
 "SPOKEN · 0:06 · 2 HOURS AGO" ou "TYPED · NOW" (NOW no primeiro minuto; atualiza a cada minuto com a folha aberta) com a bolinha do tópico, e no fim
 o **✦ Write** pequeno (cápsula de 30 pt, 14 semibold, violeta; o toque tem os 44 pt; sem IA que escreva, "Write it", que abre um rascunho em
-branco com a ideia no título). Com a Ultra AI escolhida no chip do dock, é ✦ Write e a Ultra AI escreve, com ou sem Apple Intelligence e em qualquer
+branco com a ideia no título; numa ideia de várias linhas ou longa, só a primeira linha ou o assunto, e o resto vai para a página: §8). Com a Ultra AI escolhida no chip do dock, é ✦ Write e a Ultra AI escreve, com ou sem Apple Intelligence e em qualquer
 idioma (§57, `AIReach`). **Deslizar** o cartão mostra **Delete** na borda (deslizar inteiro apaga) e **Edit** ao lado, no cinza do sistema;
 segurar o cartão não abre menu (a cópia que o iOS levanta brigava com o cartão abrindo sob o toque). Edit põe as palavras no campo com
 "✎ Editing idea · Cancel" acima dele e o cartão com contorno amarelo; Return ou a seta salvam no lugar, com o mesmo dia e o mesmo jeito de entrada, e
@@ -4894,7 +4904,12 @@ distintas").
 Uma primeira passada que junta etapas que já funcionam sozinhas (`QuickEditViewModel+AutoEdit`, `AutoEditSheet`, `AutoEditSession`,
 `AutoEditRecord` salvo em `TakeEdit.autoEdit`). **Ponto de entrada:** a ferramenta **Auto edit** (pt **Edição automática**, `wand.and.stars`)
 abrindo o último grupo da barra principal e nos atalhos depois de Clean up; não fica no Clean up porque mexe também em legendas e zoom (decisão de
-08/11/2026, sem o dono, marcada para o teste final; o ✦ Smart saiu na D1). Abre uma folha média (a prévia fica à vista), em três momentos:
+08/11/2026, sem o dono, marcada para o teste final; o ✦ Smart saiu na D1). Abre uma folha média (a prévia fica à vista; nos tamanhos de texto de
+acessibilidade, inteira), em três momentos, num só `Form` nativo sob o título, como as outras folhas do editor (revisto em 17/12/2026, o dono achou a folha "bugada e não nativa": as linhas
+apareciam por baixo do botão amarelo, que flutuava sem barra, a folha trocava de lista para pilha ao rodar e Turn off vinha no azul do sistema): o botão
+**Auto edit** fica embaixo da lista, no próprio fundo da folha (as linhas acabam acima dele), rodar e o resultado trocam
+as linhas no lugar (a folha não muda de tipo, um esmaecer de 0,25 s; nada com Reduzir Movimento), e
+**Cancel** e **Turn off** são as pílulas do editor (`PanelButton`, `ink` sobre `fill`), **Run again** em `accText`:
 
 - **Escolher:** três chaves nativas, cada uma com o que faz. **Clean up speech** (ligada): pausas claras, hesitações e as tentativas anteriores de
   uma linha, a última fica (a regra do Quick pass, §61). **Captions** (ligada quando o vídeo não tem legendas): da voz, no estilo de legenda do
@@ -4903,7 +4918,7 @@ abrindo o último grupo da barra principal e nos atalhos depois de Clean up; nã
   (`CaptionEmphasisSuggester`), no mínimo 6 s entre um e outro, nunca sobre um zoom que já está lá (`AutoEditZoomPicker`), na força escolhida no
   seletor (Subtle por padrão). **Punch in on cuts** (desligada; regra F16): liga o Punch in on cuts do Zoom (§11 do plano, `CutZoom`) nos
   cortes que existem depois da limpeza da fala, na mesma força; com ele já ligado pelo criador, desligada e "Already on in this video".
-  Rodapé: "No music, effects, styles or other cuts are added." O botão **Auto edit** fica fixo embaixo.
+  Rodapé: "No music, effects, styles or other cuts are added." O botão **Auto edit** fica fixo embaixo, fora da lista.
   Studio Voice não é etapa (já vem ligado, suave, em todo take); aparar o começo (§61) também não (é escolha à parte do Clean up).
 - **Rodando:** "Listening to the speech…", "Making captions…", "Putting it together…" e **Cancel**. Se o Clean up já está ouvindo (aberto e deixado), o Auto edit espera por ele e usa o que ele achar. Ouvir não muda nada; tudo o que a passada
   aplica é **um passo de desfazer** (`EditDocument.beginChange`), e Cancel (ou fechar a folha) enquanto roda deixa a edição como estava (cancelado enquanto ouve, nada fica como ouvido: a próxima escuta ouve a take inteira, palavras inclusive). A folha
@@ -4917,7 +4932,8 @@ abrindo o último grupo da barra principal e nos atalhos depois de Clean up; nã
   o Punch in on cuts desliga. **Run again** volta a escolher; a passada nova soma à anterior, e Turn off desfaz as duas. Reabrir o Auto edit mostra o resultado enquanto alguma etapa dele está ligada.
 - **Preserva a edição manual:** os cortes são os do Clean up, então legendas, textos, mídias e áudio presos ao vídeo andam juntos
   (`CutFollowing`); nada de música, efeitos, estilos, transições ou cortes que o criador não escolheu.
-- **Contraste:** só `ink` e `ink2` sobre o fundo da folha (`cueSheetChrome`) e o botão primário do Design System; nenhum token novo.
+- **Contraste:** só `ink`, `ink2` e `accText` sobre o fundo da folha (`cueSheetChrome`) e das linhas, as pílulas do editor e o botão primário do Design
+  System; nenhum token novo.
 - **Testes:** `QuickEditAutoEditTests` (um passo de desfazer, Cancel no meio das legendas, cada etapa desligada sozinha e os zooms do criador
   ficando, vídeo com legendas, Before/After, reabrir), `AutoEditZoomPickerTests`, `QuickEditToolbarTests`; `EditorTaskUITests.testAutoEdit…`
   (na edição de demonstração: legendas ficam, quatro pausas saem, Before/After, Turn off, Undo). No aparelho: **não validado** (o Simulator não

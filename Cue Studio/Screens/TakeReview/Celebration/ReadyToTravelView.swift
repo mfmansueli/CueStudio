@@ -5,8 +5,9 @@
 
 import SwiftUI
 
-/// The video is made (1080 × 1920, no watermark) and nothing has left Cue yet (8.1): **Share to universe** (the networks, one after the other),
-/// **Save video** (Photos) and the share icon (the system share sheet) are three ways out, and each counts one free export when the file leaves.
+/// The video is made (1080 × 1920, no watermark) and nothing has left Cue yet (8.1): **Share to universe** (the networks, one after the other, and
+/// Other apps at the end of them: the system share sheet) and **Save video** (Photos) are the ways out, and each counts one free export when the file
+/// leaves. No share icon in the corner: it was the yellow button's own icon, and read as the same thing twice (owner, 17/12/2026).
 struct ReadyToTravelView: View {
     let video: ExportedVideo
     @Bindable var review: TakeReviewViewModel
@@ -172,10 +173,6 @@ struct ReadyToTravelView: View {
                     .accessibilityLabel(Text("Close"))
                     .accessibilityIdentifier("ready.closeButton")
                 Spacer()
-                Button { review.share(video) } label: { Image(systemName: "square.and.arrow.up") }
-                    .buttonStyle(.cueIcon(.glass, diameter: 40))
-                    .accessibilityLabel(Text("Share"))
-                    .accessibilityIdentifier("ready.shareIcon")
             }
         }
         .padding(.horizontal, 16)

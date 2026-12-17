@@ -852,7 +852,7 @@ final class TakeReviewViewModel {
         CaptionSafeArea.repairMargins(of: &edit, for: take)
         edit.showsCaptions = true
         edit.captionDisplay = edit.captionTranslations.contains { $0.language == exportCaptionDisplay.language } ? exportCaptionDisplay : .original
-        return (edit, edit.captions.isEmpty)
+        return (edit, ExportOutputChoice.CaptionSource.of(edit) == .listening)
     }
 
     /// A finished export's message, with why captions are missing when they were asked for. Read after the celebration took what the
