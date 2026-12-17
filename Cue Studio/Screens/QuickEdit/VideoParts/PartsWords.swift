@@ -37,4 +37,75 @@ enum PartsWords {
     static var couldNotCleanUp: String {
         String(localized: "Couldn't clean up this time. Your video is as recorded.", comment: "Quick edit: Cut long pauses failed")
     }
+
+    // MARK: - Before you edit
+
+    static var beforeYouEdit: String {
+        String(localized: "Before you edit", comment: "Title of the sheet that shows a video's parts before the editor opens")
+    }
+
+    /// "3 parts · 1:20 · in the script's order"
+    static func summary(_ count: Int, length: TimeInterval) -> String {
+        String(localized: "\(count) parts · \(DurationText.clock(length)) · in the script's order", comment: "Before you edit: parts ticked and the video's length")
+    }
+
+    static var nothingSelected: String {
+        String(localized: "beforeYouEdit.nothingSelected", defaultValue: "Nothing selected", comment: "Before you edit: every part unticked")
+    }
+
+    /// "Take 4 · 0:31"
+    static func take(_ take: Take) -> String {
+        String(localized: "Take \(take.number) · \(DurationText.clock(take.duration))", comment: "Before you edit: a take's number and length")
+    }
+
+    /// "3 takes", opening the part's takes.
+    static func takes(_ count: Int) -> String {
+        String(localized: "beforeYouEdit.takes \(count)", defaultValue: "\(count) takes", comment: "Before you edit: how many takes say this part; opens them")
+    }
+
+    static var notRecorded: String {
+        String(localized: "Not recorded", comment: "Before you edit: a part of the script with no take yet")
+    }
+
+    static var record: String {
+        String(localized: "beforeYouEdit.record", defaultValue: "Record", comment: "Before you edit: records a part not recorded yet")
+    }
+
+    static var notInYourVideo: String {
+        String(localized: "Not in your video", comment: "A part or take left out of the video")
+    }
+
+    static var inYourVideo: String {
+        String(localized: "In your video", comment: "The take that plays for its part")
+    }
+
+    /// Why a take stands for its part, only when Cue knows it.
+    static func reason(_ reason: TryReason) -> String {
+        switch reason {
+        case .picked: String(localized: "Your pick", comment: "Before you edit: the creator starred this take")
+        case .readToTheEnd: String(localized: "Reads the whole part", comment: "Before you edit: heard by Voice Following to the part's end")
+        case .newest: String(localized: "beforeYouEdit.newest", defaultValue: "Newest", comment: "Before you edit: the take recorded last")
+        }
+    }
+
+    static var cutLongPauses: String {
+        String(localized: "Cut long pauses", comment: "Before you edit: the switch that cuts long pauses when the editor opens")
+    }
+
+    static var keepsABreath: String {
+        String(localized: "Keeps a natural breath", comment: "Before you edit: under Cut long pauses")
+    }
+
+    /// "Edit video · 3 parts", or "Edit video" with one or none.
+    static func editVideo(_ count: Int) -> String {
+        count > 1
+            ? String(localized: "Edit video · \(count) parts", comment: "The button that puts a video's parts together in the editor")
+            : String(localized: "beforeYouEdit.editVideo", defaultValue: "Edit video", comment: "Before you edit's button with one part or none")
+    }
+
+    /// The part's first words between the interface's quotation marks.
+    static func quoted(_ opening: String) -> String {
+        let locale = Locale.interface
+        return (locale.quotationBeginDelimiter ?? "“") + opening + (locale.quotationEndDelimiter ?? "”")
+    }
 }

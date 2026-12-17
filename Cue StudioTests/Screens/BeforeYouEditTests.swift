@@ -1,0 +1,117 @@
+//
+//  BeforeYouEditTests.swift
+//  Cue StudioTests
+//
+
+import Foundation
+import Testing
+@testable import Cue_Studio
+
+/// Before you edit: a video's parts as rows in the script's order, what is chosen, what is remembered, and what the editor opens with.
+@MainActor
+@Suite("Before you edit")
+struct BeforeYouEditTests {
+    private let script = ContinuationData.script()
+
+    private func take(_ number: Int, from start: String? = nil, until stop: String?) -> Take {
+        ContinuationData.take(number, of: script, from: start, until: stop)
+    }
+
+    /// Part one; part two twice (Take 3 the newer); part three never recorded; the last part.
+    private var takes: [Take] {
+        [
+            take(1, until: "Segunda parte"), take(2, from: "Segunda parte", until: "Terceira parte"),
+            take(3, from: "Segunda parte", until: "Terceira parte"), take(4, from: "Última parte", until: nil),
+        ]
+    }
+
+    private func parts(_ takes: [Take]? = nil) throws -> TakeParts {
+        let takes = takes ?? self.takes
+        return TakeParts(of: try #require(takes.last), among: takes.reversed(), script: script, isOn: true)
+    }
+
+    private func viewModel(
+        _ takes: [Take]? = nil, preferences: FakeEditorPreferencesStore = FakeEditorPreferencesStore(),
+        onChoose: @escaping (Take, PartsSheetRow) -> Void = { _, _ in }
+    ) throws -> BeforeYouEditViewModel {
+        BeforeYouEditViewModel(parts: try parts(takes), script: script, preferences: preferences, onChoose: onChoose)
+    }
+
+    private func numbers(_ opening: PartsOpening?) -> [Int] { opening?.takes.map(\.number) ?? [] }
+
+    @Test func thePartsAreRowsInTheScriptsOrderWithWhatIsMissing() throws {
+        let rows = PartsSheetPlan.rows(of: try parts(), script: script)
+        #expect(rows.map(\.opening) == ["Primeira parte: a ideia.", "Segunda parte: o cenário.", "Terceira parte: a gravação.", "Última parte: a montagem."])
+        #expect(rows.map { $0.takes.map(\.number) } == [[1], [3, 2], [], [4]])
+        #expect(rows[2].kind == .notRecorded(ContinuationData.place("Terceira parte", in: script)))
+        #expect(rows.map(\.startsIncluded) == [true, true, false, true])
+    }
+
+    /// Only the first time a video in parts is put together; never for a take alone.
+    @Test func itIsNeededOnlyBeforeThePartsWereEverPutTogether() throws {
+        #expect(PartsSheetPlan.needsSheet(try parts()))
+        var edited = takes
+        var edit = TakeEdit(sourceDuration: 30, aspect: .portrait)
+        edit.partsSeen = [edited[1].id]
+        edited[0].edit = edit
+        #expect(!PartsSheetPlan.needsSheet(try parts(edited)))
+        #expect(!PartsSheetPlan.needsSheet(try parts([take(1, until: nil)])))
+    }
+
+    @Test func everythingStartsChosenAndEditVideoIsOneTap() throws {
+        let sheet = try viewModel()
+        #expect(sheet.count == 3)
+        #expect(sheet.editTitle == "Edit video · 3 parts")
+        let opening = try #require(sheet.opening)
+        #expect(numbers(opening) == [1, 3, 4])
+        #expect(Set(opening.seen) == Set(takes.map(\.id)))
+        #expect(opening.cutsLongPauses)
+        #expect(sheet.summary.hasPrefix("3 parts · "))
+    }
+
+    @Test func anotherTakeOfAPartIsChosenInPlaceAndBecomesItsPick() throws {
+        var picked: [Int] = []
+        let sheet = try viewModel(onChoose: { take, _ in picked.append(take.number) })
+        let row = sheet.rows[1]
+        #expect(sheet.notes(for: row.takes[0], in: row).contains("In your video"))
+        sheet.choose(row.takes[1], in: row)
+        #expect(numbers(sheet.opening) == [1, 2, 4])
+        #expect(picked == [2])
+        #expect(sheet.notes(for: row.takes[1], in: row).first == "In your video")
+    }
+
+    /// A part unticked stays unticked when the sheet comes back (after Record ›); nothing ticked leaves Edit video off.
+    @Test func aPartLeftOutStaysOutAndNothingTickedCantEdit() throws {
+        let preferences = FakeEditorPreferencesStore()
+        let sheet = try viewModel(preferences: preferences)
+        sheet.toggle(sheet.rows[0])
+        #expect(numbers(sheet.opening) == [3, 4])
+        #expect(sheet.editTitle == "Edit video · 2 parts")
+        let again = try viewModel(preferences: preferences)
+        #expect(numbers(again.opening) == [3, 4])
+        #expect(!again.isIncluded(again.rows[0]))
+        again.toggle(again.rows[1])
+        #expect(again.editTitle == "Edit video")
+        again.toggle(again.rows[3])
+        #expect(again.opening == nil && !again.canEdit)
+        #expect(again.summary == "Nothing selected")
+        // A part not recorded can't be ticked.
+        again.toggle(again.rows[2])
+        #expect(again.count == 0)
+    }
+
+    @Test func cutLongPausesIsRememberedAndOffWhereARoomWasTooNoisy() throws {
+        let preferences = FakeEditorPreferencesStore()
+        let sheet = try viewModel(preferences: preferences)
+        sheet.cutsLongPauses = false
+        #expect(!preferences.cutsLongPauses)
+        #expect(try viewModel(preferences: preferences).opening?.cutsLongPauses == false)
+        var noisy = takes
+        var edit = TakeEdit(sourceDuration: 30, aspect: .portrait)
+        edit.pauseHearings = [RecordingPauseHearing(sourceID: nil, hearing: .tooMuchBackgroundSound)]
+        noisy[3].edit = edit
+        let loud = try viewModel(noisy, preferences: FakeEditorPreferencesStore())
+        #expect(loud.pausesUnreliable && !loud.cutsLongPauses)
+        #expect(loud.opening?.cutsLongPauses == false)
+    }
+}

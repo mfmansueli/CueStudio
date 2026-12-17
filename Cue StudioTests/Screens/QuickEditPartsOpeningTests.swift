@@ -37,7 +37,7 @@ struct QuickEditPartsOpeningTests {
 
     /// Three parts of 40 s (the editor opened on the first), and a take of the second part left out.
     private func makeScenario(
-        opening: (_ parts: [Take], _ leftOut: Take) -> PartsOpening?, drafts: FakeDraftStore = FakeDraftStore(),
+        opening: (_ parts: [Take], _ leftOut: Take) -> PartsOpening?, home: Int = 0, drafts: FakeDraftStore = FakeDraftStore(),
         prepare: (_ editor: FakeTakeEditor, _ others: [URL], _ home: URL) -> Void = { _, _, _ in }
     ) async throws -> Scenario {
         let script = TestData.script(text: "One. Two. Three.")
@@ -49,12 +49,12 @@ struct QuickEditPartsOpeningTests {
         library.load()
         let editor = FakeTakeEditor()
         editor.duration = 40
-        let files = parts.dropFirst().map { takes.videoURL(for: $0) }
+        let files = parts.enumerated().filter { $0.offset != home }.map { takes.videoURL(for: $0.element) }
         for file in files { try Data("video".utf8).write(to: file) }
-        prepare(editor, files, takes.videoURL(for: parts[0]))
+        prepare(editor, files, takes.videoURL(for: parts[home]))
         let toast = ToastService()
         let viewModel = QuickEditViewModel(
-            take: try #require(takes.takes.first { $0.id == parts[0].id }), takes: takes, library: library, editing: editor,
+            take: try #require(takes.takes.first { $0.id == parts[home].id }), takes: takes, library: library, editing: editor,
             drafts: drafts, toast: toast, player: FakeEditPlayback(),
             mediaImporter: FakeMediaImporter(), recorder: FakeVoiceRecorder(), styles: FakeTextStyleStore(),
             parts: opening(parts, leftOut)
@@ -111,6 +111,13 @@ struct QuickEditPartsOpeningTests {
             EditMediaFiles.remove(reopened.edit.mediaFileNames)
         }
         #expect(reopened.edit.timeline.segments.count == 3)
+    }
+
+    /// Opened on a take that isn't the first part: it plays in its own place.
+    @Test func theTakeTheEditIsKeptOnPlaysInItsPlace() async throws {
+        let scenario = try await makeScenario(opening: { parts, _ in PartsOpening(takes: parts, seen: [], cutsLongPauses: false) }, home: 1)
+        defer { scenario.cleanUp() }
+        #expect(scenario.order == scenario.parts.map(\.id))
     }
 
     @Test func aPartWhoseFileIsGoneIsSaidAndTheOthersAreIn() async throws {
