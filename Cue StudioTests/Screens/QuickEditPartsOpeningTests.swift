@@ -12,6 +12,7 @@ import Testing
 @MainActor
 @Suite("Quick edit: a video in parts opened")
 struct QuickEditPartsOpeningTests {
+    @MainActor
     private struct Scenario {
         let viewModel: QuickEditViewModel
         let editor: FakeTakeEditor
