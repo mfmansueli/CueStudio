@@ -82,6 +82,25 @@ amarelo), o aviso de Pouca Energia e a dica da barra de ferramentas vestem a mes
   violeta e dourada girando devagar, uma volta a cada 4 s (`DockSendArrow`, `UltraSendRim`); o violeta se espalha do meio e volta para ele (nunca uma
   mistura das duas cores, que passava pelo cinza). O ↻ de "Another idea" gira uma vez a cada toque; no fim das ideias, com mais a caminho, vira espera
   (`DockAnotherIdeaButton`). Reduzir Movimento: só aparecem e somem.
+- **Convites do dock** (dono, 17/12/2026: muitos criadores não percebiam que o campo aceita texto nem tocavam nos botões de cima):
+  - **Barrinha** (`DockIdleCaret`): com o campo em repouso, sem foco, sem ditado e sem texto digitado, uma barrinha de 2 × 20 pt (cresce com a
+    letra) no amarelo do cursor do campo (`Palette.acc`, o `tint` dele) pisca no começo da ideia sugerida (ou antes de "Say it or type your
+    idea…"): meio segundo acesa, meio apagada, com um fade curto (`CueMotion.Duration.caretBlink`, `caretFade`). Tocando, o cursor de verdade
+    assume no mesmo ponto; escrevendo, ditando ou com palavras no campo ela some. Reduzir Movimento: acesa, sem piscar. Escondida do VoiceOver (a
+    dica do campo já diz o que fazer).
+  - **Onda** (`DockWaveLight`, `DockWaveService`, regra pura em `DockWaveSchedule`): uma onda passa pelos botões da linha 1 da esquerda para a
+    direita (Format, a rede, ✦ Voz, o chip de quem escreve onde existe, a lâmpada): cada um cresce 6% e acende (luz dentro, atrás das palavras,
+    10%; borda 75%; halo de dois contornos sem desfoque 35%), 0,6 s por botão com pico em 38%, 0,11 s até o próximo (cerca de 1 s ao todo),
+    lilás nos chips (`Palette.Scripts.waveFill`, `waveRim`, `waveHalo`) e amarelo na lâmpada (`waveBulb*`). Força **Média** (dono,
+    17/12/2026); as três do quadro (Sutil 3%/45%/5%/sem halo, Média, Forte 10%/100%/16%/60%) ficam em `DockWaveStrength`, trocadas em
+    `current`. Enquanto passa, a linha deixa o halo sair um pouco dela (`clipShape` 8 pt maior). **Quando:** a cada chegada à tela Scripts
+    (abrir, voltar de outra aba, fechar uma folha, capa ou página por cima, voltar do segundo plano), uma vez por chegada, 2,5 s depois que a
+    tela fica parada (`DockWaveHost`). **Nunca** escrevendo, rolando a lista, ditando, com a linha 1 recolhida, uma ideia voando, um aviso
+    (toast, aviso do ditado), uma dica flutuando sobre o dock (viagem, My Cue Voice), VoiceOver ou Reduzir Movimento; ficar ocupado recomeça a
+    contagem. **Para de vez** quando o criador já usou dois botões diferentes da linha (`DefaultsKey.dockWaveButtonsUsed`). Os botões
+    respondem normalmente durante a onda. Contraste no pico medido em `PaletteContrastTests+Scripts` (palavras dos chips 4,5:1, lâmpada 3:1).
+  - Testes de UI não veem nem a onda nem a barrinha piscando (fotos da App Store inclusive), só com `-uiTestDockWave`; `-uiTestDockMotionLog`
+    conta `wave`, `waving` e `caret` em `dock.motionLog` (`DockWaveUITests`).
 - **Linha 2:** o campo (2 linhas em repouso, até 5 editando, 2.000 caracteres: §25; a ideia sugerida enquanto vazio), ↻, microfone e a seta amarela
   (**Write it** sem Apple Intelligence ou com a Script Language num idioma que o modelo não escreve, com a nota do motivo: §8). Uma sugestão nova (↻, ou a seguinte depois de enviar) chega palavra por palavra saindo da luz violeta
   (`WordsFromLight`, 50 ms entre palavras; a que já estava quando Scripts abre só aparece); o ↻ é `arrow.triangle.2.circlepath` e gira a cada toque.

@@ -26,6 +26,8 @@ nonisolated enum DefaultsKey {
     static let dockWriter = "dockWriter"
     /// The dock's idea, its brief and the card's choices (`DockDraft`), as the creator left them.
     static let dockDraft = "dockDraft"
+    /// The buttons of the dock's first row the creator has used (`[String]` of `DockWaveSchedule.Button`): with two, the wave stops for good.
+    static let dockWaveButtonsUsed = "dockWaveButtonsUsed"
     /// The card's suggested ideas written by the model and not yet shown, and the titles of the ones that were (`IdeaSuggestionService`).
     static let ideaSuggestions = "ideaSuggestions"
     /// The concrete subjects of each topic's ideas, a week at a time (`IdeaIngredientStore`).

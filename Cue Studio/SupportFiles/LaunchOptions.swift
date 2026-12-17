@@ -93,6 +93,8 @@ import Foundation
 /// - `-uiTestPreviewFrame <white|black>`: the editor's preview shows a plain white or black frame under what's laid on the video (the
 ///   Simulator can't play it), to measure the safe zone guide over a light and a dark video (`PreviewStandInFrame`).
 /// - `-uiTestDockMotionLog`: the Scripts dock counts its lights (the writer's, the network's, the send arrow's) in `dock.motionLog`.
+/// - `-uiTestDockWave`: the Scripts dock's invitations move as on a creator's iPhone: the wave through its first row on each arrival and
+///   the field's resting caret blinking (`DockWaveService`). UI tests have neither otherwise, so no test or App Store picture catches them.
 /// - `-uiTestShareQueue`: a "Share to universe" queue left for the sample take (the Continue posting card).
 /// - `-uiTestSendOffAt <seconds>`: the send-off (8.2) stands still at that second of its timeline.
 /// - `-uiTestProAt <seconds>`: the Pro opening stands still at that second of its timeline (to take its pictures).
@@ -207,6 +209,8 @@ struct LaunchOptions {
     var previewStandInFrame: PreviewStandInFrame?
     /// UI tests: the Scripts dock counts its lights (`-uiTestDockMotionLog`).
     var logsDockMotion = false
+    /// The dock's wave plays and its caret blinks; UI tests turn them off unless `-uiTestDockWave`.
+    var movesDockInvitations = true
     /// UI tests: the welcome's opening is frozen at this second (`-uiTestWelcomeAt`).
     var welcomeFrozenTime: Double?
     /// UI tests: the Pro opening is frozen at this second (`-uiTestProAt`).
@@ -469,6 +473,7 @@ struct LaunchOptions {
                 options.previewStandInFrame = PreviewStandInFrame(rawValue: arguments[flag + 1])
             }
             options.logsDockMotion = arguments.contains("-uiTestDockMotionLog")
+            options.movesDockInvitations = arguments.contains("-uiTestDockWave")
             // A "Share to universe" queue the creator left: TikTok then Reels for the sample take (`-uiTestShareQueue`).
             let habits3 = takes.first { $0.scriptID == SampleScripts.morningHabits.id && $0.number == 3 }
             if arguments.contains("-uiTestShareQueue"), let take = habits3 {

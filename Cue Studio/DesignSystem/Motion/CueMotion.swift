@@ -40,6 +40,12 @@ nonisolated enum CueMotion {
         /// The reading line breathing.
         static let horizonBreath = 2.4
         static let shineSweep = 0.8
+        /// One button of the Scripts dock's wave growing, lighting and settling (`DockWaveLight`), and the beat to the next one.
+        static let dockWaveStep = 0.6
+        static let dockWaveStagger = 0.11
+        /// The dock's resting caret: one blink, on then off (`DockIdleCaret`), and its fade each way.
+        static let caretBlink = 1.06
+        static let caretFade = 0.1
     }
 
     // MARK: - Springs
@@ -100,6 +106,11 @@ nonisolated enum CueMotion {
     static func overshoot(duration: Double) -> Animation {
         .timingCurve(0.3, 1.3, 0.5, 1, duration: duration)
     }
+
+    /// Where in its step a button of the dock's wave is at its biggest and brightest (38%), and the curves up to it and back down.
+    static let dockWavePeak = 0.38
+    static let dockWaveRise = UnitCurve.bezier(startControlPoint: UnitPoint(x: 0.2, y: 0.7), endControlPoint: UnitPoint(x: 0.3, y: 1))
+    static let dockWaveFall = UnitCurve.bezier(startControlPoint: UnitPoint(x: 0.45, y: 0), endControlPoint: UnitPoint(x: 0.3, y: 1))
 
     /// The countdown's numbers (`cubic-bezier(.2,.9,.25,1)`).
     static func number(duration: Double) -> Animation {
