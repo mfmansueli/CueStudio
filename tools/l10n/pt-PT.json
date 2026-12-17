@@ -4236,6 +4236,14 @@
         "pt": "As novas legendas da sua voz substituem as linhas que você corrigiu ou escreveu.",
         "pt-PT": "As novas legendas da sua voz substituem as linhas que corrigiu ou escreveu."
       },
+      "New part added at the end": {
+        "pt": "Parte nova entrou no fim",
+        "pt-PT": "Parte nova adicionada no fim"
+      },
+      "New part added, in the script's order": {
+        "pt": "Parte nova entrou na ordem do roteiro",
+        "pt-PT": "Parte nova adicionada pela ordem do guião"
+      },
       "New phone? Change these settings before anything else.": {
         "pt": "Celular novo? Mude estes ajustes antes de tudo.",
         "pt-PT": "Telemóvel novo? Muda estas definições antes de tudo."

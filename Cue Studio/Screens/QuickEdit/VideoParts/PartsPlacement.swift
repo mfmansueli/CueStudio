@@ -11,9 +11,14 @@ nonisolated enum PartsPlacement {
     /// The clip a new part goes before. `positions`: each clip's part in the script (nil for a clip that is no part: a photo, a video
     /// from Photos), in the edit's order; `position`: the new part's.
     static func index(for position: Int, among positions: [Int?]) -> Int {
-        let parts = positions.compactMap { $0 }
-        guard zip(parts, parts.dropFirst()).allSatisfy({ $0 <= $1 }) else { return Int.max }
+        guard isInScriptOrder(positions) else { return Int.max }
         return positions.firstIndex { ($0 ?? -1) > position } ?? Int.max
+    }
+
+    /// The clips that are parts play in the script's order (clips cut from one part follow each other).
+    static func isInScriptOrder(_ positions: [Int?]) -> Bool {
+        let parts = positions.compactMap { $0 }
+        return zip(parts, parts.dropFirst()).allSatisfy { $0 <= $1 }
     }
 
     /// The parts of `video` that are new to an edit: none of their takes plays in it, and none was ever offered (a part the creator

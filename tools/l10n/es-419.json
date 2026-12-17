@@ -1761,6 +1761,14 @@
         "es": "Nuevo kit con este vídeo",
         "es-419": "Nuevo kit con este video"
       },
+      "New part added at the end": {
+        "es": "Parte nueva añadida al final",
+        "es-419": "Parte nueva agregada al final"
+      },
+      "New part added, in the script's order": {
+        "es": "Parte nueva añadida en el orden del guion",
+        "es-419": "Parte nueva agregada en el orden del guion"
+      },
       "New phone? Change these settings before anything else.": {
         "es": "¿Teléfono nuevo? Cambia estos ajustes antes que nada.",
         "es-419": "¿Teléfono nuevo? Cambia estas configuraciones antes que nada."

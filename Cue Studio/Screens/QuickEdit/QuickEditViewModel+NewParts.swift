@@ -21,6 +21,7 @@ extension QuickEditViewModel {
             let takeID = if let source = segment.sourceID { edit.sources.first { $0.id == source }?.takeID } else { take.id }
             return partPosition(of: takeID, in: video)
         }
+        let inOrder = PartsPlacement.isInScriptOrder(positions)
         let placed = brought.clips.map { clip in
             var clip = clip
             if let position = new.first(where: { $0.take.id == clip.source.takeID })?.position {
@@ -32,9 +33,12 @@ extension QuickEditViewModel {
             edit.insertClips(placed)
             edit.partsSeen = Array(Set(seen + new.map(\.take.id))).sorted { $0.uuidString < $1.uuidString }
         }
-        if !brought.failures.isEmpty { toast.show(PartsWords.notFound(brought.failures.count), kind: .problem) }
+        if !brought.failures.isEmpty {
+            toast.show(PartsWords.notFound(brought.failures.count), kind: .problem)
+        } else {
+            clips.sayUndoable(inOrder ? PartsWords.newPartInOrder : PartsWords.newPartAtTheEnd)
+        }
     }
-
     private func partPosition(of takeID: UUID?, in video: TakeParts) -> Int? {
         guard let takeID else { return nil }
         return video.parts.firstIndex { $0.take.id == takeID || $0.tries.contains { $0.id == takeID } }

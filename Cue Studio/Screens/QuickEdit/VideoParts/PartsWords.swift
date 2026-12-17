@@ -38,6 +38,16 @@ enum PartsWords {
         String(localized: "Couldn't clean up this time. Your video is as recorded.", comment: "Quick edit: Cut long pauses failed")
     }
 
+    /// A part recorded after the video was put together went in at its place.
+    static var newPartInOrder: String {
+        String(localized: "New part added, in the script's order", comment: "Quick edit: a part recorded later went in where the script has it; with Undo")
+    }
+
+    /// The same, once the creator had reordered the clips.
+    static var newPartAtTheEnd: String {
+        String(localized: "New part added at the end", comment: "Quick edit: a part recorded later went in after the last clip; with Undo")
+    }
+
     // MARK: - Before you edit
 
     static var beforeYouEdit: String {

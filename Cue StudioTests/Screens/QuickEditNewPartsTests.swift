@@ -66,6 +66,7 @@ struct QuickEditNewPartsTests {
         let opened = try await reopened()
         defer { opened.files.forEach { try? FileManager.default.removeItem(at: $0) } }
         #expect(order(opened.viewModel) == [1, 2, 3, 4])
+        #expect(opened.viewModel.toast.message == "New part added, in the script's order")
         #expect(opened.viewModel.canUndo)
         opened.viewModel.undo()
         #expect(order(opened.viewModel) == [1, 2, 4])
