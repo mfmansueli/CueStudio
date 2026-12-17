@@ -31,8 +31,9 @@ struct RecorderAbuseDeviceTests {
             let asked = try await camera.startRecording()
             if held > 0 { try await Task.sleep(for: .seconds(held)) }
             let stopping = Date()
-            let clip = await camera.stopRecording()
+            let (clip, hung) = await Self.stop(camera)
             stops.append(Date().timeIntervalSince(stopping))
+            if hung { wrong.append("take \(round + 1) (\(held) s): Stop didn't end the take in 15 s (the camera closed to end it)") }
             if camera.isRecording { wrong.append("take \(round + 1) (\(held) s): still recording after Stop") }
             guard let clip else {
                 // A take stopped before its first frame may have nothing to keep; one held a third of a second or more must.
@@ -67,7 +68,9 @@ struct RecorderAbuseDeviceTests {
             async let second = camera.stopRecording()
             let clips = await [first, second].compactMap { $0 }
             for clip in clips { try? FileManager.default.removeItem(at: clip.url) }
-            if clips.count != 1 { wrong.append("round \(round + 1): \(clips.count) clips from one take") }
+            // Both calls get the take's one file (`RecordingDelegate`); the recorder files it once (`PrompterViewModel.stopRecording`).
+            let files = Set(clips.map(\.url))
+            if files.count != 1 { wrong.append("round \(round + 1): \(files.count) files from one take") }
             if camera.isRecording { wrong.append("round \(round + 1): still recording") }
         }
         await camera.stop()
@@ -101,6 +104,30 @@ struct RecorderAbuseDeviceTests {
     }
 
     // MARK: - Private
+
+    /// The take's end.
+    @MainActor
+    private final class Ending {
+        var clip: RecordedClip?
+        var done = false
+    }
+
+    /// Stop, bounded: a Stop that hasn't ended the take in 15 s is a hang. The camera then closes, which stops the movie output and
+    /// lets that Stop return, so the suite goes on and the take's file is deleted instead of left for `TakeRecovery`.
+    private static func stop(_ camera: CameraManager) async -> (clip: RecordedClip?, hung: Bool) {
+        let ending = Ending()
+        let task = Task { @MainActor in
+            ending.clip = await camera.stopRecording()
+            ending.done = true
+        }
+        let deadline = ContinuousClock.now + .seconds(15)
+        while !ending.done, ContinuousClock.now < deadline { try? await Task.sleep(for: .milliseconds(20)) }
+        guard !ending.done else { return (ending.clip, false) }
+        await camera.stop()
+        await task.value
+        await camera.start(with: CameraSettings())
+        return (ending.clip, true)
+    }
 
     /// The camera running, as the recorder opens it.
     private func runningCamera() async throws -> CameraManager {

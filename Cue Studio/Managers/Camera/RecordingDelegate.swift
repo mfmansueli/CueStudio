@@ -29,6 +29,17 @@ nonisolated final class RecordingDelegate: NSObject, AVCaptureFileOutputRecordin
         self.frameRate = frameRate
     }
 
+    func fileOutput(_ output: AVCaptureFileOutput, didStartRecordingTo fileURL: URL, from connections: [AVCaptureConnection]) {
+        recordingStarted { output.stopRecording() }
+    }
+
+    /// The recording began: a Stop that came before it (tapped the instant the take started, or the creator leaving while the camera
+    /// started it) found the movie output not recording yet, so nothing told the output to stop; `stop` does it now. Without it the take
+    /// ran on and that Stop waited for a file that never ended (a 303 s take from a Stop right after Record, iPhone 15 Pro, 17/12/2026).
+    func recordingStarted(stop: () -> Void) {
+        if state.withLock({ $0.stopRequested }) { stop() }
+    }
+
     func fileOutput(
         _ output: AVCaptureFileOutput,
         didFinishRecordingTo outputFileURL: URL,

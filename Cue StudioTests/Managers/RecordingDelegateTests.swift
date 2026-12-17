@@ -113,6 +113,20 @@ struct RecordingDelegateTests {
         #expect(end?.reason == .storageFull)
     }
 
+    /// Stop asked before the movie output really began (it starts a moment after it's told to): the start stops it, else the take runs
+    /// on and Stop waits forever. A take that starts with no Stop asked keeps recording.
+    @Test func aStopBeforeTheRecordingBeganStopsItWhenItBegins() {
+        let early = RecordingDelegate()
+        early.markStopRequested()
+        var stops = 0
+        early.recordingStarted { stops += 1 }
+        #expect(stops == 1)
+
+        let running = RecordingDelegate()
+        running.recordingStarted { stops += 1 }
+        #expect(stops == 1)
+    }
+
     @Test func aTakeTheCreatorStoppedNeverCallsTheHandler() async {
         let heard = Heard()
         let delegate = makeDelegate(heard: heard)

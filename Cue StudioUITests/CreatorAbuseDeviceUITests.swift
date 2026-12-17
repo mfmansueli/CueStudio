@@ -82,12 +82,10 @@ final class CreatorAbuseDeviceUITests: XCTestCase {
         }
         say("30 takes in \(Int(Date().timeIntervalSince(started))) s · counts \(numbers.first ?? 0)…\(numbers.last ?? 0) · distinct \(Set(numbers).count)")
         XCTAssertEqual(numbers, Array(1...30), "The video's take count didn't go up one take at a time: \(numbers)")
-        shot(app, "thirty takes pick your best")
-        // Pick your best take › Use it: its review.
+        // Pick your best take comes once, at the video's second take; after Record again the next takes open their review.
         let use = app.buttons["pick.use"]
-        XCTAssertTrue(use.exists(within: 5), "No Use … in Pick your best take after 30 takes")
-        use.tap()
-        XCTAssertTrue(app.buttons["review.deleteButton"].exists(within: 10), "Use … didn't open the take's review")
+        if use.exists { use.tap() }
+        XCTAssertTrue(app.buttons["review.deleteButton"].exists(within: 10), "No review after 30 takes")
         shot(app, "thirty takes review")
 
         // Delete, Undo: the same take is back.
@@ -133,6 +131,7 @@ final class CreatorAbuseDeviceUITests: XCTestCase {
         let shutter = app.buttons["prompter.recordButton"]
         shutter.tap()
         XCTAssertTrue(app.element("prompter.recordingBadge").exists(within: 15), "The take didn't start")
+        holdText(app)
         sleep(3)
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(2)
@@ -151,10 +150,7 @@ final class CreatorAbuseDeviceUITests: XCTestCase {
         let badge = app.element("prompter.recordingBadge")
         let state = review.exists ? "review" : badge.exists ? "still recording" : shutter.exists ? "recorder idle" : "elsewhere"
         say("back after leaving mid-take: \(state) · \(review.exists ? app.element("review.takeLabel").label : "")")
-        if badge.exists {
-            shutter.tap()
-            if app.buttons["prompter.stopAnywayButton"].exists(within: 2) { app.buttons["prompter.stopAnywayButton"].tap() }
-        }
+        stopTake(app)
         if !review.exists(within: 20) {
             // No review: the take should still be in Takes.
             if app.buttons["prompter.closeButton"].exists(within: 5) { app.buttons["prompter.closeButton"].tap() }
@@ -171,6 +167,7 @@ final class CreatorAbuseDeviceUITests: XCTestCase {
         retake(app)
         shutter.tap()
         XCTAssertTrue(badge.exists(within: 15), "The camera didn't record again after Cue came back")
+        holdText(app)
         sleep(2)
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let top = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.005))
@@ -182,10 +179,7 @@ final class CreatorAbuseDeviceUITests: XCTestCase {
         app.activate()
         say("after Notification Center mid-take: recording \(badge.exists) · review \(review.exists)")
         shot(app, "after notification center mid-take")
-        if badge.exists {
-            shutter.tap()
-            if app.buttons["prompter.stopAnywayButton"].exists(within: 2) { app.buttons["prompter.stopAnywayButton"].tap() }
-        }
+        stopTake(app)
         XCTAssertTrue(review.exists(within: 20), "No review for the take after Notification Center")
     }
 
@@ -198,9 +192,7 @@ final class CreatorAbuseDeviceUITests: XCTestCase {
         shutter.tap()
         let badge = app.element("prompter.recordingBadge")
         XCTAssertTrue(badge.exists(within: 15), "The take didn't start")
-        // The text held still (Pause): "Stop when script ends" (on by default) would end the take with the script.
-        let pause = app.buttons["prompter.playButton"]
-        if pause.waitForHittable(timeout: 3), pause.label == "Pause" { pause.tap() }
+        holdText(app)
         let started = Date()
         while Date().timeIntervalSince(started) < 180 {
             sleep(15)
@@ -209,8 +201,7 @@ final class CreatorAbuseDeviceUITests: XCTestCase {
         }
         shot(app, "three minutes recording")
         let stopping = Date()
-        shutter.tap()
-        if app.buttons["prompter.stopAnywayButton"].exists(within: 2) { app.buttons["prompter.stopAnywayButton"].tap() }
+        stopTake(app)
         let review = app.buttons["review.backButton"]
         XCTAssertTrue(review.exists(within: 60), "No review after a three-minute take")
         say("three-minute take: review \(String(format: "%.1f", Date().timeIntervalSince(stopping))) s after Stop")
@@ -422,6 +413,30 @@ final class CreatorAbuseDeviceUITests: XCTestCase {
     private func pickScrollMode(_ app: XCUIApplication, _ mode: String) {
         let button = app.descendants(matching: .any)["prompter.scrollMode"].firstMatch.buttons[mode]
         if button.waitForHittable(timeout: 3), !button.isSelected { button.tap() }
+        if !button.isSelected { say("\(mode) didn't stay picked") }
+    }
+
+    /// Holds the text still (Pause) once a take records: "Stop when script ends" (on by default) would end a take held longer than the
+    /// sample script's 20 s, and a Stop tapped then races the end.
+    private func holdText(_ app: XCUIApplication) {
+        let area = app.element("prompter.showControlsArea")
+        if area.exists(within: 5) { area.tap() }
+        let play = app.buttons["prompter.playButton"]
+        guard play.waitForHittable(timeout: 5) else {
+            say("Pause out of reach mid-take")
+            return
+        }
+        play.waitUntilStill()
+        if play.label == "Pause" { play.tap() }
+        say("text held: the button says \(play.label)")
+    }
+
+    /// Stop on a take that records, and "Stop anyway" when the network asks.
+    private func stopTake(_ app: XCUIApplication) {
+        let shutter = app.buttons["prompter.recordButton"]
+        if app.element("prompter.recordingBadge").exists, shutter.waitForHittable(timeout: 5) { shutter.tap() }
+        let anyway = app.buttons["prompter.stopAnywayButton"]
+        if anyway.waitForHittable(timeout: 2) { anyway.tap() }
     }
 
     /// What a take's Stop opens: its review (the video's first take), "Pick your best take" (two or more and no ★), or nothing.
@@ -483,7 +498,8 @@ final class CreatorAbuseDeviceUITests: XCTestCase {
     /// How many takes the video has: "To pick · 3 takes" on Pick your best take, "Take 3 of 3" (or "Take 1") on a review.
     private func takesInVideo(_ app: XCUIApplication) -> Int? {
         if app.element("pick.sheet").exists {
-            let subtitle = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'takes'")).firstMatch
+            // The title's subtitle, "TO PICK · 3 TAKES" (BestTakeProposal.subtitle); the reasons may say "takes" too.
+            let subtitle = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "^.+ · [0-9]+ TAKES$")).firstMatch
             guard subtitle.exists, let match = subtitle.label.firstMatch(of: /(\d+)/) else { return nil }
             return Int(match.1)
         }
