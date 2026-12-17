@@ -5,14 +5,16 @@
 
 import SwiftUI
 
-/// A video in the Takes grid (6.2): its best take as a poster with the stage on top ("● READY"), a ring in the stage's colour, the title at
-/// the bottom and under it the platform and length ("● TIKTOK · 1:02"). Under the poster it says what it holds, never both words: a quiet stack
-/// of two cards peeks above a video with several whole takes ("3 takes"), a thin strip of its parts runs under a video recorded in parts
-/// ("3 parts · 1 to record", `TakePartsStrip`). Every card keeps the same height, stack or not. The first video carries its first star over
-/// the title when Takes lights it (`TakeFirstStarPill`, D4).
+/// A video in the Takes grid (6.2): its best take as a poster with the step it waits for on top ("● POST ›", `TakeStageTag`), a ring in
+/// the stage's colour, the title at the bottom and under it the platform and length ("● TIKTOK · 1:02"). Under the poster it says what it
+/// holds, never both words: a quiet stack of two cards peeks above a video with several whole takes ("3 takes"), a thin strip of its parts
+/// runs under a video recorded in parts ("3 parts · 1 to record", `TakePartsStrip`). Every card keeps the same height, stack or not. The
+/// first video carries its first star over the title when Takes lights it (`TakeFirstStarPill`, D4).
 struct TakeVideoCard: View {
     let video: TakeVideo
     var showsFirstStar = false
+    /// Takes lays the tag's button over the card (`TakeStageTag`), outside the card's own button; the lifted card of the menu draws it here.
+    var drawsStageTag = true
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -89,12 +91,15 @@ struct TakeVideoCard: View {
         .allowsHitTesting(false)
     }
 
+    @ViewBuilder
     private var topRow: some View {
-        HStack(spacing: 6) {
-            TakeStageBadge(stage: video.stage)
-            Spacer(minLength: 0)
+        if drawsStageTag {
+            HStack(spacing: 6) {
+                TakeStageTag(video: video)
+                Spacer(minLength: 0)
+            }
+            .padding(8)
         }
-        .padding(8)
     }
 
     private var bottom: some View {
@@ -125,7 +130,7 @@ struct TakeVideoCard: View {
     }
 
     private var accessibilityText: String {
-        var parts = [video.title, video.stage.sentence, hudText, video.contentsLabel]
+        var parts = [video.title, video.stage.sentence, hudText, video.takesLabel ?? video.contentsLabel]
         if showsFirstStar { parts.append(String(localized: "First star")) }
         return parts.joined(separator: ", ")
     }

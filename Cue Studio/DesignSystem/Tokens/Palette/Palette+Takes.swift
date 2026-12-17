@@ -28,6 +28,10 @@ extension Palette {
         /// The dark glass pill over a poster (a stage).
         static let posterPill = Color(hex: 0x0E101C, opacity: 0.7)
 
+        /// Behind the stage's tag on a poster ("PICK A TAKE ›"): darker than `posterPill`, so the green of READY reads 4.5:1 on its tag over
+        /// the brightest frame (`PaletteContrastTests`; on `posterPill` it was 3.3:1 over white).
+        static let stageTag = Color(hex: 0x0E101C, opacity: 0.86)
+
         /// The two cards peeking above a video with several whole takes, the nearer lighter (decorative: "3 takes" says it in words).
         static let stackNear = Color(hex: 0x666B8F)
         static let stackFar = Color(hex: 0x454966)

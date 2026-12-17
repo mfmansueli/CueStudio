@@ -165,6 +165,12 @@ struct TakesView: View {
         }
     }
 
+    /// The tag's step, straight there: Pick best, the edit, Share; a video in parts not put together opens on its review, whose "Edit video"
+    /// puts them together.
+    private func step(_ video: TakeVideo) {
+        viewModel.open(video, then: video.isApart ? nil : Self.action(for: video.stage))
+    }
+
     /// The step a video is waiting at: picking its best take, finishing the edit, or sharing it.
     private static func action(for stage: TakeStage) -> ReviewLaunchAction {
         switch stage {
@@ -228,11 +234,15 @@ struct TakesView: View {
                     LazyVGrid(columns: columns, spacing: 14) {
                         ForEach(section.videos) { video in
                             Button { viewModel.open(video) } label: {
-                                TakeVideoCard(video: video, showsFirstStar: video.id == viewModel.firstStarVideoID)
+                                TakeVideoCard(video: video, showsFirstStar: video.id == viewModel.firstStarVideoID, drawsStageTag: false)
                             }
                                 .buttonStyle(.plain)
                                 .contextMenu { actions(for: video) } preview: { peek(video) }
                                 .accessibilityIdentifier("takes.video.\(video.id)")
+                                // The step it waits for, a button of its own over the card (its pill 8 pt in from the poster's corner).
+                                .overlay(alignment: .topLeading) {
+                                    TakeStageTag(video: video) { step(video) }.padding(.top, 8).padding(.leading, 8)
+                                }
                         }
                     }
                     .padding(.horizontal, Metrics.gutter)
@@ -268,13 +278,13 @@ struct TakesView: View {
             ForEach(viewModel.sections) { section in
                 Section {
                     ForEach(Array(section.videos.enumerated()), id: \.element.id) { index, video in
-                        Button { viewModel.open(video) } label: {
-                            TakeVideoRow(
-                                video: video, whenLabel: video.latest.map(viewModel.whenLabel(for:)) ?? "",
-                                showsFirstStar: video.id == viewModel.firstStarVideoID
-                            )
-                        }
-                        .buttonStyle(.plain)
+                        // Not a Button: the tag in its chips is one (`TakeStageTag`), and the rest of the row opens the video.
+                        TakeVideoRow(
+                            video: video, whenLabel: video.latest.map(viewModel.whenLabel(for:)) ?? "",
+                            showsFirstStar: video.id == viewModel.firstStarVideoID, onStep: { step(video) }
+                        )
+                        .onTapGesture { viewModel.open(video) }
+                        .accessibilityAction { viewModel.open(video) }
                         .listRowInsets(EdgeInsets())
                         .cardRowSurface(Palette.surface, position: CardRowPosition(index: index, count: section.videos.count))
                         .contextMenu { actions(for: video) } preview: { peek(video) }

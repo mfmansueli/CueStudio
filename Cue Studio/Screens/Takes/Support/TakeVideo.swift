@@ -63,6 +63,18 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
 
     var isEdited: Bool { takes.contains(where: \.isEdited) }
 
+    /// The step the card's tag leads to, in the stage's words: "Pick a take", "Put together" (a video in parts not put together yet),
+    /// "Edit", "Post"; "Shared" leads nowhere (`isDone`).
+    var nextStep: String {
+        switch stage {
+        case .pick: String(localized: "Pick a take")
+        case .edit where isApart: String(localized: "Put together")
+        case .edit: String(localized: "Edit")
+        case .ready: String(localized: "Post")
+        case .shared: String(localized: "Shared")
+        }
+    }
+
     /// The pieces of the strip: `parts` in order with each stretch still to record where it goes (`TakeParts.Missing.position`), as long as
     /// the parts are on average.
     static func segments(of parts: [Take], missingAt positions: [Int]) -> [Segment] {
