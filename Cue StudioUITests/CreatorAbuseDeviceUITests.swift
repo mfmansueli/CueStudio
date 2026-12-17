@@ -94,8 +94,10 @@ final class CreatorAbuseDeviceUITests: XCTestCase {
         let delete = app.buttons["review.deleteButton"]
         XCTAssertTrue(delete.exists(within: 5))
         delete.tap()
-        let undo = app.buttons["toast.action"]
-        XCTAssertTrue(undo.exists(within: 3), "Deleting a take showed no Undo")
+        // The review's toast host and the app's under it both list the Undo: the one in reach is the review's.
+        let undos = app.buttons.matching(identifier: "toast.action")
+        XCTAssertTrue(undos.firstMatch.exists(within: 3), "Deleting a take showed no Undo")
+        let undo = undos.allElementsBoundByIndex.first { $0.isHittable } ?? undos.firstMatch
         undo.tap()
         XCTAssertTrue(label.matches(NSPredicate(format: "label == %@", before), within: 5), "Undo didn't bring the take back: \(label.label)")
 
@@ -188,11 +190,27 @@ final class CreatorAbuseDeviceUITests: XCTestCase {
         executionTimeAllowance = 600
         let app = launchRecorder()
         pickScrollMode(app, "Voice")
+        // A long take as a creator sets one up: "Stop when script ends" off in Camera settings, or the take ends with the 20 s script.
+        let settings = app.buttons["prompter.cameraSettingsButton"]
+        XCTAssertTrue(settings.waitForHittable(timeout: 10), "Camera settings out of reach")
+        settings.tap()
+        let stopAtEnd = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Stop when script ends'")).firstMatch
+        // Low in the sheet's Take card: scrolled to, as a creator does.
+        sleep(1)
+        app.scroll(to: stopAtEnd)
+        shot(app, "camera settings")
+        XCTAssertTrue(stopAtEnd.exists, "No Stop when script ends in Camera settings")
+        if stopAtEnd.value as? String == "1" {
+            let control = stopAtEnd.switches.firstMatch
+            if control.exists { control.tap() } else { stopAtEnd.tap() }
+        }
+        XCTAssertEqual(stopAtEnd.value as? String, "0", "Stop when script ends didn't turn off")
+        closeSheet(app)
         let shutter = app.buttons["prompter.recordButton"]
+        XCTAssertTrue(shutter.waitForHittable(timeout: 10))
         shutter.tap()
         let badge = app.element("prompter.recordingBadge")
         XCTAssertTrue(badge.exists(within: 15), "The take didn't start")
-        holdText(app)
         let started = Date()
         while Date().timeIntervalSince(started) < 180 {
             sleep(15)
@@ -386,7 +404,56 @@ final class CreatorAbuseDeviceUITests: XCTestCase {
         for issue in issues { say("audit issue · \(issue)") }
     }
 
+    /// The owner's hard takes (17/12/2026: a still head, walking, … in three parts, each recorded twice), each edited on an in-memory
+    /// COPY (`-uiTestRealTake`): the stacked tools (Auto edit, a title, music, a filter, a push in, a blurred area, Clean up), an
+    /// Undo/Redo storm back to the start and forward again. The takes are never changed, and nothing they say is logged: lengths, counts
+    /// and times only. `TEST_RUNNER_CUE_ABUSE_TAKES=<file>,<file>` (names in Takes); the ones past six minutes wait for the next run.
+    func testTheOwnersHardTakesOnCopies() throws {
+        guard let list = ProcessInfo.processInfo.environment["CUE_ABUSE_TAKES"] else {
+            throw XCTSkip("Set TEST_RUNNER_CUE_ABUSE_TAKES to take file names in Takes")
+        }
+        executionTimeAllowance = 600
+        let started = Date()
+        for name in list.split(separator: ",").map(String.init) {
+            guard Date().timeIntervalSince(started) < 360 else {
+                say("\(name): left for the next run")
+                continue
+            }
+            let opening = Date()
+            let app = EditorApp.open(arguments: ["-uiTestRealTake", name])
+            let full = EditorApp.length(app)
+            say("\(name) · editor ready in \(seconds(since: opening)) · length \(full)")
+            let stacking = Date()
+            let applied = stackTools(app)
+            let stacked = EditorApp.length(app)
+            say("\(name) · \(applied.joined(separator: ", ")) in \(seconds(since: stacking)) · length \(full) → \(stacked)")
+            shot(app, "\(name) stacked")
+            let undo = app.buttons["edit.undoButton"]
+            var undos = 0
+            while undo.isEnabled, undos < 40 {
+                undo.tap()
+                undos += 1
+            }
+            let undone = EditorApp.length(app)
+            let redo = app.buttons["edit.redoButton"]
+            var redos = 0
+            while redo.isEnabled, redos < 40 {
+                redo.tap()
+                redos += 1
+            }
+            let redone = EditorApp.length(app)
+            say("\(name) · \(undos) Undo → \(undone) · \(redos) Redo → \(redone)")
+            XCTAssertEqual(undone, full, "\(name): Undo all the way didn't give the take's length back")
+            XCTAssertEqual(redone, stacked, "\(name): Redo all the way didn't give the edit back")
+            app.terminate()
+        }
+    }
+
     // MARK: - Helpers
+
+    private func seconds(since date: Date) -> String {
+        String(format: "%.1f s", Date().timeIntervalSince(date))
+    }
 
     /// The recorder needs no hardware on the Simulator.
     private var cameraArguments: [String] {
@@ -419,9 +486,13 @@ final class CreatorAbuseDeviceUITests: XCTestCase {
     /// Holds the text still (Pause) once a take records: "Stop when script ends" (on by default) would end a take held longer than the
     /// sample script's 20 s, and a Stop tapped then races the end.
     private func holdText(_ app: XCUIApplication) {
-        let area = app.element("prompter.showControlsArea")
-        if area.exists(within: 5) { area.tap() }
-        let play = app.buttons["prompter.playButton"]
+        // The recording row's ‖ (labelled Pause), else the full bar's play button once a tap on the screen brings it back.
+        var play = app.buttons.matching(NSPredicate(format: "label == 'Pause'")).firstMatch
+        if !play.waitForHittable(timeout: 3) {
+            let area = app.element("prompter.showControlsArea")
+            if area.exists(within: 2) { area.tap() }
+            play = app.buttons["prompter.playButton"]
+        }
         guard play.waitForHittable(timeout: 5) else {
             say("Pause out of reach mid-take")
             return
@@ -472,7 +543,7 @@ final class CreatorAbuseDeviceUITests: XCTestCase {
         Thread.sleep(forTimeInterval: holding)
         shutter.tap()
         let anyway = app.buttons["prompter.stopAnywayButton"]
-        if anyway.exists(within: 2) { anyway.tap() }
+        if anyway.waitForHittable(timeout: 2) { anyway.tap() }
         let review = app.buttons["review.backButton"]
         let pick = app.element("pick.sheet")
         guard waitUntil(25, { review.exists || pick.exists }) else { return .nothing }
