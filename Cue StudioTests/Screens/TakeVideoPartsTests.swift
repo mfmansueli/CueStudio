@@ -29,7 +29,10 @@ struct TakeVideoPartsTests {
         #expect(video.isInParts && video.isApart && video.stage == .edit)
         #expect(video.parts.map(\.number) == [1, 2, 3] && video.best?.number == 1, "shown through its first part")
         #expect(video.duration == 90, "all its parts one after the other")
-        #expect(video.takesLabel == "3 parts · 1:30 · 1 to record")
+        #expect(video.opening?.number == 3, "a tap opens the newest part's review")
+        #expect(video.takesLabel == "3 parts · 1 to record" && video.contentsLabel == "3 parts · 1 to record")
+        #expect(video.segments.map(\.isMissing) == [false, false, false, true], "the end still to record, dashed")
+        #expect(video.segments.map(\.seconds) == [30, 30, 30, 30])
         let next = try #require(TakePipeline(videos: [video]).next)
         #expect(next.stage == .edit && next.video.isApart)
         #expect(String(localized: "Edit video · \(next.video.parts.count) parts") == "Edit video · 3 parts")
@@ -49,7 +52,16 @@ struct TakeVideoPartsTests {
 
     @Test func theWholeScriptHasNothingToRecord() throws {
         let video = try video(parts + [ContinuationData.take(4, of: script, from: "Última parte", until: nil)])
-        #expect(video.takesLabel == "4 parts · 2:00")
+        #expect(video.takesLabel == "4 parts · 2:00" && !video.segments.contains(where: \.isMissing))
+    }
+
+    /// A part left out in the middle goes where it belongs, as long as the parts are on average.
+    @Test func aGapInTheMiddleIsDashedWhereItBelongs() {
+        let parts = [TestData.take(scriptID: nil, number: 1), TestData.take(scriptID: nil, number: 3)]
+        var long = parts[1]
+        long.duration = 50
+        let segments = TakeVideo.segments(of: [parts[0], long], missingAt: [1])
+        #expect(segments == [.init(seconds: 30, isMissing: false), .init(seconds: 40, isMissing: true), .init(seconds: 50, isMissing: false)])
     }
 
     /// The first test of every stage: whole takes are versions to pick from, as before.
@@ -57,6 +69,8 @@ struct TakeVideoPartsTests {
         let whole = [ContinuationData.take(1, of: script, until: nil), ContinuationData.take(2, of: script, until: nil)]
         let video = try video(whole)
         #expect(!video.isInParts && video.stage == .pick && video.takesLabel == "2 takes" && video.best?.number == 2)
+        #expect(video.contentsLabel == "2 takes" && video.segments.isEmpty)
+        #expect(try self.video([whole[0]]).contentsLabel == "1 take")
         #expect(TakeStage(takes: whole, hasDraft: { _ in false }) == .pick)
     }
 }

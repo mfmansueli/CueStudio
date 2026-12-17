@@ -8,7 +8,7 @@ import SwiftUI
 
 /// Every recording, one card or row per video (takes grouped by script and the network they were recorded for), under the pipeline: how
 /// many videos are to pick, in edit, ready and shared, and what to do next. A 9:16 grid by default,
-/// a list on request, filtered by platform and by stage, in Today, Yesterday and Earlier. "Import video" brings a video from
+/// a list on request, filtered by platform and by stage, in Today, Yesterday, This week, This month and then by month. "Import video" brings a video from
 /// Photos in to edit, shown as imported (not as a take).
 struct TakesView: View {
     @State private var viewModel: TakesViewModel
@@ -165,6 +165,12 @@ struct TakesView: View {
         }
     }
 
+    /// The tag's step, straight there: Pick best, the edit, Share; a video in parts not put together opens on its review, whose "Edit video"
+    /// puts them together.
+    private func step(_ video: TakeVideo) {
+        viewModel.open(video, then: video.isApart ? nil : Self.action(for: video.stage))
+    }
+
     /// The step a video is waiting at: picking its best take, finishing the edit, or sharing it.
     private static func action(for stage: TakeStage) -> ReviewLaunchAction {
         switch stage {
@@ -228,11 +234,15 @@ struct TakesView: View {
                     LazyVGrid(columns: columns, spacing: 14) {
                         ForEach(section.videos) { video in
                             Button { viewModel.open(video) } label: {
-                                TakeVideoCard(video: video, showsFirstStar: video.id == viewModel.firstStarVideoID)
+                                TakeVideoCard(video: video, showsFirstStar: video.id == viewModel.firstStarVideoID, drawsStageTag: false)
                             }
                                 .buttonStyle(.plain)
                                 .contextMenu { actions(for: video) } preview: { peek(video) }
                                 .accessibilityIdentifier("takes.video.\(video.id)")
+                                // The step it waits for, a button of its own over the card (its pill 8 pt in from the poster's corner).
+                                .overlay(alignment: .topLeading) {
+                                    TakeStageTag(video: video) { step(video) }.padding(.top, 8).padding(.leading, 8)
+                                }
                         }
                     }
                     .padding(.horizontal, Metrics.gutter)
@@ -244,7 +254,7 @@ struct TakesView: View {
     }
 
     private func dayTitle(_ day: TakeDay) -> some View {
-        Text(day.label)
+        Text(day.label())
             .cueFont(.title3, weight: .bold)
             .padding(EdgeInsets(top: 22, leading: Metrics.textGutter, bottom: 8, trailing: Metrics.textGutter))
             .accessibilityAddTraits(.isHeader)
@@ -268,13 +278,13 @@ struct TakesView: View {
             ForEach(viewModel.sections) { section in
                 Section {
                     ForEach(Array(section.videos.enumerated()), id: \.element.id) { index, video in
-                        Button { viewModel.open(video) } label: {
-                            TakeVideoRow(
-                                video: video, whenLabel: video.latest.map(viewModel.whenLabel(for:)) ?? "",
-                                showsFirstStar: video.id == viewModel.firstStarVideoID
-                            )
-                        }
-                        .buttonStyle(.plain)
+                        // Not a Button: the tag in its chips is one (`TakeStageTag`), and the rest of the row opens the video.
+                        TakeVideoRow(
+                            video: video, whenLabel: video.latest.map(viewModel.whenLabel(for:)) ?? "",
+                            showsFirstStar: video.id == viewModel.firstStarVideoID, onStep: { step(video) }
+                        )
+                        .onTapGesture { viewModel.open(video) }
+                        .accessibilityAction { viewModel.open(video) }
                         .listRowInsets(EdgeInsets())
                         .cardRowSurface(Palette.surface, position: CardRowPosition(index: index, count: section.videos.count))
                         .contextMenu { actions(for: video) } preview: { peek(video) }
@@ -283,15 +293,20 @@ struct TakesView: View {
                                 Label("Delete", systemImage: "trash")
                             }
                             .tint(Palette.dangerFill)
-                            Button { viewModel.open(video, then: .share) } label: {
-                                Label("Share", systemImage: "square.and.arrow.up")
+                            if video.isApart {
+                                Button { viewModel.open(video) } label: { Label("Edit video", systemImage: "film.stack") }
+                                    .tint(Palette.Takes.shareAction)
+                            } else {
+                                Button { viewModel.open(video, then: .share) } label: {
+                                    Label("Share", systemImage: "square.and.arrow.up")
+                                }
+                                .tint(Palette.Takes.shareAction)
                             }
-                            .tint(Palette.Takes.shareAction)
                         }
                         .accessibilityIdentifier("takes.video.\(video.id)")
                     }
                 } header: {
-                    Text(section.day.label)
+                    Text(section.day.label())
                         .cueFont(.title3, weight: .bold)
                         .foregroundStyle(Palette.ink)
                         .textCase(nil)
@@ -305,9 +320,25 @@ struct TakesView: View {
 
     // MARK: - Peek
 
-    /// Hold a video: Share, Edit, Retake, mark the best, Delete (at once, with Undo in the toast).
+    /// Hold a video: Share, Edit, Retake, mark the best, Delete (at once, with Undo in the toast). A video in parts not put together has one
+    /// way in, Edit video (its review, where they are put together), "Record what's left" while something is missing, and no star of its own:
+    /// each part has its take.
     @ViewBuilder
     private func actions(for video: TakeVideo) -> some View {
+        if video.isApart {
+            Button { viewModel.open(video) } label: { Label("Edit video", systemImage: "film.stack") }
+            if video.partsToRecord > 0 {
+                Button { viewModel.recordWhatsLeft(video) } label: { Label("Record what's left", systemImage: "record.circle") }
+            }
+            Button { reminding = video } label: { Label("Remind me…", systemImage: "bell") }
+            Button(role: .destructive) { viewModel.delete(video) } label: { Label("Delete", systemImage: "trash") }
+        } else {
+            wholeVideoActions(for: video)
+        }
+    }
+
+    @ViewBuilder
+    private func wholeVideoActions(for video: TakeVideo) -> some View {
         Button { viewModel.open(video, then: .share) } label: { Label("Share", systemImage: "square.and.arrow.up") }
         Button { viewModel.open(video, then: .edit) } label: { Label("Edit", systemImage: "pencil") }
         // An imported video has no script or camera to go back to (the review hides Retake too).

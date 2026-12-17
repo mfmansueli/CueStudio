@@ -1246,7 +1246,17 @@ só o que o chip amarelo deixa na lista, quando há um; **fichas** (`TakesFilter
 rede para a qual há vídeos gravados (a rede da take, não a atual do roteiro nem onde foi postado), nenhuma com 0, na mesma linha que se recolhe na escolhida de Scripts, `FilterFan`, §2; a escolhida branca com texto preto). O "See in Takes ›" de um planeta
 mostra os vídeos postados naquela rede pelo chip amarelo e deixa a ficha de rede em All: um vídeo de Reels postado no TikTok aparece no planeta TikTok
 e em Takes; o ✕ tira o amarelo. **List | Grid** é `Picker` `.segmented` (`TakesLayoutToggle`). Card da grade (`TakeVideoCard`, 177:270): anel de 1 pt na
-cor do estágio, pílula do estágio, título e "● TIKTOK · 1:02" no pé. Uma take gravada depois da ★ (o vídeo foi gravado de novo) volta o vídeo
+cor do estágio, a **etiqueta do próximo passo** (`TakeStageTag`), título e "● TIKTOK · 1:02" no pé; **embaixo do pôster ele diz o que tem dentro, nunca as duas palavras**: um vídeo de
+takes inteiras com mais de uma ganha uma pilha discreta de dois cartões espiando acima do pôster (`Palette.Takes.stackNear`/`stackFar`, decorativa) e
+"3 takes" ("1 take" com uma); um vídeo em partes ganha uma faixa fina (`TakePartsStrip`, 5 pt, `ink2`) com um segmento por parte na ordem do roteiro,
+do tamanho que ela toca, e um tracejado para o trecho que falta gravar (até 8; depois, uma faixa só), e "3 parts · 1 to record" (ou "3 parts · 1:20"
+quando nada falta). Todo cartão tem a mesma altura, com pilha ou sem. **A etiqueta é um botão com o próximo passo**, nas cores de hoje de cada etapa
+(mono 10 bold, anel de 1 pt na cor a 50%): "● PICK A TAKE ›" abre o Pick best, "● PUT TOGETHER ›" (vídeo em partes ainda não juntas) abre a revisão
+dele, onde o amarelo "Edit video" junta, "● EDIT ›" abre a edição, "● POST ›" abre o Share; "✦ SHARED" não é botão. O toque tem 44 pt de altura (a
+pílula, 24); o resto do cartão abre o vídeo como antes. No pôster, o fundo é `Palette.Takes.stageTag` (`#0E101C` a 86%, mais escuro que `posterPill`: o
+verde de READY lê 4,5:1 sobre o quadro mais claro, `PaletteContrastTests.theStageTagsReadOverAnyPoster`); na lista, a etiqueta fica na linha das fichas
+sobre `surface2`, a linha não é mais um botão (o resto dela abre o vídeo) e o VoiceOver tem o passo como ação da linha. Um vídeo em partes conta como
+IN EDIT na trilha e o Up next diz "UP NEXT · EDIT VIDEO · 3 PARTS" com **Edit**, que abre a revisão. Uma take gravada depois da ★ (o vídeo foi gravado de novo) volta o vídeo
 para TO PICK e é a que abre (`TakeStage.takeAfterStar`, `Take.bestMarkedAt`); dar a ★ de novo, até à antiga, resolve. Segurar um vídeo importado não
 oferece Retake; o Retake de um vídeo abre o gravador na rede do vídeo (`PrompterLaunch.platform`), no topo do roteiro. **Delete** (menu de contexto, deslize da lista)
 apaga na hora, sem pergunta: o toast "Video deleted · 3 takes" ("Video deleted" com uma take) tem **Undo**, que traz todas de volta; os arquivos só
@@ -1256,7 +1266,10 @@ ou à frente das fichas da linha (no `surface2`): abre de 60% com uma mola depoi
 aparece. Um toque `.soft`, o VoiceOver ouve "Your first video. Your first star." e o rótulo do cartão ganha "First star". Acende uma vez, quando o vídeo
 está na lista da frente (um filtro que o esconde faz esperar), e fica no cartão até o Cue fechar; um take apagado deixa a estrela esperando a próxima revisão. Lista (`TakeVideoRow`, título 16 medium, §53): §24. Lista vazia por filtro: "No videos for Shorts here" + **Show every video**.
 Segurar um vídeo abre o menu de contexto (a prévia recebe `.environment(services)` e o pôster lê os serviços como opcionais: o sistema redesenha o cartão
-fora do ambiente do app). **Não feito (decisão do dono):** Select (sem seleção em massa), bolinha de tema no card; títulos de dia (Today, Yesterday) ficam.
+fora do ambiente do app). **Seções por data** (`TakeDay`, pela gravação mais nova do vídeo: uma parte gravada hoje o traz para cima): Today, Yesterday, This week (a
+semana começa onde o calendário do aparelho a começa), This month e depois o nome de cada mês ("November"; de outro ano, "October 2025", na forma que a
+língua escreve, "novembro de 2026"); a linha da lista diz a data com o ano quando é de outro ano ("Oct 12, 2025 · 4:10 PM"). **Não feito (decisão do
+dono):** Select (sem seleção em massa), bolinha de tema no card.
 
 **Diferenças em aberto para o dono:** a fonte é SF (o quadro usa Geist, mais larga): títulos que quebram no quadro têm escala
 mínima (9.2).

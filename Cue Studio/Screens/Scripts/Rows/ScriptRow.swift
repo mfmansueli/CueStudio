@@ -13,7 +13,7 @@ struct ScriptRow: View {
     let script: Script
     let state: ScriptState
     let line: ScriptRowLine
-    let takeCount: Int
+    let videoCount: Int
     /// The name of the script's topic and the colour of its world; nil until it has one.
     let topic: (name: String, color: Color)?
     let showsTrailing: Bool
@@ -78,7 +78,7 @@ struct ScriptRow: View {
                 .accessibilityIdentifier("row.continue")
         case .recorded:
             Button(action: onTakes) {
-                Text(verbatim: BidiText.reading("×\(takeCount) ›", rightToLeft: layoutDirection == .rightToLeft))
+                Text(verbatim: BidiText.reading("×\(videoCount) ›", rightToLeft: layoutDirection == .rightToLeft))
                     .cueFont(13.5, weight: .semibold)
                     .foregroundStyle(Palette.ink2)
                     .lineLimit(1)
@@ -89,7 +89,7 @@ struct ScriptRow: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Takes"))
-            .accessibilityValue(Text(verbatim: "\(takeCount)"))
+            .accessibilityValue(Text(verbatim: "\(videoCount)"))
             .accessibilityIdentifier("row.takes")
         }
     }
@@ -103,7 +103,7 @@ struct ScriptRow: View {
             line: ScriptRowLine(
                 script: SampleScripts.lampReview, state: .ready, takes: [], hasDraft: { _ in false }
             ),
-            takeCount: 0, topic: ("Tech", Palette.World.sky), showsTrailing: true, onRecord: {}, onTakes: {}
+            videoCount: 0, topic: ("Tech", Palette.World.sky), showsTrailing: true, onRecord: {}, onTakes: {}
         )
     }
     .previewEnvironment()

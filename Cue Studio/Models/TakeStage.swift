@@ -45,6 +45,8 @@ nonisolated enum TakeStage: Int, CaseIterable, Identifiable, Comparable, Sendabl
     /// A video in parts is put together once an edit holds it (Quick edit's Done on one of its takes): until then each part is a file of its
     /// own, and sharing one would post a piece of the video.
     static func isPutTogether(_ takes: [Take]) -> Bool {
+        // For now any edited take. At integration with the editor half: an edit assembled from the video's parts (TakeEdit.partsSeen not
+        // empty, feature/multi-take-editor 2ea7e99c).
         takes.contains(where: \.isEdited)
     }
 

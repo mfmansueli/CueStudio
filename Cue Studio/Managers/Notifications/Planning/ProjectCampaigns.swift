@@ -6,7 +6,8 @@
 import Foundation
 
 /// The project nudges (`NOTIFICATIONS.md` §3), read from the real state of each project: **one next step per project**, the most
-/// advanced one, never a nudge per stage. A script and its takes are one project; a freestyle take is its own. Every wait counts from the
+/// advanced one, never a nudge per stage. A script and its takes are one project, and each further video of it ("New video",
+/// `ProjectKey.video`) another; a freestyle take is its own. Every wait counts from the
 /// project's own last change, and never from before `startedAt` (the first time this build ran the notifications), so an update never
 /// sends every old draft at once.
 nonisolated enum ProjectCampaigns {
@@ -15,8 +16,15 @@ nonisolated enum ProjectCampaigns {
         let ready = facts.scripts.filter { $0.state == .ready }
         let firstReady: UUID? = facts.hasRecorded ? nil : ready.min { $0.createdAt < $1.createdAt }?.id
         for script in facts.scripts {
-            if let candidate = nextStep(for: script, facts: facts, firstReady: firstReady, startedAt: startedAt, policy: policy) {
-                found.append(candidate)
+            let takes = facts.takes(of: script.id)
+            guard !takes.isEmpty else {
+                if let candidate = nextStep(for: script, firstReady: firstReady, startedAt: startedAt, policy: policy) { found.append(candidate) }
+                continue
+            }
+            for (key, video) in videos(of: takes, scriptID: script.id) {
+                let next = sharing(takes: video, facts: facts, key: key, startedAt: startedAt, policy: policy)
+                    ?? finishing(takes: video, title: script.title, key: key, startedAt: startedAt, policy: policy)
+                if let next { found.append(next) }
             }
         }
         // Freestyle takes are a project each; the takes of a script that was deleted stay one project.
@@ -31,13 +39,22 @@ nonisolated enum ProjectCampaigns {
 
     // MARK: - One project
 
+    /// A script's takes by project: its first video for every network is the script's (as before videos had ids), each later one its own.
+    private static func videos(of takes: [NotificationFacts.TakeFact], scriptID: UUID) -> [(key: String, takes: [NotificationFacts.TakeFact])] {
+        let byKey = Dictionary(grouping: takes) { take in
+            guard let video = take.video, video != TakeVideoKey.firstVideo(of: scriptID, platform: take.platform) else {
+                return ProjectKey.script(scriptID)
+            }
+            return ProjectKey.video(video)
+        }
+        return byKey.sorted { $0.key < $1.key }.map { (key: $0.key, takes: $0.value) }
+    }
+
+    /// A script without takes: record it, or finish writing it.
     private static func nextStep(
-        for script: NotificationFacts.ScriptFact, facts: NotificationFacts, firstReady: UUID?, startedAt: Date, policy: NotificationPolicy
+        for script: NotificationFacts.ScriptFact, firstReady: UUID?, startedAt: Date, policy: NotificationPolicy
     ) -> CampaignCandidate? {
         let key = ProjectKey.script(script.id)
-        let takes = facts.takes(of: script.id)
-        if let sharing = sharing(takes: takes, facts: facts, key: key, startedAt: startedAt, policy: policy) { return sharing }
-        if !takes.isEmpty { return finishing(takes: takes, title: script.title, key: key, startedAt: startedAt, policy: policy) }
         switch script.state {
         case .ready:
             let campaign: NotificationCampaign = script.id == firstReady ? .firstRecording : .readyToRecord
@@ -88,11 +105,17 @@ nonisolated enum ProjectCampaigns {
               latest.stage != .shared else { return nil }
         // An edit left open is finished where it was left: on its own take, not on the newest one.
         let inEdit = takes.filter { $0.draftSavedAt != nil }.max { ($0.draftSavedAt ?? .distantPast) < ($1.draftSavedAt ?? .distantPast) }
-        let destination: NotificationDestination = latest.stage == .edit ? .takeEditor((inEdit ?? latest).id, tool: nil) : .takeReview(latest.id)
+        var destination: NotificationDestination = latest.stage == .edit ? .takeEditor((inEdit ?? latest).id, tool: nil) : .takeReview(latest.id)
+        var subject = NotificationSubject.project(.recordingToFinish, title: title, network: nil)
+        // Parts not put together yet are put together from the review ("Edit video · 3 parts"), never by opening one part in the editor.
+        if latest.partsApart > 0, inEdit == nil {
+            destination = .takeReview(latest.id)
+            subject = .parts(count: latest.partsApart)
+        }
         return CampaignCandidate(
             campaign: .recordingToFinish, feature: nil, projectKey: key,
             earliest: max(latest.recordedAt, startedAt) + policy.recordingToFinishDelay,
-            destination: destination, subject: .project(.recordingToFinish, title: title, network: nil)
+            destination: destination, subject: subject
         )
     }
 

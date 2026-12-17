@@ -747,9 +747,11 @@ struct TakeReviewView: View {
         viewModel.take != nil && editingTake == nil && viewModel.celebration == nil
     }
 
-    /// The take on screen, when it has siblings to compare with ("Compare" opens "Pick the best take").
+    /// The take on screen, when it has siblings to compare with ("Compare" opens "Pick the best take"); never the parts of a video.
     private var comparableTake: Take? {
-        guard let take = viewModel.take, services.takes.siblings(of: take).count > 1 else { return nil }
+        guard let take = viewModel.take else { return nil }
+        let siblings = services.takes.siblings(of: take)
+        guard siblings.count > 1, TakeParts(video: siblings, script: nil)?.isInParts != true else { return nil }
         return take
     }
 

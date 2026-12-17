@@ -6,14 +6,14 @@
 import Foundation
 
 /// Builds the Takes library: takes grouped into videos (`TakeVideoKey`, each with its stage), filtered by the network they were recorded for
-/// and by the stage picked in the pipeline, in Today / Yesterday / Earlier sections. Pure, so it is
+/// and by the stage picked in the pipeline, in sections by date (`TakeDay`). Pure, so it is
 /// tested without files or the clock.
 nonisolated struct TakeLibraryFilter: Hashable, Sendable {
     struct Section: Hashable, Identifiable, Sendable {
         let day: TakeDay
         let videos: [TakeVideo]
 
-        var id: TakeDay { day }
+        var id: String { day.id }
     }
 
     /// Nil shows every platform.
@@ -45,7 +45,9 @@ nonisolated struct TakeLibraryFilter: Hashable, Sendable {
             )
             if let inParts, inParts.isInParts {
                 video.parts = inParts.parts.map(\.take)
-                video.partsToRecord = inParts.missing.count { $0.heldBy.isEmpty }
+                let toRecord = inParts.missing.filter { $0.heldBy.isEmpty }
+                video.partsToRecord = toRecord.count
+                video.segments = TakeVideo.segments(of: video.parts, missingAt: toRecord.map(\.position))
             }
             return video
         }
@@ -62,13 +64,15 @@ nonisolated struct TakeLibraryFilter: Hashable, Sendable {
     }
 
     func sections(of videos: [TakeVideo], now: Date, calendar: Calendar = .current) -> [Section] {
-        let filtered = apply(to: videos)
-        return TakeDay.allCases.compactMap { day in
-            let inDay = filtered.filter { video in
-                guard let latest = video.latest else { return false }
-                return TakeDay(date: latest.recordedAt, now: now, calendar: calendar) == day
-            }
-            return inDay.isEmpty ? nil : Section(day: day, videos: inDay)
+        // A video goes under its newest recording: one part recorded today brings its video up.
+        var order: [TakeDay] = []
+        var byDay: [TakeDay: [TakeVideo]] = [:]
+        for video in apply(to: videos) {
+            guard let latest = video.latest else { continue }
+            let day = TakeDay(date: latest.recordedAt, now: now, calendar: calendar)
+            if byDay[day] == nil { order.append(day) }
+            byDay[day, default: []].append(video)
         }
+        return order.sorted { $0.rank < $1.rank }.map { Section(day: $0, videos: byDay[$0] ?? []) }
     }
 }

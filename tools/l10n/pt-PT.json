@@ -3134,6 +3134,10 @@
         "pt": "Tem uma coisa sobre %@ que quase ninguém sabe.",
         "pt-PT": "Há uma coisa sobre %@ que quase ninguém sabe."
       },
+      "Here’s the reminder you set. Your parts are ready to put together.": {
+        "pt": "Você pediu este lembrete. Suas partes estão prontas para juntar.",
+        "pt-PT": "Aqui tem o lembrete que definiu. As suas partes estão prontas para juntar."
+      },
       "Here’s the reminder you set. Your script is ready to edit or record.": {
         "pt": "Você pediu este lembrete. Seu roteiro está pronto para editar ou gravar.",
         "pt-PT": "Aqui tem o lembrete que definiu. O seu guião está pronto para editar ou gravar."
@@ -4970,6 +4974,10 @@
         "pt": "Lapidando o rascunho",
         "pt-PT": "A afinar o rascunho"
       },
+      "Post": {
+        "pt": "Postar",
+        "pt-PT": "Publicar"
+      },
       "Post it": {
         "pt": "Poste agora",
         "pt-PT": "Publique agora"
@@ -5092,9 +5100,9 @@
         "pt": "Coloque quem assiste dentro de um momento",
         "pt-PT": "Coloque quem vê dentro de um momento"
       },
-      "Put your parts together": {
-        "pt": "Junte suas partes",
-        "pt-PT": "Junte as suas partes"
+      "Put them together in one tap, then share.": {
+        "pt": "Junte tudo com um toque e depois poste.",
+        "pt-PT": "Junte tudo com um toque e depois publique."
       },
       "Puts it in the composer to make it yours.": {
         "pt": "Coloca no campo para você deixar do seu jeito.",
@@ -5235,10 +5243,6 @@
       "Records that you reviewed this version": {
         "pt": "Registra que você revisou esta versão",
         "pt-PT": "Regista que reviu esta versão"
-      },
-      "Redo it as often as you like. You pick the take that's posted.": {
-        "pt": "Refaça quantas vezes quiser. Você escolhe o take que vai ao ar.",
-        "pt-PT": "Refaça quantas vezes quiser. Escolha o take que vai ser publicado."
       },
       "Referee whistle": {
         "pt": "Apito do juiz",
@@ -8017,6 +8021,16 @@
       "Your %lld free scripts are written. Cue Pro adds %lld a month.": {
         "pt": "Seus %1$lld roteiros grátis já foram rascunhados. O Cue Pro dá %2$lld por mês.",
         "pt-PT": "Os seus %1$lld guiões grátis já foram rascunhados. O Cue Pro dá %2$lld por mês."
+      },
+      "Your %lld parts are safe in Takes": {
+        "pt": {
+          "one": "Sua %lld parte está salva em Takes",
+          "other": "Suas %lld partes estão salvas em Takes"
+        },
+        "pt-PT": {
+          "one": "A sua %lld parte está guardada em Takes",
+          "other": "As suas %lld partes estão guardadas em Takes"
+        }
       },
       "Your Cue": {
         "pt": "Seu Cue",

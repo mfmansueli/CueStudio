@@ -21,6 +21,19 @@ struct VoyageProgressTests {
         return take
     }
 
+    /// A video recorded in parts has nothing to pick: its takes are pieces of it. Two whole takes still wait for a star.
+    @Test func aVideoInPartsHasNothingToPick() {
+        let script = ContinuationData.script()
+        let parts = [
+            ContinuationData.take(1, of: script, until: "Segunda parte"),
+            ContinuationData.take(2, of: script, from: "Segunda parte", until: "Terceira parte"),
+        ]
+        #expect(VoyageProgress(scripts: 1, takes: parts, shares: 0, marks: marks).done.contains(.pick))
+        let whole = [ContinuationData.take(1, of: script, until: nil), ContinuationData.take(2, of: script, until: nil)]
+        let progress = VoyageProgress(scripts: 1, takes: whole, shares: 0, marks: marks)
+        #expect(!progress.done.contains(.pick) && progress.current == .pick)
+    }
+
     @Test func aNewCreatorStartsAtWriting() {
         let progress = VoyageProgress(scripts: 0, takes: [], shares: 0, marks: marks)
         #expect(progress.done.isEmpty)

@@ -12,6 +12,8 @@ struct TakeVideoRow: View {
     let video: TakeVideo
     let whenLabel: String
     var showsFirstStar = false
+    /// The tag's step ("PICK A TAKE ›"): nil draws the tag without a button.
+    var onStep: (() -> Void)?
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.layoutDirection) private var layoutDirection
@@ -56,6 +58,12 @@ struct TakeVideoRow: View {
         // Voice Control answers to the video's title alone.
         .accessibilityInputLabels([Text(verbatim: video.title)])
         .accessibilityAddTraits(.isButton)
+        // The tag's step, which the row's one element hides.
+        .accessibilityActions {
+            if let onStep, video.stage != .shared {
+                Button(video.nextStep, action: onStep)
+            }
+        }
     }
 
     private func thumbnail(_ take: Take) -> some View {
@@ -93,7 +101,7 @@ struct TakeVideoRow: View {
     private var chips: some View {
         FlowLayout(spacing: 5, lineSpacing: 5) {
             if showsFirstStar { TakeFirstStarPill(onPoster: false) }
-            stageChip
+            TakeStageTag(video: video, onPoster: false, action: onStep)
             if let label = video.takesLabel {
                 chip(label, foreground: Palette.ink.opacity(0.85), background: Palette.surface2)
             }
@@ -102,20 +110,6 @@ struct TakeVideoRow: View {
             }
         }
         .padding(.top, 2)
-    }
-
-    /// "● READY": the stage in its color, in monospaced capitals like the rest of the HUD.
-    private var stageChip: some View {
-        HStack(spacing: 5) {
-            Circle().fill(video.stage.tint).frame(width: 5, height: 5)
-            Text(video.stage.badgeLabel).textCase(.uppercase)
-        }
-        .monoFont(size: 10, weight: .heavy)
-        .interfaceTracking(0.5)
-        .foregroundStyle(video.stage.tint)
-        .padding(.horizontal, 8)
-        .frame(minHeight: 22)
-        .background(Palette.surface2, in: Capsule())
     }
 
     private func chip(_ text: String, foreground: Color, background: Color) -> some View {
