@@ -22,8 +22,11 @@ nonisolated struct TakeLibraryFilter: Hashable, Sendable {
     var stage: TakeStage?
 
     /// One video per script and network (`TakeVideoKey`), and one per freestyle recording, filed under the network its takes were recorded
-    /// for. `hasDraft` says whether an edit is open on a take (it decides "In edit").
-    static func videos(from takes: [Take], hasDraft: (UUID) -> Bool = { _ in false }) -> [TakeVideo] {
+    /// for. `hasDraft` says whether an edit is open on a take (it decides "In edit"); `script` gives a take's script as it is now (nil: the
+    /// text its takes read), for a video recorded in parts (`TakeParts`).
+    static func videos(
+        from takes: [Take], hasDraft: (UUID) -> Bool = { _ in false }, script: (UUID) -> Script? = { _ in nil }
+    ) -> [TakeVideo] {
         var order: [TakeVideoKey] = []
         var grouped: [TakeVideoKey: [Take]] = [:]
         for take in takes.sorted(by: { $0.recordedAt > $1.recordedAt }) {
@@ -35,8 +38,24 @@ nonisolated struct TakeLibraryFilter: Hashable, Sendable {
             guard let group = grouped[key]?.sorted(by: { $0.number > $1.number }), let first = group.first else { return nil }
             let title = first.isImported ? String(localized: "Imported video")
                 : first.isFreestyle ? String(localized: "Freestyle recording") : first.scriptTitle
-            return TakeVideo(takes: group, title: title, platform: first.platform, stage: TakeStage(takes: group, hasDraft: hasDraft))
+            let inParts = parts(of: group, script: script)
+            var video = TakeVideo(
+                takes: group, title: title, platform: first.platform,
+                stage: TakeStage(takes: group, hasDraft: hasDraft, isInParts: inParts?.isInParts == true)
+            )
+            if let inParts, inParts.isInParts {
+                video.parts = inParts.parts.map(\.take)
+                video.partsToRecord = inParts.missing.count { $0.heldBy.isEmpty }
+            }
+            return video
         }
+    }
+
+    /// A video's parts, asked only of one that can have them: two takes or more that know their video and what they read.
+    private static func parts(of group: [Take], script: (UUID) -> Script?) -> TakeParts? {
+        let known = group.filter { $0.part != nil && $0.reading != nil }
+        guard known.count > 1, let newest = known.max(by: { $0.recordedAt < $1.recordedAt }) else { return nil }
+        return TakeParts(of: newest, among: group, script: newest.scriptID.flatMap(script))
     }
 
     /// The platform filter alone: what the pipeline counts, so its numbers don't change when a

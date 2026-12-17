@@ -16,11 +16,30 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
     let platform: Platform?
     /// Derived from the takes and the open edits (`TakeStage`), never set by hand.
     var stage: TakeStage = .ready
+    /// Recorded in parts (`TakeParts`): one take for each part, in the script's order. Empty for any other video.
+    var parts: [Take] = []
+    /// Stretches of the script no take says yet, in a video in parts.
+    var partsToRecord = 0
 
     var id: String { takes.first?.videoKey.id ?? "" }
 
-    /// The take marked best, or the newest; a take recorded after the starred one is the one to look at first (the video was filmed again).
-    var best: Take? { TakeStage.takeAfterStar(in: takes) ?? starred ?? takes.first }
+    var isInParts: Bool { parts.count > 1 }
+
+    /// In parts, and no edit puts them together yet: "Edit video" makes them one.
+    var isApart: Bool { isInParts && !TakeStage.isPutTogether(takes) }
+
+    /// The take the video is shown and opened through: in parts, the one whose edit holds them, else the first part; otherwise the take
+    /// marked best, or the newest, and a take recorded after the starred one first (the video was filmed again).
+    var best: Take? {
+        if isInParts { return takes.first(where: \.isEdited) ?? parts.first }
+        return TakeStage.takeAfterStar(in: takes) ?? starred ?? takes.first
+    }
+
+    /// How long it plays: its edit's, or all its parts one after the other until they are put together.
+    var duration: TimeInterval? {
+        if isApart { return parts.reduce(0) { $0 + $1.duration } }
+        return best?.duration
+    }
 
     /// The take marked best, if any.
     var starred: Take? { takes.first(where: \.isBest) }
@@ -30,8 +49,13 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
 
     var isEdited: Bool { takes.contains(where: \.isEdited) }
 
-    /// "3 takes · Best: Take 3"
+    /// "3 takes · Best: Take 3"; in parts, "3 parts · 1:20 · 1 to record".
     var takesLabel: String? {
+        if isInParts {
+            var label = String(localized: "\(parts.count) parts") + " · " + DurationText.clock(duration ?? 0)
+            if partsToRecord > 0 { label += " · " + String(localized: "\(partsToRecord) to record") }
+            return label
+        }
         guard takes.count > 1 else { return nil }
         let count = String(localized: "\(takes.count) takes")
         guard let starred else { return count }
