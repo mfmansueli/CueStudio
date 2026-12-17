@@ -96,7 +96,7 @@ final class PrompterResponsivenessUITests: XCTestCase {
         driver.recordAPart("voice part 2 from the middle", seconds: 2, moves: false)
         driver.backFromReview("after voice part 2")
         driver.bringReadingControlsOut()
-        let steady = driver.app.element("prompter.scrollMode").buttons["Steady"]
+        let steady = driver.app.element("prompter.scrollMode").descendants(matching: .any).matching(NSPredicate(format: "label == 'Steady'")).firstMatch
         XCTAssertTrue(steady.waitForHittable(timeout: 10), "no Steady")
         steady.tap()
         driver.expectStill("to Steady")

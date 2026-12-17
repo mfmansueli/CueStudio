@@ -40,7 +40,7 @@ struct PrompterDriver {
 
     /// The recorder on `script` (from its page), with the stand-in camera in the Simulator.
     static func openRecorder(
-        script: String = "Oat & Co. · sponsored read", look: String? = nil, contentSize: String? = nil, animations: Bool = false,
+        script: String = "3 morning habits that changed my life", look: String? = nil, contentSize: String? = nil, animations: Bool = false,
         extra: [String] = []
     ) -> PrompterDriver {
         var arguments = ["-uiTestPrompterProbe"] + extra
@@ -151,6 +151,9 @@ struct PrompterDriver {
         let record = app.buttons["prompter.recordButton"]
         XCTAssertTrue(record.waitForHittable(timeout: 10), "\(step): no Record", file: file, line: line)
         let sheetBefore = sheetHeight
+        // The reading controls (Voice | Steady and the rest) are in the sheet before the take and folded away while it records.
+        let readingControls = app.element("prompter.scrollMode")
+        XCTAssertTrue(readingControls.isHittable, "\(step): the reading controls aren't out before the take", file: file, line: line)
         record.tap()
         var lastCount = Int.max
         let deadline = Date().addingTimeInterval(20)
@@ -170,10 +173,20 @@ struct PrompterDriver {
         let sheetRecording = sheetHeight
         print("PROMPTER · \(step): sheet \(Int(sheetBefore)) → \(Int(sheetRecording)) pt as the take records")
         takesPicture?("\(step) recording, sheet \(Int(sheetBefore)) → \(Int(sheetRecording)) pt")
-        XCTAssertGreaterThan(sheetBefore, 0, "\(step): no control sheet before the take", file: file, line: line)
-        XCTAssertLessThan(sheetRecording, sheetBefore * 0.75, "\(step): the sheet didn't gather (\(sheetBefore) → \(sheetRecording))", file: file, line: line)
+        // The sheet's frame is the controls laid out whole (only clipped) on an iPhone, so what proves the fold is the reading controls gone
+        // from under the finger (and the picture).
+        XCTAssertFalse(readingControls.isHittable, "\(step): the sheet didn't gather (the reading controls are still out)", file: file, line: line)
+        // A take that reaches the script's end ends by itself, into its review: from here on that is an answer too.
+        if endedByItself() { return }
         if moves {
-            expectMoving("\(step) · recording", file: file, line: line)
+            let first = read("\(step) · recording · moving 1", file: file, line: line)
+            Thread.sleep(forTimeInterval: 2)
+            if endedByItself() { return }
+            let second = read("\(step) · recording · moving 2", file: file, line: line)
+            let atTheEnd = second.end > 0 && second.offset >= second.end - 1
+            XCTAssertTrue(second.isPlaying || atTheEnd, "\(step): the text doesn't play", file: file, line: line)
+            XCTAssertTrue(second.offset > first.offset + 3 || atTheEnd, "\(step): the text stands still while it plays", file: file, line: line)
+            XCTAssertLessThanOrEqual(second.links, 1, "\(step): more than one display link", file: file, line: line)
         } else {
             // Voice Following with nobody speaking: the text waits for the first word, and nothing loops meanwhile.
             let first = read("\(step) · waits 1", file: file, line: line)
@@ -182,14 +195,21 @@ struct PrompterDriver {
             XCTAssertEqual(first.offset, second.offset, accuracy: 0.6, "\(step): the text moved with nobody speaking", file: file, line: line)
             XCTAssertLessThanOrEqual(second.layout - first.layout, Self.quietLayoutReports, "\(step): the layout loops", file: file, line: line)
         }
-        Thread.sleep(forTimeInterval: TimeInterval(seconds))
-        // A take that reached the script's end may have ended by itself, into its review.
-        if app.buttons["review.backButton"].exists || app.element("pick.sheet").exists {
-            leaveThePick()
-            return
+        let until = Date().addingTimeInterval(TimeInterval(seconds))
+        while Date() < until {
+            if endedByItself() { return }
+            Thread.sleep(forTimeInterval: 0.25)
         }
-        _ = read("\(step) · before stop", file: file, line: line)
+        if endedByItself() { return }
         stopTake(step, file: file, line: line)
+    }
+
+    /// The take ended by itself (the text reached the script's end): its review, or Pick your best take, which is left for the review.
+    func endedByItself() -> Bool {
+        guard app.buttons["review.backButton"].exists || app.element("pick.sheet").exists else { return false }
+        leaveThePick()
+        XCTAssertTrue(app.buttons["review.backButton"].waitForHittable(timeout: 20), "no review after the take that ended by itself")
+        return true
     }
 
     /// Stop (and Stop anyway), then the review; a second whole take opens Pick your best take first, where the newest is used.
@@ -251,8 +271,8 @@ struct PrompterDriver {
     /// The chevron brings the reading controls out of the sheet.
     func bringReadingControlsOut() {
         let handle = app.element("prompter.sheetHandle")
-        guard handle.exists, handle.isHittable else { return }
-        handle.tap()
+        guard handle.exists else { return }
+        handle.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         Thread.sleep(forTimeInterval: 0.8)
     }
 

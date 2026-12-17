@@ -6,7 +6,7 @@
 import XCTest
 
 /// The teleprompter worn in on a real iPhone (17/12/2026, after the 1.0.3 preview froze on the countdown's "1"): the recorder opened and
-/// closed 50 times, 20 short takes in parts in Selfie and Studio, Steady and Voice, each step answered within two seconds
+/// closed 50 times, short takes in parts in Selfie (Steady and Voice), practice plays in Studio (which doesn't record), each step answered within two seconds
 /// (`PrompterDriver`), and what only a phone has: a part that runs into the script's end in Steady, an interruption mid-part (Siri takes
 /// the microphone and the screen), and a video of 4 parts in 4K exported while Cue is away. Pictures of the control sheet before and after
 /// the countdown. In memory: nothing stays in the iPhone's library. Each test stays well under the plan's 300 s.
@@ -38,12 +38,10 @@ final class PrompterSoakDeviceUITests: XCTestCase {
     func testFivePartsInSelfieSteady() {
         var driver = PrompterDriver.openRecorder()
         recordParts(&driver, mode: "Selfie Steady", count: 5, pictures: true)
-    }
-
-    func testFivePartsInStudioSteady() {
-        var driver = PrompterDriver.openRecorder()
-        driver.switchMode(to: "Studio", "to Studio")
-        recordParts(&driver, mode: "Studio Steady", count: 5, pictures: true)
+        // Retake from the last part's review, then one more part: the camera comes back answering.
+        driver.retake("Selfie Steady retake")
+        driver.recordAPart("Selfie Steady after the retake", seconds: 3)
+        print(driver.report())
     }
 
     /// Voice Following with nobody reading: the text waits for the voice, the screen answers, and nothing loops.
@@ -52,10 +50,29 @@ final class PrompterSoakDeviceUITests: XCTestCase {
         recordParts(&driver, mode: "Selfie Voice", count: 5, moves: false)
     }
 
-    func testFivePartsInStudioVoice() {
-        var driver = PrompterDriver.openRecorder(extra: ["-uiTestVoiceFollowing", "listening"])
+    /// Studio doesn't record: five practice plays and pauses from where the last one stopped, in Steady, then Voice with nobody reading.
+    func testFivePracticePlaysInStudio() {
+        var driver = PrompterDriver.openRecorder()
         driver.switchMode(to: "Studio", "to Studio")
-        recordParts(&driver, mode: "Studio Voice", count: 5, moves: false)
+        for play in 1...5 {
+            driver.playAndPause("Studio Steady play \(play)")
+        }
+        driver.backToTheTop("Studio back to the top")
+        driver.app.terminate()
+        var voice = PrompterDriver.openRecorder(extra: ["-uiTestVoiceFollowing", "listening"])
+        voice.switchMode(to: "Studio", "to Studio in Voice")
+        for play in 1...5 {
+            voice.app.buttons["prompter.playButton"].tap()
+            // Nobody reads: the text waits for the voice, the screen answers and nothing loops.
+            let first = voice.read("Studio Voice play \(play) · waits 1")
+            Thread.sleep(forTimeInterval: PrompterDriver.stillTime)
+            let second = voice.read("Studio Voice play \(play) · waits 2")
+            XCTAssertEqual(first.offset, second.offset, accuracy: 0.6, "Studio Voice play \(play): the text moved with nobody reading")
+            XCTAssertLessThanOrEqual(second.layout - first.layout, PrompterDriver.quietLayoutReports, "Studio Voice play \(play): the layout loops")
+            voice.app.buttons["prompter.playButton"].tap()
+            voice.expectStill("Studio Voice pause \(play)")
+        }
+        print("PROMPTER SOAK · Studio:\n\(driver.report())\n\(voice.report())")
     }
 
     // MARK: - What only a phone has
