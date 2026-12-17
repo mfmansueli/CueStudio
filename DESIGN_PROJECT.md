@@ -733,6 +733,10 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   gravadas, uma por parte: a estrela do criador enquanto vale, depois a que leu mais, depois a mais nova (`TakeOrder`). As outras são tentativas da parte.
   Diz também o que falta gravar, o que só uma take que não toca tem, e as takes cujas palavras saíram do roteiro. Sem roteiro, a take só guarda o vídeo e o
   número; takes antigas, importadas ou inteiras ficam como sempre.
+- **Uma gravação, uma take** (`PrompterViewModel.noteCoverage`): voltar ao topo, arrastar o texto para trás e reler, tudo dentro da mesma
+  gravação, é a mesma take. Ela cobre da primeira palavra lida (o topo, se o texto voltou a ele e rolou de lá) até a mais longe a que chegou, nunca
+  onde o texto estava no Stop; cobrir do topo ao fim faz dela uma take inteira (a revisão abre), senão é uma parte. As frases relidas são tentativas
+  dentro dela: o Clean up as mostra ("Try 2 of 3") e o Quick pass guarda a última.
 - **Juntas** (`TakeStage.holder`): as partes viram um vídeo quando o Done do Quick edit guarda uma edição montada a partir delas, que já ofereceu
   (`TakeEdit.partsSeen`) cada take que toca uma parte agora. Uma parte cortada ou legendada sozinha não junta nada, e uma parte gravada depois do
   Done separa o vídeo de novo (Edit video · N parts volta) até o editor oferecê-la. Takes, a revisão, Scripts e os lembretes leem a mesma regra.

@@ -26,7 +26,7 @@ final class PrompterViewModel {
     // MARK: Recording state
     private(set) var isRecording = false
     /// The take's seconds, from the recording clock (`startRecordingClock`; tests set it).
-    var recordingSeconds = 0
+    var recordingSeconds = 0 { didSet { noteCoverage() } }
     private(set) var countdown: Int?
     var reviewStartsWithPick = false
     private(set) var showsStopWarning = false
@@ -499,7 +499,7 @@ final class PrompterViewModel {
 
     /// The text back at its first word, and the voice listening from there.
     func rewindText() {
-        letTextMove()
+        letTextMove(.back)
         isRetake = false
         engine.rewind()
         resumeSpeech(at: 0)
@@ -521,14 +521,14 @@ final class PrompterViewModel {
     }
 
     func jump(lines: Int) {
-        letTextMove()
+        letTextMove(lines < 0 ? .back : .forward)
         engine.jump(lines: lines)
         syncSpeechPosition()
     }
 
     /// Dragging the text: finger up moves the script forward.
     func drag(by translation: Double) {
-        letTextMove()
+        letTextMove(translation > 0 ? .back : .forward)
         engine.scroll(by: -translation)
         syncSpeechPosition()
     }

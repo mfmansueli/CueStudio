@@ -206,7 +206,20 @@ extension PrompterViewModel {
     }
 
     /// The text leaves the word it waited at: it scrolls, a finger moves it, or it goes back to the top.
-    func letTextMove() {
+    /// A move of the text by the creator's hand, while a take may be running.
+    enum TextMove {
+        /// Back to the top, a drag or a jump back: where the take got to is noted first (`noteCoverage`).
+        case back
+        /// A drag or a jump forward: the words it passes over aren't read, unless the text comes back to them (`noteJump`).
+        case forward
+    }
+
+    func letTextMove(_ move: TextMove? = nil) {
+        switch move {
+        case .back: noteCoverage(moving: true)
+        case .forward: noteJump()
+        case nil: break
+        }
         if layoutAnchor != nil { layoutAnchor = nil }
         if placedText != nil { placedText = nil }
         hearsLastWords = false
@@ -353,12 +366,61 @@ extension PrompterViewModel {
         return VideoLengthGoal.secondsBefore(word, parts: parts)
     }
 
-    /// The take being recorded has read the script to its end, as the video's parts count it (`ScriptSentences.reachesTheEnd`).
+    /// The take being recorded has read the script to its end, as the video's parts count it (`ScriptSentences.reachesTheEnd`): the
+    /// furthest it got, so going back to read a sentence again before Stop never makes it a part.
     var takeReadsToTheEnd: Bool {
-        guard let script, let words = currentWords(), let place = placeBeingRead else { return engine.isAtEnd }
-        if !followsSpeech, hasReadTheLastLine(of: words) { return true }
+        guard let script, let words = currentWords(), let word = furthestWord(of: words) else { return engine.isAtEnd }
+        if word >= words.count { return true }
         let sentences = ScriptSentences(text: script.text, language: script.language)
-        return sentences.reachesTheEnd(sentences.words.word(at: place), heard: followsSpeech)
+        return sentences.reachesTheEnd(sentences.words.word(at: words.place(ofWord: word)), heard: followsSpeech)
+    }
+
+    /// One recording is one take, whatever it went back to read again: it covers from the earliest word the text was read at to the
+    /// furthest it got (`TakeReading`). Noted on the recording's clock while the text plays, and before the text goes back.
+    /// - Parameter moving: the creator is moving the text back: only how far it got counts, not where it is going.
+    func noteCoverage(moving: Bool = false) {
+        guard isRecording, let reading = takeReading, let words = currentWords(), let word = wordBeingRead(of: words) else { return }
+        if !moving, isPlaying, let jump = reading.skipped?.last, jump.from == jump.to {
+            // The text plays again after a jump forward: far past where the take had got to, the words between were skipped.
+            if word > words.word(at: jump.from) + Self.wordsAJumpSkips {
+                takeReading?.skipped?[(reading.skipped?.count ?? 1) - 1].to = words.place(ofWord: word)
+            } else {
+                takeReading?.skipped?.removeLast()
+                if takeReading?.skipped?.isEmpty == true { takeReading?.skipped = nil }
+            }
+        } else if reading.skipped?.last.map({ $0.from == $0.to }) == true {
+            return
+        }
+        if word > words.word(at: reading.end) { takeReading?.end = words.place(ofWord: word) }
+        // A take that went back to the top (or a drag back) and read on from there covers that too, once the text plays from it.
+        if !moving, isPlaying, word < words.word(at: reading.start) { takeReading?.start = words.place(ofWord: word) }
+    }
+
+    /// Past this many words, a drag forward skipped what it passed over (a few lines); closer, it only followed the reading.
+    static let wordsAJumpSkips = 12
+
+    /// The creator drags the text forward in a take: where the take had got to is kept, and the jump stays open until the text plays
+    /// again (`noteCoverage`) or the take stops (nothing was read after it then).
+    private func noteJump() {
+        guard isRecording, takeReading != nil else { return }
+        noteCoverage(moving: true)
+        guard let reading = takeReading, reading.skipped?.last.map({ $0.from == $0.to }) != true else { return }
+        takeReading?.skipped = (reading.skipped ?? []) + [TakeReading.Skip(from: reading.end, to: reading.end)]
+    }
+
+    /// The word being read now; the script's end once a text that only scrolls has read its last line.
+    private func wordBeingRead(of words: ScriptWords) -> Int? {
+        if !followsSpeech, hasReadTheLastLine(of: words) { return words.count }
+        return placeBeingRead.map(words.word(at:))
+    }
+
+    /// The furthest the take got: where it is now, or further, where it was before the text went back.
+    private func furthestWord(of words: ScriptWords) -> Int? {
+        let now = wordBeingRead(of: words)
+        guard let reading = takeReading else { return now }
+        // Still where a jump forward left it, nothing read since: the take got no further than before the jump.
+        if reading.skipped?.last.map({ $0.from == $0.to }) == true { return words.word(at: reading.end) }
+        return max(now ?? 0, words.word(at: reading.end))
     }
 
     /// The video the take joins. With a script: the one being retaken or edited, else the one this session records (`recordingVideo`).
@@ -370,9 +432,12 @@ extension PrompterViewModel {
 
     /// The take stopped, however it did: where it got to. Asked before anything moves the text or lets go of recognition.
     func noteTakeEnd() {
-        guard takeReading != nil, let words = currentWords(), let place = placeBeingRead else { return }
+        guard takeReading != nil, let words = currentWords(), let word = furthestWord(of: words) else { return }
         takeReading?.followedVoice = followsSpeech
-        takeReading?.end = !followsSpeech && hasReadTheLastLine(of: words) ? words.place(ofWord: words.count) : place
+        takeReading?.end = words.place(ofWord: word)
+        // A jump nothing was read after skipped nothing: the take ends before it.
+        if takeReading?.skipped?.last.map({ $0.from == $0.to }) == true { takeReading?.skipped?.removeLast() }
+        if takeReading?.skipped?.isEmpty == true { takeReading?.skipped = nil }
     }
 
     /// A text that only scrolls stops with its last line on the guide, which says nothing of its words: read, if the take scrolled there, or
