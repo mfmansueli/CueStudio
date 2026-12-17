@@ -70,7 +70,7 @@ struct ProjectCampaignsPartsTests {
         let script = Fixtures.script(.recorded)
         var facts = NotificationFacts(now: monday)
         facts.scripts = [script]
-        facts.takes = [Fixtures.take(scriptID: script.id, stage: .edit), Fixtures.take(scriptID: script.id, platform: .instagram)]
+        facts.takes = [Fixtures.take(scriptID: script.id, stage: .edit), Fixtures.take(scriptID: script.id, platform: .reels)]
         var withID = Fixtures.take(scriptID: script.id, platform: .youtube)
         withID.video = TakeVideoKey.firstVideo(of: script.id, platform: .youtube)
         facts.takes.append(withID)
