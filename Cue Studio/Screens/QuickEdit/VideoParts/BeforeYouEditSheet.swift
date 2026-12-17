@@ -62,6 +62,8 @@ struct BeforeYouEditSheet: View {
         .tint(Palette.ink)
         .presentationDetents([.fraction(0.62), .large])
         .cueSheetSurface()
+        // Share on parts still apart says "Put your parts together first" as the sheet comes up: it shows over the sheet, not under it.
+        .toastHost(inSheet: true)
         .accessibilityIdentifier("beforeYouEdit.sheet")
     }
 
