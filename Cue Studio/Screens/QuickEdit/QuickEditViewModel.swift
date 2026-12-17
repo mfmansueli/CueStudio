@@ -307,6 +307,7 @@ final class QuickEditViewModel: EditorHost, EditorPart {
         let partial = if case .draft(_, partial: true) = reading { restored } else { false }
         draftKeeper.opened(onDraft: restored && !partial)
         await assembleParts(restored: restored)
+        await bringNewParts()
         guard !isClosed else { return }
         sayMissingMedia()
         clips.opened()
