@@ -74,6 +74,9 @@ struct AddMusicSheet: View {
         }
         .onChange(of: part) { library.stop(); viewModel.audio.soundPreviews.stop() }
         .onDisappear { library.stop() }
+        // Its own toasts over it: the editor's are under the tall sheet, so "No room · Move the playhead" or "Can't add this track"
+        // went unseen and + seemed to do nothing (17/12/2026).
+        .modifier(EditorToastHost())
         .cueSheetChrome()
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)

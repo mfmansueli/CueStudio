@@ -9,7 +9,7 @@ import SwiftUI
 /// action or say why one can't happen ("Move the playhead inside the clip"); a tap lets one go early. One with an action
 /// ("8 lines deleted" · Undo) shows its button at the end of the pill and stays 4 s (`ToastService`); a pasted look's has Change before
 /// its Undo. While the editor is up, the app's hosts under its cover (the root's, the recorder's) leave the toast to it
-/// (`ToastService.frontHosts`) instead of drawing it again out of sight; a sheet over the editor (Add media, a brand kit) draws its own.
+/// (`ToastService.frontHosts`) instead of drawing it again out of sight; a sheet over the editor (Add media, Add music, a brand kit) draws its own.
 struct EditorToastHost: ViewModifier {
     @Environment(ToastService.self) private var toast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

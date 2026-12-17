@@ -86,6 +86,23 @@ final class AudioMixUITests: XCTestCase {
         XCTAssertTrue(EditorApp.toastSays(app, "Music replaced", timeout: 5))
     }
 
+    /// + on a track while music already plays under the whole video: the sheet says why nothing went in ("No room · Move the
+    /// playhead") where it can be seen, over the sheet, not under it where the editor's is (17/12/2026, CreatorAbuseDeviceUITests).
+    func testAddingMusicWhereThereIsNoRoomSaysSoOverTheSheet() {
+        app = EditorApp.open(demo: true)
+        EditorApp.tapTool(app, "audio")
+        EditorApp.tapTool(app, "music")
+        let add = app.buttons["edit.library.add.morningNotes"]
+        XCTAssertTrue(add.waitForHittable(timeout: 5), "No Morning Notes in the library")
+        add.tap()
+        let toasts = app.descendants(matching: .any).matching(identifier: "toast").matching(NSPredicate(format: "label CONTAINS 'No room'"))
+        XCTAssertTrue(toasts.firstMatch.exists(within: 5), "+ said nothing")
+        // Seen, not only there: the editor's toast under the sheet is in the hierarchy but can't be touched.
+        XCTAssertTrue(toasts.allElementsBoundByIndex.contains { $0.isHittable }, "The toast is under the sheet, out of sight")
+        XCTAssertTrue(add.exists, "The sheet closed with nothing added")
+        EditorApp.capture(app, "audio-no-room")
+    }
+
     func testSoundEffectsAreGroupedByWhatTheyreFor() {
         app = EditorApp.open(demo: true)
         EditorApp.tapTool(app, "audio")
