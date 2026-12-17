@@ -60,7 +60,7 @@ enum PartsWords {
 
     /// "3 takes", opening the part's takes.
     static func takes(_ count: Int) -> String {
-        String(localized: "beforeYouEdit.takes \(count)", defaultValue: "\(count) takes", comment: "Before you edit: how many takes say this part; opens them")
+        String(localized: "\(count) takes", comment: "How many takes a video or a part has")
     }
 
     static var notRecorded: String {
