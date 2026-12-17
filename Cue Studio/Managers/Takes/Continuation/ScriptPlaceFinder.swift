@@ -49,6 +49,12 @@ nonisolated struct ScriptPlaceFinder: Sendable {
         return Double(words.count { matches[$0] != nil }) / Double(words.count)
     }
 
+    /// The word of the text read that stands where `word` of the script now is: right after the last word read before it.
+    func readWord(at word: Int) -> Int {
+        guard let matches else { return min(word, read.count) }
+        return matches.filter { $0.value < word }.map(\.key).max().map { $0 + 1 } ?? 0
+    }
+
     /// Runs of more than `longer` words now inside `span` that none of the words read (`read`) stand for: written into a passage after it
     /// was recorded, so no take says them. None when the texts are the same.
     func added(in span: Range<Int>, read words: Range<Int>, longerThan longer: Int) -> [Range<Int>] {

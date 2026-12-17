@@ -24,8 +24,15 @@ nonisolated struct TakeParts: Equatable, Sendable {
         let repeatedWords: Int
         /// Most of what it reads was rewritten in the script since: it keeps its place, and is worth recording again.
         let isRewritten: Bool
+        /// The words of the script it plays now; nil for a take alone.
+        var words: Range<Int>?
+        /// Which piece of `take` it is: 0, unless a stretch inside the take went unsaid (jumped over by a drag forward, `TakeReading.skipped`,
+        /// or written in since), which leaves the take in pieces with a gap between them. Quick edit cuts the take at `spoken`.
+        var piece = 0
+        /// `words` in the text `take` read (`Take.scriptReference`'s words), for Quick edit to cut its video by the transcript's timings.
+        var spoken: Range<Int>?
 
-        var id: UUID { take.id }
+        var id: UUID { TakeParts.pieceID(of: take.id, piece) }
     }
 
     /// Words of the script that no part says.
@@ -54,6 +61,8 @@ nonisolated struct TakeParts: Equatable, Sendable {
     let nextFillsAGap: Bool
     /// Takes of the video with no place in the script as it is now: their words were rewritten, or where they stopped isn't known.
     let unplaced: [Take]
+    /// For each take in pieces, how many words all its pieces have, played or not: its length is shared by them (`seconds`).
+    private var pieceWords: [UUID: Int] = [:]
 
     /// Two takes or more play: the video has to be put together. A video of whole takes never is.
     var isInParts: Bool { parts.count > 1 }
@@ -84,10 +93,13 @@ nonisolated struct TakeParts: Equatable, Sendable {
             placed = own.compactMap { places.place($0) }
             isStillWritten = false
         }
-        // Words written into a recorded part are missing too, in a video already in parts (M9): never what takes a video of whole takes apart.
+        // Words written into a recorded part are missing too (M9): never what takes a whole take apart.
         var pieces = Self.pieces(of: placed, withAdded: false)
         var playing = TakeOrder.playing(pieces.map(\.span))
-        if playing.count > 1, placed.contains(where: { !$0.added.isEmpty }) {
+        let isWhole = playing.count == 1 && playing.allSatisfy {
+            $0.start <= ScriptSentences.imprecision && places.now.reachesTheEnd($0.end, heard: true)
+        }
+        if !isWhole, placed.contains(where: { !$0.added.isEmpty }) {
             pieces = Self.pieces(of: placed, withAdded: true)
             playing = TakeOrder.playing(pieces.map(\.span))
         }
@@ -109,6 +121,7 @@ nonisolated struct TakeParts: Equatable, Sendable {
             video: video, parts: Self.parts(playing, pieces: pieces), missing: missing, next: next,
             nextFillsAGap: after == nil && next != nil, unplaced: own.filter { !known.contains($0.id) }
         )
+        pieceWords = Dictionary(grouping: pieces, by: \.take.id).mapValues { $0.reduce(0) { $0 + $1.words.count } }
     }
 
     /// The parts of one video's takes (`TakeVideoKey`), asked only of one that can have them: two takes or more that know their video and
@@ -121,9 +134,8 @@ nonisolated struct TakeParts: Equatable, Sendable {
 
     /// How long each part plays: its take's length, shared by words among the pieces of a take that skipped a stretch.
     var seconds: [TimeInterval] {
-        let words = Dictionary(grouping: parts, by: \.take.id).mapValues { $0.reduce(0) { $0 + ($1.words?.count ?? 0) } }
-        return parts.map { part in
-            guard let count = part.words?.count, let total = words[part.take.id], total > 0, part.piece > 0 || total != count else {
+        parts.map { part in
+            guard let count = part.words?.count, let total = pieceWords[part.take.id], total > 0, total != count else {
                 return part.take.duration
             }
             return part.take.duration * Double(count) / Double(total)
@@ -225,7 +237,7 @@ nonisolated struct TakeParts: Equatable, Sendable {
         }
         return Part(
             take: here.take, tries: tries.map(\.1.take).sorted { $0.recordedAt > $1.recordedAt }, reason: reason, repeatedWords: repeated,
-            isRewritten: here.placed.isRewritten, words: here.words, piece: here.index
+            isRewritten: here.placed.isRewritten, words: here.words, piece: here.index, spoken: here.placed.read(here.words)
         )
     }
 

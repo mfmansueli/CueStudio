@@ -91,7 +91,7 @@ final class AppNotificationFacts: NotificationFactsSource {
         // Once per video: a video in parts is worked out from its script's words.
         // Read against the script as it is now, as Takes and the review read it.
         let parts = byVideo.mapValues { video in
-            TakeParts(video: video, script: video.first?.scriptID.flatMap(library.script(id:))).flatMap { $0.isInParts ? $0 : nil }
+            TakeParts(video: video, script: library.script(id: video.first?.scriptID)).flatMap { $0.isInParts ? $0 : nil }
         }
         return takes.map { take in
             let video = byVideo[take.videoKey] ?? [take]

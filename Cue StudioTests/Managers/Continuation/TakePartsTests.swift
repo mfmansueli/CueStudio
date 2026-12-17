@@ -178,10 +178,18 @@ struct TakePartsTests {
         let script = edited("caderno azul,", "caderno azul, depois releio tudo com calma e com muita atenção,")
         let video = try video(Array(parts.prefix(2)), in: script)
         let open = video.missing.filter(\.heldBy.isEmpty).map { ContinuationData.words(at: $0.start, in: script) }
-        #expect(open.first == "depois releio tudo")
+        #expect(open.first == "eu anoto a", "the whole sentence")
         #expect(numbers(video) == [1, 1, 2])
-        // A video of whole takes is never taken apart by an edit of its script.
-        let whole = try video([take(1, until: nil)], in: script)
+        // Recorded later, it plays between the pieces.
+        var gap = ContinuationData.take(3, of: script, from: "Eu anoto a minha", until: "Se a ideia")
+        gap.part = video.parts[0].take.part
+        let filled = try self.video(Array(parts.prefix(2)) + [gap], in: script)
+        #expect(numbers(filled) == [1, 3, 1, 2])
+        #expect(filled.missing.filter(\.heldBy.isEmpty).map { ContinuationData.words(at: $0.start, in: script) } == ["terceira parte a"])
+        // A first part alone is a part too.
+        #expect(try self.video([parts[0]], in: script).missing.contains { ContinuationData.words(at: $0.start, in: script) == "eu anoto a" })
+        // A whole take is never taken apart by an edit of its script.
+        let whole = try self.video([take(1, until: nil)], in: script)
         #expect(!whole.isInParts && whole.missing.isEmpty)
     }
 
