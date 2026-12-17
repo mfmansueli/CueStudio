@@ -223,6 +223,7 @@ nonisolated struct EditedComposition: @unchecked Sendable {
                 fades: fadeWindows,
                 timeOrigin: leadIn
             )
+            instruction.morphFrames = plan.morphFrames
             instruction.phraseZooms = phraseZooms.filter { $0.span.overlaps(stretchSpan) || $0.span.contains(stretchSpan.start) }
             // Only Cue's zooms (Punch in on cuts, phrase zooms) grow around an anchor; the creator's zoom grows from the middle.
             if zoom?.punchesInOnCut == true || !instruction.phraseZooms.isEmpty { instruction.zoomAnchor = framing.zoomAnchor(of: playedSegment) }

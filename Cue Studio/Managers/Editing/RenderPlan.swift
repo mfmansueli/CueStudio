@@ -39,6 +39,8 @@ nonisolated struct RenderPlan: Equatable, Sendable {
     let captions: [CaptionCue]
     let secondCaptions: [CaptionCue]
     let options: EditedComposition.Options
+    /// The frames an export draws at its morphed cuts (`MorphCutMaking`), found once the plan is made; nil in the preview.
+    var morphFrames: MorphFrames?
 
     init(_ edit: TakeEdit, options: EditedComposition.Options) {
         let grows = options.reachesWholeRecording

@@ -15,10 +15,21 @@ final class VideoExportService: VideoExporting {
     private let sounds: RecordingSoundCache
     /// The script libraries: an export lets the families its words need arrive first (`fontWait`).
     private let fontPacks: FontPackStore?
+    /// The morph cut at pauses cut out inside a take (`MorphCutMaking`); none in the Simulator, which has no frame processors.
+    private let morphCuts: (any MorphCutMaking)?
 
-    init(sounds: RecordingSoundCache = .shared, fontPacks: FontPackStore? = nil) {
+    init(sounds: RecordingSoundCache = .shared, fontPacks: FontPackStore? = nil, morphCuts: (any MorphCutMaking)? = VideoExportService.deviceMorphCuts) {
         self.sounds = sounds
         self.fontPacks = fontPacks
+        self.morphCuts = morphCuts
+    }
+
+    nonisolated static var deviceMorphCuts: (any MorphCutMaking)? {
+        #if targetEnvironment(simulator)
+        nil
+        #else
+        MorphCutMaker()
+        #endif
     }
 
     /// The longest an export waits for a script's face to download before it draws those words in the system's face (and says so:
@@ -132,8 +143,17 @@ final class VideoExportService: VideoExporting {
         // The preview's preparation (`EditRenderRequest`): a take never edited plays its own sound.
         let treatsSound = options.edit != nil
         if treatsSound { progress?(ExportProgress(.sound)) }
-        let request = try await EditRenderRequest.prepare(source: source, edit: edit, purpose: purpose, treatsSound: treatsSound, sounds: sounds)
+        var request = try await EditRenderRequest.prepare(source: source, edit: edit, purpose: purpose, treatsSound: treatsSound, sounds: sounds)
         try Task.checkCancellation()
+        // The pauses cut out inside a take morph where the picture lets them (`MorphCutPlan`); the rest stay plain cuts.
+        if let morphCuts, options.edit != nil {
+            let recorded = try await asset.loadTracks(withMediaType: .video).first?.load(.nominalFrameRate) ?? 30
+            let frameRate = max(24, (options.frameRate ?? Double(recorded)).rounded())
+            request.plan.morphFrames = await morphCuts.morphs(
+                for: request.plan, take: source, frameRate: frameRate, shortSide: options.shortSide.map(Double.init)
+            )
+            try Task.checkCancellation()
+        }
         let composition: EditedComposition
         do {
             composition = try await request.build()
