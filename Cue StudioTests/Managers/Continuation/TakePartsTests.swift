@@ -265,15 +265,17 @@ struct TakePartsTests {
         #expect(!alone(elsewhere, among: [parts[0], elsewhere]) && numbers(otherNetwork) == [2], "another network")
     }
 
-    @Test func aRewrittenPartLeavesTheVideoButNotInSilence() throws {
+    /// A part rewritten since keeps its place, and says it reads other words now.
+    @Test func aRewrittenPartKeepsItsPlaceButNotInSilence() throws {
         let rewritten = edited(
             String(script.text.split(separator: "\n\n")[1]),
             "Uma mudança completa. Hoje falo sobre equipamento barato, microfone de lapela e tripé, coisas que qualquer pessoa encontra."
         )
         let old = try video(parts, in: rewritten)
-        #expect(numbers(old) == [1, 3, 4])
-        #expect(old.unplaced.map(\.number) == [2])
-        #expect(old.missing.map(\.opening) == ["Uma mudança completa."])
+        #expect(numbers(old) == [1, 2, 3, 4] && old.unplaced.isEmpty && old.missing.isEmpty)
+        #expect(old.parts.map(\.isRewritten) == [false, true, false, false])
+        let touched = try video(parts, in: edited("sempre antes do café da manhã", "todo dia cedo"))
+        #expect(touched.parts.allSatisfy { !$0.isRewritten }, "a few words changed")
     }
 
     @Test func aScriptThatIsGoneKeepsTheOrderOfItsTakes() {

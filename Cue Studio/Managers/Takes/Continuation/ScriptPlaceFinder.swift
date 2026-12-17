@@ -43,6 +43,12 @@ nonisolated struct ScriptPlaceFinder: Sendable {
         }
     }
 
+    /// How much of what was read from `words` is still in the script, from 0 to 1: a passage rewritten since reads less than half.
+    func kept(_ words: Range<Int>) -> Double {
+        guard let matches, !words.isEmpty else { return 1 }
+        return Double(words.count { matches[$0] != nil }) / Double(words.count)
+    }
+
     private func find(_ word: Int, _ place: ([Int: Int]) -> Int?) -> Int? {
         guard let matches else { return min(word, now.count) }
         guard word > 0 else { return 0 }

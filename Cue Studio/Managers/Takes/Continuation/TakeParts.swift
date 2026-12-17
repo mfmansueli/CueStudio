@@ -22,6 +22,8 @@ nonisolated struct TakeParts: Equatable, Sendable {
         let reason: TryReason?
         /// How many words at its start the part before it says too (a take that stopped inside a sentence, gone on from its start).
         let repeatedWords: Int
+        /// Most of what it reads was rewritten in the script since: it keeps its place, and is worth recording again.
+        let isRewritten: Bool
 
         var id: UUID { take.id }
     }
@@ -122,7 +124,7 @@ nonisolated struct TakeParts: Equatable, Sendable {
     }
 
     private init(alone take: Take, video: UUID?, missing: [Missing] = [], next: Missing? = nil, nextFillsAGap: Bool = false) {
-        let part = Part(take: take, tries: [], reason: nil, repeatedWords: 0)
+        let part = Part(take: take, tries: [], reason: nil, repeatedWords: 0, isRewritten: false)
         self.init(video: video, parts: [part], missing: missing, next: next, nextFillsAGap: nextFillsAGap, unplaced: [])
     }
 
@@ -162,7 +164,10 @@ nonisolated struct TakeParts: Equatable, Sendable {
             // A text that only scrolled says nothing of what was said.
             nil
         }
-        return Part(take: here.take, tries: tries.map(\.1.take).sorted { $0.recordedAt > $1.recordedAt }, reason: reason, repeatedWords: repeated)
+        return Part(
+            take: here.take, tries: tries.map(\.1.take).sorted { $0.recordedAt > $1.recordedAt }, reason: reason, repeatedWords: repeated,
+            isRewritten: here.isRewritten
+        )
     }
 
     /// The stretches no playing take covers: before, between and after them. A word or two is how a take starts, not a gap

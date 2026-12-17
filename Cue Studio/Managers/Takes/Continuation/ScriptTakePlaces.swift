@@ -16,6 +16,8 @@ nonisolated struct ScriptTakePlaces: Sendable {
         let end: Int
         /// The word it really got to, past `end` when it stopped inside a sentence.
         let stopped: Int
+        /// Most of what it read was rewritten since: it keeps its place, but says other words than the script now.
+        let isRewritten: Bool
     }
 
     let script: Script
@@ -29,8 +31,16 @@ nonisolated struct ScriptTakePlaces: Sendable {
 
     /// Nil when it covers nothing, or where it started or stopped is gone from the script.
     mutating func place(_ take: Take) -> Placed? {
-        guard let start = start(of: take), let end = end(of: take), end.next > start else { return nil }
-        return Placed(take: take, start: start, end: end.next, stopped: end.stopped)
+        guard let start = start(of: take), let end = end(of: take), end.next > start, let read = readWords(of: take) else { return nil }
+        return Placed(take: take, start: start, end: end.next, stopped: end.stopped, isRewritten: read.kept < 0.5)
+    }
+
+    /// The words `take` read, in the text it read, and how much of them is still in the script.
+    private mutating func readWords(of take: Take) -> (words: Range<Int>, kept: Double)? {
+        guard let reading = take.reading, let (sentences, finder) = text(of: take) else { return nil }
+        let start = sentences.start(near: sentences.words.word(at: reading.start))
+        let end = max(start, sentences.words.word(at: reading.end))
+        return (start..<end, finder.kept(start..<end))
     }
 
     /// The word `take` started at.
