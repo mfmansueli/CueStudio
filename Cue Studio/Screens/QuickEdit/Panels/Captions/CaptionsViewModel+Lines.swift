@@ -345,21 +345,8 @@ extension CaptionsViewModel {
         guard jobs.isCurrent(request) else { return }
         let shows = !keepsCaptionsHiddenAfterListening
         keepsCaptionsHiddenAfterListening = false
-        var lines: [CaptionCue] = []
-        var takeTranscript: CaptionTranscript?
-        var others: [CaptionTranscript] = []
-        var unheard: [String] = []
-        for (source, outcome) in outcomes {
-            guard case .captions(let found, var transcript) = outcome else { continue }
-            transcript.sourceID = source
-            for code in transcript.unheardLanguages ?? [] where !unheard.contains(code) { unheard.append(code) }
-            lines += found.map { line in
-                var tagged = line
-                tagged.sourceID = source
-                return tagged
-            }
-            if source == nil { takeTranscript = transcript } else { others.append(transcript) }
-        }
+        let heard = CaptionsHeard(outcomes)
+        var lines = heard.lines
         guard !lines.isEmpty else {
             switch outcomes.first?.outcome {
             case .noAudio?: captionState = .noAudio
@@ -370,13 +357,12 @@ extension CaptionsViewModel {
             return
         }
         updateFindings { edit in
-            edit.captionTranscript = takeTranscript
-            edit.sourceTranscripts = others
+            edit.captionTranscript = heard.takeTranscript
+            edit.sourceTranscripts = heard.others
         }
         // One undo step: the lines, shown (unless hidden while they were made).
         var made = snapshot
         startsCaptionsInDefaultStyle(&made)
-        lines.sort { $0.start < $1.start }
         // New lines are cut by the edit's format (the default style's, else short phrases); an edit from before formats that already had
         // lines keeps making them its way until a format is picked.
         if var settings = made.captionCollection, settings.format != nil || edit.captions.isEmpty {
@@ -392,7 +378,7 @@ extension CaptionsViewModel {
         }
         // Lines made, but a language they should have had was left out, or a whole clip: the creator is told, never left to find out.
         let leavesAClipOut = outcomes.contains { $0.outcome == .unavailable(.unknownLanguage) }
-        captionState = unheard.isEmpty ? (leavesAClipOut ? .clipsLeftOut : .idle) : .missingLanguages(unheard)
+        captionState = heard.unheardLanguages.isEmpty ? (leavesAClipOut ? .clipsLeftOut : .idle) : .missingLanguages(heard.unheardLanguages)
         // Auto captions turns into the list of the new lines.
         if panel == .autoCaptions { panel = .captions }
         toast.show(String(localized: "\(lines.count) lines to check"), kind: .cue)

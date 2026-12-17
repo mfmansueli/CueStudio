@@ -51,6 +51,8 @@ final class FakeTakeEditor: TakeEditing {
     /// The likely languages the last captions were asked to choose among.
     private(set) var captionCandidates: [CueLanguage] = []
     private(set) var captionRequests = 0
+    /// The recordings captions listened to, in order.
+    private(set) var captionVideos: [URL] = []
 
     /// The script Clean Up read the language from, when it was left to detect it.
     var cleanUpScript: String? {
@@ -160,6 +162,7 @@ final class FakeTakeEditor: TakeEditing {
         captionLanguage = language
         captionCandidates = candidates
         captionRequests += 1
+        captionVideos.append(url)
         for step in captionProgress { progress(step) }
         if let captionDelay { try await Task.sleep(for: captionDelay) }
         if let whileCaptioning {

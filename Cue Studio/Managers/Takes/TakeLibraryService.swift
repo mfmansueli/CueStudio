@@ -222,8 +222,9 @@ final class TakeLibraryService {
     }
 
     /// Recognition is source data, not a destructive edit. Repeated exports and editor sessions
-    /// reuse it without changing the timeline, caption visibility, or the Edited mark.
-    func cacheCaptions(_ lines: [CaptionCue], transcript: CaptionTranscript, for id: UUID) {
+    /// reuse it without changing the timeline, caption visibility, or the Edited mark. `others`: the transcripts of the other recordings
+    /// the lines were heard in (a video in parts), nil to leave them as they are.
+    func cacheCaptions(_ lines: [CaptionCue], transcript: CaptionTranscript?, others: [CaptionTranscript]? = nil, for id: UUID) {
         guard let index = takes.firstIndex(where: { $0.id == id }) else { return }
         var edit = takes[index].edit ?? TakeEdit(sourceDuration: takes[index].duration, aspect: takes[index].aspect)
         guard edit.captions.isEmpty else { return }
@@ -234,6 +235,7 @@ final class TakeLibraryService {
         }
         edit.captions = lines
         edit.captionTranscript = transcript
+        if let others { edit.sourceTranscripts = others }
         takes[index].edit = edit
         persist()
     }
