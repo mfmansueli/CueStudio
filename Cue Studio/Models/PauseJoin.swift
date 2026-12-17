@@ -82,6 +82,22 @@ nonisolated enum PauseJoin {
         })
     }
 
+    /// The pause cut out between `before` and `after` (its index in `suggestions`), nil when their join isn't one.
+    static func cutPause(between before: EditSegment, and after: EditSegment, in suggestions: [CleanUpSuggestion]) -> Int? {
+        guard before.sourceID == after.sourceID else { return nil }
+        return suggestions.firstIndex { suggestion in
+            guard suggestion.kind == .pause, suggestion.status == .removed, suggestion.sourceID == before.sourceID else { return false }
+            let cut = suggestion.removedSpan ?? suggestion.span
+            return abs(before.sourceEnd - cut.start) < joinTolerance && abs(after.sourceStart - cut.end) < joinTolerance
+        }
+    }
+
+    /// Where the speech around the pause cut out between `before` and `after` stops and starts again (seconds of the recording):
+    /// the words measured around it, else the pause as heard. Nil when their join isn't a pause cut.
+    static func silence(between before: EditSegment, and after: EditSegment, in suggestions: [CleanUpSuggestion]) -> TimeSpan? {
+        cutPause(between: before, and: after, in: suggestions).map { suggestions[$0].wordsAround ?? suggestions[$0].span }
+    }
+
     /// `cut` kept between the words around it.
     static func narrowed(_ cut: TimeSpan, between words: TimeSpan?) -> TimeSpan {
         guard let words else { return cut }

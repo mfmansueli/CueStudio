@@ -34,23 +34,17 @@ nonisolated enum MorphCutPlan {
     static let count = 6
     /// The most joins an export morphs; the rest keep the plain cut (about 9 s more for a minute's export with many cuts).
     static let limit = 15
+    /// The most joins the picture is judged at (about 0.45 s each when refused); the rest keep the plain cut.
+    static let attempts = 40
     /// The largest short side, of the export and of the recording, a morph is made at.
     static let largestShortSide: Double = 1080
-
-    /// Off: every cut stays plain, as in 1.0.2. In Debug, `-uiTestNoMorphCut` turns it off.
-    static var isEnabled: Bool {
-        #if DEBUG
-        !CommandLine.arguments.contains("-uiTestNoMorphCut")
-        #else
-        true
-        #endif
-    }
 
     /// The joins of `edit` (as drawn for an export) that may morph, in the order they play. `shortSide` is the larger of each
     /// recording's short side and the export's (pixels): above `largestShortSide` either way, the cut stays plain. `frameRate` is
     /// the export's.
     static func joins(in edit: TakeEdit, frameRate: Double, shortSide: (UUID?) -> Double) -> [Join] {
-        guard isEnabled, frameRate > 0 else { return [] }
+        // Follow face and Stabilize move each frame by where the recording moved at that moment: a made frame would move wrongly.
+        guard BetterJoins.isEnabled, frameRate > 0, edit.faceFollow == nil else { return [] }
         let segments = edit.timeline.segments
         let quiet = PauseJoin.quietJoins(in: edit.timeline, suggestions: edit.suggestions)
         let frame = 1 / frameRate
@@ -59,7 +53,7 @@ nonisolated enum MorphCutPlan {
             let before = segments[index - 1], after = segments[index]
             guard looksTheSame(before, after), edit.timeline.transition(atJoin: index) == .hardCut,
                   shortSide(before.sourceID) <= largestShortSide,
-                  let pause = speechAround(before, after, in: edit.suggestions) else { continue }
+                  let pause = PauseJoin.silence(between: before, and: after, in: edit.suggestions) else { continue }
             let cut = edit.timeline.editedStart(ofSegmentAt: index)
             // The first frame showing the clip after the cut, and the frames replaced around it.
             let firstAfter = Int((cut * frameRate - 0.000_1).rounded(.up))
@@ -84,21 +78,9 @@ nonisolated enum MorphCutPlan {
     private static func looksTheSame(_ before: EditSegment, _ after: EditSegment) -> Bool {
         before.sourceID == after.sourceID && !before.changesSpeed && !after.changesSpeed && !after.punchesInOnCut
             && before.zoom == after.zoom && before.zoomAmount == after.zoomAmount && before.look == after.look
-            && before.stabilization == after.stabilization && before.quarterTurns == after.quarterTurns
+            && before.stabilization == nil && after.stabilization == nil && before.quarterTurns == after.quarterTurns
             && before.isMirrored == after.isMirrored && before.crop == after.crop
             && before.animationOut == nil && after.animationIn == nil
-    }
-
-    /// Where the speech around the pause cut out between `before` and `after` stops and starts again (seconds of the recording):
-    /// the words measured around it, else the pause as heard.
-    private static func speechAround(_ before: EditSegment, _ after: EditSegment, in suggestions: [CleanUpSuggestion]) -> TimeSpan? {
-        let cut = suggestions.first { suggestion in
-            guard suggestion.kind == .pause, suggestion.status == .removed, suggestion.sourceID == before.sourceID else { return false }
-            let removed = suggestion.removedSpan ?? suggestion.span
-            return abs(before.sourceEnd - removed.start) < 0.002 && abs(after.sourceStart - removed.end) < 0.002
-        }
-        guard let cut else { return nil }
-        return cut.wordsAround ?? cut.span
     }
 
     // MARK: - Pictures
