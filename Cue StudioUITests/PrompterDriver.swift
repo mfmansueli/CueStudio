@@ -327,8 +327,14 @@ struct PrompterDriver {
     /// ⤒ › New video.
     mutating func newVideo(_ step: String, file: StaticString = #filePath, line: UInt = #line) {
         bringReadingControlsOut()
-        let menu = app.buttons["prompter.topMenu"]
-        XCTAssertTrue(menu.waitForHittable(timeout: 10), "\(step): no ⤒ menu", file: file, line: line)
+        // The menu reads as a pop-up button, and a folded row keeps another in the tree: the one a finger can reach.
+        let menus = app.descendants(matching: .any).matching(identifier: "prompter.topMenu")
+        let deadline = Date().addingTimeInterval(10)
+        while !menus.allElementsBoundByIndex.contains(where: \.isHittable), Date() < deadline { Thread.sleep(forTimeInterval: 0.3) }
+        guard let menu = menus.allElementsBoundByIndex.first(where: \.isHittable) else {
+            XCTFail("\(step): no ⤒ menu", file: file, line: line)
+            return
+        }
         menu.tap()
         let newVideo = app.buttons["prompter.newVideo"].firstMatch
         XCTAssertTrue(newVideo.exists(within: 5), "\(step): no New video", file: file, line: line)
