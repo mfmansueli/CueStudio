@@ -89,7 +89,8 @@ nonisolated struct TakeParts: Equatable, Sendable {
         let playing = TakeOrder.playing(spans)
         let isInParts = playing.count > 1
         // A video of whole takes goes on with its best one, as it always did, and one that has the whole script already has nothing missing.
-        let hasItAll = !isInParts && row.contains { places.isOldWholeTake($0) }
+        // Only one recorded after the newest take that knows what it read: a part recorded since goes on from it (M11).
+        let hasItAll = !isInParts && row.contains { places.isOldWholeTake($0) && $0.recordedAt > newest.recordedAt }
         let missing = isStillWritten && !hasItAll ? Self.missing(between: playing, pieces: pieces, in: places.now) : []
         let open = missing.filter(\.heldBy.isEmpty)
         let end = places.end(of: newest)?.next ?? 0

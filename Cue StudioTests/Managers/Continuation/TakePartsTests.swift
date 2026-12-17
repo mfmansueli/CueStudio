@@ -153,13 +153,15 @@ struct TakePartsTests {
     @Test func takesFromBeforeCountOnlyWhenWhole() {
         let whole = ContinuationData.oldTake(1, of: script, share: 0.8), part = ContinuationData.oldTake(1, of: script, share: 0.3)
         #expect(next([whole]) == "the top" && next([part]) == "the top")
-        #expect(next([whole, take(2, until: "Segunda parte")]) == "the top")
+        // A part recorded after an old whole take goes on from it (M11): the old take doesn't stand for the video any more.
+        #expect(next([whole, take(2, until: "Segunda parte")]) == "segunda parte o")
         #expect(next([part, take(2, until: "Segunda parte")]) == "segunda parte o")
-        // Trimmed in Quick edit, it is still the recording it was.
-        var trimmed = whole
-        trimmed.edit = TakeEdit(sourceDuration: whole.duration, aspect: .portrait)
+        // An old whole take recorded after the part still stands for the video; trimmed in Quick edit, it is still the recording it was.
+        var trimmed = ContinuationData.oldTake(3, of: script, share: 0.8)
+        #expect(next([take(2, until: "Segunda parte"), trimmed]) == "the top")
+        trimmed.edit = TakeEdit(sourceDuration: trimmed.duration, aspect: .portrait)
         trimmed.duration = 5
-        #expect(next([trimmed, take(2, until: "Segunda parte")]) == "the top")
+        #expect(next([take(2, until: "Segunda parte"), trimmed]) == "the top")
     }
 
     // MARK: - An edited script
