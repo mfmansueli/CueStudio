@@ -75,6 +75,8 @@ struct TakeEditRehomeTests {
             "captionAnimation", "captionTranslations", "captionDisplay", "captions", "captionTranscript", "sourceTranscripts", "captionLanguage",
             "texts", "media", "splitScreen", "blurRegions", "blurLook", "brandKit", "voiceOvers", "creatorStyle", "textLook", "textPreset", "cover",
             "copiedLook", "pasteLookChoice",
+            // Takes the editor offered, by id: a moved edit keeps them (none is a recording it plays).
+            "partsSeen",
         ]
         #expect(Set(fields).subtracting(known).isEmpty, "new fields: \(Set(fields).subtracting(known).sorted())")
     }

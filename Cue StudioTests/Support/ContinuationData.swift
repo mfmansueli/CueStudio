@@ -61,6 +61,14 @@ enum ContinuationData {
         return take
     }
 
+    /// Quick edit's Done on `takes[holder]` after it offered every take of the video (`TakeEdit.partsSeen`): the parts are one video.
+    static func putTogether(_ takes: inout [Take], holder: Int) {
+        var edit = takes[holder].edit ?? TakeEdit(sourceDuration: takes[holder].duration, aspect: takes[holder].aspect)
+        edit.partsSeen = takes.map(\.id)
+        takes[holder].edit = edit
+        takes[holder].isEdited = true
+    }
+
     /// A take from before takes noted what they read, `share` of the script's read time long.
     static func oldTake(_ number: Int, of script: Script, share: Double) -> Take {
         var take = take(number, of: script, until: nil)

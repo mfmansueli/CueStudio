@@ -38,9 +38,29 @@ struct TakeVideoPartsTests {
         #expect(String(localized: "Edit video · \(next.video.parts.count) parts") == "Edit video · 3 parts")
     }
 
+    /// A part trimmed or captioned alone (an edit that never offered the other parts) doesn't put the video together.
+    @Test func aPartEditedAloneIsNotTogether() throws {
+        var edited = parts
+        edited[0].edit = TakeEdit(sourceDuration: edited[0].duration, aspect: edited[0].aspect)
+        edited[0].isEdited = true
+        let video = try video(edited)
+        #expect(video.stage == .edit && video.isApart && video.holder == nil)
+    }
+
+    /// A part recorded after Done takes the video apart again, until the editor offers it.
+    @Test func aPartRecordedAfterDoneIsApartAgain() throws {
+        var together = Array(parts.prefix(2))
+        ContinuationData.putTogether(&together, holder: 0)
+        let all = together + [parts[2]]
+        #expect(try video(all).isApart)
+        var seen = all
+        seen[0].edit?.partsSeen = all.map(\.id)
+        #expect(try !video(seen).isApart)
+    }
+
     @Test func onceAnEditPutsThemTogetherTheyGoOnAsAnyVideo() throws {
         var together = parts
-        together[1].isEdited = true
+        ContinuationData.putTogether(&together, holder: 1)
         together[1].duration = 75
         var video = try video(together)
         #expect(video.stage == .ready && !video.isApart && video.best?.number == 2 && video.duration == 75)

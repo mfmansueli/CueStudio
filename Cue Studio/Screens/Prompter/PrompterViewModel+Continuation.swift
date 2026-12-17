@@ -117,7 +117,7 @@ extension PrompterViewModel {
     var reviewedVideoIsDone: Bool {
         guard let take = takes.take(id: reviewingTake?.id), take.isExported else { return false }
         let parts = takes.parts(of: take, script: library.script(id: take.scriptID))
-        return !parts.isInParts || TakeStage.isPutTogether(takes.siblings(of: take))
+        return !parts.isInParts || TakeStage.holder(of: takes.siblings(of: take), playing: parts.parts.map(\.take.id)) != nil
     }
 
     var stopsAsAPart: Bool {

@@ -41,7 +41,7 @@ nonisolated struct TakeLibraryFilter: Hashable, Sendable {
             let inParts = TakeParts(video: group, script: first.scriptID.flatMap(script))
             var video = TakeVideo(
                 takes: group, title: title, platform: first.platform,
-                stage: TakeStage(takes: group, hasDraft: hasDraft, isInParts: inParts?.isInParts == true)
+                stage: TakeStage(takes: group, hasDraft: hasDraft, parts: TakeStage.playing(inParts))
             )
             if let inParts, inParts.isInParts {
                 video.parts = inParts.parts.map(\.take)

@@ -59,7 +59,7 @@ struct TakeReviewPartsApartTests {
 
     @Test func onceAnEditHoldsThemShareGoesAhead() {
         var all = parts()
-        all[1].isEdited = true
+        ContinuationData.putTogether(&all, holder: 1)
         let scenario = review(all)
         defer { scenario.defaults.tearDown() }
         #expect(!scenario.viewModel.arePartsApart)
@@ -89,8 +89,7 @@ struct TakeReviewPartsApartTests {
     /// Once an edit puts the parts together, Share or Save on a part that doesn't hold it sends the video: the holder's recording and edit.
     @Test func shareFromNonHolderPartExportsTheVideo() async throws {
         var all = parts()
-        all[0].edit = TakeEdit(sourceDuration: all[0].duration, aspect: all[0].aspect)
-        all[0].isEdited = true
+        ContinuationData.putTogether(&all, holder: 0)
         let exporter = FakeVideoExporter()
         let scenario = review(all, reviewing: 1, exporter: exporter)
         defer { scenario.defaults.tearDown() }

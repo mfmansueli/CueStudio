@@ -10,13 +10,13 @@ extension TakeReviewViewModel {
     var partsState: ReviewPartsState? {
         guard let take else { return nil }
         let parts = takes.parts(of: take, script: library.script(id: take.scriptID))
-        let holder = siblings.first { $0.edit != nil }
+        let holder = TakeStage.holder(of: siblings, playing: parts.parts.map(\.take.id))
         return ReviewPartsState(
-            take: take, parts: parts, isPutTogether: TakeStage.isPutTogether(siblings), editedDuration: holder?.edit?.editedDuration ?? holder?.duration
+            take: take, parts: parts, isPutTogether: holder != nil, editedDuration: holder?.edit?.editedDuration ?? holder?.duration
         )
     }
 
-    /// The video is recorded in parts that no edit has put together yet (`TakeStage.isPutTogether`): Share would post one piece of it.
+    /// The video is recorded in parts that no edit has put together yet (`TakeStage.holder`): Share would post one piece of it.
     var arePartsApart: Bool { partsState?.stage == .apart }
 
     /// The bar's title: "TAKE 2 OF 3", or "TAKE 1" for a video of one take. A video in parts too: a part's number changes as parts are
@@ -29,8 +29,8 @@ extension TakeReviewViewModel {
     /// The take whose file and edit leave Cue from this review: the take itself, or, once its video's parts are put together, the take holding
     /// the edit that makes them one video (Share or Save on any part sends the video, never that part alone).
     var videoTake: Take? {
-        guard let take, partsState?.stage == .together, !take.isEdited else { return take }
-        return siblings.first { $0.isEdited && $0.edit != nil } ?? take
+        guard let take, partsState?.stage == .together else { return take }
+        return TakeStage.holder(of: siblings, script: library.script(id: take.scriptID)) ?? take
     }
 
     /// Every way a part apart could leave Cue (Save, Share, a queue, Ready to travel, the share sheet) stops here: it says so and asks the view

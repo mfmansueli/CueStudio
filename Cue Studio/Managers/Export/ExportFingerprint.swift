@@ -48,6 +48,7 @@ nonisolated enum ExportFingerprint {
         if let margins = edit.captionCollection?.safeMargins { untouched.captionCollection?.safeMargins = margins }
         untouched.captions = edit.captions
         untouched.captionTranscript = edit.captionTranscript
+        untouched.partsSeen = edit.partsSeen
         return untouched == edit
     }
 
@@ -63,6 +64,9 @@ nonisolated enum ExportFingerprint {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         encoder.dateEncodingStrategy = .secondsSince1970
+        // Which takes of a video in parts the editor offered isn't in the file.
+        var edit = edit
+        edit.partsSeen = nil
         guard let data = try? encoder.encode(edit), let object = try? JSONSerialization.jsonObject(with: data),
               let text = try? JSONSerialization.data(withJSONObject: inOrder(object, key: nil), options: [.sortedKeys])
         else { return nil }

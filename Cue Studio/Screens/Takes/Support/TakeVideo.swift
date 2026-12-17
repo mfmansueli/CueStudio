@@ -34,12 +34,15 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
     var isInParts: Bool { parts.count > 1 }
 
     /// In parts, and no edit puts them together yet: "Edit video" makes them one.
-    var isApart: Bool { isInParts && !TakeStage.isPutTogether(takes) }
+    var isApart: Bool { isInParts && holder == nil }
+
+    /// In parts, the take whose edit holds them together (`TakeStage.holder`).
+    var holder: Take? { isInParts ? TakeStage.holder(of: takes, playing: parts.map(\.id)) : nil }
 
     /// The take the video is shown and opened through: in parts, the one whose edit holds them, else the first part; otherwise the take
     /// marked best, or the newest, and a take recorded after the starred one first (the video was filmed again).
     var best: Take? {
-        if isInParts { return takes.first(where: \.isEdited) ?? parts.first }
+        if isInParts { return holder ?? parts.first }
         return TakeStage.takeAfterStar(in: takes) ?? starred ?? takes.first
     }
 
@@ -58,7 +61,7 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
     /// The take whose review a tap opens: in parts, the one holding the edit, else the newest part (where the creator stopped); otherwise
     /// the best.
     var opening: Take? {
-        isInParts ? takes.first(where: \.isEdited) ?? latest : best
+        isInParts ? holder ?? latest : best
     }
 
     var isEdited: Bool { takes.contains(where: \.isEdited) }
