@@ -78,8 +78,8 @@ struct BeforeYouEditTests {
     /// edit (the one open first).
     @Test func editGoesWhereTheVideoIs() throws {
         let whole = take(1, until: nil)
-        #expect(PartsEditEntry.of(whole, parts: try parts([whole]), hasDraft: { _ in false }).take?.id == whole.id)
-        guard case .beforeYouEdit = PartsEditEntry.of(takes[3], parts: try parts(), hasDraft: { _ in false }) else {
+        #expect(PartsEditEntry.of(whole, parts: try parts([whole]), draftHoldsParts: { _ in false }).take?.id == whole.id)
+        guard case .beforeYouEdit = PartsEditEntry.of(takes[3], parts: try parts(), draftHoldsParts: { _ in false }) else {
             Issue.record("parts never put together")
             return
         }
@@ -87,9 +87,9 @@ struct BeforeYouEditTests {
         var edit = TakeEdit(sourceDuration: 30, aspect: .portrait)
         edit.partsSeen = []
         saved[0].edit = edit
-        #expect(PartsEditEntry.of(saved[3], parts: try parts(saved), hasDraft: { _ in false }).take?.id == saved[0].id)
+        #expect(PartsEditEntry.of(saved[3], parts: try parts(saved), draftHoldsParts: { _ in false }).take?.id == saved[0].id)
         let open = takes[2].id
-        #expect(PartsEditEntry.of(saved[3], parts: try parts(saved), hasDraft: { $0 == open }).take?.id == open)
+        #expect(PartsEditEntry.of(saved[3], parts: try parts(saved), draftHoldsParts: { $0 == open }).take?.id == open)
     }
 
     /// Only the first time a video in parts is put together; never for a take alone.

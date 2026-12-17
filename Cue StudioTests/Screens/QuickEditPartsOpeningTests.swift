@@ -75,6 +75,30 @@ struct QuickEditPartsOpeningTests {
         #expect(scenario.editor.cleanUpVideos.isEmpty)
     }
 
+    /// A draft of the first part edited alone (left before the others were recorded): the parts come in on top of it, as an undo
+    /// step after its own; its change stays.
+    @Test func partsAssembleOnALoneDraft() async throws {
+        let drafts = FakeDraftStore()
+        let scenario = try await makeScenario(opening: { parts, _ in
+            let start = TakeEdit(sourceDuration: 40, aspect: parts[0].aspect)
+            var lone = start
+            lone.filter = .warm
+            var history = EditHistory<EditSnapshot>()
+            history.record(EditSnapshot(start))
+            try? drafts.save(QuickEditDraft(takeID: parts[0].id, edit: lone, playhead: 0, history: history, savedAt: .now))
+            return PartsOpening(takes: parts, seen: [], cutsLongPauses: false)
+        }, drafts: drafts)
+        defer { scenario.cleanUp() }
+        let viewModel = scenario.viewModel
+        #expect(scenario.order == scenario.parts.map(\.id))
+        #expect(viewModel.edit.filter == .warm, "the draft's own change stays")
+        #expect(viewModel.edit.partsSeen != nil)
+        viewModel.undo()
+        #expect(scenario.order == [scenario.parts[0].id], "one Undo takes the parts out")
+        #expect(viewModel.edit.filter == .warm)
+        #expect(viewModel.edit.partsSeen != nil, "and they're never offered again")
+    }
+
     @Test func thePartsGoInInOrderAsWhereTheEditStarts() async throws {
         let scenario = try await makeScenario(opening: { parts, leftOut in
             PartsOpening(takes: parts, seen: parts.map(\.id) + [leftOut.id], cutsLongPauses: false)

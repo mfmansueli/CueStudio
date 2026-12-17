@@ -15,12 +15,13 @@ nonisolated enum PartsEditEntry {
     /// Parts already put together: the editor on the take that holds the edit.
     case together(Take)
 
-    /// - Parameter hasDraft: whether an edit is open on a take (`QuickEditDraftStoring.hasDraft(for:)`).
-    static func of(_ take: Take, parts: TakeParts, hasDraft: (UUID) -> Bool) -> PartsEditEntry {
+    /// - Parameter draftHoldsParts: whether an edit open on a take has the parts in it (its draft's `partsSeen`). A draft of one part
+    ///   edited alone doesn't count: the parts are still apart, and Before you edit puts them together on top of it.
+    static func of(_ take: Take, parts: TakeParts, draftHoldsParts: (UUID) -> Bool) -> PartsEditEntry {
         guard parts.isInParts else { return .alone(take) }
         let video = parts.parts.flatMap { [$0.take] + $0.tries } + parts.missing.flatMap(\.heldBy) + parts.unplaced
         // An edit open wins over one saved: it is what the creator left last.
-        if let open = video.first(where: { hasDraft($0.id) }) ?? video.first(where: { $0.edit?.partsSeen != nil }) {
+        if let open = video.first(where: { draftHoldsParts($0.id) }) ?? video.first(where: { $0.edit?.partsSeen != nil }) {
             return .together(open)
         }
         return .beforeYouEdit(parts)

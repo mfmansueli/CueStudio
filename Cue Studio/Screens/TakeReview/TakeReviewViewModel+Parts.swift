@@ -9,7 +9,7 @@ extension TakeReviewViewModel {
     /// Where Edit goes from `take` (`PartsEditEntry`).
     func editEntry(for take: Take) -> PartsEditEntry {
         let parts = takes.parts(of: take, script: library.script(id: take.scriptID))
-        return PartsEditEntry.of(take, parts: parts, hasDraft: { [drafts] in drafts.hasDraft(for: $0) })
+        return PartsEditEntry.of(take, parts: parts, draftHoldsParts: { [drafts] in drafts.draft(for: $0)?.edit.partsSeen != nil })
     }
 
     /// Before you edit for `parts`: a take picked there becomes its part's star.
