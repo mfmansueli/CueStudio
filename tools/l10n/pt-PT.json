@@ -4938,6 +4938,16 @@
         "pt": "Hidráulica",
         "pt-PT": "Canalização"
       },
+      "Plus %lld free scripts.": {
+        "pt": {
+          "one": "E mais %lld roteiro grátis.",
+          "other": "E mais %lld roteiros grátis."
+        },
+        "pt-PT": {
+          "one": "E mais %lld guião grátis.",
+          "other": "E mais %lld guiões grátis."
+        }
+      },
       "Point out common gym mistakes and the simple fix for each.": {
         "pt": "Aponte erros comuns na academia e a correção simples de cada um.",
         "pt-PT": "Aponte erros comuns no ginásio e a correção simples de cada um."

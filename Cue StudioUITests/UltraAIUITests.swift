@@ -402,6 +402,16 @@ final class UltraAIUITests: XCTestCase {
         XCTAssertEqual(server.calls, 0, "Asking the count wrote a script")
     }
 
+    /// On Pro the Profile says the month's scripts and the free ones still unused apart (owner, 17/12/2026: one number for both read as the
+    /// month's 30 not moving while the free ones went first).
+    func testProSaysTheMonthAndTheFreeOnesApart() {
+        let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestPro", "-uiTestUltra", "-uiTestUltraAllowed", "-uiTestUltraScriptsLeft", "1"])
+        let profile = app.cueTabs["Profile"]
+        XCTAssertTrue(profile.exists(within: 15))
+        profile.tap()
+        XCTAssertTrue(text(app, containing: "30 LEFT THIS MONTH · 1 FREE").exists(within: 10), "The month and the free ones weren't said apart")
+    }
+
     // MARK: - Pictures for the contrast audit
 
     /// The pictures and hierarchies `tools/contrast/audit.py` measures (`TEST_RUNNER_CUE_FIDELITY_DIR=<folder>`): the dock's chip on Ultra AI,
