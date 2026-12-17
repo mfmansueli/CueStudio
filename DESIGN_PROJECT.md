@@ -1729,7 +1729,7 @@ teclado o toque é do que está embaixo); digitando ou ouvindo, deslizar para ba
 linhas (um toque no cartão abre a ideia inteira, outro fecha), e embaixo **uma linha só**: o microfone amarelo (falada) ou o lápis (digitada), 11 pt,
 "SPOKEN · 0:06 · 2 HOURS AGO" ou "TYPED · NOW" (NOW no primeiro minuto; atualiza a cada minuto com a folha aberta) com a bolinha do tópico, e no fim
 o **✦ Write** pequeno (cápsula de 30 pt, 14 semibold, violeta; o toque tem os 44 pt; sem IA que escreva, "Write it", que abre um rascunho em
-branco com a ideia no título). Com a Ultra AI escolhida no chip do dock, é ✦ Write e a Ultra AI escreve, com ou sem Apple Intelligence e em qualquer
+branco com a ideia no título; numa ideia de várias linhas ou longa, só a primeira linha ou o assunto, e o resto vai para a página: §8). Com a Ultra AI escolhida no chip do dock, é ✦ Write e a Ultra AI escreve, com ou sem Apple Intelligence e em qualquer
 idioma (§57, `AIReach`). **Deslizar** o cartão mostra **Delete** na borda (deslizar inteiro apaga) e **Edit** ao lado, no cinza do sistema;
 segurar o cartão não abre menu (a cópia que o iOS levanta brigava com o cartão abrindo sob o toque). Edit põe as palavras no campo com
 "✎ Editing idea · Cancel" acima dele e o cartão com contorno amarelo; Return ou a seta salvam no lugar, com o mesmo dia e o mesmo jeito de entrada, e
