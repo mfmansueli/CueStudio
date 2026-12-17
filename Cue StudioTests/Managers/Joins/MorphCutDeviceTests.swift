@@ -333,6 +333,7 @@ struct MorphCutDeviceTests {
         let take = try #require(takes.first)
         let orientation = try await JoinLabMedia.orientation(of: take)
         var lines: [String] = []
+        log("Takes are 1080p (owner, 17/12): the 2160×3840 rows scale this take up, so they measure time and memory only, never real 4K quality", into: &lines)
         for (width, height) in [(1080, 1920), (2160, 3840)] {
             let a = try await frame(take, at: 3, orientation: orientation, width: width)
             let b = try await frame(take, at: 3.6, orientation: orientation, width: width)
