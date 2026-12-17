@@ -12,6 +12,9 @@ nonisolated enum ProjectKey {
 
     static func take(_ id: UUID) -> String { "take.\(id.uuidString)" }
 
+    /// A script's video after its first ("New video", `TakePart.video`): a project of its own. The first is the script's.
+    static func video(_ id: UUID) -> String { "video.\(id.uuidString)" }
+
     /// A take belongs to its script's project; a freestyle take is a project of its own.
     static func of(take: Take) -> String {
         take.scriptID.map(script) ?? Self.take(take.id)
