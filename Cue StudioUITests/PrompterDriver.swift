@@ -15,6 +15,8 @@ struct PrompterDriver {
     private(set) var timings: [(step: String, seconds: Double)] = []
     /// Called with a name once a take records and the sheet has gathered (a test attaches a picture of the screen).
     var takesPicture: ((String) -> Void)?
+    /// The longest stall the probe saw (`PrompterProbe.stall`), for the log.
+    private(set) var worstStall: Double = 0
 
     /// The screen answers within this (a fresh beat read through XCTest's accessibility trip).
     static let answerTime: TimeInterval = 2
@@ -26,6 +28,8 @@ struct PrompterDriver {
     struct Reading {
         let fields: [String: String]
         var beat: Double { Double(fields["beat"] ?? "") ?? -1 }
+        var stall: Double { Double(fields["stall"] ?? "") ?? 0 }
+        var isReviewing: Bool { fields["review"] == "1" }
         var offset: Double { Double(fields["offset"] ?? "") ?? -1 }
         var end: Double { Double(fields["end"] ?? "") ?? -1 }
         var layout: Int { Int(fields["layout"] ?? "") ?? -1 }
@@ -75,7 +79,10 @@ struct PrompterDriver {
         let seconds = Date().timeIntervalSince(start)
         timings.append((step, seconds))
         XCTAssertGreaterThanOrEqual(reading.beat, asked, "\(step): the screen never answered", file: file, line: line)
-        XCTAssertLessThan(seconds, Self.answerTime, "\(step): the screen took \(seconds) s to answer", file: file, line: line)
+        // XCTest's own trip is in `seconds` (information only, unless the screen didn't answer at all); the stall is the main thread's.
+        if seconds > Self.answerTime { print("PROMPTER · \(step): reading took \(String(format: "%.2f", seconds)) s (XCTest's trip included)") }
+        XCTAssertLessThan(reading.stall, Self.answerTime, "\(step): the main thread stalled \(reading.stall) s since the recorder opened", file: file, line: line)
+        worstStall = max(worstStall, reading.stall)
         return reading
     }
 
@@ -323,6 +330,7 @@ struct PrompterDriver {
 
     /// Every step's answer time, slowest first, for the test's log.
     func report() -> String {
-        timings.sorted { $0.seconds > $1.seconds }.prefix(8).map { String(format: "%.2f s  %@", $0.seconds, $0.step) }.joined(separator: "\n")
+        String(format: "longest main-thread stall: %.2f s\n", worstStall)
+            + timings.sorted { $0.seconds > $1.seconds }.prefix(8).map { String(format: "%.2f s  %@", $0.seconds, $0.step) }.joined(separator: "\n")
     }
 }

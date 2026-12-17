@@ -123,7 +123,7 @@ struct PrompterView: View {
         #if DEBUG
         .overlay(alignment: .leading) {
             // Asked through accessibility, never touched (`PrompterProbe`): out of the way of the text and the controls.
-            if PrompterProbe.isOn, viewModel.reviewingTake == nil { PrompterProbe(viewModel: viewModel).padding(.leading, 30) }
+            if PrompterProbe.isOn { PrompterProbe(viewModel: viewModel).padding(.leading, 30) }
         }
         #endif
         .toastHost()
