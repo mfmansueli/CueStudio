@@ -735,7 +735,10 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   número; takes antigas, importadas ou inteiras ficam como sempre.
 - **Uma gravação, uma take** (`PrompterViewModel.noteCoverage`): voltar ao topo, arrastar o texto para trás e reler, tudo dentro da mesma
   gravação, é a mesma take. Ela cobre da primeira palavra lida (o topo, se o texto voltou a ele e rolou de lá) até a mais longe a que chegou, nunca
-  onde o texto estava no Stop; cobrir do topo ao fim faz dela uma take inteira (a revisão abre), senão é uma parte. As frases relidas são tentativas
+  onde o texto estava no Stop; cobrir do topo ao fim faz dela uma take inteira (a revisão abre), senão é uma parte. Um arrasto para a frente de
+  mais que umas linhas, seguido de leitura, pula o trecho (`TakeReading.skipped`): a take toca em pedaços (`TakeParts.Part.piece`, cada um
+  uma parte, com a duração dividida pelas palavras) e o trecho pulado é uma parte que falta, que "Record what's left" pede e que, gravada, toca
+  entre os pedaços. Um arrasto sem leitura depois não pula nada: a take termina antes dele. As frases relidas são tentativas
   dentro dela: o Clean up as mostra ("Try 2 of 3") e o Quick pass guarda a última.
 - **Juntas** (`TakeStage.holder`): as partes viram um vídeo quando o Done do Quick edit guarda uma edição montada a partir delas, que já ofereceu
   (`TakeEdit.partsSeen`) cada take que toca uma parte agora. Uma parte cortada ou legendada sozinha não junta nada, e uma parte gravada depois do

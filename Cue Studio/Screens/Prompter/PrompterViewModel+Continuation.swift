@@ -88,6 +88,7 @@ extension PrompterViewModel {
         let video = takes.parts(of: newest, script: script)
         var places = ScriptTakePlaces(script: script)
         let spans = video.parts.compactMap { part -> Range<Int>? in
+            if let words = part.words { return words }
             guard let start = places.start(of: part.take), let end = places.end(of: part.take)?.next else { return nil }
             return start..<max(start, end)
         }
@@ -360,8 +361,9 @@ extension PrompterViewModel {
         guard TakeContinuation.isEnabled, word > ScriptSentences.imprecision, let script, let video = takePart?.video,
               let newest = takes.takes.filter({ $0.scriptID == script.id && $0.part?.video == video }).max(by: { $0.recordedAt < $1.recordedAt })
         else { return 0 }
-        let parts = takes.parts(of: newest, script: script).parts.map { part in
-            (start: words.word(at: TakeParts.start(of: part.take, in: script) ?? .top), seconds: part.take.duration)
+        let inParts = takes.parts(of: newest, script: script)
+        let parts = zip(inParts.parts, inParts.seconds).map { part, seconds in
+            (start: part.words?.lowerBound ?? words.word(at: TakeParts.start(of: part.take, in: script) ?? .top), seconds: seconds)
         }
         return VideoLengthGoal.secondsBefore(word, parts: parts)
     }

@@ -18,6 +18,19 @@ nonisolated struct ScriptTakePlaces: Sendable {
         let stopped: Int
         /// Most of what it read was rewritten since: it keeps its place, but says other words than the script now.
         let isRewritten: Bool
+        /// Stretches inside it that a drag forward jumped over (`TakeReading.skipped`), from a sentence's start to where it read on.
+        var skipped: [Range<Int>] = []
+
+        /// What it plays: the whole of it, or the pieces between the stretches it skipped.
+        var pieces: [Range<Int>] {
+            var pieces: [Range<Int>] = []
+            var from = start
+            for gap in skipped.sorted(by: { $0.lowerBound < $1.lowerBound }) where gap.lowerBound > from && gap.upperBound < end {
+                pieces.append(from..<gap.lowerBound)
+                from = gap.upperBound
+            }
+            return pieces + [from..<end]
+        }
     }
 
     let script: Script
@@ -32,7 +45,21 @@ nonisolated struct ScriptTakePlaces: Sendable {
     /// Nil when it covers nothing, or where it started or stopped is gone from the script.
     mutating func place(_ take: Take) -> Placed? {
         guard let start = start(of: take), let end = end(of: take), end.next > start, let read = readWords(of: take) else { return nil }
-        return Placed(take: take, start: start, end: end.next, stopped: end.stopped, isRewritten: read.kept < 0.5)
+        return Placed(
+            take: take, start: start, end: end.next, stopped: end.stopped, isRewritten: read.kept < 0.5, skipped: skipped(by: take)
+        )
+    }
+
+    /// The stretches `take` jumped over, in words now: from the sentence it had got to (as a stop there would go on) to the sentence it
+    /// read on from. One a word or two long is no gap.
+    private mutating func skipped(by take: Take) -> [Range<Int>] {
+        guard let reading = take.reading, let skips = reading.skipped, let (sentences, finder) = text(of: take) else { return [] }
+        return skips.compactMap { skip in
+            let from = sentences.next(afterStoppingAt: sentences.words.word(at: skip.from), heard: reading.followedVoice)
+            let to = sentences.start(near: sentences.words.word(at: skip.to))
+            guard let start = finder.end(before: from), let end = finder.start(at: to), end - start > ScriptSentences.imprecision else { return nil }
+            return start..<end
+        }
     }
 
     /// The words `take` read, in the text it read, and how much of them is still in the script.

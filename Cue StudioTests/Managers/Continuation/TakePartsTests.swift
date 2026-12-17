@@ -39,6 +39,32 @@ struct TakePartsTests {
         ]
     }
 
+    // MARK: - A stretch skipped inside a take
+
+    /// A take that jumped over the second paragraph (a drag forward) and read on: it plays in two pieces, and the paragraph is missing.
+    private func skipping(_ number: Int, until stop: String?) -> Take {
+        var take = take(number, until: stop)
+        take.reading?.skipped = [
+            TakeReading.Skip(from: ContinuationData.place("Segunda parte", in: script), to: ContinuationData.place("Terceira parte", in: script))
+        ]
+        return take
+    }
+
+    @Test func aStretchSkippedInsideATakeIsMissing() throws {
+        let video = try video([skipping(1, until: "Última parte")])
+        #expect(video.isInParts && numbers(video) == [1, 1] && video.parts.map(\.piece) == [0, 1])
+        #expect(Set(video.parts.map(\.id)).count == 2, "each piece is a part of its own")
+        let starts = video.missing.filter(\.heldBy.isEmpty).map { ContinuationData.words(at: $0.start, in: script) }
+        #expect(starts == ["segunda parte o", "última parte a"])
+        #expect(abs(video.seconds.reduce(0, +) - video.parts[0].take.duration) < 0.001, "its length shared by its pieces")
+    }
+
+    @Test func theSkippedStretchRecordedLaterPlaysBetweenThePieces() throws {
+        let video = try video([skipping(1, until: "Última parte"), take(2, from: "Segunda parte", until: "Terceira parte")])
+        #expect(numbers(video) == [1, 2, 1])
+        #expect(video.missing.filter(\.heldBy.isEmpty).map { ContinuationData.words(at: $0.start, in: script) } == ["última parte a"])
+    }
+
     // MARK: - On and on
 
     @Test func aScriptRecordedInFourTakesGoesOnPartByPart() {

@@ -18,6 +18,8 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
     var stage: TakeStage = .ready
     /// Recorded in parts (`TakeParts`): one take for each part, in the script's order. Empty for any other video.
     var parts: [Take] = []
+    /// How long each of `parts` plays: its take's length, or its share of it for a take in pieces (a drag forward skipped a stretch).
+    var partSeconds: [TimeInterval] = []
     /// Stretches of the script no take says yet, in a video in parts.
     var partsToRecord = 0
     /// The strip under a video in parts, in the script's order: each part and each stretch still to record (`Segment.isMissing`).
@@ -48,7 +50,7 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
 
     /// How long it plays: its edit's, or all its parts one after the other until they are put together.
     var duration: TimeInterval? {
-        if isApart { return parts.reduce(0) { $0 + $1.duration } }
+        if isApart { return (partSeconds.isEmpty ? parts.map(\.duration) : partSeconds).reduce(0, +) }
         return best?.duration
     }
 
@@ -81,11 +83,16 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
     /// The pieces of the strip: `parts` in order with each stretch still to record where it goes (`TakeParts.Missing.position`), as long as
     /// the parts are on average.
     static func segments(of parts: [Take], missingAt positions: [Int]) -> [Segment] {
-        let average = parts.isEmpty ? 1 : parts.reduce(0) { $0 + $1.duration } / Double(parts.count)
+        segments(seconds: parts.map(\.duration), missingAt: positions)
+    }
+
+    /// The strip from how long each part plays.
+    static func segments(seconds: [TimeInterval], missingAt positions: [Int]) -> [Segment] {
+        let average = seconds.isEmpty ? 1 : seconds.reduce(0, +) / Double(seconds.count)
         var segments: [Segment] = []
-        for index in 0...parts.count {
+        for index in 0...seconds.count {
             segments += positions.filter { $0 == index }.map { _ in Segment(seconds: average, isMissing: true) }
-            if index < parts.count { segments.append(Segment(seconds: parts[index].duration, isMissing: false)) }
+            if index < seconds.count { segments.append(Segment(seconds: seconds[index], isMissing: false)) }
         }
         return segments
     }
