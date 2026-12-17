@@ -29,6 +29,7 @@ struct TakeVideoPartsTests {
         #expect(video.isInParts && video.isApart && video.stage == .edit)
         #expect(video.parts.map(\.number) == [1, 2, 3] && video.best?.number == 1, "shown through its first part")
         #expect(video.duration == 90, "all its parts one after the other")
+        #expect(video.opening?.number == 3, "a tap opens the newest part's review")
         #expect(video.takesLabel == "3 parts · 1:30 · 1 to record")
         let next = try #require(TakePipeline(videos: [video]).next)
         #expect(next.stage == .edit && next.video.isApart)

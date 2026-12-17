@@ -205,7 +205,7 @@ final class TakesViewModel {
     /// A video "In edit" (and its Edit) opens on the take whose edit is open, not on the best one, where a new edit would start.
     func open(_ video: TakeVideo, then action: ReviewLaunchAction? = nil) {
         let inEdit = action == .edit || video.stage == .edit ? drafts.takeInEdit(among: video.takes) : nil
-        guard let take = inEdit ?? video.best else { return }
+        guard let take = inEdit ?? video.opening else { return }
         presentation.openReview(of: take, then: action)
     }
 

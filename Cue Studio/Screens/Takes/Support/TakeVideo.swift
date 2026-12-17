@@ -47,6 +47,12 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
     /// The most recent recording decides where the video sits (Today, Yesterday, Earlier).
     var latest: Take? { takes.max { $0.recordedAt < $1.recordedAt } }
 
+    /// The take whose review a tap opens: in parts, the one holding the edit, else the newest part (where the creator stopped); otherwise
+    /// the best.
+    var opening: Take? {
+        isInParts ? takes.first(where: \.isEdited) ?? latest : best
+    }
+
     var isEdited: Bool { takes.contains(where: \.isEdited) }
 
     /// "3 takes · Best: Take 3"; in parts, "3 parts · 1:20 · 1 to record".
