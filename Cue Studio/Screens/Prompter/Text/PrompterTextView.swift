@@ -92,10 +92,16 @@ struct PrompterTextView: View {
                         viewModel.drag(by: value.translation.height - lastTranslation)
                         lastTranslation = value.translation.height
                     }
-                    .onEnded { _ in lastTranslation = 0 }
+                    .onEnded { _ in
+                        lastTranslation = 0
+                        viewModel.dragEnded()
+                    }
             )
             // A trackpad or a mouse wheel scrolls the text like a finger (iPad with a keyboard, the Mac).
-            .gesture(ScrollWheelPan { viewModel.drag(by: $0) })
+            .gesture(ScrollWheelPan {
+                viewModel.drag(by: $0)
+                viewModel.dragEnded()
+            })
             .onTapGesture { onTap?() }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Script"))

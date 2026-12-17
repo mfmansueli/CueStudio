@@ -139,6 +139,40 @@ final class PrompterResponsivenessUITests: XCTestCase {
         print(driver.report())
     }
 
+    /// Mid-take the finger moves the text (the picture's "tap for controls" area covered it: owner, 1.0.2 and 1.0.3, 17/12/2026), and ⤒
+    /// keeps it playing: only Pause pauses.
+    func testTheFingerAndBackToTheTopMidTake() {
+        var driver = PrompterDriver.openRecorder()
+        driver.setCountdown("Off")
+        driver.app.buttons["prompter.recordButton"].tap()
+        XCTAssertTrue(driver.app.element("prompter.recordingBadge").exists(within: 15), "no take")
+        driver.expectMoving("recording")
+        let before = driver.read("before the finger")
+        let text = driver.app.element("prompter.text")
+        let start = text.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+        start.press(forDuration: 0.1, thenDragTo: text.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)))
+        let after = driver.read("after the finger")
+        XCTAssertGreaterThan(after.offset, before.offset + 40, "the finger didn't move the text mid-take")
+        XCTAssertTrue(after.isPlaying, "the finger paused the text")
+        // A beat, then Steady goes on from where the finger left it.
+        Thread.sleep(forTimeInterval: 2.5)
+        XCTAssertGreaterThan(driver.read("after the beat").offset, after.offset + 3, "the text didn't go on after the finger")
+        // ⤒ mid-take: at the top, still playing.
+        driver.app.element("prompter.showControlsArea").tap()
+        let top = driver.app.buttons["prompter.topMenu"].exists ? driver.app.buttons["prompter.topMenu"] : driver.app.buttons["Back to the top"].firstMatch
+        if top.waitForHittable(timeout: 5) {
+            top.tap()
+            let item = driver.app.buttons["Back to the top"].firstMatch
+            if item.exists(within: 2), item.isHittable { item.tap() }
+            let atTop = driver.read("back to the top mid-take")
+            XCTAssertTrue(atTop.isPlaying, "⤒ paused the text mid-take")
+        } else {
+            XCTFail("no ⤒ while recording")
+        }
+        driver.stopTake("stop")
+        print(driver.report())
+    }
+
     /// Studio's bar folds as the text first plays (the speed and the quick adjustments go, the transport stays), at the first-use look and the
     /// largest Dynamic Type. Selfie's sheet gathering into its row is checked by every `recordAPart`.
     func testStudioBarFoldsOnFirstPlay() {

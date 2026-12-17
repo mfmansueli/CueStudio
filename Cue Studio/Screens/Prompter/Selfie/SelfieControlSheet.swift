@@ -169,8 +169,16 @@ struct SelfieControlSheet: View {
                     }
                 }
             }
-            // Beside the stop button there is no room for it at the accessibility text sizes: the card still says it to VoiceOver.
-            if !dynamicTypeSize.isAccessibilitySize {
+            // The creator speaks to a text that waits mid-take (`PausedSpeechHint`): said where the eye goes, at every size, until ▶.
+            if viewModel.showsPausedHint, !viewModel.isPlaying {
+                Text("Text paused · tap ▶ to go on")
+                    .cueFont(.footnote, weight: .semibold)
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("prompter.textPausedLine")
+            } else if !dynamicTypeSize.isAccessibilitySize {
+                // Beside the stop button there is no room for it at the accessibility text sizes: the card still says it to VoiceOver.
                 Text("Tap the screen for controls")
                     .cueFont(.footnote)
                     .foregroundStyle(Palette.ink2)

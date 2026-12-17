@@ -44,12 +44,16 @@ extension PrompterViewModel {
         guard !hasLeft else { return }
         // Nor while a take is reviewed: the iPhone runs only a few recognizers for an app at once ("Maximum number of recognizers
         // reached"), and captions made right after recording, which use two, failed in every language with this one still listening.
-        guard session.prompter.scrollMode == .voice, script != nil, reviewingTake == nil else {
+        // Steady listens too while a take records, for the level only: a creator speaking to a paused text is told (`PausedSpeechHint`).
+        let followsVoice = session.prompter.scrollMode == .voice
+        guard followsVoice || (isRecording && mode == .selfie), script != nil, reviewingTake == nil else {
             stopVoiceMonitoring()
             return
         }
-        startSpeechIfNeeded()
-        routeSpeechAudio()
+        if followsVoice {
+            startSpeechIfNeeded()
+            routeSpeechAudio()
+        }
         listenForVoice()
     }
 
@@ -231,6 +235,7 @@ extension PrompterViewModel {
         if isPlaying { speechOnset.hear(isLoud: voiceGate.counts(sample.level), at: sample.time, duration: sample.duration) }
         let changed = speaking != isVoiceActive
         showVoice(speaking, heardAt: sample.time)
+        notePausedSpeech(speaking, at: sample.time)
         // The meter jumps with the voice starting or stopping; in between it redraws at a steady pace.
         guard changed || sample.time - levelShownAt >= Self.levelInterval else { return }
         levelShownAt = sample.time

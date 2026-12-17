@@ -35192,13 +35192,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Não foi possível encontrar %lld parte. As outras já estão no vídeo."
+                  "value" : "Não foi possível encontrar %lld parte. As outras estão lá."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Não foi possível encontrar %lld partes. As outras já estão no vídeo."
+                  "value" : "Não foi possível encontrar %lld partes. As outras estão lá."
                 }
               }
             }
@@ -327783,7 +327783,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantém uma pausa natural para respirar"
+            "value" : "Deixa uma respiração natural"
           }
         },
         "sv" : {
@@ -587125,6 +587125,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "點按開始"
+          }
+        }
+      }
+    },
+    "Text paused · tap ▶ to go on" : {
+      "comment" : "Recording card: the creator is speaking while the teleprompter text is paused mid-take; ▶ is the play button beside it",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النص متوقف مؤقتًا · اضغط ▶ للمتابعة"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teksten er på pause · tryk på ▶ for at fortsætte"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text pausiert · tippe auf ▶, um weiterzumachen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto en pausa · toca ▶ para seguir"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto en pausa · toca ▶ para seguir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte en pause · touchez ▶ pour continuer"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte en pause · touchez ▶ pour continuer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टेक्स्ट रुका हुआ है · आगे बढ़ने के लिए ▶ पर टैप करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teks dijeda · ketuk ▶ untuk lanjut"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testo in pausa · tocca ▶ per continuare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テキストは一時停止中 · ▶をタップして続ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "텍스트 일시정지됨 · ▶을 탭하면 이어져요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teksten er satt på pause · trykk på ▶ for å fortsette"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekst gepauzeerd · tik op ▶ om verder te gaan"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto pausado · toque em ▶ para continuar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto em pausa · toque em ▶ para continuar"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texten är pausad · tryck på ▶ för att fortsätta"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้อความหยุดชั่วคราว · แตะ ▶ เพื่อเล่นต่อ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metin duraklatıldı · devam etmek için ▶'e dokun"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Văn bản đang tạm dừng · chạm ▶ để tiếp tục"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字已暂停 · 轻点 ▶ 继续"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字已暫停 · 點一下 ▶ 繼續"
           }
         }
       }

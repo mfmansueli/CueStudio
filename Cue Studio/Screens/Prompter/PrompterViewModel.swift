@@ -169,6 +169,12 @@ final class PrompterViewModel {
     /// move it.
     var heardFirstWord = false
     var speechOnset = SpeechOnset()
+    /// A finger is on the text while it plays (`drag(by:)`), and when Steady goes on after ⤒ or the finger (`goOnPlayingFromHere`).
+    @ObservationIgnored var fingerOnText = false
+    @ObservationIgnored var resumesAt: TimeInterval = 0
+    /// The creator speaks while the text waits mid-take: the card asks for ▶ (`PausedSpeechHint`).
+    @ObservationIgnored var pausedSpeech = PausedSpeechHint()
+    var showsPausedHint = false
     /// When the level meter last changed, so it redraws at most `levelInterval` apart.
     var levelShownAt: TimeInterval = 0
     var scriptWords = ScriptWords(text: "")
@@ -511,23 +517,9 @@ final class PrompterViewModel {
         reanchorToReadingWord()
     }
 
-    func rewind() {
-        bar.touch()
-        rewindText()
-        pause()
-        toast.show(String(localized: "Back to the top"))
-    }
-
     func jump(lines: Int) {
         letTextMove()
         engine.jump(lines: lines)
-        syncSpeechPosition()
-    }
-
-    /// Dragging the text: finger up moves the script forward.
-    func drag(by translation: Double) {
-        letTextMove()
-        engine.scroll(by: -translation)
         syncSpeechPosition()
     }
 
@@ -544,18 +536,18 @@ final class PrompterViewModel {
             speechLead.advance(to: now, quiet: heardFirstWord ? voiceGate.quietTime(at: now) : nil)
             // Until a word is recognized the text stays exactly where it is.
             guard heardFirstWord else { return }
-            guard !isHeldInPlace, let target = speechTarget else { return }
+            guard !isHeldInPlace, !fingerOnText, let target = speechTarget else { return }
             let glideTime = voiceGlide.time(forDistance: target - start, lineHeight: lineHeight)
             reachedEnd = engine.glide(toward: target, by: seconds, glideTime: glideTime)
             if engine.offset > start { voiceMetrics.moved(at: now) }
         case .voice:
             let now = clock()
             showVoice(voiceGate.isSpeaking(at: now), heardAt: now)
-            guard isVoiceActive, speechOnset.hasStarted, !isHeldInPlace else { return }
+            guard isVoiceActive, speechOnset.hasStarted, !isHeldInPlace, !fingerOnText else { return }
             reachedEnd = engine.advance(by: seconds, speed: settings.speed)
             voiceMetrics.moved(at: now)
         case .steady:
-            guard !isHeldInPlace else { return }
+            guard !isHeldInPlace, !waitsForTheBeat else { return }
             reachedEnd = engine.advance(by: seconds, speed: settings.speed)
         }
         if engine.offset != start { letTextMove() }
@@ -714,6 +706,7 @@ final class PrompterViewModel {
         watchOutcome = nil
         keepPlaceWhileTheBoxNarrows()
         isRecording = true
+        updateVoiceMonitoring()
         endRecordingGrace = recordingGrace()
         // The creator left while the camera was still starting the take, after `disappear` found nothing to stop: it is
         // filed like a take left mid-way.
@@ -757,6 +750,7 @@ final class PrompterViewModel {
         guard isRecording else { return }
         AudioRoute.allowHapticsDuringRecording(true)
         isRecording = false
+        updateVoiceMonitoring()
         bar.collapse()
         file(clip, openReview: openReview, message: nil)
     }
@@ -771,6 +765,7 @@ final class PrompterViewModel {
         pause()
         AudioRoute.allowHapticsDuringRecording(true)
         isRecording = false
+        updateVoiceMonitoring()
         bar.collapse()
         file(clip, openReview: true, message: reason.toast)
     }

@@ -733,6 +733,13 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   roteiro (`PrompterViewModel.startedVideo`, um `TakePart.video` novo), com cartão, partes e estrela próprios, a partir do topo; o aviso "New video" confirma.
   Gravar de novo um vídeo já postado não abre outro sozinho: só o New video.
 - **Mover o texto vence:** onde o criador o deixa, a take começa. Trocar de modo não mexe no lugar do outro; o Studio abre no topo.
+- **Só o Pause pausa, e o dedo vence** (dono, 17/12/2026; `PrompterViewModel+KeepsPlaying`): ⤒ (Back to the top, também o restart do Remote e do
+  relógio) e o dedo arrastando o texto mantêm o estado: tocando, segue tocando; pausado, fica pausado. Enquanto o dedo está no texto, nem a voz nem o
+  Steady o movem; ao soltar (ou no topo), o Voice espera a próxima palavra a partir da que está na guia e o Steady retoma depois de 1 s. Durante a take,
+  o dedo move o texto em qualquer ponto da imagem (a área que traz os controles de volta cobre o texto: o toque ainda os traz).
+- **Texto pausado durante a take:** se o criador fala por cerca de 1 s com o texto parado e a câmera gravando (Voice ou Steady: no Steady o nível do
+  microfone é ouvido só durante a take), o cartão de gravação troca "Tap the screen for controls" por **"Text paused · tap ▶ to go on"** (`ink`,
+  semibold, em todo tamanho de texto), até o texto voltar a tocar (`PausedSpeechHint`). Nunca volta a tocar sozinho: pausar para falar livre é escolha.
 - Uma take que começa no meio não ouve que falta tempo para o mínimo da rede, e "Pick your best take" não abre sozinho num roteiro gravado em partes.
 - **As partes do vídeo** (`TakeParts`, pura; `TakeLibraryService.parts(of:script:)`): as takes do vídeo na ordem do roteiro, seja qual for a ordem em que foram
   gravadas, uma por parte: a estrela do criador enquanto vale, depois a que leu mais, depois a mais nova (`TakeOrder`). As outras são tentativas da parte.

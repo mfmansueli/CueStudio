@@ -6690,6 +6690,10 @@
         "pt": "Texto aparecendo",
         "pt-PT": "Texto a aparecer"
       },
+      "Text paused · tap ▶ to go on": {
+        "pt": "Texto pausado · toque em ▶ para continuar",
+        "pt-PT": "Texto em pausa · toque em ▶ para continuar"
+      },
       "Text pops": {
         "pt": "O texto se destaca",
         "pt-PT": "O texto destaca-se"
