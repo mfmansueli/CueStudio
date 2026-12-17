@@ -181,9 +181,13 @@ final class PrompterSoakDeviceUITests: XCTestCase {
         }
         let done = app.buttons["edit.doneButton"]
         XCTAssertTrue(done.waitForHittable(timeout: 60), "the editor didn't open the parts")
-        done.tap()
+        // Done waits while the editor is still cutting long pauses: touch it again until Share is there.
         let share = app.buttons["edit.done.share"]
-        XCTAssertTrue(share.waitForHittable(timeout: 10), "no Share in Done")
+        let doneBy = Date().addingTimeInterval(60)
+        while !share.waitForHittable(timeout: 5), Date() < doneBy {
+            if done.isHittable { done.tap() }
+        }
+        XCTAssertTrue(share.isHittable, "no Share in Done")
         let started = Date()
         share.tap()
         sleep(2)
