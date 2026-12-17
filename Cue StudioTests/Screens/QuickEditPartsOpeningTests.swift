@@ -38,7 +38,7 @@ struct QuickEditPartsOpeningTests {
     /// Three parts of 40 s (the editor opened on the first), and a take of the second part left out.
     private func makeScenario(
         opening: (_ parts: [Take], _ leftOut: Take) -> PartsOpening?, drafts: FakeDraftStore = FakeDraftStore(),
-        prepare: (FakeTakeEditor, [URL]) -> Void = { _, _ in }
+        prepare: (_ editor: FakeTakeEditor, _ others: [URL], _ home: URL) -> Void = { _, _, _ in }
     ) async throws -> Scenario {
         let script = TestData.script(text: "One. Two. Three.")
         let parts = (1...3).map { TestData.take(scriptID: script.id, number: $0) }
@@ -51,7 +51,7 @@ struct QuickEditPartsOpeningTests {
         editor.duration = 40
         let files = parts.dropFirst().map { takes.videoURL(for: $0) }
         for file in files { try Data("video".utf8).write(to: file) }
-        prepare(editor, files)
+        prepare(editor, files, takes.videoURL(for: parts[0]))
         let toast = ToastService()
         let viewModel = QuickEditViewModel(
             take: try #require(takes.takes.first { $0.id == parts[0].id }), takes: takes, library: library, editing: editor,
@@ -116,7 +116,7 @@ struct QuickEditPartsOpeningTests {
     @Test func aPartWhoseFileIsGoneIsSaidAndTheOthersAreIn() async throws {
         let scenario = try await makeScenario(
             opening: { parts, _ in PartsOpening(takes: parts, seen: [], cutsLongPauses: false) },
-            prepare: { editor, files in editor.missing = [files[0]] }
+            prepare: { editor, files, _ in editor.missing = [files[0]] }
         )
         defer { scenario.cleanUp() }
         #expect(scenario.order == [scenario.parts[0].id, scenario.parts[2].id])
@@ -142,9 +142,8 @@ struct QuickEditPartsOpeningTests {
     @Test func aRoomTooNoisyIsSaidAndNothingIsCut() async throws {
         let scenario = try await makeScenario(
             opening: { parts, _ in PartsOpening(takes: parts, seen: [], cutsLongPauses: true) },
-            prepare: { editor, files in
-                editor.pauseDetections[files[1]] = PauseDetection(hearing: .tooMuchBackgroundSound, pauses: [])
-            }
+            // The take the edit is kept on: the parts are heard in their copies among the edit's media.
+            prepare: { editor, _, home in editor.pauseDetections[home] = PauseDetection(hearing: .tooMuchBackgroundSound, pauses: []) }
         )
         defer { scenario.cleanUp() }
         await Wait.until { scenario.toast.message == "Pauses can't be found reliably here" }
