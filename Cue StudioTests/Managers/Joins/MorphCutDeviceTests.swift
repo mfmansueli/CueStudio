@@ -270,6 +270,8 @@ struct MorphCutDeviceTests {
                 if sheet.count < 24 { sheet.append(([a] + sequence + [b]).map { frames.crop($0, region: region, size: 120) }) }
             }
             log(parts.joined(separator: " · "), into: &lines)
+            // Written as it goes: a case that runs out of time still leaves what it measured.
+            try lines.joined(separator: "\n").write(to: folder.appending(path: "joins.txt"), atomically: true, encoding: .utf8)
             let key = "\(kind) \(gate.0.rawValue)"
             if !madeForClip.isEmpty, kind == "between" || clipsLeft.remove(key) != nil, let one = sounds[join.take], let two = sounds[join.other] {
                 let prefix = "case\(number)-" + key.replacingOccurrences(of: " ", with: "-") + (kind == "between" ? "-\(join.take)" : "")

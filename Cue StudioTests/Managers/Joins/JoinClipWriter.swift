@@ -30,9 +30,18 @@ enum JoinClipWriter {
             AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: rate, AVNumberOfChannelsKey: 1, AVEncoderBitRateKey: 128_000,
         ])
         let sounds = writer.inputReceiver(for: audio)
+        // The sound's chunks first, so the frames and the sound can go in side by side: the writer interleaves them and waits for
+        // the input behind (all the frames before any sound never finished, 17/12).
+        let chunks = try soundChunks(sound, count: min(sound.count, Int(Double(frames.count) / Double(frameRate) * rate)), rate: rate)
         try writer.start()
         writer.startSession(atSourceTime: .zero)
+        var nextChunk = 0
         for (index, frame) in frames.enumerated() {
+            let time = CMTime(value: CMTimeValue(index), timescale: CMTimeScale(frameRate))
+            while nextChunk < chunks.count, chunks[nextChunk].time <= time.seconds + 0.25 {
+                try await sounds.append(CMReadySampleBuffer(unsafeBuffer: chunks[nextChunk].buffer))
+                nextChunk += 1
+            }
             var out: CVPixelBuffer?
             CVPixelBufferCreate(
                 nil, width, height, kCVPixelFormatType_32BGRA, [kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any]()] as CFDictionary, &out
@@ -41,10 +50,18 @@ enum JoinClipWriter {
             let image = CIImage(cvPixelBuffer: frame)
             let scaled = image.transformed(by: CGAffineTransform(scaleX: Double(width) / image.extent.width, y: Double(height) / image.extent.height))
             context.render(scaled, to: out)
-            try await pixels.append(CVReadOnlyPixelBuffer(unsafeBuffer: out), with: CMTime(value: CMTimeValue(index), timescale: CMTimeScale(frameRate)))
+            try await pixels.append(CVReadOnlyPixelBuffer(unsafeBuffer: out), with: time)
         }
         pixels.finish()
-        // Sound in chunks of 1024 samples.
+        for chunk in chunks[nextChunk...] { try await sounds.append(CMReadySampleBuffer(unsafeBuffer: chunk.buffer)) }
+        sounds.finish()
+        writer.endSession(atSourceTime: CMTime(value: CMTimeValue(frames.count), timescale: CMTimeScale(frameRate)))
+        await writer.finishWriting()
+        if writer.status == .failed { throw writer.error ?? CocoaError(.fileWriteUnknown) }
+    }
+
+    /// Mono float sound in chunks of 1024 samples, each with its time in seconds.
+    private static func soundChunks(_ sound: [Float], count length: Int, rate: Double) throws -> [(time: Double, buffer: CMSampleBuffer)] {
         var format: CMAudioFormatDescription?
         var description = AudioStreamBasicDescription(
             mSampleRate: rate, mFormatID: kAudioFormatLinearPCM, mFormatFlags: kAudioFormatFlagIsFloat | kAudioFormatFlagIsPacked,
@@ -55,7 +72,7 @@ enum JoinClipWriter {
             formatDescriptionOut: &format
         )
         guard let format else { throw CocoaError(.fileWriteUnknown) }
-        let length = min(sound.count, Int(Double(frames.count) / Double(frameRate) * rate))
+        var chunks: [(time: Double, buffer: CMSampleBuffer)] = []
         for start in stride(from: 0, to: length, by: 1024) {
             let count = min(1024, length - start)
             var block: CMBlockBuffer?
@@ -74,11 +91,8 @@ enum JoinClipWriter {
                 presentationTimeStamp: CMTime(value: CMTimeValue(start), timescale: CMTimeScale(rate)), packetDescriptions: nil,
                 sampleBufferOut: &sample
             )
-            if let sample { try await sounds.append(CMReadySampleBuffer(unsafeBuffer: sample)) }
+            if let sample { chunks.append((Double(start) / rate, sample)) }
         }
-        sounds.finish()
-        writer.endSession(atSourceTime: CMTime(value: CMTimeValue(frames.count), timescale: CMTimeScale(frameRate)))
-        await writer.finishWriting()
-        if writer.status == .failed { throw writer.error ?? CocoaError(.fileWriteUnknown) }
+        return chunks
     }
 }
