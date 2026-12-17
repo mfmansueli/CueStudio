@@ -13,11 +13,9 @@ import SwiftUI
 struct RecordingTakeTitle: View {
     let viewModel: PrompterViewModel
 
-    @Environment(TakeLibraryService.self) private var takes
-
     var body: some View {
         VStack(spacing: 1) {
-            Text(subtitle)
+            Text(viewModel.recordingTitle)
                 .cueFont(.footnote, weight: .semibold)
                 .lineLimit(1)
                 .minimumScaleFactor(Self.smallestScale)
@@ -40,17 +38,4 @@ struct RecordingTakeTitle: View {
 
     /// How small the words may get before they are cut, on the narrowest bar.
     private static let smallestScale: CGFloat = 0.75
-
-    /// "Take 4" (or "Freestyle · Take 4" without a script); "Part 2" ("Part 2 again" on a redo) in a video recorded in parts, never the take's
-    /// number there.
-    private var subtitle: String {
-        if let part = viewModel.recordingPart {
-            return part.isAgain
-                ? String(localized: "recorder.partAgain", defaultValue: "Part \(part.number) again")
-                : String(localized: "recorder.part", defaultValue: "Part \(part.number)")
-        }
-        let number = String(localized: "Take \(takes.nextNumber(for: viewModel.scriptID))")
-        guard viewModel.hasScript else { return String(localized: "Freestyle") + " · " + number }
-        return number
-    }
 }

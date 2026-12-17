@@ -157,10 +157,17 @@ struct RemoteControllerView: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// "TAKE 3", and "TAKE 3 · 0:42" while it records (its time counts on from when the teleprompter last said it).
+    /// The recorder's own title for the take ("TAKE 3"), and "TAKE 3 · 0:42" while it records (its time counts on from when the teleprompter
+    /// last said it). A teleprompter from before it says only the number.
     private func takeLine(at date: Date) -> String {
-        guard let number = status?.takeNumber else { return "" }
-        let take = String(localized: "TAKE \(number)")
+        let take: String
+        if let title = status?.takeTitle {
+            take = title.uppercased(with: .interface)
+        } else if let number = status?.takeNumber {
+            take = String(localized: "TAKE \(number)")
+        } else {
+            return ""
+        }
         guard status?.isRecording == true, let elapsed = status?.recordingElapsed else { return take }
         let since = remote.statusReceivedAt.map { max(0, date.timeIntervalSince($0)) } ?? 0
         return take + " · " + DurationText.recording(Int(elapsed + since))
