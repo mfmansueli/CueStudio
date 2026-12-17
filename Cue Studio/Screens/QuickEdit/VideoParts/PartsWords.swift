@@ -60,7 +60,7 @@ enum PartsWords {
 
     /// "3 takes", opening the part's takes.
     static func takes(_ count: Int) -> String {
-        String(localized: "\(count) takes", comment: "How many takes a video or a part has")
+        String(localized: "\(count) takes")
     }
 
     static var notRecorded: String {
@@ -104,8 +104,8 @@ enum PartsWords {
     /// "Edit video · 3 parts", or "Edit video" with one or none.
     static func editVideo(_ count: Int) -> String {
         count > 1
-            ? String(localized: "Edit video · \(count) parts", comment: "The button that puts a video's parts together in the editor")
-            : String(localized: "beforeYouEdit.editVideo", defaultValue: "Edit video", comment: "Before you edit's button with one part or none")
+            ? String(localized: "Edit video · \(count) parts", comment: "Takes, the Up next card (shown in capitals after “UP NEXT ·”) and the take review's main button: put a video recorded in parts together in the editor.")
+            : String(localized: "Edit video", comment: "Button: opens a video recorded in parts to put its parts together in the editor. Short.")
     }
 
     /// The part's first words between the interface's quotation marks.

@@ -330,6 +330,16 @@
         "pt": "%lld de %lld partes ficaram como você escreveu",
         "pt-PT": "%lld de %lld partes ficaram como as escreveu"
       },
+      "%lld parts couldn't be found. The others are in.": {
+        "pt": {
+          "one": "%lld parte não foi encontrada. As outras estão lá.",
+          "other": "%lld partes não foram encontradas. As outras estão lá."
+        },
+        "pt-PT": {
+          "one": "Não foi possível encontrar %lld parte. As outras estão lá.",
+          "other": "Não foi possível encontrar %lld partes. As outras estão lá."
+        }
+      },
       "%lld parts to check. It may not cover what it hides there: look, then fix it or say it's right.": {
         "pt": {
           "one": "%lld trecho para conferir. Ali ela pode não cobrir o que esconde: olhe e corrija ou diga que está certo.",
@@ -338,6 +348,16 @@
         "pt-PT": {
           "one": "%lld trecho para rever. Ali ela pode não cobrir o que esconde: olhe e corrija ou diga que está certo.",
           "other": "%lld trechos para rever. Ali ela pode não cobrir o que esconde: olhe e corrija ou diga que está certo."
+        }
+      },
+      "%lld parts · %@ · in the script's order": {
+        "pt": {
+          "one": "%lld parte · %@ · na ordem do roteiro",
+          "other": "%lld partes · %@ · na ordem do roteiro"
+        },
+        "pt-PT": {
+          "one": "%lld parte · %@ · pela ordem do guião",
+          "other": "%lld partes · %@ · pela ordem do guião"
         }
       },
       "%lld points below the camera": {
@@ -1686,6 +1706,10 @@
         "pt": "Copie seu roteiro primeiro",
         "pt-PT": "Copie o seu guião primeiro"
       },
+      "Couldn't clean up this time. Your video is as recorded.": {
+        "pt": "Não deu para limpar desta vez. Seu vídeo está como foi gravado.",
+        "pt-PT": "Desta vez não foi possível limpar. O seu vídeo está como foi gravado."
+      },
       "Couldn't draw the cover": {
         "pt": "Não deu para desenhar a capa",
         "pt-PT": "Não foi possível desenhar a capa"
@@ -2063,6 +2087,10 @@
       "Cuts filler words": {
         "pt": "Corta palavras de preenchimento",
         "pt-PT": "Corta os bordões de linguagem"
+      },
+      "Cutting long pauses…": {
+        "pt": "Cortando pausas longas…",
+        "pt-PT": "A cortar pausas longas…"
       },
       "Cyan capitals on a dark box, rises in": {
         "pt": "Maiúsculas ciano numa caixa escura, entram subindo",
@@ -3656,6 +3684,10 @@
         "pt": "Guarde aqui seu logo, fotos e vídeos para usar em qualquer vídeo. Os vídeos que você faz guardam a própria cópia.",
         "pt-PT": "Guarde aqui o seu logótipo, fotos e vídeos para os usar em qualquer vídeo. Os vídeos que faz guardam a sua própria cópia."
       },
+      "Keeps a natural breath": {
+        "pt": "Deixa um respiro natural",
+        "pt-PT": "Deixa uma respiração natural"
+      },
       "Keeps your edit as a draft": {
         "pt": "Guarda sua edição como rascunho",
         "pt-PT": "Guarda a sua edição como rascunho"
@@ -4750,6 +4782,10 @@
         "pt": "Ajustes das pausas",
         "pt-PT": "Definições das pausas"
       },
+      "Pauses can't be found reliably here": {
+        "pt": "Aqui não dá para achar as pausas com segurança",
+        "pt-PT": "Aqui não é possível encontrar as pausas com segurança"
+      },
       "Pauses can’t be found reliably here. Try Edit by text.": {
         "pt": "Aqui não dá para achar as pausas com segurança. Tente Editar pelo texto.",
         "pt-PT": "Aqui não é possível encontrar as pausas com segurança. Experimente Editar pelo texto."
@@ -5111,6 +5147,16 @@
       "Putting it together…": {
         "pt": "Montando…",
         "pt-PT": "A montar…"
+      },
+      "Putting your %lld parts in the script's order": {
+        "pt": {
+          "one": "Colocando sua %lld parte na ordem do roteiro",
+          "other": "Colocando suas %lld partes na ordem do roteiro"
+        },
+        "pt-PT": {
+          "one": "A colocar a sua %lld parte pela ordem do guião",
+          "other": "A colocar as suas %lld partes pela ordem do guião"
+        }
       },
       "Quick one: three habits that changed everything!": {
         "pt": "Rapidinho: três hábitos que mudaram tudo!",
@@ -5729,6 +5775,10 @@
       "Script added": {
         "pt": "Roteiro adicionado",
         "pt-PT": "Guião adicionado"
+      },
+      "Script changed since this take": {
+        "pt": "O roteiro mudou depois deste take",
+        "pt-PT": "O guião mudou depois deste take"
       },
       "Script deleted": {
         "pt": "Roteiro apagado",
@@ -8244,6 +8294,10 @@
         "pt": "Seu próprio tema",
         "pt-PT": "O seu próprio tema"
       },
+      "Your pick": {
+        "pt": "Sua escolha",
+        "pt-PT": "A sua escolha"
+      },
       "Your point of view": {
         "pt": "Seu ponto de vista",
         "pt-PT": "O seu ponto de vista"
@@ -8451,6 +8505,14 @@
       "[the script polished in step 2]": {
         "pt": "[o roteiro refinado na etapa 2]",
         "pt-PT": "[o guião afinado na etapa 2]"
+      },
+      "beforeYouEdit.newest": {
+        "pt": "O mais novo",
+        "pt-PT": "O mais recente"
+      },
+      "beforeYouEdit.nothingSelected": {
+        "pt": "Nada marcado",
+        "pt-PT": "Nada assinalado"
       },
       "coverStudio.next": {
         "pt": "Próximo: %@",

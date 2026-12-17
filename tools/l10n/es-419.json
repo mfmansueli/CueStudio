@@ -877,6 +877,10 @@
         "es": "Contactar con soporte",
         "es-419": "Contactar a soporte"
       },
+      "Couldn't clean up this time. Your video is as recorded.": {
+        "es": "Esta vez no se pudo limpiar. Tu vídeo está como lo grabaste.",
+        "es-419": "Esta vez no se pudo limpiar. Tu video está como lo grabaste."
+      },
       "Couldn't draw the cover": {
         "es": "No se ha podido dibujar la portada",
         "es-419": "No se pudo dibujar la portada"
@@ -1597,6 +1601,10 @@
         "es": "En el vídeo",
         "es-419": "En el video"
       },
+      "In your video": {
+        "es": "En tu vídeo",
+        "es-419": "En tu video"
+      },
       "Install the app and go to Profile › Invite friends › type the code above before you export your first video. ✨": {
         "es": "Instala la app y ve a Perfil › Invitar amigos › escribe el código de arriba antes de exportar tu primer vídeo. ✨",
         "es-419": "Instala la app y ve a Perfil › Invitar amigos › escribe el código de arriba antes de exportar tu primer video. ✨"
@@ -1828,6 +1836,10 @@
       "Not in the video": {
         "es": "No está en el vídeo",
         "es-419": "No está en el video"
+      },
+      "Not in your video": {
+        "es": "No está en tu vídeo",
+        "es-419": "No está en tu video"
       },
       "Nothing Cue could read in that. Texts need a dozen words or more.": {
         "es": "Cue no ha podido leer nada ahí. Los textos necesitan una docena de palabras o más.",
