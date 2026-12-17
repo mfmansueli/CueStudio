@@ -175,7 +175,7 @@ struct PrompterTakeReadingTests {
         await recorder.read(viewModel, until: "Segunda parte")
         viewModel.recordingSeconds = PrompterViewModel.recoveryNoteSeconds
         #expect(recorder.words(at: TakeRecoveryNote.read(for: file)?.reading?.end) == "segunda parte o")
-        await recorder.read(viewModel, until: "Terceira parte")
+        await recorder.read(viewModel, from: "Segunda parte", until: "Terceira parte")
         viewModel.sceneChanged(isActive: false)
         #expect(recorder.words(at: TakeRecoveryNote.read(for: file)?.reading?.end) == "terceira parte a")
         await viewModel.stopRecording()

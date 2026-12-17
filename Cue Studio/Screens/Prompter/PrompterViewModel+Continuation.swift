@@ -458,7 +458,9 @@ extension PrompterViewModel {
     /// The note says where the take got to (every few seconds, and when Cue leaves the screen, where the system may end it): a take lost
     /// mid-way comes back as the part it was, not one that stopped where it started.
     func refreshRecoveryNote() {
-        guard isRecording, var (note, file) = recoveryNote, note.reading != takeReading else { return }
+        noteCoverage()
+        guard isRecording, let (saved, file) = recoveryNote, saved.reading != takeReading else { return }
+        var note = saved
         note.reading = takeReading
         note.write(for: file)
         recoveryNote = (note, file)

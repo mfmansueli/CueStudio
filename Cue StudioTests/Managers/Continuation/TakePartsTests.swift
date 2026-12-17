@@ -55,14 +55,14 @@ struct TakePartsTests {
         #expect(video.isInParts && numbers(video) == [1, 1] && video.parts.map(\.piece) == [0, 1])
         #expect(Set(video.parts.map(\.id)).count == 2, "each piece is a part of its own")
         let starts = video.missing.filter(\.heldBy.isEmpty).map { ContinuationData.words(at: $0.start, in: script) }
-        #expect(starts == ["segunda parte o", "última parte a"])
+        #expect(starts == ["segunda parte o", "ultima parte a"])
         #expect(abs(video.seconds.reduce(0, +) - video.parts[0].take.duration) < 0.001, "its length shared by its pieces")
     }
 
     @Test func theSkippedStretchRecordedLaterPlaysBetweenThePieces() throws {
         let video = try video([skipping(1, until: "Última parte"), take(2, from: "Segunda parte", until: "Terceira parte")])
         #expect(numbers(video) == [1, 2, 1])
-        #expect(video.missing.filter(\.heldBy.isEmpty).map { ContinuationData.words(at: $0.start, in: script) } == ["última parte a"])
+        #expect(video.missing.filter(\.heldBy.isEmpty).map { ContinuationData.words(at: $0.start, in: script) } == ["ultima parte a"])
     }
 
     // MARK: - On and on

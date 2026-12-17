@@ -13,7 +13,7 @@ import Testing
 struct TakeEditPartsSeenTests {
     private func montage() -> TakeEdit {
         var edit = TakeEdit(sourceDuration: 20, aspect: .portrait)
-        edit.insertClips([ClipInsertion(source: ClipSource(fileName: "part.mov", duration: 10, title: "Part"))])
+        edit.timeline.insertClip(source: UUID(), duration: 10)
         return edit
     }
 
