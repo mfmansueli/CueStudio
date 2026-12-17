@@ -57,7 +57,6 @@ final class PrompterSoakDeviceUITests: XCTestCase {
         for play in 1...5 {
             driver.playAndPause("Studio Steady play \(play)")
         }
-        driver.backToTheTop("Studio back to the top")
         driver.app.terminate()
         var voice = PrompterDriver.openRecorder(extra: ["-uiTestVoiceFollowing", "listening"])
         voice.switchMode(to: "Studio", "to Studio in Voice")
@@ -175,6 +174,11 @@ final class PrompterSoakDeviceUITests: XCTestCase {
         XCTAssertTrue(edit.waitForHittable(timeout: 10), "no Edit video · 4 parts")
         print("PROMPTER SOAK · 4K: \(edit.label)")
         edit.tap()
+        // The first time, Before you edit lists the parts: its Edit video.
+        if app.element("beforeYouEdit.sheet").exists(within: 10) {
+            let go = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Edit video'")).allElementsBoundByIndex.last { $0.isHittable }
+            go?.tap()
+        }
         let done = app.buttons["edit.doneButton"]
         XCTAssertTrue(done.waitForHittable(timeout: 60), "the editor didn't open the parts")
         done.tap()
