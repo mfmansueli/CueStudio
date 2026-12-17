@@ -432,11 +432,44 @@ extension PrompterViewModel {
         return video.map { TakePart(video: $0) } ?? TakePart(video: UUID(), number: 1)
     }
 
+    // MARK: - The recovery note
+
+    /// Written before a frame is: a take Cue loses mid-way (closed, out of memory) comes back under this script and network, in this frame
+    /// and quality (what the camera in use records of it), with this background, in its video and with what it read.
+    func writeRecoveryNote(for file: URL) {
+        let asked = session.camera
+        let note = TakeRecoveryNote(
+            scriptID: script?.id, scriptVersion: script?.version, platform: platform, aspect: asked.aspect,
+            resolution: camera.recordableResolution(asked.resolution, frameRate: asked.frameRate) ?? asked.resolution,
+            frameRate: asked.frameRate, background: camera.background.isActive ? camera.background : nil, reading: takeReading,
+            part: takePart
+        )
+        note.write(for: file)
+        recoveryNote = (note, file)
+    }
+
+    /// How often, in seconds of recording, the note says how far the take got.
+    static let recoveryNoteSeconds = 5
+
+    func noteRecordingSecond() {
+        if recordingSeconds > 0, recordingSeconds.isMultiple(of: Self.recoveryNoteSeconds) { refreshRecoveryNote() }
+    }
+
+    /// The note says where the take got to (every few seconds, and when Cue leaves the screen, where the system may end it): a take lost
+    /// mid-way comes back as the part it was, not one that stopped where it started.
+    func refreshRecoveryNote() {
+        guard isRecording, var (note, file) = recoveryNote, note.reading != takeReading else { return }
+        note.reading = takeReading
+        note.write(for: file)
+        recoveryNote = (note, file)
+    }
+
     /// The take stopped, however it did: where it got to. Asked before anything moves the text or lets go of recognition.
     func noteTakeEnd() {
         guard takeReading != nil, let words = currentWords(), let word = furthestWord(of: words) else { return }
         takeReading?.followedVoice = followsSpeech
         takeReading?.end = words.place(ofWord: word)
+        recoveryNote = nil
         // A jump nothing was read after skipped nothing: the take ends before it.
         if takeReading?.skipped?.last.map({ $0.from == $0.to }) == true { takeReading?.skipped?.removeLast() }
         if takeReading?.skipped?.isEmpty == true { takeReading?.skipped = nil }

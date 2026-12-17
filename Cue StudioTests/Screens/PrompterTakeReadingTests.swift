@@ -159,6 +159,29 @@ struct PrompterTakeReadingTests {
 
     // MARK: - Takes that couldn't be saved, or were cut short
 
+    /// Lost mid-way, a take says how far it got (every few seconds, and when Cue leaves the screen), so it comes back as the part it was.
+    @Test func aTakeLostMidwaySaysHowFarItGot() async throws {
+        let recorder = ContinuationRecorder()
+        defer { recorder.tearDown() }
+        let folder = URL.temporaryDirectory.appending(path: "continuation-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appending(path: "take-lost.mov")
+        try Data("frames".utf8).write(to: file)
+        recorder.camera.clipURL = file
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        await viewModel.recordButtonTapped()
+        await recorder.read(viewModel, until: "Segunda parte")
+        viewModel.recordingSeconds = PrompterViewModel.recoveryNoteSeconds
+        #expect(recorder.words(at: TakeRecoveryNote.read(for: file)?.reading?.end) == "segunda parte o")
+        await recorder.read(viewModel, until: "Terceira parte")
+        viewModel.sceneChanged(isActive: false)
+        #expect(recorder.words(at: TakeRecoveryNote.read(for: file)?.reading?.end) == "terceira parte a")
+        await viewModel.stopRecording()
+        await viewModel.disappear()
+    }
+
     /// A full iPhone: no take and no place now; both come back together at a launch with room.
     @Test(arguments: [false, true])
     func aTakeThatCouldntBeSavedComesBackWithItsPlace(_ editedSince: Bool) async throws {
