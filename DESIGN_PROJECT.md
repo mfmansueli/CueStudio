@@ -690,7 +690,9 @@ só existe aberto, `showsSlider`), Mirror para rig (espelha o texto, a linha do 
 pelo medidor do microfone.
 
 **AI Coach é ligado de fábrica** (dono, 16/12/2026: quem marca o roteiro com cues quer lê-las; `PrompterSettings.showsCues`): PAUSE, SMILE e as outras
-marcas aparecem pequenas e amarelas entre as palavras, no Selfie e no Studio; um roteiro sem marcas fica igual. Quem vinha de uma versão em que ele
+marcas aparecem pequenas e amarelas entre as palavras, no Selfie e no Studio, cada uma sobre a sua placa escura (`Palette.Cues.prompterPlate`,
+`PrompterParagraphs.cueBackground`: o amarelo lê ≥ 4,5:1 sobre ela por cima da cena mais clara, branco puro com a janela a 0%, e da mais escura;
+`PaletteContrastTests.theAICoachCuesReadOverAnyCameraScene`); um roteiro sem marcas fica igual. Quem vinha de uma versão em que ele
 nascia desligado o vê ligado uma vez (`cuesRevision`); desligado no Aa › Reading ou em Settings › Prompter depois disso, fica desligado. O botão
 **Cues** da página do roteiro é outro (só o que a página mostra).
 

@@ -16,6 +16,8 @@ struct PrompterParagraphs: View, Equatable {
     var onParagraphFrame: (Int, Range<Double>) -> Void = { _, _ in }
 
     private nonisolated static let space = "prompter.paragraphs"
+    /// Behind each AI Coach cue's yellow words: its own dark plate, read over the brightest camera scene.
+    static let cueBackground = Palette.Cues.prompterPlate
 
     var body: some View {
         VStack(alignment: settings.alignment.horizontalAlignment, spacing: fontSize * settings.lineSpacing * 0.75) {
@@ -48,7 +50,7 @@ struct PrompterParagraphs: View, Equatable {
             showsCues: settings.showsCues,
             // AI Coach cues stay small and quiet so the spoken words lead.
             cueFont: settings.font.font(size: fontSize * 0.42).weight(.bold),
-            cueBackground: Palette.accCueWash
+            cueBackground: Self.cueBackground
         )
     }
 
