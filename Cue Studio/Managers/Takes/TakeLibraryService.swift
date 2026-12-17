@@ -273,6 +273,10 @@ final class TakeLibraryService {
     struct RemovedTake: Equatable {
         let take: Take
         let position: Int
+        /// The take of its video its edit went on to (`remove(_:keepingEditFor:)`), as it was before; nil when nothing moved.
+        var heir: Take?
+        /// The deleted take's recording linked into the edit's media, which the moved edit plays.
+        var formerTakeFile: String?
     }
 
     /// Removes a take at once, **keeping its video** until `purge` (Delete with 4 s of Undo).
@@ -284,9 +288,64 @@ final class TakeLibraryService {
         return removed
     }
 
-    /// Undo: the take is back where it was, with its video.
+    /// Delete on one take of a video in parts (the review's trash): when it held the video's edit, the edit and the draft open on it go on to
+    /// another of its takes (`EditHeirChoice`), playing this take's recording where it played, so deleting a try never loses the video's edit.
+    /// Anything else is `remove`. Undo puts both takes back as they were.
+    /// - Parameter script: the take's script as it is now (`TakeParts`).
+    func remove(_ id: UUID, keepingEditFor script: Script?) -> RemovedTake? {
+        guard let holder = take(id: id) else { return nil }
+        let handed = handOverEdit(of: holder, script: script)
+        guard var removed = remove(id) else { return nil }
+        removed.heir = handed?.before
+        removed.formerTakeFile = handed?.file
+        return removed
+    }
+
+    /// The edit of `holder` and its draft on the take that inherits them; that take as it was, and the file of `holder`'s recording they play.
+    private func handOverEdit(of holder: Take, script: Script?) -> (before: Take, file: String)? {
+        let draft = drafts?.draft(for: holder.id)
+        guard let going = holder.edit ?? draft?.edit else { return nil }
+        let parts = TakeParts(of: holder, among: takes, script: script)
+        let isFree = { [drafts] (take: Take) in take.edit == nil && !(drafts?.hasDraft(for: take.id) ?? false) }
+        guard let heir = EditHeirChoice.heir(of: holder.id, in: parts, playing: going, isFree: isFree),
+              let index = takes.firstIndex(where: { $0.id == heir.id }) else { return nil }
+        let file: String
+        do {
+            file = try EditMediaFiles.link(videoURL(for: holder))
+        } catch {
+            logger.error("Could not keep the deleted take's recording for its edit: \(error.localizedDescription)")
+            return nil
+        }
+        func moved(_ edit: TakeEdit) -> TakeEdit {
+            let source = edit.sources.first { $0.takeID == heir.id }
+            var former = ClipSource(
+                fileName: file, duration: edit.sourceDuration, title: String(localized: "\(holder.scriptTitle) · Take \(holder.number)"),
+                takeID: holder.id
+            )
+            former.scriptReference = holder.captionScript(current: script)
+            return edit.rehomed(heir: source?.id, heirDuration: source?.duration ?? heir.duration, formerTake: former)
+        }
+        let before = takes[index]
+        if let edit = holder.edit {
+            takes[index].edit = moved(edit)
+            takes[index].isEdited = holder.isEdited
+            takes[index].isExported = holder.isExported || before.isExported
+        }
+        if let draft, let drafts {
+            let kept = QuickEditDraft(takeID: heir.id, edit: moved(draft.edit), playhead: draft.playhead, history: EditHistory(), savedAt: draft.savedAt)
+            do { try drafts.save(kept) } catch { logger.error("Could not keep the draft on the take that inherits it: \(error.localizedDescription)") }
+        }
+        return (before, file)
+    }
+
+    /// Undo: the take is back where it was, with its video, and the edit it held back on it.
     func restore(_ removed: RemovedTake) {
         guard !takes.contains(where: { $0.id == removed.take.id }) else { return }
+        if let heir = removed.heir, let index = takes.firstIndex(where: { $0.id == heir.id }) {
+            takes[index] = heir
+            drafts?.discard(takeID: heir.id)
+            if let file = removed.formerTakeFile { EditMediaFiles.remove([file]) }
+        }
         takes.insert(removed.take, at: min(removed.position, takes.count))
         persist()
         pendingDeletions?.remove([removed.take.fileName])
@@ -321,7 +380,11 @@ final class TakeLibraryService {
     func purge(_ removed: RemovedTake) {
         guard !takes.contains(where: { $0.id == removed.take.id }) else { return }
         deleteVideo(of: removed.take)
-        removeEditFiles(of: removed.take)
+        // What the edit it held names is the heir's now (`remove(_:keepingEditFor:)`).
+        let heir = removed.heir.flatMap { take(id: $0.id) }
+        var kept = heir?.edit?.mediaFileNames ?? []
+        if let heir, let draft = drafts?.draft(for: heir.id) { kept.formUnion(draft.edit.mediaFileNames) }
+        removeEditFiles(of: removed.take, keeping: kept)
         saveAgainIfFailed()
     }
 
@@ -338,13 +401,14 @@ final class TakeLibraryService {
 
     /// What Quick edit added belongs to this take alone: the saved edit's media, and the draft with the media only it names
     /// (B-roll added since the last Done); and what other services keep for it (`takeGone`).
-    private func removeEditFiles(of take: Take) {
+    private func removeEditFiles(of take: Take, keeping kept: Set<String> = []) {
         takeGone?(take)
         var names = take.edit?.mediaFileNames ?? []
         if let drafts {
             names.formUnion(drafts.draft(for: take.id)?.edit.mediaFileNames ?? [])
             drafts.forget(takeID: take.id)
         }
+        names.subtract(kept)
         if !names.isEmpty { EditMediaFiles.remove(names) }
     }
 
