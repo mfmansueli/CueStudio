@@ -160,7 +160,7 @@ struct TakeReviewView: View {
                             isPresented: Binding(get: { exportPastMissingMedia != nil }, set: { if !$0 { exportPastMissingMedia = nil } }),
                             presenting: exportPastMissingMedia
                         ) { request in
-                            Button("Open editor") { editingTake = viewModel.take }
+                            Button("Open editor") { viewModel.take.map { openEditor(on: $0) } }
                             if viewModel.canRemoveMissingMedia {
                                 Button("Remove and export") { if viewModel.removeMissingMedia() { perform(request) } }
                             }
@@ -197,7 +197,7 @@ struct TakeReviewView: View {
                 isPresented: Binding(get: { exportPastUnfinishedEdit != nil }, set: { if !$0 { exportPastUnfinishedEdit = nil } }),
                 presenting: exportPastUnfinishedEdit
             ) { request in
-                Button("Keep editing") { editingTake = viewModel.take }
+                Button("Keep editing") { viewModel.take.map { openEditor(on: $0) } }
                 if viewModel.hasFinishedEdit {
                     Button("Export last finished version") { run(request) }
                 } else {
@@ -661,8 +661,8 @@ struct TakeReviewView: View {
         case .postLater(let network): continueQueue(network)
         case .edit: openEditor(on: take)
         case .editTool(let tool):
-            editingTool = tool
-            editingTake = take
+            openEditor(on: take)
+            if editingTake != nil { editingTool = tool }
         case .pickBest: suggestBest()
         }
     }
@@ -729,7 +729,7 @@ struct TakeReviewView: View {
         flow.onEditFirst = {
             viewModel.celebration = nil
             playback.pause()
-            editingTake = viewModel.take
+            viewModel.take.map { openEditor(on: $0) }
         }
     }
 
