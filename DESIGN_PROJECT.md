@@ -683,7 +683,9 @@ Siri, um alarme, AirPods escolhidos no meio) volta sozinho ao fim da interrupç�
 gravador abre em Steady, a menos que o teste roteirize o reconhecimento (`-uiTestVoiceFollowing`; o Simulator não reconhece fala).
 
 **Primeiro uso** (dono, 17/12/2026; `PrompterSettings.firstUse(regularWidth:)`, de uma instalação nova e de Reset my setup): no iPhone, no Selfie,
-exatamente **22 pt, espaçamento 1,00, janela de 290 pt × 68%, margens de 8 pt, linha de leitura a 10% da tela, fundo 40%, desfoque 0**. A linha é guardada
+exatamente **22 pt, espaçamento 1,00, janela de 290 pt × 68%, margens de 8 pt, linha de leitura a 10% da tela, fundo 43%, desfoque 0**. O fundo é 43%, não os 40% pedidos primeiro (dono, 17/12/2026): 40% dava 2,85:1
+ao texto branco sobre uma parede branca (medido na captura do gravador, `RecorderCaptureTests.testTheFirstLookOverAWhiteScene`), abaixo dos 3:1 de
+texto grande; 43% dá 3,14:1 (`PrompterSettingsTests.whiteTextReadsOverAWhiteWall`). O slider anda de 5 em 5%: arrastado, ele passa a 40 ou 45%. A linha é guardada
 como uma linha arrastada, 56 pt sob a lente (`firstUseReadingLineOffset`: 10% do iPhone de desenho, 874 pt com a lente a 31), que dá 10% em todo iPhone;
 o `ReadingLayout` a segura logo abaixo dos botões da barra de cima (~15% num iPhone 17), com a janela no mesmo topo do lugar recomendado. O iPad e o
 Studio são derivados por proporção, para ler o mesmo número de caracteres por linha e de linhas:
@@ -697,7 +699,7 @@ Studio são derivados por proporção, para ler o mesmo número de caracteres po
 | Caracteres por linha (meio em cada) | ~23 | ~26 | ~24 (11") | ~37 (11"); igualar o iPhone pediria ~150 pt de margem, que o Selfie (até 40) e o Split View não dividem |
 | Linhas na janela | 13,2 | — | 12,7 | — |
 | Linha de leitura | 10% da tela | 10% do texto (`guidePosition`) | sob a lente, ou à altura dela ao lado (a recomendada) | 10% do texto |
-| Fundo · desfoque | 40% · 0 | — | 40% · 0 | — |
+| Fundo · desfoque | 43% · 0 | — | 43% · 0 | — |
 
 Preferências salvas ficam como estão; uma chave que falta lê o valor novo (uma linha nunca movida continua na recomendada, 118 pt sob a lente).
 Reset to recommended (Settings e Aa) e o toque duplo no canto da janela voltam à janela do primeiro uso do aparelho (o do iPad numa tela larga);

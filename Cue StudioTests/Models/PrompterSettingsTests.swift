@@ -24,7 +24,7 @@ struct PrompterSettingsTests {
         #expect(settings.showsCues, "off from the start then, on for everyone now")
         #expect(settings.margin == 24)
         // What they didn't save opens as today's first use; a line they never moved stays where Cue recommends.
-        #expect(settings.backgroundOpacity == 0.4)
+        #expect(settings.backgroundOpacity == 0.43)
         #expect(settings.readingWidth == 0.68)
         #expect(settings.cameraBlur == 0)
         #expect(settings.textWindowHeight == 290)
@@ -37,7 +37,7 @@ struct PrompterSettingsTests {
     }
 
     /// The owner's first look on an iPhone (17/12/2026), exactly: 22 pt, lines 1.00 apart, a window 290 pt × 68% with 8-pt margins, the
-    /// line 10% down the screen, a 40% shade, no blur; Studio's line 10% down its text.
+    /// line 10% down the screen, a 43% shade, no blur; Studio's line 10% down its text.
     @Test func anIPhoneOpensWithTheOwnersFirstLook() {
         let first = PrompterSettings.firstUse(regularWidth: false)
         #expect(first.size == 22)
@@ -45,7 +45,7 @@ struct PrompterSettingsTests {
         #expect(first.textWindowHeight == 290)
         #expect(first.readingWidth == 0.68)
         #expect(first.margin == 8)
-        #expect(first.backgroundOpacity == 0.4)
+        #expect(first.backgroundOpacity == 0.43)
         #expect(first.cameraBlur == 0)
         #expect(first.guidePosition == 0.1)
         for (height, lensY) in [(874.0, 31.0), (852, 29.5), (667, 10), (956, 31)] {
@@ -53,7 +53,18 @@ struct PrompterSettingsTests {
         }
         // Saved settings that miss a key take today's first values; nothing else about them changes.
         let saved = try? JSONDecoder().decode(PrompterSettings.self, from: Data(#"{"size":40,"margin":24}"#.utf8))
-        #expect(saved?.size == 40 && saved?.margin == 24 && saved?.lineSpacing == 1 && saved?.backgroundOpacity == 0.4)
+        #expect(saved?.size == 40 && saved?.margin == 24 && saved?.lineSpacing == 1 && saved?.backgroundOpacity == 0.43)
+    }
+
+    /// The first shade is the least that keeps white script text (large text: 3:1) readable over the brightest wall behind it, a white one:
+    /// 40% gave 2.85:1 (measured on the recorder's capture over a white scene), 43% gives 3.14:1.
+    @Test func whiteTextReadsOverAWhiteWall() {
+        let white = ColorContrast.RGB(red: 1, green: 1, blue: 1)
+        let black = ColorContrast.RGB(red: 0, green: 0, blue: 0)
+        let shade = PrompterSettings.firstUse(regularWidth: false).backgroundOpacity
+        let ratio = ColorContrast.ratio(white, ColorContrast.composite(black, alpha: shade, over: white))
+        #expect(ratio >= 3, "\(ratio)")
+        #expect(ColorContrast.ratio(white, ColorContrast.composite(black, alpha: shade - 0.02, over: white)) < 3.05, "no darker than it needs")
     }
 
     /// An iPad scales the iPhone's look by Studio's 1.35: about the same characters a line and lines in the window.
