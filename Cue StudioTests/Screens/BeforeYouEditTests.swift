@@ -18,8 +18,14 @@ struct BeforeYouEditTests {
     }
 
     /// Part one; part two twice (Take 3 the newer); part three never recorded; the last part.
-    private var takes: [Take] {
-        [
+    private let takes: [Take]
+
+    init() {
+        let script = script
+        func take(_ number: Int, from start: String? = nil, until stop: String?) -> Take {
+            ContinuationData.take(number, of: script, from: start, until: stop)
+        }
+        takes = [
             take(1, until: "Segunda parte"), take(2, from: "Segunda parte", until: "Terceira parte"),
             take(3, from: "Segunda parte", until: "Terceira parte"), take(4, from: "Última parte", until: nil),
         ]
