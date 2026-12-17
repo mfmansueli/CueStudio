@@ -32,6 +32,8 @@ struct JoinSoundDeviceTests {
         var pauses: [TimeSpan]
         var marks: [PausePlan.Mark?]
         var url: URL
+        var index = 0
+        var label = ""
     }
 
     /// The take's sound and pauses. The marks would come from the take's script (the recognizer's words came back without
@@ -56,20 +58,24 @@ struct JoinSoundDeviceTests {
         let folder = try JoinLabMedia.folder("sound")
         let links = try JoinLabMedia.linkedTakes()
         defer { JoinLabMedia.remove(links) }
+        let catalog = JoinLabMedia.catalog()
         var lines: [String] = []
         func log(_ text: String) {
             print("JOIN SOUND \(text)")
             lines.append(text)
         }
         var takes: [Take] = []
-        for link in links {
-            if let take = await load(link) { takes.append(take) }
+        for (index, link) in links.enumerated() {
+            guard var take = await load(link) else { continue }
+            take.index = index
+            take.label = index < catalog.count ? catalog[index].label : "take \(index)"
+            takes.append(take)
         }
         for line in naturalPauses(takes) { log(line) }
         var worst: [String: [JoinSoundMetrics.Report]] = [:]
         let began = ContinuousClock.now
         var clips = 0
-        for (takeIndex, take) in takes.enumerated() {
+        for take in takes {
             for (index, pause) in take.pauses.enumerated() where pause.duration >= 0.5 {
                 if ContinuousClock.now - began > .seconds(200) { break }
                 let rate = take.rate
@@ -96,7 +102,7 @@ struct JoinSoundDeviceTests {
                     )),
                 ]
                 for (name, report) in reports { worst["within \(name)", default: []].append(report) }
-                log("take \(takeIndex) pause \(String(format: "%.2f", pause.duration)) s mark \(take.marks[index]?.rawValue ?? "?") · "
+                log("\(take.label) pause \(String(format: "%.2f", pause.duration)) s mark \(take.marks[index]?.rawValue ?? "?") · "
                     + reports.map { line($0.0, $0.1) }.joined(separator: " · "))
                 if clips < 3 {
                     let opening = max(0, pause.start - 1.5)
@@ -113,34 +119,32 @@ struct JoinSoundDeviceTests {
             }
         }
         // Between takes: the end of one take's speech to the start of the other's.
-        for one in takes.indices {
-            for two in takes.indices where one != two {
-                if ContinuousClock.now - began > .seconds(230) { break }
-                let a = takes[one], b = takes[two]
-                guard let lastSpeech = a.pauses.last?.end, let firstPause = b.pauses.first else { continue }
-                let rate = a.rate
-                let fade = Int(RoomTone.fade * rate)
-                let endOfA = speechEnd(of: a, after: lastSpeech)
-                let startOfB = speechStart(of: b, before: firstPause.start)
-                let headA = slice(a, max(0, endOfA - 1.5), endOfA + padding)
-                let tailB = slice(b, max(0, startOfB - padding), startOfB + 1.5)
-                let dipped = RoomTone.dipped(headA, tailB, fade: Int(EditedComposition.cutFade * rate))
-                let toneA = RoomTone.make(from: longestPause(of: a), count: Int(0.5 * rate) + 2 * fade, rate: rate)
-                let toneB = RoomTone.make(from: longestPause(of: b), count: Int(0.5 * rate) + 2 * fade, rate: rate, seed: 2)
-                let ownA = slice(a, max(0, endOfA - 1.5), endOfA + edge)
-                let ownB = slice(b, max(0, startOfB - edge), startOfB + 1.5)
-                let gap = Int(0.4 * rate)
-                let toned = RoomTone.join(ownA, ownB, toneA: toneA, toneB: toneB, gap: gap, fade: fade)
-                let reports = [
-                    ("today", JoinSoundMetrics.measure(dipped, rate: rate, join: headA.count)),
-                    ("tone", worse(
-                        JoinSoundMetrics.measure(toned, rate: rate, join: ownA.count),
-                        JoinSoundMetrics.measure(toned, rate: rate, join: ownA.count + gap)
-                    )),
-                ]
-                for (name, report) in reports { worst["between \(name)", default: []].append(report) }
-                log("take \(one) → take \(two) · " + reports.map { line($0.0, $0.1) }.joined(separator: " · "))
-            }
+        for pair in JoinLabMedia.pairs(catalog) {
+            if ContinuousClock.now - began > .seconds(230) { break }
+            guard let a = takes.first(where: { $0.index == pair.from }), let b = takes.first(where: { $0.index == pair.to }) else { continue }
+            guard let lastSpeech = a.pauses.last?.end, let firstPause = b.pauses.first else { continue }
+            let rate = a.rate
+            let fade = Int(RoomTone.fade * rate)
+            let endOfA = speechEnd(of: a, after: lastSpeech)
+            let startOfB = speechStart(of: b, before: firstPause.start)
+            let headA = slice(a, max(0, endOfA - 1.5), endOfA + padding)
+            let tailB = slice(b, max(0, startOfB - padding), startOfB + 1.5)
+            let dipped = RoomTone.dipped(headA, tailB, fade: Int(EditedComposition.cutFade * rate))
+            let toneA = RoomTone.make(from: longestPause(of: a), count: Int(0.5 * rate) + 2 * fade, rate: rate)
+            let toneB = RoomTone.make(from: longestPause(of: b), count: Int(0.5 * rate) + 2 * fade, rate: rate, seed: 2)
+            let ownA = slice(a, max(0, endOfA - 1.5), endOfA + edge)
+            let ownB = slice(b, max(0, startOfB - edge), startOfB + 1.5)
+            let gap = Int(0.4 * rate)
+            let toned = RoomTone.join(ownA, ownB, toneA: toneA, toneB: toneB, gap: gap, fade: fade)
+            let reports = [
+                ("today", JoinSoundMetrics.measure(dipped, rate: rate, join: headA.count)),
+                ("tone", worse(
+                    JoinSoundMetrics.measure(toned, rate: rate, join: ownA.count),
+                    JoinSoundMetrics.measure(toned, rate: rate, join: ownA.count + gap)
+                )),
+            ]
+            for (name, report) in reports { worst["between \(name)", default: []].append(report) }
+            log("\(a.label) → \(b.label) · " + reports.map { line($0.0, $0.1) }.joined(separator: " · "))
         }
         for key in worst.keys.sorted() {
             let reports = worst[key] ?? []

@@ -51,6 +51,7 @@ struct CutFrameDeviceTests {
         let folder = try JoinLabMedia.folder("cut-frames")
         let takes = try JoinLabMedia.linkedTakes()
         defer { JoinLabMedia.remove(takes) }
+        let catalog = JoinLabMedia.catalog()
         var lines: [String] = []
         var sheet: [[CIImage]] = []
         var today: [(distance: Double, ssim: Double, blink: Bool)] = []
@@ -91,8 +92,8 @@ struct CutFrameDeviceTests {
                 let keptAfter = (ends[choice.end].time - pause.start) + (pause.end - starts[choice.start].time)
                 keptChange.append(keptAfter - keptBefore)
                 let line = String(
-                    format: "take %d pause %.2f s · today distance %.3f ssim %.3f blink %@ · picked distance %.3f ssim %.3f blink %@ · kept %.2f → %.2f s",
-                    takeIndex, pause.duration, before.distance, before.ssim, before.blink ? "yes" : "no", after.distance, after.ssim,
+                    format: "%@ pause %.2f s · today distance %.3f ssim %.3f blink %@ · picked distance %.3f ssim %.3f blink %@ · kept %.2f → %.2f s",
+                    catalog[takeIndex].label, pause.duration, before.distance, before.ssim, before.blink ? "yes" : "no", after.distance, after.ssim,
                     after.blink ? "yes" : "no", keptBefore, keptAfter
                 )
                 print("JOIN CUT \(line)")

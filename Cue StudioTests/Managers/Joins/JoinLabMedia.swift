@@ -34,6 +34,42 @@ enum JoinLabMedia {
         }
     }
 
+    /// What the lab knows of each take, newest first (as `linkedTakes`): its label (the script's title when it is one of the
+    /// lab's own, "1 · Cabeça parada", else "take <n>"), its script and when it was recorded.
+    struct Entry {
+        var label: String
+        var script: String?
+        var recorded: Double
+    }
+
+    static func catalog() -> [Entry] {
+        let originals = MotionAnalysisDeviceTests.newestTakes(50)
+        let library = URL.applicationSupportDirectory.appending(path: "Takes/takes.json")
+        let list = (try? Data(contentsOf: library)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [[String: Any]] } ?? []
+        var byFile: [String: [String: Any]] = [:]
+        for entry in list { if let name = entry["fileName"] as? String { byFile[name] = entry } }
+        return originals.enumerated().map { index, url in
+            let entry = byFile[url.lastPathComponent]
+            let title = entry?["scriptTitle"] as? String ?? ""
+            // Only the lab's own titles are written down (a digit, then " · "): never a creator's.
+            let isLab = title.range(of: #"^\d+ · "#, options: .regularExpression) != nil
+            let recorded = (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate)?.timeIntervalSince1970 ?? 0
+            let number = (entry?["number"] as? Int).map { " · take \($0)" } ?? ""
+            return Entry(label: isLab ? title + number : "take \(index)", script: entry?["scriptID"] as? String, recorded: recorded)
+        }
+    }
+
+    /// The joins between takes a creator makes: two recordings of the same script, the older one first (part 1 then part 2, or a
+    /// second try after the first). Freestyle takes aren't joined to anything.
+    static func pairs(_ catalog: [Entry]) -> [(from: Int, to: Int)] {
+        var byScript: [String: [Int]] = [:]
+        for (index, entry) in catalog.enumerated() { if let script = entry.script { byScript[script, default: []].append(index) } }
+        return byScript.values.flatMap { indices -> [(from: Int, to: Int)] in
+            let ordered = indices.sorted { catalog[$0].recorded < catalog[$1].recorded }
+            return zip(ordered, ordered.dropFirst()).map { (from: $0, to: $1) }
+        }.sorted { $0.from > $1.from }
+    }
+
     static func remove(_ links: [URL]) {
         for link in links { try? FileManager.default.removeItem(at: link) }
     }

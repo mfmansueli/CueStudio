@@ -57,6 +57,7 @@ struct MorphCutDeviceTests {
         let folder = try JoinLabMedia.folder("morph-truth")
         let takes = try JoinLabMedia.linkedTakes()
         defer { JoinLabMedia.remove(takes) }
+        let catalog = JoinLabMedia.catalog()
         var lines: [String] = []
         var results: [String: [(ssim: Double, sharp: Double, motion: Double, bad: Double)]] = [:]
         var sheet: [[CIImage]] = []
@@ -79,7 +80,7 @@ struct MorphCutDeviceTests {
                     let flow = try await renderer.flow(from: a, to: b, face: flipped)
                     var row: [CIImage] = [frames.crop(a, region: region, size: 128), frames.crop(truth, region: region, size: 128)]
                     var parts = [
-                        "take \(takeIndex) at \(String(format: "%.1f", start)) gap \(gap) s",
+                        "\(catalog[takeIndex].label) at \(String(format: "%.1f", start)) gap \(gap) s",
                         String(
                             format: "flow face %.1f px bg %.1f px · unexplained face %.0f%% all %.0f%%",
                             flow.faceMotion, flow.backgroundMotion, flow.faceInconsistency * 100, flow.inconsistency * 100
@@ -153,21 +154,22 @@ struct MorphCutDeviceTests {
         return start < end ? Array(sound.samples[start..<end]) : []
     }
 
-    /// Every pause cut as today (0.12 s kept each side) and every pair of takes (the end of one's speech to the start of the other's).
-    private func joins(_ sounds: [Sound]) -> [Join] {
+    /// Every pause cut as today (0.12 s kept each side) and every pair of takes a creator joins (`JoinLabMedia.pairs`: the end of
+    /// one's speech to the start of the other's).
+    private func joins(_ sounds: [Sound], catalog: [JoinLabMedia.Entry]) -> [Join] {
         var list: [Join] = []
         for (index, sound) in sounds.enumerated() {
             for (number, pause) in sound.pauses.enumerated() {
-                list.append(Join(name: "take \(index) pause \(number)", take: index, end: pause.start + 0.12, other: index, start: pause.end - 0.12))
-            }
-        }
-        for one in sounds.indices {
-            for two in sounds.indices where one != two {
                 list.append(Join(
-                    name: "take \(one) → take \(two)", take: one, end: sounds[one].speech.end + 0.12, other: two,
-                    start: max(0, sounds[two].speech.start - 0.12)
+                    name: "\(catalog[index].label) pause \(number)", take: index, end: pause.start + 0.12, other: index, start: pause.end - 0.12
                 ))
             }
+        }
+        for pair in JoinLabMedia.pairs(catalog) where pair.from < sounds.count && pair.to < sounds.count {
+            list.append(Join(
+                name: "\(catalog[pair.from].label) → \(catalog[pair.to].label)", take: pair.from, end: sounds[pair.from].speech.end + 0.12,
+                other: pair.to, start: max(0, sounds[pair.to].speech.start - 0.12)
+            ))
         }
         return list
     }
@@ -178,6 +180,7 @@ struct MorphCutDeviceTests {
         let folder = try JoinLabMedia.folder("morph-\(kind)")
         let takes = try JoinLabMedia.linkedTakes()
         defer { JoinLabMedia.remove(takes) }
+        let catalog = JoinLabMedia.catalog()
         let began = ContinuousClock.now
         var orientations: [CGImagePropertyOrientation] = []
         var sounds: [Sound] = []
@@ -189,7 +192,7 @@ struct MorphCutDeviceTests {
         var sheet: [[CIImage]] = []
         var verdicts: [MorphCutGate.Verdict] = []
         log("\(kind) · takes read in \(Int((ContinuousClock.now - began) / .seconds(1))) s", into: &lines)
-        for join in joins(sounds) where (join.take == join.other) == (kind == "within") {
+        for join in joins(sounds, catalog: catalog) where (join.take == join.other) == (kind == "within") {
             // Each test has 5 minutes: what's left waits for another run.
             if ContinuousClock.now - began > .seconds(230) {
                 log("stopped for time", into: &lines)
@@ -256,6 +259,7 @@ struct MorphCutDeviceTests {
         let folder = try JoinLabMedia.folder("morph-clips")
         let takes = try JoinLabMedia.linkedTakes()
         defer { JoinLabMedia.remove(takes) }
+        let catalog = JoinLabMedia.catalog()
         var orientations: [CGImagePropertyOrientation] = []
         var sounds: [Sound] = []
         for take in takes {
@@ -267,7 +271,7 @@ struct MorphCutDeviceTests {
         var wanted: [String: Int] = ["within morph": 2, "within plainCut": 1, "between morph": 1, "between plainCut": 1]
         var lines: [String] = []
         let began = ContinuousClock.now
-        for join in joins(sounds) {
+        for join in joins(sounds, catalog: catalog) {
             if ContinuousClock.now - began > .seconds(200) || wanted.values.allSatisfy({ $0 == 0 }) { break }
             let a = try await frame(takes[join.take], at: join.end, orientation: orientations[join.take])
             let b = try await frame(takes[join.other], at: join.start, orientation: orientations[join.other])

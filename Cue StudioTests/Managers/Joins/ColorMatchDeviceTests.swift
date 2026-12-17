@@ -95,53 +95,61 @@ struct ColorMatchDeviceTests {
         let folder = try JoinLabMedia.folder("color")
         let takes = try JoinLabMedia.linkedTakes()
         defer { JoinLabMedia.remove(takes) }
+        let catalog = JoinLabMedia.catalog()
         var lines: [String] = []
         func log(_ line: String) {
             print("JOIN COLOR \(line)")
             lines.append(line)
         }
         // Each take at its start and its end: the start fits a correction, the end judges it (held out).
-        var samples: [(fit: Patches, check: Patches)] = []
+        var samples: [Int: (fit: Patches, check: Patches)] = [:]
         let began = ContinuousClock.now
         for (index, take) in takes.prefix(12).enumerated() {
             let duration = try await AVURLAsset(url: take).load(.duration).seconds
             guard let fit = try await patches(take, at: 1.5), let check = try await patches(take, at: max(2, duration - 1.5)) else {
-                log("take \(index): no face")
+                log("\(catalog[index].label): no face")
                 continue
             }
             let drift = deltas(fit, check)
-            log(String(format: "take %d within itself (start against end) · skin ΔE %.2f · background ΔE %.2f", index, drift.skin, drift.background))
-            samples.append((fit, check))
+            log(String(
+                format: "%@ within itself (start against end) · skin ΔE %.2f · background ΔE %.2f", catalog[index].label, drift.skin, drift.background
+            ))
+            samples[index] = (fit, check)
         }
         var sheet: [[CIImage]] = []
-        for a in samples.indices {
-            for b in samples.indices where a != b {
-                if ContinuousClock.now - began > .seconds(230) { break }
-                let before = deltas(samples[a].check, samples[b].check)
-                let skinGains = ColorMatch.gains(from: [samples[b].fit.skin], to: [samples[a].fit.skin])
-                let count = min(samples[a].fit.background.count, samples[b].fit.background.count)
-                let both = ColorMatch.gains(
-                    from: [samples[b].fit.skin] + samples[b].fit.background.prefix(count), to: [samples[a].fit.skin] + samples[a].fit.background.prefix(count),
-                    weights: [3] + Array(repeating: 1, count: count)
-                )
-                var parts = [String(format: "take %d → take %d · before skin ΔE %.2f background ΔE %.2f", b, a, before.skin, before.background)]
-                var row = [CIImage(cvPixelBuffer: samples[a].check.buffer), CIImage(cvPixelBuffer: samples[b].check.buffer)]
-                for (name, gains) in [("skin gains", skinGains), ("skin+background gains", both)] {
-                    let fixed = try corrected(samples[b].check.buffer, gains: gains)
-                    let image = CIImage(cvPixelBuffer: fixed)
-                    let box = samples[b].check.face
-                    let skin = CGRect(x: box.minX + box.width * 0.3, y: box.minY + box.height * 0.3, width: box.width * 0.4, height: box.height * 0.2)
-                    let person = box.insetBy(dx: -box.width * 0.6, dy: -box.height * 0.6)
-                    let background = Self.backgroundRegions.filter { !$0.intersects(person) }.map { mean(region(image, $0)) }
-                    let after = deltas(samples[a].check, Patches(skin: mean(region(image, skin)), background: background, buffer: fixed, face: box))
-                    parts.append(String(
-                        format: "%@ (%.2f %.2f %.2f) after skin ΔE %.2f background ΔE %.2f", name, gains.r, gains.g, gains.b, after.skin, after.background
-                    ))
-                    row.append(image)
-                }
-                log(parts.joined(separator: " · "))
-                sheet.append(row)
+        // B (the later recording) brought to A (the earlier), for each pair a creator joins.
+        for pair in JoinLabMedia.pairs(catalog) {
+            if ContinuousClock.now - began > .seconds(230) { break }
+            guard let first = samples[pair.from], let second = samples[pair.to] else { continue }
+            let a = first, b = second
+            let before = deltas(a.check, b.check)
+            let skinGains = ColorMatch.gains(from: [b.fit.skin], to: [a.fit.skin])
+            let count = min(a.fit.background.count, b.fit.background.count)
+            let both = ColorMatch.gains(
+                from: [b.fit.skin] + b.fit.background.prefix(count), to: [a.fit.skin] + a.fit.background.prefix(count),
+                weights: [3] + Array(repeating: 1, count: count)
+            )
+            let opening = String(
+                format: "%@ → %@ · before skin ΔE %.2f background ΔE %.2f", catalog[pair.to].label, catalog[pair.from].label, before.skin,
+                before.background
+            )
+            var parts = [opening]
+            var row = [CIImage(cvPixelBuffer: a.check.buffer), CIImage(cvPixelBuffer: b.check.buffer)]
+            for (name, gains) in [("skin gains", skinGains), ("skin+background gains", both)] {
+                let fixed = try corrected(b.check.buffer, gains: gains)
+                let image = CIImage(cvPixelBuffer: fixed)
+                let box = b.check.face
+                let skin = CGRect(x: box.minX + box.width * 0.3, y: box.minY + box.height * 0.3, width: box.width * 0.4, height: box.height * 0.2)
+                let person = box.insetBy(dx: -box.width * 0.6, dy: -box.height * 0.6)
+                let background = Self.backgroundRegions.filter { !$0.intersects(person) }.map { mean(region(image, $0)) }
+                let after = deltas(a.check, Patches(skin: mean(region(image, skin)), background: background, buffer: fixed, face: box))
+                parts.append(String(
+                    format: "%@ (%.2f %.2f %.2f) after skin ΔE %.2f background ΔE %.2f", name, gains.r, gains.g, gains.b, after.skin, after.background
+                ))
+                row.append(image)
             }
+            log(parts.joined(separator: " · "))
+            sheet.append(row)
         }
         try frames.writeSheet(sheet, tile: 180, tileHeight: 320, to: folder.appending(path: "color-sheet.jpg"))
         try lines.joined(separator: "\n").write(to: folder.appending(path: "color.txt"), atomically: true, encoding: .utf8)
