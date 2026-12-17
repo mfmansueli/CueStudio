@@ -186,6 +186,8 @@ final class PrompterViewModel {
     /// The next take is a Retake, of a take of this video (`retakenVideo`; nil in Freestyle).
     @ObservationIgnored var isRetake = false
     @ObservationIgnored var retakenVideo: UUID?
+    /// "New video" from ⤒: this session's takes start a video of their own (`recordingVideo`).
+    @ObservationIgnored var startedVideo: UUID?
     @ObservationIgnored var takeReading: TakeReading?
     @ObservationIgnored var takePart: TakePart?
     /// The take being recorded started inside the script: it is a part of the video, with no length of its own to reach.

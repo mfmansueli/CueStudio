@@ -49,6 +49,25 @@ extension PrompterViewModel {
         retakenVideo = nil
     }
 
+    // MARK: - Another video
+
+    /// ⤒ is a menu, Back to the top and New video, once the video being recorded has a take: before, the top is all there is.
+    var offersNewVideo: Bool {
+        guard TakeContinuation.isEnabled, mode == .selfie, !isPractice, let video = recordingVideo else { return false }
+        return !takes.takes(in: video).isEmpty
+    }
+
+    /// New video: the same script, a video of its own (its own card in Takes, its own parts and star), from the top. Back to the top is
+    /// another try of the opening of this one.
+    func startNewVideo() {
+        guard scriptID != nil else { return }
+        bar.touch()
+        pause()
+        startedVideo = UUID()
+        putTextAtTheTop()
+        toast.show(String(localized: "New video"))
+    }
+
     /// The text at its top, for a script with nothing to go on from.
     private func putTextAtTheTop() {
         putText(at: nil, of: nil)
