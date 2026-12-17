@@ -27,7 +27,9 @@ final class RecorderUITests: XCTestCase {
         app.buttons["prompter.recordButton"].tap()
         XCTAssertTrue(app.element("prompter.recordingBadge").exists(within: 12), "REC and the clock are in the bar")
         XCTAssertTrue(app.element("prompter.showControlsArea").exists(within: 5), "the controls gather into one row")
-        // Folded away with the reading controls: out of sight and out of reach.
+        // Folded away with the reading controls: out of sight and out of reach (asked once the bar stopped moving: an element halfway out has
+        // no point to tap, and the question itself fails).
+        app.buttons["prompter.recordButton"].waitUntilStill()
         let voice = app.descendants(matching: .any)["prompter.scrollMode"].firstMatch.buttons["Voice"]
         XCTAssertTrue(voice.matches(NSPredicate(format: "exists == false OR hittable == false"), within: 3), "the mode switch goes with the reading controls")
         try capture(app, "5.2_recording_row")
