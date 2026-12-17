@@ -712,7 +712,11 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   roteiro (`PrompterViewModel.startedVideo`, um `TakePart.video` novo), com cartão, partes e estrela próprios, a partir do topo; o aviso "New video" confirma.
   Gravar de novo um vídeo já postado não abre outro sozinho: só o New video.
 - **Mover o texto vence:** onde o criador o deixa, a take começa. Trocar de modo não mexe no lugar do outro; o Studio abre no topo.
-- Uma take que começa no meio não ouve que falta tempo para o mínimo da rede, e "Pick your best take" não abre sozinho num roteiro gravado em partes.
+- A meta de duração da rede (o "1:00" do TikTok) é do vídeo, não da take: o chip ao lado do REC soma as partes que tocam antes da take que
+  está sendo gravada ("18s to 1:00", "Length goal met · 1:00"), e o aviso ao parar ("8s short of 1:00" · Stop anyway · Keep going) só aparece
+  quando a take leu o roteiro até o fim e o vídeo inteiro ainda é curto; parar no meio do roteiro nunca avisa, nem na primeira parte (é uma
+  parte, e a linha depois de parar diz de onde o texto segue). Com "Stop when script ends", o fim do roteiro num vídeo ainda curto mostra o
+  aviso em vez de parar sozinho. Sem roteiro, nada muda. "Pick your best take" não abre sozinho num roteiro gravado em partes.
 - **As partes do vídeo** (`TakeParts`, pura; `TakeLibraryService.parts(of:script:)`): as takes do vídeo na ordem do roteiro, seja qual for a ordem em que foram
   gravadas, uma por parte: a estrela do criador enquanto vale, depois a que leu mais, depois a mais nova (`TakeOrder`). As outras são tentativas da parte.
   Diz também o que falta gravar, o que só uma take que não toca tem, e as takes cujas palavras saíram do roteiro. Sem roteiro, a take só guarda o vídeo e o

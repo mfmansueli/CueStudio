@@ -298,11 +298,18 @@ struct PrompterViewModelTests {
         #expect(scenario.viewModel.canChangeAudioInput)
     }
 
+    /// The text read to its end: a take short of its length goal is asked about only then (a stop inside the script is a part).
+    private func stopAtTheEnd(_ viewModel: PrompterViewModel) async {
+        viewModel.updateLayout(contentHeight: 2_000)
+        viewModel.engine.seek(to: viewModel.engine.endOffset)
+        if !viewModel.showsStopWarning { await viewModel.recordButtonTapped() }
+    }
+
     @Test func stoppingShortOfTheMinimumWarnsFirst() async {
         let scenario = makeScenario(script: TestData.script(platform: .tiktok))
         defer { scenario.defaults.tearDown() }
         await scenario.viewModel.recordButtonTapped()
-        await scenario.viewModel.recordButtonTapped()
+        await stopAtTheEnd(scenario.viewModel)
         #expect(scenario.viewModel.showsStopWarning)
         #expect(scenario.viewModel.isRecording)
         #expect(scenario.viewModel.stopWarningTitle == "1:00 short of 1:00")
@@ -366,7 +373,7 @@ struct PrompterViewModelTests {
         let scenario = makeScenario(script: TestData.script(platform: .tiktok))
         defer { scenario.defaults.tearDown() }
         await scenario.viewModel.recordButtonTapped()
-        await scenario.viewModel.recordButtonTapped()
+        await stopAtTheEnd(scenario.viewModel)
         scenario.viewModel.keepRecording()
         #expect(!scenario.viewModel.showsStopWarning)
         #expect(scenario.viewModel.isRecording)

@@ -260,12 +260,32 @@ extension PrompterViewModel {
         askedPart = nil
         guard let words = currentWords() else {
             takeReading = nil
+            videoSecondsBefore = 0
             return
         }
         let start = goesBackToTheTop ? .top : placeBeingRead ?? .top
         let word = words.word(at: start)
         takeReading = TakeReading(start: start, end: start, followedVoice: followsSpeech)
-        takeIsAPart = TakeContinuation.isEnabled && word > ScriptSentences.imprecision
+        videoSecondsBefore = secondsOfTheVideo(before: word, of: words)
+    }
+
+    /// What the video's parts that play before `word` last: a take inside the script goes on a video that already has them.
+    private func secondsOfTheVideo(before word: Int, of words: ScriptWords) -> TimeInterval {
+        guard TakeContinuation.isEnabled, word > ScriptSentences.imprecision, let script, let video = takePart?.video,
+              let newest = takes.takes.filter({ $0.scriptID == script.id && $0.part?.video == video }).max(by: { $0.recordedAt < $1.recordedAt })
+        else { return 0 }
+        let parts = takes.parts(of: newest, script: script).parts.map { part in
+            (start: words.word(at: TakeParts.start(of: part.take, in: script) ?? .top), seconds: part.take.duration)
+        }
+        return VideoLengthGoal.secondsBefore(word, parts: parts)
+    }
+
+    /// The take being recorded has read the script to its end, as the video's parts count it (`ScriptSentences.reachesTheEnd`).
+    var takeReadsToTheEnd: Bool {
+        guard let script, let words = currentWords(), let place = placeBeingRead else { return engine.isAtEnd }
+        if !followsSpeech, hasReadTheLastLine(of: words) { return true }
+        let sentences = ScriptSentences(text: script.text, language: script.language)
+        return sentences.reachesTheEnd(sentences.words.word(at: place), heard: followsSpeech)
     }
 
     /// The video the take joins. With a script: the one being retaken or edited, else the one this session records (`recordingVideo`).

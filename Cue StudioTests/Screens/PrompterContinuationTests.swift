@@ -408,24 +408,88 @@ struct PrompterContinuationTests {
         await viewModel.disappear()
     }
 
-    /// A network's length to reach is the whole video's, never a part's.
-    @Test func aPartIsntAskedToBeAsLongAsTheVideo() async {
-        let tiktok = TestData.script(text: ContinuationData.portuguese, platform: .tiktok, language: .portugueseBrazil)
-        let recorder = recorder(tiktok, takes: [ContinuationData.take(1, of: tiktok, until: "Segunda parte")])
+    // MARK: - The length goal is the video's
+
+    private func tiktok() -> Script {
+        TestData.script(text: ContinuationData.portuguese, platform: .tiktok, language: .portugueseBrazil)
+    }
+
+    /// Part 1 (from the top) stopped inside the script at 0:40: a part, never asked to be 1:00.
+    @Test func stoppingMidScriptNeverWarns() async {
+        let script = tiktok()
+        let recorder = recorder(script)
         defer { recorder.tearDown() }
         let viewModel = await recorder.open()
         recorder.layOut(viewModel)
         await viewModel.recordButtonTapped()
-        #expect(viewModel.monetizationChip == nil && viewModel.stopWarningTitle == nil)
+        await recorder.read(viewModel, until: "Segunda parte")
+        viewModel.recordingSeconds = 40
+        #expect(viewModel.monetizationChip != nil, "the chip counts toward the video's goal")
         await viewModel.recordButtonTapped()
-        #expect(!viewModel.showsStopWarning && !viewModel.isRecording && recorder.takes.takes.count == 2)
-        // The whole script in one take is asked as before.
-        await viewModel.recordNextTake()
-        viewModel.rewind()
-        await viewModel.recordButtonTapped()
-        await viewModel.recordButtonTapped()
-        #expect(viewModel.showsStopWarning)
+        #expect(!viewModel.showsStopWarning && !viewModel.isRecording)
         await viewModel.disappear()
+    }
+
+    /// The last part reaches the script's end with the video at 0:52: "8s short of 1:00".
+    @Test func aLastPartShortOfTheGoalWarnsAtTheEnd() async {
+        let script = tiktok()
+        var first = ContinuationData.take(1, of: script, until: "Segunda parte")
+        first.duration = 30
+        let recorder = recorder(script, takes: [first])
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        await viewModel.recordButtonTapped()
+        viewModel.recordingSeconds = 22
+        await recorder.read(viewModel, from: "Segunda parte", until: nil)
+        #expect(viewModel.videoSeconds == 52)
+        // The script's end asks by itself ("Stop when script ends"); else Stop does.
+        if !viewModel.showsStopWarning { await viewModel.recordButtonTapped() }
+        #expect(viewModel.showsStopWarning && viewModel.isRecording)
+        #expect(viewModel.stopWarningTitle == "8s short of 1:00")
+        await viewModel.stopAnyway()
+        await viewModel.disappear()
+    }
+
+    /// Three parts that make 1:05: the goal is met on the last one, and nothing is asked.
+    @Test func theChipCountsTheWholeVideo() async {
+        let script = tiktok()
+        var first = ContinuationData.take(1, of: script, until: "Segunda parte")
+        var second = ContinuationData.take(2, of: script, from: "Segunda parte", until: "Terceira parte")
+        (first.duration, second.duration) = (25, 20)
+        let recorder = recorder(script, takes: [second, first])
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        await viewModel.recordButtonTapped()
+        viewModel.recordingSeconds = 20
+        await recorder.read(viewModel, from: "Terceira parte", until: nil)
+        #expect(viewModel.monetizationChip == "Length goal met · 1:00")
+        await viewModel.recordButtonTapped()
+        #expect(!viewModel.showsStopWarning && !viewModel.isRecording)
+        await viewModel.disappear()
+    }
+
+    /// The whole script in one take, 0:48 at its end: asked, as always.
+    @Test func aWholeTakeShortOfTheGoalWarnsAsBefore() async {
+        let recorder = recorder(tiktok())
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        await viewModel.recordButtonTapped()
+        viewModel.recordingSeconds = 48
+        await recorder.read(viewModel, until: nil)
+        if !viewModel.showsStopWarning { await viewModel.recordButtonTapped() }
+        #expect(viewModel.showsStopWarning && viewModel.stopWarningTitle == "12s short of 1:00")
+        await viewModel.stopAnyway()
+        await viewModel.disappear()
+    }
+
+    @Test func theFirstPartsBeforeATakeAreTheVideos() {
+        let parts = [(start: 0, seconds: 25.0), (start: 57, seconds: 20.0), (start: 111, seconds: 18.0)]
+        #expect(VideoLengthGoal.secondsBefore(111, parts: parts) == 45)
+        #expect(VideoLengthGoal.secondsBefore(0, parts: parts) == 0, "a take from the top records the video again")
+        #expect(VideoLengthGoal.secondsBefore(57, parts: parts) == 25, "a retake of part 2 counts only part 1")
     }
 
     // MARK: - Other ways in
