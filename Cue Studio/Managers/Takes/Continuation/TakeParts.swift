@@ -48,6 +48,8 @@ nonisolated struct TakeParts: Equatable, Sendable {
     let missing: [Missing]
     /// What to record next: the first missing words after the newest take, else the first ones. Nil when nothing is left.
     let next: Missing?
+    /// `next` is a gap the creator left earlier, not where the newest take stopped.
+    let nextFillsAGap: Bool
     /// Takes of the video with no place in the script as it is now: their words were rewritten, or where they stopped isn't known.
     let unplaced: [Take]
 
@@ -88,15 +90,16 @@ nonisolated struct TakeParts: Equatable, Sendable {
         let missing = isStillWritten && !hasItAll ? Self.missing(between: playing, placed: placed, in: places.now) : []
         let open = missing.filter(\.heldBy.isEmpty)
         let end = places.end(of: newest)?.next ?? 0
-        let next = open.first { places.now.words.word(at: $0.start) >= end - ScriptSentences.imprecision } ?? open.first
+        let after = open.first { places.now.words.word(at: $0.start) >= end - ScriptSentences.imprecision }
+        let next = after ?? open.first
         guard isInParts else {
-            self.init(alone: take, video: video, missing: missing, next: next)
+            self.init(alone: take, video: video, missing: missing, next: next, nextFillsAGap: after == nil && next != nil)
             return
         }
         let known = Set(placed.map(\.take.id))
         self.init(
             video: video, parts: Self.parts(playing, spans: spans, placed: placed), missing: missing, next: next,
-            unplaced: own.filter { !known.contains($0.id) }
+            nextFillsAGap: after == nil && next != nil, unplaced: own.filter { !known.contains($0.id) }
         )
     }
 
@@ -109,17 +112,18 @@ nonisolated struct TakeParts: Equatable, Sendable {
 
     // MARK: - Putting it together
 
-    private init(video: UUID?, parts: [Part], missing: [Missing], next: Missing?, unplaced: [Take]) {
+    private init(video: UUID?, parts: [Part], missing: [Missing], next: Missing?, nextFillsAGap: Bool, unplaced: [Take]) {
         self.video = video
         self.parts = parts
         self.missing = missing
         self.next = next
+        self.nextFillsAGap = nextFillsAGap
         self.unplaced = unplaced
     }
 
-    private init(alone take: Take, video: UUID?, missing: [Missing] = [], next: Missing? = nil) {
+    private init(alone take: Take, video: UUID?, missing: [Missing] = [], next: Missing? = nil, nextFillsAGap: Bool = false) {
         let part = Part(take: take, tries: [], reason: nil, repeatedWords: 0)
-        self.init(video: video, parts: [part], missing: missing, next: next, unplaced: [])
+        self.init(video: video, parts: [part], missing: missing, next: next, nextFillsAGap: nextFillsAGap, unplaced: [])
     }
 
     private static func parts(_ playing: [TakeOrder.Span], spans: [TakeOrder.Span], placed: [ScriptTakePlaces.Placed]) -> [Part] {

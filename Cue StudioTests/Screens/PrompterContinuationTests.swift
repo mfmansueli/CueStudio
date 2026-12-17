@@ -48,7 +48,7 @@ struct PrompterContinuationTests {
 
         await viewModel.recordNextTake()
         recorder.layOut(viewModel)
-        #expect(viewModel.placedText == .after(take: 1))
+        #expect(viewModel.placedText == .continues)
         #expect(waiting(viewModel, in: recorder) == "segunda parte o")
         #expect(viewModel.engine.offset > 0)
 
@@ -64,6 +64,22 @@ struct PrompterContinuationTests {
         #expect(Set(recorder.takes.takes.map(\.part)).count == 1, "one video")
         #expect(recorder.words(at: reading.end) == "terceira parte a")
         #expect(!viewModel.reviewStartsWithPick, "parts aren't versions to choose from")
+        await viewModel.disappear()
+    }
+
+    /// A part left out earlier: the text goes back to it, and the line says it is that part, not where the last take stopped.
+    @Test func aPartLeftOutEarlierIsSaidSo() async {
+        let parts = [
+            ContinuationData.take(3, of: script, from: "Última parte", until: nil),
+            ContinuationData.take(2, of: script, from: "Terceira parte", until: "Última parte"),
+            ContinuationData.take(1, of: script, until: "Segunda parte"),
+        ]
+        let recorder = recorder(takes: parts)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        #expect(viewModel.placedText == .missingPart)
+        #expect(waiting(viewModel, in: recorder) == "segunda parte o")
         await viewModel.disappear()
     }
 
@@ -91,7 +107,7 @@ struct PrompterContinuationTests {
         viewModel.reviewingTake = recorder.takes.takes.first
         await viewModel.retake()
         recorder.layOut(viewModel)
-        #expect(viewModel.placedText == .retake(take: 2))
+        #expect(viewModel.placedText == .retake)
         #expect(waiting(viewModel, in: recorder) == "segunda parte o")
         await Wait.until { viewModel.followsSpeech }
         await viewModel.recordButtonTapped()
@@ -99,7 +115,7 @@ struct PrompterContinuationTests {
         await viewModel.stopRecording()
         #expect(recorder.words(at: try #require(recorder.takes.takes.first?.reading).start) == "segunda parte o")
         await viewModel.recordNextTake()
-        #expect(viewModel.placedText == .after(take: 3))
+        #expect(viewModel.placedText == .continues)
         #expect(waiting(viewModel, in: recorder) == "terceira parte a")
         await viewModel.disappear()
     }
@@ -119,7 +135,7 @@ struct PrompterContinuationTests {
         await viewModel.stopRecording()
         #expect(recorder.takes.takes.first?.part == twoParts[0].part)
         await viewModel.recordNextTake()
-        #expect(viewModel.placedText == .after(take: 2), "the second part is already there")
+        #expect(viewModel.placedText == .continues, "the second part is already there")
         #expect(waiting(viewModel, in: recorder) == "terceira parte a")
         await viewModel.disappear()
     }
@@ -135,7 +151,7 @@ struct PrompterContinuationTests {
         defer { recorder.tearDown() }
         let viewModel = await recorder.open()
         recorder.layOut(viewModel)
-        #expect(viewModel.placedText == .after(take: 2))
+        #expect(viewModel.placedText == .continues)
         #expect(waiting(viewModel, in: recorder) == "terceira parte a")
         await viewModel.disappear()
     }
@@ -156,7 +172,7 @@ struct PrompterContinuationTests {
         #expect(again.reading?.start == .top && again.part == twoParts[0].part)
         #expect(recorder.takes.parts(of: again, script: script).parts.map(\.take.number) == [3, 2])
         await viewModel.recordNextTake()
-        #expect(viewModel.placedText == .after(take: 2))
+        #expect(viewModel.placedText == .continues)
         #expect(waiting(viewModel, in: recorder) == "terceira parte a")
         await viewModel.disappear()
     }
@@ -167,7 +183,7 @@ struct PrompterContinuationTests {
         let viewModel = await recorder.open(PrompterLaunch(scriptID: nil, mode: .selfie, platform: script.platform))
         #expect(viewModel.placedText == nil)
         viewModel.attach(script)
-        #expect(viewModel.placedText == .after(take: 2))
+        #expect(viewModel.placedText == .continues)
         #expect(waiting(viewModel, in: recorder) == "terceira parte a")
         await viewModel.disappear()
     }
@@ -181,7 +197,7 @@ struct PrompterContinuationTests {
         recorder.layOut(viewModel)
         let removed = try #require(recorder.takes.remove(twoParts[0].id))
         viewModel.takesChanged()
-        #expect(viewModel.placedText == .after(take: 1))
+        #expect(viewModel.placedText == .continues)
         #expect(waiting(viewModel, in: recorder) == "segunda parte o")
         let first = try #require(recorder.takes.remove(twoParts[1].id))
         viewModel.takesChanged()
@@ -189,7 +205,7 @@ struct PrompterContinuationTests {
         recorder.takes.restore(first)
         recorder.takes.restore(removed)
         viewModel.takesChanged()
-        #expect(viewModel.placedText == .after(take: 2))
+        #expect(viewModel.placedText == .continues)
         await viewModel.disappear()
     }
 
@@ -201,7 +217,7 @@ struct PrompterContinuationTests {
         viewModel.setPlatform(.shorts)
         #expect(viewModel.placedText == nil && viewModel.engine.offset == 0)
         viewModel.setPlatform(script.platform)
-        #expect(viewModel.placedText == .after(take: 2))
+        #expect(viewModel.placedText == .continues)
         await viewModel.disappear()
     }
 
@@ -260,7 +276,7 @@ struct PrompterContinuationTests {
         // Voice to Steady and back, before anything moves.
         viewModel.setScrollMode(scrollMode == .voice ? .steady : .voice)
         viewModel.scrollModeChanged()
-        #expect(viewModel.placedText == .after(take: 2))
+        #expect(viewModel.placedText == .continues)
         #expect(abs(try #require(viewModel.wordOnTheGuide()) - wanted) <= 1)
         await viewModel.disappear()
     }
@@ -308,7 +324,7 @@ struct PrompterContinuationTests {
         await viewModel.recordButtonTapped()
         #expect(viewModel.countdown == 3)
         viewModel.cancelCountdown()
-        #expect(viewModel.placedText == .after(take: 2))
+        #expect(viewModel.placedText == .continues)
         #expect(waiting(viewModel, in: recorder) == "terceira parte a")
         await viewModel.disappear()
     }
@@ -320,7 +336,7 @@ struct PrompterContinuationTests {
         defer { recorder.tearDown() }
         let viewModel = await recorder.open()
         recorder.layOut(viewModel)
-        #expect(viewModel.placedText == .after(take: 1) && viewModel.engine.isAtEnd)
+        #expect(viewModel.placedText == .continues && viewModel.engine.isAtEnd)
         await viewModel.recordButtonTapped()
         #expect(viewModel.engine.isAtEnd && viewModel.isPlaying)
         await recorder.read(viewModel, from: "Seis sete", until: nil)
@@ -339,11 +355,11 @@ struct PrompterContinuationTests {
         viewModel.jump(lines: 2)
         await viewModel.switchMode(to: .selfie)
         recorder.layOut(viewModel)
-        #expect(viewModel.placedText == .after(take: 2), "moving Studio's text decides nothing here")
+        #expect(viewModel.placedText == .continues, "moving Studio's text decides nothing here")
         await viewModel.switchMode(to: .studio)
         #expect(viewModel.placedText == nil && viewModel.continuationNote == nil)
         await viewModel.switchMode(to: .selfie)
-        #expect(viewModel.placedText == .after(take: 2), "Selfie keeps its place, and why it was there")
+        #expect(viewModel.placedText == .continues, "Selfie keeps its place, and why it was there")
         await viewModel.disappear()
     }
 
@@ -357,7 +373,7 @@ struct PrompterContinuationTests {
         recorder.layOut(viewModel)
         #expect(viewModel.showsRecommendation && viewModel.continuationNote == nil)
         viewModel.keepAsIs()
-        #expect(viewModel.continuationNote == .after(take: 2))
+        #expect(viewModel.continuationNote == .continues)
         await viewModel.recordButtonTapped()
         #expect(viewModel.continuationNote == nil)
         await viewModel.disappear()
@@ -405,7 +421,7 @@ struct PrompterContinuationTests {
         let launch = PrompterLaunch(scriptID: script.id, mode: .selfie, platform: script.platform, editedTakeID: twoParts[1].id)
         let viewModel = await recorder.open(launch)
         recorder.layOut(viewModel)
-        #expect(viewModel.placedText == .after(take: 2))
+        #expect(viewModel.placedText == .continues)
         viewModel.rewind()
         await viewModel.recordButtonTapped()
         await viewModel.stopRecording()

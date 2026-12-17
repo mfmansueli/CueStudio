@@ -51,7 +51,7 @@ struct TakePartsTests {
 
     @Test func itSaysWhichTakeItComesAfter() throws {
         let video = try video(Array(parts.prefix(3)))
-        #expect(video.next?.takeBefore == 3 && video.isInParts)
+        #expect(video.next?.takeBefore == 3 && video.isInParts && !video.nextFillsAGap)
         #expect(video.next?.opening == "Última parte: a montagem.")
     }
 
@@ -91,6 +91,8 @@ struct TakePartsTests {
         let gone = try video([parts[0], parts[2], parts[3]]).next
         #expect(ContinuationData.words(at: gone?.start, in: script) == "segunda parte o")
         #expect(gone?.takeBefore == 1)
+        #expect(try video([parts[0], parts[2], parts[3]]).nextFillsAGap)
+        #expect(try !video([parts[0], parts[2]]).nextFillsAGap)
     }
 
     @Test func aNewVideoOfTheScriptLeavesTheOldTakesOut() throws {
@@ -220,8 +222,8 @@ struct TakePartsTests {
         #expect(numbers(video) == [2, 4])
         #expect(video.missing.map(\.position) == [0, 1] && video.missing.map(\.takeBefore) == [nil, 2])
         #expect(video.missing.map(\.opening) == ["Primeira parte: a ideia.", "Terceira parte: a gravação."])
-        #expect(video.missing.allSatisfy(\.heldBy.isEmpty))
-        #expect(video.next?.start == .top, "nothing after the newest take: the first words missing")
+        #expect(video.missing.allSatisfy { $0.heldBy.isEmpty })
+        #expect(video.next?.start == .top && video.nextFillsAGap, "nothing after the newest take: the first words missing")
     }
 
     /// A retry that began a sentence later loses that sentence: it says which take has it, and never asks for it again.
@@ -259,7 +261,8 @@ struct TakePartsTests {
         #expect(alone(freestyle, among: [second, freestyle]), "without a script")
         var elsewhere = parts[1]
         elsewhere.platform = .tiktok
-        #expect(alone(elsewhere, among: [parts[0], elsewhere]) == false && numbers(try video([parts[0], elsewhere])) == [2], "another network")
+        let otherNetwork = try video([parts[0], elsewhere])
+        #expect(!alone(elsewhere, among: [parts[0], elsewhere]) && numbers(otherNetwork) == [2], "another network")
     }
 
     @Test func aRewrittenPartLeavesTheVideoButNotInSilence() throws {

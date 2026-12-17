@@ -704,8 +704,9 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   um vídeo em Takes e "Back to the top" abrem no topo, para outra tentativa da primeira parte. Só contam as takes do mesmo vídeo (`TakePart.video`: o do
   roteiro e da rede, decidido quando a gravação começa); uma take apagada deixa de contar, e o Undo a traz de volta. O que outra take já cobre é pulado.
 - **Quem grava o roteiro inteiro numa take não vê nada de novo:** com takes inteiras, ou com o fim do roteiro já gravado, a próxima começa no topo.
-- **A linha** sobre os controles (`ContinuationLine`, cápsula opaca como a de pouco espaço): "Continues after Take 2 · Back to the top" ("From where Take 2 started"
-  no Retake). Some quando o texto anda, quando o criador o move e durante a take; espera a recomendação da rede ser respondida. O VoiceOver a lê ao aparecer.
+- **A linha** sobre os controles (`ContinuationLine`, cápsula opaca como a de pouco espaço): "Picking up where you stopped · Back to the top",
+  "Picking up the part still to record" quando o texto volta a uma parte que ficou para trás (e não onde a última take parou) e "From where this take started"
+  no Retake; nunca o número de uma take (decisão do dono, 17/12). Some quando o texto anda, quando o criador o move e durante a take; espera a recomendação da rede ser respondida. O VoiceOver a lê ao aparecer.
 - **Mover o texto vence:** onde o criador o deixa, a take começa. Trocar de modo não mexe no lugar do outro; o Studio abre no topo.
 - Uma take que começa no meio não ouve que falta tempo para o mínimo da rede, e "Pick your best take" não abre sozinho num roteiro gravado em partes.
 - **As partes do vídeo** (`TakeParts`, pura; `TakeLibraryService.parts(of:script:)`): as takes do vídeo na ordem do roteiro, seja qual for a ordem em que foram

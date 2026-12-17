@@ -24,7 +24,7 @@ extension PrompterViewModel {
             if TakeContinuation.isEnabled, let take, let script, take.scriptID == script.id, let words = currentWords(),
                let start = TakeParts.start(of: take, in: script) {
                 putText(at: words.word(at: start), of: words)
-                placedText = .retake(take: take.number)
+                placedText = .retake
                 textWasMoved = false
             } else {
                 putTextAtTheTop()
@@ -38,12 +38,12 @@ extension PrompterViewModel {
     /// time. Studio and the first flight's practice record nothing, so they start at the top.
     func putTextWhereTheTakesStopped() {
         guard mode == .selfie, !isPractice, let script, let row = recordingVideo, let newest = takes.newestTakeWithPart(in: row),
-              let next = takes.parts(of: newest, script: script).next, let before = next.takeBefore, let words = currentWords() else {
+              case let video = takes.parts(of: newest, script: script), let next = video.next, let words = currentWords() else {
             putTextAtTheTop()
             return
         }
         putText(at: words.word(at: next.start), of: words)
-        placedText = .after(take: before)
+        placedText = video.nextFillsAGap ? .missingPart : .continues
         textWasMoved = false
         isRetake = false
         retakenPart = nil

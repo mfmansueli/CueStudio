@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// A quiet line over the recorder's controls while the text waits where Cue put it (`PlacedText`): after which take it goes on, and the way
+/// A quiet line over the recorder's controls while the text waits where Cue put it (`PlacedText`): what the text goes on with, and the way
 /// back to the script's top, which is the ⤒ of the controls. Never a toast: one would take the place of a deleted take's Undo. Opaque, like
 /// `StorageNotice`, so it reads over any picture from the camera.
 struct ContinuationLine: View {
@@ -14,8 +14,9 @@ struct ContinuationLine: View {
 
     private var text: String {
         switch note {
-        case .after(let take): String(localized: "Continues after Take \(take)")
-        case .retake(let take): String(localized: "From where Take \(take) started")
+        case .continues: String(localized: "Picking up where you stopped")
+        case .missingPart: String(localized: "Picking up the part still to record")
+        case .retake: String(localized: "From where this take started")
         }
     }
 
@@ -55,9 +56,10 @@ struct ContinuationLine: View {
 #if DEBUG
 #Preview {
     VStack(spacing: 20) {
-        ContinuationLine(note: .after(take: 2)) {}
-        ContinuationLine(note: .retake(take: 12)) {}
-        ContinuationLine(note: .after(take: 2)) {}.dynamicTypeSize(.accessibility3)
+        ContinuationLine(note: .continues) {}
+        ContinuationLine(note: .missingPart) {}
+        ContinuationLine(note: .retake) {}
+        ContinuationLine(note: .missingPart) {}.dynamicTypeSize(.accessibility3)
     }
     .padding()
     .background(CameraFeedPlaceholder())

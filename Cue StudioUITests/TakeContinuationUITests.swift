@@ -23,7 +23,7 @@ final class TakeContinuationUITests: XCTestCase {
         app.buttons["review.backButton"].tap()
         let line = app.staticTexts["prompter.continuation"]
         XCTAssertTrue(line.exists(within: 10), "nothing says where the next take starts")
-        XCTAssertEqual(line.label, "Continues after Take 1")
+        XCTAssertEqual(line.label, "Picking up where you stopped")
         try ScreenFolder.save(app, "continuation_line")
 
         // Out of the recorder, the script's page goes on too.
@@ -51,7 +51,7 @@ final class TakeContinuationUITests: XCTestCase {
         app.buttons["review.retakeButton"].tap()
         let line = app.staticTexts["prompter.continuation"]
         XCTAssertTrue(line.exists(within: 10))
-        XCTAssertEqual(line.label, "From where Take 2 started")
+        XCTAssertEqual(line.label, "From where this take started")
     }
 
     func testTurnedOffEveryTakeStartsAtTheTop() {

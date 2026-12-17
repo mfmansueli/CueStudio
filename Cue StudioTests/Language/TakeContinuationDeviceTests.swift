@@ -59,7 +59,7 @@ struct TakeContinuationDeviceTests {
             let next = viewModel.layoutAnchor?.word ?? 0
             report.append("take \(index + 1): heard to \(words.word(at: reading.end)) of \(expected), next starts at \(next)")
             #expect(next == expected, "the take after part \(index + 1) starts at “\(ContinuationData.words(at: viewModel.layoutAnchor?.place, in: script))”")
-            #expect(viewModel.placedText == .after(take: index + 1))
+            #expect(viewModel.placedText == .continues)
         }
         print("TAKE CONTINUATION stop after \(tail) s · \(report.joined(separator: " · "))")
         await viewModel.disappear()
