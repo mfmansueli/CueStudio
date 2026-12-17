@@ -98,7 +98,9 @@ nonisolated struct PrompterSettings: Codable, Hashable, Sendable {
     /// Kept as a distance from the lens so the line lands in the same place on any iPhone.
     var readingLineOffset: Double?
     /// How dark the Selfie panel is behind the text. Preview only, never recorded.
-    var backgroundOpacity: Double = 0.4
+    /// 43%, not the 40% first asked for: the least shade under which white text reads 3:1 over a white wall (3.14:1; 40% gave 2.85:1;
+    /// the owner, 17/12/2026; `PrompterSettingsTests.whiteTextReadsOverAWhiteWall`).
+    var backgroundOpacity: Double = 0.43
     /// Blur of the camera behind the Selfie panel, 0 (off) to 20 (see `CameraBlurLevel`). Preview
     /// only, never recorded.
     var cameraBlur: Double = 0
@@ -166,7 +168,7 @@ nonisolated struct PrompterSettings: Codable, Hashable, Sendable {
     // MARK: - First use
 
     /// What the prompter opens with the first time, and after Reset my setup. An iPhone: 22-point text, lines 1.00 apart, a window 68% wide
-    /// and 290 points tall with 8-point margins, the line 10% down the screen, a 40% shade and no blur (the owner, 17/12/2026); Studio reads
+    /// and 290 points tall with 8-point margins, the line 10% down the screen, a 43% shade and no blur (the owner, 17/12/2026); Studio reads
     /// the same text `studioScale` bigger (30 points) with its line 10% down. A regular-width screen (an iPad) scales the iPhone's look by
     /// `studioScale`, as Studio does for a screen read from further away: 30-point text (41 in Studio), a window as tall as it goes (290 ×
     /// 1.35 is past the 380 of `textWindowHeightRange`: 12.7 lines, the iPhone's 13.2) and 52% wide with 40-point margins
