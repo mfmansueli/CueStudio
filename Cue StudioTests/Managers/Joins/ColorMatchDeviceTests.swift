@@ -104,7 +104,7 @@ struct ColorMatchDeviceTests {
         // Each take at its start and its end: the start fits a correction, the end judges it (held out).
         var samples: [Int: (fit: Patches, check: Patches)] = [:]
         let began = ContinuousClock.now
-        for (index, take) in takes.prefix(12).enumerated() {
+        for (index, take) in takes.prefix(20).enumerated() {
             let duration = try await AVURLAsset(url: take).load(.duration).seconds
             guard let fit = try await patches(take, at: 1.5), let check = try await patches(take, at: max(2, duration - 1.5)) else {
                 log("\(catalog[index].label): no face")

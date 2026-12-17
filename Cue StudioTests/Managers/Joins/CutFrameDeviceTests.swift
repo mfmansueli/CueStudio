@@ -46,9 +46,18 @@ struct CutFrameDeviceTests {
         list.indices.min { abs(list[$0].time - time) < abs(list[$1].time - time) }
     }
 
-    @Test func pickedFramesAgainstTodaysCut() async throws {
+    // One test per hard case the owner recorded ("1 · Cabeça parada" … "7 · Em 3 partes"), each with its own 5 minutes.
+    @Test func case1() async throws { try await pickedFramesAgainstTodaysCut(case: 1) }
+    @Test func case2() async throws { try await pickedFramesAgainstTodaysCut(case: 2) }
+    @Test func case3() async throws { try await pickedFramesAgainstTodaysCut(case: 3) }
+    @Test func case4() async throws { try await pickedFramesAgainstTodaysCut(case: 4) }
+    @Test func case5() async throws { try await pickedFramesAgainstTodaysCut(case: 5) }
+    @Test func case6() async throws { try await pickedFramesAgainstTodaysCut(case: 6) }
+    @Test func case7() async throws { try await pickedFramesAgainstTodaysCut(case: 7) }
+
+    private func pickedFramesAgainstTodaysCut(case number: Int) async throws {
         KeepScreenAwake.enable()
-        let folder = try JoinLabMedia.folder("cut-frames")
+        let folder = try JoinLabMedia.folder("cut-case\(number)")
         let takes = try JoinLabMedia.linkedTakes()
         defer { JoinLabMedia.remove(takes) }
         let catalog = JoinLabMedia.catalog()
@@ -58,9 +67,10 @@ struct CutFrameDeviceTests {
         var picked: [(distance: Double, ssim: Double, blink: Bool)] = []
         var keptChange: [Double] = []
         let began = ContinuousClock.now
-        for (takeIndex, take) in takes.enumerated() {
+        for takeIndex in JoinLabMedia.indices(ofCase: number, in: catalog) {
             // Each test has 5 minutes: the takes left wait for another run.
             if ContinuousClock.now - began > .seconds(200) { break }
+            let take = takes[takeIndex]
             let orientation = try await JoinLabMedia.orientation(of: take)
             let sound = try await JoinLabMedia.samples(of: take)
             let pauses = PauseFinder.pauses(levels: JoinLabMedia.levels(sound.samples, rate: sound.rate)).filter { $0.duration >= 0.4 }
@@ -109,9 +119,9 @@ struct CutFrameDeviceTests {
         func median(_ values: [Double]) -> Double { values.isEmpty ? 0 : values.sorted()[values.count / 2] }
         let better = zip(today, picked).filter { $1.distance < $0.distance - 0.01 }.count
         let summary = String(
-            format: "SUMMARY n %d · distance median today %.3f picked %.3f (better in %d) · ssim median today %.3f picked %.3f"
+            format: "SUMMARY case %d n %d · distance median today %.3f picked %.3f (better in %d) · ssim median today %.3f picked %.3f"
                 + " · blinks today %d picked %d · kept pause change median %.2f s",
-            today.count, median(today.map { $0.distance }), median(picked.map { $0.distance }), better, median(today.map { $0.ssim }),
+            number, today.count, median(today.map { $0.distance }), median(picked.map { $0.distance }), better, median(today.map { $0.ssim }),
             median(picked.map { $0.ssim }), today.filter { $0.blink }.count, picked.filter { $0.blink }.count, median(keptChange)
         )
         print("JOIN CUT \(summary)")

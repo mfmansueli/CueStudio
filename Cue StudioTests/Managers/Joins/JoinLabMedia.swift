@@ -35,10 +35,11 @@ enum JoinLabMedia {
     }
 
     /// What the lab knows of each take, newest first (as `linkedTakes`): its label (the script's title when it is one of the
-    /// lab's own, "1 · Cabeça parada", else "take <n>"), its script and when it was recorded.
+    /// lab's own, "1 · Cabeça parada", else "take <n>"), its script, the lab's case number and when it was recorded.
     struct Entry {
         var label: String
         var script: String?
+        var labCase: Int?
         var recorded: Double
     }
 
@@ -55,19 +56,30 @@ enum JoinLabMedia {
             let isLab = title.range(of: #"^\d+ · "#, options: .regularExpression) != nil
             let recorded = (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate)?.timeIntervalSince1970 ?? 0
             let number = (entry?["number"] as? Int).map { " · take \($0)" } ?? ""
-            return Entry(label: isLab ? title + number : "take \(index)", script: entry?["scriptID"] as? String, recorded: recorded)
+            let labCase = isLab ? String(title.prefix(while: \.isNumber)) : ""
+            return Entry(
+                label: isLab ? title + number : "take \(index)", script: entry?["scriptID"] as? String, labCase: Int(labCase), recorded: recorded
+            )
         }
     }
 
-    /// The joins between takes a creator makes: two recordings of the same script, the older one first (part 1 then part 2, or a
-    /// second try after the first). Freestyle takes aren't joined to anything.
+    /// The joins between takes a creator makes: two recordings of the same script (or of the same lab case, whose parts may be
+    /// scripts of their own), the older one first (part 1 then part 2, or a second try after the first). Freestyle takes aren't
+    /// joined to anything.
     static func pairs(_ catalog: [Entry]) -> [(from: Int, to: Int)] {
         var byScript: [String: [Int]] = [:]
-        for (index, entry) in catalog.enumerated() { if let script = entry.script { byScript[script, default: []].append(index) } }
+        for (index, entry) in catalog.enumerated() {
+            if let key = entry.labCase.map({ "case \($0)" }) ?? entry.script { byScript[key, default: []].append(index) }
+        }
         return byScript.values.flatMap { indices -> [(from: Int, to: Int)] in
             let ordered = indices.sorted { catalog[$0].recorded < catalog[$1].recorded }
             return zip(ordered, ordered.dropFirst()).map { (from: $0, to: $1) }
         }.sorted { $0.from > $1.from }
+    }
+
+    /// The takes of the lab's case `number` ("3 · …"), as indices into `catalog`.
+    static func indices(ofCase number: Int, in catalog: [Entry]) -> [Int] {
+        catalog.indices.filter { catalog[$0].labCase == number }
     }
 
     static func remove(_ links: [URL]) {
