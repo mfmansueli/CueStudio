@@ -6,13 +6,12 @@
 #if DEBUG
 import Foundation
 
-/// `-uiTestPartsVideo [draft|missing]`, with the sample takes: "3 morning habits" as a video recorded in two parts never put together
-/// (Take 1 reads the first half of the script, Take 2 the rest; Take 3 isn't there). `draft`: each part has a draft of an edit of its
-/// own (a filter), as a part edited alone leaves; `missing`: each part has a finished edit of its own with a photo no longer on the
-/// iPhone. For the review's ways into the editor (`TakeReviewPartsUITests`).
+/// `-uiTestPartsVideo [draft]`, with the sample takes: "3 morning habits" as a video recorded in two parts never put together (Take 1
+/// reads the first half of the script, Take 2 the rest; Take 3 isn't there). `draft`: each part has a draft of an edit of its own (a
+/// filter), as a part edited alone leaves. For the ways into the editor (`TakeReviewPartsUITests`).
 struct SamplePartsVideo {
     enum Kind: String {
-        case plain, draft, missing
+        case plain, draft
     }
 
     let kind: Kind
@@ -41,15 +40,6 @@ struct SamplePartsVideo {
                 start: first ? .top : middle, end: first ? middle : words.place(ofWord: words.count), followedVoice: true
             )
             takes[index].part = TakePart(video: video)
-            if kind == .missing {
-                var edit = TakeEdit(sourceDuration: takes[index].duration, aspect: takes[index].aspect)
-                let gone = MediaOverlay(
-                    kind: .photo, fileName: "parts-gone-\(UUID().uuidString).jpg", aspect: 1, mediaDuration: nil,
-                    span: TimeSpan(start: 0, end: 2)
-                )
-                edit.media = [gone]
-                takes[index].edit = edit
-            }
         }
     }
 
