@@ -41,6 +41,12 @@ nonisolated struct CleanUpSuggestion: Codable, Hashable, Identifiable, Sendable 
     /// Cut by Before you edit's Cut long pauses as the parts were put together, not by the creator: the first voyage's Polish
     /// doesn't count it (`VoyageProgress.isPolished`). Cleared when the creator decides it again. Not part of the export's recipe.
     var cutWhenOpened: Bool?
+    /// A pause's words on each side as Clean up heard them: the end of the one before, the start of the one after. A cut stays
+    /// between them (`PauseJoin`). Nil without measured words there, and in every suggestion found before (a cut as it always was).
+    var wordsAround: TimeSpan?
+    /// What the script has right before a pause, when the take follows it: the breath left after a sentence is longer than inside a
+    /// phrase (`PauseJoin.Stop`). Nil: "Gap left" as chosen.
+    var stop: PauseJoin.Stop?
 
     /// A try at a script line said more than once: which group of tries it is in, its place among them and the line.
     struct Attempt: Codable, Hashable, Sendable {
@@ -116,7 +122,7 @@ nonisolated struct CleanUpSuggestion: Codable, Hashable, Identifiable, Sendable 
     // MARK: - Coding
 
     private enum CodingKeys: String, CodingKey {
-        case id, kind, span, text, confidence, status, sourceID, removedSpan, attempt, hearing, silence, cutWhenOpened
+        case id, kind, span, text, confidence, status, sourceID, removedSpan, attempt, hearing, silence, cutWhenOpened, wordsAround, stop
         /// Before statuses: kept or not.
         case isKept
     }
@@ -134,6 +140,8 @@ nonisolated struct CleanUpSuggestion: Codable, Hashable, Identifiable, Sendable 
         hearing = try? container.decodeIfPresent(PauseHearing.self, forKey: .hearing)
         silence = try? container.decodeIfPresent(TimeSpan.self, forKey: .silence)
         cutWhenOpened = try? container.decodeIfPresent(Bool.self, forKey: .cutWhenOpened)
+        wordsAround = try? container.decodeIfPresent(TimeSpan.self, forKey: .wordsAround)
+        stop = try? container.decodeIfPresent(PauseJoin.Stop.self, forKey: .stop)
         if let status = try container.decodeIfPresent(CleanUpStatus.self, forKey: .status) {
             self.status = status
         } else {
@@ -155,5 +163,7 @@ nonisolated struct CleanUpSuggestion: Codable, Hashable, Identifiable, Sendable 
         try container.encodeIfPresent(hearing, forKey: .hearing)
         try container.encodeIfPresent(silence, forKey: .silence)
         try container.encodeIfPresent(cutWhenOpened, forKey: .cutWhenOpened)
+        try container.encodeIfPresent(wordsAround, forKey: .wordsAround)
+        try container.encodeIfPresent(stop, forKey: .stop)
     }
 }

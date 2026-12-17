@@ -1,0 +1,78 @@
+//
+//  PauseJoin.swift
+//  Cue Studio
+//
+
+import Foundation
+
+/// Where a pause is cut, so the join sounds like a breath and not like a cut (owner, 17/12/2026). The same rule for Clean up's pauses and
+/// Before you edit's Cut long pauses (`CleanUpSuggestion.cut(leaving:)`).
+/// - **Between words:** the words Clean up heard on each side of the pause (measured, never estimated) bound the cut, which never takes
+///   a word's first or last sound. Words only narrow a cut, never widen it.
+/// - **The breath follows the script:** "Gap left" is scaled by what the script has before the pause: longer after a sentence ends,
+///   as chosen after a comma, shorter inside a phrase. Tight stays shorter than Natural, and Natural than Relaxed, for every mark.
+/// Without words or a script that the take follows, a pause is cut as it always was. Pure.
+nonisolated enum PauseJoin {
+    /// What the script has right before a pause.
+    enum Stop: String, Codable, Sendable {
+        /// A sentence ends: ".", "?", "!", "…", "。".
+        case sentence
+        /// A comma, a colon, a semicolon or a dash.
+        case clause
+        /// Inside a phrase: a hesitation.
+        case none
+
+        /// How much of "Gap left" stays.
+        var share: Double {
+            switch self {
+            case .sentence: 1.5
+            case .clause: 1
+            case .none: 0.75
+            }
+        }
+    }
+
+    /// The silence a pause cut with `gap` leaves, after `stop` (nil: as chosen).
+    static func breath(_ gap: PauseGap, after stop: Stop?) -> TimeInterval {
+        gap.seconds * (stop?.share ?? 1)
+    }
+
+    /// What a word ends with, as the script writes it.
+    static func stop(after word: String) -> Stop {
+        guard let last = word.trimmingCharacters(in: .whitespaces).unicodeScalars.reversed().first(where: { !closing.contains($0) }) else { return .none }
+        if sentenceEnds.contains(last) { return .sentence }
+        if clauseEnds.contains(last) { return .clause }
+        return .none
+    }
+
+    /// The pauses of `suggestions` with the words around them (`CleanUpSuggestion.wordsAround`) and what the script has before them
+    /// (`stop`, only when `followsScript`: the words carry the script's punctuation). Other suggestions are left as they are.
+    static func marked(_ suggestions: [CleanUpSuggestion], words: [CaptionWord], followsScript: Bool) -> [CleanUpSuggestion] {
+        let words = words.filter { !$0.text.isEmpty }.sorted { $0.start < $1.start }
+        guard !words.isEmpty else { return suggestions }
+        return suggestions.map { suggestion in
+            guard suggestion.kind == .pause else { return suggestion }
+            let middle = (suggestion.span.start + suggestion.span.end) / 2
+            guard let after = words.firstIndex(where: { $0.start >= middle }), after > 0 else { return suggestion }
+            let before = words[after - 1]
+            let next = words[after]
+            // A word timed with others says nothing of where it ends; one that runs into the pause was heard wrong.
+            guard !before.isEstimated, !next.isEstimated, before.end <= next.start else { return suggestion }
+            var marked = suggestion
+            marked.wordsAround = TimeSpan(start: before.end, end: next.start)
+            if followsScript { marked.stop = stop(after: before.text) }
+            return marked
+        }
+    }
+
+    /// `cut` kept between the words around it.
+    static func narrowed(_ cut: TimeSpan, between words: TimeSpan?) -> TimeSpan {
+        guard let words else { return cut }
+        return TimeSpan(start: max(cut.start, words.start), end: max(min(cut.end, words.end), max(cut.start, words.start)))
+    }
+
+    private static let sentenceEnds: Set<Unicode.Scalar> = [".", "?", "!", "…", "。", "？", "！", "؟", "।", "։", "።"]
+    private static let clauseEnds: Set<Unicode.Scalar> = [",", ";", ":", "—", "–", "、", "，", "；", "：", "،", "؛"]
+    /// Quotes and brackets that close after the mark: "said." stays a sentence end.
+    private static let closing: Set<Unicode.Scalar> = ["\"", "'", "”", "’", "»", ")", "]", "」", "』", "）"]
+}
