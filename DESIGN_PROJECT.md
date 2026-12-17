@@ -91,7 +91,9 @@ amarelo), o aviso de Pouca Energia e a dica da barra de ferramentas vestem a mes
   - **Onda** (`DockWaveLight`, `DockWaveService`, regra pura em `DockWaveSchedule`): uma onda passa pelos botões da linha 1 da esquerda para a
     direita (Format, a rede, ✦ Voz, o chip de quem escreve onde existe, a lâmpada): cada um cresce 6% e acende (luz dentro, atrás das palavras,
     10%; borda 75%; halo de dois contornos sem desfoque 35%), 0,6 s por botão com pico em 38%, 0,11 s até o próximo (cerca de 1 s ao todo),
-    lilás nos chips (`Palette.Scripts.waveFill`, `waveRim`, `waveHalo`) e amarelo na lâmpada (`waveBulb*`). Força **Média** (dono,
+    lilás nos chips (`Palette.Scripts.waveFill`, `waveRim`, `waveHalo`) e amarelo na lâmpada (`waveBulb*`). A luz de dentro é o lilás do
+    Cue (#B4A7FF), não o #D6CDFF do quadro: com ele o "65%" do ✦ Voz (`aiText`) caía para 4,41:1 no pico; assim fica em 4,59:1. A marca de
+    menu dos chips (`ink2`) fica em 4,08:1 no pico, medida como ícone (3:1). Força **Média** (dono,
     17/12/2026); as três do quadro (Sutil 3%/45%/5%/sem halo, Média, Forte 10%/100%/16%/60%) ficam em `DockWaveStrength`, trocadas em
     `current`. Enquanto passa, a linha deixa o halo sair um pouco dela (`clipShape` 8 pt maior). **Quando:** a cada chegada à tela Scripts
     (abrir, voltar de outra aba, fechar uma folha, capa ou página por cima, voltar do segundo plano), uma vez por chegada, 2,5 s depois que a
