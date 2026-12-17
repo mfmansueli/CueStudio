@@ -3,6 +3,7 @@
 //  Cue StudioTests
 //
 
+import CoreMedia
 import Foundation
 import Testing
 @testable import Cue_Studio
@@ -67,7 +68,8 @@ struct PauseJoinTests {
         removed.removedSpan = TimeSpan(start: 10, end: 12)
         var word = CleanUpSuggestion(kind: .filler, span: TimeSpan(start: 20, end: 20.5), text: "um", confidence: 0.9, status: .removed)
         word.removedSpan = word.span
-        #expect(timeline.remove([removed, word]))
+        let cut = timeline.remove([removed, word])
+        #expect(cut)
         let quiet = PauseJoin.quietJoins(in: timeline, suggestions: [removed, word])
         #expect(quiet == [1])
         let levels = EditedComposition.levels(for: timeline, quietJoins: quiet) { _ in true }.filter { $0.duration > 0 }
