@@ -89,6 +89,7 @@ struct TakeReviewPartsApartTests {
             return
         }
         #expect(open.id == all[0].id)
+    }
 
     /// Every way a part apart could leave Cue (Save, Share to a network, Ready to travel's file, a queue's file) says so and asks for the
     /// editor: nothing is made, nothing counted.
