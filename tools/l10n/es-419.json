@@ -1757,6 +1757,10 @@
         "es": "¿Teléfono nuevo? Cambia estos ajustes antes que nada.",
         "es-419": "¿Teléfono nuevo? Cambia estas configuraciones antes que nada."
       },
+      "New video": {
+        "es": "Vídeo nuevo",
+        "es-419": "Video nuevo"
+      },
       "New videos open in it": {
         "es": "Los vídeos nuevos se abren con él",
         "es-419": "Los videos nuevos se abren con él"
@@ -2097,6 +2101,10 @@
         "es": "Repítelo cuantas veces quieras. Cue guarda las tomas que van en tu vídeo.",
         "es-419": "Repítelo cuantas veces quieras. Cue guarda las tomas que van en tu video."
       },
+      "Redo the start of this video": {
+        "es": "Repite el inicio de este vídeo",
+        "es-419": "Repite el inicio de este video"
+      },
       "Rendering the video": {
         "es": "Renderizando el vídeo",
         "es-419": "Renderizando el video"
@@ -2140,6 +2148,10 @@
       "Safe zone shows where TikTok, Reels and Shorts cover your video as you record.": {
         "es": "Con Zona segura ves qué partes de tu vídeo tapan TikTok, Reels y Shorts mientras grabas.",
         "es-419": "Con Zona segura ves qué partes de tu video cubren TikTok, Reels y Shorts mientras grabas."
+      },
+      "Same script, a separate video": {
+        "es": "Mismo guion, otro vídeo",
+        "es-419": "Mismo guion, otro video"
       },
       "Save the look on screen to use it in your next videos.": {
         "es": "Guarda el estilo en pantalla para usarlo en tus próximos vídeos.",

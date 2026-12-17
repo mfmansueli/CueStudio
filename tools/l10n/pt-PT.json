@@ -5244,6 +5244,10 @@
         "pt": "Registra que você revisou esta versão",
         "pt-PT": "Regista que reviu esta versão"
       },
+      "Redo the start of this video": {
+        "pt": "Refazer o começo deste vídeo",
+        "pt-PT": "Refazer o início deste vídeo"
+      },
       "Referee whistle": {
         "pt": "Apito do juiz",
         "pt-PT": "Apito do árbitro"
@@ -5481,6 +5485,10 @@
       "Same picture as Before · pick a frame": {
         "pt": "Mesma imagem do Antes · escolha um quadro",
         "pt-PT": "Mesma imagem do Antes · escolha um fotograma"
+      },
+      "Same script, a separate video": {
+        "pt": "Mesmo roteiro, outro vídeo",
+        "pt-PT": "Mesmo guião, outro vídeo"
       },
       "Save": {
         "pt": "Salvar",
