@@ -718,11 +718,15 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   parte, e a linha depois de parar diz de onde o texto segue). Com "Stop when script ends", o fim do roteiro num vídeo ainda curto mostra o
   aviso em vez de parar sozinho. Sem roteiro, nada muda. "Pick your best take" não abre sozinho num roteiro gravado em partes.
 - **Partes na câmera** (canvas aprovado 17/12/2026; `PartsInCamera`, `ContinuationLine`, `PartsStrip`): as partes são os trechos que as takes
-  leram de verdade, não parágrafos. De volta à câmera depois de uma parte, o cartão sobre os controles mostra a faixa (cada parte gravada um traço
+  leram de verdade, não parágrafos. Uma take parada no meio do roteiro (Selfie, com roteiro, gravando de verdade) é uma parte: o Stop fica na
+  câmera, sem abrir a revisão (a take entra em Takes como sempre, e a revisão está a um toque, em Last take). Uma take que leu até o fim do
+  roteiro, uma take sem roteiro e o Studio abrem a revisão como antes. Na câmera, o cartão sobre os controles mostra a faixa (cada parte gravada um traço
   sólido da largura da sua fatia do roteiro, o que falta um traço tracejado no seu lugar), "Part 1 is in." · "Next: Part 2, right where the text
   is." e **Redo this part** (grava de novo a última parte do começo dela; a nova tentativa vira a parte, a anterior fica em Takes: "Part 2 redone.
   The first try stays in Takes."); Back to the top só a partir da parte 2. Quando nada falta: "All 3 parts are in." · "Edit them into one video, or
-  record another try." e **Done · Edit video · 3 parts**, que abre a revisão da take mais nova já no editor (o botão de gravar continua). Gravando,
+  record another try." e **Done · Edit video · 3 parts**; enquanto a primeira viagem não terminou (nenhum vídeo compartilhado), o cartão também
+  tem **Watch**, que abre a revisão da parte, onde a viagem segue (Pick, Polish, Share), e nenhuma dica espera uma revisão que não abriu.
+  Done · Edit video · 3 parts abre a revisão da take mais nova já no editor (o botão de gravar continua). Gravando,
   o título ao lado do REC diz "Part 2" ("Part 2 again" ao refazer), na ordem do roteiro (preencher um buraco renumera as seguintes); nunca um total
   antes do fim. Um roteiro sem takes ou um vídeo de takes inteiras não tem faixa nem parte: "Take 4" como sempre.
 - **As partes do vídeo** (`TakeParts`, pura; `TakeLibraryService.parts(of:script:)`): as takes do vídeo na ordem do roteiro, seja qual for a ordem em que foram

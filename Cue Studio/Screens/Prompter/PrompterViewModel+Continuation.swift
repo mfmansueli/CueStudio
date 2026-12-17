@@ -110,6 +110,12 @@ extension PrompterViewModel {
         return newest.isRedone ? .redone(newest.number) : .partIn(newest.number)
     }
 
+    /// A take stopped inside the script is a part: the camera stays, the text waiting where the next one starts, with the line that says so
+    /// (canvas, 17/12/2026); its review is a tap away on the last take. One that read to the end, a whole take or no script opens its review.
+    var stopsAsAPart: Bool {
+        TakeContinuation.isEnabled && hasScript && mode == .selfie && !isPractice && takeReading != nil && !takeReadsToTheEnd
+    }
+
     /// "Redo this part": the camera again from where the newest take started; the new try becomes that part, the first one stays in Takes.
     func redoThisPart() {
         guard let script, let row = recordingVideo, let newest = takes.takes(in: row).first, let words = currentWords() else { return }

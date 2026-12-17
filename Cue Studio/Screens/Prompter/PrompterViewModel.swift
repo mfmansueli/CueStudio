@@ -805,7 +805,8 @@ final class PrompterViewModel {
                 fileAt: clip.url, duration: clip.duration, script: script, camera: session.camera, background: camera.background,
                 delivered: (clip.resolution, clip.frameRate), platform: platform, reading: takeReading, part: takePart
             )
-            if openReview, let onClipForEdit { onClipForEdit(take) } else if openReview {
+            // A part stopped inside the script keeps the camera, with where the next one starts (`stopsAsAPart`).
+            if openReview, let onClipForEdit { onClipForEdit(take) } else if openReview, stopsAsAPart { putTextWhereTheTakesStopped() } else if openReview {
                 reviewStartsWithPick = shouldPickBest(after: take)
                 reviewingTake = take
             }

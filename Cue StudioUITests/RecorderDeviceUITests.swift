@@ -65,6 +65,7 @@ final class RecorderDeviceUITests: XCTestCase {
         sleep(4)
         shutter.tap()
         if app.buttons["prompter.stopAnywayButton"].exists(within: 2) { app.buttons["prompter.stopAnywayButton"].tap() }
+        app.openReviewOfTheNewTake()
         XCTAssertTrue(app.buttons["review.backButton"].exists(within: 20), "No review after the take")
         attach(app, "d10 review of the Shorts take")
         app.buttons["review.backButton"].tap()

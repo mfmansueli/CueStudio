@@ -44,6 +44,8 @@ struct PrompterContinuationTests {
         await viewModel.recordButtonTapped()
         await recorder.read(viewModel, until: "Segunda parte")
         await viewModel.stopRecording()
+        #expect(viewModel.reviewingTake == nil, "a part keeps the camera")
+        viewModel.openLastTake()
         #expect(viewModel.reviewingTake?.number == 1)
 
         await viewModel.recordNextTake()
@@ -493,6 +495,23 @@ struct PrompterContinuationTests {
     }
 
     // MARK: - Parts in the camera
+
+    /// A part stopped inside the script keeps the camera, the card saying it is in, Voice or Steady; one that reads to the end opens its review.
+    @Test(arguments: [ScrollMode.voice, .steady])
+    func aPartStoppedInsideTheScriptStaysOnTheCamera(_ mode: ScrollMode) async {
+        let recorder = recorder(scrollMode: mode)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        await viewModel.recordButtonTapped()
+        if mode == .voice { await recorder.read(viewModel, until: "Segunda parte") } else { recorder.scroll(viewModel, until: "Segunda parte") }
+        await viewModel.stopRecording()
+        recorder.layOut(viewModel)
+        #expect(viewModel.reviewingTake == nil && !viewModel.isRecording)
+        #expect(viewModel.placedText == .continues && viewModel.partsNote == .partIn(1))
+        #expect(waiting(viewModel, in: recorder) == "segunda parte o")
+        await viewModel.disappear()
+    }
 
     @Test func afterAPartTheLineSaysItIsInAndTheStripShowsTheRest() async throws {
         let recorder = recorder(takes: [ContinuationData.take(1, of: script, until: "Segunda parte")])

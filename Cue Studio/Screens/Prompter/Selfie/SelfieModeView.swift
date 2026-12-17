@@ -16,6 +16,8 @@ struct SelfieModeView: View {
 
     @Environment(SessionSetupService.self) private var session
     @Environment(AudioInputManager.self) private var audio
+    /// The first voyage: until the first video is shared, a part's card also offers its take (`ContinuationLine.onWatch`).
+    @Environment(FirstVoyageService.self) private var voyage: FirstVoyageService?
     /// A finger is on the window's corner: the window follows it right away instead of gliding.
     @State private var isResizingWindow = false
     /// The practice's card bottom and buttons top, measured: the free plan's mark goes between them while the screen is
@@ -277,7 +279,8 @@ struct SelfieModeView: View {
             if viewModel.continuationNote != nil || viewModel.partsNote != nil {
                 ContinuationLine(
                     note: viewModel.continuationNote, partsNote: viewModel.partsNote, parts: viewModel.partsInCamera,
-                    onBackToTheTop: { viewModel.rewind() }, onRedo: { viewModel.redoThisPart() }, onDone: { viewModel.editTheVideo() }
+                    onBackToTheTop: { viewModel.rewind() }, onRedo: { viewModel.redoThisPart() }, onDone: { viewModel.editTheVideo() },
+                    onWatch: voyage?.isActive == true && voyage?.progress.isComplete == false ? { viewModel.openLastTake() } : nil
                 )
                     .padding(.horizontal, 18)
                     .padding(.bottom, 10)

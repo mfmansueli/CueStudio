@@ -39,6 +39,7 @@ final class RecorderUITests: XCTestCase {
         XCTAssertTrue(app.element("prompter.showControlsArea").exists(within: 8))
 
         app.buttons["prompter.recordButton"].tap()
+        app.openReviewOfTheNewTake()
         XCTAssertTrue(app.buttons["review.shareButton"].exists(within: 20) || app.element("review.takeLabel").exists(within: 20))
     }
 
