@@ -84,12 +84,13 @@ nonisolated struct TakeParts: Equatable, Sendable {
             placed = own.compactMap { places.place($0) }
             isStillWritten = false
         }
-        let spans = placed.map(Self.span)
+        let pieces = placed.flatMap { here in here.pieces.enumerated().map { Piece(placed: here, index: $0.offset, words: $0.element) } }
+        let spans = pieces.map(\.span)
         let playing = TakeOrder.playing(spans)
         let isInParts = playing.count > 1
         // A video of whole takes goes on with its best one, as it always did, and one that has the whole script already has nothing missing.
         let hasItAll = !isInParts && row.contains { places.isOldWholeTake($0) }
-        let missing = isStillWritten && !hasItAll ? Self.missing(between: playing, placed: placed, in: places.now) : []
+        let missing = isStillWritten && !hasItAll ? Self.missing(between: playing, pieces: pieces, in: places.now) : []
         let open = missing.filter(\.heldBy.isEmpty)
         let end = places.end(of: newest)?.next ?? 0
         let after = open.first { places.now.words.word(at: $0.start) >= end - ScriptSentences.imprecision }
@@ -100,7 +101,7 @@ nonisolated struct TakeParts: Equatable, Sendable {
         }
         let known = Set(placed.map(\.take.id))
         self.init(
-            video: video, parts: Self.parts(playing, spans: spans, placed: placed), missing: missing, next: next,
+            video: video, parts: Self.parts(playing, pieces: pieces), missing: missing, next: next,
             nextFillsAGap: after == nil && next != nil, unplaced: own.filter { !known.contains($0.id) }
         )
     }
@@ -111,6 +112,17 @@ nonisolated struct TakeParts: Equatable, Sendable {
         let known = takes.filter { $0.part != nil && $0.reading != nil }
         guard known.count > 1, let newest = known.max(by: { $0.recordedAt < $1.recordedAt }) else { return nil }
         self.init(of: newest, among: takes, script: script)
+    }
+
+    /// How long each part plays: its take's length, shared by words among the pieces of a take that skipped a stretch.
+    var seconds: [TimeInterval] {
+        let words = Dictionary(grouping: parts, by: \.take.id).mapValues { $0.reduce(0) { $0 + ($1.words?.count ?? 0) } }
+        return parts.map { part in
+            guard let count = part.words?.count, let total = words[part.take.id], total > 0, part.piece > 0 || total != count else {
+                return part.take.duration
+            }
+            return part.take.duration * Double(count) / Double(total)
+        }
     }
 
     /// The part `take` plays or is a try of; nil when it is none (the video isn't in parts, or the take has no place in it).
@@ -142,29 +154,51 @@ nonisolated struct TakeParts: Equatable, Sendable {
         self.init(video: video, parts: [part], missing: missing, next: next, nextFillsAGap: nextFillsAGap, unplaced: [])
     }
 
-    private static func parts(_ playing: [TakeOrder.Span], spans: [TakeOrder.Span], placed: [ScriptTakePlaces.Placed]) -> [Part] {
-        let byID = Dictionary(placed.map { ($0.take.id, $0) }) { first, _ in first }
-        return playing.enumerated().compactMap { index, span in
-            guard let here = byID[span.id] else { return nil }
-            let before = index > 0 ? byID[playing[index - 1].id]?.stopped : nil
-            return part(here, span: span, repeated: max(0, (before ?? 0) - span.start), playing: playing, spans: spans, placed: placed)
+    /// A stretch of a placed take that can play: all of it, or a piece between stretches it skipped.
+    private struct Piece {
+        let placed: ScriptTakePlaces.Placed
+        let index: Int
+        let words: Range<Int>
+
+        var take: Take { placed.take }
+
+        /// The word it really got to: the take's, for its last piece.
+        var stopped: Int { words.upperBound == placed.end ? placed.stopped : words.upperBound }
+
+        var span: TakeOrder.Span {
+            let star: TakeOrder.Star? = take.isBest ? take.bestMarkedAt.map { .since($0) } ?? .always : nil
+            return TakeOrder.Span(
+                id: TakeParts.pieceID(of: take.id, index), start: words.lowerBound, end: words.upperBound, recordedAt: take.recordedAt, star: star
+            )
         }
     }
 
-    private static func span(_ placed: ScriptTakePlaces.Placed) -> TakeOrder.Span {
-        let take = placed.take
-        let star: TakeOrder.Star? = take.isBest ? take.bestMarkedAt.map { .since($0) } ?? .always : nil
-        return TakeOrder.Span(id: take.id, start: placed.start, end: placed.end, recordedAt: take.recordedAt, star: star)
+    /// A piece's own id: the take's for its first piece (a take in one piece is the part), one made from it for the others.
+    static func pieceID(of take: UUID, _ piece: Int) -> UUID {
+        guard piece > 0 else { return take }
+        var bytes = take.uuid
+        bytes.15 ^= UInt8(truncatingIfNeeded: piece)
+        bytes.14 ^= 0xA5
+        return UUID(uuid: bytes)
     }
 
-    private static func part(
-        _ here: ScriptTakePlaces.Placed, span: TakeOrder.Span, repeated: Int, playing: [TakeOrder.Span], spans: [TakeOrder.Span],
-        placed: [ScriptTakePlaces.Placed]
-    ) -> Part {
+    private static func parts(_ playing: [TakeOrder.Span], pieces: [Piece]) -> [Part] {
+        let byID = Dictionary(pieces.map { ($0.span.id, $0) }) { first, _ in first }
+        return playing.enumerated().compactMap { index, span in
+            guard let here = byID[span.id] else { return nil }
+            let before = index > 0 ? byID[playing[index - 1].id]?.stopped : nil
+            return part(here, span: span, repeated: max(0, (before ?? 0) - span.start), playing: playing, pieces: pieces)
+        }
+    }
+
+    private static func part(_ here: Piece, span: TakeOrder.Span, repeated: Int, playing: [TakeOrder.Span], pieces: [Piece]) -> Part {
         let playingIDs = Set(playing.map(\.id))
-        let tries = zip(spans, placed).filter { other, _ in
+        let spans = pieces.map(\.span)
+        var seen: Set<UUID> = [here.take.id]
+        let tries = zip(spans, pieces).filter { other, piece in
             let shared = other.overlap(with: span)
             return !playingIDs.contains(other.id) && shared > 0 && playing.allSatisfy { $0.overlap(with: other) <= shared }
+                && seen.insert(piece.take.id).inserted
         }
         let reason: TryReason? = if tries.isEmpty {
             nil
@@ -180,24 +214,23 @@ nonisolated struct TakeParts: Equatable, Sendable {
         }
         return Part(
             take: here.take, tries: tries.map(\.1.take).sorted { $0.recordedAt > $1.recordedAt }, reason: reason, repeatedWords: repeated,
-            isRewritten: here.isRewritten
+            isRewritten: here.placed.isRewritten, words: here.words, piece: here.index
         )
     }
 
     /// The stretches no playing take covers: before, between and after them. A word or two is how a take starts, not a gap
     /// (`ScriptSentences.imprecision`), and the script's end allows for its closing words.
-    private static func missing(
-        between playing: [TakeOrder.Span], placed: [ScriptTakePlaces.Placed], in script: ScriptSentences
-    ) -> [Missing] {
+    private static func missing(between playing: [TakeOrder.Span], pieces: [Piece], in script: ScriptSentences) -> [Missing] {
         guard !playing.isEmpty else { return [] }
-        let numbers = Dictionary(placed.map { ($0.take.id, $0.take.number) }) { first, _ in first }
+        let numbers = Dictionary(pieces.map { ($0.span.id, $0.take.number) }) { first, _ in first }
         var found: [Missing] = []
         var word = 0
         for position in 0...playing.count {
             let until = position < playing.count ? playing[position].start : script.count
             let isGap = position < playing.count ? until - word > ScriptSentences.imprecision : !script.reachesTheEnd(word, heard: true)
             if isGap {
-                let held = placed.filter { min($0.end, until) - max($0.start, word) > ScriptSentences.imprecision }.map(\.take)
+                // A take whose pieces only go around the stretch (it jumped over it) doesn't say it.
+                let held = pieces.filter { min($0.words.upperBound, until) - max($0.words.lowerBound, word) > ScriptSentences.imprecision }.map(\.take)
                 let place = script.words.place(ofWord: word)
                 let before = position > 0 ? numbers[playing[position - 1].id] : nil
                 found.append(Missing(

@@ -16,6 +16,8 @@ struct ContinuationLine: View {
     let onBackToTheTop: () -> Void
     var onRedo: () -> Void = {}
     var onDone: () -> Void = {}
+    /// The part's take, during the first voyage: a first video stopped inside the script stays on the camera, and this is where its review is.
+    var onWatch: (() -> Void)?
 
     private var text: String {
         switch partsNote {
@@ -92,6 +94,7 @@ struct ContinuationLine: View {
             action(String(localized: "Done") + " · " + String(localized: "Edit video · \(count) parts"), id: "prompter.continuation.done", run: onDone)
         } else {
             action(String(localized: "Redo this part"), id: "prompter.continuation.redo", run: onRedo)
+            if let onWatch { action(String(localized: "Watch"), id: "prompter.continuation.watch", run: onWatch) }
             // Part 1 has nothing before it: the top is where it started.
             if (partsNote.part ?? 0) > 1 { backToTheTop }
         }

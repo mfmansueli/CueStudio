@@ -254,7 +254,7 @@ struct PrompterView: View {
     /// done, and Takes is where it now lives), otherwise to the camera for the next take.
     private func leaveReview() {
         arrivedFromNeighbor = false
-        let isDone = viewModel.takes.take(id: viewModel.reviewingTake?.id)?.isExported == true
+        let isDone = viewModel.reviewedVideoIsDone
         if viewModel.openedOnReview {
             presentation.closePrompter()
         } else if isDone {

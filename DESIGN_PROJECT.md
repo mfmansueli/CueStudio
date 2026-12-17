@@ -718,17 +718,31 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   parte, e a linha depois de parar diz de onde o texto segue). Com "Stop when script ends", o fim do roteiro num vídeo ainda curto mostra o
   aviso em vez de parar sozinho. Sem roteiro, nada muda. "Pick your best take" não abre sozinho num roteiro gravado em partes.
 - **Partes na câmera** (canvas aprovado 17/12/2026; `PartsInCamera`, `ContinuationLine`, `PartsStrip`): as partes são os trechos que as takes
-  leram de verdade, não parágrafos. De volta à câmera depois de uma parte, o cartão sobre os controles mostra a faixa (cada parte gravada um traço
+  leram de verdade, não parágrafos. Uma take parada no meio do roteiro (Selfie, com roteiro, gravando de verdade) é uma parte: o Stop fica na
+  câmera, sem abrir a revisão (a take entra em Takes como sempre, e a revisão está a um toque, em Last take). Uma take que leu até o fim do
+  roteiro, uma take sem roteiro e o Studio abrem a revisão como antes. Na câmera, o cartão sobre os controles mostra a faixa (cada parte gravada um traço
   sólido da largura da sua fatia do roteiro, o que falta um traço tracejado no seu lugar), "Part 1 is in." · "Next: Part 2, right where the text
   is." e **Redo this part** (grava de novo a última parte do começo dela; a nova tentativa vira a parte, a anterior fica em Takes: "Part 2 redone.
   The first try stays in Takes."); Back to the top só a partir da parte 2. Quando nada falta: "All 3 parts are in." · "Edit them into one video, or
-  record another try." e **Done · Edit video · 3 parts**, que abre a revisão da take mais nova já no editor (o botão de gravar continua). Gravando,
+  record another try." e **Done · Edit video · 3 parts**; enquanto a primeira viagem não terminou (nenhum vídeo compartilhado), o cartão também
+  tem **Watch**, que abre a revisão da parte, onde a viagem segue (Pick, Polish, Share), e nenhuma dica espera uma revisão que não abriu.
+  Done · Edit video · 3 parts abre a revisão da take mais nova já no editor (o botão de gravar continua). Gravando,
   o título ao lado do REC diz "Part 2" ("Part 2 again" ao refazer), na ordem do roteiro (preencher um buraco renumera as seguintes); nunca um total
   antes do fim. Um roteiro sem takes ou um vídeo de takes inteiras não tem faixa nem parte: "Take 4" como sempre.
 - **As partes do vídeo** (`TakeParts`, pura; `TakeLibraryService.parts(of:script:)`): as takes do vídeo na ordem do roteiro, seja qual for a ordem em que foram
   gravadas, uma por parte: a estrela do criador enquanto vale, depois a que leu mais, depois a mais nova (`TakeOrder`). As outras são tentativas da parte.
   Diz também o que falta gravar, o que só uma take que não toca tem, e as takes cujas palavras saíram do roteiro. Sem roteiro, a take só guarda o vídeo e o
   número; takes antigas, importadas ou inteiras ficam como sempre.
+- **Uma gravação, uma take** (`PrompterViewModel.noteCoverage`): voltar ao topo, arrastar o texto para trás e reler, tudo dentro da mesma
+  gravação, é a mesma take. Ela cobre da primeira palavra lida (o topo, se o texto voltou a ele e rolou de lá) até a mais longe a que chegou, nunca
+  onde o texto estava no Stop; cobrir do topo ao fim faz dela uma take inteira (a revisão abre), senão é uma parte. Um arrasto para a frente de
+  mais que umas linhas, seguido de leitura, pula o trecho (`TakeReading.skipped`): a take toca em pedaços (`TakeParts.Part.piece`, cada um
+  uma parte, com a duração dividida pelas palavras) e o trecho pulado é uma parte que falta, que "Record what's left" pede e que, gravada, toca
+  entre os pedaços. Um arrasto sem leitura depois não pula nada: a take termina antes dele. As frases relidas são tentativas
+  dentro dela: o Clean up as mostra ("Try 2 of 3") e o Quick pass guarda a última.
+- **Juntas** (`TakeStage.holder`): as partes viram um vídeo quando o Done do Quick edit guarda uma edição montada a partir delas, que já ofereceu
+  (`TakeEdit.partsSeen`) cada take que toca uma parte agora. Uma parte cortada ou legendada sozinha não junta nada, e uma parte gravada depois do
+  Done separa o vídeo de novo (Edit video · N parts volta) até o editor oferecê-la. Takes, a revisão, Scripts e os lembretes leem a mesma regra.
 - **Editar um vídeo em partes** (`PartsEditEntry`, a chamada única do Edit da revisão e do Edit do Takes): uma take inteira abre o editor como sempre. Partes
   nunca juntas abrem **Before you edit** (`BeforeYouEditSheet`, lista do sistema): uma linha por parte na ordem do roteiro, com as primeiras palavras dela entre
   aspas e "Take 4 · 0:31"; "3 takes ›" abre as outras takes ali mesmo ("In your video", o motivo quando há um, "Newest"), e a escolhida vira a estrela daquela
@@ -1589,8 +1603,12 @@ cabe inteira, com preto ao lado, como na tela cheia do editor; os outros quadros
 "TAKE 2 OF 3", o deslize entre takes, a ★ (uma por vídeo) e o estágio contam as takes do vídeo (o roteiro na mesma rede, `TakeVideoKey`): as takes
 do mesmo roteiro para outra rede são outro vídeo. Num vídeo gravado em partes o título continua "TAKE 2 OF 3" (o número de uma parte muda quando as
 partes são gravadas fora de ordem; o de uma take, nunca). **Vídeo em partes** (`ReviewPartsState`): uma take só, com mais roteiro para ler, troca
-Script por **Next part** (grava no vídeo revisto); partes ainda não juntadas mostram Next part (só quando há palavras que nenhuma take diz) ·
-Retake · Script e o botão amarelo **Edit video · N parts**, a linha de informação diz "Reels · 3 parts · 1:12" e se a take está no vídeo ("In
+Script por **Next part** (grava no vídeo revisto); partes ainda não juntadas mostram Next part (só quando há palavras que nenhuma take diz;
+senão Script) · Retake e o botão amarelo **Edit video · N parts**, com a linha discreta "KEPT IN TAKES" no lugar das exportações grátis: uma
+parte fica no Cue e nunca conta (decisão A, 17/12/2026), sem Save nem Share até as partes virarem um vídeo, e o ‹ volta para a câmera enquanto
+elas estão separadas. Toda saída de uma parte separada (Save, Share, Ready to travel, uma fila, a folha do sistema) diz "Put your parts
+together first" e abre o editor; juntas, Save e Share na revisão de qualquer parte levam o vídeo (a gravação e a edição da take que o guarda),
+nunca a parte sozinha. A linha de informação diz "Reels · 3 parts · 1:12" e se a take está no vídeo ("In
 your video" / "Not in your video"); a linha da meta de duração mede o vídeo inteiro (a soma das partes, ou a edição quando juntas), e uma
 tentativa fora do vídeo não tem essa linha. **Pick your best take** (`PickBestTakeView`) diz sob o título o estágio real do vídeo ("TO PICK · 3
 TAKES", "SHARED · 3 TAKES" quando já foi compartilhado), nunca TO PICK fixo. Abrir a revisão de uma take leva a rede dela ao gravador (Retake grava

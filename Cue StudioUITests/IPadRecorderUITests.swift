@@ -49,6 +49,7 @@ final class IPadRecorderUITests: XCTestCase {
         // Short of TikTok's minute, the Stop asks first.
         let stopAnyway = app.buttons["prompter.stopAnywayButton"]
         if stopAnyway.exists(within: 3) { stopAnyway.tap() }
+        app.openReviewOfTheNewTake()
         XCTAssertTrue(app.buttons["review.editButton"].exists(within: 20), "the review opened")
         XCUIDevice.shared.orientation = .landscapeLeft
         let turned = waitUntil(8) { window.frame.width > window.frame.height }
@@ -96,6 +97,7 @@ final class IPadRecorderUITests: XCTestCase {
         sleep(2)
         try shot(app, "p2_selfie-recording")
         app.buttons["prompter.recordButton"].tap()
+        app.openReviewOfTheNewTake()
         let edit = app.buttons["review.editButton"]
         XCTAssertTrue(edit.exists(within: 20))
         try shot(app, "p3_review", settle: 3)

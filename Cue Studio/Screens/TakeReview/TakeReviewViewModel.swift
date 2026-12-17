@@ -70,6 +70,8 @@ final class TakeReviewViewModel {
     /// Photos refused the save (Save, or the "Share to universe" queue's copy): the review and the queue show a card with Open Settings
     /// instead of a toast.
     var photosDenied = false
+    /// The take to open the editor on, asked by an export of a part while the parts are apart (`refusesAPart`); the view opens it.
+    var partsEditRequest: Take?
     /// The last export failed: the review keeps a card with why and **Try again** (`ExportFailure`) until it is closed or an export starts.
     private(set) var exportFailure: ExportFailure?
     /// Operations whose cover was saved to Photos with the video ("Video and cover saved" on Ready to travel).
@@ -85,21 +87,21 @@ final class TakeReviewViewModel {
     var pickedOutput: (editor: ExportOutputChoice, choice: ExportOutputChoice)?
     /// Whether this export burns its captions in: the editor's (`output(for:)`).
     var burnsInCaptions: Bool {
-        get { output(for: take?.edit).burnsInCaptions }
+        get { output(for: videoTake?.edit).burnsInCaptions }
         set {
-            var choice = output(for: take?.edit)
+            var choice = output(for: videoTake?.edit)
             choice.burnsInCaptions = newValue
-            setOutput(choice, for: take?.edit)
+            setOutput(choice, for: videoTake?.edit)
         }
     }
     /// Which captions this export burns in: the original, a translation or both (one export per
     /// language). Starts from what the editor shows, so a translation picked there goes out without a second pick.
     var exportCaptionDisplay: CaptionDisplay {
-        get { output(for: take?.edit).captionDisplay }
+        get { output(for: videoTake?.edit).captionDisplay }
         set {
-            var choice = output(for: take?.edit)
+            var choice = output(for: videoTake?.edit)
             choice.captionDisplay = newValue
-            setOutput(choice, for: take?.edit)
+            setOutput(choice, for: videoTake?.edit)
         }
     }
     /// Why the video being exported has no captions although they were asked for.
@@ -467,6 +469,7 @@ final class TakeReviewViewModel {
     /// "Other apps" / "Share again": the system share sheet for a file that was already exported (the same operation, so
     /// it never counts twice). If the system cleared the file, it is rendered again for the same operation.
     func share(_ video: ExportedVideo) {
+        guard !refusesAPart() else { return }
         // The icon is a way out like any other: with the free exports gone, "Your video is ready" asks first.
         guard isCounted(video) || quota.canExport(tier: tier()) else {
             pendingAction = .share(nil)
@@ -485,11 +488,11 @@ final class TakeReviewViewModel {
     /// celebration or an export needs it, and for the next retry of the same edit.)
     func leave() {
         guard runningAction == nil, activity == nil, celebration == nil, !showsShareSheet else { return }
-        ledger.releaseFiles(forTake: takeID)
+        Set([takeID] + [videoTake?.id].compactMap { $0 }).forEach(ledger.releaseFiles(forTake:))
     }
 
     private func export(_ action: ExportAction, continuing operationID: UUID? = nil) async {
-        guard let take, runningAction == nil else { return }
+        guard let take = videoTake, runningAction == nil, !refusesAPart() else { return }
         // Used up, and this very video (its edit and settings, not just the take) not out yet: "Your video is ready" before any work, so no
         // "Exporting your video" and no captions made for a video that waits for Pro. Making the file is free; delivering it is not.
         guard action == .render || quota.canExport(tier: tier())

@@ -41,13 +41,14 @@ nonisolated struct TakeLibraryFilter: Hashable, Sendable {
             let inParts = TakeParts(video: group, script: first.scriptID.flatMap(script))
             var video = TakeVideo(
                 takes: group, title: title, platform: first.platform,
-                stage: TakeStage(takes: group, hasDraft: hasDraft, isInParts: inParts?.isInParts == true)
+                stage: TakeStage(takes: group, hasDraft: hasDraft, parts: TakeStage.playing(inParts))
             )
             if let inParts, inParts.isInParts {
                 video.parts = inParts.parts.map(\.take)
+                video.partSeconds = inParts.seconds
                 let toRecord = inParts.missing.filter { $0.heldBy.isEmpty }
                 video.partsToRecord = toRecord.count
-                video.segments = TakeVideo.segments(of: video.parts, missingAt: toRecord.map(\.position))
+                video.segments = TakeVideo.segments(seconds: video.partSeconds, missingAt: toRecord.map(\.position))
             }
             return video
         }

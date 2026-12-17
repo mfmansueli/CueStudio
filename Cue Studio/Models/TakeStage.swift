@@ -27,9 +27,10 @@ nonisolated enum TakeStage: Int, CaseIterable, Identifiable, Comparable, Sendabl
     /// still open (a Quick edit draft on any of the takes) is **edit**; nothing exported yet is
     /// **ready**; otherwise **shared**. A video recorded in parts (`TakeParts.isInParts`) is never to pick: its takes aren't versions of one
     /// another. Until an edit puts them together it is **edit**, and so is a draft open on it.
-    init(takes: [Take], hasDraft: (UUID) -> Bool, isInParts: Bool = false) {
-        if isInParts {
-            self = takes.contains(where: { hasDraft($0.id) }) || !Self.isPutTogether(takes) ? .edit
+    /// - Parameter parts: a video in parts, the takes playing its parts (`TakeParts`); nil for a video of whole takes.
+    init(takes: [Take], hasDraft: (UUID) -> Bool, parts: [UUID]? = nil) {
+        if let parts {
+            self = takes.contains(where: { hasDraft($0.id) }) || Self.holder(of: takes, playing: parts) == nil ? .edit
                 : takes.contains(where: \.isExported) ? .shared : .ready
         } else if takes.count > 1 && (!takes.contains(where: \.isBest) || Self.takeAfterStar(in: takes) != nil) {
             self = .pick
@@ -42,12 +43,15 @@ nonisolated enum TakeStage: Int, CaseIterable, Identifiable, Comparable, Sendabl
         }
     }
 
-    /// A video in parts is put together once an edit holds it (Quick edit's Done on one of its takes): until then each part is a file of its
-    /// own, and sharing one would post a piece of the video.
-    static func isPutTogether(_ takes: [Take]) -> Bool {
-        // For now any edited take. At integration with the editor half: an edit assembled from the video's parts (TakeEdit.partsSeen not
-        // empty, feature/multi-take-editor 2ea7e99c).
-        takes.contains(where: \.isEdited)
+    /// The take whose edit puts a video in parts together: an edit Quick edit assembled from the parts (`TakeEdit.partsSeen`, saved by Done)
+    /// that has offered every take playing a part now. A part trimmed or captioned alone isn't one, and a part recorded after Done takes the
+    /// video apart again until the editor offers it. Nil while the parts are apart: each is a file of its own, and sharing one would post a
+    /// piece of the video.
+    static func holder(of takes: [Take], playing parts: [UUID]) -> Take? {
+        takes.first { take in
+            guard take.isEdited, let seen = take.edit?.partsSeen else { return false }
+            return Set(parts).isSubset(of: Set(seen + [take.id]))
+        }
     }
 
     /// The pipeline header: "TO PICK", "IN EDIT", "READY", "SHARED".

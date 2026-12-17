@@ -4309,8 +4309,8 @@
         "pt-PT": "A seguir: %@ · %@"
       },
       "Next: Part %lld, right where the text is.": {
-        "pt": "Próxima: parte %lld, bem onde o texto está.",
-        "pt-PT": "A seguir: parte %lld, mesmo onde o texto está."
+        "pt": "Próxima: parte %lld, de onde o texto parou.",
+        "pt-PT": "A seguir: parte %lld, de onde o texto parou."
       },
       "Next: brand brief. #ad is added for you.": {
         "pt": "Próximo: briefing da marca. #ad entra automaticamente.",

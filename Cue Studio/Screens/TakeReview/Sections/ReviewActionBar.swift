@@ -7,9 +7,10 @@ import SwiftUI
 
 /// Edit (or Continue, when an edit is open) · Retake · Save · Script as four glass tiles (icon over name, 54 pt high), and below, the screen's one yellow
 /// action: **Share to universe**. A video recorded in parts (`ReviewPartsState`): Next part takes the Script tile's place while the script has
-/// more to read; until an edit puts the parts together, the tiles are Next part · Retake · Script and the yellow action is **Edit video · N
-/// parts** (Save and Share wait: there is no whole video yet). Save turns, while it works, and shows a green ✓ "Saved" for a moment once
-/// the video is in Photos. At the accessibility text sizes the tiles go two by two and grow with their names (up to two lines each).
+/// more to read; until an edit puts the parts together, the tiles are Next part (or Script, once nothing is left to record) · Retake and the
+/// yellow action is **Edit video · N parts**: a part stays in Cue (Save and Share wait for the whole video; decision A). Save turns, while it
+/// works, and shows a green ✓ "Saved" for a moment once the video is in Photos. At the accessibility text sizes the tiles go two by two and
+/// grow with their names (up to two lines each).
 struct ReviewActionBar: View {
     let runningAction: TakeReviewViewModel.ExportAction?
     /// The video this take is a part of: which tiles show, and what the yellow action is.
@@ -79,9 +80,8 @@ struct ReviewActionBar: View {
 
     @ViewBuilder private var tiles: some View {
         if stage == .apart {
-            if (parts?.toRecord ?? 0) > 0 { nextPartTile }
+            if (parts?.toRecord ?? 0) > 0 { nextPartTile } else { scriptTile }
             retakeTile
-            scriptTile
         } else {
             tile(editTitle, systemImage: "scissors", identifier: "review.editButton", isEnabled: onEdit != nil, action: onEdit ?? {})
             retakeTile

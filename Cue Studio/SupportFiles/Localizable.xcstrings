@@ -24637,13 +24637,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Alle %lld del er med."
+                  "value" : "%lld del er optaget."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Alle %lld dele er med."
+                  "value" : "Alle %lld dele er optaget."
                 }
               }
             }
@@ -24709,13 +24709,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ya está la %lld parte."
+                  "value" : "%lld parte grabada."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ya están las %lld partes."
+                  "value" : "Ya están grabadas las %lld partes."
                 }
               }
             }
@@ -24727,13 +24727,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ya está la %lld parte."
+                  "value" : "%lld parte grabada."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ya están las %lld partes."
+                  "value" : "Ya están grabadas las %lld partes."
                 }
               }
             }
@@ -24745,7 +24745,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "La %lld partie est enregistrée."
+                  "value" : "%lld partie enregistrée."
                 }
               },
               "other" : {
@@ -24763,7 +24763,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "La %lld partie est enregistrée."
+                  "value" : "%lld partie enregistrée."
                 }
               },
               "other" : {
@@ -24781,13 +24781,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "सभी %lld हिस्सा हो गया।"
+                  "value" : "%lld हिस्सा रिकॉर्ड हो गया।"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "सभी %lld हिस्से हो गए।"
+                  "value" : "सभी %lld हिस्से रिकॉर्ड हो गए।"
                 }
               }
             }
@@ -24796,7 +24796,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Semua %lld bagian sudah masuk."
+            "value" : "Semua %lld bagian sudah direkam."
           }
         },
         "it" : {
@@ -24805,13 +24805,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "C’è %lld parte."
+                  "value" : "%lld parte registrata."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ci sono tutte le %lld parti."
+                  "value" : "Tutte le %lld parti sono registrate."
                 }
               }
             }
@@ -24820,13 +24820,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lldパートすべて録画しました。"
+            "value" : "全%lldパートを録画しました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "파트 %lld개 모두 완료."
+            "value" : "%lld개 파트 모두 완료."
           }
         },
         "nb" : {
@@ -24835,13 +24835,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Alle %lld del er med."
+                  "value" : "%lld del er tatt opp."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Alle %lld deler er med."
+                  "value" : "Alle %lld deler er tatt opp."
                 }
               }
             }
@@ -24853,13 +24853,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Alle %lld deel staat erin."
+                  "value" : "%lld deel is opgenomen."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Alle %lld delen staan erin."
+                  "value" : "Alle %lld delen zijn opgenomen."
                 }
               }
             }
@@ -68422,13 +68422,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Montez-les en une seule vidéo, ou faites un autre essai."
+            "value" : "Montez-les en une seule vidéo ou faites un autre essai."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Montez-les en une seule vidéo, ou faites un autre essai."
+            "value" : "Montez-les en une seule vidéo ou faites un autre essai."
           }
         },
         "hi" : {
@@ -68452,7 +68452,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "編集して1本の動画にするか、もう一度撮ります。"
+            "value" : "編集して1本の動画にするか、もう一度撮りましょう。"
           }
         },
         "ko" : {
@@ -68500,7 +68500,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bunları tek bir videoda düzenle ya da bir deneme daha çek."
+            "value" : "Bunları düzenleyip tek video yap ya da bir deneme daha çek."
           }
         },
         "vi" : {
@@ -102200,6 +102200,143 @@
         }
       }
     },
+    "Kept in Takes" : {
+      "comment" : "Review of a part of a video recorded in parts, a quiet line under Edit video · N parts (shown in capitals): this take stays in Cue's Takes; nothing is exported until the parts are one video.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محفوظة في اللقطات"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemt i Optagelser"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Takes gesichert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardada en Tomas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardada en Tomas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservée dans Prises"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservée dans Prises"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टेक में सुरक्षित"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tersimpan di Take"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservata in Riprese"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テイクに保存済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "테이크에 보관됨"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagret i Opptak"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaard in Opnames"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado em Takes"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado em Takes"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparad i Tagningar"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เก็บไว้ในเทค"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çekimler’de saklı"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã lưu trong Cảnh quay"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已保存在“镜头”中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已儲存在「鏡頭」中"
+          }
+        }
+      }
+    },
     "Kept: your text or video starts there" : {
       "comment" : "Clean up › Pauses: the start isn't trimmed because a text or video the creator added starts in that silence",
       "localizations" : {
@@ -121833,25 +121970,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sigue la parte %lld, justo donde está el texto."
+            "value" : "Sigue la parte %lld, desde donde quedó el texto."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sigue la parte %lld, justo donde está el texto."
+            "value" : "Sigue la parte %lld, desde donde quedó el texto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ensuite : partie %lld, là où se trouve le texte."
+            "value" : "Ensuite : partie %lld, là où le texte s’est arrêté."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ensuite : partie %lld, là où se trouve le texte."
+            "value" : "Ensuite : partie %lld, là où le texte s’est arrêté."
           }
         },
         "hi" : {
@@ -121863,25 +122000,25 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Berikutnya: bagian %lld, tepat di posisi teks."
+            "value" : "Berikutnya: bagian %lld, lanjut dari posisi teks."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poi: parte %lld, proprio dove si trova il testo."
+            "value" : "Poi: parte %lld, da dove si è fermato il testo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次はパート%lld。テキストのあるところからです。"
+            "value" : "次はパート%lld。テキストの続きからです。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다음: 파트 %lld, 텍스트가 있는 곳부터."
+            "value" : "다음: 파트 %lld, 텍스트가 멈춘 곳부터."
           }
         },
         "nb" : {
@@ -121899,13 +122036,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Próxima: parte %lld, bem onde o texto está."
+            "value" : "Próxima: parte %lld, de onde o texto parou."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A seguir: parte %lld, mesmo onde o texto está."
+            "value" : "A seguir: parte %lld, de onde o texto parou."
           }
         },
         "sv" : {
@@ -121917,7 +122054,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ต่อไป: ส่วนที่ %lld ตรงที่ข้อความอยู่"
+            "value" : "ต่อไป: ส่วนที่ %lld เริ่มจากตรงที่ข้อความค้างอยู่"
           }
         },
         "tr" : {
@@ -121935,13 +122072,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下一部分：第 %lld 部分，就从文字停的地方开始。"
+            "value" : "接下来是第 %lld 部分，从文字停下的地方开始。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下一部分：第 %lld 部分，就從文字停的地方開始。"
+            "value" : "接下來是第 %lld 部分，從文字停下的地方開始。"
           }
         }
       }
@@ -131376,7 +131513,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أُعيد الجزء %lld. المحاولة الأولى باقية في اللقطات."
+            "value" : "أُعيد تسجيل الجزء %lld. المحاولة الأولى باقية في اللقطات."
           }
         },
         "da" : {
@@ -131436,13 +131573,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パート%lldを撮り直しました。最初のテイクはテイクに残ります。"
+            "value" : "パート%lldを撮り直しました。最初のものは「テイク」に残ります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "파트 %lld를 다시 찍었어요. 첫 시도는 테이크에 남아 있어요."
+            "value" : "파트 %lld 다시 찍었어요. 첫 시도는 테이크에 남아 있어요."
           }
         },
         "nb" : {
@@ -131490,19 +131627,19 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đã quay lại phần %lld. Lần đầu vẫn nằm trong Cảnh quay."
+            "value" : "Đã quay phần %lld lần nữa. Bản đầu tiên vẫn nằm trong Cảnh quay."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "第 %lld 部分已重录。第一次的仍在镜头里。"
+            "value" : "第 %lld 部分已重录。第一次录的仍在“镜头”中。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "第 %lld 部分已重錄。第一次的仍在鏡頭裡。"
+            "value" : "第 %lld 部分已重錄。第一次錄的仍在「鏡頭」中。"
           }
         }
       }
@@ -131519,7 +131656,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Del %lld er med."
+            "value" : "Del %lld er optaget."
           }
         },
         "de" : {
@@ -131531,13 +131668,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La parte %lld ya está."
+            "value" : "Parte %lld grabada."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La parte %lld ya está."
+            "value" : "Parte %lld grabada."
           }
         },
         "fr" : {
@@ -131555,19 +131692,19 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "हिस्सा %lld हो गया।"
+            "value" : "हिस्सा %lld रिकॉर्ड हो गया।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bagian %lld sudah masuk."
+            "value" : "Bagian %lld sudah direkam."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La parte %lld c’è."
+            "value" : "Parte %lld registrata."
           }
         },
         "ja" : {
@@ -131585,13 +131722,13 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Del %lld er med."
+            "value" : "Del %lld er tatt opp."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deel %lld staat erin."
+            "value" : "Deel %lld is opgenomen."
           }
         },
         "pt" : {
@@ -146480,13 +146617,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partie %lld, encore"
+            "value" : "Partie %lld, nouvel essai"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partie %lld, encore"
+            "value" : "Partie %lld, nouvel essai"
           }
         },
         "hi" : {
@@ -146570,13 +146707,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "再录第 %lld 部分"
+            "value" : "重录第 %lld 部分"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "再錄第 %lld 部分"
+            "value" : "重錄第 %lld 部分"
           }
         }
       }
@@ -147695,7 +147832,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أعد هذا الجزء"
+            "value" : "أعد تسجيل هذا الجزء"
           }
         },
         "da" : {
@@ -147809,7 +147946,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quay lại phần này"
+            "value" : "Quay phần này lần nữa"
           }
         },
         "zh-Hans" : {

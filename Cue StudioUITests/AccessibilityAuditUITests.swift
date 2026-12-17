@@ -57,6 +57,7 @@ final class AccessibilityAuditUITests: XCTestCase {
             found += try audit(app, "Stop warning")
             stopAnyway.tap()
         }
+        app.openReviewOfTheNewTake()
         XCTAssertTrue(app.buttons["review.shareButton"].exists(within: 20) || app.element("review.takeLabel").exists(within: 20))
         found += try audit(app, "Review")
         assertNone(found)

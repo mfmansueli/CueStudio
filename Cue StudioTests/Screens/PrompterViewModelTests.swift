@@ -384,7 +384,7 @@ struct PrompterViewModelTests {
         let scenario = makeScenario(script: TestData.script(platform: .reels))
         defer { scenario.defaults.tearDown() }
         await scenario.viewModel.recordButtonTapped()
-        await scenario.viewModel.recordButtonTapped()
+        await stopAtTheEnd(scenario.viewModel)
         #expect(!scenario.viewModel.isRecording)
         #expect(scenario.viewModel.reviewingTake != nil)
     }

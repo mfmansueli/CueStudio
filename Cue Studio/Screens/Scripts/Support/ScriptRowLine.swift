@@ -24,7 +24,7 @@ nonisolated struct ScriptRowLine: Equatable, Sendable {
             let video = newest.map { $0.videoKey.takes(in: takes) } ?? []
             if let parts = TakeParts(video: video, script: script), parts.isInParts {
                 values.append(String(localized: "\(parts.parts.count) parts"))
-                values.append(TakeStage(takes: video, hasDraft: hasDraft, isInParts: true).pipelineLabel)
+                values.append(TakeStage(takes: video, hasDraft: hasDraft, parts: TakeStage.playing(parts)).pipelineLabel)
             } else {
                 values.append(takes.count == 1 ? String(localized: "1 take") : String(localized: "\(takes.count) takes"))
                 values.append(TakeStage(takes: takes, hasDraft: hasDraft).pipelineLabel)

@@ -301,6 +301,14 @@ struct TakeReviewView: View {
             applyLaunchAction()
             announcePlace()
         }
+        // An export of a part apart, from any way in (Ready to travel, a queue, the share sheet): the editor, where the parts become one video.
+        .onChange(of: viewModel.partsEditRequest) { _, take in
+            guard let take else { return }
+            viewModel.partsEditRequest = nil
+            playback.pause()
+            // Through Edit's own way in: Before you edit the first time, so the parts are put together, not this part edited alone.
+            openEditor(on: take)
+        }
         .onChange(of: viewModel.savesToPhotos) { _, _ in
             awaitsSavedCheck = true
             showSavedCheck()
@@ -530,6 +538,15 @@ struct TakeReviewView: View {
             if viewModel.photosDenied {
                 PhotosDeniedCard { viewModel.photosDenied = false }.padding(.top, 10)
             }
+            if viewModel.arePartsApart {
+                // A part stays in Cue (decision A): nothing to export or count until the parts are one video.
+                Text("Kept in Takes")
+                    .textCase(.uppercase)
+                    .monoFont(size: 10.5, weight: .heavy)
+                    .foregroundStyle(Palette.ink2)
+                    .frame(minHeight: Metrics.hitTarget)
+                    .accessibilityIdentifier("review.keptInTakes")
+            } else {
             ReviewExportFooter(
                 label: viewModel.exportLabel, showsGoPro: viewModel.exportsLeft != nil,
                 later: services.shareQueue.later(forTake: viewModel.takeID).first?.network,
@@ -540,12 +557,13 @@ struct TakeReviewView: View {
             )
             .padding(.top, 4)
             // Save goes straight to Photos: what it is made with is one quiet tap away, the same options as Share's (D11).
-            ExportOptionsLine(summary: viewModel.outputSummary(for: take.edit), identifier: "review.exportOptions") {
+            ExportOptionsLine(summary: viewModel.outputSummary(for: (viewModel.videoTake ?? take).edit), identifier: "review.exportOptions") {
                 playback.pause()
                 showsExportOptions = true
             }
             .frame(maxWidth: .infinity)
             .disabled(viewModel.runningAction != nil)
+            }
         }
         .padding(.horizontal, Metrics.gutter)
         .padding(.bottom, 6)
@@ -564,11 +582,8 @@ struct TakeReviewView: View {
     /// Save or Share. With an edit left open that would change the video, "Unfinished edit" asks first: they export the finished video
     /// (or the recording, when no edit was ever finished), never the draft.
     private func export(_ request: ReviewExport) {
-        if request == .share, let take = viewModel.partsToPutTogether() {
-            playback.pause()
-            openEditor(on: take)
-            return
-        }
+        // A part apart never leaves alone: the view model says so and asks for the editor (`partsEditRequest`).
+        if viewModel.refusesAPart() { return }
         guard viewModel.hasUnfinishedEdit else { return run(request) }
         playback.pause()
         exportPastUnfinishedEdit = request

@@ -92,8 +92,9 @@ final class AppNotificationFacts: NotificationFactsSource {
         return takes.map { take in
             let video = byVideo[take.videoKey] ?? [take]
             let inParts = parts[take.videoKey] ?? nil
-            let stage = TakeStage(takes: video, hasDraft: { drafts.hasDraft(for: $0) }, isInParts: inParts != nil)
-            let partsApart = inParts.map { TakeStage.isPutTogether(video) ? 0 : $0.parts.count } ?? 0
+            let playing = TakeStage.playing(inParts)
+            let stage = TakeStage(takes: video, hasDraft: { drafts.hasDraft(for: $0) }, parts: playing)
+            let partsApart = inParts.map { part in playing.map { TakeStage.holder(of: video, playing: $0) != nil ? 0 : part.parts.count } ?? 0 } ?? 0
             // An edit still open is what the creator sees; the file is read only when there is one.
             let draft = drafts.hasDraft(for: take.id) ? drafts.draft(for: take.id) : nil
             let edit = draft?.edit ?? take.edit

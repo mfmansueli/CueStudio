@@ -40,7 +40,7 @@ nonisolated struct ReviewPartsState: Equatable, Sendable {
     init(take: Take, parts: TakeParts, isPutTogether: Bool, editedDuration: TimeInterval? = nil) {
         partCount = parts.parts.count
         toRecord = parts.missing.filter(\.heldBy.isEmpty).count
-        duration = isPutTogether ? editedDuration ?? parts.parts.reduce(0) { $0 + $1.take.duration } : parts.parts.reduce(0) { $0 + $1.take.duration }
+        duration = isPutTogether ? editedDuration ?? parts.seconds.reduce(0, +) : parts.seconds.reduce(0, +)
         guard parts.isInParts else {
             stage = parts.video != nil && parts.next != nil ? .moreToRead : .whole
             place = nil

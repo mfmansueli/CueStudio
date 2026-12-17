@@ -18,6 +18,8 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
     var stage: TakeStage = .ready
     /// Recorded in parts (`TakeParts`): one take for each part, in the script's order. Empty for any other video.
     var parts: [Take] = []
+    /// How long each of `parts` plays: its take's length, or its share of it for a take in pieces (a drag forward skipped a stretch).
+    var partSeconds: [TimeInterval] = []
     /// Stretches of the script no take says yet, in a video in parts.
     var partsToRecord = 0
     /// The strip under a video in parts, in the script's order: each part and each stretch still to record (`Segment.isMissing`).
@@ -34,18 +36,21 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
     var isInParts: Bool { parts.count > 1 }
 
     /// In parts, and no edit puts them together yet: "Edit video" makes them one.
-    var isApart: Bool { isInParts && !TakeStage.isPutTogether(takes) }
+    var isApart: Bool { isInParts && holder == nil }
+
+    /// In parts, the take whose edit holds them together (`TakeStage.holder`).
+    var holder: Take? { isInParts ? TakeStage.holder(of: takes, playing: parts.map(\.id)) : nil }
 
     /// The take the video is shown and opened through: in parts, the one whose edit holds them, else the first part; otherwise the take
     /// marked best, or the newest, and a take recorded after the starred one first (the video was filmed again).
     var best: Take? {
-        if isInParts { return takes.first(where: \.isEdited) ?? parts.first }
+        if isInParts { return holder ?? parts.first }
         return TakeStage.takeAfterStar(in: takes) ?? starred ?? takes.first
     }
 
     /// How long it plays: its edit's, or all its parts one after the other until they are put together.
     var duration: TimeInterval? {
-        if isApart { return parts.reduce(0) { $0 + $1.duration } }
+        if isApart { return (partSeconds.isEmpty ? parts.map(\.duration) : partSeconds).reduce(0, +) }
         return best?.duration
     }
 
@@ -58,7 +63,7 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
     /// The take whose review a tap opens: in parts, the one holding the edit, else the newest part (where the creator stopped); otherwise
     /// the best.
     var opening: Take? {
-        isInParts ? takes.first(where: \.isEdited) ?? latest : best
+        isInParts ? holder ?? latest : best
     }
 
     var isEdited: Bool { takes.contains(where: \.isEdited) }
@@ -78,11 +83,16 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
     /// The pieces of the strip: `parts` in order with each stretch still to record where it goes (`TakeParts.Missing.position`), as long as
     /// the parts are on average.
     static func segments(of parts: [Take], missingAt positions: [Int]) -> [Segment] {
-        let average = parts.isEmpty ? 1 : parts.reduce(0) { $0 + $1.duration } / Double(parts.count)
+        segments(seconds: parts.map(\.duration), missingAt: positions)
+    }
+
+    /// The strip from how long each part plays.
+    static func segments(seconds: [TimeInterval], missingAt positions: [Int]) -> [Segment] {
+        let average = seconds.isEmpty ? 1 : seconds.reduce(0, +) / Double(seconds.count)
         var segments: [Segment] = []
-        for index in 0...parts.count {
+        for index in 0...seconds.count {
             segments += positions.filter { $0 == index }.map { _ in Segment(seconds: average, isMissing: true) }
-            if index < parts.count { segments.append(Segment(seconds: parts[index].duration, isMissing: false)) }
+            if index < seconds.count { segments.append(Segment(seconds: seconds[index], isMissing: false)) }
         }
         return segments
     }
