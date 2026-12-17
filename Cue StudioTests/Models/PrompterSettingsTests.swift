@@ -23,16 +23,56 @@ struct PrompterSettingsTests {
         #expect(settings.scrollMode == .voice)
         #expect(settings.showsCues, "off from the start then, on for everyone now")
         #expect(settings.margin == 24)
-        #expect(settings.backgroundOpacity == 0.25)
-        #expect(settings.readingWidth == 0.93)
+        // What they didn't save opens as today's first use; a line they never moved stays where Cue recommends.
+        #expect(settings.backgroundOpacity == 0.4)
+        #expect(settings.readingWidth == 0.68)
         #expect(settings.cameraBlur == 0)
-        #expect(settings.textWindowHeight == 380)
+        #expect(settings.textWindowHeight == 290)
         #expect(settings.readingLineOffset == nil)
         #expect(settings.customSafeZone == SafeZoneMargins())
     }
 
     @Test func startsAtTheNaturalSpeed() {
         #expect(PrompterSettings().speed == ReadTime.naturalSpeed)
+    }
+
+    /// The owner's first look on an iPhone (17/12/2026), exactly: 22 pt, lines 1.00 apart, a window 290 pt × 68% with 8-pt margins, the
+    /// line 10% down the screen, a 40% shade, no blur; Studio's line 10% down its text.
+    @Test func anIPhoneOpensWithTheOwnersFirstLook() {
+        let first = PrompterSettings.firstUse(regularWidth: false)
+        #expect(first.size == 22)
+        #expect(first.lineSpacing == 1)
+        #expect(first.textWindowHeight == 290)
+        #expect(first.readingWidth == 0.68)
+        #expect(first.margin == 8)
+        #expect(first.backgroundOpacity == 0.4)
+        #expect(first.cameraBlur == 0)
+        #expect(first.guidePosition == 0.1)
+        for (height, lensY) in [(874.0, 31.0), (852, 29.5), (667, 10), (956, 31)] {
+            #expect(first.readingLine(on: ReadingLinePercent(screenHeight: height, lensY: lensY)) == 0.1, "\(height)")
+        }
+        // Saved settings that miss a key take today's first values; nothing else about them changes.
+        let saved = try? JSONDecoder().decode(PrompterSettings.self, from: Data(#"{"size":40,"margin":24}"#.utf8))
+        #expect(saved?.size == 40 && saved?.margin == 24 && saved?.lineSpacing == 1 && saved?.backgroundOpacity == 0.4)
+    }
+
+    /// An iPad scales the iPhone's look by Studio's 1.35: about the same characters a line and lines in the window.
+    @Test func anIPadOpensWithTheIPhonesLookScaledUp() {
+        let phone = PrompterSettings.firstUse(regularWidth: false)
+        let pad = PrompterSettings.firstUse(regularWidth: true)
+        #expect(pad.size == 30)
+        #expect(pad.textWindowHeight == 380)
+        #expect(pad.readingWidth == 0.52)
+        #expect(pad.margin == 40)
+        #expect(pad.readingLineOffset == nil, "under, or beside, the lens")
+        #expect(pad.lineSpacing == phone.lineSpacing && pad.backgroundOpacity == phone.backgroundOpacity && pad.cameraBlur == phone.cameraBlur)
+        // Characters a line (half an em each) and lines in the window: iPhone 17 (402 pt) against an 11-inch iPad (834 pt).
+        let phoneCharacters = (402 * phone.readingWidth - 2 * phone.margin) / (phone.size / 2)
+        let padCharacters = (834 * pad.readingWidth - 2 * pad.margin) / (pad.size / 2)
+        #expect(abs(phoneCharacters - padCharacters) < 1.5, "\(phoneCharacters) \(padCharacters)")
+        #expect(abs(phone.textWindowHeight / phone.size - pad.textWindowHeight / pad.size) < 1)
+        #expect(834 * pad.readingWidth >= PrompterSettings.minimumReadingWidthPoints)
+        #expect(pad.size * PrompterSettings.studioScale <= PrompterSettings.regularWidthMaximumSize)
     }
 
     @Test func startsWithTheOriginalWindowAndTheCoachOn() {

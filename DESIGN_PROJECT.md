@@ -682,7 +682,30 @@ do microfone do gravador, e no Studio o mesmo cartão, dizem por quê e abrem os
 Siri, um alarme, AirPods escolhidos no meio) volta sozinho ao fim da interrupção ou com o Cue de novo na frente (`AudioInputManager.restartIfStopped`). A prática tem a regra dela (§35). Nos testes de UI o
 gravador abre em Steady, a menos que o teste roteirize o reconhecimento (`-uiTestVoiceFollowing`; o Simulator não reconhece fala).
 
-**Selfie:** a caixa abre no lugar recomendado (a linha 118 pt sob a lente; uma linha antiga abaixo de ~1/3 da tela foi apagada uma vez, `readingLineResetV30`).
+**Primeiro uso** (dono, 17/12/2026; `PrompterSettings.firstUse(regularWidth:)`, de uma instalação nova e de Reset my setup): no iPhone, no Selfie,
+exatamente **22 pt, espaçamento 1,00, janela de 290 pt × 68%, margens de 8 pt, linha de leitura a 10% da tela, fundo 40%, desfoque 0**. A linha é guardada
+como uma linha arrastada, 56 pt sob a lente (`firstUseReadingLineOffset`: 10% do iPhone de desenho, 874 pt com a lente a 31), que dá 10% em todo iPhone;
+o `ReadingLayout` a segura logo abaixo dos botões da barra de cima (~15% num iPhone 17), com a janela no mesmo topo do lugar recomendado. O iPad e o
+Studio são derivados por proporção, para ler o mesmo número de caracteres por linha e de linhas:
+
+| | iPhone · Selfie | iPhone · Studio | iPad · Selfie | iPad · Studio |
+|---|---|---|---|---|
+| Texto | 22 pt | 30 pt (× `studioScale` 1,35) | 30 pt (22 × 1,35) | 41 pt (30 × 1,35, até 80) |
+| Espaçamento | 1,00 | 1,00 | 1,00 | 1,00 |
+| Janela | 290 pt × 68% (273 pt num 402) | a tela | 380 pt (290 × 1,35 passa do máximo de 380) × 52% (434 pt num iPad 11", ≥ 360) | a tela |
+| Margens | 8 pt | 8 pt | 40 pt (`marginRange`) | 40 pt |
+| Caracteres por linha (meio em cada) | ~23 | ~26 | ~24 (11") | ~37 (11"); igualar o iPhone pediria ~150 pt de margem, que o Selfie (até 40) e o Split View não dividem |
+| Linhas na janela | 13,2 | — | 12,7 | — |
+| Linha de leitura | 10% da tela | 10% do texto (`guidePosition`) | sob a lente, ou à altura dela ao lado (a recomendada) | 10% do texto |
+| Fundo · desfoque | 40% · 0 | — | 40% · 0 | — |
+
+Preferências salvas ficam como estão; uma chave que falta lê o valor novo (uma linha nunca movida continua na recomendada, 118 pt sob a lente).
+Reset to recommended (Settings e Aa) e o toque duplo no canto da janela voltam à janela do primeiro uso do aparelho (o do iPad numa tela larga);
+o Reset põe a linha no lugar recomendado. Testes: `PrompterSettingsTests.anIPhoneOpensWithTheOwnersFirstLook`,
+`anIPadOpensWithTheIPhonesLookScaledUp`, `PreferencesServiceTests.aNewInstallOpensWithTheFirstLookOfItsScreen`; fotos:
+`RecorderCaptureTests.testTheFirstLookOverAWhiteScene`.
+
+**Selfie:** uma linha que o criador nunca moveu fica no lugar recomendado (118 pt sob a lente; uma linha antiga abaixo de ~1/3 da tela foi apagada uma vez, `readingLineResetV30`).
 No lugar recomendado, **a caixa começa logo abaixo dos botões da barra de cima**, 8 pt sob o vidro deles (dono, 11/11/2026): com a câmera frontal ou
 a traseira (a traseira lê no mesmo lugar; o `ReadingLayout` não pergunta mais a câmera), qualquer altura de caixa, antes e durante a take. A barra do
 sistema é mais alta que os botões, então o meio deles é medido (`SelfieScreenMetrics.topBarCenter`, `topControlsBottom`) e a caixa não começa sob a
@@ -867,10 +890,10 @@ fica no Aa › Window. Faixas de `PrompterSettings`: altura 160–380, largura 5
 `PrompterSettings.speedRange` são as duas pontas, tiradas da escala. Todo lugar segue as mesmas paradas, com um tique em cada uma: o slider de
 Settings › Prompter (pontas "0.2×" e "2×"), o do gravador (`SpeedSlider`, Selfie e Studio, sem marcas no trilho: o valor
 está escrito acima) e o − / + do Remote (uma parada por toque). Uma velocidade salva acima de 2× (os 3×, 4× e 5× de antes) abre em 2×.
-**Text size** é um slider em pontos, de **12 a 56 pt** de 1 em 1 (valor "36 pt", pontas "12" e "56 pt"), o mesmo
+**Text size** é um slider em pontos, de **12 a 56 pt** de 1 em 1 (valor "22 pt" no primeiro uso, pontas "12" e "56 pt"), o mesmo
 alcance do Size do Studio (`studio.slider.size`) e do Text size do Aa › Text do gravador (`settings.textSize`); o Studio desenha 1,35× maior. Um
 tamanho salvo fora da faixa abre na ponta mais próxima. Não há tamanhos com nome (Small, Medium, Large, XL): o bloco Text do cartão de setup
-e a folha de setup do gravador mostram os pontos ("36 pt") e a velocidade como o slider ("1×"). Para os testes de UI, os sliders da página
+e a folha de setup do gravador mostram os pontos ("22 pt") e a velocidade como o slider ("1×"). Para os testes de UI, os sliders da página
 respondem pelo identificador da linha (`settings.speed`, `settings.textSize`: o `accessibilityIdentifier` de `PrompterEntryRow` cobre o do
 slider); na aba Settings o arrasto sintético do XCUITest não move os sliders desta página (nenhum deles), então as pontas são testadas pelo Aa
 do gravador. O valor no canto direito de uma linha com slider tem a largura do seu valor mais largo (`SettingsSliderRow.valueSamples`: todas
@@ -1460,7 +1483,7 @@ antes e depois no iPhone 17 e no iPad Pro 13" (M5)):
   de cabeça para baixo, à esquerda; deitado, em cima ou embaixo, e nada muda. Em pé, com a frontal e o app em tela cheia
   (`SceneOrientationReader`: a orientação da cena e se ela ocupa a tela; no Split View e no Slide Over nada muda), a linha de leitura vai à altura da
   lente (`SelfieScreenMetrics.lensSide`, `lensY` no meio da tela, sem os 118 pt de baixo da lente) e a janela do texto encosta no lado da lente, com o
-  mesmo vão da janela padrão até a borda e no máximo 60% da largura (`PrompterSettings.sideLensMaximumWidth`); o canto que redimensiona passa para o
+  mesmo vão da janela mais larga (93%) até a borda e no máximo 60% da largura (`PrompterSettings.sideLensMaximumWidth`); o canto que redimensiona passa para o
   canto de baixo do outro lado e a largura segue o dedo uma vez (`TextWindowResize(lensSide:)`). A linha passa do texto dos dois lados, cada ponta medida
   do seu lado. O Aa mostra a porcentagem da linha a partir da lente.
 - **Janela mais estreita em pontos** (CAM-8): numa tela larga, a janela do Selfie pode ir abaixo de 50% até 360 pt (perto da largura de um iPhone),

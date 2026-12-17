@@ -49,7 +49,8 @@ struct PrompterViewModelLayoutTests {
         viewModel.screenMeasured(CGSize(width: 402, height: 874))
         viewModel.measured { $0.toolbarTop = 600 }
         let window = viewModel.readingLayout.windowRect
-        #expect(window.width > 300)
+        // The first look's window: 68% of the screen's width.
+        #expect(abs(window.width - 402 * PrompterSettings.defaultReadingWidth) < 1)
 
         viewModel.screenMeasured(.zero)
         viewModel.screenMeasured(CGSize(width: 402, height: 0))

@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import UIKit
 
 /// Prompter and camera settings, kept between sessions. These are the creator's defaults: the
 /// Creator Setup (`creatorSetup`) plus how the prompter looks. A recording session reads them
@@ -53,10 +54,17 @@ final class PreferencesService {
     }
 
     private let defaults: UserDefaults
+    /// An iPad (or a Mac running the iPad app): the prompter's first look is the iPad's (`PrompterSettings.firstUse(regularWidth:)`).
+    private let regularWidth: Bool
 
-    init(defaults: UserDefaults = .standard) {
+    /// An iPad or a Mac running the iPad app, whose screens are regular width.
+    static var isRegularWidthDevice: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+
+    init(defaults: UserDefaults = .standard, regularWidth: Bool = PreferencesService.isRegularWidthDevice) {
         self.defaults = defaults
-        prompter = Self.load(PrompterSettings.self, key: DefaultsKey.prompterSettings, from: defaults) ?? PrompterSettings()
+        self.regularWidth = regularWidth
+        prompter = Self.load(PrompterSettings.self, key: DefaultsKey.prompterSettings, from: defaults)
+            ?? PrompterSettings.firstUse(regularWidth: regularWidth)
         camera = Self.load(CameraSettings.self, key: DefaultsKey.cameraSettings, from: defaults) ?? CameraSettings()
         customCues = defaults.stringArray(forKey: DefaultsKey.customCues) ?? []
         showsCuesOnPage = defaults.object(forKey: DefaultsKey.showsCuesOnPage) as? Bool ?? true
@@ -108,7 +116,7 @@ final class PreferencesService {
     }
 
     func resetPrompter() {
-        prompter = PrompterSettings()
+        prompter = PrompterSettings.firstUse(regularWidth: regularWidth)
     }
 
     // MARK: - Storage

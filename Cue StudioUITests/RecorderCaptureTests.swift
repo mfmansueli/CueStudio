@@ -30,6 +30,23 @@ final class RecorderCaptureTests: XCTestCase {
         try shot(app, "w02_recording-bar-over-white")
     }
 
+    /// The prompter's first look (the owner, 17/12/2026) as a new install opens it, over a white scene, the camera's worst case: Selfie,
+    /// then Studio. On an iPad (`CUE_SIMULATOR`) the iPad's.
+    func testTheFirstLookOverAWhiteScene() throws {
+        guard ProcessInfo.processInfo.environment["CUE_FIDELITY_DIR"] != nil else { throw XCTSkip("Set TEST_RUNNER_CUE_FIDELITY_DIR to capture") }
+        let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestDemoCamera", "-uiTestCameraScene", "FFFFFF"])
+        let record = app.buttons["row.recordButton"].firstMatch
+        XCTAssertTrue(record.exists(within: 15))
+        record.tap()
+        XCTAssertTrue(app.buttons["prompter.recordButton"].exists(within: 10))
+        try shot(app, "f01_selfie-first-look")
+        let mode = app.segmentedControls["prompter.mode"].buttons["Studio"]
+        XCTAssertTrue(mode.exists(within: 5))
+        mode.tap()
+        XCTAssertTrue(app.element("studio.timeLeft").exists(within: 5))
+        try shot(app, "f02_studio-first-look")
+    }
+
     func testTheSelfieRecordersNewSurfaces() throws {
         guard ProcessInfo.processInfo.environment["CUE_FIDELITY_DIR"] != nil else { throw XCTSkip("Set TEST_RUNNER_CUE_FIDELITY_DIR to capture") }
         // 1.5 GB left: the quiet "About … min left in 4K" line over the controls.
