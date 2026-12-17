@@ -353,7 +353,8 @@ final class TakeReviewViewModel {
     func delete() -> Take? {
         guard let take else { return nil }
         let rest = siblings.filter { $0.id != take.id }
-        guard let removed = takes.remove(take.id) else { return nil }
+        // A take holding the edit of a video in parts hands it on to another of its takes (`TakeLibraryService.remove(_:keepingEditFor:)`).
+        guard let removed = takes.remove(take.id, keepingEditFor: self.library.script(id: take.scriptID)) else { return nil }
         // Gone at once, with its Undo; its video is deleted for good only once the Undo is out of reach: when the toast leaves (its time,
         // another toast in its place) or Cue goes to the background (`TakeLibraryService.purgeAwaiting`), never on a clock of its own.
         let library = takes

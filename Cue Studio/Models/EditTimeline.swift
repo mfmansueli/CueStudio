@@ -788,3 +788,19 @@ nonisolated extension EditTimeline {
         return plain
     }
 }
+
+nonisolated extension EditTimeline {
+    /// The same pieces once another recording is the take (`TakeEdit.rehomed`): `heir`'s pieces (nil: none plays it yet) play the take's
+    /// own seconds, `heirDuration` long, and the take's pieces play `formerTake`. Arranged, so every piece keeps its place.
+    func rehomed(heir: UUID?, heirDuration: TimeInterval, formerTake: UUID) -> EditTimeline {
+        var sources = otherSources
+        if let heir { sources[heir] = nil }
+        sources[formerTake] = sourceDuration
+        let pieces = segments.map { piece in
+            var piece = piece
+            piece.sourceID = piece.sourceID == nil ? formerTake : (piece.sourceID == heir ? nil : piece.sourceID)
+            return piece
+        }
+        return EditTimeline(sourceDuration: heirDuration, segments: pieces, otherSources: sources, isArranged: true)
+    }
+}

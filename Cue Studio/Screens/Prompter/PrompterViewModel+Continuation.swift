@@ -34,9 +34,30 @@ extension PrompterViewModel {
         }
     }
 
-    /// The text where the next take starts (`TakeParts.next`): opening the recorder, coming back from a review, entering Selfie for the first
-    /// time. Studio and the first flight's practice record nothing, so they start at the top.
+    /// Before you edit's Record on a part still to record, from a review: the camera for the reviewed take's video, with the text at `part`
+    /// ("Picking up the part still to record"), whichever part `TakeParts.next` would have given.
+    func recordPart(at part: ScriptPlace) async {
+        let video = reviewingTake?.videoKey.video
+        await leaveReview {
+            if let video, TakeContinuation.isEnabled {
+                startedVideo = video
+                askedPart = part
+            }
+            putTextWhereTheTakesStopped()
+        }
+    }
+
+    /// The text where the next take starts (`TakeParts.next`, or the part asked for, `askedPart`): opening the recorder, coming back from a
+    /// review, entering Selfie for the first time. Studio and the first flight's practice record nothing, so they start at the top.
     func putTextWhereTheTakesStopped() {
+        if mode == .selfie, !isPractice, let part = askedPart, let words = currentWords() {
+            putText(at: words.word(at: part), of: words)
+            placedText = .missingPart
+            textWasMoved = false
+            isRetake = false
+            retakenVideo = nil
+            return
+        }
         guard mode == .selfie, !isPractice, let script, let row = recordingVideo, let newest = takes.takes(in: row).first,
               case let video = takes.parts(of: newest, script: script), let next = video.next, let words = currentWords() else {
             putTextAtTheTop()
@@ -47,6 +68,34 @@ extension PrompterViewModel {
         textWasMoved = false
         isRetake = false
         retakenVideo = nil
+    }
+
+    // MARK: - Keeping the text at its word
+
+    /// Puts the word the text waits at back on the guide, each time the layout reports a part of itself (its first measures, another font or
+    /// width, the box narrowing as a take starts). The last report has the final measures.
+    ///
+    /// It must settle (the screen froze on 17/12/2026 when it didn't): it moves the text only when the word is somewhere else by more than half
+    /// a point, never while the text plays (except while the box narrows, `isHeldInPlace`), and at most `LayoutAnchor.seekBudget` times for one
+    /// placing. Layouts that keep answering each other past that let go of the word: the text stays where it is.
+    func reanchorToReadingWord() {
+        guard let anchor = layoutAnchor, !isPlaying || isHeldInPlace, let offset = anchor.words.offset(
+            forWord: anchor.word, paragraphFrames: paragraphFrames, lineHeight: lineHeight, endOffset: engine.endOffset
+        ) else { return }
+        if abs(min(engine.endOffset, max(0, offset)) - engine.offset) > LayoutAnchor.tolerance {
+            guard anchor.seeks < LayoutAnchor.seekBudget else {
+                layoutAnchor = nil
+                return
+            }
+            layoutAnchor?.seeks += 1
+            engine.seek(to: offset)
+        }
+        // A word already heard since (the box narrowing as a take starts) stays heard.
+        guard followsSpeech, !(isPlaying && heardFirstWord) else { return }
+        let word = scriptWords.word(at: anchor.place)
+        guard speechTracker.position != word else { return }
+        speechTracker.reset(to: word)
+        speechLead.reset(to: word)
     }
 
     // MARK: - Another video
@@ -208,6 +257,7 @@ extension PrompterViewModel {
     /// The camera started recording: the take starts at the word on the line. At the text's end `play` goes back to the top first.
     func noteTakeStart() {
         takePart = partBeingRecorded
+        askedPart = nil
         guard let words = currentWords() else {
             takeReading = nil
             return

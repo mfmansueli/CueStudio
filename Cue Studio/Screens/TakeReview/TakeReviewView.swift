@@ -568,6 +568,11 @@ struct TakeReviewView: View {
     /// Save or Share. With an edit left open that would change the video, "Unfinished edit" asks first: they export the finished video
     /// (or the recording, when no edit was ever finished), never the draft.
     private func export(_ request: ReviewExport) {
+        if request == .share, let take = viewModel.partsToPutTogether() {
+            playback.pause()
+            editingTake = take
+            return
+        }
         guard viewModel.hasUnfinishedEdit else { return run(request) }
         playback.pause()
         exportPastUnfinishedEdit = request
