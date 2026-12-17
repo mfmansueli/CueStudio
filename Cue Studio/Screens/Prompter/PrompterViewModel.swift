@@ -19,7 +19,8 @@ final class PrompterViewModel {
     /// The network the recorder was opened for (a Retake of a video recorded for Reels records for Reels, `PrompterLaunch.platform`).
     private let launchPlatform: Platform?
     private(set) var mode: PrompterMode
-    private(set) var engine = PrompterScrollEngine()
+    /// Settable from the view model's extensions (`reanchorToReadingWord`); views only read it.
+    var engine = PrompterScrollEngine()
     private(set) var isPlaying = false
 
     // MARK: Recording state
@@ -162,7 +163,7 @@ final class PrompterViewModel {
     let countdownTick: Duration
     var transcription: SpeechTranscription?
     var voiceGate = VoiceFollowGate()
-    var speechLead = SpeechLead()
+    @ObservationIgnored var speechLead = SpeechLead()
     /// Since the text last began to play: a word was recognized (`followsSpeech`), and the voice really started (the level, when the words
     /// can't be followed). Until then the text stays where it is: counting in, starting, getting ready, a noise or the time passing never
     /// move it.
@@ -171,14 +172,14 @@ final class PrompterViewModel {
     /// When the level meter last changed, so it redraws at most `levelInterval` apart.
     var levelShownAt: TimeInterval = 0
     var scriptWords = ScriptWords(text: "")
-    var speechTracker = ScriptSpeechTracker(words: [])
+    @ObservationIgnored var speechTracker = ScriptSpeechTracker(words: [])
     /// Vertical extent of each paragraph in the text, for placing words on the guide.
     private(set) var paragraphFrames: [Range<Double>] = []
     // Where the text waits and what the take being recorded reads, for PrompterViewModel+Continuation.
     /// Where each mode was left (see `putBackPlace(of:)`).
     var readingPlaces: [PrompterMode: PlaceLeft] = [:]
-    /// The word the text was put at, kept on the guide until it moves.
-    var layoutAnchor: LayoutAnchor?
+    /// The word the text was put at, kept on the guide until it moves. Read by no view: putting it back never redraws the screen by itself.
+    @ObservationIgnored var layoutAnchor: LayoutAnchor?
     /// Why the text waits inside the script; nil at the top, once it moved, and where the creator put it.
     var placedText: PlacedText?
     /// The creator moved the text since Cue last put it somewhere: their place stays, whatever happens to the takes.
@@ -421,6 +422,7 @@ final class PrompterViewModel {
     // MARK: - Scrolling
 
     func updateLayout(contentHeight: Double) {
+        guard contentHeight != engine.contentHeight || lineHeight != engine.lineHeight else { return }
         engine.updateLayout(
             contentHeight: contentHeight,
             lineHeight: lineHeight,
@@ -431,26 +433,13 @@ final class PrompterViewModel {
 
     /// Where paragraph `index` sits in the text (top..<bottom), for Voice follow.
     func updateParagraphFrame(_ frame: Range<Double>, at index: Int) {
-        guard index >= 0 else { return }
+        // The same measure again changes nothing: the text is put back only when its layout really moved.
+        guard index >= 0, paragraphFrames.count <= index || paragraphFrames[index] != frame else { return }
         if paragraphFrames.count <= index {
             paragraphFrames += Array(repeating: frame, count: index + 1 - paragraphFrames.count)
         }
         paragraphFrames[index] = frame
         reanchorToReadingWord()
-    }
-
-    /// Puts the word the text waits at back on the guide, each time the layout reports a part of itself. The last report has the final
-    /// measures.
-    func reanchorToReadingWord() {
-        guard let anchor = layoutAnchor, let offset = anchor.words.offset(
-            forWord: anchor.word, paragraphFrames: paragraphFrames, lineHeight: lineHeight, endOffset: engine.endOffset
-        ) else { return }
-        engine.seek(to: offset)
-        // A word already heard since (the box narrowing as a take starts) stays heard.
-        guard followsSpeech, !(isPlaying && heardFirstWord) else { return }
-        let word = scriptWords.word(at: anchor.place)
-        speechTracker.reset(to: word)
-        speechLead.reset(to: word)
     }
 
     func togglePlay() {

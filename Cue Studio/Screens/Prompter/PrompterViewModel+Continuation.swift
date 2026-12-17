@@ -70,6 +70,34 @@ extension PrompterViewModel {
         retakenVideo = nil
     }
 
+    // MARK: - Keeping the text at its word
+
+    /// Puts the word the text waits at back on the guide, each time the layout reports a part of itself (its first measures, another font or
+    /// width, the box narrowing as a take starts). The last report has the final measures.
+    ///
+    /// It must settle (the screen froze on 17/12/2026 when it didn't): it moves the text only when the word is somewhere else by more than half
+    /// a point, never while the text plays (except while the box narrows, `isHeldInPlace`), and at most `LayoutAnchor.seekBudget` times for one
+    /// placing. Layouts that keep answering each other past that let go of the word: the text stays where it is.
+    func reanchorToReadingWord() {
+        guard let anchor = layoutAnchor, !isPlaying || isHeldInPlace, let offset = anchor.words.offset(
+            forWord: anchor.word, paragraphFrames: paragraphFrames, lineHeight: lineHeight, endOffset: engine.endOffset
+        ) else { return }
+        if abs(min(engine.endOffset, max(0, offset)) - engine.offset) > LayoutAnchor.tolerance {
+            guard anchor.seeks < LayoutAnchor.seekBudget else {
+                layoutAnchor = nil
+                return
+            }
+            layoutAnchor?.seeks += 1
+            engine.seek(to: offset)
+        }
+        // A word already heard since (the box narrowing as a take starts) stays heard.
+        guard followsSpeech, !(isPlaying && heardFirstWord) else { return }
+        let word = scriptWords.word(at: anchor.place)
+        guard speechTracker.position != word else { return }
+        speechTracker.reset(to: word)
+        speechLead.reset(to: word)
+    }
+
     // MARK: - Another video
 
     /// ⤒ is a menu, Back to the top and New video, once the video being recorded has a take: before, the top is all there is.
