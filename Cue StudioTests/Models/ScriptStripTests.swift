@@ -59,17 +59,22 @@ struct ScriptStripTests {
         let script = ContinuationData.script()
         let first = ContinuationData.take(1, of: script, until: "Segunda parte")
         var left = TakesLeftToRecord()
-        #expect(left.answer(for: script, takes: [first]))
+        let asked = left.answer(for: script, takes: [first])
+        #expect(asked)
         #expect(ScriptStrip(script: script, takes: [first], isEdited: false, hasPartsLeft: true).hasPartsLeft)
         #expect(!ScriptStrip(script: script, takes: [], isEdited: false, hasPartsLeft: true).hasPartsLeft)
         // The same question again, another network's takes, and the script read to its end.
-        #expect(left.answer(for: script, takes: [first]))
+        let again = left.answer(for: script, takes: [first])
+        #expect(again)
         var elsewhere = script
         elsewhere.platform = .tiktok
-        #expect(!left.answer(for: elsewhere, takes: [first]))
+        let otherNetwork = left.answer(for: elsewhere, takes: [first])
+        #expect(!otherNetwork)
         let rest = ContinuationData.take(2, of: script, from: "Segunda parte", until: nil)
-        #expect(!left.answer(for: script, takes: [rest, first]))
-        #expect(!left.answer(for: script, takes: [ContinuationData.oldTake(1, of: script, share: 0.3)]))
+        let readToTheEnd = left.answer(for: script, takes: [rest, first])
+        #expect(!readToTheEnd)
+        let old = left.answer(for: script, takes: [ContinuationData.oldTake(1, of: script, share: 0.3)])
+        #expect(!old)
     }
 
     @Test func aRecordedScriptThatChangedSaysSoInYellow() {
