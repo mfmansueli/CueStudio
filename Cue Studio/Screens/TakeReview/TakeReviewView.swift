@@ -502,6 +502,7 @@ struct TakeReviewView: View {
                 // An imported video wasn't recorded here: nothing to record again.
                 onRetake: take.isImported ? nil : onRetake,
                 onSave: { export(.save) },
+                onSaveTake: { Task { await viewModel.saveTake() } },
                 onScript: take.scriptID.map { id in { playback.pause(); onOpenScript(id) } },
                 onShare: { export(.share) }
             )

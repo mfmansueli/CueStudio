@@ -112,6 +112,14 @@ extension PrompterViewModel {
 
     /// A take stopped inside the script is a part: the camera stays, the text waiting where the next one starts, with the line that says so
     /// (canvas, 17/12/2026); its review is a tap away on the last take. One that read to the end, a whole take or no script opens its review.
+    /// Back from a take's review, the video left Cue (saved or shared), so Takes is where it now lives. A part of a video whose parts are
+    /// apart never is, even saved before decision A made a part's save free: the camera stays for the parts still to come.
+    var reviewedVideoIsDone: Bool {
+        guard let take = takes.take(id: reviewingTake?.id), take.isExported else { return false }
+        let parts = takes.parts(of: take, script: library.script(id: take.scriptID))
+        return !parts.isInParts || TakeStage.isPutTogether(takes.siblings(of: take))
+    }
+
     var stopsAsAPart: Bool {
         TakeContinuation.isEnabled && hasScript && mode == .selfie && !isPractice && takeReading != nil && !takeReadsToTheEnd
     }

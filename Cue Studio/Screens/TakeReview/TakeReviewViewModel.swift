@@ -26,7 +26,8 @@ final class TakeReviewViewModel {
     }
 
     let takeID: UUID
-    private(set) var runningAction: ExportAction?
+    /// Set here and by Save take (`TakeReviewViewModel+SaveTake`).
+    var runningAction: ExportAction?
     /// The running export's file is on its way (Photos, the share sheet, another app): from here it can't be called back, and it ends as it
     /// would have.
     private(set) var isDelivering = false
@@ -54,7 +55,7 @@ final class TakeReviewViewModel {
     /// Operations saved to Photos in this review ("Save video" turns into "Saved to Photos").
     private(set) var savedOperations: Set<UUID> = []
     /// Counts Save's trips to Photos that arrived, for its ✓ on the screen.
-    private(set) var savesToPhotos = 0
+    var savesToPhotos = 0
     /// "Share to universe" hears how a network's hand-off ended, by any route (true: the queue handles it; only its "Yes, it's live" celebrates).
     @ObservationIgnored var queueInterceptor: ((ShareDestination, ShareHandoffResult) -> Bool)?
     /// The post text the queue's step copied (maybe edited), which the route must not wipe (`route(for:)`). Nil outside a queue.

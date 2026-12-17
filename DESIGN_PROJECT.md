@@ -1549,8 +1549,10 @@ cabe inteira, com preto ao lado, como na tela cheia do editor; os outros quadros
 "TAKE 2 OF 3", o deslize entre takes, a ★ (uma por vídeo) e o estágio contam as takes do vídeo (o roteiro na mesma rede, `TakeVideoKey`): as takes
 do mesmo roteiro para outra rede são outro vídeo. Num vídeo gravado em partes o título continua "TAKE 2 OF 3" (o número de uma parte muda quando as
 partes são gravadas fora de ordem; o de uma take, nunca). **Vídeo em partes** (`ReviewPartsState`): uma take só, com mais roteiro para ler, troca
-Script por **Next part** (grava no vídeo revisto); partes ainda não juntadas mostram Next part (só quando há palavras que nenhuma take diz) ·
-Retake · Script e o botão amarelo **Edit video · N parts**, a linha de informação diz "Reels · 3 parts · 1:12" e se a take está no vídeo ("In
+Script por **Next part** (grava no vídeo revisto); partes ainda não juntadas mostram Next part (só quando há palavras que nenhuma take diz;
+senão Script) · Retake · **Save take** e o botão amarelo **Edit video · N parts**. Save take guarda no Fotos a take como foi gravada, uma cópia
+da parte, não o vídeo: nunca conta como uma das exportações grátis, não marca a take como compartilhada nem abre "Ready to travel" (só o ✓
+"Saved"), e o ‹ volta para a câmera enquanto as partes estão separadas (decisão A, 17/12/2026). A linha de informação diz "Reels · 3 parts · 1:12" e se a take está no vídeo ("In
 your video" / "Not in your video"); a linha da meta de duração mede o vídeo inteiro (a soma das partes, ou a edição quando juntas), e uma
 tentativa fora do vídeo não tem essa linha. **Pick your best take** (`PickBestTakeView`) diz sob o título o estágio real do vídeo ("TO PICK · 3
 TAKES", "SHARED · 3 TAKES" quando já foi compartilhado), nunca TO PICK fixo. Abrir a revisão de uma take leva a rede dela ao gravador (Retake grava

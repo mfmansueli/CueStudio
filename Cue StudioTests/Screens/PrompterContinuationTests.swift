@@ -35,6 +35,38 @@ struct PrompterContinuationTests {
 
     // MARK: - After a take
 
+    /// Back from a part's review, a part saved to Photos (before decision A made that free, it marked the take shared) keeps the camera while
+    /// the parts are apart; a video of one take that left Cue goes to Takes.
+    @Test func aSavedPartIsNeverTheVideoDone() async throws {
+        let recorder = recorder()
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        await viewModel.recordButtonTapped()
+        await recorder.read(viewModel, until: "Segunda parte")
+        await viewModel.stopRecording()
+        recorder.layOut(viewModel)
+        await viewModel.recordButtonTapped()
+        await recorder.read(viewModel, from: "Segunda parte", until: "Terceira parte")
+        await viewModel.stopRecording()
+        let first = try #require(recorder.takes.takes.first { $0.number == 1 })
+        recorder.takes.markExported(first.id)
+        viewModel.reviewingTake = recorder.takes.take(id: first.id)
+        #expect(!viewModel.reviewedVideoIsDone, "a part saved while the parts are apart")
+        await viewModel.disappear()
+    }
+
+    @Test func aWholeTakeThatLeftCueIsTheVideoDone() async {
+        var whole = ContinuationData.take(1, of: script, until: nil)
+        whole.isExported = true
+        let recorder = recorder(script, takes: [whole])
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        viewModel.reviewingTake = whole
+        #expect(viewModel.reviewedVideoIsDone)
+        await viewModel.disappear()
+    }
+
     @Test func backFromTheReviewGoesOnWhereTheTakeStopped() async throws {
         let recorder = recorder()
         defer { recorder.tearDown() }
@@ -442,8 +474,9 @@ struct PrompterContinuationTests {
         let viewModel = await recorder.open()
         recorder.layOut(viewModel)
         await viewModel.recordButtonTapped()
-        viewModel.recordingSeconds = 22
         await recorder.read(viewModel, from: "Segunda parte", until: nil)
+        // Set after the reading: the recording's own clock ticks while the test reads.
+        viewModel.recordingSeconds = 22
         #expect(viewModel.videoSeconds == 52)
         // The script's end asks by itself ("Stop when script ends"); else Stop does.
         if !viewModel.showsStopWarning { await viewModel.recordButtonTapped() }
@@ -479,8 +512,9 @@ struct PrompterContinuationTests {
         let viewModel = await recorder.open()
         recorder.layOut(viewModel)
         await viewModel.recordButtonTapped()
-        viewModel.recordingSeconds = 48
         await recorder.read(viewModel, until: nil)
+        // Set after the reading: the recording's own clock ticks while the test reads.
+        viewModel.recordingSeconds = 48
         if !viewModel.showsStopWarning { await viewModel.recordButtonTapped() }
         #expect(viewModel.showsStopWarning && viewModel.stopWarningTitle == "12s short of 1:00")
         await viewModel.stopAnyway()

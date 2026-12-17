@@ -7,8 +7,9 @@ import SwiftUI
 
 /// Edit (or Continue, when an edit is open) · Retake · Save · Script as four glass tiles (icon over name, 54 pt high), and below, the screen's one yellow
 /// action: **Share to universe**. A video recorded in parts (`ReviewPartsState`): Next part takes the Script tile's place while the script has
-/// more to read; until an edit puts the parts together, the tiles are Next part · Retake · Script and the yellow action is **Edit video · N
-/// parts** (Save and Share wait: there is no whole video yet). Save turns, while it works, and shows a green ✓ "Saved" for a moment once
+/// more to read; until an edit puts the parts together, the tiles are Next part (or Script, once nothing is left to record) · Retake · **Save
+/// take** and the yellow action is **Edit video · N parts** (Share waits: there is no whole video yet; Save take keeps this take in Photos,
+/// never counted as an export, decision A). Save turns, while it works, and shows a green ✓ "Saved" for a moment once
 /// the video is in Photos. At the accessibility text sizes the tiles go two by two and grow with their names (up to two lines each).
 struct ReviewActionBar: View {
     let runningAction: TakeReviewViewModel.ExportAction?
@@ -26,6 +27,8 @@ struct ReviewActionBar: View {
     /// Nil for a video imported from Photos: no Retake.
     var onRetake: (() -> Void)?
     let onSave: () -> Void
+    /// Save take, while the parts are apart (`TakeReviewViewModel.saveTake`).
+    var onSaveTake: (() -> Void)?
     /// The take's script, when it has one.
     var onScript: (() -> Void)?
     let onShare: () -> Void
@@ -79,9 +82,12 @@ struct ReviewActionBar: View {
 
     @ViewBuilder private var tiles: some View {
         if stage == .apart {
-            if (parts?.toRecord ?? 0) > 0 { nextPartTile }
+            if (parts?.toRecord ?? 0) > 0 { nextPartTile } else { scriptTile }
             retakeTile
-            scriptTile
+            tile(
+                justSaved ? String(localized: "Saved") : String(localized: "Save take"), systemImage: "arrow.down.to.line",
+                identifier: "review.saveButton", isRunning: runningAction == .save, isDone: justSaved, action: onSaveTake ?? onSave
+            )
         } else {
             tile(editTitle, systemImage: "scissors", identifier: "review.editButton", isEnabled: onEdit != nil, action: onEdit ?? {})
             retakeTile

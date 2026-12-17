@@ -949,6 +949,10 @@
         "es": "No se han podido guardar los cambios · Inténtalo de nuevo",
         "es-419": "No se pudieron guardar los cambios · Inténtalo de nuevo"
       },
+      "Couldn't save the take · Try again": {
+        "es": "No se ha podido guardar la toma · Inténtalo de nuevo",
+        "es-419": "No se pudo guardar la toma · Inténtalo de nuevo"
+      },
       "Couldn't save your work · Free up space on this iPhone": {
         "es": {
           "__device__": {
