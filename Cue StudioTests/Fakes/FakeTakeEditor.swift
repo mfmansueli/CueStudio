@@ -20,6 +20,8 @@ final class FakeTakeEditor: TakeEditing {
     /// Frames per second the file reports; nil when it doesn't say.
     var nominalFrameRate: Double? = 30
     var silences: [TimeSpan] = [TimeSpan(start: 10, end: 12), TimeSpan(start: 30, end: 31)]
+    /// The words heard in each recording, for the pieces of a take (`spokenWords`); none: nothing heard.
+    var spoken: [URL: [CaptionWord]] = [:]
     /// What the transcript heard; nil when no speech model could listen.
     var transcript: TakeTranscript?
     /// The take's sound can't be read.
@@ -227,6 +229,10 @@ final class FakeTakeEditor: TakeEditing {
     var extractionHasNoSound = false
     /// What the creator does while the sound is being written (the call suspends first, as the real one does).
     var whileExtracting: (() -> Void)?
+
+    func spokenWords(ofVideoAt url: URL, language: SpeechLanguageRequest, script: String) async -> [CaptionWord]? {
+        spoken[url]
+    }
 
     func extractSound(_ request: SoundExtraction) async throws -> ExtractedSound {
         extractions.append(request)

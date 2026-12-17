@@ -218,6 +218,13 @@ final class TakeEditService: TakeEditing {
         }
     }
 
+    func spokenWords(ofVideoAt url: URL, language: SpeechLanguageRequest, script: String) async -> [CaptionWord]? {
+        guard let audio = try? await audioFile(for: url),
+              let heard = try? await transcript(of: audio, language: language, script: script) else { return nil }
+        let words = heard.words.map { CaptionWord(text: $0.text, start: $0.start, end: $0.end, isEstimated: $0.isEstimated) }
+        return words.isEmpty ? nil : words
+    }
+
     // MARK: - Files
 
     /// The recording's sound on its own; throws `AudioTrackExtractor.ExtractError.noAudio` when it has none.

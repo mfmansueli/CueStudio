@@ -25,6 +25,8 @@ nonisolated struct PartsSheetRow: Identifiable, Equatable, Sendable {
     let startsIncluded: Bool
     /// Most of what its take reads was rewritten in the script since: `opening` is what the script says there now.
     var isRewritten = false
+    /// The script's words it plays when its take plays in pieces (`TakeParts.Part.words`); nil: the take whole.
+    var words: Range<Int>?
 
     var isRecorded: Bool { kind == .recorded }
 
