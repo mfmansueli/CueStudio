@@ -67,6 +67,35 @@ struct PrompterContinuationTests {
         await viewModel.disappear()
     }
 
+    /// New video: from the top, a video of its own; its next take goes on in it, and the first video keeps its takes.
+    @Test func aNewVideoStartsAtTheTopAsAVideoOfItsOwn() async {
+        let recorder = recorder(takes: twoParts)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        let first = viewModel.recordingVideo?.video
+        #expect(viewModel.offersNewVideo && viewModel.placedText == .continues)
+        viewModel.startNewVideo()
+        #expect(viewModel.placedText == nil && viewModel.engine.offset == 0)
+        #expect(viewModel.recordingVideo?.video != first && !viewModel.offersNewVideo, "nothing recorded in it yet")
+        await viewModel.recordButtonTapped()
+        await recorder.read(viewModel, until: "Segunda parte")
+        await viewModel.stopRecording()
+        let newest = recorder.takes.takes.max { $0.recordedAt < $1.recordedAt }
+        #expect(newest?.part?.video == viewModel.startedVideo && newest?.part?.video != first)
+        #expect(recorder.takes.takes.filter { $0.part?.video == first }.count == 2, "the first video keeps its two parts")
+        await viewModel.disappear()
+    }
+
+    /// The first test of every stage: a script never recorded has only ⤒, as before.
+    @Test func aScriptNeverRecordedHasOnlyTheTop() async {
+        let recorder = recorder()
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        #expect(!viewModel.offersNewVideo)
+        await viewModel.disappear()
+    }
+
     /// A part left out earlier: the text goes back to it, and the line says it is that part, not where the last take stopped.
     @Test func aPartLeftOutEarlierIsSaidSo() async {
         let parts = [
