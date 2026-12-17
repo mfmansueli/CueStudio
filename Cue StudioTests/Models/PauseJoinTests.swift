@@ -59,6 +59,27 @@ struct PauseJoinTests {
         #expect(removed.cut(leaving: .natural) == TimeSpan(start: 10.5, end: 11), "a cut made never moves")
     }
 
+    /// Under a join where a pause was cut the room is still heard: the dip stops at `roomFloor`; after a word cut it goes to silence.
+    @Test func theRoomIsKeptUnderAPauseJoin() throws {
+        var timeline = EditTimeline(sourceDuration: 30)
+        var removed = pause(10, 12)
+        removed.status = .removed
+        removed.removedSpan = TimeSpan(start: 10, end: 12)
+        var word = CleanUpSuggestion(kind: .filler, span: TimeSpan(start: 20, end: 20.5), text: "um", confidence: 0.9, status: .removed)
+        word.removedSpan = word.span
+        #expect(timeline.remove([removed, word]))
+        let quiet = PauseJoin.quietJoins(in: timeline, suggestions: [removed, word])
+        #expect(quiet == [1])
+        let levels = EditedComposition.levels(for: timeline, quietJoins: quiet) { _ in true }.filter { $0.duration > 0 }
+        let floor = EditedComposition.roomFloor
+        #expect(levels.filter { $0.toVolume == floor || $0.fromVolume == floor }.count == 2, "down to the floor and back, at the pause")
+        #expect(levels.filter { $0.toVolume == 0 || $0.fromVolume == 0 }.count == 2, "the filler's join still dips to silence")
+        // The ramps stay apart on the clock (two at once stop the app).
+        let ramps = VolumeRamp.scheduled(levels)
+        for (one, next) in zip(ramps, ramps.dropFirst()) { #expect(one.range.end <= next.range.start) }
+        #expect(PauseJoin.quietJoins(in: timeline, suggestions: []).isEmpty, "an edit without pause cuts is as before")
+    }
+
     @Test func thePausesKnowTheirWords() throws {
         let words = [
             CaptionWord(text: "ideia.", start: 0, end: 1), CaptionWord(text: "Eu", start: 2, end: 2.3),

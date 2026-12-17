@@ -55,8 +55,9 @@ nonisolated struct RenderPlan: Equatable, Sendable {
         zooms = EditedComposition.zoomWindows(of: made.timeline, reachesWholeRecording: grows)
         phraseZooms = PhraseZoomWindow.windows(of: made.phraseZooms, in: made.timeline, leadIn: leadIn)
         animations = EditedComposition.animationWindows(of: made.timeline, reachesWholeRecording: grows)
-        soundLevels = Self.soundLevels(of: made.timeline, leadIn: leadIn) { !EditedComposition.playsVarispeed($0) }
-        varispeedLevels = Self.soundLevels(of: made.timeline, leadIn: leadIn, plays: EditedComposition.playsVarispeed)
+        let quiet = PauseJoin.quietJoins(in: made.timeline, suggestions: made.suggestions)
+        soundLevels = Self.soundLevels(of: made.timeline, quietJoins: quiet, leadIn: leadIn) { !EditedComposition.playsVarispeed($0) }
+        varispeedLevels = Self.soundLevels(of: made.timeline, quietJoins: quiet, leadIn: leadIn, plays: EditedComposition.playsVarispeed)
         voiceOvers = Self.voiceOverSpans(of: made, leadIn: leadIn, drawnDuration: grows ? drawn.editedDuration : nil)
         let shown = Self.shownCaptions(of: made, leadIn: leadIn, drawsThem: options.burnsInCaptions && made.showsCaptions)
         captions = shown.main
@@ -87,9 +88,9 @@ nonisolated struct RenderPlan: Equatable, Sendable {
     /// grows them. The level the edit opens with holds from the drawing's start, so a handle scrubs at it and moving it isn't a
     /// new item.
     static func soundLevels(
-        of made: EditTimeline, leadIn: TimeInterval, plays: (EditSegment) -> Bool
+        of made: EditTimeline, quietJoins: Set<Int> = [], leadIn: TimeInterval, plays: (EditSegment) -> Bool
     ) -> [EditedComposition.Fade] {
-        EditedComposition.levels(for: made, plays: plays).map { fade in
+        EditedComposition.levels(for: made, quietJoins: quietJoins, plays: plays).map { fade in
             var fade = fade
             if fade.start > 0 || fade.duration > 0 { fade.start += leadIn }
             return fade

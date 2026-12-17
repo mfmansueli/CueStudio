@@ -65,11 +65,31 @@ nonisolated enum PauseJoin {
         }
     }
 
+    /// The joins of `timeline` (the index of the clip after each) where a pause was cut out of one recording, the clip before ending
+    /// where the cut starts and the one after starting where it ends: the room's own sound is on both sides, kept under the join
+    /// (`EditedComposition.roomFloor`). Joins after words, fillers or retakes keep their dip to silence.
+    static func quietJoins(in timeline: EditTimeline, suggestions: [CleanUpSuggestion]) -> Set<Int> {
+        let cuts = suggestions.filter { $0.kind == .pause && $0.status == .removed }.map { ($0.sourceID, $0.removedSpan ?? $0.span) }
+        guard !cuts.isEmpty else { return [] }
+        let segments = timeline.segments
+        return Set(segments.indices.dropFirst().filter { index in
+            let before = segments[index - 1]
+            let after = segments[index]
+            guard before.sourceID == after.sourceID else { return false }
+            return cuts.contains { source, cut in
+                source == before.sourceID && abs(before.sourceEnd - cut.start) < joinTolerance && abs(after.sourceStart - cut.end) < joinTolerance
+            }
+        })
+    }
+
     /// `cut` kept between the words around it.
     static func narrowed(_ cut: TimeSpan, between words: TimeSpan?) -> TimeSpan {
         guard let words else { return cut }
         return TimeSpan(start: max(cut.start, words.start), end: max(min(cut.end, words.end), max(cut.start, words.start)))
     }
+
+    /// How close a clip's end must be to where a cut started to be that cut's join (a frame is 1/60 s).
+    private static let joinTolerance: TimeInterval = 0.002
 
     private static let sentenceEnds: Set<Unicode.Scalar> = [".", "?", "!", "…", "。", "？", "！", "؟", "।", "։", "።"]
     private static let clauseEnds: Set<Unicode.Scalar> = [",", ";", ":", "—", "–", "、", "，", "；", "：", "،", "؛"]
