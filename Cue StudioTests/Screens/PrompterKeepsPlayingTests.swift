@@ -115,6 +115,32 @@ struct PrompterKeepsPlayingTests {
         await viewModel.disappear()
     }
 
+    /// A drag the system takes away (Notification Center, a call) never ends: Pause then ▶, or the next take, still moves the text.
+    @Test func aDragThatNeverEndsHoldsTheTextOnlyUntilPlayOrTheNextTake() async {
+        let recorder = ContinuationRecorder(scrollMode: .steady)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        viewModel.play()
+        viewModel.drag(by: -2 * viewModel.lineHeight)
+        viewModel.pause()
+        viewModel.play()
+        let left = viewModel.engine.offset
+        recorder.run(viewModel, for: 1)
+        #expect(viewModel.engine.offset > left)
+
+        viewModel.drag(by: -2 * viewModel.lineHeight)
+        await viewModel.recordButtonTapped()
+        #expect(viewModel.isRecording)
+        await viewModel.stopRecording(openReview: false)
+        await viewModel.recordButtonTapped()
+        let resumed = viewModel.engine.offset
+        recorder.run(viewModel, for: 1)
+        #expect(viewModel.isPlaying && viewModel.engine.offset > resumed)
+        await viewModel.stopRecording(openReview: false)
+        await viewModel.disappear()
+    }
+
     @Test func aDragWhilePausedStaysPaused() async {
         let recorder = ContinuationRecorder(scrollMode: .steady)
         defer { recorder.tearDown() }

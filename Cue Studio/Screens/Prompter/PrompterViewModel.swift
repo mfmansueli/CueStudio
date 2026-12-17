@@ -338,6 +338,7 @@ final class PrompterViewModel {
 
     func disappear() async {
         hasLeft = true
+        letGoOfText()
         rememberPrompterSettings()
         countdownTask?.cancel()
         countdown = nil
@@ -472,6 +473,7 @@ final class PrompterViewModel {
 
     func play() {
         guard hasScript, !hasLeft else { return }
+        letGoOfText()
         // Read to its end, it starts over; not when Cue put it on its last line to go on from there.
         if engine.isAtEnd, placedText == nil {
             letTextMove()
@@ -672,6 +674,7 @@ final class PrompterViewModel {
     private func beginRecording() async {
         // A take's review over the camera (opened during the countdown) records nothing behind it.
         guard !isStartingTake, !isRecording, reviewingTake == nil, cameraCanRecord else { return }
+        letGoOfText()
         isStartingTake = true
         defer { isStartingTake = false }
         // A sheet left open (a take from the Remote or the watch, with no countdown to close it) would change the take while it records.
@@ -737,6 +740,7 @@ final class PrompterViewModel {
     func stopRecording(openReview: Bool = true) async {
         // Stopping already (a second Stop, the script's end at the same moment): one clip, filed once.
         guard isRecording, !isSavingTake else { return }
+        letGoOfText()
         recordingClock?.cancel()
         autoStopTask?.cancel()
         showsStopWarning = false
@@ -759,6 +763,7 @@ final class PrompterViewModel {
     /// and a toast says why it stopped (04 · F3).
     func recordingEndedByItself(_ clip: RecordedClip?, reason: RecordingEndReason) {
         guard isRecording else { return }
+        letGoOfText()
         recordingClock?.cancel()
         autoStopTask?.cancel()
         showsStopWarning = false

@@ -24,6 +24,8 @@ struct SelfieModeView: View {
     @State private var practiceBarTop: CGFloat?
     /// A finger moving the text through the picture while the take records (the area that brings the bar back sits over the text).
     @State private var dragTranslation: CGFloat = 0
+    /// Back to rest when the drag ends or the system takes it away (`onEnded` misses that), so the text never waits for a lost finger.
+    @GestureState private var fingerDown = false
 
     var body: some View {
         let geometry = viewModel.frameGeometry
@@ -38,6 +40,7 @@ struct SelfieModeView: View {
                     .onTapGesture { viewModel.bar.expand() }
                     .gesture(
                         DragGesture(minimumDistance: 4)
+                            .updating($fingerDown) { _, down, _ in down = true }
                             .onChanged { value in
                                 viewModel.drag(by: value.translation.height - dragTranslation)
                                 dragTranslation = value.translation.height
@@ -47,6 +50,11 @@ struct SelfieModeView: View {
                                 viewModel.dragEnded()
                             }
                     )
+                    .onChange(of: fingerDown) { _, down in
+                        guard !down else { return }
+                        dragTranslation = 0
+                        viewModel.dragEnded()
+                    }
                     .accessibilityElement()
                     // What it does, for VoiceOver; Voice Control also takes the hint the bar shows.
                     .accessibilityLabel(Text("Show controls"))

@@ -49,6 +49,13 @@ extension PrompterViewModel {
     }
 
     /// Steady holds while a finger is on the text and for the beat after it, or after ⤒.
+    /// Play, a take starting or ending, leaving: a finger still counted on the text holds it no longer. A drag the system took away
+    /// (Notification Center, a call) never reports its end, and the text would wait for it for the rest of the session.
+    func letGoOfText() {
+        fingerOnText = false
+        resumesAt = 0
+    }
+
     var waitsForTheBeat: Bool { fingerOnText || clock() < resumesAt }
 
     /// Each level heard: a voice going on for a moment while the take records and the text waits asks for ▶ on the card; never more
