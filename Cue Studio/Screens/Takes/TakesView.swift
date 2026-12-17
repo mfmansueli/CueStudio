@@ -283,10 +283,15 @@ struct TakesView: View {
                                 Label("Delete", systemImage: "trash")
                             }
                             .tint(Palette.dangerFill)
-                            Button { viewModel.open(video, then: .share) } label: {
-                                Label("Share", systemImage: "square.and.arrow.up")
+                            if video.isApart {
+                                Button { viewModel.open(video) } label: { Label("Edit video", systemImage: "film.stack") }
+                                    .tint(Palette.Takes.shareAction)
+                            } else {
+                                Button { viewModel.open(video, then: .share) } label: {
+                                    Label("Share", systemImage: "square.and.arrow.up")
+                                }
+                                .tint(Palette.Takes.shareAction)
                             }
-                            .tint(Palette.Takes.shareAction)
                         }
                         .accessibilityIdentifier("takes.video.\(video.id)")
                     }
@@ -305,9 +310,25 @@ struct TakesView: View {
 
     // MARK: - Peek
 
-    /// Hold a video: Share, Edit, Retake, mark the best, Delete (at once, with Undo in the toast).
+    /// Hold a video: Share, Edit, Retake, mark the best, Delete (at once, with Undo in the toast). A video in parts not put together has one
+    /// way in, Edit video (its review, where they are put together), "Record what's left" while something is missing, and no star of its own:
+    /// each part has its take.
     @ViewBuilder
     private func actions(for video: TakeVideo) -> some View {
+        if video.isApart {
+            Button { viewModel.open(video) } label: { Label("Edit video", systemImage: "film.stack") }
+            if video.partsToRecord > 0 {
+                Button { viewModel.recordWhatsLeft(video) } label: { Label("Record what's left", systemImage: "record.circle") }
+            }
+            Button { reminding = video } label: { Label("Remind me…", systemImage: "bell") }
+            Button(role: .destructive) { viewModel.delete(video) } label: { Label("Delete", systemImage: "trash") }
+        } else {
+            wholeVideoActions(for: video)
+        }
+    }
+
+    @ViewBuilder
+    private func wholeVideoActions(for video: TakeVideo) -> some View {
         Button { viewModel.open(video, then: .share) } label: { Label("Share", systemImage: "square.and.arrow.up") }
         Button { viewModel.open(video, then: .edit) } label: { Label("Edit", systemImage: "pencil") }
         // An imported video has no script or camera to go back to (the review hides Retake too).

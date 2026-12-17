@@ -214,6 +214,11 @@ final class TakesViewModel {
         presentation.openPrompter(scriptID: video.best?.scriptID, mode: .selfie, platform: video.platform, startsAtTheTop: true)
     }
 
+    /// A video in parts, from where its takes stopped (the recorder puts the text at what is missing).
+    func recordWhatsLeft(_ video: TakeVideo) {
+        presentation.openPrompter(scriptID: video.best?.scriptID, mode: .selfie, platform: video.platform)
+    }
+
     func markBest(_ video: TakeVideo) {
         guard let best = video.best, !best.isBest else { return }
         takes.setBest(best.id, isBest: true)
