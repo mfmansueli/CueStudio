@@ -14,6 +14,8 @@ final class FakeScriptWriter: ScriptWriting {
     var generatedTitle = "Generated title"
     var statesFacts = false
     var rewrittenText = "Rewritten with energy!"
+    /// What a rewrite of these exact words gives instead of `rewrittenText` (a translation's title, asked on its own).
+    var rewrittenBySource: [String: String] = [:]
     /// Runs while a rewrite is with the model (before it answers): a Stop, or typing, meanwhile.
     var whileRewriting: (@MainActor () -> Void)?
     var hookIdeas = ["New hook one.", "New hook two.", "New hook three."]
@@ -107,7 +109,7 @@ final class FakeScriptWriter: ScriptWriting {
         lastRewrite = (tool, context)
         lastRewrittenSource = text
         whileRewriting?()
-        return rewrittenText
+        return rewrittenBySource[text] ?? rewrittenText
     }
 
     func hooks(for text: String, context: RewriteContext) async throws -> [String] {
