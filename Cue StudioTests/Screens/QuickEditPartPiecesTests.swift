@@ -14,6 +14,7 @@ import Testing
 struct QuickEditPartPiecesTests {
     private let script = TestData.script(text: "One two three. Four five six. Seven eight nine.")
 
+    @MainActor
     private struct Opened {
         let viewModel: QuickEditViewModel
         let jumped: Take

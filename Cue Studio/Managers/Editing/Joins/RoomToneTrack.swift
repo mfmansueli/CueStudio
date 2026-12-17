@@ -92,20 +92,25 @@ nonisolated struct RoomToneTrack: Hashable, Sendable {
         reader.timeRange = CMTimeRange(
             start: CMTime(seconds: span.start, preferredTimescale: 44_100), duration: CMTime(seconds: span.duration, preferredTimescale: 44_100)
         )
-        guard reader.canAdd(output) else { return nil }
-        reader.add(output)
-        guard reader.startReading() else { return nil }
+        let provider = reader.outputProvider(for: output)
+        guard (try? reader.start()) != nil else { return nil }
         var samples: [Float] = []
-        while let buffer = output.copyNextSampleBuffer() {
-            guard let block = buffer.dataBuffer else { continue }
-            let length = CMBlockBufferGetDataLength(block)
-            var chunk = [Float](repeating: 0, count: length / MemoryLayout<Float>.size)
-            chunk.withUnsafeMutableBytes { bytes in
-                if let base = bytes.baseAddress { _ = CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: length, destination: base) }
+        do {
+            while let ready = try await provider.next() {
+                ready.withUnsafeSampleBuffer { sample in
+                    guard let block = CMSampleBufferGetDataBuffer(sample) else { return }
+                    let length = CMBlockBufferGetDataLength(block)
+                    var chunk = [Float](repeating: 0, count: length / MemoryLayout<Float>.size)
+                    chunk.withUnsafeMutableBytes { bytes in
+                        if let base = bytes.baseAddress { _ = CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: length, destination: base) }
+                    }
+                    samples += chunk
+                }
             }
-            samples += chunk
+        } catch {
+            return nil
         }
-        return reader.status == .completed && samples.count > Int(RoomTone.grain * rate) * 2 ? samples : nil
+        return samples.count > Int(RoomTone.grain * rate) * 2 ? samples : nil
     }
 
     private static func write(_ samples: [Float]) -> URL? {

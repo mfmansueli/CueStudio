@@ -7,9 +7,8 @@ import AVFoundation
 import StoreKit
 import SwiftUI
 
-/// Watch the take (it opens paused), compare it with the video's other takes (swipe), mark the best
-/// one, then continue the edit, retake, save or share. The card under the video says where the
-/// video is on its way out.
+/// Watch the take (it opens paused), compare it with the video's other takes (swipe), mark the best one, then continue the edit,
+/// retake, save or share. The card under the video says where the video is on its way out.
 struct TakeReviewView: View {
     @State private var viewModel: TakeReviewViewModel
     let onRetake: () -> Void
@@ -261,16 +260,13 @@ struct TakeReviewView: View {
                 review: viewModel, parts: editingParts, onRecorderGone: onEditorRecorderGone,
                 onClose: { outcome in
                     pendingOutcome = outcome
-                    editingTool = nil
-                    editingParts = nil
-                    editingTake = nil
+                    (editingTool, editingParts, editingTake) = (nil, nil, nil)
                 }
             )
         }
-        .beforeYouEdit($partsSheet, onRecord: onRecordPart, onEdit: { opening in
-            editingParts = opening
-            editingTake = opening.takes.first
-        })
+        .beforeYouEdit($partsSheet, onRecord: onRecordPart) { opening in
+            (editingParts, editingTake) = (opening, opening.takes.first)
+        }
         .cueFullScreenCover(item: $proposal, escape: .screenDecides) { proposal in
             PickBestTakeView(
                 proposal: proposal,
@@ -306,7 +302,6 @@ struct TakeReviewView: View {
             guard let take else { return }
             viewModel.partsEditRequest = nil
             playback.pause()
-            // Through Edit's own way in: Before you edit the first time, so the parts are put together, not this part edited alone.
             openEditor(on: take)
         }
         .onChange(of: viewModel.savesToPhotos) { _, _ in
@@ -651,7 +646,7 @@ struct TakeReviewView: View {
         }
     }
 
-    /// Edit: the take alone as always, Before you edit the first time a video in parts is put together, else the take holding its edit.
+    /// Every way into the editor: the take alone as always, Before you edit the first time a video in parts is put together, else its holder.
     private func openEditor(on take: Take) {
         switch viewModel.editEntry(for: take) {
         case .beforeYouEdit(let parts): partsSheet = viewModel.beforeYouEdit(parts)
@@ -865,7 +860,6 @@ struct TakeReviewView: View {
 
     // MARK: - Playback
 
-    /// Reloads the player when the take changes or is edited.
     /// What a tap exports (`export`).
     private enum ReviewExport {
         case save

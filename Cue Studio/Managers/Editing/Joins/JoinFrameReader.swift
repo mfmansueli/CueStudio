@@ -30,8 +30,8 @@ nonisolated enum JoinFrameReader {
         )
     }
 
-    /// `body` run on the frame showing at each of `times` (seconds of the recording, in order), in one pass over the file;
-    /// nil where the file has no frame for it. Each frame is let go once `body` has run, so a pass never holds the decoder's frames.
+    /// `body` run on the frame showing at each of `times` (seconds of the recording), in one pass over the file; nil where the file has
+    /// no frame for it. `body` sees each frame only while it runs (copy what is kept), so a pass never holds the decoder's frames.
     static func read<Value>(_ url: URL, at times: [TimeInterval], _ body: (CVPixelBuffer) -> Value?) async -> [Value?] {
         var values = [Value?](repeating: nil, count: times.count)
         guard let first = times.min(), let last = times.max() else { return values }
@@ -39,35 +39,33 @@ nonisolated enum JoinFrameReader {
         guard let track = try? await asset.loadTracks(withMediaType: .video).first, let reader = try? AVAssetReader(asset: asset) else {
             return values
         }
+        let rate = Double((try? await track.load(.nominalFrameRate)) ?? 30)
+        // A frame shows from its time until the next one's: the one shown at `time` is the first after `time` less a frame.
+        let frame = 1 / max(1, rate)
         let output = AVAssetReaderTrackOutput(track: track, outputSettings: [
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
             kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any](),
         ])
-        output.alwaysCopiesSampleData = false
         let start = max(0, first - 0.5)
         reader.timeRange = CMTimeRange(
             start: CMTime(seconds: start, preferredTimescale: 6000), duration: CMTime(seconds: last + 0.1 - start, preferredTimescale: 6000)
         )
-        guard reader.canAdd(output) else { return values }
-        reader.add(output)
-        guard reader.startReading() else { return values }
+        let provider = reader.outputProvider(for: output)
+        guard (try? reader.start()) != nil else { return values }
         defer { reader.cancelReading() }
         let order = times.indices.sorted { times[$0] < times[$1] }
         var next = 0
-        var shown: CVPixelBuffer?
-        while next < order.count, let sample = output.copyNextSampleBuffer() {
-            guard let image = sample.imageBuffer else { continue }
-            let time = sample.presentationTimeStamp.seconds
-            // Every time asked for before this frame shows the frame before it.
-            while next < order.count, time > times[order[next]] + 0.000_5 {
-                if let shown { values[order[next]] = body(shown) }
-                next += 1
+        while next < order.count, let ready = try? await provider.next() {
+            ready.withUnsafeSampleBuffer { sample in
+                guard let image = sample.imageBuffer else { return }
+                let time = sample.presentationTimeStamp.seconds
+                var value: Value??
+                while next < order.count, time > times[order[next]] - frame + 0.000_5 {
+                    if value == nil { value = .some(body(image)) }
+                    values[order[next]] = value ?? nil
+                    next += 1
+                }
             }
-            shown = image
-        }
-        while next < order.count {
-            if let shown { values[order[next]] = body(shown) }
-            next += 1
         }
         return values
     }
