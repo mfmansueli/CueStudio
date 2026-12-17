@@ -180,6 +180,8 @@ nonisolated enum VoiceConstraintChecker {
         let first = VoiceTextValidator.key(String(spoken.prefix(60)))
         for stored in voice.openings {
             let choice = VoiceChoiceCatalog.opening(stored)
+            // One the creator typed is their own sentence, not a style's name: a script that opens with it does what they asked.
+            guard case .known = choice else { continue }
             // "POV: …" is what the POV style looks like, not its name leaking.
             for label in [stored] + choice.labels where VoiceTextValidator.key(label) != "pov" {
                 let key = VoiceTextValidator.key(label)

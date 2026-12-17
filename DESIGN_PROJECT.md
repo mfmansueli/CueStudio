@@ -448,7 +448,8 @@ não mostra número. Teste: `-uiTestWriterStalls`.
   deles (mesma palavra ou mesmo começo de 5 letras), subtemas só quando a ideia os nomeia; ideia de menos de duas palavras leva todos. O prompt diz "Write
   about this idea and only this one" e termina em "Stay on the idea: …". (Antes um subtema do perfil virava o assunto do roteiro.)
 - **Depois do roteiro** (`VoiceConstraintChecker`, `VoiceCheckedWriting`): palavra proibida, "eu"/"nós" trocado (en/pt/es), bordão como primeira frase,
-  nome do estilo de abertura escrito, emoji, concordância de gênero escolhida (pt/es/fr/it), resultado atribuído ao criador que ninguém deu. Se
+  nome do estilo de abertura escrito (só um estilo da lista: uma abertura que o criador digitou é a frase dele, e o roteiro que abre com ela fez o
+  pedido), emoji, concordância de gênero escolhida (pt/es/fr/it), resultado atribuído ao criador que ninguém deu. Se
   quebrou, o roteiro é escrito **uma** vez mais dizendo a regra. **Qual fica** (`RevisionChoice`,
   `DraftAssessment`): o segundo só substitui o primeiro se o que quebra for **menos grave** (`VoiceViolation.Kind.severity`: palavra proibida e resultado
   inventado 3; eu/nós, concordância, emoji, nome do estilo 2; bordão cedo 1; o que é só contado 0) **e** não perdeu nada: a frase de abertura do brief, ≥ 80% da cobertura do ângulo (ou da
