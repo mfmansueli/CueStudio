@@ -58,6 +58,8 @@ struct RootView: View {
             }
             .task {
                 await services.store.start()
+                // Once the tier is read: Ultra AI's scripts left as Cue's server counts them (`AppServices.refreshPlan`).
+                await services.ultra.refreshAllowance()
             }
             .task {
                 await services.rules.refresh()
@@ -74,7 +76,7 @@ struct RootView: View {
                 guard phase == .active else { return }
                 services.reloadWhatCouldntBeRead()
                 if services.hasUnsavedWork { warnUnsavedWork() }
-                Task { await services.store.refreshEntitlements() }
+                Task { await services.refreshPlan() }
                 Task { await services.referral.refreshIfInviting() }
             }
             // A save that failed in front of the creator is said at once (one that failed in the background, locked, is tried

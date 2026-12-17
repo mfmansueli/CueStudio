@@ -4418,7 +4418,9 @@ uma delas na versão de hoje.
 **Roteiros grátis e Cue Pro** (decisões do dono, 29/10 e 30/10/2026): todo mundo tem **3 roteiros Ultra AI grátis**
 (`UsagePolicy.freeUltraScripts`; não há teste grátis do Pro); o Pro soma **30 por mês** (`proUltraScriptsPerMonth`); os grátis são gastos primeiro. Um roteiro só conta quando chega polido (falha ou Stop não
 contam). `UltraAllowance` (puro) e `UltraAllowanceService`: a contagem deste iPhone (UserDefaults, mês de calendário), que a reinstalação zera e qualquer
-um edita; enquanto o servidor **impõe** a dele (`enforce`, abaixo), o app mostra a do servidor (`UltraAllowanceService.server`). Onde aparece: o menu do chip de quem escreve ("Ultra AI ·
+um edita; enquanto o servidor **impõe** a dele (`enforce`, abaixo), o app mostra a do servidor (`UltraAllowanceService.server`), pedida ao abrir o Cue, a cada
+volta para a frente (depois de reler o plano: `AppServices.refreshPlan`) e antes e depois de cada roteiro, só com a permissão da Ultra AI: um segundo iPhone
+do mesmo Pro vê o mês que os dois dividem, não a conta dele. Onde aparece: o menu do chip de quem escreve ("Ultra AI ·
 2 of 3 free left"; Pro "Ultra AI · 28 left this month"), a folha de permissão sob o título ("Your first 3 scripts are free." / "2 of 3 free scripts
 left."), o cartão do plano no Profile (barra violeta "ULTRA AI · 2 OF 3 FREE LEFT", laranja quando acaba) e o laboratório (*Give the free scripts back*,
 *Use up the free scripts* para ver o Pro sem gastar chamadas, *Show the invitation again*; os roteiros do laboratório não contam aqui, e as chamadas de teste nunca voltam). **Sem nenhum restante:** escolher a Ultra AI

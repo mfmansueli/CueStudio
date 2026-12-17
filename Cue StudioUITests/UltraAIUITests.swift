@@ -376,6 +376,32 @@ final class UltraAIUITests: XCTestCase {
         XCTAssertEqual(field.value as? String, idea, "The idea left the field")
     }
 
+    /// The scripts left that Cue shows are Cue's server's from the moment Cue opens, and again each time it comes back to the front: not this
+    /// iPhone's own count until a script is written in this launch (owner, 17/12/2026: a second iPhone on the same Apple Account showed its own
+    /// count, blind to the scripts written on the other one).
+    func testTheScriptsLeftAreTheServersFromLaunchAndBackInFront() throws {
+        func enforced(left: Int) -> String {
+            #"{"metering":"enforce","paused":false,"membership":"free","freeLeft":\#(left),"monthLeft":0,"left":\#(left),"freeTotal":3,"monthTotal":0}"#
+        }
+        let server = try LocalUltraServer()
+        defer { server.stop() }
+        server.allowance = enforced(left: 1)
+        let port = try XCTUnwrap(server.start(), "The test's server didn't start")
+        let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestUltra", "-uiTestUltraAllowed", "-uiTestUltraServer", String(port)])
+        let profile = app.cueTabs["Profile"]
+        XCTAssertTrue(profile.exists(within: 15))
+        profile.tap()
+        XCTAssertTrue(text(app, containing: "1 OF 3 FREE LEFT").exists(within: 10), "The Profile showed this iPhone's count, not the server's")
+
+        server.allowance = enforced(left: 0)
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 15), "Cue never left the screen")
+        app.activate()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "Cue never came back")
+        XCTAssertTrue(text(app, containing: "0 OF 3 FREE LEFT").exists(within: 10), "Back in front, the count wasn't asked again")
+        XCTAssertEqual(server.calls, 0, "Asking the count wrote a script")
+    }
+
     // MARK: - Pictures for the contrast audit
 
     /// The pictures and hierarchies `tools/contrast/audit.py` measures (`TEST_RUNNER_CUE_FIDELITY_DIR=<folder>`): the dock's chip on Ultra AI,

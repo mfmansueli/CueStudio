@@ -312,6 +312,15 @@ struct AppServices {
         )
     }
 
+    /// Cue opened or came back to the front: the purchase read again, then what Ultra AI's scripts have left asked of Cue's server, so the count
+    /// on the chip and the Profile is the server's (the month of a Pro is shared by every iPhone on the same Apple Account) from the start, not
+    /// this iPhone's own until a script is written (owner, 17/12/2026). The tier comes first: the server counts Pro's month only with the proof.
+    /// Asks nothing before the creator allowed Ultra AI (`UltraScriptService.refreshAllowance`).
+    func refreshPlan() async {
+        await store.refreshEntitlements()
+        await ultra.refreshAllowance()
+    }
+
     /// Cue in front again: what couldn't be read at launch (Cue woke in the background while the iPhone was locked) is read
     /// now, so the creator sees their libraries, what they make is saved, and the free exports are counted from the real number.
     func reloadWhatCouldntBeRead() {
