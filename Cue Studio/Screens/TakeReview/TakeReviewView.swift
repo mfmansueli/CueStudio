@@ -418,7 +418,7 @@ struct TakeReviewView: View {
     private func toolbar(for take: Take) -> ReviewToolbar {
         ReviewToolbar(
             take: take,
-            placeLabel: placeLabel(for: take),
+            placeLabel: viewModel.placeLabel(for: take),
             onBack: { leave(.back) },
             onToggleBest: {
                 if !take.isBest {
@@ -487,11 +487,11 @@ struct TakeReviewView: View {
             Rectangle().fill(Color.white.opacity(0.1)).frame(height: 0.5).padding(.top, 14)
             ReviewInfoPanel(
                 take: take, stage: viewModel.stage, lengthFit: viewModel.lengthFit, scriptVersion: viewModel.scriptVersionLabel,
-                dotColor: themeColor(of: take)
+                dotColor: themeColor(of: take), parts: viewModel.partsState
             )
                 .padding(.top, 20)
             ReviewActionBar(
-                runningAction: viewModel.runningAction,
+                runningAction: viewModel.runningAction, parts: viewModel.partsState, onNextPart: onRecordAgain,
                 glowsShare: glowsShare,
                 justSaved: justSaved,
                 editTitle: viewModel.hasOpenEdit ? String(localized: "Continue") : String(localized: "Edit"),
@@ -545,13 +545,6 @@ struct TakeReviewView: View {
         let topic = services.library.scripts.first { $0.id == take.scriptID }?.topic
         guard let topic, let index = universeTopics.firstIndex(where: { $0.id == topic }) else { return Palette.World.warm }
         return OnboardingTopic.color(at: index)
-    }
-
-    /// "TAKE 2 OF 3", or "TAKE 1" for a video of one take.
-    private func placeLabel(for take: Take) -> String {
-        let siblings = viewModel.siblings
-        guard siblings.count > 1, let index = siblings.firstIndex(where: { $0.id == take.id }) else { return String(localized: "TAKE \(take.number)") }
-        return String(localized: "TAKE \(index + 1) OF \(siblings.count)")
     }
 
     // MARK: - Takes
