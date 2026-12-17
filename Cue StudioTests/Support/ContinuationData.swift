@@ -10,6 +10,8 @@ import Foundation
 enum ContinuationData {
     /// The video the takes belong to, unless a test says another.
     static let video = UUID()
+    /// The takes' recording times, a minute apart from 14/11/2023: before any take a test records now, as the takes of a library are.
+    static let recordedBefore = Date(timeIntervalSince1970: 1_700_000_000)
 
     /// About 90 seconds in Portuguese, in four parts that are easy to tell apart, each closing with nearly the same sentence: the script the
     /// owner tries the recorder with, on the iPhone too (`TakeContinuationDeviceTests`).
@@ -49,7 +51,7 @@ enum ContinuationData {
     static func take(
         _ number: Int, of script: Script, from start: String? = nil, until stop: String?, heard: Bool = true, video: UUID = video
     ) -> Take {
-        var take = TestData.take(scriptID: script.id, number: number, recordedAt: TestData.now.addingTimeInterval(Double(number) * 60))
+        var take = TestData.take(scriptID: script.id, number: number, recordedAt: recordedBefore.addingTimeInterval(Double(number) * 60))
         take.platform = script.platform
         take.scriptVersion = script.version
         take.scriptReference = script

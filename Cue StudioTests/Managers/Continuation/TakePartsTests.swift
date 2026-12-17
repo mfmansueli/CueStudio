@@ -271,7 +271,8 @@ struct TakePartsTests {
             "Uma mudança completa. Hoje falo sobre equipamento barato, microfone de lapela e tripé, coisas que qualquer pessoa encontra."
         )
         let old = try video(parts, in: rewritten)
-        #expect(numbers(old) == [1, 3, 4] && old.unplaced.map(\.number) == [2])
+        #expect(numbers(old) == [1, 3, 4])
+        #expect(old.unplaced.map(\.number) == [2])
         #expect(old.missing.map(\.opening) == ["Uma mudança completa."])
     }
 
