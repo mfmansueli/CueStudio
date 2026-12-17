@@ -30,14 +30,14 @@ extension PrompterViewModel {
                 putTextAtTheTop()
             }
             isRetake = true
-            retakenPart = take?.part
+            retakenVideo = take?.videoKey.video
         }
     }
 
     /// The text where the next take starts (`TakeParts.next`): opening the recorder, coming back from a review, entering Selfie for the first
     /// time. Studio and the first flight's practice record nothing, so they start at the top.
     func putTextWhereTheTakesStopped() {
-        guard mode == .selfie, !isPractice, let script, let row = recordingVideo, let newest = takes.newestTakeWithPart(in: row),
+        guard mode == .selfie, !isPractice, let script, let row = recordingVideo, let newest = takes.takes(in: row).first,
               case let video = takes.parts(of: newest, script: script), let next = video.next, let words = currentWords() else {
             putTextAtTheTop()
             return
@@ -46,7 +46,7 @@ extension PrompterViewModel {
         placedText = video.nextFillsAGap ? .missingPart : .continues
         textWasMoved = false
         isRetake = false
-        retakenPart = nil
+        retakenVideo = nil
     }
 
     /// The text at its top, for a script with nothing to go on from.
@@ -55,7 +55,7 @@ extension PrompterViewModel {
         placedText = nil
         textWasMoved = false
         isRetake = false
-        retakenPart = nil
+        retakenVideo = nil
     }
 
     /// A take came or went (a deleted one's Undo) or another network was chosen while the text waits where Cue put it: the next take may start
@@ -199,12 +199,11 @@ extension PrompterViewModel {
         takeIsAPart = TakeContinuation.isEnabled && word > ScriptSentences.imprecision
     }
 
-    /// The video the take joins. With a script: the one being retaken or edited, else the last one recorded of this script for this network,
-    /// else a new one. Without: a Retake's is the same part again, and any other take a video of its own.
+    /// The video the take joins. With a script: the one being retaken or edited, else the one this session records (`recordingVideo`).
+    /// Without, every take is a video of its own, part 1 (grouping them waits for 1.0.4).
     private var partBeingRecorded: TakePart {
-        if let retakenPart { return retakenPart }
-        guard let row = recordingVideo else { return TakePart(video: UUID(), number: 1) }
-        return takes.take(id: editedTakeID)?.part ?? takes.newestTakeWithPart(in: row)?.part ?? TakePart(video: UUID())
+        let video = retakenVideo ?? takes.take(id: editedTakeID)?.videoKey.video ?? recordingVideo?.video
+        return video.map { TakePart(video: $0) } ?? TakePart(video: UUID(), number: 1)
     }
 
     /// The take stopped, however it did: where it got to. Asked before anything moves the text or lets go of recognition.

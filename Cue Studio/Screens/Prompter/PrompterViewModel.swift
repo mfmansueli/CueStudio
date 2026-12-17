@@ -183,9 +183,9 @@ final class PrompterViewModel {
     var placedText: PlacedText?
     /// The creator moved the text since Cue last put it somewhere: their place stays, whatever happens to the takes.
     @ObservationIgnored var textWasMoved = false
-    /// The next take is a Retake, of a take of this video (`retakenPart`, nil for a take from before takes noted it).
+    /// The next take is a Retake, of a take of this video (`retakenVideo`; nil in Freestyle).
     @ObservationIgnored var isRetake = false
-    @ObservationIgnored var retakenPart: TakePart?
+    @ObservationIgnored var retakenVideo: UUID?
     @ObservationIgnored var takeReading: TakeReading?
     @ObservationIgnored var takePart: TakePart?
     /// The take being recorded started inside the script: it is a part of the video, with no length of its own to reach.
