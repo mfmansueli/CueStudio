@@ -38,6 +38,7 @@ extension ClipsViewModel {
             var removed = suggestion
             removed.status = .removed
             removed.removedSpan = cut
+            removed.cutWhenOpened = true
             return removed
         }
         commit(timeline, suggestions: decided)

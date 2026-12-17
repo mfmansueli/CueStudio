@@ -64,9 +64,10 @@ nonisolated enum ExportFingerprint {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         encoder.dateEncodingStrategy = .secondsSince1970
-        // Which takes of a video in parts the editor offered isn't in the file.
+        // Which takes of a video in parts the editor offered, and which cuts it made by itself, aren't in the file.
         var edit = edit
         edit.partsSeen = nil
+        for index in edit.suggestions.indices { edit.suggestions[index].cutWhenOpened = nil }
         guard let data = try? encoder.encode(edit), let object = try? JSONSerialization.jsonObject(with: data),
               let text = try? JSONSerialization.data(withJSONObject: inOrder(object, key: nil), options: [.sortedKeys])
         else { return nil }

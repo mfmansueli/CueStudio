@@ -238,6 +238,7 @@ final class EditDocument {
             var restored = suggestion
             restored.status = decisions[suggestion.id]?.status ?? .pending
             restored.removedSpan = decisions[suggestion.id]?.removedSpan
+            restored.cutWhenOpened = decisions[suggestion.id]?.cutWhenOpened
             restored.attempt?.kept = decisions[suggestion.id]?.attempt?.kept
             return restored
         }

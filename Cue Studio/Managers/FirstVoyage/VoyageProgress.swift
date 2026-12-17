@@ -51,10 +51,11 @@ nonisolated struct VoyageProgress: Equatable, Sendable {
         Dictionary(grouping: takes, by: \.videoKey).values.contains { TakeParts(video: $0, script: nil)?.isInParts == true }
     }
 
-    /// Captions turned on, or a pause or word cut by Clean Up. Captions only cached by an export (shown off) don't count.
+    /// Captions turned on, or a pause or word cut by Clean Up. Captions only cached by an export (shown off) don't count, nor the
+    /// pauses Before you edit cut by itself as the parts were put together: only a cut the creator made.
     static func isPolished(_ edit: TakeEdit?) -> Bool {
         guard let edit else { return false }
-        return (edit.showsCaptions && !edit.captions.isEmpty) || edit.suggestions.contains { $0.status == .removed }
+        return (edit.showsCaptions && !edit.captions.isEmpty) || edit.suggestions.contains { $0.status == .removed && $0.cutWhenOpened != true }
     }
 
     /// The first video is shared.

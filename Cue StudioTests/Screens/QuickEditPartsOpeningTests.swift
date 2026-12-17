@@ -140,6 +140,8 @@ struct QuickEditPartsOpeningTests {
         #expect(scenario.toast.message == "6 long pauses cut")
         #expect(viewModel.edit.timeline.segments.count > 3)
         #expect(viewModel.edit.cutZoom == nil, "no Punch in")
+        #expect(viewModel.edit.suggestions.filter { $0.status == .removed }.allSatisfy { $0.cutWhenOpened == true })
+        #expect(!VoyageProgress.isPolished(viewModel.edit), "cut by Cue, not by the creator: no Polish")
         #expect(viewModel.document.history.past.count == 1)
         viewModel.undo()
         #expect(scenario.order == scenario.parts.map(\.id))

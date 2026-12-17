@@ -38,6 +38,9 @@ nonisolated struct CleanUpSuggestion: Codable, Hashable, Identifiable, Sendable 
     /// The silence such a pause was heard as, when its cut keeps more than the usual breath on each side (an edge heard against a
     /// background could be the end of a word): "Pauses longer than" and its card go by this length. Nil: `span` and the breath.
     var silence: TimeSpan?
+    /// Cut by Before you edit's Cut long pauses as the parts were put together, not by the creator: the first voyage's Polish
+    /// doesn't count it (`VoyageProgress.isPolished`). Cleared when the creator decides it again. Not part of the export's recipe.
+    var cutWhenOpened: Bool?
 
     /// A try at a script line said more than once: which group of tries it is in, its place among them and the line.
     struct Attempt: Codable, Hashable, Sendable {
@@ -113,7 +116,7 @@ nonisolated struct CleanUpSuggestion: Codable, Hashable, Identifiable, Sendable 
     // MARK: - Coding
 
     private enum CodingKeys: String, CodingKey {
-        case id, kind, span, text, confidence, status, sourceID, removedSpan, attempt, hearing, silence
+        case id, kind, span, text, confidence, status, sourceID, removedSpan, attempt, hearing, silence, cutWhenOpened
         /// Before statuses: kept or not.
         case isKept
     }
@@ -130,6 +133,7 @@ nonisolated struct CleanUpSuggestion: Codable, Hashable, Identifiable, Sendable 
         attempt = try? container.decodeIfPresent(Attempt.self, forKey: .attempt)
         hearing = try? container.decodeIfPresent(PauseHearing.self, forKey: .hearing)
         silence = try? container.decodeIfPresent(TimeSpan.self, forKey: .silence)
+        cutWhenOpened = try? container.decodeIfPresent(Bool.self, forKey: .cutWhenOpened)
         if let status = try container.decodeIfPresent(CleanUpStatus.self, forKey: .status) {
             self.status = status
         } else {
@@ -150,5 +154,6 @@ nonisolated struct CleanUpSuggestion: Codable, Hashable, Identifiable, Sendable 
         try container.encodeIfPresent(attempt, forKey: .attempt)
         try container.encodeIfPresent(hearing, forKey: .hearing)
         try container.encodeIfPresent(silence, forKey: .silence)
+        try container.encodeIfPresent(cutWhenOpened, forKey: .cutWhenOpened)
     }
 }
