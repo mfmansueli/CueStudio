@@ -170,11 +170,13 @@ struct MorphCutDeviceTests {
         return list
     }
 
-    @Test func morphAcrossRealJoins() async throws {
+    @Test(arguments: ["within", "between"])
+    func morphAcrossRealJoins(kind: String) async throws {
         KeepScreenAwake.enable()
-        let folder = try JoinLabMedia.folder("morph")
+        let folder = try JoinLabMedia.folder("morph-\(kind)")
         let takes = try JoinLabMedia.linkedTakes()
         defer { JoinLabMedia.remove(takes) }
+        let began = ContinuousClock.now
         var orientations: [CGImagePropertyOrientation] = []
         var sounds: [Sound] = []
         for take in takes {
@@ -182,19 +184,28 @@ struct MorphCutDeviceTests {
             sounds.append(try await sound(take))
         }
         var lines: [String] = []
-        var within: [[CIImage]] = [], between: [[CIImage]] = []
-        var clips = (within: 0, between: 0)
-        for join in joins(sounds) {
+        var sheet: [[CIImage]] = []
+        log("\(kind) · takes read in \(Int((ContinuousClock.now - began) / .seconds(1))) s", into: &lines)
+        for join in joins(sounds) where (join.take == join.other) == (kind == "within") {
+            // Each test has 5 minutes: what's left waits for another run.
+            if ContinuousClock.now - began > .seconds(230) {
+                log("stopped for time", into: &lines)
+                break
+            }
+            let stage = ContinuousClock.now
             let a = try await frame(takes[join.take], at: join.end, orientation: orientations[join.take])
             let b = try await frame(takes[join.other], at: join.start, orientation: orientations[join.other])
             guard let faceA = frames.face(in: a), let faceB = frames.face(in: b) else {
                 log("\(join.name) · no face", into: &lines)
                 continue
             }
+            let read = (ContinuousClock.now - stage) / .milliseconds(1)
             let renderer = try MorphCutRenderer(width: CVPixelBufferGetWidth(a), height: CVPixelBufferGetHeight(a))
             let region = JoinLabFrames.square(around: faceA.box.union(faceB.box), margin: 0.2)
             let union = faceA.box.union(faceB.box)
+            let flowStarted = ContinuousClock.now
             let flow = try await renderer.flow(from: a, to: b, face: CGRect(x: union.minX, y: 1 - union.maxY, width: union.width, height: union.height))
+            let flowTime = (ContinuousClock.now - flowStarted) / .milliseconds(1)
             let shift = faceA.shift(to: faceB)
             let planeA = frames.facePlane(a, region: region), planeB = frames.facePlane(b, region: region)
             var parts = [
@@ -204,8 +215,8 @@ struct MorphCutDeviceTests {
                     shift.move, shift.scale, faceA.turn(to: faceB), faceA.mouth, faceB.mouth, flow.faceMotion, flow.backgroundMotion,
                     flow.faceInconsistency * 100, flow.inconsistency * 100, planeA.ssim(planeB)
                 ),
+                String(format: "read %.0f ms flow %.0f ms", read, flowTime),
             ]
-            var made: [MorphCutRenderer.Method: [CVPixelBuffer]] = [:]
             for (method, count) in [(MorphCutRenderer.Method.frameRateConversion, 6), (.lowLatency, 7)] {
                 let started = ContinuousClock.now
                 guard let sequence = try? await renderer.frames(between: a, and: b, count: count, method: method) else {
@@ -213,7 +224,6 @@ struct MorphCutDeviceTests {
                     continue
                 }
                 let milliseconds = (ContinuousClock.now - started) / .milliseconds(1)
-                made[method] = sequence
                 let planes = [planeA] + sequence.map { frames.facePlane($0, region: region) } + [planeB]
                 let steps = zip(planes, planes.dropFirst()).map { 1 - $0.ssim($1) }
                 let middle = planes[planes.count / 2]
@@ -223,30 +233,41 @@ struct MorphCutDeviceTests {
                     format: "%@ %d frames %.0f ms · largest step %.3f (hard cut %.3f) · middle sharpness %.2f · middle like a dissolve %.3f",
                     method.rawValue, count, milliseconds, steps.max() ?? 0, 1 - planeA.ssim(planeB), sharp, ghost
                 ))
+                if sheet.count < 24 { sheet.append(([a] + sequence + [b]).map { frames.crop($0, region: region, size: 120) }) }
             }
             log(parts.joined(separator: " · "), into: &lines)
-            let isWithin = join.take == join.other
-            for method in [MorphCutRenderer.Method.frameRateConversion, .lowLatency] {
-                guard let sequence = made[method] else { continue }
-                let row = [a] + sequence + [b]
-                if isWithin ? within.count < 26 : between.count < 12 {
-                    let images = row.map { frames.crop($0, region: region, size: 120) }
-                    if isWithin { within.append(images) } else { between.append(images) }
-                }
-            }
-            // Clips: before (today's cut) and after (the frames made, the room's tone under them).
-            if let sequence = made[.frameRateConversion], isWithin ? clips.within < 3 : clips.between < 2 {
-                let number = isWithin ? clips.within + 1 : clips.between + 1
-                let prefix = (isWithin ? "within-" : "between-") + "\(number)"
-                try await writeClips(
-                    prefix, join: join, takes: takes, orientations: orientations, sounds: sounds, made: sequence, folder: folder
-                )
-                if isWithin { clips.within += 1 } else { clips.between += 1 }
-            }
         }
-        try frames.writeSheet(within, tile: 120, to: folder.appending(path: "within-takes-sheet.jpg"))
-        try frames.writeSheet(between, tile: 120, to: folder.appending(path: "between-takes-sheet.jpg"))
-        try lines.joined(separator: "\n").write(to: folder.appending(path: "morph.txt"), atomically: true, encoding: .utf8)
+        try frames.writeSheet(sheet, tile: 120, to: folder.appending(path: "\(kind)-sheet.jpg"))
+        try lines.joined(separator: "\n").write(to: folder.appending(path: "\(kind).txt"), atomically: true, encoding: .utf8)
+    }
+
+    /// Before (today's cut) and after (the frames made, the room's tone under them) for the first joins of each kind.
+    @Test func morphClips() async throws {
+        KeepScreenAwake.enable()
+        let folder = try JoinLabMedia.folder("morph-clips")
+        let takes = try JoinLabMedia.linkedTakes()
+        defer { JoinLabMedia.remove(takes) }
+        var orientations: [CGImagePropertyOrientation] = []
+        var sounds: [Sound] = []
+        for take in takes {
+            orientations.append(try await JoinLabMedia.orientation(of: take))
+            sounds.append(try await sound(take))
+        }
+        let list = joins(sounds)
+        // The two within-take joins the morph handled best and one between takes, picked by the gate's measure later; here the first ones.
+        let within = list.filter { $0.take == $0.other }.prefix(3), between = list.filter { $0.take != $0.other }.prefix(2)
+        var lines: [String] = []
+        for (number, join) in (Array(within) + Array(between)).enumerated() {
+            let started = ContinuousClock.now
+            let a = try await frame(takes[join.take], at: join.end, orientation: orientations[join.take])
+            let b = try await frame(takes[join.other], at: join.start, orientation: orientations[join.other])
+            let renderer = try MorphCutRenderer(width: CVPixelBufferGetWidth(a), height: CVPixelBufferGetHeight(a))
+            let made = try await renderer.frames(between: a, and: b, count: 6, method: .frameRateConversion)
+            let prefix = (join.take == join.other ? "within-" : "between-") + "\(number + 1)"
+            try await writeClips(prefix, join: join, takes: takes, orientations: orientations, sounds: sounds, made: made, folder: folder)
+            log("\(prefix): \(join.name) · \(Int((ContinuousClock.now - started) / .seconds(1))) s", into: &lines)
+        }
+        try lines.joined(separator: "\n").write(to: folder.appending(path: "clips.txt"), atomically: true, encoding: .utf8)
     }
 
     private func writeClips(

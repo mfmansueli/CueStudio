@@ -155,27 +155,44 @@ nonisolated final class MorphCutRenderer {
         return frame
     }
 
+    /// Every 4th pixel each way: a summary, read straight from the buffers (copying 2 million values first is seconds unoptimized).
     private static func summary(forward: CVPixelBuffer, backward: CVPixelBuffer, face: CGRect) -> FlowSummary {
-        let forwardField = field(forward), backwardField = field(backward)
+        CVPixelBufferLockBaseAddress(forward, .readOnly)
+        CVPixelBufferLockBaseAddress(backward, .readOnly)
+        defer {
+            CVPixelBufferUnlockBaseAddress(forward, .readOnly)
+            CVPixelBufferUnlockBaseAddress(backward, .readOnly)
+        }
         let width = CVPixelBufferGetWidth(forward), height = CVPixelBufferGetHeight(forward)
-        guard forwardField.count == width * height * 2, backwardField.count == forwardField.count else {
+        guard let forwardBase = CVPixelBufferGetBaseAddress(forward), let backwardBase = CVPixelBufferGetBaseAddress(backward),
+              CVPixelBufferGetWidth(backward) == width, CVPixelBufferGetHeight(backward) == height else {
             return FlowSummary(faceMotion: -1, backgroundMotion: -1, faceInconsistency: -1, inconsistency: -1)
+        }
+        let half = CVPixelBufferGetPixelFormatType(forward) == kCVPixelFormatType_TwoComponent16Half
+        let forwardRow = CVPixelBufferGetBytesPerRow(forward), backwardRow = CVPixelBufferGetBytesPerRow(backward)
+        func vector(_ base: UnsafeMutableRawPointer, row: Int, x: Int, y: Int) -> (Double, Double) {
+            let pointer = base.advanced(by: y * row)
+            if half {
+                let values = pointer.assumingMemoryBound(to: Float16.self)
+                return (Double(values[x * 2]), Double(values[x * 2 + 1]))
+            }
+            let values = pointer.assumingMemoryBound(to: Float.self)
+            return (Double(values[x * 2]), Double(values[x * 2 + 1]))
         }
         let box = CGRect(x: face.minX * Double(width), y: face.minY * Double(height), width: face.width * Double(width), height: face.height * Double(height))
         var faceMotion = 0.0, backgroundMotion = 0.0, faceCount = 0.0, backgroundCount = 0.0
         var faceBad = 0.0, bad = 0.0, total = 0.0
-        for y in stride(from: 0, to: height, by: 2) {
-            for x in stride(from: 0, to: width, by: 2) {
-                let index = (y * width + x) * 2
-                let dx = Double(forwardField[index]), dy = Double(forwardField[index + 1])
-                let motion = hypot(dx, dy)
+        for y in stride(from: 0, to: height, by: 4) {
+            for x in stride(from: 0, to: width, by: 4) {
+                let (dx, dy) = vector(forwardBase, row: forwardRow, x: x, y: y)
+                let motion = (dx * dx + dy * dy).squareRoot()
                 let inside = box.contains(CGPoint(x: Double(x), y: Double(y)))
                 if inside { faceMotion += motion; faceCount += 1 } else { backgroundMotion += motion; backgroundCount += 1 }
                 let tx = Int((Double(x) + dx).rounded()), ty = Int((Double(y) + dy).rounded())
                 var disagrees = true
                 if tx >= 0, ty >= 0, tx < width, ty < height {
-                    let back = (ty * width + tx) * 2
-                    disagrees = hypot(dx + Double(backwardField[back]), dy + Double(backwardField[back + 1])) > 1
+                    let (bx, by) = vector(backwardBase, row: backwardRow, x: tx, y: ty)
+                    disagrees = ((dx + bx) * (dx + bx) + (dy + by) * (dy + by)).squareRoot() > 1
                 }
                 if disagrees { bad += 1; if inside { faceBad += 1 } }
                 total += 1
@@ -185,27 +202,6 @@ nonisolated final class MorphCutRenderer {
             faceMotion: faceMotion / max(1, faceCount), backgroundMotion: backgroundMotion / max(1, backgroundCount),
             faceInconsistency: faceBad / max(1, faceCount), inconsistency: bad / max(1, total)
         )
-    }
-
-    /// A two-channel flow buffer (half or full float) as x, y pairs.
-    private static func field(_ buffer: CVPixelBuffer) -> [Float] {
-        CVPixelBufferLockBaseAddress(buffer, .readOnly)
-        defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
-        guard let base = CVPixelBufferGetBaseAddress(buffer) else { return [] }
-        let width = CVPixelBufferGetWidth(buffer), height = CVPixelBufferGetHeight(buffer), stride = CVPixelBufferGetBytesPerRow(buffer)
-        let format = CVPixelBufferGetPixelFormatType(buffer)
-        var values = [Float](repeating: 0, count: width * height * 2)
-        for y in 0..<height {
-            let row = base.advanced(by: y * stride)
-            for x in 0..<(width * 2) {
-                if format == kCVPixelFormatType_TwoComponent16Half {
-                    values[y * width * 2 + x] = Float(row.assumingMemoryBound(to: Float16.self)[x])
-                } else {
-                    values[y * width * 2 + x] = row.assumingMemoryBound(to: Float.self)[x]
-                }
-            }
-        }
-        return values
     }
 }
 #endif
