@@ -50,6 +50,38 @@ struct TakeVideoPartsTests {
         #expect(try self.video(together).stage == .shared)
     }
 
+    /// VoiceOver reads the step the tag shows, "Put together", never "In edit" for parts nobody opened in the editor yet.
+    @Test func apartReadsPutTogether() throws {
+        let video = try video(parts)
+        #expect(video.stageSentence == String(localized: "Put together"))
+        var together = parts
+        together[1].isEdited = true
+        #expect(try self.video(together).stageSentence == TakeStage.ready.sentence)
+    }
+
+    /// The list row's badge is the video's length (all its parts), never the part it is shown through, and it has no star.
+    @Test func listRowShowsWholeLengthForParts() throws {
+        var starred = parts
+        starred[0].isBest = true
+        let video = try video(starred)
+        #expect(video.duration == 90 && video.best?.duration == 30)
+        #expect(!video.offersBest, "a video in parts has no best take of its own")
+    }
+
+    /// Put together, the menu has no Mark as best and keeps Record what's left while words are still to record.
+    @Test func partsTogetherMenuHasNoMarkBest() throws {
+        var together = parts
+        together[1].isEdited = true
+        let video = try video(together)
+        #expect(!video.isApart && video.isInParts)
+        #expect(!video.offersBest)
+        #expect(video.offersRecordWhatsLeft, "the end of the script is still to record")
+        let whole = try self.video(parts + [ContinuationData.take(4, of: script, from: "Última parte", until: nil)])
+        #expect(!whole.offersRecordWhatsLeft)
+        let single = try self.video([ContinuationData.take(1, of: script, until: nil)])
+        #expect(single.offersBest && !single.offersRecordWhatsLeft)
+    }
+
     @Test func theWholeScriptHasNothingToRecord() throws {
         let video = try video(parts + [ContinuationData.take(4, of: script, from: "Última parte", until: nil)])
         #expect(video.takesLabel == "4 parts · 2:00" && !video.segments.contains(where: \.isMissing))

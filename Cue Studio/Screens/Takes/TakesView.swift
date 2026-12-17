@@ -327,7 +327,7 @@ struct TakesView: View {
     private func actions(for video: TakeVideo) -> some View {
         if video.isApart {
             Button { viewModel.open(video) } label: { Label("Edit video", systemImage: "film.stack") }
-            if video.partsToRecord > 0 {
+            if video.offersRecordWhatsLeft {
                 Button { viewModel.recordWhatsLeft(video) } label: { Label("Record what's left", systemImage: "record.circle") }
             }
             Button { reminding = video } label: { Label("Remind me…", systemImage: "bell") }
@@ -345,12 +345,18 @@ struct TakesView: View {
         if video.best?.isImported != true {
             Button { viewModel.retake(video) } label: { Label("Retake", systemImage: "arrow.counterclockwise") }
         }
+        // Parts put together keep asking for what is still to record, and have no best take of their own.
+        if video.offersRecordWhatsLeft {
+            Button { viewModel.recordWhatsLeft(video) } label: { Label("Record what's left", systemImage: "record.circle") }
+        }
         Button { reminding = video } label: { Label("Remind me…", systemImage: "bell") }
-        Button { viewModel.markBest(video) } label: {
-            if video.best?.isBest == true {
-                Label("Best take", systemImage: "star.fill")
-            } else {
-                Label("Mark as best", systemImage: "star")
+        if video.offersBest {
+            Button { viewModel.markBest(video) } label: {
+                if video.best?.isBest == true {
+                    Label("Best take", systemImage: "star.fill")
+                } else {
+                    Label("Mark as best", systemImage: "star")
+                }
             }
         }
         Button(role: .destructive) { viewModel.delete(video) } label: { Label("Delete", systemImage: "trash") }

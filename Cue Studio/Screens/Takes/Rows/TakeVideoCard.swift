@@ -130,7 +130,7 @@ struct TakeVideoCard: View {
     }
 
     private var accessibilityText: String {
-        var parts = [video.title, video.stage.sentence, hudText, video.takesLabel ?? video.contentsLabel]
+        var parts = [video.title, video.stageSentence, hudText, video.takesLabel ?? video.contentsLabel]
         if showsFirstStar { parts.append(String(localized: "First star")) }
         return parts.joined(separator: ", ")
     }

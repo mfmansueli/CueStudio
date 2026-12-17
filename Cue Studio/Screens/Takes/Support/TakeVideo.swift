@@ -49,6 +49,18 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
         return best?.duration
     }
 
+    /// What VoiceOver says of its stage: parts not put together "Put together" (no edit was opened yet, so never "In edit"), else the
+    /// stage's sentence.
+    var stageSentence: String {
+        isApart ? String(localized: "Put together") : stage.sentence
+    }
+
+    /// A video in parts has no best take of its own (each part has its take): no "Mark as best" in its menu, and no star on its list row.
+    var offersBest: Bool { !isInParts }
+
+    /// "Record what's left" in its menu, put together or not, while words of its script are still to record.
+    var offersRecordWhatsLeft: Bool { isInParts && partsToRecord > 0 }
+
     /// The take marked best, if any.
     var starred: Take? { takes.first(where: \.isBest) }
 
