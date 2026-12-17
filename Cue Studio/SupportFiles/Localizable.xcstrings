@@ -8877,13 +8877,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld लंबा ठहराव काटा"
+                  "value" : "%lld लंबा ठहराव काटा गया"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld लंबे ठहराव काटे"
+                  "value" : "%lld लंबे ठहराव काटे गए"
                 }
               }
             }
@@ -9719,7 +9719,7 @@
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld جزء · %@ · بترتيب النص"
+                  "value" : "%lld جزءان · %@ · بترتيب النص"
                 }
               },
               "zero" : {
@@ -10028,7 +10028,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld bölüm · %@ · metnin sırasıyla"
+            "value" : "%lld bölüm · %@ · senaryo sırasıyla"
           }
         },
         "vi" : {
@@ -10060,37 +10060,37 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تعذّر العثور على %lld أجزاء. الأجزاء الأخرى موجودة."
+                  "value" : "تعذّر العثور على %lld أجزاء. أُضيفت الأجزاء الأخرى."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تعذّر العثور على %lld جزءًا. الأجزاء الأخرى موجودة."
+                  "value" : "تعذّر العثور على %lld جزءًا. أُضيفت الأجزاء الأخرى."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تعذّر العثور على %lld جزء. الأجزاء الأخرى موجودة."
+                  "value" : "تعذّر العثور على %lld جزء. أُضيفت الأجزاء الأخرى."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تعذّر العثور على %lld جزء. الأجزاء الأخرى موجودة."
+                  "value" : "تعذّر العثور على %lld جزء. أُضيفت الأجزاء الأخرى."
                 }
               },
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تعذّر العثور على %lld جزء. الأجزاء الأخرى موجودة."
+                  "value" : "تعذّر العثور على %lld جزأين. أُضيفت الأجزاء الأخرى."
                 }
               },
               "zero" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تعذّر العثور على %lld جزء. الأجزاء الأخرى موجودة."
+                  "value" : "تعذّر العثور على %lld جزء. أُضيفت الأجزاء الأخرى."
                 }
               }
             }
@@ -10120,13 +10120,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Teil wurde nicht gefunden. Die anderen sind drin."
+                  "value" : "%lld Teil wurde nicht gefunden. Die anderen sind dabei."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Teile wurden nicht gefunden. Die anderen sind drin."
+                  "value" : "%lld Teile wurden nicht gefunden. Die anderen sind dabei."
                 }
               }
             }
@@ -10174,13 +10174,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "No se encontró %lld parte. Las demás están dentro."
+                  "value" : "No se encontró %lld parte. Las demás ya están incluidas."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "No se encontraron %lld partes. Las demás están dentro."
+                  "value" : "No se encontraron %lld partes. Las demás ya están incluidas."
                 }
               }
             }
@@ -10192,13 +10192,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "No se encontró %lld parte. Las demás están dentro."
+                  "value" : "No se encontró %lld parte. Las demás ya están incluidas."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "No se encontraron %lld partes. Las demás están dentro."
+                  "value" : "No se encontraron %lld partes. Las demás ya están incluidas."
                 }
               }
             }
@@ -10336,13 +10336,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld parte não foi encontrada. As outras estão lá."
+                  "value" : "%lld parte não foi encontrada. As outras já estão no vídeo."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld partes não foram encontradas. As outras estão lá."
+                  "value" : "%lld partes não foram encontradas. As outras já estão no vídeo."
                 }
               }
             }
@@ -10354,13 +10354,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Não foi possível encontrar %lld parte. As outras estão lá."
+                  "value" : "Não foi possível encontrar %lld parte. As outras já estão no vídeo."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Não foi possível encontrar %lld partes. As outras estão lá."
+                  "value" : "Não foi possível encontrar %lld partes. As outras já estão no vídeo."
                 }
               }
             }
@@ -10399,19 +10399,19 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không tìm thấy %lld phần. Các phần khác đã vào."
+            "value" : "Không tìm thấy %lld phần. Các phần khác đã được thêm vào."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "找不到 %lld 个部分。其他部分都已放入。"
+            "value" : "找不到 %lld 个部分。其他部分都已加入。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "找不到 %lld 個部分。其他部分都已放入。"
+            "value" : "找不到 %lld 個部分。其他部分都已加入。"
           }
         }
       }
@@ -34071,13 +34071,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrer"
+            "value" : "Filmer"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrer"
+            "value" : "Filmer"
           }
         },
         "hi" : {
@@ -34149,7 +34149,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaydet"
+            "value" : "Kayıt"
           }
         },
         "vi" : {
@@ -34167,7 +34167,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "錄製"
+            "value" : "錄影"
           }
         }
       }
@@ -50934,13 +50934,13 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kunne ikke rydde op denne gang. Din video er som optaget."
+            "value" : "Kunne ikke rydde op denne gang. Din video er, som du optog den."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aufräumen hat diesmal nicht geklappt. Dein Video ist wie aufgenommen."
+            "value" : "Aufräumen hat diesmal nicht geklappt. Dein Video bleibt, wie du es aufgenommen hast."
           }
         },
         "es" : {
@@ -50958,13 +50958,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le nettoyage n’a pas pu se faire cette fois. Ta vidéo est telle qu’enregistrée."
+            "value" : "Impossible de nettoyer cette fois. Votre vidéo reste telle que vous l’avez filmée."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le nettoyage n’a pas pu se faire cette fois. Ta vidéo est telle qu’enregistrée."
+            "value" : "Impossible de nettoyer cette fois. Votre vidéo reste telle que vous l’avez filmée."
           }
         },
         "hi" : {
@@ -50982,7 +50982,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questa volta non è stato possibile ripulire. Il tuo video è com’è stato registrato."
+            "value" : "Stavolta non è stato possibile ripulirlo. Il tuo video resta come l’hai registrato."
           }
         },
         "ja" : {
@@ -51000,13 +51000,13 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kunne ikke rydde opp denne gangen. Videoen din er som tatt opp."
+            "value" : "Kunne ikke rydde opp denne gangen. Videoen din er slik du tok den opp."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opschonen lukte deze keer niet. Je video is zoals opgenomen."
+            "value" : "Opschonen lukte deze keer niet. Je video blijft zoals je hem hebt opgenomen."
           }
         },
         "pt" : {
@@ -51030,7 +51030,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ครั้งนี้เก็บกวาดไม่ได้ วิดีโอของคุณยังเหมือนตอนอัด"
+            "value" : "ครั้งนี้ตัดส่วนเกินไม่ได้ วิดีโอของคุณยังเหมือนตอนที่อัดไว้"
           }
         },
         "tr" : {
@@ -51048,13 +51048,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这次未能清理。你的视频保持录制时的样子。"
+            "value" : "这次没能清理。你的视频还是录制时的样子。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這次未能清理。你的影片保持錄製時的樣子。"
+            "value" : "這次沒能清理。你的影片還是錄製時的樣子。"
           }
         }
       }
@@ -58636,7 +58636,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نقصّ الوقفات الطويلة…"
+            "value" : "جارٍ قصّ الوقفات الطويلة…"
           }
         },
         "da" : {
@@ -58666,19 +58666,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coupe des pauses longues…"
+            "value" : "Coupure des pauses longues…"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coupe des pauses longues…"
+            "value" : "Coupure des pauses longues…"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "लंबे ठहराव काट रहे हैं…"
+            "value" : "लंबे ठहराव काटे जा रहे हैं…"
           }
         },
         "id" : {
@@ -58714,7 +58714,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lange pauzes knippen…"
+            "value" : "Lange pauzes worden geknipt…"
           }
         },
         "pt" : {
@@ -95531,13 +95531,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dans ta vidéo"
+            "value" : "Dans votre vidéo"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dans ta vidéo"
+            "value" : "Dans votre vidéo"
           }
         },
         "hi" : {
@@ -95561,7 +95561,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "動画に入る"
+            "value" : "動画に使用"
           }
         },
         "ko" : {
@@ -101305,19 +101305,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lässt eine natürliche Atempause"
+            "value" : "Eine natürliche Atempause bleibt"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deja una respiración natural"
+            "value" : "Deja una pausa natural para respirar"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deja una respiración natural"
+            "value" : "Deja una pausa natural para respirar"
           }
         },
         "fr" : {
@@ -101335,7 +101335,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "एक नैचुरल साँस छोड़ता है"
+            "value" : "साँस लेने का स्वाभाविक ठहराव रहने देता है"
           }
         },
         "id" : {
@@ -101371,7 +101371,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laat een natuurlijke adempauze"
+            "value" : "Laat een natuurlijke adempauze staan"
           }
         },
         "pt" : {
@@ -101383,7 +101383,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deixa uma respiração natural"
+            "value" : "Mantém uma pausa natural para respirar"
           }
         },
         "sv" : {
@@ -123970,13 +123970,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas dans ta vidéo"
+            "value" : "Pas dans votre vidéo"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas dans ta vidéo"
+            "value" : "Pas dans votre vidéo"
           }
         },
         "hi" : {
@@ -124000,7 +124000,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "動画に入れない"
+            "value" : "動画に不使用"
           }
         },
         "ko" : {
@@ -124107,13 +124107,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas enregistrée"
+            "value" : "Pas encore filmée"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas enregistrée"
+            "value" : "Pas encore filmée"
           }
         },
         "hi" : {
@@ -124185,7 +124185,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaydedilmedi"
+            "value" : "Çekilmedi"
           }
         },
         "vi" : {
@@ -131029,25 +131029,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aquí no se pueden encontrar bien las pausas"
+            "value" : "Aquí no se pueden detectar bien las pausas"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aquí no se pueden encontrar bien las pausas"
+            "value" : "Aquí no se pueden detectar bien las pausas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les pauses ne peuvent pas être trouvées de façon fiable ici"
+            "value" : "Impossible de bien repérer les pauses ici"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les pauses ne peuvent pas être trouvées de façon fiable ici"
+            "value" : "Impossible de bien repérer les pauses ici"
           }
         },
         "hi" : {
@@ -131071,7 +131071,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ここでは無音を正確に見つけられません"
+            "value" : "ここでは間を正確に見つけられません"
           }
         },
         "ko" : {
@@ -131113,7 +131113,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "หาช่วงหยุดได้ไม่แม่นในที่นี้"
+            "value" : "หาช่วงหยุดได้ไม่แม่นยำในคลิปนี้"
           }
         },
         "tr" : {
@@ -131131,13 +131131,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这里无法可靠地找到停顿"
+            "value" : "这里找不准停顿"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這裡無法可靠地找到停頓"
+            "value" : "這裡的停頓找不準"
           }
         }
       }
@@ -142417,37 +142417,37 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "نرتّب أجزاءك الـ%lld بترتيب النص"
+                  "value" : "جارٍ ترتيب أجزائك الـ%lld كما في النص"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "نرتّب أجزاءك الـ%lld بترتيب النص"
+                  "value" : "جارٍ ترتيب أجزائك الـ%lld كما في النص"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "نرتّب جزءك %lld بترتيب النص"
+                  "value" : "جارٍ ترتيب جزئك (%lld) كما في النص"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "نرتّب أجزاءك الـ%lld بترتيب النص"
+                  "value" : "جارٍ ترتيب أجزائك الـ%lld كما في النص"
                 }
               },
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "نرتّب جزأيك %lld بترتيب النص"
+                  "value" : "جارٍ ترتيب جزأيك (%lld) كما في النص"
                 }
               },
               "zero" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "نرتّب %lld جزء بترتيب النص"
+                  "value" : "جارٍ ترتيب أجزائك (%lld) كما في النص"
                 }
               }
             }
@@ -142477,13 +142477,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Dein %lld Teil kommt in die Reihenfolge des Skripts"
+                  "value" : "Dein %lld Teil wird wie im Skript sortiert"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Deine %lld Teile kommen in die Reihenfolge des Skripts"
+                  "value" : "Deine %lld Teile werden wie im Skript sortiert"
                 }
               }
             }
@@ -142567,13 +142567,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ta %lld partie se met dans l’ordre du script"
+                  "value" : "Votre %lld partie est mise dans l’ordre du script"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tes %lld parties se mettent dans l’ordre du script"
+                  "value" : "Vos %lld parties sont mises dans l’ordre du script"
                 }
               }
             }
@@ -142585,13 +142585,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ta %lld partie se met dans l’ordre du script"
+                  "value" : "Votre %lld partie est mise dans l’ordre du script"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tes %lld parties se mettent dans l’ordre du script"
+                  "value" : "Vos %lld parties sont mises dans l’ordre du script"
                 }
               }
             }
@@ -142603,13 +142603,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "आपका %lld हिस्सा स्क्रिप्ट के क्रम में लगा रहे हैं"
+                  "value" : "आपका %lld हिस्सा स्क्रिप्ट के क्रम में लगाया जा रहा है"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "आपके %lld हिस्से स्क्रिप्ट के क्रम में लगा रहे हैं"
+                  "value" : "आपके %lld हिस्से स्क्रिप्ट के क्रम में लगाए जा रहे हैं"
                 }
               }
             }
@@ -142627,13 +142627,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Metto la tua %lld parte nell’ordine del copione"
+                  "value" : "La tua %lld parte viene messa nell’ordine del copione"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Metto le tue %lld parti nell’ordine del copione"
+                  "value" : "Le tue %lld parti vengono messe nell’ordine del copione"
                 }
               }
             }
@@ -142648,7 +142648,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld개 파트를 대본 순서대로 놓는 중"
+            "value" : "%lld개 파트를 대본 순서에 맞추는 중"
           }
         },
         "nb" : {
@@ -142675,13 +142675,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Je %lld deel komt in de volgorde van het script"
+                  "value" : "Je %lld deel wordt in de volgorde van het script gezet"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Je %lld delen komen in de volgorde van het script"
+                  "value" : "Je %lld delen worden in de volgorde van het script gezet"
                 }
               }
             }
@@ -142750,7 +142750,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld bölümün metnin sırasına diziliyor"
+            "value" : "%lld bölümün senaryo sırasına diziliyor"
           }
         },
         "vi" : {
@@ -154419,7 +154419,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Metin bu çekimden sonra değişti"
+            "value" : "Senaryo bu çekimden sonra değişti"
           }
         },
         "vi" : {
@@ -209345,13 +209345,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton choix"
+            "value" : "Votre choix"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton choix"
+            "value" : "Votre choix"
           }
         },
         "hi" : {
@@ -209375,13 +209375,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "あなたが選んだもの"
+            "value" : "選んだテイク"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내가 고른 것"
+            "value" : "내가 고른 테이크"
           }
         },
         "nb" : {
@@ -209429,7 +209429,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bạn đã chọn"
+            "value" : "Lựa chọn của bạn"
           }
         },
         "zh-Hans" : {

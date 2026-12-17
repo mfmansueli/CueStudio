@@ -713,6 +713,19 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   gravadas, uma por parte: a estrela do criador enquanto vale, depois a que leu mais, depois a mais nova (`TakeOrder`). As outras são tentativas da parte.
   Diz também o que falta gravar, o que só uma take que não toca tem, e as takes cujas palavras saíram do roteiro. Sem roteiro, a take só guarda o vídeo e o
   número; takes antigas, importadas ou inteiras ficam como sempre.
+- **Editar um vídeo em partes** (`PartsEditEntry`, a chamada única do Edit da revisão e do Edit do Takes): uma take inteira abre o editor como sempre. Partes
+  nunca juntas abrem **Before you edit** (`BeforeYouEditSheet`, lista do sistema): uma linha por parte na ordem do roteiro, com as primeiras palavras dela entre
+  aspas e "Take 4 · 0:31"; "3 takes ›" abre as outras takes ali mesmo ("In your video", o motivo quando há um, "Newest"), e a escolhida vira a estrela daquela
+  parte (`setBest(_:isBest:script:)`). Uma parte ainda não gravada fica tracejada com "Not recorded" e **Record ›**. Uma parte reescrita mostra as palavras de
+  agora com "Script changed since this take" (`warnText`). Desmarcar tira a parte do vídeo, e ela continua desmarcada quando a folha volta
+  (`EditorPreferencesStore.partsLeftOut`). Embaixo fica **Cut long pauses** / "Keeps a natural breath", ligado de fábrica e lembrado; numa sala que já foi ouvida
+  barulhenta demais, ele fica desligado e cinza, com "Pauses can't be found reliably here". O cabeçalho diz "3 parts · 1:20 · in the script's order" ou
+  "Nothing selected", e o botão **Edit video · 3 parts** fica preso embaixo. Depois disso, Edit abre a take que guarda a edição (a aberta antes da salva).
+- **O editor junta as partes ao abrir** (`QuickEditViewModel+VideoParts`): o cartão de abertura diz "Putting your 3 parts in the script's order"; a take da
+  edição fica no lugar dela, e as outras entram antes e depois. Juntar não é um passo de Undo, mas fica como mudança não salva. Uma parte cujo arquivo sumiu
+  aparece no aviso "1 part couldn't be found. The others are in.". Com Cut long pauses, o Clean up ouve cada parte e corta as pausas longas que ouviu com
+  clareza, num passo só: "Cutting long pauses…", depois "7 long pauses cut · Undo", e o Undo tira só esses cortes. Não entra Punch in. Esses cortes ficam
+  marcados como do Cue (`CleanUpSuggestion.cutWhenOpened`, fora da receita da exportação), então o Polish da primeira viagem espera um corte do criador.
 - **Desligar:** `TakeContinuation.isEnabled` (em Debug, `-uiTestNoTakeContinuation`); as três escolhas do dono são constantes no mesmo arquivo.
 - **Testes:** `TakePartsTests`, `TakeOrderTests`, `ScriptSentencesTests`, `ScriptPlaceFinderTests`, `PrompterTakeReadingTests`, `PrompterContinuationTests`,
   `TakeContinuationUITests`; no aparelho, `TakeContinuationDeviceTests`.
