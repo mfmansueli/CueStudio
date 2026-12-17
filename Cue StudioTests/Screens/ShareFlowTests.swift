@@ -120,6 +120,47 @@ struct ShareFlowTests {
         #expect(scenario.flow.costLine?.text == "Uses 1 free export · 1 left after this")
     }
 
+    // MARK: - Other apps
+
+    /// The last row of the networks (the share icon until 17/12/2026): the networks close, and the system share sheet comes up with the same file,
+    /// nothing exported again and nothing unpicked.
+    @Test func otherAppsClosesTheNetworksAndOpensTheShareSheetWithTheSameFile() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        let video = try #require(await rendered(scenario))
+        scenario.flow.openPicker(with: video)
+        await scenario.flow.shareToOtherApps()
+        #expect(scenario.flow.step == nil)
+        #expect(scenario.review.activity?.operationID == video.operationID)
+        #expect(scenario.review.activity?.destination == nil, "no network: AirDrop, Messages, Files…")
+        #expect(scenario.exporter.exports.count == 1, "the file Ready to travel made")
+        #expect(scenario.flow.picked == [.tiktok])
+        #expect(scenario.queues.queue(forTake: scenario.take.id) == nil, "no queue for a share sheet")
+    }
+
+    /// Sent from the sheet, the video counts once, as the icon's sheet did; nothing asks "Posted on…?".
+    @Test func otherAppsCountsOneExportWhenTheFileLeaves() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        scenario.flow.openPicker(with: try #require(await rendered(scenario)))
+        await scenario.flow.shareToOtherApps()
+        let share = try #require(scenario.review.activity)
+        scenario.review.activityFinished(.completed(activityType: "com.apple.UIKit.activity.AirDrop"), for: share)
+        #expect(scenario.quota.exportsUsed == 1)
+        #expect(scenario.flow.step == nil)
+    }
+
+    /// With no free exports left, "Your video is ready" asks first, on Ready to travel, as Save does.
+    @Test func otherAppsWithNoFreeExportsLeftAsksForPro() async throws {
+        let scenario = makeScenario(usedExports: 5)
+        defer { scenario.defaults.tearDown() }
+        scenario.flow.openPicker(with: try #require(await rendered(scenario)))
+        await scenario.flow.shareToOtherApps()
+        #expect(scenario.review.showsExportReady)
+        #expect(scenario.review.activity == nil)
+        #expect(scenario.flow.step == nil)
+    }
+
     // MARK: - One export for every network
 
     /// The first video ever shared isn't copied into Photos unless asked; once one was shared, the switch starts on.

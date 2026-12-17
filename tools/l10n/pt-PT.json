@@ -740,6 +740,10 @@
         "pt": "Agrônomo",
         "pt-PT": "Agrónomo"
       },
+      "AirDrop, Messages, Files…": {
+        "pt": "AirDrop, Mensagens, Arquivos…",
+        "pt-PT": "AirDrop, Mensagens, Ficheiros…"
+      },
       "Allow Camera and Microphone in Settings to record.": {
         "pt": "Permita Câmera e Microfone em Ajustes para gravar.",
         "pt-PT": "Permita Câmara e Microfone nas Definições para gravar."
@@ -4651,6 +4655,10 @@
       "Organic farming": {
         "pt": "Agricultura orgânica",
         "pt-PT": "Agricultura biológica"
+      },
+      "Other apps": {
+        "pt": "Outros apps",
+        "pt-PT": "Outras apps"
       },
       "Over the camera": {
         "pt": "Sobre a câmera",

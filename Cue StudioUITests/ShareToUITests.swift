@@ -104,12 +104,28 @@ final class ShareToUITests: XCTestCase {
         }
     }
 
-    func testClosingTheNetworksLeavesReadyWithItsThreeWaysOut() {
+    /// Share to universe and Save video; no share icon in the corner (it read as the yellow button twice, owner 17/12/2026).
+    func testClosingTheNetworksLeavesReadyWithItsTwoWaysOut() {
         let app = openShare()
         app.buttons["sheet.closeButton"].tap()
         XCTAssertTrue(app.buttons["ready.shareButton"].exists(within: 5))
         XCTAssertTrue(app.buttons["ready.saveButton"].exists)
-        XCTAssertTrue(app.buttons["ready.shareIcon"].exists)
+        XCTAssertFalse(app.buttons["ready.shareIcon"].exists)
+    }
+
+    /// Other apps, the last row of the networks: the system share sheet over Ready to travel, and back on Ready once it is done, the video counted.
+    func testOtherAppsOpensTheShareSheetAndComesBackToReady() {
+        let app = openShare()
+        let other = app.element("shareFlow.otherApps")
+        app.scroll(to: other)
+        XCTAssertTrue(other.label.contains("Other apps"), other.label)
+        other.tap()
+        let complete = app.buttons["debug.share.complete"]
+        XCTAssertTrue(complete.exists(within: 10))
+        XCTAssertFalse(app.element("shareFlow.start").exists, "the networks closed first")
+        complete.tap()
+        XCTAssertTrue(app.buttons["ready.shareButton"].exists(within: 5))
+        XCTAssertTrue(complete.isGone(within: 5))
     }
 
     // MARK: - The queue
