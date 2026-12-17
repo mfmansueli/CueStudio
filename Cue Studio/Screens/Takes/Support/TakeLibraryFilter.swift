@@ -38,7 +38,7 @@ nonisolated struct TakeLibraryFilter: Hashable, Sendable {
             guard let group = grouped[key]?.sorted(by: { $0.number > $1.number }), let first = group.first else { return nil }
             let title = first.isImported ? String(localized: "Imported video")
                 : first.isFreestyle ? String(localized: "Freestyle recording") : first.scriptTitle
-            let inParts = parts(of: group, script: script)
+            let inParts = TakeParts(video: group, script: first.scriptID.flatMap(script))
             var video = TakeVideo(
                 takes: group, title: title, platform: first.platform,
                 stage: TakeStage(takes: group, hasDraft: hasDraft, isInParts: inParts?.isInParts == true)
@@ -49,13 +49,6 @@ nonisolated struct TakeLibraryFilter: Hashable, Sendable {
             }
             return video
         }
-    }
-
-    /// A video's parts, asked only of one that can have them: two takes or more that know their video and what they read.
-    private static func parts(of group: [Take], script: (UUID) -> Script?) -> TakeParts? {
-        let known = group.filter { $0.part != nil && $0.reading != nil }
-        guard known.count > 1, let newest = known.max(by: { $0.recordedAt < $1.recordedAt }) else { return nil }
-        return TakeParts(of: newest, among: group, script: newest.scriptID.flatMap(script))
     }
 
     /// The platform filter alone: what the pipeline counts, so its numbers don't change when a
