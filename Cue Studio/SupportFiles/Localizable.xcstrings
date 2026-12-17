@@ -315522,7 +315522,7 @@
       }
     },
     "In your video" : {
-      "comment" : "The take that plays for its part",
+      "comment" : "Take review: a small tag (capitals) beside the title, in a video recorded in parts: this try is the one its part plays in the video.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -315533,7 +315533,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Med i din video"
+            "value" : "I din video"
           }
         },
         "de" : {
@@ -315587,19 +315587,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "動画に使用"
+            "value" : "動画で使用中"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "영상에 들어감"
+            "value" : "영상에 사용됨"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Med i videoen din"
+            "value" : "I videoen din"
           }
         },
         "nl" : {
@@ -315617,13 +315617,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No seu vídeo"
+            "value" : "No teu vídeo"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Med i din video"
+            "value" : "I din video"
           }
         },
         "th" : {
@@ -315647,13 +315647,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在你的视频里"
+            "value" : "已用在视频中"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在你的影片裡"
+            "value" : "已用在影片中"
           }
         }
       }
@@ -389566,6 +389566,143 @@
         }
       }
     },
+    "Next part" : {
+      "comment" : "Take review: a tile (icon over name) that goes back to the camera to record the next part of the script, in a video recorded in parts. VoiceOver reads “Record what's left”.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجزء التالي"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Næste del"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Teil"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente parte"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente parte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partie suivante"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partie suivante"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगला हिस्सा"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bagian berikutnya"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte successiva"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のパート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 파트"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neste del"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volgend deel"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próxima parte"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte seguinte"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nästa del"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ส่วนถัดไป"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki bölüm"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phần tiếp theo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一部分"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一部分"
+          }
+        }
+      }
+    },
     "Next stop: %@" : {
       "comment" : "Notification title; the next network",
       "localizations" : {
@@ -405322,7 +405459,7 @@
       }
     },
     "Not in your video" : {
-      "comment" : "A part or take left out of the video",
+      "comment" : "Take review: a small tag (capitals) beside the title, in a video recorded in parts: another try of this part plays in the video, not this one.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -405333,7 +405470,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ikke med i din video"
+            "value" : "Ikke i din video"
           }
         },
         "de" : {
@@ -405381,25 +405518,25 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non è nel tuo video"
+            "value" : "Non nel tuo video"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "動画に不使用"
+            "value" : "動画で未使用"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "영상에 넣지 않음"
+            "value" : "영상에 사용 안 됨"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ikke med i videoen din"
+            "value" : "Ikke i videoen din"
           }
         },
         "nl" : {
@@ -405417,13 +405554,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fora do seu vídeo"
+            "value" : "Fora do teu vídeo"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inte med i din video"
+            "value" : "Inte i din video"
           }
         },
         "th" : {
@@ -405435,7 +405572,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videonda yok"
+            "value" : "Videonda değil"
           }
         },
         "vi" : {
@@ -405447,13 +405584,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不在你的视频里"
+            "value" : "未用在视频中"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不在你的影片裡"
+            "value" : "未用在影片中"
           }
         }
       }
@@ -429473,6 +429610,280 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "承擔責任"
+          }
+        }
+      }
+    },
+    "PART %lld" : {
+      "comment" : "Take review: the title over the video (mono, capitals) for a take that is the only try of its part in a video recorded in parts. Like “TAKE 2”.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجزء %lld"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DEL %lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TEIL %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PARTE %lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PARTE %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PARTIE %lld"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PARTIE %lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भाग %lld"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BAGIAN %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PARTE %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パート%lld"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파트 %lld"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DEL %lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DEEL %lld"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PARTE %lld"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PARTE %lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DEL %lld"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ส่วนที่ %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BÖLÜM %lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PHẦN %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 部分"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 部分"
+          }
+        }
+      }
+    },
+    "PART %lld · TRY %lld OF %lld" : {
+      "comment" : "Take review: the title over the video (mono, capitals) in a video recorded in parts: which part this take is, and which of that part's tries (in the order they were recorded), e.g. “PART 2 · TRY 1 OF 3”. Like “TAKE 2 OF 3”.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجزء %lld · المحاولة %lld من %lld"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DEL %lld · FORSØG %lld AF %lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TEIL %lld · VERSUCH %lld VON %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PARTE %lld · INTENTO %lld DE %lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PARTE %lld · INTENTO %lld DE %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PARTIE %lld · ESSAI %lld SUR %lld"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PARTIE %lld · ESSAI %lld SUR %lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भाग %lld · कोशिश %lld / %lld"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BAGIAN %lld · PERCOBAAN %lld DARI %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PARTE %lld · TENTATIVO %lld DI %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パート%lld · %lld回目 / 全%lld回"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파트 %lld · 시도 %lld/%lld"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DEL %lld · FORSØK %lld AV %lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DEEL %lld · POGING %lld VAN %lld"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PARTE %lld · TENTATIVA %lld DE %lld"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PARTE %lld · TENTATIVA %lld DE %lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DEL %lld · FÖRSÖK %lld AV %lld"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ส่วนที่ %lld · ครั้งที่ %lld จาก %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BÖLÜM %lld · DENEME %lld / %lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PHẦN %lld · LẦN %lld/%lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 部分 · 第 %lld/%lld 次"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 部分 · 第 %lld/%lld 次"
           }
         }
       }

@@ -3568,6 +3568,10 @@
         "pt": "Na folha de compartilhamento, toque em %@",
         "pt-PT": "Na folha de partilha, toque em %@"
       },
+      "In your video": {
+        "pt": "No seu vídeo",
+        "pt-PT": "No teu vídeo"
+      },
       "Install the app and go to Profile › Invite friends › type the code above before you export your first video. ✨": {
         "pt": "Instale o app e vá em Perfil › Convidar amigos › digite o código acima antes de exportar seu primeiro vídeo. ✨",
         "pt-PT": "Instale a app e vá a Perfil › Convidar amigos › escreva o código acima antes de exportar o seu primeiro vídeo. ✨"
@@ -4280,6 +4284,10 @@
         "pt": "Próxima linha",
         "pt-PT": "Linha seguinte"
       },
+      "Next part": {
+        "pt": "Próxima parte",
+        "pt-PT": "Parte seguinte"
+      },
       "Next stop: %@": {
         "pt": "Próxima parada: %@",
         "pt-PT": "Próxima paragem: %@"
@@ -4463,6 +4471,10 @@
       "Not every trend is worth your money. Here’s what I’d skip.": {
         "pt": "Nem toda tendência vale seu dinheiro. Aqui está o que eu pularia.",
         "pt-PT": "Nem todas as tendências valem o teu dinheiro. Isto é o que eu saltaria."
+      },
+      "Not in your video": {
+        "pt": "Fora do seu vídeo",
+        "pt-PT": "Fora do teu vídeo"
       },
       "Not saved": {
         "pt": "Não salvo",
