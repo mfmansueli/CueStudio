@@ -116,9 +116,7 @@ final class BeforeYouEditViewModel: Identifiable {
 
     /// What the editor opens with; nil with nothing ticked.
     var opening: PartsOpening? {
-        PartsSheetPlan.opening(
-            rows: rows, included: included, chosen: chosen, cutsLongPauses: cutsLongPauses && !pausesUnreliable, script: script
-        )
+        PartsSheetPlan.opening(rows: rows, included: included, chosen: chosen, cutsLongPauses: cutsLongPauses && !pausesUnreliable)
     }
 
     /// The parts unticked that would otherwise go in, kept so the sheet comes back with them unticked (after Record ›).

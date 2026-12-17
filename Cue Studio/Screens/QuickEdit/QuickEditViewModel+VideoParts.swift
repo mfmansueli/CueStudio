@@ -54,27 +54,28 @@ extension QuickEditViewModel {
     }
 
     /// Where each piece of a take in pieces plays in its recording (`PartsOpening.pieces`, by index of `parts.takes`): from the words
-    /// heard in it (`PartPieceTimes.span`), else its share of the take by words. None for a take that plays whole.
+    /// heard in it lined up with the text it read (`PartPieceTimes.span`), else its share of the take by words. None for a take that
+    /// plays whole.
     private func pieceSpans(of parts: PartsOpening) async -> [Int: TimeSpan] {
         let pieced = parts.takes.indices.filter { parts.piece(at: $0) != nil }
         guard !pieced.isEmpty else { return [:] }
-        let script = parts.script ?? parts.takes[pieced[0]].scriptReference
-        let tokens = script.map { ScriptSentences(text: $0.text, language: $0.language).words.tokens } ?? []
         let language = clips.cleanUpRequest(of: nil).language
         var heard: [UUID: [CaptionWord]] = [:]
         var spans: [Int: TimeSpan] = [:]
         for index in pieced {
             guard let words = parts.piece(at: index), !isClosed else { continue }
             let piecedTake = parts.takes[index]
+            // The words it read, as it read them: its pieces count them.
+            let read = piecedTake.scriptReference
+            let tokens = read.map { ScriptSentences(text: $0.text, language: $0.language).words.tokens } ?? []
             if heard[piecedTake.id] == nil, !tokens.isEmpty {
                 heard[piecedTake.id] = await editing.spokenWords(
-                    ofVideoAt: takes.videoURL(for: piecedTake), language: language, script: script?.text ?? ""
+                    ofVideoAt: takes.videoURL(for: piecedTake), language: language, script: read?.text ?? ""
                 ) ?? []
             }
             let all = parts.takes.indices.filter { parts.takes[$0].id == piecedTake.id }.compactMap { parts.piece(at: $0) }
             spans[index] = PartPieceTimes.span(
-                of: words, script: tokens, heard: heard[piecedTake.id] ?? [], language: script?.language,
-                duration: piecedTake.duration
+                of: words, script: tokens, heard: heard[piecedTake.id] ?? [], language: read?.language, duration: piecedTake.duration
             ) ?? PartPieceTimes.shared(words, among: all, duration: piecedTake.duration)
         }
         return spans

@@ -14,11 +14,10 @@ nonisolated struct PartsOpening: Equatable, Sendable {
     var seen: [UUID]
     /// Cut long pauses: Clean up's pauses heard clearly, cut with a natural breath left, as one undo step once the editor is open.
     var cutsLongPauses: Bool
-    /// For each of `takes`, the script's words it plays when it is a piece of a take that jumped over a stretch (`TakeParts.Part.words`,
-    /// `PartPieceTimes`); nil, or none at all, plays the take whole.
+    /// For each of `takes`, the words it plays when it is a piece of a take that went over a stretch without saying it
+    /// (`TakeParts.Part.spoken`: words of the text the take read, its `scriptReference`; `PartPieceTimes`); nil, or none at all, plays
+    /// the take whole.
     var pieces: [Range<Int>?] = []
-    /// The script `pieces` count the words of.
-    var script: Script?
 
     /// The words `takes[index]` plays, when it is a piece.
     func piece(at index: Int) -> Range<Int>? {

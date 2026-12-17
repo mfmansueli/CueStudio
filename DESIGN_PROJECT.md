@@ -759,6 +759,11 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   aparece no aviso "1 part couldn't be found. The others are in.". Com Cut long pauses, o Clean up ouve cada parte e corta as pausas longas que ouviu com
   clareza, num passo só: "Cutting long pauses…", depois "7 long pauses cut · Undo", e o Undo tira só esses cortes. Não entra Punch in. Esses cortes ficam
   marcados como do Cue (`CleanUpSuggestion.cutWhenOpened`, fora da receita da exportação), então o Polish da primeira viagem espera um corte do criador.
+- **Uma take em pedaços** (`TakeParts.Part.spoken`, `PartPieceTimes`): a take que passou por um trecho sem dizê-lo toca em pedaços, com o trecho gravado
+  depois entre eles. Before you edit dá uma linha a cada pedaço, e o editor corta a take nas palavras que ela disse: ouve a take (a mesma transcrição do
+  Clean up e das legendas), alinha as palavras com o texto que ela leu, e cada pedaço vai da primeira palavra à última, com até 0,3 s de pausa de cada
+  lado (metade da pausa, quando ela é mais curta). Assim, o trecho gravado depois toca uma vez só. Uma take que não pode ser ouvida é dividida pelo número
+  de palavras de cada pedaço. A take da edição fica com o primeiro pedaço dela.
 - **Juntas das pausas** (`PauseJoin`, puro; vale para todo corte de pausa, o Remove silences do Clean up inclusive): o corte fica entre as palavras ouvidas, e o
   respiro deixado segue a pontuação do roteiro (fim de frase mais longo, vírgula médio, nada mais curto) quando a take seguiu o roteiro. Sob uma junta de pausa
   o som da sala continua, sem o mergulho de 12 ms das outras juntas (`EditedComposition.levels(quietJoins:)`).
@@ -789,7 +794,7 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
 - **Testes:** `TakePartsTests`, `TakeOrderTests`, `ScriptSentencesTests`, `ScriptPlaceFinderTests`, `PrompterTakeReadingTests`, `PrompterContinuationTests`,
   `TakeContinuationUITests`, `BeforeYouEditTests`, `QuickEditPartsOpeningTests`, `QuickEditNewPartsTests`, `PartsPlacementTests`, `PauseJoinTests`,
   `PauseJoinExportTests`, `TakeReviewPartsApartTests`, `TakeNumberWordsTests`, `MorphCutPlanTests`, `MorphCutExportTests`, `PauseCutSlideTests`,
-  `RoomTonePlanTests`, `RoomToneExportTests`; no aparelho, `TakeContinuationDeviceTests`, `MorphCutExportDeviceTests`.
+  `RoomTonePlanTests`, `RoomToneExportTests`, `PartPieceTimesTests`, `QuickEditPartPiecesTests`; no aparelho, `TakeContinuationDeviceTests`, `MorphCutExportDeviceTests`.
 
 ## 6. Argumentos de teste
 

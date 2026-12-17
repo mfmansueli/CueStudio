@@ -33,7 +33,7 @@ nonisolated enum PartsSheetPlan {
             rows.append(PartsSheetRow(
                 id: "part-\(part.take.id.uuidString)" + (part.piece > 0 ? "-\(part.piece)" : ""), opening: opening(of: part.take, script: script),
                 takes: [part.take] + part.tries, reason: part.tries.isEmpty ? nil : part.reason, kind: .recorded, startsIncluded: true,
-                isRewritten: part.isRewritten, words: isPiece ? part.words : nil
+                isRewritten: part.isRewritten, words: isPiece ? part.spoken : nil
             ))
         }
         return rows
@@ -42,7 +42,7 @@ nonisolated enum PartsSheetPlan {
     /// The editor's opening: each ticked part's chosen take, in order (the first is the take the edit is kept on), and every take the
     /// sheet showed as seen. Nil with nothing ticked.
     static func opening(
-        rows: [PartsSheetRow], included: Set<String>, chosen: [String: UUID], cutsLongPauses: Bool, script: Script? = nil
+        rows: [PartsSheetRow], included: Set<String>, chosen: [String: UUID], cutsLongPauses: Bool
     ) -> PartsOpening? {
         let picked = rows.filter { $0.isRecorded && included.contains($0.id) }.compactMap { row -> (take: Take, words: Range<Int>?)? in
             guard let take = row.takes.first(where: { $0.id == chosen[row.id] }) ?? row.takes.first else { return nil }
@@ -51,8 +51,7 @@ nonisolated enum PartsSheetPlan {
         }
         guard !picked.isEmpty else { return nil }
         return PartsOpening(
-            takes: picked.map(\.take), seen: rows.flatMap(\.takes).map(\.id), cutsLongPauses: cutsLongPauses, pieces: picked.map(\.words),
-            script: script
+            takes: picked.map(\.take), seen: rows.flatMap(\.takes).map(\.id), cutsLongPauses: cutsLongPauses, pieces: picked.map(\.words)
         )
     }
 

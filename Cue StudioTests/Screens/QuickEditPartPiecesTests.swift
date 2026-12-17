@@ -7,7 +7,7 @@ import Foundation
 import Testing
 @testable import Cue_Studio
 
-/// A take that jumped over a stretch, and the stretch recorded later (`TakeParts.Part.words`, `PartPieceTimes`): the editor cuts the take
+/// A take that jumped over a stretch, and the stretch recorded later (`TakeParts.Part.spoken`, `PartPieceTimes`): the editor cuts the take
 /// into its pieces at the words heard in it, so the stretch plays once, between them.
 @MainActor
 @Suite("Quick edit: a take in pieces")
@@ -36,7 +36,8 @@ struct QuickEditPartPiecesTests {
 
     /// The take that jumped (first and last sentences) and the middle one recorded later; `heard`: whether its words can be heard.
     private func open(heard: Bool, pieces: Bool = true) async throws -> Opened {
-        let jumped = TestData.take(scriptID: script.id, number: 1)
+        var jumped = TestData.take(scriptID: script.id, number: 1)
+        jumped.scriptReference = script
         let stretch = TestData.take(scriptID: script.id, number: 2)
         let takes = TakeLibraryService(repository: FakeTakeRepository(takes: [jumped, stretch]))
         takes.load()
@@ -54,7 +55,7 @@ struct QuickEditPartPiecesTests {
             ]
         }
         let opening = PartsOpening(
-            takes: [jumped, stretch, jumped], seen: [], cutsLongPauses: false, pieces: pieces ? [0..<3, nil, 6..<9] : [], script: script
+            takes: [jumped, stretch, jumped], seen: [], cutsLongPauses: false, pieces: pieces ? [0..<3, nil, 6..<9] : []
         )
         let viewModel = QuickEditViewModel(
             take: try #require(takes.takes.first { $0.id == jumped.id }), takes: takes, library: library, editing: editor,
