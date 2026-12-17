@@ -748,6 +748,23 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
 - **Juntas das pausas** (`PauseJoin`, puro; vale para todo corte de pausa, o Remove silences do Clean up inclusive): o corte fica entre as palavras ouvidas, e o
   respiro deixado segue a pontuação do roteiro (fim de frase mais longo, vírgula médio, nada mais curto) quando a take seguiu o roteiro. Sob uma junta de pausa
   o som da sala continua, sem o mergulho de 12 ms das outras juntas (`EditedComposition.levels(quietJoins:)`).
+- **Juntas na exportação** (o laboratório de juntas, `reports/plano-1-0-3/join-lab`; só na exportação, a prévia e o editor mostram o corte simples; nada
+  fica guardado na edição): nenhuma é botão ou opção, o criador só vê o vídeo exportado.
+  - **Onde o corte cai na pausa** (`PauseCutSlide`, `PauseCutPicker`): o corte desliza até 0,1 s, as duas pontas juntas, para onde o rosto (Vision) fica
+    mais parecido dos dois lados, de olhos abertos. O respiro decidido pela pontuação não muda, e nada depois do corte se move (legendas, textos, música).
+    Pausa sem rosto: o corte de hoje.
+  - **Morph cut** (`MorphCutPlan`, `MorphCutMaker`, `MorphFrames`): num corte de pausa dentro da mesma gravação (Clean up, Auto edit, Cut long pauses),
+    com o mesmo clipe dos dois lados (sem transição, mesma aparência, zoom, velocidade 1 e enquadramento) e silêncio para os 6 quadros em volta do corte,
+    esses 6 quadros são feitos pelo VideoToolbox (low latency) a partir dos quadros reais de cada lado, se o `MorphCutGate` aprovar (rosto nos dois lados,
+    o fluxo óptico explica o rosto e a imagem, o rosto quase não se move nem gira). Os quadros feitos substituem quadros da pausa, então o vídeo não muda
+    de duração, e o som sob eles é o da própria pausa. No máximo 15 por vídeo (o resto, corte simples); só até 1080p (a exportação 4K, ou uma gravação
+    4K, fica com o corte simples); nunca entre takes ou partes (0 de 7 no laboratório); no Simulator não há morph (sem os processadores de quadro).
+  - **Som da sala entre gravações** (`RoomTonePlan`, `RoomToneTrack`): num corte entre duas takes ou partes, sem transição, o mergulho de 12 ms continua
+    (evita o clique) e por baixo dele entra o som da sala feito da pausa mais próxima de cada lado (`RoomTone`), passando de uma sala para a outra, numa
+    faixa de som própria. Sem pausa ouvida em nenhum lado, o mergulho fica como antes. Dentro de uma gravação não há mergulho, então não entra.
+  - **Sem** igualar a cor entre takes (NO-GO do laboratório).
+  - **Desligar:** `BetterJoins.isEnabled` (em Debug, `-uiTestPlainJoins`): toda junta exporta como na 1.0.2.
+  - **Tempo de exportação** (30 s em 1080p, `MorphCutExportDeviceTests`, iPhone 15 Pro): ainda não medido.
 - **Uma parte gravada depois** (`QuickEditViewModel+NewParts`, `PartsPlacement`): ao abrir de novo um vídeo já juntado, a parte nova entra no lugar dela no
   roteiro ("New part added, in the script's order") ou no fim, se o criador mudou a ordem ("New part added at the end"), num passo de Undo. Desfeita ou
   apagada, ela não volta (`TakeEdit.partsSeen` não entra no Undo). Se o vídeo tem legendas, só ela é ouvida e as linhas dela entram no mesmo passo; as que já
@@ -757,7 +774,8 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
 - **Desligar:** `TakeContinuation.isEnabled` (em Debug, `-uiTestNoTakeContinuation`); as três escolhas do dono são constantes no mesmo arquivo.
 - **Testes:** `TakePartsTests`, `TakeOrderTests`, `ScriptSentencesTests`, `ScriptPlaceFinderTests`, `PrompterTakeReadingTests`, `PrompterContinuationTests`,
   `TakeContinuationUITests`, `BeforeYouEditTests`, `QuickEditPartsOpeningTests`, `QuickEditNewPartsTests`, `PartsPlacementTests`, `PauseJoinTests`,
-  `PauseJoinExportTests`, `TakeReviewPartsApartTests`, `TakeNumberWordsTests`; no aparelho, `TakeContinuationDeviceTests`.
+  `PauseJoinExportTests`, `TakeReviewPartsApartTests`, `TakeNumberWordsTests`, `MorphCutPlanTests`, `MorphCutExportTests`, `PauseCutSlideTests`,
+  `RoomTonePlanTests`, `RoomToneExportTests`; no aparelho, `TakeContinuationDeviceTests`, `MorphCutExportDeviceTests`.
 
 ## 6. Argumentos de teste
 

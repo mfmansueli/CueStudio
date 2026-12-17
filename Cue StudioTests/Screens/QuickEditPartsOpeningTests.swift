@@ -114,6 +114,8 @@ struct QuickEditPartsOpeningTests {
         #expect(viewModel.done() == true)
         let saved = try #require(scenario.takes.take(id: scenario.parts[0].id)?.edit)
         #expect(saved.timeline.segments.count == 3)
+        #expect(Set(saved.partsSeen ?? []) == Set(viewModel.edit.partsSeen ?? []), "Done writes the parts seen")
+        #expect(saved.partsSeen?.isEmpty == false)
     }
 
     /// Left without Done: the draft keeps the parts, and opening it again doesn't put them in twice.
