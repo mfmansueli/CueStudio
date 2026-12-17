@@ -307,7 +307,8 @@ final class QuickEditViewModel: EditorHost, EditorPart {
         let partial = if case .draft(_, partial: true) = reading { restored } else { false }
         draftKeeper.opened(onDraft: restored && !partial)
         await assembleParts()
-        await bringNewParts()
+        let newParts = await bringNewParts()
+        let newPartsStep = document.history.position
         guard !isClosed else { return }
         sayMissingMedia()
         clips.opened()
@@ -331,6 +332,7 @@ final class QuickEditViewModel: EditorHost, EditorPart {
         look.requestMotionAnalysisIfNeeded()
         audio.findBeatsIfNeeded()
         cleanUpAssembledParts()
+        captions.captionNewClips(newParts, joiningStep: newPartsStep)
     }
 
     /// Files the edit names that are gone from the iPhone, said as it opens (never a silent black stretch), with Remove as one undo step

@@ -126,6 +126,18 @@ final class EditDocument {
         commit(EditSnapshot(changed), key: key)
     }
 
+    /// Finishes the last undo step instead of making one (the lines heard for clips that step put in), only while it is still the
+    /// last step (`EditHistory.position` as it was then, nothing undone since and nothing going on): Undo then takes back both.
+    /// - Returns: false when it isn't, and nothing changed.
+    func amendLastStep(at position: Int, _ update: (inout TakeEdit) -> Void) -> Bool {
+        guard changeBase == nil, history.position == position, history.canUndo, !history.canRedo else { return false }
+        var changed = edit
+        update(&changed)
+        assert(Self.findings(of: changed) == Self.findings(of: edit), "What listening found changes with updateFindings")
+        edit = changed
+        return true
+    }
+
     /// Puts what listening found on the edit (transcripts, Clean Up's suggestions, which recordings were heard): never an
     /// undo step, and Undo leaves it (`restore` keeps new suggestions waiting for review). Everything the creator decides
     /// stays as it is.
