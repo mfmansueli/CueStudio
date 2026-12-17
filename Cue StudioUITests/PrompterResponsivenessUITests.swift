@@ -125,7 +125,12 @@ final class PrompterResponsivenessUITests: XCTestCase {
         XCTAssertTrue(driver.app.element("prompter.recordingBadge").exists(within: 20), "no take")
         sleep(2)
         driver.throughTheHomeScreen("home mid-take")
+        // The Simulator's stand-in camera goes on recording while Cue is away (an iPhone's camera stops: `PrompterSoakDeviceUITests`).
         if driver.app.buttons["review.backButton"].exists(within: 10) {
+            driver.backFromReview("after the take that left")
+        } else if driver.read("camera after the take that left").isRecording {
+            driver.expectMoving("still recording after the Home Screen")
+            driver.stopTake("stop the take that left")
             driver.backFromReview("after the take that left")
         } else {
             driver.expectStill("camera after the take that left")
@@ -140,7 +145,8 @@ final class PrompterResponsivenessUITests: XCTestCase {
         for size in [nil, "UICTContentSizeCategoryAccessibilityXXXL"] {
             var driver = PrompterDriver.openRecorder(look: "firstUse", contentSize: size)
             driver.switchMode(to: "Studio", "to Studio")
-            let before = driver.sheetHeight
+            // The sheet's top is its chevron: the controls are laid out whole and only clipped, so the sheet's own frame doesn't shrink.
+            let before = driver.sheetTop
             driver.app.buttons["prompter.playButton"].tap()
             let deadline = Date().addingTimeInterval(15)
             var reading = driver.read("Studio play")
@@ -149,9 +155,10 @@ final class PrompterResponsivenessUITests: XCTestCase {
                 reading = driver.read("Studio counting in")
             }
             Thread.sleep(forTimeInterval: 1)
-            let folded = driver.sheetHeight
+            let folded = driver.sheetTop
             XCTAssertGreaterThan(before, 0)
-            XCTAssertLessThan(folded, before * 0.75, "Studio's bar didn't fold (\(before) → \(folded)) at \(size ?? "the default size")")
+            XCTAssertGreaterThan(folded, before + 40, "Studio's bar didn't fold (top \(before) → \(folded)) at \(size ?? "the default size")")
+            print("PROMPTER · Studio folds: top \(Int(before)) → \(Int(folded)) pt at \(size ?? "the default size")")
             let shot = XCTAttachment(screenshot: driver.app.screenshot())
             shot.name = "studio_folded_\(size ?? "default")"
             shot.lifetime = .keepAlways

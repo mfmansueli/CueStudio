@@ -856,7 +856,8 @@ AI data (**Apple Intelligence** é a chave de todos os recursos de IA: `PrivacyP
 ("Usage data and crash reports, never videos or scripts") é o único controle do Analytics e do Crashlytics (decisão do dono, 09/11/2026): começa
 desligado, o Info.plist deixa as duas coletas desligadas desde o primeiro lançamento (`FIREBASE_ANALYTICS_COLLECTION_ENABLED`,
 `FirebaseCrashlyticsCollectionEnabled`) e o IDFV fora do Analytics sempre (`GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED`), e a chave as liga e desliga no lançamento e a cada mudança (`TelemetryCollecting` → `TelemetryManager`);
-os non-fatal do Cue (`AIFailureReport`, `EditorFailureReport`, MetricKit, `VoiceCheckReport`) e os eventos só saem com ela ligada; desligar apaga os
+os non-fatal do Cue (`AIFailureReport`, `EditorFailureReport`, MetricKit, `VoiceCheckReport`, `PrompterHangReport`: o gravador sem responder por 2 s ou
+mais, com o modo e o estado, nunca o texto) e os eventos só saem com ela ligada; desligar apaga os
 relatórios de falha ainda não enviados e os dados do Analytics no aparelho (id novo); o Firebase continua configurado porque o App Check da Ultra AI
 roda nele. **Privacy policy** (aqui, em Settings › About, no Privacy do paywall e na permissão da Ultra AI) abre a política publicada
 no idioma do app, https://appoliumlabs.web.app/cue/privacy em inglês e `/<pasta do idioma>/cue-privacy` nos outros 22
@@ -1969,6 +1970,10 @@ Sistema completo em `NOTIFICATIONS.md`. Na interface:
 
 ## 28. Notas dos testes de UI
 
+- O gravador responde (`PrompterResponsivenessUITests`, `PrompterDriver`; no aparelho, `PrompterSoakDeviceUITests`): com `-uiTestPrompterProbe` uma
+  sonda invisível (`PrompterProbe`, só Debug) é perguntada pela acessibilidade a cada passo e tem de responder em 2 s, dizendo onde o texto está, se
+  toca, grava ou conta, e quantas vezes o layout se mediu (subindo com nada mudando é um laço, como o que congelou o 1.0.3 em 17/12/2026).
+  `-uiTestPrompterLook smallest|largest|firstUse` põe o texto nos extremos ou no visual da primeira vez.
 - A última linha de uma página fica "tocável" atrás da tab bar e o toque cai na aba: role antes (`XCUIApplication.scrollAboveTabBar`).
 - A prévia do Quick edit não toca no Simulator (a composição falha com -12784): os testes de UI conferem Play/Pause; o tempo andando só no aparelho
   (`EditorUITests.testPlayPlaysAndPauseHoldsThePlayhead`). O Simulator do iOS 27 não toca **nenhuma** composição de vídeo, nem a do próprio AVFoundation

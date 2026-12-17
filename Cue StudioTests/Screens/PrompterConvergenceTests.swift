@@ -115,10 +115,16 @@ struct PrompterConvergenceTests {
         let viewModel = await recorder.open()
         recorder.layOut(viewModel)
         #expect(viewModel.placedText != nil)
-        let redrawn = redraws(of: { _ = viewModel.engine }, rounds: 400, act: { round in
+        // Each new layout tells the engine its new height (that redraw is the layout's own); what must stop is the text being put back
+        // at its word: past `LayoutAnchor.seekBudget` the word is let go and the text stays where it is.
+        var moves = 0
+        for round in 0..<400 {
+            let before = viewModel.engine.offset
             recorder.layOut(viewModel, wordsPerLine: round.isMultiple(of: 2) ? 5 : 6)
-        })
-        #expect(redrawn <= 80, "the layouts moved the text \(redrawn) times in 400 rounds")
+            if abs(viewModel.engine.offset - before) > LayoutAnchor.tolerance { moves += 1 }
+        }
+        #expect(moves <= LayoutAnchor.seekBudget + 2, "the layouts moved the text \(moves) times in 400 rounds")
+        #expect(viewModel.layoutAnchor == nil, "the word should have been let go")
         await viewModel.disappear()
     }
 

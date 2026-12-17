@@ -122,7 +122,7 @@ struct PrompterView: View {
         .background(Color.black.ignoresSafeArea())
         #if DEBUG
         .overlay(alignment: .leading) {
-            // Away from the edge, whose touches the system's back swipe takes first.
+            // Asked through accessibility, never touched (`PrompterProbe`): out of the way of the text and the controls.
             if PrompterProbe.isOn, viewModel.reviewingTake == nil { PrompterProbe(viewModel: viewModel).padding(.leading, 30) }
         }
         #endif

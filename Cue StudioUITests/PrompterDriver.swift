@@ -6,15 +6,17 @@
 import XCTest
 
 /// Drives the recorder as a creator does and checks, after every step, that it still answers: the invisible probe
-/// (`-uiTestPrompterProbe`, `PrompterProbe`) is tapped and must say so within `answerTime`, the text must move while it plays and stand
+/// (`-uiTestPrompterProbe`, `PrompterProbe`) is read and must give a fresh beat within `answerTime`, the text must move while it plays and stand
 /// still when it doesn't, and its layout must stop reporting itself once nothing changes (a layout loop froze the prompter on 17/12/2026).
 @MainActor
 struct PrompterDriver {
     let app: XCUIApplication
     /// Every step's answer time, for the log.
     private(set) var timings: [(step: String, seconds: Double)] = []
+    /// Called with a name once a take records and the sheet has gathered (a test attaches a picture of the screen).
+    var takesPicture: ((String) -> Void)?
 
-    /// A tap on the screen answered within this (the tap's own trip through XCTest included).
+    /// The screen answers within this (a fresh beat read through XCTest's accessibility trip).
     static let answerTime: TimeInterval = 2
     /// Layout reports allowed while nothing changes for `stillTime`: a measure or two settling, never a loop.
     static let quietLayoutReports = 6
@@ -23,6 +25,7 @@ struct PrompterDriver {
     /// What the probe said.
     struct Reading {
         let fields: [String: String]
+        var beat: Double { Double(fields["beat"] ?? "") ?? -1 }
         var offset: Double { Double(fields["offset"] ?? "") ?? -1 }
         var end: Double { Double(fields["end"] ?? "") ?? -1 }
         var layout: Int { Int(fields["layout"] ?? "") ?? -1 }
@@ -52,23 +55,28 @@ struct PrompterDriver {
         return PrompterDriver(app: app)
     }
 
-    var probe: XCUIElement { app.buttons["prompter.probe"] }
+    var probe: XCUIElement { app.descendants(matching: .any)["prompter.probe"] }
 
     // MARK: - Answering
 
-    /// Taps the probe and waits for its new label: the screen answered. Fails when it took longer than `answerTime`.
+    /// Reads the probe: its label comes from the main thread (refreshed four times a second, and read through accessibility, which the
+    /// main thread answers). The screen answers when the read is quick and the beat is fresh; fails when either took longer than `answerTime`.
     @discardableResult
     mutating func read(_ step: String, file: StaticString = #filePath, line: UInt = #line) -> Reading {
         XCTAssertTrue(probe.exists(within: 10), "\(step): no probe (a sheet or the review over the recorder?)", file: file, line: line)
-        let before = probe.label
+        // A beat from after this step began: it says what the screen is now, and how long it took to say it.
+        let asked = ProcessInfo.processInfo.systemUptime
         let start = Date()
-        probe.tap()
-        let answered = probe.matches(NSPredicate(format: "label != %@", before), within: 10)
+        var reading = Self.parse(probe.label)
+        while reading.beat < asked, Date().timeIntervalSince(start) < 10 {
+            Thread.sleep(forTimeInterval: 0.05)
+            reading = Self.parse(probe.label)
+        }
         let seconds = Date().timeIntervalSince(start)
         timings.append((step, seconds))
-        XCTAssertTrue(answered, "\(step): the screen never answered a tap", file: file, line: line)
-        XCTAssertLessThan(seconds, Self.answerTime, "\(step): a tap took \(seconds) s to be answered", file: file, line: line)
-        return Self.parse(probe.label)
+        XCTAssertGreaterThanOrEqual(reading.beat, asked, "\(step): the screen never answered", file: file, line: line)
+        XCTAssertLessThan(seconds, Self.answerTime, "\(step): the screen took \(seconds) s to answer", file: file, line: line)
+        return reading
     }
 
     static func parse(_ label: String) -> Reading {
@@ -110,14 +118,23 @@ struct PrompterDriver {
         let more = app.buttons["prompter.moreButton"]
         XCTAssertTrue(more.waitForHittable(timeout: 10), "no •••")
         more.tap()
-        let countdown = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Countdown'")).firstMatch
-        XCTAssertTrue(countdown.exists(within: 5), "no Countdown in •••\n\(app.debugDescription)")
-        countdown.tap()
+        // The choices sit in ••• itself, or behind a Countdown item.
         let option = app.buttons[label].firstMatch
+        if !option.exists(within: 3) {
+            let countdown = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Countdown'")).firstMatch
+            XCTAssertTrue(countdown.exists(within: 5), "no Countdown in •••\n\(app.debugDescription)")
+            countdown.tap()
+        }
         XCTAssertTrue(option.exists(within: 5), "no \(label) in Countdown")
         option.tap()
         // The menu closes by itself; a second tap outside it would land on the camera.
         _ = app.buttons["prompter.recordButton"].waitForHittable(timeout: 5)
+    }
+
+    /// Where the control sheet starts (its chevron), from the top of the screen.
+    var sheetTop: CGFloat {
+        let handle = app.element("prompter.sheetHandle")
+        return handle.exists ? handle.frame.minY : 0
     }
 
     /// The control sheet's height now.
@@ -151,6 +168,8 @@ struct PrompterDriver {
         // The sheet gathers into one row as the take starts (0.8 s), and stays so.
         Thread.sleep(forTimeInterval: 1)
         let sheetRecording = sheetHeight
+        print("PROMPTER · \(step): sheet \(Int(sheetBefore)) → \(Int(sheetRecording)) pt as the take records")
+        takesPicture?("\(step) recording, sheet \(Int(sheetBefore)) → \(Int(sheetRecording)) pt")
         XCTAssertGreaterThan(sheetBefore, 0, "\(step): no control sheet before the take", file: file, line: line)
         XCTAssertLessThan(sheetRecording, sheetBefore * 0.75, "\(step): the sheet didn't gather (\(sheetBefore) → \(sheetRecording))", file: file, line: line)
         if moves {
@@ -164,13 +183,36 @@ struct PrompterDriver {
             XCTAssertLessThanOrEqual(second.layout - first.layout, Self.quietLayoutReports, "\(step): the layout loops", file: file, line: line)
         }
         Thread.sleep(forTimeInterval: TimeInterval(seconds))
+        // A take that reached the script's end may have ended by itself, into its review.
+        if app.buttons["review.backButton"].exists || app.element("pick.sheet").exists {
+            leaveThePick()
+            return
+        }
         _ = read("\(step) · before stop", file: file, line: line)
+        stopTake(step, file: file, line: line)
+    }
+
+    /// Stop (and Stop anyway), then the review; a second whole take opens Pick your best take first, where the newest is used.
+    mutating func stopTake(_ step: String, file: StaticString = #filePath, line: UInt = #line) {
+        let record = app.buttons["prompter.recordButton"]
         // The compact bar: a tap on the picture brings Stop back if it folded.
         if !record.isHittable { app.element("prompter.showControlsArea").tap() }
         record.tap()
         let stopAnyway = app.buttons["prompter.stopAnywayButton"]
         if stopAnyway.exists(within: 2) { stopAnyway.tap() }
-        XCTAssertTrue(app.buttons["review.backButton"].waitForHittable(timeout: 20), "\(step): no review after the take", file: file, line: line)
+        let review = app.buttons["review.backButton"]
+        let pick = app.element("pick.sheet")
+        let deadline = Date().addingTimeInterval(20)
+        while !review.exists, !pick.exists, Date() < deadline { Thread.sleep(forTimeInterval: 0.2) }
+        leaveThePick()
+        XCTAssertTrue(review.waitForHittable(timeout: 20), "\(step): no review after the take", file: file, line: line)
+    }
+
+    /// Pick your best take (two whole takes of the script): the take it suggests, then its review.
+    func leaveThePick() {
+        guard app.element("pick.sheet").exists else { return }
+        let use = app.buttons["pick.use"]
+        if use.waitForHittable(timeout: 5) { use.tap() }
     }
 
     /// From the review back to the camera (‹), the text where the take stopped.
