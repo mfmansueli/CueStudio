@@ -332,12 +332,12 @@
       },
       "%lld parts couldn't be found. The others are in.": {
         "pt": {
-          "one": "%lld parte não foi encontrada. As outras estão lá.",
-          "other": "%lld partes não foram encontradas. As outras estão lá."
+          "one": "%lld parte não foi encontrada. As outras já estão no vídeo.",
+          "other": "%lld partes não foram encontradas. As outras já estão no vídeo."
         },
         "pt-PT": {
-          "one": "Não foi possível encontrar %lld parte. As outras estão lá.",
-          "other": "Não foi possível encontrar %lld partes. As outras estão lá."
+          "one": "Não foi possível encontrar %lld parte. As outras já estão no vídeo.",
+          "other": "Não foi possível encontrar %lld partes. As outras já estão no vídeo."
         }
       },
       "%lld parts to check. It may not cover what it hides there: look, then fix it or say it's right.": {

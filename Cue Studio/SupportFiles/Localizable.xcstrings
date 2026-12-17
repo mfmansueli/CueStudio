@@ -35192,13 +35192,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Não foi possível encontrar %lld parte. As outras estão lá."
+                  "value" : "Não foi possível encontrar %lld parte. As outras já estão no vídeo."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Não foi possível encontrar %lld partes. As outras estão lá."
+                  "value" : "Não foi possível encontrar %lld partes. As outras já estão no vídeo."
                 }
               }
             }
