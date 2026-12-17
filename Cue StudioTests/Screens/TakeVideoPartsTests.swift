@@ -32,6 +32,7 @@ struct TakeVideoPartsTests {
         #expect(video.takesLabel == "3 parts · 1:30 · 1 to record")
         let next = try #require(TakePipeline(videos: [video]).next)
         #expect(next.stage == .edit && next.video.isApart)
+        #expect(String(localized: "Edit video · \(next.video.parts.count) parts") == "Edit video · 3 parts")
     }
 
     @Test func onceAnEditPutsThemTogetherTheyGoOnAsAnyVideo() throws {
