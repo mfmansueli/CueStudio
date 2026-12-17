@@ -27,19 +27,20 @@ nonisolated struct ReviewPartsState: Equatable, Sendable {
     let stage: Stage
     /// The video's parts, in the script's order.
     let partCount: Int
-    /// Stretches of the script no take reads yet.
+    /// Stretches of the script no take says yet (words a try that doesn't play says are not to record: Before you edit offers that try).
     let toRecord: Int
     /// Nil outside a video in parts, and for a take that isn't a try of any part.
     let place: Place?
     /// This take is the one its part plays (`TakeParts.Part.take`); nil outside a video in parts.
     let isInVideo: Bool?
-    /// How long the parts last together.
+    /// How long the video lasts: its edit's length once put together, else its parts' one after the other.
     let duration: TimeInterval
 
-    init(take: Take, parts: TakeParts, isPutTogether: Bool) {
+    /// - Parameter editedDuration: the length of the edit that put the parts together, when one did.
+    init(take: Take, parts: TakeParts, isPutTogether: Bool, editedDuration: TimeInterval? = nil) {
         partCount = parts.parts.count
-        toRecord = parts.missing.count
-        duration = parts.parts.reduce(0) { $0 + $1.take.duration }
+        toRecord = parts.missing.filter(\.heldBy.isEmpty).count
+        duration = isPutTogether ? editedDuration ?? parts.parts.reduce(0) { $0 + $1.take.duration } : parts.parts.reduce(0) { $0 + $1.take.duration }
         guard parts.isInParts else {
             stage = parts.video != nil && parts.next != nil ? .moreToRead : .whole
             place = nil
@@ -56,10 +57,4 @@ nonisolated struct ReviewPartsState: Equatable, Sendable {
         place = Place(part: index + 1, attempt: (tries.firstIndex { $0.id == take.id } ?? 0) + 1, attempts: tries.count)
     }
 
-    /// The review's title: "PART 2 · TRY 1 OF 3", or "PART 2" for a part recorded once; nil outside a video in parts.
-    var placeLabel: String? {
-        guard let place else { return nil }
-        guard place.attempts > 1 else { return String(localized: "PART \(place.part)") }
-        return String(localized: "PART \(place.part) · TRY \(place.attempt) OF \(place.attempts)")
-    }
 }

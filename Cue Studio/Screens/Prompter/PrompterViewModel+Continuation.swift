@@ -12,6 +12,10 @@ extension PrompterViewModel {
 
     /// Back (‹) from a take's review, "Record again", the watch and the Remote: the camera, for the next take.
     func recordNextTake() async {
+        // Next part on an older video's review (opened from Takes) records into that video, not the newest one.
+        if TakeContinuation.isEnabled, let take = reviewingTake, take.scriptID == script?.id, let video = take.videoKey.video {
+            startedVideo = video
+        }
         await leaveReview {
             if TakeContinuation.backContinues { putTextWhereTheTakesStopped() } else { putTextAtTheTop() }
         }

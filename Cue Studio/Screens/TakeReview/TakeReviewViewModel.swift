@@ -232,13 +232,17 @@ final class TakeReviewViewModel {
     /// (Takes, "In edit" and the reminder open the take whose edit is open: `QuickEditDraftStoring.takeInEdit`).
     var hasOpenEdit: Bool { take.map { drafts.hasDraft(for: $0.id) } ?? false }
 
-    /// The take's length against its platform's ideal range: "✓ FITS 1:00–1:30", or how far off.
+    /// The video's length against its platform's ideal range: "✓ FITS 1:00–1:30", or how far off. A video in parts is measured whole; a try
+    /// that doesn't play in it has no line.
     var lengthFit: LengthFit? {
         guard let take else { return nil }
+        let parts = partsState
+        if parts?.isInVideo == false { return nil }
         let platform = take.platform ?? library.script(id: take.scriptID)?.platform
         guard let platform else { return nil }
         let preset = rules.preset(for: platform, monetizationGoals: profile.profile.monetizationGoals)
-        return LengthFit(seconds: take.edit?.editedDuration ?? take.duration, ideal: preset.idealRange)
+        let isInParts = parts?.stage == .apart || parts?.stage == .together
+        return LengthFit(seconds: isInParts ? parts?.duration ?? take.duration : take.edit?.editedDuration ?? take.duration, ideal: preset.idealRange)
     }
 
     /// The script this take was read from, and its version ("v1"); nil for a freestyle take.
