@@ -37,7 +37,10 @@ extension PrompterViewModel {
     /// The video this session's takes join: of the script's takes for the network this session records for (`platform`, which every new
     /// take is filed with), the one the newest is in (`TakeVideoKey.current`). Nil in Freestyle, where every take is a video of its own.
     var recordingVideo: TakeVideoKey? {
-        scriptID.map { takes.currentVideo(ofScript: $0, platform: platform) }
+        guard let scriptID else { return nil }
+        // "New video" (`startNewVideo`): this session's takes are a video of their own.
+        if let startedVideo { return .script(scriptID, platform, video: startedVideo) }
+        return takes.currentVideo(ofScript: scriptID, platform: platform)
     }
 
     /// The camera recorded in less than was asked for (no 4K at 60 fps on this camera): said once per format this session, so the take's

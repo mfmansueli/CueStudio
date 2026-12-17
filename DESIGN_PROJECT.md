@@ -707,6 +707,10 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
 - **A linha** sobre os controles (`ContinuationLine`, cápsula opaca como a de pouco espaço): "Picking up where you stopped · Back to the top",
   "Picking up the part still to record" quando o texto volta a uma parte que ficou para trás (e não onde a última take parou) e "From where this take started"
   no Retake; nunca o número de uma take (decisão do dono, 17/12). Some quando o texto anda, quando o criador o move e durante a take; espera a recomendação da rede ser respondida. O VoiceOver a lê ao aparecer.
+- **⤒ vira menu** quando o vídeo que está sendo gravado já tem uma take (antes, é o botão de hoje): **Back to the top** ("Redo the start of this video",
+  outra tentativa da abertura deste vídeo) e **New video** ("Same script, a separate video"): as próximas takes da sessão formam outro vídeo do
+  roteiro (`PrompterViewModel.startedVideo`, um `TakePart.video` novo), com cartão, partes e estrela próprios, a partir do topo; o aviso "New video" confirma.
+  Gravar de novo um vídeo já postado não abre outro sozinho: só o New video.
 - **Mover o texto vence:** onde o criador o deixa, a take começa. Trocar de modo não mexe no lugar do outro; o Studio abre no topo.
 - Uma take que começa no meio não ouve que falta tempo para o mínimo da rede, e "Pick your best take" não abre sozinho num roteiro gravado em partes.
 - **As partes do vídeo** (`TakeParts`, pura; `TakeLibraryService.parts(of:script:)`): as takes do vídeo na ordem do roteiro, seja qual for a ordem em que foram

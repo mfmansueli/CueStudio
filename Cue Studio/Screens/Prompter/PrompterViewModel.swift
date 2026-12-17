@@ -186,6 +186,10 @@ final class PrompterViewModel {
     /// The next take is a Retake, of a take of this video (`retakenVideo`; nil in Freestyle).
     @ObservationIgnored var isRetake = false
     @ObservationIgnored var retakenVideo: UUID?
+    /// "New video" from ⤒, or the video a part was asked for in (`PrompterLaunch.video`): this session's takes go in it (`recordingVideo`).
+    @ObservationIgnored var startedVideo: UUID?
+    /// A part still to record that the creator asked for (`recordPart(at:)`): the text waits there until a take starts.
+    @ObservationIgnored var askedPart: ScriptPlace?
     @ObservationIgnored var takeReading: TakeReading?
     @ObservationIgnored var takePart: TakePart?
     /// The take being recorded started inside the script: it is a part of the video, with no length of its own to reach.
@@ -262,6 +266,7 @@ final class PrompterViewModel {
         isPractice = launch.isPractice
         editedTakeID = launch.editedTakeID
         textWasMoved = launch.startsAtTheTop
+        (startedVideo, askedPart) = (launch.video, launch.part)
         matchEditedTake()
     }
 
