@@ -79,7 +79,9 @@ struct VoiceFollowingJumpBackDeviceTests {
             let stopped = before.filter { $0.time < lastWord + pause }.last?.heard ?? 0
             let afterJump = before.filter { $0.time >= lastWord + pause + 0.25 }
             // The opening again.
-            let again = try rig.slice(from: 0, to: opening)
+            // 4 s of quiet after it: the old recognizer (dictation) can show a short reading 3 s late (tr-TR, iPhone 15 Pro), and a
+            // late text isn't a lost one.
+            let again = try rig.slice(from: 0, to: opening, tail: Self.quietAfter)
             let reading = try await rig.watch(again)
             var problems: [String] = []
             if let back = afterJump.first(where: { $0.heard > 3 }) {
@@ -116,6 +118,9 @@ struct VoiceFollowingJumpBackDeviceTests {
         #expect(lost.isEmpty, "\(lost.joined(separator: "\n"))")
         #expect(stuttered.isEmpty, "\(stuttered.joined(separator: "\n"))")
     }
+
+    /// Quiet after the reading again, long enough for a late recognizer to show it.
+    private static let quietAfter: TimeInterval = 4
 
     private func jump(_ jump: Jump, _ rig: PrompterSpeechRig) async throws {
         switch jump {

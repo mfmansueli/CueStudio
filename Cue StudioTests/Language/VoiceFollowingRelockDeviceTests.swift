@@ -214,7 +214,8 @@ struct VoiceFollowingRelockDeviceTests {
     private func read(_ rig: PrompterSpeechRig, _ action: String, from first: Int, to end: Int, expectsPlaying: Bool) async throws -> Cell {
         let count = rig.viewModel.currentWords()?.count ?? 0
         let end = max(min(end, count), min(count, first + 1))
-        let slice = try rig.slice(from: first, to: end)
+        // 4 s of quiet after the words: a step the text follows 3 s late (dictation) is late, not lost; the relock time says how late.
+        let slice = try rig.slice(from: first, to: end, tail: 4)
         let startOffset = rig.viewModel.engine.offset
         let moments = try await rig.watch(slice)
         var cell = Cell(action: action, from: first, to: end)
