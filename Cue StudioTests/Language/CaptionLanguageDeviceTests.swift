@@ -13,8 +13,10 @@ import Testing
 /// through `TakeEditService.captions`, in the language `LanguageService` works out from the iPhone's languages, the Script
 /// Language and the script. `CaptionSpeechTests` says how well a language is heard once it is chosen; this says whether the
 /// right one is chosen. Every case is reported, and has to come back in the language spoken or ask for it (the captions panel asking
-/// is the designed answer when Cue isn't sure, LOCALIZATION §5): only captions kept in another language, unasked, fail. A language this
-/// device can't run is *not validated*, never passed. Opt-in, like `CaptionSpeechTests` (`TEST_RUNNER_CUE_SPEECH_E2E=1`, `_LANGUAGES`, `_VOICE`).
+/// is the designed answer when Cue isn't sure, LOCALIZATION §5): only captions kept in another language, unasked, fail. A script whose
+/// language the creator picked (`scriptSaysEnglish`) is heard in that language, as the creator asked (16/12): it has to show the
+/// script's words, and the language heard is reported. A language this device can't run is *not validated*, never passed. Opt-in,
+/// like `CaptionSpeechTests` (`TEST_RUNNER_CUE_SPEECH_E2E=1`, `_LANGUAGES`, `_VOICE`).
 @Suite(
     "Language captions are heard in on this device",
     .serialized,
@@ -34,7 +36,7 @@ struct CaptionLanguageDeviceTests {
         case scriptLanguageInEnglish
         /// The iPhone in English, a script in the language spoken on Auto-detect.
         case scriptOnAuto
-        /// The iPhone in English, a script in the language spoken that says English.
+        /// The iPhone in English, a script in the language spoken that the creator set to English: their pick wins.
         case scriptSaysEnglish
     }
 
@@ -111,11 +113,39 @@ struct CaptionLanguageDeviceTests {
             return
         }
         let heard = CueLanguage.matching(languageCode: transcript.languageCode)
+        let shown = lines.map(\.text).joined(separator: " ")
+        guard let script, let picked = script.language else {
+            print(
+                "CAPTION LANGUAGE \(sample.label) \(setting): heard in \(transcript.languageCode) · \(transcript.words.count) words · \(took) s"
+                    + " · “\(lines.map(\.text).joined(separator: " | ").prefix(200))”"
+            )
+            #expect(heard?.base == sample.language.base, "\(sample.label) \(setting): heard in \(transcript.languageCode)")
+            return
+        }
+        // A language the creator picked on the script always wins (DESIGN_PROJECT §41, 16/12): the captions are heard in it and
+        // carry the script's own words. The language heard is reported, not judged.
+        let share = Self.share(of: script.text, in: shown, language: sample.language)
         print(
-            "CAPTION LANGUAGE \(sample.label) \(setting): heard in \(transcript.languageCode) · \(transcript.words.count) words · \(took) s"
-                + " · “\(lines.map(\.text).joined(separator: " | ").prefix(200))”"
+            "CAPTION LANGUAGE \(sample.label) \(setting): creator's pick \(picked.rawValue) · heard in \(transcript.languageCode)"
+                + " · \(Int((share * 100).rounded()))% of the script's words · \(took) s"
         )
-        #expect(heard?.base == sample.language.base, "\(sample.label) \(setting): heard in \(transcript.languageCode)")
+        #expect(share >= Self.scriptWordsShown, "\(sample.label) \(setting): \(Int((share * 100).rounded()))% of the script's words")
+    }
+
+    /// Of the script's words, how many a creator's pick must show at least: the script's words, with a sentence the recognizer
+    /// made up of its own (a Portuguese sentence heard by English's) still under half.
+    private static let scriptWordsShown = 0.5
+
+    /// The share of `script`'s words that `shown` has, each word counted once, compared without case or punctuation.
+    private static func share(of script: String, in shown: String, language: CueLanguage) -> Double {
+        func words(_ text: String) -> [String] {
+            CaptionText.words(in: text, language: language)
+                .map { $0.lowercased().filter { $0.isLetter || $0.isNumber } }
+                .filter { !$0.isEmpty }
+        }
+        let expected = Set(words(script))
+        guard !expected.isEmpty else { return 0 }
+        return Double(expected.intersection(words(shown)).count) / Double(expected.count)
     }
 
     private static func languages(for setting: Setting, spoken: CueLanguage, defaults: UserDefaults) -> LanguageService {

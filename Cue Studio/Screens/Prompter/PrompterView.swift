@@ -284,7 +284,7 @@ struct PrompterView: View {
                 onImported: { document in
                     let script = library.create(
                         title: document.title, text: document.text, platform: profile.profile.defaultPlatform,
-                        language: languages.scriptLanguage
+                        language: languages.scriptLanguage(forWritten: document.text)
                     )
                     viewModel.attach(script)
                 }
@@ -321,7 +321,7 @@ struct PrompterView: View {
             title: ScriptTextNormalizer.suggestedTitle(fileName: nil, text: text),
             text: text,
             platform: profile.profile.defaultPlatform,
-            language: languages.scriptLanguage
+            language: languages.scriptLanguage(forWritten: text)
         )
         viewModel.attach(script)
     }
