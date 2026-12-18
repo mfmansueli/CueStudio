@@ -45,6 +45,9 @@ struct VoiceFollowingRelockDeviceTests {
         var pulledBack = false
         var note = ""
         var limit: TimeInterval = 2.5
+        var late = "late: -"
+        /// Followed within 1.5 s of quiet after the last word (the window this suite used to watch).
+        var followedShort = 0.0
 
         var passes: Bool {
             guard let relock else { return false }
@@ -54,7 +57,7 @@ struct VoiceFollowingRelockDeviceTests {
         var line: String {
             let relocked = relock.map { String(format: "%.2f s", $0) } ?? "never"
             return "\(action) · words \(from)–\(to) · relock \(relocked) · behind median \(behindMedian) most \(behindMost) words"
-                + " · followed \(Int((followed * 100).rounded()))% · playing \(stayedPlaying ? "yes" : "NO")"
+                + " · followed \(Int((followed * 100).rounded()))% (in 1.5 s \(Int((followedShort * 100).rounded()))%) · \(late) · playing \(stayedPlaying ? "yes" : "NO")"
                 + " · pulled back \(pulledBack ? "YES" : "no")\(note.isEmpty ? "" : " · \(note)") · \(passes ? "PASS" : "FAIL")"
         }
     }
@@ -196,11 +199,14 @@ struct VoiceFollowingRelockDeviceTests {
         await viewModel.switchMode(to: .selfie)
         _ = try await PrompterSpeechRig.waitUntil(timeout: 30) { viewModel.followsSpeech }
         rig.layOut()
+        let placeBeforeRecord = viewModel.wordOnTheGuide() ?? 0
         await viewModel.recordButtonTapped()
         let selfieStart = viewModel.wordOnTheGuide() ?? 0
         var selfie = try await read(rig, "back to Selfie, Record", from: selfieStart, to: min(count, selfieStart + max(4, count / 3)), expectsPlaying: true)
         selfie.limit = limit
-        if !viewModel.isRecording { selfie.note = "the take didn't start" }
+        // Where Selfie had the text and where Record put it: a take starts where the creator left the text (or, after a rehearsal, where
+        // it began); the line says which, so a start away from the top can be read against that rule.
+        selfie.note = "Selfie at word \(placeBeforeRecord), Record from \(selfieStart)" + (viewModel.isRecording ? "" : " · the take didn't start")
         await viewModel.stopRecording(openReview: false)
         return [studio, selfie]
     }
@@ -211,7 +217,8 @@ struct VoiceFollowingRelockDeviceTests {
     private func read(_ rig: PrompterSpeechRig, _ action: String, from first: Int, to end: Int, expectsPlaying: Bool) async throws -> Cell {
         let count = rig.viewModel.currentWords()?.count ?? 0
         let end = max(min(end, count), min(count, first + 1))
-        let slice = try rig.slice(from: first, to: end)
+        // 4 s of quiet after the words: a step the text follows 3 s late (dictation) is late, not lost; the relock time says how late.
+        let slice = try rig.slice(from: first, to: end, tail: 4)
         let startOffset = rig.viewModel.engine.offset
         let moments = try await rig.watch(slice)
         var cell = Cell(action: action, from: first, to: end)
@@ -231,8 +238,13 @@ struct VoiceFollowingRelockDeviceTests {
         }
         let reached = moments.last?.heard ?? first
         cell.followed = Double(max(0, min(reached, end) - first)) / Double(max(1, end - first))
+        let ends = (first..<end).map(ended)
+        cell.late = PrompterSpeechRig.lateness(moments, first: first, ends: ends).text
+        let reachedShort = PrompterSpeechRig.heard(moments, within: 1.8, after: ends.last ?? 0)
+        cell.followedShort = Double(max(0, min(reachedShort, end) - first)) / Double(max(1, end - first))
         // The text stops at the script's end: playing is asked of it only until then.
-        cell.stayedPlaying = moments.filter { $0.heard < count }.allSatisfy { $0.playing == expectsPlaying }
+        let endOffset = rig.viewModel.engine.endOffset
+        cell.stayedPlaying = moments.filter { $0.heard < count && $0.offset < endOffset - 1 }.allSatisfy { $0.playing == expectsPlaying }
         cell.pulledBack = moments.contains { $0.offset < startOffset - rig.viewModel.lineHeight / 2 }
         return cell
     }

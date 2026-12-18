@@ -56,6 +56,43 @@ struct HeardTranscriptTests {
         #expect(transcript.heard([more], isFinal: false, epoch: 1, cutoff: 20.4) == "seven eight nine")
     }
 
+    /// The new recognizer, a person reading (en-US FLEURS on the iPhone 15 Pro, 18/12/2026, device-…-20261218-222214): its words still
+    /// being said come as one piece from the sentence's start, and the piece's end runs about 0.6 s past the last word said. ⤒ at
+    /// 5.29 s; the next results (ending 5.89 and 5.91 s) add "in the West could", all said before the tap (the final timed them
+    /// 4.44-5.16 s). By the share of time one of them was kept each time, "the" alone reached the tracker, and the text ran back
+    /// to word 4 before the creator read anything.
+    @Test func wordsAddedJustAfterTheCutWereSaidBeforeIt() {
+        var transcript = HeardTranscript(use: .following)
+        let before = "However, due to the slow communication channels, styles"
+        _ = transcript.heard([piece(before, 0, 4.93)], isFinal: false, epoch: 3, cutoff: 0)
+        for (more, end) in [(" in", 5.89), (" in the", 5.89), (" in the West", 5.89), (" in the West could", 5.91)] {
+            #expect(transcript.heard([piece(before + more, 0, end)], isFinal: false, epoch: 4, cutoff: 5.29).isEmpty)
+        }
+        let final = zip(["However,", " due", " to", " the", " slow", " communication", " channels,", " styles", " in", " the", " West", " could..."],
+                        [0.48, 1.26, 1.74, 2.04, 2.16, 2.28, 2.94, 3.90, 4.44, 4.92, 4.98, 5.16]).map { piece($0, $1, $1 + 0.3) }
+        // The word said across the tap goes with its middle ("could", as on the device); none of the words before it comes back.
+        let afterFinal = transcript.heard(final, isFinal: true, epoch: 4, cutoff: 5.29)
+        #expect(!afterFinal.split(separator: " ").contains { ["in", "the", "West"].contains($0) })
+        #expect(transcript.heard([piece(" However", 7.80, 8.87)], isFinal: false, epoch: 4, cutoff: 5.29).hasSuffix("However"))
+    }
+
+    /// Read at the new place right after the tap: a piece that began after the cut is the creator's, however soon it ends.
+    @Test func aPieceStartedAfterTheCutIsKeptEvenWhenItEndsSoonAfter() {
+        var transcript = HeardTranscript(use: .following)
+        _ = transcript.heard([piece("styles in the West", 3.9, 5.2)], isFinal: false, epoch: 3, cutoff: 0)
+        #expect(transcript.heard([piece("However", 5.4, 5.79)], isFinal: false, epoch: 4, cutoff: 5.29) == "However")
+        #expect(transcript.heard([piece("However, due", 5.4, 6.3)], isFinal: false, epoch: 4, cutoff: 5.29) == "However, due")
+    }
+
+    /// Read again right after the tap, in the same piece: the words reported a second after the cut are the creator's.
+    @Test func wordsReadAfterTheCutInTheSamePieceStay() {
+        var transcript = HeardTranscript(use: .following)
+        let before = "However, due to the slow communication"
+        _ = transcript.heard([piece(before, 7.8, 14.2)], isFinal: false, epoch: 4, cutoff: 0)
+        #expect(transcript.heard([piece(before + ", However", 7.8, 15.51)], isFinal: false, epoch: 5, cutoff: 14.51) == "However")
+        #expect(transcript.heard([piece(before + ", However, due", 7.8, 16.47)], isFinal: false, epoch: 5, cutoff: 14.51) == "However, due")
+    }
+
     /// With nothing heard of it before the jump, the share of time before the cut says how many words go.
     @Test func aPieceAcrossTheCutDropsItsShareOfTimeBeforeIt() {
         var transcript = HeardTranscript(use: .dictation)
