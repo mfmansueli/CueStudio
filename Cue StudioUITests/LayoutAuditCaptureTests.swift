@@ -324,8 +324,7 @@ final class LayoutAuditCaptureTests: XCTestCase {
         guard tap(app, "edit.toolbar.mediaSequence") else { return }
         let take = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'edit.addTake.'")).firstMatch
         guard take.exists(within: 8) else { return miss("edit.addTake") }
-        // Near its top: at the accessibility sizes the sheet's footer (Continue's kept room and the hint) covers the row's middle.
-        take.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
+        take.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         // The take is copied into the edit before the sheet closes: on a busy simulator that has taken more than 10 s.
         guard app.buttons["toast.action"].exists(within: 30) else {
             miss("toast.action")
@@ -354,14 +353,10 @@ final class LayoutAuditCaptureTests: XCTestCase {
         let timeline = app.descendants(matching: .any)["edit.timeline"]
         guard timeline.exists(within: 10) else { miss("edit.timeline"); return false }
         EditorApp.showEveryTrack(app)
-        // The track's bar where it has one (music, voice-over): at the accessibility sizes the tracks are shorter than `trackMiddle` counts.
-        let bars = [3: "edit.timeline.bar.music", 4: "edit.timeline.bar.voiceOver"]
-        if let bar = bars[index].map({ app.buttons[$0].firstMatch }), bar.exists {
-            bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        } else {
-            let y = EditorApp.trackMiddle(index, of: 5, in: timeline)
-            timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 110, dy: y)).tap()
-        }
+        // xxLarge and up make the editor's tracks shorter (`EditorHeightClass` compact).
+        let largeText = size.map { $0.contains("Accessibility") || $0.hasSuffix("XXL") } ?? false
+        let y = EditorApp.trackMiddle(index, of: 5, in: timeline, largeText: largeText)
+        timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 110, dy: y)).tap()
         guard app.descendants(matching: .any)[id].firstMatch.exists(within: 3) else {
             miss(id)
             shot(app, "missed-\(id)")

@@ -183,11 +183,14 @@ enum EditorApp {
 
     /// How far from the timeline's top the middle of track `index` is (0 is the first under the video), every track out and
     /// `count` of them (the demo has 5): under the ruler (28 pt) and the video track (56), 6 pt apart, sharing the timeline's
-    /// height (each 28–44 pt, every one showing).
-    static func trackMiddle(_ index: Int, of count: Int, in timeline: XCUIElement) -> CGFloat {
-        let fitted = ((timeline.frame.height - 90) / CGFloat(count) - 6).rounded(.down)
-        let height = min(44, max(28, fitted))
-        return 90 + CGFloat(index) * (height + 6) + height / 2
+    /// height (each 28–44 pt, every one showing). `largeText` (xxLarge and up, `EditorHeightClass` compact): a 24 pt ruler, a 48 pt video
+    /// track, tracks of 24–40 pt (about 27 at the largest size on a Pro Max).
+    static func trackMiddle(_ index: Int, of count: Int, in timeline: XCUIElement, largeText: Bool = false) -> CGFloat {
+        let (ruler, video, shortest, tallest): (CGFloat, CGFloat, CGFloat, CGFloat) = largeText ? (24, 48, 24, 40) : (28, 56, 28, 44)
+        let top = ruler + video + 6
+        let fitted = ((timeline.frame.height - top) / CGFloat(count) - 6).rounded(.down)
+        let height = min(tallest, max(shortest, fitted))
+        return top + CGFloat(index) * (height + 6) + height / 2
     }
 
     /// A point on the video track, `x` of the way across the timeline (the playhead is at 0.5).

@@ -3791,9 +3791,10 @@ máscara do CapCut/InShot (o iMovie tem um "Split Screen" fixo em 50/50).
   explicação (que guarda o espaço da mais longa das quatro) e a nota de onde entra (duas linhas guardadas) nunca mudam de lugar; a origem é o
   controle segmentado do sistema (**Photos · Your library**, e **Your takes** em In sequence, que abre nelas); a galeria ocupa o que sobra e rola
   sozinha (o Fotos do sistema, ou a biblioteca inteira numa rolagem só: busca e **+** numa linha, filtros, grade). Um rodapé nativo sobre a
-  área segura (`safeAreaBar`) tem sempre a mesma altura: **Continue** (do sistema, desligado até haver escolha, depois **Continue · N**) e a dica
+  área segura (`safeAreaBar`) tem a mesma altura em todo modo: **Continue** (do sistema, desligado até haver escolha, depois **Continue · N**) e a dica
   ("Tap photos and videos in the order they’ll show, then Continue" / "Tap more to add them too, in the order you tap"); em In sequence um toque
-  basta, então só a dica aparece ("Tap a take to add it") e o botão guarda o lugar. Alturas: a do meio é 80% da tela (na
+  basta, então só a dica aparece ("Tap a take to add it") e o botão guarda o lugar, menos nos tamanhos de texto de acessibilidade, onde esse lugar
+  fica para a lista, e a dica não guarda a segunda linha (o rodapé cobria quase toda a primeira take num Pro Max). Alturas: a do meio é 80% da tela (na
   metade do sistema a galeria não tinha espaço) e a cheia; arrastar troca entre elas, nada as muda sozinho. Pouco espaço a partir da agulha
   (menos de 3 s) é dito antes de escolher, em `warnText`: "Starts at 00:22.8 · only 1.6s of room · move the playhead back for more".
   `MediaSheetLayoutUITests` mede que nada se move nos quatro modos e nas duas alturas e que Continue fica na tela com zero, uma e duas escolhas e
@@ -5168,7 +5169,9 @@ um logotipo, que a WCAG 1.4.3 deixa fora do mínimo de contraste, e a auditoria 
   `QuickEditViewModel+BarMoves`): Move to playhead, Start at playhead, End at playhead, Move earlier e Move later (um décimo de segundo); a Blur
   area só apara, travada não tem nenhuma. Cada uma é um passo de desfazer e o novo intervalo é dito. A Timeline continua ajustável (o playhead 1 s
   por gesto) e o toque duplo nela escolhe o clipe no playhead; ▾ é "All tracks" (Selected com todas as faixas para fora); a dica de uma faixa vazia
-  é botão. Uma barra rolada para fora fica alcançável (uma fresta na borda da faixa) e toda parte tem pelo menos 44 pt. Starts e Ends −/+
+  é botão. Uma barra rolada para fora fica alcançável (uma fresta na borda da faixa) e toda parte tem pelo menos 44 pt, sem passar da metade do
+  vão até a faixa vizinha: no maior tamanho de texto as faixas têm uns 27 pt, e o alcance de uma barra fica na faixa dela (o da música cobria
+  13 pt da narração). Starts e Ends −/+
   (`nudgeLayerEdge`) valem também para música e narração.
 - **Voice Control:** onde o nome dito difere do que se vê, o rótulo de entrada é a palavra da tela (`accessibilityInputLabels`): REC e Record, I
   checked, a rede e o formato da dock, o roteirista, Cues, ‹ do editor, o idioma e o Style das legendas, Record e Stop da narração, o botão de
