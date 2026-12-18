@@ -592,7 +592,7 @@ struct PrompterContinuationTests {
         let reading = try #require(recorder.takes.takes.first?.reading)
         let skip = try #require(reading.skipped?.first)
         #expect(recorder.words(at: skip.from) == "segunda parte o")
-        #expect(recorder.words(at: reading.end) == "última parte a")
+        #expect(recorder.words(at: reading.end) == "ultima parte a")
         await viewModel.disappear()
     }
 

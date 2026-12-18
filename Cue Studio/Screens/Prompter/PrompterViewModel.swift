@@ -26,7 +26,7 @@ final class PrompterViewModel {
     // MARK: Recording state
     private(set) var isRecording = false
     /// The take's seconds, from the recording clock (`startRecordingClock`; tests set it).
-    var recordingSeconds = 0 { didSet { noteCoverage() } }
+    var recordingSeconds = 0 { didSet { noteCoverage(); noteRecordingSecond() } }
     private(set) var countdown: Int?
     var reviewStartsWithPick = false
     private(set) var showsStopWarning = false
@@ -194,6 +194,8 @@ final class PrompterViewModel {
     @ObservationIgnored var askedPart: ScriptPlace?
     @ObservationIgnored var takeReading: TakeReading?
     @ObservationIgnored var takePart: TakePart?
+    /// The note written next to the recording (`TakeRecoveryNote`), rewritten as the take goes on so a take lost mid-way keeps its end.
+    @ObservationIgnored var recoveryNote: (note: TakeRecoveryNote, file: URL)?
     /// What the video's parts before the take being recorded already last: its length goal counts them (`videoSeconds`).
     @ObservationIgnored var videoSecondsBefore: TimeInterval = 0
     /// The video's parts as the camera shows them, the part being recorded, and Done's review opening the editor (`+Continuation`).
@@ -675,6 +677,7 @@ final class PrompterViewModel {
     func sceneChanged(isActive: Bool) {
         guard isActive else {
             cancelCountdown()
+            refreshRecoveryNote()
             return
         }
         resumeSpeechIfStopped()
@@ -698,13 +701,7 @@ final class PrompterViewModel {
             let file = try await camera.startRecording()
             noteTakeStart()
             if let file {
-                let asked = session.camera
-                TakeRecoveryNote(
-                    scriptID: script?.id, scriptVersion: script?.version, platform: platform, aspect: asked.aspect,
-                    resolution: camera.recordableResolution(asked.resolution, frameRate: asked.frameRate) ?? asked.resolution,
-                    frameRate: asked.frameRate, background: camera.background.isActive ? camera.background : nil, reading: takeReading,
-                    part: takePart
-                ).write(for: file)
+                writeRecoveryNote(for: file)
             }
         } catch {
             AudioRoute.allowHapticsDuringRecording(true)

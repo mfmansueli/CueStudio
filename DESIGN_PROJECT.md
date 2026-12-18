@@ -728,7 +728,8 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   tem **Watch**, que abre a revisão da parte, onde a viagem segue (Pick, Polish, Share), e nenhuma dica espera uma revisão que não abriu.
   Done · Edit video · 3 parts abre a revisão da take mais nova já no editor (o botão de gravar continua). Gravando,
   o título ao lado do REC diz "Part 2" ("Part 2 again" ao refazer), na ordem do roteiro (preencher um buraco renumera as seguintes); nunca um total
-  antes do fim. Um roteiro sem takes ou um vídeo de takes inteiras não tem faixa nem parte: "Take 4" como sempre.
+  antes do fim. Um roteiro sem takes ou um vídeo de takes inteiras não tem faixa nem parte: "Take 4" como sempre. O Studio não grava e não tem
+  partes: a linha de progresso sobre o tempo ("0:42 LEFT") é a faixa dele, só com a posição no roteiro.
 - **As partes do vídeo** (`TakeParts`, pura; `TakeLibraryService.parts(of:script:)`): as takes do vídeo na ordem do roteiro, seja qual for a ordem em que foram
   gravadas, uma por parte: a estrela do criador enquanto vale, depois a que leu mais, depois a mais nova (`TakeOrder`). As outras são tentativas da parte.
   Diz também o que falta gravar, o que só uma take que não toca tem, e as takes cujas palavras saíram do roteiro. Sem roteiro, a take só guarda o vídeo e o
@@ -1773,7 +1774,8 @@ pode ser gravada (iPhone cheio), apagar uma take para abrir espaço a grava de n
 na abertura seguinte; a take nova não entra e o vídeo volta para `tmp/take-*.mov` com o nome da câmera ("Storage full · The take comes back when there’s room";
 outra falha da biblioteca diz "The take couldn't be saved"). Ao lado
 de cada gravação fica, desde o primeiro quadro, uma nota do roteiro, da versão e da rede da sessão, e do quadro, da qualidade e do fundo (Blur, Color…)
-com que ela grava (`TakeRecoveryNote`, escrita quando a câmera começa e de novo, com o formato que a câmera entregou, quando a biblioteca não a recebe; apagada
+com que ela grava (`TakeRecoveryNote`, escrita quando a câmera começa, reescrita a cada 5 s de gravação e quando o Cue sai da tela com até onde a take
+leu, para voltar como a parte que era, e de novo, com o formato que a câmera entregou, quando a biblioteca não a recebe; apagada
 quando a take entra na biblioteca): a recuperação a acha e devolve a take sob aquele roteiro e aquela rede, no quadro, na qualidade e com o fundo dela (nunca
 os do Creator Setup da abertura seguinte; uma nota antiga sem eles usa o Creator Setup), também quando Cue parou no meio;
 sem nota ou com o roteiro apagado, volta como "Freestyle recording" (com a rede, se a nota tinha): nunca um vídeo na biblioteca sem take que aponte para ele. Um Retake aberto da revisão (Takes › Retake) sem
