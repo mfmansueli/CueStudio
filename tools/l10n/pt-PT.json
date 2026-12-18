@@ -398,8 +398,8 @@
       },
       "%lld to record": {
         "pt": {
-          "one": "falta gravar %lld",
-          "other": "faltam gravar %lld"
+          "one": "%lld para gravar",
+          "other": "%lld para gravar"
         },
         "pt-PT": {
           "one": "%lld por gravar",
@@ -4551,7 +4551,7 @@
         "pt-PT": "Nada para guardar ainda"
       },
       "Nothing waiting": {
-        "pt": "Nada esperando",
+        "pt": "Nada pendente",
         "pt-PT": "Nada à espera"
       },
       "Nothing was counted, and your take is safe.": {

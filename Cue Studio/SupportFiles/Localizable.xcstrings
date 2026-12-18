@@ -1764,7 +1764,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · %@ · เกินสูงสุด %@"
+            "value" : "%@ · %@ · เกินความยาวสูงสุด %@"
           }
         },
         "tr" : {
@@ -9755,7 +9755,7 @@
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "قُصّت %lld وقفة طويلة"
+                  "value" : "قُصّت %lld وقفتان طويلتان"
                 }
               },
               "zero" : {
@@ -14157,13 +14157,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "falta gravar %lld"
+                  "value" : "%lld para gravar"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "faltam gravar %lld"
+                  "value" : "%lld para gravar"
                 }
               }
             }
@@ -26173,7 +26173,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "الجزء الـ%lld جاهز."
+                  "value" : "%lld جزء جاهز."
                 }
               },
               "other" : {
@@ -26473,7 +26473,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Alla %lld del är klara."
+                  "value" : "%lld del är klar."
                 }
               },
               "other" : {
@@ -34441,7 +34441,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "عُد إلى فيديوك"
+            "value" : "عودة إلى فيديوك"
           }
         },
         "da" : {
@@ -34459,13 +34459,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vuelve a tu vídeo"
+            "value" : "De vuelta a tu vídeo"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vuelve a tu video"
+            "value" : "De vuelta a tu video"
           }
         },
         "fr" : {
@@ -36032,7 +36032,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "撮影"
+            "value" : "録画"
           }
         },
         "ko" : {
@@ -53330,7 +53330,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今回はクリーンアップできませんでした。動画は撮影したままです。"
+            "value" : "今回は長い無音をカットできませんでした。動画は撮影したままです。"
           }
         },
         "ko" : {
@@ -61264,7 +61264,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lange Pausen werden geschnitten…"
+            "value" : "Lange Pausen werden geschnitten …"
           }
         },
         "es" : {
@@ -74966,7 +74966,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tüm videolar paylaşıldı. Yeni bir şey çekelim mi?"
+            "value" : "Tüm videolar paylaşıldı. Yeni bir şey çekmeye ne dersin?"
           }
         },
         "vi" : {
@@ -104100,7 +104100,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "撮影を続ける"
+            "value" : "録画を続ける"
           }
         },
         "ko" : {
@@ -115243,7 +115243,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "베스트로 지정함"
+            "value" : "베스트로 표시됨"
           }
         },
         "nb" : {
@@ -115297,7 +115297,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已设为最佳"
+            "value" : "已标记为最佳"
           }
         },
         "zh-Hant" : {
@@ -129928,7 +129928,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada esperando"
+            "value" : "Nada pendente"
           }
         },
         "pt-PT" : {
@@ -136469,7 +136469,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เกินสูงสุด %@"
+            "value" : "เกินความยาวสูงสุด %@"
           }
         },
         "tr" : {
@@ -142866,7 +142866,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نكمل الجزء الذي لم يُسجَّل بعد"
+            "value" : "من الجزء الذي لم يُسجَّل بعد"
           }
         },
         "da" : {
@@ -142884,13 +142884,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seguimos con la parte que falta"
+            "value" : "Desde la parte que falta grabar"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seguimos con la parte que falta"
+            "value" : "Desde la parte que falta grabar"
           }
         },
         "fr" : {
@@ -143003,7 +143003,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نكمل من حيث توقفت"
+            "value" : "من حيث توقفت"
           }
         },
         "da" : {
@@ -143021,13 +143021,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seguimos donde lo dejaste"
+            "value" : "Desde donde lo dejaste"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seguimos donde lo dejaste"
+            "value" : "Desde donde lo dejaste"
           }
         },
         "fr" : {
@@ -151044,7 +151044,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "残りを撮影"
+            "value" : "残りを録画"
           }
         },
         "ko" : {
@@ -151092,7 +151092,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kalanı kaydet"
+            "value" : "Kalanı çek"
           }
         },
         "vi" : {
@@ -151181,7 +151181,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "動画の残りを撮影しましょう"
+            "value" : "動画の残りを録画しましょう"
           }
         },
         "ko" : {
@@ -151229,7 +151229,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videonun kalanını kaydet"
+            "value" : "Videonun kalanını çek"
           }
         },
         "vi" : {
@@ -161742,13 +161742,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Script terminé · arrêt dans %lld · touchez pour continuer l’enregistrement"
+            "value" : "Script terminé · arrêt dans %lld · touchez pour continuer à filmer"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Script terminé · arrêt dans %lld · touchez pour continuer l’enregistrement"
+            "value" : "Script terminé · arrêt dans %lld · touchez pour continuer à filmer"
           }
         },
         "hi" : {
