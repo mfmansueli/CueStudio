@@ -90,13 +90,15 @@ final class AppNotificationFacts: NotificationFactsSource {
         let drafts = sources.drafts
         // Once per video: a video in parts is worked out from its script's words.
         // Read against the script as it is now, as Takes and the review read it.
+        // One part so far (`TakeParts.lonePart`) is a video in parts too: its reminder asks for what's left, never to post it.
         let parts = byVideo.mapValues { video in
-            TakeParts(video: video, script: library.script(id: video.first?.scriptID)).flatMap { $0.isInParts ? $0 : nil }
+            let script = library.script(id: video.first?.scriptID)
+            return TakeParts(video: video, script: script).flatMap { $0.isInParts ? $0 : nil } ?? TakeParts.lonePart(video: video, script: script)
         }
         return takes.map { take in
             let video = byVideo[take.videoKey] ?? [take]
             let inParts = parts[take.videoKey] ?? nil
-            let playing = TakeStage.playing(inParts)
+            let playing = inParts.map { $0.parts.map(\.take.id) }
             let stage = TakeStage(takes: video, hasDraft: { drafts.hasDraft(for: $0) }, parts: playing)
             let partsApart = inParts.map { part in playing.map { TakeStage.holder(of: video, playing: $0) != nil ? 0 : part.parts.count } ?? 0 } ?? 0
             let partsToRecord = partsApart > 0 ? inParts?.missing.filter(\.heldBy.isEmpty).count ?? 0 : 0

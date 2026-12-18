@@ -172,8 +172,16 @@ extension PrompterViewModel {
         return !parts.isInParts || TakeStage.holder(of: takes.siblings(of: take), playing: parts.parts.map(\.take.id)) != nil
     }
 
+    /// A take that read none of the script (Voice with nobody speaking or with words the recognizer missed, a text that never moved) is
+    /// no part: it opens its review like a take without a script, so minutes recorded never end on the camera with no word.
     var stopsAsAPart: Bool {
-        TakeContinuation.isEnabled && hasScript && mode == .selfie && !isPractice && takeReading != nil && !takeReadsToTheEnd
+        TakeContinuation.isEnabled && hasScript && mode == .selfie && !isPractice && takeReading != nil && !takeReadsToTheEnd && !takeReadNothing
+    }
+
+    /// The take ends where it started: not a word of the script read.
+    private var takeReadNothing: Bool {
+        guard let reading = takeReading, let words = currentWords() else { return false }
+        return words.word(at: reading.end) <= words.word(at: reading.start)
     }
 
     /// "Redo this part": the camera again from where the newest take started; the new try becomes that part, the first one stays in Takes.

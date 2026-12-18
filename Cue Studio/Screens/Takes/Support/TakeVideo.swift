@@ -24,6 +24,8 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
     var partsToRecord = 0
     /// The strip under a video in parts, in the script's order: each part and each stretch still to record (`Segment.isMissing`).
     var segments: [Segment] = []
+    /// One part so far, words still to record (`TakeParts.lonePart`): shown as a video in parts, never Ready to post.
+    var isLonePart = false
 
     /// One piece of the strip under a video in parts, as long as it plays.
     struct Segment: Hashable, Sendable {
@@ -33,7 +35,7 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
 
     var id: String { takes.first?.videoKey.id ?? "" }
 
-    var isInParts: Bool { parts.count > 1 }
+    var isInParts: Bool { parts.count > 1 || isLonePart }
 
     /// In parts, and no edit puts them together yet: "Edit video" makes them one.
     var isApart: Bool { isInParts && holder == nil }

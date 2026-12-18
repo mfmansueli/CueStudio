@@ -35,12 +35,17 @@ nonisolated struct TakeLibraryFilter: Hashable, Sendable {
             guard let group = grouped[key]?.sorted(by: { $0.number > $1.number }), let first = group.first else { return nil }
             let title = first.isImported ? String(localized: "Imported video")
                 : first.isFreestyle ? String(localized: "Freestyle recording") : first.scriptTitle
-            let inParts = TakeParts(video: group, script: first.scriptID.flatMap(script))
+            let text = first.scriptID.flatMap(script)
+            let found = TakeParts(video: group, script: text)
+            // One part so far shows as a video in parts, as the camera says it ("Part 1 is in."), never Ready to post.
+            let lone = found?.isInParts == true ? nil : TakeParts.lonePart(video: group, script: text)
+            let inParts = lone ?? found
             var video = TakeVideo(
                 takes: group, title: title, platform: first.platform,
-                stage: TakeStage(takes: group, hasDraft: hasDraft, parts: TakeStage.playing(inParts))
+                stage: TakeStage(takes: group, hasDraft: hasDraft, parts: lone.map { $0.parts.map(\.take.id) } ?? TakeStage.playing(inParts))
             )
-            if let inParts, inParts.isInParts {
+            video.isLonePart = lone != nil
+            if let inParts, inParts.isInParts || lone != nil {
                 video.parts = inParts.parts.map(\.take)
                 video.partSeconds = inParts.seconds
                 let toRecord = inParts.missing.filter { $0.heldBy.isEmpty }
