@@ -769,6 +769,10 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   quando a take leu o roteiro até o fim e o vídeo inteiro ainda é curto; parar no meio do roteiro nunca avisa, nem na primeira parte (é uma
   parte, e a linha depois de parar diz de onde o texto segue). Com "Stop when script ends", o fim do roteiro num vídeo ainda curto mostra o
   aviso em vez de parar sozinho. Sem roteiro, nada muda. "Pick your best take" não abre sozinho num roteiro gravado em partes.
+- **Máximo da rede** (decisão I do dono, 18/12/2026, como aviso): Shorts e Reels levam até 3:00 como vídeo curto (`PlatformRules.json`, `maximum`,
+  revisão 6; TikTok, YouTube, LinkedIn e Stories sem máximo que valha aviso). Passado ele, o vídeo inteiro somado (as partes antes da take e a take),
+  o chip ao lado do REC diz "Past the 3:00 maximum" no lugar da meta (`MonetizationCheck.pastMaximum`); a take segue, nada para sozinho. No Share, a
+  linha da rede diz "9:16 · 3:20 · PAST THE 3:00 MAXIMUM" (`ShareNetworkLine`, a duração da edição, que num vídeo em partes juntas é a soma).
 - **Partes na câmera** (canvas aprovado 17/12/2026; `PartsInCamera`, `ContinuationLine`, `PartsStrip`): as partes são os trechos que as takes
   leram de verdade, não parágrafos. Uma take parada no meio do roteiro (Selfie, com roteiro, gravando de verdade) é uma parte: o Stop fica na
   câmera, sem abrir a revisão (a take entra em Takes como sempre, e a revisão está a um toque, em Last take). Uma take que leu até o fim do

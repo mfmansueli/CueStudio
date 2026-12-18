@@ -23,6 +23,19 @@ struct MonetizationCheckTests {
         #expect(MonetizationCheck.warningTitle(elapsed: 61, preset: tikTok) == nil)
     }
 
+    /// Decision I (18/12/2026): past the network's maximum the chip says so, the whole video counted, every part of it; nothing stops.
+    @Test func aVideoPastTheNetworksMaximumIsSaid() {
+        var shorts = TestData.preset(.shorts)
+        shorts.maximum = 180
+        #expect(MonetizationCheck.chipLabel(elapsed: 180, preset: shorts) == nil, "at the maximum it still fits")
+        #expect(MonetizationCheck.chipLabel(elapsed: 181, preset: shorts) == "Past the 3:00 maximum")
+        #expect(MonetizationCheck.pastMaximum(elapsed: 181, preset: shorts) == 180)
+        var tikTok = tikTok
+        tikTok.maximum = 600
+        #expect(MonetizationCheck.chipLabel(elapsed: 601, preset: tikTok) == "Past the 10:00 maximum", "the maximum says more than the goal met")
+        #expect(MonetizationCheck.warningTitle(elapsed: 601, preset: tikTok) == nil)
+    }
+
     @Test func platformsWithoutMinimumNeverWarn() {
         #expect(MonetizationCheck.secondsMissing(elapsed: 5, preset: reels) == nil)
         #expect(MonetizationCheck.chipLabel(elapsed: 5, preset: reels) == nil)

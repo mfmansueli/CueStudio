@@ -28,6 +28,9 @@ nonisolated struct PlatformRules: Codable, Hashable, Sendable {
         var ideal: [Double]
         /// Only for platforms that pay by length.
         var monetization: Monetization?
+        /// The longest video the network takes as this kind of post (Shorts 3:00), in seconds; nil where there is none worth warning about.
+        /// Cue only warns past it, summing every part of the video: it never stops a take.
+        var maximum: Double?
         var prefersStudio: Bool
         /// Where the platform's UI covers the video. None for horizontal video.
         var safeZone: SocialSafeZonePreset?
@@ -67,6 +70,9 @@ nonisolated struct PlatformRules: Codable, Hashable, Sendable {
             for range in ranges where range.count != 2 || range[0] < 0 || range[0] > range[1] {
                 throw ValidationError.invalidRange(platform.rawValue)
             }
+            if let maximum = entry.maximum, maximum <= 0 {
+                throw ValidationError.invalidRange(platform.rawValue)
+            }
             if let zone = entry.safeZone, !zone.isValid || zone.aspect != entry.aspect {
                 throw ValidationError.invalidSafeZone(platform.rawValue)
             }
@@ -94,6 +100,7 @@ nonisolated struct PlatformRules: Codable, Hashable, Sendable {
             idealRange: ideal[0]...ideal[1],
             minimum: monetization?.minimum,
             goal: monetization?.goal,
+            maximum: entry.maximum,
             prefersStudio: entry.prefersStudio,
             safeZone: entry.safeZone
         )
