@@ -82,6 +82,21 @@ enum JoinLabMedia {
         catalog.indices.filter { catalog[$0].labCase == number }
     }
 
+    /// Those of `takes` at least `shortest` seconds long with a face at 30, 50 and 70 % of them (someone talking to the camera), in
+    /// the order given, with their lengths.
+    static func withFace(_ takes: [URL], shortest: TimeInterval) async throws -> [(url: URL, duration: TimeInterval)] {
+        var found: [(url: URL, duration: TimeInterval)] = []
+        for take in takes {
+            let duration = try await AVURLAsset(url: take).load(.duration).seconds
+            guard duration >= shortest, let recording = await JoinFrameReader.recording(at: take) else { continue }
+            let faces = await JoinFrameReader.read(take, at: [0.3, 0.5, 0.7].map { $0 * duration }) {
+                JoinFrameReader.face(in: $0, orientation: recording.orientation)
+            }
+            if faces.allSatisfy({ $0 != nil }) { found.append((take, duration)) }
+        }
+        return found
+    }
+
     static func remove(_ links: [URL]) {
         for link in links { try? FileManager.default.removeItem(at: link) }
     }

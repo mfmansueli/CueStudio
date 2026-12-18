@@ -89,14 +89,7 @@ struct MorphCutExportDeviceTests {
         let preferred = catalog.indices.filter { catalog[$0].labCase == 1 } + Array(takes.indices)
         // A take of someone talking (a take of something else never morphs): 34 s or more, else the longest of 17 s or more, played
         // twice (itself, then as a clip).
-        var withFace: [(url: URL, duration: Double)] = []
-        for index in preferred where index < takes.count {
-            let duration = try await AVURLAsset(url: takes[index]).load(.duration).seconds
-            guard duration >= 17, let recording = await JoinFrameReader.recording(at: takes[index]) else { continue }
-            let times = [0.3, 0.5, 0.7].map { $0 * duration }
-            let faces = await JoinFrameReader.read(takes[index], at: times) { JoinFrameReader.face(in: $0, orientation: recording.orientation) }
-            if faces.allSatisfy({ $0 != nil }) { withFace.append((takes[index], duration)) }
-        }
+        let withFace = try await JoinLabMedia.withFace(preferred.filter { $0 < takes.count }.map { takes[$0] }, shortest: 17)
         guard let take = withFace.first(where: { $0.duration >= 34 }) ?? withFace.max(by: { $0.duration < $1.duration }) else {
             try Test.cancel("No take of 17 s or more with a face on this iPhone: not validated")
         }
