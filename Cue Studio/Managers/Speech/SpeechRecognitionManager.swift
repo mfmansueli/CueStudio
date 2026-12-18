@@ -30,6 +30,8 @@ final class SpeechRecognitionManager: SpeechTranscribing {
     private var generation = 0
     /// Bumped by `discardHeard`; the transcript being read starts over when it sees a new one.
     private let transcriptEpoch = Epoch()
+    /// Counts the audio fed to the recognizer, so `discardHeard` knows where the recognizer's clock is (`HeardTranscript`).
+    private var feed: AudioFeed?
 
     private let resolver: SpeechLocaleResolver
     private let use: SpeechUse
@@ -108,6 +110,7 @@ final class SpeechRecognitionManager: SpeechTranscribing {
             self.input = input
             let transcripts = listen(to: module)
             let feed = AudioFeed(analyzerFormat: format, input: input)
+            self.feed = feed
             return .listening(SpeechTranscription(audio: { feed.append($0) }, transcripts: transcripts), route)
         } catch {
             #if DEBUG
@@ -125,6 +128,7 @@ final class SpeechRecognitionManager: SpeechTranscribing {
         generation += 1
         input?.finish()
         input = nil
+        feed = nil
         resultsTask?.cancel()
         resultsTask = nil
         if let analyzer {
@@ -140,6 +144,7 @@ final class SpeechRecognitionManager: SpeechTranscribing {
         generation += 1
         input?.finish()
         input = nil
+        feed = nil
         let results = resultsTask
         resultsTask = nil
         guard let analyzer else {
@@ -157,7 +162,7 @@ final class SpeechRecognitionManager: SpeechTranscribing {
     }
 
     func discardHeard() {
-        transcriptEpoch.advance()
+        transcriptEpoch.advance(cutoff: feed?.fedSeconds ?? 0)
     }
 
     // MARK: - Recognizers
@@ -183,7 +188,7 @@ final class SpeechRecognitionManager: SpeechTranscribing {
                 locale: route.locale,
                 transcriptionOptions: [],
                 reportingOptions: [.volatileResults, .fastResults],
-                attributeOptions: []
+                attributeOptions: [.audioTimeRange]
             ))
         case .dictation:
             .dictation(DictationTranscriber(
@@ -191,7 +196,7 @@ final class SpeechRecognitionManager: SpeechTranscribing {
                 contentHints: [],
                 transcriptionOptions: [],
                 reportingOptions: [.volatileResults, .frequentFinalization],
-                attributeOptions: []
+                attributeOptions: [.audioTimeRange]
             ))
         }
     }
@@ -202,33 +207,20 @@ final class SpeechRecognitionManager: SpeechTranscribing {
         let use = use
         let transcriptEpoch = transcriptEpoch
         resultsTask = Task {
-            var finalized = ""
-            var epoch = transcriptEpoch.current
-            func joined(_ text: String) -> String {
-                finalized + use.separator(after: finalized, before: text) + text
-            }
-            func heard(_ text: String, isFinal: Bool) {
-                if transcriptEpoch.current != epoch {
-                    epoch = transcriptEpoch.current
-                    finalized = ""
-                }
-                if isFinal {
-                    finalized = joined(text)
-                    if let limit = use.transcriptLimit { finalized = String(finalized.suffix(limit)) }
-                    output.yield(finalized)
-                } else {
-                    output.yield(joined(text))
-                }
+            var transcript = HeardTranscript(use: use)
+            func heard(_ text: AttributedString, isFinal: Bool) {
+                let (epoch, cutoff) = transcriptEpoch.current
+                output.yield(transcript.heard(Self.pieces(of: text), isFinal: isFinal, epoch: epoch, cutoff: cutoff))
             }
             do {
                 switch module {
                 case .transcriber(let transcriber):
                     for try await result in transcriber.results {
-                        heard(String(result.text.characters), isFinal: result.isFinal)
+                        heard(result.text, isFinal: result.isFinal)
                     }
                 case .dictation(let dictation):
                     for try await result in dictation.results {
-                        heard(String(result.text.characters), isFinal: result.isFinal)
+                        heard(result.text, isFinal: result.isFinal)
                     }
                 }
             } catch {
@@ -240,6 +232,14 @@ final class SpeechRecognitionManager: SpeechTranscribing {
             output.finish()
         }
         return transcripts
+    }
+
+    /// A result cut where its time ranges change, each stretch with when it was said.
+    private nonisolated static func pieces(of text: AttributedString) -> [HeardTranscript.Piece] {
+        text.runs.map { run in
+            let range = text[run.range].audioTimeRange
+            return HeardTranscript.Piece(text: String(text[run.range].characters), start: range?.start.seconds, end: range?.end.seconds)
+        }
     }
 
     // MARK: - Assets
@@ -285,11 +285,11 @@ final class SpeechRecognitionManager: SpeechTranscribing {
         return result
     }
 
-    /// A counter the transcript's task reads off the main actor.
+    /// A counter the transcript's task reads off the main actor, with the second of audio the latest discard happened at.
     private nonisolated final class Epoch: Sendable {
-        private let value = Mutex(0)
-        var current: Int { value.withLock { $0 } }
-        func advance() { value.withLock { $0 += 1 } }
+        private let value = Mutex((count: 0, cutoff: 0.0))
+        var current: (count: Int, cutoff: Double) { value.withLock { $0 } }
+        func advance(cutoff: Double) { value.withLock { $0 = ($0.count + 1, cutoff) } }
     }
 
     // MARK: - Audio
@@ -308,6 +308,10 @@ final class SpeechRecognitionManager: SpeechTranscribing {
         private nonisolated(unsafe) var sourceFormat: AVAudioFormat?
         private let analyzerFormat: AVAudioFormat
         private let input: AsyncStream<AnalyzerInput>.Continuation
+        /// Seconds of audio handed to the analyzer: where its clock is, since it places the inputs one after the other.
+        private let fed = Mutex(0.0)
+
+        var fedSeconds: Double { fed.withLock { $0 } }
 
         init(analyzerFormat: AVAudioFormat, input: AsyncStream<AnalyzerInput>.Continuation) {
             self.analyzerFormat = analyzerFormat
@@ -317,6 +321,8 @@ final class SpeechRecognitionManager: SpeechTranscribing {
         func append(_ buffer: AVAudioPCMBuffer) {
             let converted = lock.withLock { convert(buffer) }
             if let converted {
+                let seconds = Double(converted.frameLength) / max(1, analyzerFormat.sampleRate)
+                fed.withLock { $0 += seconds }
                 input.yield(AnalyzerInput(buffer: converted))
             }
         }

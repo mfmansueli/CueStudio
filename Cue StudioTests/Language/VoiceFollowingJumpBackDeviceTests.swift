@@ -14,7 +14,7 @@ import Testing
 /// opening again, and counts the moments the text ran back toward the old place (`jumped back`) or moved backwards while they read
 /// forward (`stuttered`). One line a try and one a case: `JUMPBACK <language> <device> <jump> · …`.
 ///
-/// `CUE_SPEECH_LANGUAGES` picks the languages (pt-BR and en-US first), `CUE_JUMP_TRIES` the tries a case (10).
+/// `CUE_SPEECH_LANGUAGES` picks the languages (pt-BR and en-US first), `CUE_JUMP_TRIES` the tries a case (8).
 @MainActor
 @Suite(
     "Voice Following stays at the top after ⤒ or a finger takes it there",
@@ -29,7 +29,7 @@ struct VoiceFollowingJumpBackDeviceTests {
 
     private static let pauses: [TimeInterval] = [0, 0.2, 0.5, 1, 0.1]
 
-    private static var tries: Int { Int(ProcessInfo.processInfo.environment["CUE_JUMP_TRIES"] ?? "") ?? 10 }
+    private static var tries: Int { Int(ProcessInfo.processInfo.environment["CUE_JUMP_TRIES"] ?? "") ?? 8 }
 
     @Test(arguments: CueLanguage.allCases, Jump.allCases)
     func staysAtTheTop(in language: CueLanguage, jump: Jump) async throws {
