@@ -97222,13 +97222,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En montage · Enregistrement…"
+            "value" : "En montage · Sauvegarde…"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En montage · Enregistrement…"
+            "value" : "En montage · Sauvegarde…"
           }
         },
         "hi" : {
@@ -158214,13 +158214,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrement…"
+            "value" : "Sauvegarde…"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrement…"
+            "value" : "Sauvegarde…"
           }
         },
         "hi" : {
@@ -447378,13 +447378,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En montage · Enregistrement auto"
+            "value" : "En montage · Sauvegarde auto"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En montage · Enregistrement auto"
+            "value" : "En montage · Sauvegarde auto"
           }
         },
         "hi" : {
@@ -573102,13 +573102,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrement arrêté · Une autre app a pris le micro"
+            "value" : "Enregistrement interrompu · Une autre app a pris le micro"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrement arrêté · Une autre app a pris le micro"
+            "value" : "Enregistrement interrompu · Une autre app a pris le micro"
           }
         },
         "hi" : {
@@ -573238,13 +573238,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tournage arrêté · Prise enregistrée"
+            "value" : "Enregistrement interrompu · Prise conservée"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tournage arrêté · Prise enregistrée"
+            "value" : "Enregistrement interrompu · Prise conservée"
           }
         },
         "hi" : {
