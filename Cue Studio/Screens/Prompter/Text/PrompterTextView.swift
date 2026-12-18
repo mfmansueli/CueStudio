@@ -102,5 +102,24 @@ struct PrompterTextView: View {
             .accessibilityIdentifier("prompter.text")
             // The script reads in its own language's direction, not the interface's.
             .environment(\.layoutDirection, LayoutDirection(rightToLeft: viewModel.readsRightToLeft))
+            #if DEBUG
+            .overlay(alignment: .topLeading) {
+                if PrompterViewModel.showsLayoutProbe {
+                    layoutProbe
+                }
+            }
+            #endif
     }
+
+    #if DEBUG
+    /// Where the text is measured and read from, for `PrompterFirstLayoutUITests`.
+    private var layoutProbe: some View {
+        Color.clear
+            .frame(width: 1, height: 1)
+            .accessibilityElement()
+            .accessibilityLabel(Text(verbatim: "Layout probe"))
+            .accessibilityIdentifier("prompter.layoutProbe")
+            .accessibilityValue(Text(verbatim: viewModel.layoutProbe))
+    }
+    #endif
 }

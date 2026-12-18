@@ -383,6 +383,24 @@ struct PrompterViewModelVoiceTests {
         await viewModel.disappear()
     }
 
+    /// The first layout of the first-use settings measures the text 18 points above its own top (`PrompterFirstLayoutUITests`): a finger
+    /// that brings the text back to the top still listens from the first word, so the first words heard move it on at once.
+    @Test func aDragBackToTheTopListensFromTheFirstWordWhenTheMeasureIsShifted() async {
+        let scenario = makeScenario(mode: .selfie)
+        defer { scenario.defaults.tearDown() }
+        let viewModel = scenario.viewModel
+        await startListening(scenario)
+        let lineHeight = viewModel.lineHeight
+        viewModel.updateParagraphFrame(-18..<(2 * lineHeight - 18), at: 0)
+        viewModel.updateParagraphFrame(132..<(132 + 2 * lineHeight), at: 1)
+        viewModel.drag(by: -150)
+        viewModel.drag(by: 150)
+        #expect(viewModel.engine.offset == 0)
+        #expect(viewModel.speechTracker.position == 0)
+        #expect(viewModel.speechTarget == 0)
+        await viewModel.disappear()
+    }
+
     @Test func anotherLanguageStartsListeningAgain() async {
         let scenario = makeScenario()
         defer { scenario.defaults.tearDown() }

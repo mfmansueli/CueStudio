@@ -415,14 +415,14 @@ final class PrompterViewModel {
     }
 
     /// The words the script is counted in, the ones recognition follows while it does.
-    private func currentWords() -> ScriptWords? {
+    func currentWords() -> ScriptWords? {
         guard let script else { return nil }
         let words = followsSpeech ? scriptWords : ScriptWords(text: script.text, language: script.language)
         return words.count > 0 ? words : nil
     }
 
     /// The word on the guide now, in this mode's layout.
-    private func wordOnTheGuide() -> Int? {
+    func wordOnTheGuide() -> Int? {
         guard !paragraphFrames.isEmpty, let words = currentWords() else { return nil }
         return words.wordIndex(
             atOffset: engine.offset, paragraphFrames: paragraphFrames, lineHeight: lineHeight, endOffset: engine.endOffset
