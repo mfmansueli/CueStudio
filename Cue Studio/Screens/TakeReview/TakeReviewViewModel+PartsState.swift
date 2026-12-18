@@ -48,4 +48,7 @@ extension TakeReviewViewModel {
         toast.show(String(localized: "Put your parts together first"))
         return take
     }
+
+    /// "Suggest best" sits after a script's takes once there are two or more; never in a video in parts, whose takes are pieces of it.
+    var offersBestSuggestion: Bool { take?.isFreestyle == false && siblings.count > 1 && partsState.map { ![.apart, .together].contains($0.stage) } != false }
 }
