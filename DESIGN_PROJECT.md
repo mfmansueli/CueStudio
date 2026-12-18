@@ -3156,6 +3156,9 @@ Prévia e exportação passam pelo mesmo compositor (`CueVideoCompositor`), ent�
 ## 41. Legendas: o idioma falado (20 de outubro de 2026; pedido do dono)
 
 - **Com roteiro:** no Auto, o idioma do roteiro, sem espera. **Um idioma escolhido à mão sempre vale** (dono, 16/12/2026).
+- **Roteiro importado ou colado** (dono, 19/12/2026): recebe a Script Language dos Ajustes só quando o texto está nela (pt-PT colado com pt-PT fica pt-PT);
+  um texto claramente em outro idioma fica em Auto e é lido do texto (inglês colado com a Script Language em português: legendas e Voice Following
+  ouvem em inglês). Texto curto (menos de 8 palavras) ou misto fica com a Script Language, como antes (`LanguageService.scriptLanguage(forWritten:)`).
 - **Vídeo sem roteiro, idioma em Auto:** antes de ouvir, as legendas e o Clean up ouvem 10 s de fala em até quatro idiomas
   prováveis (o padrão de antes, o último escolhido num vídeo, os do iPhone, o do app e inglês) e seguem no que o reconhecedor entendeu
   (`SpokenLanguageIdentifier`, `SpokenLanguageJudge`; regras em `LOCALIZATION.md` §1, medidas no §5). A linha de estado diz "Finding the language

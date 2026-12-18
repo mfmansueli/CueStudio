@@ -283,7 +283,7 @@ struct MainView: View {
                 onImported: { document in
                     let script = library.create(
                         title: document.title, text: document.text, platform: profile.profile.defaultPlatform,
-                        language: languages.scriptLanguage, isFinished: true
+                        language: languages.scriptLanguage(forWritten: document.text), isFinished: true
                     )
                     presentation.openScript(script.id)
                     toast.show(String(localized: "Imported \(document.kind.lowercased()) · \(document.wordCount) words"))

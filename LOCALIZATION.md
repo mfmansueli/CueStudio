@@ -18,7 +18,7 @@ Cue has three language settings (Settings › Language & Region) and none follow
 |---|---|---|---|
 | **App Language** | Cue's interface | the app's `AppleLanguages` (the list Settings › Cue › Language edits too) | the iPhone's language |
 | **Voice Following Language** | what Cue listens for while the creator reads | `DefaultsKey.voiceFollowingLanguage` | Same as Script |
-| **Script Language** | what new scripts are written in; each script keeps its own (`Script.language`, ••• › Script Language) | `DefaultsKey.scriptLanguage` | Auto-detect |
+| **Script Language** | what new scripts are written in; each script keeps its own (`Script.language`, ••• › Script Language). A script imported or pasted takes it only when its text is in that language; text clearly in another stays on Auto-detect (`LanguageService.scriptLanguage(forWritten:)`) | `DefaultsKey.scriptLanguage` | Auto-detect |
 
 An iPhone in Italian can run Cue in English for a script in Portuguese (Brazil) read aloud in
 Portuguese (Brazil). Changing the app language never changes the other two, never translates a

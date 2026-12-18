@@ -152,6 +152,21 @@ final class LanguageService {
         save(language, key: DefaultsKey.lastSpokenLanguage)
     }
 
+    // MARK: - Scripts that arrive written
+
+    /// The language a script that arrives already written (imported or pasted) is saved in: the Script Language, unless the text is
+    /// clearly in another language, which is then read from the text (nil, Auto-detect). English pasted with the Script Language in
+    /// Portuguese stays English, so its captions and Voice Following listen in English; Portuguese pasted with Portugal's keeps pt-PT.
+    /// A text too short to tell by (`LanguageDetector.weighingMinimumWords`) keeps the Script Language, and the Script Language leans
+    /// the read (`LanguageDetector`'s lean), so a text that could be either, mixed, keeps it too. A script the creator writes in Cue,
+    /// and a language the creator picks on a script, are theirs: this only reads text that came from elsewhere.
+    func scriptLanguage(forWritten text: String) -> CueLanguage? {
+        guard let scriptLanguage else { return nil }
+        guard WordSegmenter.roughWordCount(of: CueParser.stripCues(text)) >= LanguageDetector.weighingMinimumWords,
+              let written = LanguageDetector.language(in: text, preferring: [scriptLanguage.rawValue]) else { return scriptLanguage }
+        return written.base == scriptLanguage.base ? scriptLanguage : nil
+    }
+
     // MARK: - Dictation
 
     /// What an idea spoken into the empty Scripts card is heard in: the language the script will be
