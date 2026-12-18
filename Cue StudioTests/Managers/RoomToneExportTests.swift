@@ -10,7 +10,7 @@ import Testing
 
 extension RealExports {
     /// The room under a cut between two recordings, in a real export (`RoomTonePlan`, `RoomToneTrack`): two takes whose sound never
-    /// stops (a steady tone standing for the room), joined. With a pause heard in each, the dip at the cut is filled with their room;
+    /// stops (a steady hiss standing for the room, `TestClip`'s noise), joined. With a pause heard in each, the dip at the cut is filled with their room;
     /// without one, it dips as in 1.0.2. (The encoder smooths a 12 ms dip: the two exports are compared with each other.)
     @MainActor
     @Suite("Room tone export", .serialized)
@@ -50,14 +50,15 @@ extension RealExports {
         }
 
         @Test func theRoomFillsTheDipBetweenTwoRecordings() async throws {
-            let take = try await TestClip.make(seconds: 4, loudSeconds: Set(0..<4))
-            let part = try await TestClip.make(seconds: 4, loudSeconds: Set(0..<4))
+            let take = try await TestClip.make(seconds: 4, loudSeconds: Set(0..<4), noise: true)
+            let part = try await TestClip.make(seconds: 4, loudSeconds: Set(0..<4), noise: true)
             let name = try EditMediaFiles.link(part)
             defer {
                 for url in [take, part, EditMediaFiles.url(for: name)] { try? FileManager.default.removeItem(at: url) }
             }
             let dipped = try await exported(take: take, part: name, pauses: false)
             let filled = try await exported(take: take, part: name, pauses: true)
+            // 18/12/2026 in the Simulator: the cut's hole -8.3 dB dipped, -0.9 dB with the room.
             #expect(filled > dipped + 3, "the room fills the dip: \(filled) dB against \(dipped) dB")
         }
     }

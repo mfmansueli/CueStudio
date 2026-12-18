@@ -781,6 +781,7 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   - **Som da sala entre gravações** (`RoomTonePlan`, `RoomToneTrack`): num corte entre duas takes ou partes, sem transição, o mergulho de 12 ms continua
     (evita o clique) e por baixo dele entra o som da sala feito da pausa mais próxima de cada lado (`RoomTone`), passando de uma sala para a outra, numa
     faixa de som própria. Sem pausa ouvida em nenhum lado, o mergulho fica como antes. Dentro de uma gravação não há mergulho, então não entra.
+    Medido numa exportação real (`RoomToneExportTests`, duas gravações com o mesmo chiado): o buraco no corte cai de −8,3 dB para −0,9 dB.
   - **Sem** igualar a cor entre takes (NO-GO do laboratório).
   - **Desligar:** `BetterJoins.isEnabled` (em Debug, `-uiTestPlainJoins`): toda junta exporta como na 1.0.2.
   - **Tempo de exportação** (30 s em 1080p, `MorphCutExportDeviceTests`, iPhone 15 Pro): ainda não medido.

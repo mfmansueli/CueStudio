@@ -709,8 +709,12 @@ nonisolated struct EditedComposition: @unchecked Sendable {
     private static func placeRoomTone(
         _ tone: RoomToneTrack?, in composition: AVMutableComposition
     ) async -> [(track: AVMutableCompositionTrack, volume: Float)] {
-        guard let tone, let source = try? await AVURLAsset(url: tone.url).loadTracks(withMediaType: .audio).first,
+        guard let tone else { return [] }
+        // The asset is held while its pieces go in: a track of a released asset can't be laid (-12780).
+        let asset = AVURLAsset(url: tone.url)
+        guard let source = try? await asset.loadTracks(withMediaType: .audio).first,
               let track = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) else { return [] }
+        defer { withExtendedLifetime(asset) {} }
         for piece in tone.pieces {
             let range = CMTimeRange(
                 start: CMTime(seconds: piece.start, preferredTimescale: 44_100), duration: CMTime(seconds: piece.duration, preferredTimescale: 44_100)
