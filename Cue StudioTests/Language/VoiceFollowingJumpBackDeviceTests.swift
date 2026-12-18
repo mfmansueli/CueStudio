@@ -63,6 +63,8 @@ struct VoiceFollowingJumpBackDeviceTests {
         var stuttered: [String] = []
         var lost: [String] = []
         var (ran, valid) = (0, 0)
+        var worstLate: TimeInterval = 0
+        var lostInShortWindow = 0
         let began = PrompterSpeechRig.uptime
 
         for attempt in 0..<Self.tries where PrompterSpeechRig.uptime - began < Self.budget {
@@ -98,21 +100,27 @@ struct VoiceFollowingJumpBackDeviceTests {
             // Followed to near the middle before the jump, or the try says nothing about the jump.
             let isValid = stopped >= middle - 4
             let relocked = (reading.last?.heard ?? 0) >= opening - 3
+            let ends = (0..<opening).map { again.wordEnds[rig.audio($0 + 1) - 1] }
+            let late = PrompterSpeechRig.lateness(reading, first: 0, ends: ends)
+            // What the 1.5 s of quiet (plus the 0.3 s the watch adds) this suite used to wait would have said.
+            let foundInShortWindow = PrompterSpeechRig.heard(reading, within: 1.8, after: ends.last ?? 0) >= opening - 3
             if isValid { valid += 1 }
             let line = "\(header) · try \(attempt + 1) · pause \(pause) s · stopped at word \(stopped) of \(count)"
-                + " · read again to \(reading.last?.heard ?? 0) of \(opening)"
+                + " · read again to \(reading.last?.heard ?? 0) of \(opening) · \(late.text) · in 1.5 s \(foundInShortWindow ? "found" : "NOT FOUND")"
                 + (problems.isEmpty ? "" : " · " + problems.joined(separator: " · "))
                 + (backwards.isEmpty ? "" : " · moved backwards \(backwards.count)× (most \(Int(backwards.map { $0.0.offset - $0.1.offset }.max() ?? 0)) pt)")
                 + (isValid ? "" : " · not valid: the first reading wasn't followed")
                 + (isValid && problems.isEmpty && !relocked ? " · LOST: the text never found the voice again" : "")
             print(line)
             guard isValid else { continue }
+            if let most = late.most { worstLate = max(worstLate, most) }
+            if !foundInShortWindow { lostInShortWindow += 1 }
             if !problems.isEmpty { jumpedBack.append(line) }
             if problems.isEmpty, !relocked { lost.append(line) }
             if !backwards.isEmpty { stuttered.append(line) }
         }
         await viewModel.disappear()
-        print("\(header) · \(ran) tries · valid \(valid) · jumped back \(jumpedBack.count) · lost \(lost.count) · stuttered \(stuttered.count)")
+        print("\(header) · \(ran) tries · valid \(valid) · jumped back \(jumpedBack.count) · lost \(lost.count) · stuttered \(stuttered.count) · worst late \(String(format: "%.1f", worstLate)) s · not found in 1.5 s \(lostInShortWindow)")
         if valid < 3 { try notValidated(language, "\(valid) of \(ran) tries valid: the first reading wasn't followed") }
         #expect(jumpedBack.isEmpty, "\(jumpedBack.joined(separator: "\n"))")
         #expect(lost.isEmpty, "\(lost.joined(separator: "\n"))")
