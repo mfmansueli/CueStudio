@@ -51,7 +51,8 @@ Toda tela, componente ou cor nova **precisa passar** no contraste antes de ser e
   - `scripts/test.sh [fast|smoke|unit|exports|ui|full]`, `scripts/test.sh only "Cue StudioTests/DockFoldTests"`, com
     `--no-build` e `--repeat N`. Durante o trabalho, `fast`, `smoke` (um teste de UI por fluxo, plano `UISmoke`) ou `only`;
     `full` no fim. Se o Xcode matar o processo de teste no meio (um teste passou do tempo), o script acusa: os testes que esperavam
-    nele não rodaram (ARCHITECTURE §7). Testes de aparelho: `CUE_DEVICE=<iPhone>
+    nele não rodaram (ARCHITECTURE §7). Uma rodada que não rodou nada (o Cue não instalou no aparelho, um filtro sem nenhum teste, tudo pulado)
+    também falha, com `✘ NOTHING RAN`, e o `--no-build` num aparelho recusa um build sem assinatura (o do `build.sh device`, que só compila). Testes de aparelho: `CUE_DEVICE=<iPhone>
     scripts/test.sh device <Suite>` (um conjunto por vez; liga a variável `TEST_RUNNER_CUE_…` certa).
   - `scripts/check-warnings.sh`: a conferência de zero warnings (abaixo).
   - `scripts/check-project.sh`: em segundos, confere `project.pbxproj`, os `.xcconfig`, o scheme e os planos de teste (e se cada teste que eles citam existe).
