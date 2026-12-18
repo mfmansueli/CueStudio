@@ -21,6 +21,8 @@ final class ScriptEndUITests: XCTestCase {
         let app = recordToTheEnd()
         let line = app.element("prompter.scriptEndLine")
         XCTAssertTrue(line.exists(within: 90), "no countdown at the script's end")
+        // For tools/contrast/audit.py: the line on the recording card, over the camera.
+        try? ScreenFolder.save(app, "scriptEnd_line", settle: 0, hierarchy: true)
         line.tap()
         XCTAssertTrue(line.isGone(within: 3), "the countdown went on after the tap")
         sleep(7)
@@ -35,6 +37,7 @@ final class ScriptEndUITests: XCTestCase {
         XCTAssertTrue(app.element("prompter.recordingBadge").isGone(within: 10), "the take didn't stop after the countdown")
         let open = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Change it in Camera settings'")).firstMatch
         XCTAssertTrue(open.waitForHittable(timeout: 15), "no tip on the review after the first stop at the script's end")
+        try? ScreenFolder.save(app, "scriptEnd_tip", hierarchy: true)
         open.tap()
         let toggle = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Stop when script ends'")).firstMatch
         XCTAssertTrue(toggle.waitForHittable(timeout: 5), "Camera settings didn't open at Stop when script ends")
@@ -64,11 +67,24 @@ final class ScriptEndUITests: XCTestCase {
         XCTAssertTrue(app.element("prompter.recordingBadge").exists, "the take stopped while the creator spoke")
     }
 
+    /// The largest accessibility size: the line takes a row of its own under the card's controls, whole on the screen, and still keeps the take.
+    func testTheLineFitsAtTheLargestTextSize() {
+        let app = recordToTheEnd(contentSize: "UICTContentSizeCategoryAccessibilityXXXL")
+        let line = app.element("prompter.scriptEndLine")
+        XCTAssertTrue(line.exists(within: 90), "no countdown at the script's end")
+        try? ScreenFolder.save(app, "scriptEnd_line_ax5", settle: 0, hierarchy: true)
+        let screen = app.windows.firstMatch.frame
+        XCTAssertTrue(screen.contains(line.frame), "the line runs off the screen: \(line.frame) in \(screen)")
+        line.tap()
+        XCTAssertTrue(line.isGone(within: 3), "the tap didn't keep the take")
+        XCTAssertTrue(app.element("prompter.recordingBadge").exists)
+    }
+
     // MARK: - Helpers
 
-    private func recordToTheEnd(extra: [String] = []) -> XCUIApplication {
+    private func recordToTheEnd(extra: [String] = [], contentSize: String? = nil) -> XCUIApplication {
         executionTimeAllowance = 240
-        let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestDemoCamera"] + extra)
+        let app = CueApp.launch(seeded: true, contentSize: contentSize, extraArguments: ["-uiTestDemoCamera"] + extra)
         app.openScriptPage(titled: Self.script)
         app.buttons["detail.recordButton"].tap()
         let record = app.buttons["prompter.recordButton"]
