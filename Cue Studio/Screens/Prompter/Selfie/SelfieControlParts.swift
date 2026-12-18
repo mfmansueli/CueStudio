@@ -48,8 +48,14 @@ struct SelfieControlParts {
 
     var playButton: some View {
         Button { viewModel.togglePlay() } label: {
-            Image(systemName: viewModel.isPlaying ? "pause.fill" : "play.fill")
-                .symbolSwap(value: viewModel.isPlaying)
+            // A label with its words, shown as the symbol: the bare symbol was a second element VoiceOver stopped on, beside the button.
+            Label {
+                Text(viewModel.isPlaying ? "Pause" : "Play")
+            } icon: {
+                Image(systemName: viewModel.isPlaying ? "pause.fill" : "play.fill")
+                    .symbolSwap(value: viewModel.isPlaying)
+            }
+            .labelStyle(.iconOnly)
         }
         .glassIconButton()
         .accessibilityLabel(Text(viewModel.isPlaying ? "Pause" : "Play"))
