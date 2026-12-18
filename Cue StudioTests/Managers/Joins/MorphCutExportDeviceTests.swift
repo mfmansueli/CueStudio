@@ -11,8 +11,10 @@ import Testing
 #if !targetEnvironment(simulator)
 /// What the export's joins cost on this iPhone (`PauseCutPicker`, `MorphCutMaker`, `RoomToneTrack`): a 30 s 1080p export of a link to
 /// one of its takes (only read; the lab's case 1 when it is there, else the newest of 34 s or more) with 10 and with 40 pauses cut
-/// out, exported plain (as 1.0.2) and with the joins, timed. The pauses are set evenly (0.6 s heard, 0.1 s cut), so the gate judges
-/// whatever the face does there. Printed as `JOIN EXPORT …` and in `Documents/JoinLab/morph-export/export.txt`.
+/// out, exported plain (as 1.0.2), with the joins, and with every cut that may morph morphed (no gate: the most the frames cost),
+/// timed. The pauses are set evenly (0.6 s heard, 0.1 s cut), so the gate judges whatever the face does there; then the take's real
+/// pauses (`PauseFinder`) are cut and what the gate says of each is counted. Printed as `JOIN EXPORT …` and in
+/// `Documents/JoinLab/morph-export/export.txt`.
 ///
 /// Opt-in and on a device: `CUE_DEVICE="<iPhone>" scripts/test.sh device MorphCutExportDeviceTests`.
 @MainActor
@@ -23,33 +25,51 @@ import Testing
     .timeLimit(.minutes(5))
 )
 struct MorphCutExportDeviceTests {
-    /// The take's first 30 s of video with `cuts` pauses cut out evenly.
-    private func edit(duration: TimeInterval, cuts: Int) -> TakeEdit {
+    /// 30 s of the take's video with `cuts` pauses cut out evenly; with `copy` (the same take as a clip), 15 s of each, half the cuts
+    /// in each.
+    private func edit(duration: TimeInterval, cuts: Int, copy: ClipSource? = nil) -> TakeEdit {
         var edit = TakeEdit(sourceDuration: duration, aspect: .portrait)
         edit.voiceEnhancement = .off
-        let length = 30 + Double(cuts) * 0.1
-        // Each cut out (0.1 s) first, then heard as the 0.6 s around it.
-        var pauses = (1...cuts).map { number in
-            let middle = length * Double(number) / Double(cuts + 1)
-            return CleanUpSuggestion(kind: .pause, span: TimeSpan(start: middle - 0.05, end: middle + 0.05), confidence: 0.9, status: .removed)
+        var recordings: [UUID?] = [nil]
+        if let copy {
+            edit.sources = [copy]
+            edit.timeline.insertClip(source: copy.id, duration: copy.duration)
+            recordings.append(copy.id)
         }
-        _ = edit.timeline.remove(pauses)
-        for index in pauses.indices {
-            let cut = pauses[index].span
-            pauses[index].removedSpan = cut
-            pauses[index].span = TimeSpan(start: cut.start - 0.25, end: cut.end + 0.25)
-        }
-        edit.suggestions = pauses
-        if let last = edit.timeline.segments.last {
-            _ = edit.timeline.trimSegment(id: last.id, edge: .end, toSource: length)
+        let each = cuts / recordings.count
+        let length = 30 / Double(recordings.count) + Double(each) * 0.1
+        for recording in recordings {
+            // Each cut out (0.1 s) first, then heard as the 0.6 s around it.
+            var pauses = (1...each).map { number in
+                let middle = length * Double(number) / Double(each + 1)
+                var pause = CleanUpSuggestion(
+                    kind: .pause, span: TimeSpan(start: middle - 0.05, end: middle + 0.05), confidence: 0.9, status: .removed
+                )
+                pause.sourceID = recording
+                return pause
+            }
+            _ = edit.timeline.remove(pauses)
+            for index in pauses.indices {
+                let cut = pauses[index].span
+                pauses[index].removedSpan = cut
+                pauses[index].span = TimeSpan(start: cut.start - 0.25, end: cut.end + 0.25)
+            }
+            edit.suggestions += pauses
+            if let last = edit.timeline.segments.last(where: { $0.sourceID == recording }) {
+                _ = edit.timeline.trimSegment(id: last.id, edge: .end, toSource: length)
+            }
         }
         return edit
     }
 
-    private func export(_ take: URL, edit: TakeEdit, joins: Bool) async throws -> (seconds: Double, length: Double) {
-        let service = joins
-            ? VideoExportService(sounds: RecordingSoundCache())
-            : VideoExportService(sounds: RecordingSoundCache(), morphCuts: nil, cutPicker: nil)
+    private enum Joins { case plain, gated, everyMorph }
+
+    private func export(_ take: URL, edit: TakeEdit, joins: Joins) async throws -> (seconds: Double, length: Double) {
+        let service = switch joins {
+        case .plain: VideoExportService(sounds: RecordingSoundCache(), morphCuts: nil, cutPicker: nil)
+        case .gated: VideoExportService(sounds: RecordingSoundCache())
+        case .everyMorph: VideoExportService(sounds: RecordingSoundCache(), morphCuts: MorphCutMaker(checksPicture: false))
+        }
         let started = ContinuousClock.now
         let output = try await service.export(
             videoAt: take, options: ExportOptions(aspect: .portrait, edit: edit, shortSide: 1080, frameRate: 30)
@@ -65,34 +85,85 @@ struct MorphCutExportDeviceTests {
         let takes = try JoinLabMedia.linkedTakes()
         defer { JoinLabMedia.remove(takes) }
         let catalog = JoinLabMedia.catalog()
-        var chosen: (url: URL, duration: Double)?
         let preferred = catalog.indices.filter { catalog[$0].labCase == 1 } + Array(takes.indices)
-        for index in preferred where index < takes.count && chosen == nil {
+        // A take of someone talking (a take of something else never morphs): 34 s or more, else the longest of 17 s or more, played
+        // twice (itself, then as a clip).
+        var withFace: [(url: URL, duration: Double)] = []
+        for index in preferred where index < takes.count {
             let duration = try await AVURLAsset(url: takes[index]).load(.duration).seconds
-            if duration >= 34 { chosen = (takes[index], duration) }
+            guard duration >= 17, let recording = await JoinFrameReader.recording(at: takes[index]) else { continue }
+            let times = [0.3, 0.5, 0.7].map { $0 * duration }
+            let faces = await JoinFrameReader.read(takes[index], at: times) { JoinFrameReader.face(in: $0, orientation: recording.orientation) }
+            if faces.allSatisfy({ $0 != nil }) { withFace.append((takes[index], duration)) }
         }
-        guard let take = chosen else { try Test.cancel("No take of 34 s or more on this iPhone: not validated") }
+        guard let take = withFace.first(where: { $0.duration >= 34 }) ?? withFace.max(by: { $0.duration < $1.duration }) else {
+            try Test.cancel("No take of 17 s or more with a face on this iPhone: not validated")
+        }
+        var copy: ClipSource?
+        if take.duration < 34 {
+            let name = try EditMediaFiles.link(take.url)
+            copy = ClipSource(fileName: name, duration: take.duration, title: "Again")
+            copy?.id = UUID()
+        }
+        defer { if let copy { try? FileManager.default.removeItem(at: EditMediaFiles.url(for: copy.fileName)) } }
         var lines: [String] = []
         func log(_ line: String) {
             print("JOIN EXPORT \(line)")
             lines.append(line)
         }
         for cuts in [10, 40] {
-            let edit = edit(duration: take.duration, cuts: cuts)
+            let edit = edit(duration: take.duration, cuts: cuts, copy: copy)
             let plan = RenderPlan(edit, purpose: .export(burnsInCaptions: false, shortSide: 1080, frameRate: 30))
             let candidates = MorphCutPlan.joins(in: edit, frameRate: 30) { _ in 1080 }.count
-            let morphs = await MorphCutMaker().morphs(for: plan, take: take.url, frameRate: 30, shortSide: 1080)
-            let plain = try await export(take.url, edit: edit, joins: false)
-            let joined = try await export(take.url, edit: edit, joins: true)
+            let refusals = await MorphCutMaker().refusals(for: plan, take: take.url, frameRate: 30, shortSide: 1080)
+            // The frames really made, not the cut left plain: the first join's first made frame.
+            let every = await MorphCutMaker(checksPicture: false).morphs(for: plan, take: take.url, frameRate: 30, shortSide: 1080)
+            let firstMade = try #require(every?.joins.first?.frames.lowerBound)
+            #expect(every?.frame(at: CMTime(value: CMTimeValue(firstMade), timescale: 30)) != nil, "the morph's frames are made")
+            let plain = try await export(take.url, edit: edit, joins: .plain)
+            let joined = try await export(take.url, edit: edit, joins: .gated)
+            let morphed = try await export(take.url, edit: edit, joins: .everyMorph)
             log(String(
-                format: "%d cuts (%d may morph, %d passed the gate): plain %.1f s, with the joins %.1f s (+%.1f s); length %.2f s and %.2f s",
-                cuts, candidates, morphs?.joins.count ?? 0, plain.seconds, joined.seconds, joined.seconds - plain.seconds,
-                plain.length, joined.length
+                format: "%d cuts (%d may morph, %d passed the gate): plain %.1f s, with the joins %.1f s (+%.1f s), "
+                    + "every one morphed (%d) %.1f s (+%.1f s); length %.2f, %.2f and %.2f s",
+                cuts, candidates, refusals.count { $0 == nil }, plain.seconds, joined.seconds, joined.seconds - plain.seconds,
+                min(candidates, MorphCutPlan.limit), morphed.seconds, morphed.seconds - plain.seconds, plain.length, joined.length, morphed.length
             ))
-            #expect(abs(plain.length - joined.length) < 0.05)
+            log("  the gate: \(Self.tally(refusals))")
+            #expect(abs(plain.length - joined.length) < 0.05 && abs(plain.length - morphed.length) < 0.05)
         }
-        log("thermal \(MotionAnalysisDeviceTests.name(ProcessInfo.processInfo.thermalState))")
+        // The take's own pauses: what the gate says where the creator really stopped.
+        let sound = try await JoinLabMedia.samples(of: take.url)
+        let pauses = PauseFinder.pauses(levels: JoinLabMedia.levels(sound.samples, rate: sound.rate)).filter { $0.duration >= 0.4 }
+        if !pauses.isEmpty {
+            var real = TakeEdit(sourceDuration: take.duration, aspect: .portrait)
+            real.voiceEnhancement = .off
+            // Each pause cut down to 0.3 s, as Clean up's punctuation rule leaves after a sentence.
+            var cut = pauses.map { pause in
+                let middle = (pause.start + pause.end) / 2
+                return CleanUpSuggestion(
+                    kind: .pause, span: TimeSpan(start: pause.start + 0.15, end: max(middle, pause.end - 0.15)), confidence: 0.9, status: .removed
+                )
+            }
+            _ = real.timeline.remove(cut)
+            for index in cut.indices {
+                cut[index].removedSpan = cut[index].span
+                cut[index].span = pauses[index]
+            }
+            real.suggestions = cut
+            let plan = RenderPlan(real, purpose: .export(burnsInCaptions: false, shortSide: 1080, frameRate: 30))
+            let refusals = await MorphCutMaker().refusals(for: plan, take: take.url, frameRate: 30, shortSide: 1080)
+            log("the take's \(pauses.count) pauses (\(refusals.count) may morph): \(Self.tally(refusals))")
+        }
+        log("take \(String(format: "%.0f", take.duration)) s\(copy == nil ? "" : ", played twice"); thermal \(MotionAnalysisDeviceTests.name(ProcessInfo.processInfo.thermalState))")
         try lines.joined(separator: "\n").write(to: folder.appending(path: "export.txt"), atomically: true, encoding: .utf8)
+    }
+
+    /// How many morph, and how many keep the plain cut for each reason.
+    private static func tally(_ refusals: [String?]) -> String {
+        var counts: [String: Int] = [:]
+        for refusal in refusals { counts[refusal ?? "morph", default: 0] += 1 }
+        return counts.sorted { $0.value > $1.value }.map { "\($0.key) \($0.value)" }.joined(separator: ", ")
     }
 }
 #endif

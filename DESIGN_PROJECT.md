@@ -787,7 +787,10 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
     Medido numa exportação real (`RoomToneExportTests`, duas gravações com o mesmo chiado): o buraco no corte cai de −8,3 dB para −0,9 dB.
   - **Sem** igualar a cor entre takes (NO-GO do laboratório).
   - **Desligar:** `BetterJoins.isEnabled` (em Debug, `-uiTestPlainJoins`): toda junta exporta como na 1.0.2.
-  - **Tempo de exportação** (30 s em 1080p, `MorphCutExportDeviceTests`, iPhone 15 Pro): ainda não medido.
+  - **Tempo de exportação** (30 s em 1080p, `MorphCutExportDeviceTests`, iPhone 15 Pro, 18/12/2026; uma take de 26 s com rosto tocada duas vezes, pois
+    nenhuma de 34 s tinha rosto): com 10 cortes, 6,2 s sem as juntas, 12,5 s com elas (2 passaram no portão), 10,0 s com as 10 transformadas sem portão;
+    com 40 cortes, 5,9 s, 29,5 s (18 passaram, 15 transformadas) e 18,5 s (15 sem portão). O custo maior é o portão, que lê e mede cada corte que pode
+    se transformar (até 40). Nas 5 pausas reais da take, nenhuma passou (rosto sem explicação no fluxo).
 - **Uma parte gravada depois** (`QuickEditViewModel+NewParts`, `PartsPlacement`): ao abrir de novo um vídeo já juntado, a parte nova entra no lugar dela no
   roteiro ("New part added, in the script's order") ou no fim, se o criador mudou a ordem ("New part added at the end"), num passo de Undo. Desfeita ou
   apagada, ela não volta (`TakeEdit.partsSeen` não entra no Undo). Se o vídeo tem legendas, só ela é ouvida e as linhas dela entram no mesmo passo; as que já

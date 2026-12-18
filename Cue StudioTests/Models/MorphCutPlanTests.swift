@@ -85,4 +85,12 @@ struct MorphCutPlanTests {
         #expect(abs(stored.minX - 0.1) < 0.000_1 && abs(stored.minY - 0.7) < 0.000_1)
         #expect(abs(stored.width - 0.3) < 0.000_1 && abs(stored.height - 0.2) < 0.000_1)
     }
+
+    /// A front camera can store its frames mirrored and sideways: Vision is told so, or it finds no face.
+    @Test func aMirroredTakeTurnsUpright() {
+        #expect(MorphCutPlan.orientation(of: CGAffineTransform(a: 0, b: 1, c: 1, d: 0, tx: 0, ty: 0)) == .leftMirrored)
+        let stored = MorphCutPlan.storedBox(CGRect(x: 0.1, y: 0.6, width: 0.2, height: 0.3), orientation: .leftMirrored)
+        #expect(abs(stored.minX - 0.1) < 0.000_1 && abs(stored.minY - 0.1) < 0.000_1)
+        #expect(abs(stored.width - 0.3) < 0.000_1 && abs(stored.height - 0.2) < 0.000_1)
+    }
 }

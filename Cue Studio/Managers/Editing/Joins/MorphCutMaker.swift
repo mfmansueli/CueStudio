@@ -17,7 +17,48 @@ import VideoToolbox
 nonisolated struct MorphCutMaker: MorphCutMaking {
     typealias Recording = JoinFrameReader.Recording
 
+    /// False morphs every cut that may (no gate): only for timing the frames on an iPhone (`MorphCutExportDeviceTests`).
+    var checksPicture = true
+
     func morphs(for plan: RenderPlan, take: URL, frameRate: Double, shortSide: Double?) async -> MorphFrames? {
+        let (recordings, candidates) = await Self.candidates(in: plan, take: take, frameRate: frameRate, shortSide: shortSide)
+        // One renderer per frame size, made once: the first use loads the model.
+        let renderers = Renderers()
+        var passed: [MorphCutPlan.Join] = []
+        for join in candidates.prefix(MorphCutPlan.attempts) where passed.count < MorphCutPlan.limit {
+            guard !Task.isCancelled else { return nil }
+            guard let recording = recordings[join.recording], let renderer = renderers.renderer(for: recording) else { continue }
+            if !checksPicture { passed.append(join) } else if await Self.refusal(of: join, in: recording, renderer: renderer) == nil {
+                passed.append(join)
+            }
+        }
+        guard !passed.isEmpty else { return nil }
+        let joined = recordings
+        return MorphFrames(frameRate: frameRate, joins: passed) { join in
+            guard let recording = joined[join.recording] else { return nil }
+            return Self.waiting { await Self.frames(for: join, in: recording, renderers: renderers) }?.buffers
+        }
+    }
+
+    /// Why each cut that may morph keeps the plain cut (nil: it morphs), in order: what the gate saw, for the device tests.
+    func refusals(for plan: RenderPlan, take: URL, frameRate: Double, shortSide: Double?) async -> [String?] {
+        let (recordings, candidates) = await Self.candidates(in: plan, take: take, frameRate: frameRate, shortSide: shortSide)
+        let renderers = Renderers()
+        var refusals: [String?] = []
+        for join in candidates.prefix(MorphCutPlan.attempts) {
+            guard let recording = recordings[join.recording], let renderer = renderers.renderer(for: recording) else {
+                refusals.append("no recording or renderer")
+                continue
+            }
+            refusals.append(await Self.refusal(of: join, in: recording, renderer: renderer))
+        }
+        return refusals
+    }
+
+    /// The recordings `plan` plays and its cuts that may morph (`MorphCutPlan.joins`).
+    private static func candidates(
+        in plan: RenderPlan, take: URL, frameRate: Double, shortSide: Double?
+    ) async -> ([UUID?: Recording], [MorphCutPlan.Join]) {
         let edit = plan.drawn
         var recordings: [UUID?: Recording] = [:]
         recordings[nil] = await JoinFrameReader.recording(at: take)
@@ -30,20 +71,7 @@ nonisolated struct MorphCutMaker: MorphCutMaking {
             let own = Double(min(recording.width, recording.height))
             return max(own, shortSide ?? own)
         }
-        // One renderer per frame size, made once: the first use loads the model.
-        let renderers = Renderers()
-        var passed: [MorphCutPlan.Join] = []
-        for join in candidates.prefix(MorphCutPlan.attempts) where passed.count < MorphCutPlan.limit {
-            guard !Task.isCancelled else { return nil }
-            guard let recording = recordings[join.recording], let renderer = renderers.renderer(for: recording) else { continue }
-            if await Self.passes(join, in: recording, renderer: renderer) { passed.append(join) }
-        }
-        guard !passed.isEmpty else { return nil }
-        let joined = recordings
-        return MorphFrames(frameRate: frameRate, joins: passed) { join in
-            guard let recording = joined[join.recording] else { return nil }
-            return Self.waiting { await Self.frames(for: join, in: recording, renderers: renderers) }?.buffers
-        }
+        return (recordings, candidates)
     }
 
     /// The renderers of an export, by frame size; the compositor asks for one join's frames at a time.
@@ -64,19 +92,19 @@ nonisolated struct MorphCutMaker: MorphCutMaking {
 
     // MARK: - The gate
 
-    /// Whether the picture lets `join` morph: a face on both sides, the flow explaining it and almost all the picture, the face
-    /// barely moving or turning (the lab's measures, `MorphCutGate`).
-    private static func passes(_ join: MorphCutPlan.Join, in recording: Recording, renderer: MorphCutRenderer) async -> Bool {
-        guard let (a, b) = await pair(for: join, in: recording),
-              let faceA = JoinFrameReader.face(in: a, orientation: recording.orientation),
-              let faceB = JoinFrameReader.face(in: b, orientation: recording.orientation) else { return false }
+    /// Why the picture doesn't let `join` morph; nil when it does: a face on both sides, the flow explaining it and almost all the
+    /// picture, the face barely moving or turning (the lab's measures, `MorphCutGate`).
+    private static func refusal(of join: MorphCutPlan.Join, in recording: Recording, renderer: MorphCutRenderer) async -> String? {
+        guard let (a, b) = await pair(for: join, in: recording) else { return "frames not read" }
+        guard let faceA = JoinFrameReader.face(in: a, orientation: recording.orientation),
+              let faceB = JoinFrameReader.face(in: b, orientation: recording.orientation) else { return "no face" }
         let box = MorphCutPlan.storedBox(faceA.box.union(faceB.box), orientation: recording.orientation)
-        guard let flow = try? await renderer.flow(from: a, to: b, face: box) else { return false }
+        guard let flow = try? await renderer.flow(from: a, to: b, face: box) else { return "no flow" }
         let verdict = MorphCutGate.verdict(
             faceUnexplained: flow.faceInconsistency, pictureUnexplained: flow.inconsistency,
             move: faceA.shift(to: faceB).move, turn: faceA.turn(to: faceB)
         )
-        return verdict.0 == .morph
+        return verdict.0 == .morph ? nil : (verdict.1 ?? "gate")
     }
 
     // MARK: - The frames

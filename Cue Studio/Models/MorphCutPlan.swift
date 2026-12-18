@@ -91,6 +91,11 @@ nonisolated enum MorphCutPlan {
         case (0, 1, -1, 0): .right
         case (0, -1, 1, 0): .left
         case (-1, 0, 0, -1): .down
+        // Mirrored, as a front camera can store its frames.
+        case (0, 1, 1, 0): .leftMirrored
+        case (0, -1, -1, 0): .rightMirrored
+        case (-1, 0, 0, 1): .upMirrored
+        case (1, 0, 0, -1): .downMirrored
         default: .up
         }
     }
@@ -105,6 +110,10 @@ nonisolated enum MorphCutPlan {
             case .right: CGPoint(x: point.y, y: 1 - point.x)
             case .left: CGPoint(x: 1 - point.y, y: point.x)
             case .down: CGPoint(x: 1 - point.x, y: 1 - point.y)
+            case .leftMirrored: CGPoint(x: point.y, y: point.x)
+            case .rightMirrored: CGPoint(x: 1 - point.y, y: 1 - point.x)
+            case .upMirrored: CGPoint(x: 1 - point.x, y: point.y)
+            case .downMirrored: CGPoint(x: point.x, y: 1 - point.y)
             default: point
             }
         }
