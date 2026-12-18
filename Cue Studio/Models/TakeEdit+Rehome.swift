@@ -53,6 +53,21 @@ nonisolated extension TakeEdit {
         }
         captionTranscript = transcripts.first { $0.sourceID == nil }
         sourceTranscripts = transcripts.filter { $0.sourceID != nil }
+        setAsideTranscripts = setAsideTranscripts.map { transcript in
+            var transcript = transcript
+            transcript.sourceID = moved(transcript.sourceID)
+            return transcript
+        }
+        if let heard = captionsHeardIn {
+            // The language each recording's lines were heard in goes with the recording.
+            let languages: [(UUID?, String?)] = [(nil, heard.take)]
+                + heard.sources.compactMap { key, code in UUID(uuidString: key).map { ($0, code) } }
+            var moves = CaptionsHeardIn(take: nil, sources: [])
+            for case let (id, code?) in languages {
+                if let to = moved(id) { moves.sources[to.uuidString] = code } else { moves.take = code }
+            }
+            captionsHeardIn = moves
+        }
         for index in texts.indices {
             let id = texts[index].clipAnchor?.sourceID
             texts[index].clipAnchor?.sourceID = moved(id)

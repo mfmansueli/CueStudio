@@ -49,6 +49,22 @@ struct TakeEditRehomeTests {
         #expect(moved.cleanUpAnalyzedSources == [former.id] && !moved.cleanUpAnalyzed)
     }
 
+    /// The languages the lines were heard in, and what was heard in another, stay with their recordings.
+    @Test func whatWasHeardStaysWithItsRecording() {
+        var edit = montage()
+        var setAside = CaptionTranscript(words: [], languageCode: "es")
+        setAside.sourceID = second.id
+        edit.setAsideTranscripts = [setAside, CaptionTranscript(words: [], languageCode: "fr")]
+        var heard = CaptionsHeardIn(take: nil, sources: [])
+        heard.take = "pt"
+        heard.sources = [second.id.uuidString: "en", third.id.uuidString: "ja"]
+        edit.captionsHeardIn = heard
+        let moved = edit.rehomed(heir: second.id, heirDuration: second.duration, formerTake: former)
+        #expect(moved.setAsideTranscripts.map(\.sourceID) == [nil, former.id])
+        #expect(moved.captionsHeardIn?.take == "en")
+        #expect(moved.captionsHeardIn?.sources == [former.id.uuidString: "pt", third.id.uuidString: "ja"])
+    }
+
     /// An edit of one take alone (not a montage): its texts are pinned to its pieces first, then play on the deleted take's recording.
     @Test func anEditOfOneTakeIsPinnedBeforeItMoves() {
         var edit = TakeEdit(sourceDuration: 30, aspect: .portrait)
@@ -77,6 +93,8 @@ struct TakeEditRehomeTests {
             "copiedLook", "pasteLookChoice",
             // Takes the editor offered, by id: a moved edit keeps them (none is a recording it plays).
             "partsSeen",
+            // Heard per recording: moved with it (`moveRecordings`).
+            "captionsHeardIn", "setAsideTranscripts",
         ]
         #expect(Set(fields).subtracting(known).isEmpty, "new fields: \(Set(fields).subtracting(known).sorted())")
     }
