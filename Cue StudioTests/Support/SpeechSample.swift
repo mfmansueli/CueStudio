@@ -67,13 +67,20 @@ struct SpeechSample: Sendable, CustomTestStringConvertible {
         return try #require(people.indices.contains(index) ? people[index] : people.first, "\(language.rawValue) has no person's reading")
     }
 
+    /// The people's readings of `language`, or only the `CUE_SPEECH_READING`th (1–4) when the run names one.
+    private static func readings(of language: CueLanguage) throws -> [SpeechSample] {
+        let people = try human().filter { $0.language == language }
+        guard let named = Int(ProcessInfo.processInfo.environment["CUE_SPEECH_READING"] ?? ""), people.indices.contains(named - 1) else { return people }
+        return [people[named - 1]]
+    }
+
     /// What this run plays in `language`.
     static func samples(of language: CueLanguage) throws -> [SpeechSample] {
         guard isPlayed(language) else { return [] }
         return try voices.flatMap { voice in
             switch voice {
             case .synthetic: [try synthetic(of: language)]
-            case .human: try human().filter { $0.language == language }
+            case .human: try readings(of: language)
             }
         }
     }
