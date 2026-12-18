@@ -93,6 +93,9 @@ nonisolated enum DefaultsKey {
     static let editMediaDeletionsPending = "editMediaDeletionsPending"
     /// The last `TakePlatformMigration.version` that ran (`Int`; absent = never): every take of a script knows its network from then on.
     static let takeNetworkMigration = "takeNetworkMigration"
+    /// The last `ScriptTitle.version` that ran (`Int`; absent = never): titles saved as a whole brief or with a translation's language glued on
+    /// are one line from then on.
+    static let scriptTitleRepair = "scriptTitleRepair"
     /// How the Takes tab lays videos out (`TakeLayout` raw value); absent = the grid.
     static let takesLayout = "takesLayout"
     /// The quality last picked in Export options (`ExportQuality` raw value; absent = the recording's own).

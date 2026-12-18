@@ -34,6 +34,11 @@ extension TakeReviewViewModel {
         output(for: edit).difference(from: .editorDefault(of: edit))
     }
 
+    /// Where the captions of exporting `edit` come from, for the line under the switch; nil while no captions go in.
+    func captionSource(for edit: TakeEdit?) -> ExportOutputChoice.CaptionSource? {
+        output(for: edit).burnsInCaptions ? .of(edit) : nil
+    }
+
     // MARK: - Missing media
 
     /// Files the take's edit names that are gone from the iPhone (a photo, a sound, a montage's clip): Save and Share ask first ("Missing

@@ -6,7 +6,8 @@
 import SwiftUI
 
 /// 8.1 · Share to universe: the thumbnail and title, "✓ CLEAN FILE FOR EVERY NETWORK · NO WATERMARKS", the networks with a check each, **Also save to
-/// Photos**, and **Share to {n} networks** with what it costs under it. Below, what the export is made with (captions and quality), as before.
+/// Photos**, and **Share to {n} networks** with what it costs under it. **Other apps** closes the list of networks: the system share sheet, for
+/// anywhere else. Below, what the export is made with (captions and quality), as before.
 struct ShareNetworkPicker: View {
     @Bindable var flow: ShareFlow
     @Bindable var review: TakeReviewViewModel
@@ -54,6 +55,8 @@ struct ShareNetworkPicker: View {
                             isFromScript: take.platform == network.platform
                         ) { flow.toggle(network) }
                     }
+                    Divider().padding(.leading, 56)
+                    ShareOtherAppsRow { Task { await flow.shareToOtherApps() } }
                 }
                 GroupedCard(background: Palette.surface2, radius: 22) {
                     Toggle("Also save to Photos", isOn: $flow.alsoSavesToPhotos)

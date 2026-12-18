@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// "Your video is ready": what the creator sees when they tap Share, Save or the share icon with no free exports left. The video is saved in
+/// "Your video is ready": what the creator sees when they tap Share, Save or Other apps with no free exports left. The video is saved in
 /// Takes, nothing is lost; "Export with Cue Pro" opens the calm Pro, which subscribes and exports it, and "Not now" leaves the take as it is.
 struct ExportReadySheet: View {
     let take: Take

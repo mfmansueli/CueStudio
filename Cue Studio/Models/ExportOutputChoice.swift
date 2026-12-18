@@ -29,6 +29,28 @@ nonisolated struct ExportOutputChoice: Equatable, Sendable {
         return nil
     }
 
+    /// Where the captions burned into an export come from, said under the switch (owner, 17/12/2026: "the video has captions from the edit and
+    /// the switch is on: does it keep them?"). The edit's own lines, shown in the editor or hidden there, a translation included; or, when it has
+    /// none (a take never captioned, or one whose lines were all deleted), the whole video heard as it exports (`TakeReviewViewModel.editForExport`,
+    /// which asks the same `of(_:)`).
+    enum CaptionSource: Equatable, Sendable {
+        case edit
+        case listening
+
+        static func of(_ edit: TakeEdit?) -> CaptionSource {
+            (edit?.captions.isEmpty ?? true) ? .listening : .edit
+        }
+
+        var text: String {
+            switch self {
+            case .edit: String(localized: "From your edit", comment: "Export options: under Burn in captions, the captions are the edit's own")
+            case .listening: String(
+                localized: "Cue listens to the whole video", comment: "Export options: under Burn in captions, the edit has none, so they are made at export"
+            )
+            }
+        }
+    }
+
     /// What only the export changes.
     enum Difference: Equatable, Sendable {
         /// Captions in the video although the editor hides them.
