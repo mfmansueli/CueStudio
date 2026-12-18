@@ -7,7 +7,8 @@ import Foundation
 
 /// Parts put together (`assembleParts`, `bringNewParts`): a part that stopped inside a sentence the next part says again from its start
 /// is cut where that sentence begins in it (`JoinRepeat`), at the words heard in its recording, so the sentence plays once. A part that
-/// can't be heard isn't cut (a guess could take a word), and a clip the creator already cut shorter stays as it is.
+/// can't be heard saying its last words and then the sentence's start again isn't cut (`PartPieceTimes.repeatEnd`: a guess could take
+/// words said once), and a clip the creator already cut shorter stays as it is.
 extension QuickEditViewModel {
     /// Less than this past the cut is a breath, not words said twice.
     static let shortestRepeat: TimeInterval = 0.2
@@ -20,10 +21,9 @@ extension QuickEditViewModel {
             let take = takes[index]
             guard let kept = JoinRepeat.kept(by: take, before: takes[index + 1], script: library.script(id: take.scriptID)) else { continue }
             let heard = await heardWords(of: take)
-            let span = PartPieceTimes.span(
-                of: kept, script: heard.tokens, heard: heard.words, language: take.scriptReference?.language, duration: take.duration
+            ends[index] = PartPieceTimes.repeatEnd(
+                keeping: kept, script: heard.tokens, heard: heard.words, language: take.scriptReference?.language, duration: take.duration
             )
-            if let span { ends[index] = span.end }
         }
         return ends
     }

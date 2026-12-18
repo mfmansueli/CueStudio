@@ -831,8 +831,9 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   releu do começo (a câmera volta ao começo da frase), é cortada onde essa frase começa nela, nas palavras ouvidas (`PartPieceTimes`), e a frase toca
   uma vez, inteira, com a voz da parte seguinte; o mesmo para duas partes que se sobrepõem por frases inteiras. Ao abrir, é um passo de Undo próprio,
   depois do de juntar: "1 repeated half sentence cut · Undo", e o Undo traz a meia frase de volta sem separar as partes. Numa parte gravada depois,
-  entra no mesmo passo da parte nova. Uma parte que não pode ser ouvida não é cortada (um palpite tiraria uma palavra), e um clipe que o criador já
-  encurtou antes desse ponto fica como está.
+  entra no mesmo passo da parte nova. Só é cortada a parte em que se ouve a última palavra antes da frase e, depois dela, o começo da frase de novo
+  (`PartPieceTimes.repeatEnd`); uma parte que não pode ser ouvida assim fica inteira (um palpite tiraria palavras ditas uma vez só), e um clipe que o
+  criador já encurtou antes desse ponto fica como está.
 - **Uma take em pedaços** (`TakeParts.Part.spoken`, `PartPieceTimes`): a take que passou por um trecho sem dizê-lo toca em pedaços, com o trecho gravado
   depois entre eles. Before you edit dá uma linha a cada pedaço, e o editor corta a take nas palavras que ela disse: ouve a take (a mesma transcrição do
   Clean up e das legendas), alinha as palavras com o texto que ela leu, e cada pedaço vai da primeira palavra à última, com até 0,3 s de pausa de cada

@@ -43,8 +43,9 @@ struct QuickEditJoinRepeatTests {
         return words.word(at: ContinuationData.place(phrase, in: script))
     }
 
-    /// `first` and `second` put together; the first is heard up to the word it stopped at when `heard`.
-    private func open(_ first: Take, _ second: Take, heard: Bool = true) async throws -> Opened {
+    /// `first` and `second` put together; the first is heard up to the word it stopped at when `heard`, or only up to the words
+    /// `heardUntil` when given.
+    private func open(_ first: Take, _ second: Take, heard: Bool = true, heardUntil: String? = nil) async throws -> Opened {
         let takes = TakeLibraryService(repository: FakeTakeRepository(takes: [first, second]))
         takes.load()
         let library = ScriptLibraryService(repository: FakeScriptRepository(scripts: [script]))
@@ -55,7 +56,7 @@ struct QuickEditJoinRepeatTests {
         for file in files { try Data("video".utf8).write(to: file) }
         if heard, let reading = first.reading {
             let words = ScriptWords(text: script.text, language: script.language)
-            let stopped = words.word(at: reading.end)
+            let stopped = heardUntil.map { word($0) } ?? words.word(at: reading.end)
             editor.spoken[files[0]] = words.tokens.prefix(stopped).enumerated().map { heardWord($0.offset, $0.element) }
         }
         let viewModel = QuickEditViewModel(
@@ -101,6 +102,17 @@ struct QuickEditJoinRepeatTests {
         let opened = try await open(first, second, heard: false)
         defer { opened.cleanUp() }
         #expect(opened.plays.allSatisfy { $0.span == TimeSpan(start: 0, end: 30) })
+    }
+
+    /// Its place says it stopped inside the sentence, but the recognizer heard it only up to an earlier sentence: the words after
+    /// that may be said only once, so nothing is cut (the iPhone's lab case 7, 18/12/2026).
+    @Test func aPartHeardOnlyUpToAnEarlierSentenceIsNotCut() async throws {
+        let first = ContinuationData.take(1, of: script, until: "caderno azul")
+        let second = ContinuationData.take(2, of: script, from: "Eu anoto", until: "Segunda parte")
+        let opened = try await open(first, second, heardUntil: "daquelas que")
+        defer { opened.cleanUp() }
+        #expect(opened.plays.allSatisfy { $0.span == TimeSpan(start: 0, end: 30) })
+        #expect(!opened.viewModel.canUndo, "no undo step when nothing is cut")
     }
 
     @Test func aClipTheCreatorCutShorterStaysAsItIs() throws {

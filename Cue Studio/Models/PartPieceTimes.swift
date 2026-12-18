@@ -18,6 +18,35 @@ nonisolated enum PartPieceTimes {
         of words: Range<Int>, script: [String], heard: [CaptionWord], language: CueLanguage?, duration: TimeInterval
     ) -> TimeSpan? {
         guard !words.isEmpty, !heard.isEmpty else { return nil }
+        let inside = aligned(heard, to: script, language: language).filter { words.contains($0.script) }.map(\.heard)
+        guard let first = inside.min(), let last = inside.max(), inside.count >= min(2, words.count) else { return nil }
+        let before = first > 0 ? heard[first - 1].end : nil
+        let after = last < heard.count - 1 ? heard[last + 1].start : nil
+        let start = max(0, heard[first].start - min(breath, before.map { (heard[first].start - $0) / 2 } ?? breath))
+        let end = min(duration, heard[last].end + min(breath, after.map { ($0 - heard[last].end) / 2 } ?? breath))
+        return end > start ? TimeSpan(start: start, end: end) : nil
+    }
+
+    /// Where a part that stopped inside a sentence the next part says again stops instead (`JoinRepeat`): the end of `kept`'s span, only
+    /// when the recording is heard saying both its last words (within `ScriptSentences.imprecision`) and, after them, the sentence's
+    /// first words again. A recording heard only up to an earlier word (the recognizer missed the rest, or the take's place says more
+    /// than it read) isn't cut: a guess there would take words said once.
+    static func repeatEnd(
+        keeping kept: Range<Int>, script: [String], heard: [CaptionWord], language: CueLanguage?, duration: TimeInterval
+    ) -> TimeInterval? {
+        guard !kept.isEmpty else { return nil }
+        let slack = ScriptSentences.imprecision
+        let matched = aligned(heard, to: script, language: language)
+        guard let last = matched.filter({ kept.contains($0.script) }).map(\.heard).max(),
+              matched.contains(where: { kept.contains($0.script) && $0.script >= kept.upperBound - 1 - slack }),
+              matched.contains(where: { $0.heard > last && $0.script >= kept.upperBound && $0.script <= kept.upperBound + slack })
+        else { return nil }
+        return span(of: kept, script: script, heard: heard, language: language, duration: duration)?.end
+    }
+
+    /// The heard words lined up with the script's (`WordAlignment`, only the reliable matches): each heard word's index and the
+    /// script word it says.
+    private static func aligned(_ heard: [CaptionWord], to script: [String], language: CueLanguage?) -> [(heard: Int, script: Int)] {
         // Each heard word's keys, as the script's are made, and the heard word each one comes from.
         var keys: [String] = []
         var owners: [Int] = []
@@ -27,14 +56,7 @@ nonisolated enum PartPieceTimes {
                 owners.append(index)
             }
         }
-        let matches = WordAlignment.reliable(WordAlignment.matches(keys, script), keys: keys)
-        let inside = matches.filter { words.contains($0.second) }.map { owners[$0.first] }
-        guard let first = inside.min(), let last = inside.max(), inside.count >= min(2, words.count) else { return nil }
-        let before = first > 0 ? heard[first - 1].end : nil
-        let after = last < heard.count - 1 ? heard[last + 1].start : nil
-        let start = max(0, heard[first].start - min(breath, before.map { (heard[first].start - $0) / 2 } ?? breath))
-        let end = min(duration, heard[last].end + min(breath, after.map { ($0 - heard[last].end) / 2 } ?? breath))
-        return end > start ? TimeSpan(start: start, end: end) : nil
+        return WordAlignment.reliable(WordAlignment.matches(keys, script), keys: keys).map { (owners[$0.first], $0.second) }
     }
 
     /// Without the words: the take's length shared among its pieces (`pieces`, in order) by how many words each says, as the review

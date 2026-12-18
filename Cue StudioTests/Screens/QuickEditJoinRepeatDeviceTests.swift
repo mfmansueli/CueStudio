@@ -12,7 +12,8 @@ import Testing
 /// Decision F (1.0.4) with this iPhone's own recognizer, on links to the owner's lab takes ("1 · …" to "7 · …", two tries of each script;
 /// only read): the older try is made a part that stopped two words into a sentence near its middle, the newer one the part that read
 /// that sentence again from its start. Each is heard as the editor hears it (`TakeEditService.spokenWords`), and the editor puts them
-/// together: the older part must end between two heard words, right before the sentence's first word, and keep the words before it.
+/// together: the older part must end between two heard words, right before the sentence's first word, and keep the words before it;
+/// an older try not heard saying the sentence's start must play whole.
 /// Nothing that is said is printed: counts, times and yes or no. Printed as `JOIN REPEAT …` and in `Documents/JoinLab/repeat/repeat.txt`.
 ///
 /// Opt-in and on a device: `CUE_DEVICE="<iPhone>" scripts/test.sh device QuickEditJoinRepeatDeviceTests`.
@@ -75,8 +76,13 @@ struct QuickEditJoinRepeatDeviceTests {
                 first == nil ? "not heard" : (before ? "yes" : "no"), outcome.clips, outcome.undoable ? "yes" : "no"
             ))
             #expect(!inside, "case \(number): the cut lands inside a heard word")
-            #expect(outcome.end < outcome.whole - 0.5, "case \(number): the half sentence plays twice")
-            if first != nil { #expect(before, "case \(number): the sentence's first word is cut into") }
+            if first != nil {
+                #expect(outcome.end < outcome.whole - 0.5, "case \(number): the half sentence plays twice")
+                #expect(before, "case \(number): the sentence's first word is cut into")
+            } else {
+                // The sentence isn't heard again in it: whatever its place says, words said once could go, so it isn't cut.
+                #expect(outcome.end >= outcome.whole - 0.05, "case \(number): cut at \(outcome.end) s though the repeat isn't heard")
+            }
             checked += 1
         }
         if checked == 0 { try Test.cancel("No lab case with two tries heard on this iPhone: not validated") }
