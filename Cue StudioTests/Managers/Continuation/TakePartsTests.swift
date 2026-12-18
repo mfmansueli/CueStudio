@@ -144,10 +144,14 @@ struct TakePartsTests {
         #expect(next([take(1, until: "Agora me conta", heard: false)]) == "the top")
     }
 
-    /// The editor's recorder over a whole take, for a three-second pickup: the take already has what follows it.
-    @Test func aPickupOverAWholeTakeLeadsToTheTop() {
+    /// The editor's recorder over a whole take, for a three-second pickup: the take already has what follows it, and the pickup stays a clip
+    /// of that edit, never a part that takes the whole take apart.
+    @Test func aPickupOverAWholeTakeLeadsToTheTop() throws {
         let whole = take(1, until: nil)
-        #expect(next([whole, take(2, from: "Terceira parte", until: "Eu não tento")]) == "the top")
+        var pickup = take(2, from: "Terceira parte", until: "Eu não tento")
+        pickup.reading?.isForEdit = true
+        #expect(next([whole, pickup]) == "the top")
+        #expect(try !video([whole, pickup]).isInParts)
     }
 
     @Test func takesFromBeforeCountOnlyWhenWhole() {
@@ -264,6 +268,42 @@ struct TakePartsTests {
         let video = try video([first, second])
         #expect(numbers(video) == [1, 2])
         #expect(video.parts[1].repeatedWords == ScriptWords.tokens(in: "Eu anoto a minha em um", language: script.language).count)
+    }
+
+    // MARK: - A whole take, then only its middle (decision F)
+
+    /// The script's word where `phrase` starts.
+    private func word(_ phrase: String) -> Int {
+        ScriptWords(text: script.text, language: script.language).word(at: ContinuationData.place(phrase, in: script))
+    }
+
+    @Test func aWholeTakeThenOnlyItsMiddlePlaysTheMiddleOnce() throws {
+        let whole = take(1, until: nil), middle = take(2, from: "Segunda parte", until: "Terceira parte")
+        let video = try video([whole, middle])
+        #expect(numbers(video) == [1, 2, 1])
+        #expect(video.parts[0].words == 0..<word("Segunda parte") && video.parts[2].words?.lowerBound == word("Terceira parte"))
+        #expect(video.parts[0].spoken != nil && video.parts[2].spoken != nil, "the editor cuts the whole take at the words heard in it")
+        #expect(video.missing.isEmpty && video.next == nil)
+    }
+
+    @Test func aWholeTakeStarredAfterTheMiddleStaysWhole() throws {
+        var whole = take(1, until: nil)
+        let middle = take(2, from: "Segunda parte", until: "Terceira parte")
+        whole.isBest = true
+        whole.bestMarkedAt = middle.recordedAt.addingTimeInterval(1)
+        let video = try video([whole, middle])
+        #expect(!video.isInParts, "the whole take plays alone, the middle one of its tries")
+        whole.bestMarkedAt = middle.recordedAt.addingTimeInterval(-1)
+        #expect(numbers(try self.video([whole, middle])) == [1, 2, 1], "starred before: the middle was redone since")
+    }
+
+    /// Only a passage inside, with words of the whole take on both sides: a try from the top, or of the end, is a try of the part.
+    @Test func aTryFromTheSameStartOrToTheSameEndIsATry() throws {
+        let whole = take(1, until: nil)
+        #expect(!(try video([whole, take(2, until: "Terceira parte")])).isInParts)
+        #expect(!(try video([whole, take(2, from: "Terceira parte", until: nil)])).isInParts)
+        let older = take(1, from: "Segunda parte", until: "Terceira parte"), newerWhole = take(2, until: nil)
+        #expect(numbers(try video([older, newerWhole])) == [2], "a middle older than the whole take is one of its tries")
     }
 
     @Test func whatIsMissingHasItsPlaceAndItsWords() throws {

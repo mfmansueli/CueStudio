@@ -797,7 +797,10 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
 - **As partes do vídeo** (`TakeParts`, pura; `TakeLibraryService.parts(of:script:)`): as takes do vídeo na ordem do roteiro, seja qual for a ordem em que foram
   gravadas, uma por parte: a estrela do criador enquanto vale, depois a que leu mais, depois a mais nova (`TakeOrder`). As outras são tentativas da parte.
   Diz também o que falta gravar, o que só uma take que não toca tem, e as takes cujas palavras saíram do roteiro. Sem roteiro, a take só guarda o vídeo e o
-  número; takes antigas, importadas ou inteiras ficam como sempre.
+  número; takes antigas, importadas ou inteiras ficam como sempre. Uma take gravada depois só **no meio** de uma take mais velha (uma take inteira,
+  e depois só um trecho dela, com palavras da velha antes e depois, mais que umas palavras) toca ali, e a velha toca em dois pedaços em volta dela,
+  como em volta de um trecho pulado; uma tentativa que começa ou termina onde a velha começa ou termina continua tentativa, e a velha fica inteira se o
+  criador a estrelou depois. Uma take gravada pelo "+" › Camera do editor (`TakeReading.isForEdit`) nunca divide a take: é um clipe daquela edição.
 - **Uma gravação, uma take** (`PrompterViewModel.noteCoverage`): voltar ao topo, arrastar o texto para trás e reler, tudo dentro da mesma
   gravação, é a mesma take. Ela cobre da primeira palavra lida (o topo, se o texto voltou a ele e rolou de lá) até a mais longe a que chegou, nunca
   onde o texto estava no Stop; cobrir do topo ao fim faz dela uma take inteira (a revisão abre), senão é uma parte. Um arrasto para a frente de
@@ -824,6 +827,12 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   aparece no aviso "1 part couldn't be found. The others are in.". Com Cut long pauses, o Clean up ouve cada parte e corta as pausas longas que ouviu com
   clareza, num passo só: "Cutting long pauses…", depois "7 long pauses cut · Undo", e o Undo tira só esses cortes. Não entra Punch in. Esses cortes ficam
   marcados como do Cue (`CleanUpSuggestion.cutWhenOpened`, fora da receita da exportação), então o Polish da primeira viagem espera um corte do criador.
+- **A meia frase dita duas vezes** (`JoinRepeat`, `QuickEditViewModel+JoinRepeats`): uma parte que parou no meio de uma frase, seguida da parte que a
+  releu do começo (a câmera volta ao começo da frase), é cortada onde essa frase começa nela, nas palavras ouvidas (`PartPieceTimes`), e a frase toca
+  uma vez, inteira, com a voz da parte seguinte; o mesmo para duas partes que se sobrepõem por frases inteiras. Ao abrir, é um passo de Undo próprio,
+  depois do de juntar: "1 repeated half sentence cut · Undo", e o Undo traz a meia frase de volta sem separar as partes. Numa parte gravada depois,
+  entra no mesmo passo da parte nova. Uma parte que não pode ser ouvida não é cortada (um palpite tiraria uma palavra), e um clipe que o criador já
+  encurtou antes desse ponto fica como está.
 - **Uma take em pedaços** (`TakeParts.Part.spoken`, `PartPieceTimes`): a take que passou por um trecho sem dizê-lo toca em pedaços, com o trecho gravado
   depois entre eles. Before you edit dá uma linha a cada pedaço, e o editor corta a take nas palavras que ela disse: ouve a take (a mesma transcrição do
   Clean up e das legendas), alinha as palavras com o texto que ela leu, e cada pedaço vai da primeira palavra à última, com até 0,3 s de pausa de cada

@@ -404,7 +404,7 @@ extension PrompterViewModel {
         }
         let start = goesBackToTheTop ? .top : placeBeingRead ?? .top
         let word = words.word(at: start)
-        takeReading = TakeReading(start: start, end: start, followedVoice: followsSpeech)
+        takeReading = TakeReading(start: start, end: start, followedVoice: followsSpeech, isForEdit: recordsForEdit ? true : nil)
         recordingPart = partsInCamera?.part(startingAt: word)
         videoSecondsBefore = secondsOfTheVideo(before: word, of: words)
     }

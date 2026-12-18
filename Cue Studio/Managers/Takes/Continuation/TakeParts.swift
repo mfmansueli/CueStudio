@@ -93,6 +93,7 @@ nonisolated struct TakeParts: Equatable, Sendable {
             placed = own.compactMap { places.place($0) }
             isStillWritten = false
         }
+        placed = Self.redoneMiddles(in: placed, places: &places)
         // Words written into a recorded part are missing too (M9): never what takes a whole take apart.
         var pieces = Self.pieces(of: placed, withAdded: false)
         var playing = TakeOrder.playing(pieces.map(\.span))
@@ -188,6 +189,23 @@ nonisolated struct TakeParts: Equatable, Sendable {
                 id: TakeParts.pieceID(of: take.id, index), start: words.lowerBound, end: words.upperBound, recordedAt: take.recordedAt, star: star
             )
         }
+    }
+
+    /// A take recorded again only in its middle (a whole take, then one passage of it, decision F): the newer one plays there, the older
+    /// one around it, in two pieces. Not for a try that starts or stops where the older one does (a try of the part), a few words (a false
+    /// start), or an older take starred after it (the creator chose it whole).
+    private static func redoneMiddles(in placed: [ScriptTakePlaces.Placed], places: inout ScriptTakePlaces) -> [ScriptTakePlaces.Placed] {
+        let margin = ScriptSentences.imprecision
+        var result: [ScriptTakePlaces.Placed] = []
+        for outer in placed {
+            let inside = placed.filter { inner in
+                let starredSince = outer.take.isBest && (outer.take.bestMarkedAt.map { $0 > inner.take.recordedAt } ?? true)
+                return inner.take.recordedAt > outer.take.recordedAt && !starredSince && !inner.isRewritten && inner.take.reading?.isForEdit != true
+                    && inner.start > outer.start + margin && inner.end < outer.end - margin && inner.end - inner.start > margin
+            }
+            result.append(inside.reduce(outer) { places.skipping($1.start..<$1.end, in: $0) })
+        }
+        return result
     }
 
     private static func pieces(of placed: [ScriptTakePlaces.Placed], withAdded: Bool) -> [Piece] {

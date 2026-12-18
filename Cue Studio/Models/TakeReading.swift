@@ -18,6 +18,9 @@ nonisolated struct TakeReading: Codable, Hashable, Sendable {
     /// Stretches the creator jumped over inside the take, dragging the text forward: not read, so the video still needs them (gaps
     /// `TakeParts` asks for). Nil for a take that read on without jumping, and for every take from before.
     var skipped: [Skip]?
+    /// Recorded from the editor ("+" › Camera) as one more clip of the video being edited: it stays a clip of that edit and a try of what it
+    /// reads, never the passage that takes a whole take apart (`TakeParts`). Nil for every other take.
+    var isForEdit: Bool?
 
     /// From the first word not read (where the take had got to) to the one it read on from after the jump.
     struct Skip: Codable, Hashable, Sendable {
