@@ -97,10 +97,11 @@ amarelo), o aviso de Pouca Energia e a dica da barra de ferramentas vestem a mes
     17/12/2026); as três do quadro (Sutil 3%/45%/5%/sem halo, Média, Forte 10%/100%/16%/60%) ficam em `DockWaveStrength`, trocadas em
     `current`. Enquanto passa, a linha deixa o halo sair um pouco dela (`clipShape` 8 pt maior). **Quando:** a cada chegada à tela Scripts
     (abrir, voltar de outra aba, fechar uma folha, capa ou página por cima, voltar do segundo plano), uma vez por chegada, 2,5 s depois que a
-    tela fica parada (`DockWaveHost`). **Nunca** escrevendo, rolando a lista, ditando, com a linha 1 recolhida, uma ideia voando, um aviso
+    tela fica parada (`DockWaveHost`). **Nunca** escrevendo (no cartão ou na busca, com o teclado), rolando a lista, ditando, com a linha 1 recolhida, uma ideia voando, um aviso
     (toast, aviso do ditado), uma dica flutuando sobre o dock (viagem, My Cue Voice), VoiceOver ou Reduzir Movimento; ficar ocupado recomeça a
-    contagem. **Para de vez** quando o criador já usou dois botões diferentes da linha (`DefaultsKey.dockWaveButtonsUsed`). Os botões
-    respondem normalmente durante a onda. Contraste no pico medido em `PaletteContrastTests+Scripts` (palavras dos chips 4,5:1, lâmpada 3:1).
+    contagem. **Para de vez** quando o criador já usou dois botões diferentes da linha (`DefaultsKey.dockWaveButtonsUsed`; no chip de quem
+    escreve, que é um menu, conta a escolha feita nele). Os botões respondem normalmente durante a onda. Contraste no pico medido em
+    `PaletteContrastTests+Scripts` (palavras dos chips 4,5:1, "Voice OFF" inclusive, lâmpada 3:1).
   - Testes de UI não veem nem a onda nem a barrinha piscando (fotos da App Store inclusive), só com `-uiTestDockWave`; `-uiTestDockMotionLog`
     conta `wave`, `waving` e `caret` em `dock.motionLog` (`DockWaveUITests`).
 - **Linha 2:** o campo (2 linhas em repouso, até 5 editando, 2.000 caracteres: §25; a ideia sugerida enquanto vazio), ↻, microfone e a seta amarela

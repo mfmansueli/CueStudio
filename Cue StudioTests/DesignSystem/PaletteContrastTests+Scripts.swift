@@ -63,6 +63,10 @@ extension PaletteContrastTests {
             ("the AI's chip", Palette.Scripts.heroChipAI, [
                 ("aiTextStrong", Palette.aiTextStrong, ColorContrast.textMinimum), ("aiText", Palette.aiText, ColorContrast.textMinimum),
             ]),
+            // "Voice OFF" (`IdeaCardChip.Style.off`): the voice the creator turned off, grey, with OFF in the AI's violet.
+            ("Voice OFF", Palette.fill, [
+                ("its words", Palette.ink.opacity(0.7), ColorContrast.textMinimum), ("OFF (aiText)", Palette.aiText, ColorContrast.textMinimum),
+            ]),
         ]
         for contrast in [UIAccessibilityContrast.normal, .high] {
             let traits = UITraitCollection(userInterfaceStyle: .dark).modifyingTraits { $0.accessibilityContrast = contrast }

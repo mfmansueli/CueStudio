@@ -42,6 +42,52 @@ final class DockWaveUITests: XCTestCase {
         XCTAssertEqual(value(app, "wave"), "2", "A wave after two buttons were used, back from Takes")
     }
 
+    /// The writer's menu and My Cue Voice count as used buttons like the others (the writer is a menu, the voice opens its questions): with
+    /// both used, no wave again.
+    func testTheWriterAndTheVoiceCountAsUsedButtons() {
+        let app = launch(["-uiTestUltra", "-uiTestUltraAllowed"])
+        XCTAssertTrue(waitFor(app, "waving=on", within: 12), "No wave on Scripts: \(log(app))")
+        XCTAssertTrue(waitFor(app, "waving=off", within: 5))
+        app.buttons["ideaCard.writerChip"].tap()
+        let apple = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Apple Intelligence")).firstMatch
+        XCTAssertTrue(apple.exists(within: 5), "The writer's menu didn't open")
+        apple.tap()
+        XCTAssertTrue(apple.isGone(within: 5))
+        app.buttons["ideaCard.voiceChip"].tap()
+        let sheet = app.element("voiceSetup.sheet")
+        XCTAssertTrue(sheet.exists(within: 5), "My Cue Voice didn't open")
+        let waves = value(app, "wave")
+        let notNow = app.buttons.matching(NSPredicate(format: "label IN {'Not now', 'Close'}")).firstMatch
+        XCTAssertTrue(notNow.exists(within: 3))
+        notNow.tap()
+        XCTAssertTrue(sheet.isGone(within: 5))
+
+        // Back on Scripts from the sheet is an arrival, but two buttons were used: no wave, now or after Takes.
+        sleep(5)
+        XCTAssertEqual(value(app, "wave"), waves, "A wave after the writer and the voice were used: \(log(app))")
+        app.cueTabs["Takes"].tap()
+        sleep(1)
+        app.cueTabs["Scripts"].tap()
+        sleep(5)
+        XCTAssertEqual(value(app, "wave"), waves, "A wave after the writer and the voice were used, back from Takes")
+    }
+
+    /// The search field's keyboard is typing too: the arrival's wave waits while it is up, and comes once it is down.
+    func testTheWaveWaitsWhileTheSearchHasTheKeyboard() {
+        let app = launch()
+        // Straight away, before Scripts has been still long enough for the arrival's wave (2.5 s).
+        let magnifier = app.buttons["scripts.searchButton"]
+        XCTAssertTrue(magnifier.exists(within: 5))
+        magnifier.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.exists(within: 5), "The search didn't take the keyboard")
+        sleep(6)
+        XCTAssertEqual(value(app, "wave"), "0", "A wave under the search's keyboard: \(log(app))")
+        // The keyboard down: the arrival still has its wave.
+        app.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.isGone(within: 5), "Return kept the keyboard")
+        XCTAssertTrue(waitFor(app, "wave=1", within: 10), "No wave once the keyboard went: \(log(app))")
+    }
+
     func testTheRestingCaretGoesWhileTypingAndTheWaveWaits() {
         let app = launch()
         XCTAssertEqual(value(app, "caret"), "on", "No caret at the start of the idea")
@@ -63,8 +109,8 @@ final class DockWaveUITests: XCTestCase {
 
     // MARK: - Helpers
 
-    private func launch() -> XCUIApplication {
-        let app = CueApp.launch(seeded: true, animations: true, extraArguments: ["-uiTestDockWave", "-uiTestDockMotionLog"])
+    private func launch(_ extra: [String] = []) -> XCUIApplication {
+        let app = CueApp.launch(seeded: true, animations: true, extraArguments: ["-uiTestDockWave", "-uiTestDockMotionLog"] + extra)
         XCTAssertTrue(app.descendants(matching: .any)["dock.motionLog"].exists(within: 15))
         return app
     }

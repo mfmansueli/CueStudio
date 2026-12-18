@@ -100,6 +100,7 @@ struct ScriptsView: View {
                         )
                         .accessibilityIdentifier(isFirstVisit ? "empty.promptCard" : "scripts.promptCard")
                         .environment(\.isScriptsListScrolling, isListScrolling)
+                        .environment(\.isScriptsSearchTyping, isSearchFocused)
                     }
                     // The list doesn't feel the fold: the room the dock keeps under it stays the same (empty space, which lets touches
                     // through, takes the folded row's place). A list whose end moved with the dock jumped by itself under it, which

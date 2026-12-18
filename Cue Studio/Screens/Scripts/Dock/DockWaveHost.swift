@@ -8,7 +8,7 @@ import SwiftUI
 /// Tells the dock's wave (`DockWaveService`) when Scripts is arrived at and when the creator is busy, and sends it once Scripts has been
 /// still long enough (`DockWaveSchedule`). An arrival: the dock appearing, coming out from under a sheet, a cover, a page or another tab, and
 /// Cue back from the background. Busy: the dock's own (`isBusy`: typing, dictating, an idea flying, its first row folded), the list
-/// scrolling, a toast, a tip floating over the dock, Cue not active, VoiceOver and Reduce Motion.
+/// scrolling, the search field at the top of the list with the keyboard, a toast, a tip floating over the dock, Cue not active, VoiceOver and Reduce Motion.
 struct DockWaveHost: ViewModifier {
     /// Something has Scripts' place: a sheet, a cover, a page, another tab.
     let isCovered: Bool
@@ -18,6 +18,7 @@ struct DockWaveHost: ViewModifier {
     @Environment(ToastService.self) private var toast
     @Environment(GuidanceGate.self) private var guidance
     @Environment(\.isScriptsListScrolling) private var isScrolling
+    @Environment(\.isScriptsSearchTyping) private var isSearching
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
@@ -31,7 +32,7 @@ struct DockWaveHost: ViewModifier {
     }
 
     private var isQuiet: Bool {
-        !isAway && !isBusy && !isScrolling && scenePhase == .active && toast.message == nil && !hasTip && !voiceOver && !reduceMotion
+        !isAway && !isBusy && !isScrolling && !isSearching && scenePhase == .active && toast.message == nil && !hasTip && !voiceOver && !reduceMotion
     }
 
     private struct Moment: Equatable {
@@ -56,4 +57,7 @@ struct DockWaveHost: ViewModifier {
 extension EnvironmentValues {
     /// The Scripts list is scrolling (`ScriptsView`): the dock's wave waits for it to stop.
     @Entry var isScriptsListScrolling = false
+    /// The search field at the top of the Scripts list has the keyboard (`ScriptsView`): the creator is typing, so the wave waits, as it
+    /// does for the idea field (a wave under the keyboard would pass unseen).
+    @Entry var isScriptsSearchTyping = false
 }
