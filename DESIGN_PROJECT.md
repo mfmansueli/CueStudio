@@ -19,7 +19,7 @@ removida); só o **Reduzir Movimento** mostra o estado final. `speed` só serve 
 | Tab bar | `TabView` do sistema, `.tabBarMinimizeBehavior(.never)` (decisão do criador; o `07` §1 pedia `.onScrollDown`); Record é aba normal no meio (`09` §4), nunca `role: .search` |
 | Barras de navegação | `NavigationStack` + `.toolbar` em Scripts, Logbook, Takes, Profile, Your universe, Settings, página do script, revisão da take, Quick edit, gravador, Pro. Scripts: lupa, Logbook e + na barra; a lupa abre o campo de busca na lista (§2) |
 | Sheets | `cueSheetChrome()`: `NavigationStack`, `Button(role: .close)` à esquerda, fundo `Palette.sheetNight`, raio `Metrics.sheetRadius`; as que têm navegação própria usam `cueSheetSurface()`. `fittedSheet()` soma `Metrics.sheetBarHeight`. `SheetHeader` é só título e subtítulo |
-| Botões | `CueStudioButtonStyle`: primário (amarelo) e secundário em Liquid Glass (`.glassEffect(.regular.tint(acc).interactive())`); `.glass` sobre vídeo |
+| Botões | `CueStudioButtonStyle`: primário (amarelo) e secundário em Liquid Glass (`.glassEffect(.regular.tint(acc).interactive())`); `.glass` sobre vídeo. Uma linha que encolhe até 75%; o primário, nos tamanhos de acessibilidade, vai a duas linhas e cresce na altura |
 | Controles | `Menu`, `Picker` (`.segmented` em Selfie \| Studio, Voice \| Steady, List \| Grid, Camera \| Recording), `.contextMenu`, `Slider` do sistema (`LabeledSlider`), botões redondos `.glass` (`glassIconButton()`) |
 
 **Vidro customizado (exceções do `07` §2):** o dock de Scripts (`DockSurface`), a barra e as folhas sobre a câmera (`GlassNight`, precisam ler sobre
@@ -777,7 +777,8 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   is." e **Redo this part** (grava de novo a última parte do começo dela; a nova tentativa vira a parte, a anterior fica em Takes: "Part 2 redone.
   The first try stays in Takes."); Back to the top só a partir da parte 2. Quando nada falta: "All 3 parts are in." · "Edit them into one video, or
   record another try." e **Done · Edit video · 3 parts**; enquanto a primeira viagem não terminou (nenhum vídeo compartilhado), o cartão também
-  tem **Watch**, que abre a revisão da parte, onde a viagem segue (Pick, Polish, Share), e nenhuma dica espera uma revisão que não abriu.
+  tem **Watch**, que abre a revisão da parte, onde a viagem segue (Pick, Polish, Share), e nenhuma dica espera uma revisão que não abriu. As frases e
+  os botões do cartão quebram linha (nos tamanhos de acessibilidade o cartão cresce), nunca terminam em reticências.
   Done · Edit video · 3 parts abre a revisão da take mais nova já no editor (o botão de gravar continua). Gravando,
   o título ao lado do REC diz "Part 2" ("Part 2 again" ao refazer), na ordem do roteiro (preencher um buraco renumera as seguintes); nunca um total
   antes do fim. Um roteiro sem takes ou um vídeo de takes inteiras não tem faixa nem parte: "Take 4" como sempre. O Studio não grava e não tem

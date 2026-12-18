@@ -76,6 +76,8 @@ struct ContinuationLine: View {
                 Text(detail)
                     .cueFont(.footnote)
                     .foregroundStyle(Palette.ink2)
+                    // Wraps rather than lose its end ("Next: Part 2, right w…" at the accessibility sizes): the card grows by a line.
+                    .fixedSize(horizontal: false, vertical: true)
             }
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 18) { partsActions(partsNote) }
@@ -86,6 +88,8 @@ struct ContinuationLine: View {
         .padding(.top, 14)
         .padding(.bottom, 2)
         .frame(maxWidth: .infinity, alignment: .leading)
+        // The card takes the height its words need; the reading area gives way above it (`cardTop`).
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder
@@ -116,6 +120,7 @@ struct ContinuationLine: View {
             Text(title)
                 .cueFont(.footnote, weight: .semibold)
                 .foregroundStyle(Palette.accText)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
