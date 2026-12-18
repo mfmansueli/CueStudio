@@ -320,6 +320,9 @@ if [[ ($mode == device || $mode == device-ui) && $action == test-without-buildin
     # One lock for every phone, not one per phone: a device run starting on one phone (18/12/2026) knocked the runners
     # of the runs already going on the others off their devices ("communicating with a remote process"), both on cable.
     LOCK="$SHARED/xcodebuild-devices.lock"
+elif [[ ($mode == device || $mode == device-ui) && $action != build-for-testing ]]; then
+    # One that builds first holds the Mac's lock and the shared device lock as well: without it, it started beside another phone's run.
+    DEVICE_LOCK="$SHARED/xcodebuild-devices.lock"
 fi
 result="$RESULTS/$mode$tag-$(timestamp).xcresult"
 xcb "test-$mode$tag" "${plan[@]}" -destination "$destination" "${diagnostics[@]}" \
