@@ -102,6 +102,31 @@ struct ScriptSpeechTrackerTests {
         #expect(tracker.position == 3)
     }
 
+    /// The 18 Pro Max in tr-TR (dictation), 18/12/2026: the text had followed to word 10 of 22, ⤒, and the words said just before it
+    /// arrived late. The old place is within `settlingReach` of the top, so only knowing where the text was keeps them out.
+    @Test func afterAJumpLateWordsNearTheOldPlaceDoNotRunTheTextBack() {
+        let turkish = "Sabahlarımı değiştiren üç alışkanlık var. İlk olarak, telefonuma dokunmadan önce bir bardak su içiyorum. "
+            + "İkinci olarak, bugün bitirmek istediğim bir şeyi yazıyorum."
+        var tracker = ScriptSpeechTracker(words: ScriptWords(text: turkish, language: .turkish).tokens, language: .turkish)
+        tracker.hear("Sabahlarımı değiştiren üç alışkanlık var. İlk olarak, telefonuma dokunmadan")
+        #expect(tracker.position == 9)
+        tracker.hear("Sabahlarımı değiştiren üç alışkanlık var. İlk olarak, telefonuma dokunmadan önce")
+        tracker.reset(to: 0)
+        let late = tracker.hear("önce bir bardak")
+        #expect(!late, "late words from before ⤒ moved the text to \(tracker.position)")
+        tracker.hear("Sabahlarımı değiştiren üç")
+        #expect(tracker.position == 3)
+    }
+
+    /// A short move (a few words back) leaves nothing behind: the old place's words are the new reading's.
+    @Test func aShortMoveBackStillFollowsTheReading() {
+        var tracker = makeTracker()
+        tracker.hear("Hi, I'm Ana and today I'm showing you")
+        tracker.reset(to: 3)
+        tracker.hear("and today I'm showing")
+        #expect(tracker.position == index(of: "showing") + 1)
+    }
+
     /// A creator who really reads on somewhere else after the jump is still followed once the reading agrees at length.
     @Test func afterAJumpAReadingElsewhereStillMovesTheText() {
         var tracker = makeTracker()
