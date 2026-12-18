@@ -43,7 +43,7 @@ struct ProfilePlanCard: View {
                 }
                 if ultra.isAvailable, let allowance = ultra.allowance?.allowance {
                     let tint = allowance.left > 0 ? Palette.aiText : Palette.warnText
-                    meter(UltraAllowanceLabels.plan(allowance), tint: tint, fraction: ultraFraction(allowance), color: tint)
+                    meter(UltraAllowanceLabels.plan(allowance), tint: tint, fraction: UltraAllowanceLabels.fraction(allowance), color: tint)
                         // A script written while the Profile is open: the number rolls down.
                         .contentTransition(.numericText(countsDown: true))
                         .animation(.smooth, value: allowance.left)
@@ -75,12 +75,6 @@ struct ProfilePlanCard: View {
     private var left: Int { quota.exportsLeft(for: .free) ?? 0 }
     /// The free exports with what invites earned.
     private var limit: Int { quota.exportLimit(for: .free) ?? UsagePolicy.freeExports }
-
-    /// What is left of the Ultra AI scripts: of the free ones, or, on Pro, of the month's with any free ones still unused.
-    private func ultraFraction(_ allowance: UltraAllowance) -> Double {
-        let total = allowance.membership == .paid ? allowance.freeLeft + UsagePolicy.proUltraScriptsPerMonth : allowance.freeTotal
-        return Double(allowance.left) / Double(max(1, total))
-    }
 
     private var detail: String {
         if store.tier.isPro {

@@ -4460,9 +4460,14 @@ uma delas na versão de hoje.
 **Roteiros grátis e Cue Pro** (decisões do dono, 29/10 e 30/10/2026): todo mundo tem **3 roteiros Ultra AI grátis**
 (`UsagePolicy.freeUltraScripts`; não há teste grátis do Pro); o Pro soma **30 por mês** (`proUltraScriptsPerMonth`); os grátis são gastos primeiro. Um roteiro só conta quando chega polido (falha ou Stop não
 contam). `UltraAllowance` (puro) e `UltraAllowanceService`: a contagem deste iPhone (UserDefaults, mês de calendário), que a reinstalação zera e qualquer
-um edita; enquanto o servidor **impõe** a dele (`enforce`, abaixo), o app mostra a do servidor (`UltraAllowanceService.server`). Onde aparece: o menu do chip de quem escreve ("Ultra AI ·
-2 of 3 free left"; Pro "Ultra AI · 28 left this month"), a folha de permissão sob o título ("Your first 3 scripts are free." / "2 of 3 free scripts
-left."), o cartão do plano no Profile (barra violeta "ULTRA AI · 2 OF 3 FREE LEFT", laranja quando acaba) e o laboratório (*Give the free scripts back*,
+um edita; enquanto o servidor **impõe** a dele (`enforce`, abaixo), o app mostra a do servidor (`UltraAllowanceService.server`), pedida ao abrir o Cue, a cada
+volta para a frente (depois de reler o plano: `AppServices.refreshPlan`) e antes e depois de cada roteiro, só com a permissão da Ultra AI: um segundo iPhone
+do mesmo Pro vê o mês que os dois dividem, não a conta dele. Onde aparece: o menu do chip de quem escreve ("Ultra AI ·
+2 of 3 free left"; Pro "Ultra AI · 28 left this month · 3 free"), a folha de permissão sob o título ("Your first 3 scripts are free." / "2 of 3 free scripts
+left."; Pro "28 scripts left this month. Plus 3 free scripts."), o cartão do plano no Profile (barra violeta "ULTRA AI · 2 OF 3 FREE LEFT", laranja quando
+acaba; Pro "ULTRA AI · 28 LEFT THIS MONTH · 3 FREE", a barra só dos 30 do mês). **No Pro, o mês e os grátis que sobram aparecem separados** (dono,
+17/12/2026: os grátis são gastos primeiro e não vencem com o mês, e um número só para os dois parecia o 30 do mês parado); sem grátis, só o mês
+(`UltraAllowanceLabels`) e o laboratório (*Give the free scripts back*,
 *Use up the free scripts* para ver o Pro sem gastar chamadas, *Show the invitation again*; os roteiros do laboratório não contam aqui, e as chamadas de teste nunca voltam). **Sem nenhum restante:** escolher a Ultra AI
 (chip, *Draft with Ultra AI*, o convite) abre no plano grátis o **Pro calmo da Ultra AI** (`PaywallContext.ultra`: "ULTRA AI", "Keep writing with Ultra
 AI.", "Your 3 free scripts are written. Cue Pro adds 30 a month.", §12); no Pro, o toast "This month’s Ultra AI scripts are used · More next month". A ideia vai para o Apple Intelligence.
