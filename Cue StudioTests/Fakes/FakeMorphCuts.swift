@@ -22,7 +22,7 @@ nonisolated struct FakeMorphCuts: MorphCutMaking {
               let size = try? await track.load(.naturalSize) else { return nil }
         let width = Int(size.width), height = Int(size.height)
         let own = Double(min(width, height))
-        var joins = MorphCutPlan.joins(in: plan.drawn, frameRate: frameRate) { _ in max(own, shortSide ?? own) }
+        var joins = MorphCutPlan.joins(in: plan.drawn, frameRate: frameRate) { _ in own }
         if let gate {
             let passes = passes
             joins = await gate.morphing(joins, in: plan.drawn, file: { _ in take }, check: { _ in passes })

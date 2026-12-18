@@ -10,8 +10,8 @@ import Testing
 
 extension RealExports {
     /// The morph cut in a real export, with frames that show where they go (`FakeMorphCuts`: the Simulator has no frame processors): the
-    /// six frames around a pause cut out inside the take are the made ones, the video keeps its length, and a 4K export, or a take
-    /// with no cut, has none.
+    /// six frames around a pause cut out inside the take are the made ones, the video keeps its length, a 4K export of the take (drawn
+    /// at its size) has them too, and a take with no cut has none.
     @MainActor
     @Suite("Morph cut export", .serialized)
     struct MorphCutExportTests {
@@ -95,12 +95,13 @@ extension RealExports {
             }
         }
 
-        @Test func aFourKExportKeepsThePlainCut() async throws {
+        /// An export never scales a recording up: a 4K export of a smaller recording is drawn at its size, and morphs like it.
+        @Test func aFourKExportOfASmallerRecordingMorphs() async throws {
             let clip = try await TestClip.make(seconds: 8, loudSeconds: Set(0..<8))
             defer { try? FileManager.default.removeItem(at: clip) }
             let output = try await export(clip, edit: edit(), shortSide: 2160)
             defer { try? FileManager.default.removeItem(at: output) }
-            #expect(!isMade(try await TwoToneClip.color(at: CGPoint(x: 0.5, y: 0.5), time: 75.5 / 30, in: output)))
+            #expect(isMade(try await TwoToneClip.color(at: CGPoint(x: 0.5, y: 0.5), time: 75.5 / 30, in: output)))
         }
     }
 }

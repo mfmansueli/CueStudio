@@ -13,12 +13,12 @@ import UniformTypeIdentifiers
 
 #if !targetEnvironment(simulator)
 /// Morph cuts in a 4K export (1.0.4), on a link to one of this iPhone's takes with a face (only read; as `MorphCutExportDeviceTests`).
-/// The frame processors refuse 2160 × 3840, so a morph is made at the recording's own size: a 1080p take's in-betweens are as sharp as
-/// its real frames, and the export scales both alike (`AtRecordingSize`, which the app doesn't use: a 4K export keeps the plain cut).
-/// For 10 and 40 pauses cut out of 30 s: the 4K export plain and with the morphs decided in the background, timed, the memory it
-/// grew to at most, the heat after it, and the quality of a morph's middle frame against the same frame of the 1080p export (PSNR
-/// of the 4K frame brought to 1080p, next to a real frame's half a second before). How many of the iPhone's takes are 4K recordings
-/// with a face is counted (a 4K recording's morph would be made at 1080p and scaled up: not measured here).
+/// The frame processors refuse 2160 × 3840, so a morph is made at the recording's own size; an export never scales a recording up, so a
+/// 4K export of a 1080p take is drawn at 1080p and its morphs must be the 1080p export's frames.
+/// For 10 and 40 pauses cut out of 30 s (a take shorter than 34 s played twice): the 4K export plain and with the morphs decided in the
+/// background, timed, the memory it grew to at most, the heat after it, and the quality of a morph's middle frame against the same
+/// frame of the 1080p export (PSNR of the 4K frame brought to 1080p, next to a real frame's half a second before). How many of the iPhone's takes are 4K recordings
+/// with a face is counted (a 4K recording keeps the plain cut: not measured here).
 ///
 /// GO, set before measuring: each morph adds at most 1.2 s to a 4K export; the memory grows at most 300 MB more than the plain
 /// export's; the heat is no worse than fair after the 40 cuts; the morph's PSNR is within 1 dB of the real frame's; the length
@@ -33,19 +33,6 @@ import UniformTypeIdentifiers
     .timeLimit(.minutes(10))
 )
 struct MorphCut4KDeviceTests {
-    /// The morph made at the recording's own size whatever the export's.
-    private struct AtRecordingSize: MorphCutMaking {
-        let maker: MorphCutMaker
-
-        func morphs(for plan: RenderPlan, take: URL, frameRate: Double, shortSide: Double?) async -> MorphFrames? {
-            await maker.morphs(for: plan, take: take, frameRate: frameRate, shortSide: nil)
-        }
-
-        func prepare(for plan: RenderPlan, take: URL, frameRate: Double, shortSide: Double?) async {
-            await maker.prepare(for: plan, take: take, frameRate: frameRate, shortSide: nil)
-        }
-    }
-
     private struct Exported {
         let seconds: Double
         let length: Double
@@ -56,7 +43,7 @@ struct MorphCut4KDeviceTests {
     private func export(_ take: URL, edit: TakeEdit, shortSide: CGFloat, answers: JoinAnswers?) async throws -> Exported {
         let service = if let answers {
             VideoExportService(
-                sounds: RecordingSoundCache(), morphCuts: AtRecordingSize(maker: MorphCutMaker(answers: answers)),
+                sounds: RecordingSoundCache(), morphCuts: MorphCutMaker(answers: answers),
                 cutPicker: PauseCutPicker(answers: answers)
             )
         } else {
@@ -104,14 +91,24 @@ struct MorphCut4KDeviceTests {
         log("takes by short side: \(sizes.sorted { $0.key < $1.key }.map { "\($0.key) px × \($0.value)" }.joined(separator: ", ")); 4K with a face: \(fourK)")
         let catalog = JoinLabMedia.catalog()
         let preferred = catalog.indices.filter { catalog[$0].labCase == 1 } + Array(takes.indices)
-        let withFace = try await JoinLabMedia.withFace(preferred.filter { $0 < takes.count }.map { takes[$0] }, shortest: 34)
-        guard let take = withFace.first else { try Test.cancel("No take of 34 s or more with a face on this iPhone: not validated") }
+        // 34 s or more, else the longest of 17 s or more, played twice (itself, then as a clip), as `MorphCutExportDeviceTests`.
+        let withFace = try await JoinLabMedia.withFace(preferred.filter { $0 < takes.count }.map { takes[$0] }, shortest: 17)
+        guard let take = withFace.first(where: { $0.duration >= 34 }) ?? withFace.max(by: { $0.duration < $1.duration }) else {
+            try Test.cancel("No take of 17 s or more with a face on this iPhone: not validated")
+        }
+        var copy: ClipSource?
+        if take.duration < 34 {
+            copy = ClipSource(fileName: try EditMediaFiles.link(take.url), duration: take.duration, title: "Again")
+            copy?.id = UUID()
+        }
+        defer { if let copy { try? FileManager.default.removeItem(at: EditMediaFiles.url(for: copy.fileName)) } }
         guard let recording = await JoinFrameReader.recording(at: take.url), min(recording.width, recording.height) <= 1080 else {
             try Test.cancel("The take with a face is above 1080p: not this case")
         }
-        log("take \(String(format: "%.0f", take.duration)) s, \(recording.width)×\(recording.height); thermal \(MotionAnalysisDeviceTests.name(ProcessInfo.processInfo.thermalState))")
+        let thermal = MotionAnalysisDeviceTests.name(ProcessInfo.processInfo.thermalState)
+        log("take \(String(format: "%.0f", take.duration)) s\(copy == nil ? "" : ", played twice"), \(recording.width)×\(recording.height); thermal \(thermal)")
         for cuts in [10, 40] {
-            let edit = MorphCutExportDeviceTests.edit(duration: take.duration, cuts: cuts)
+            let edit = MorphCutExportDeviceTests.edit(duration: take.duration, cuts: cuts, copy: copy)
             let plain = try await export(take.url, edit: edit, shortSide: 2160, answers: nil)
             try? FileManager.default.removeItem(at: plain.url)
             let answers = JoinAnswers()
@@ -122,7 +119,7 @@ struct MorphCut4KDeviceTests {
                 await PauseCutPicker(answers: answers).slides(for: edit, take: take.url, frameRate: 30, cap: 0), to: edit
             )
             let plan = RenderPlan(slid, purpose: .export(burnsInCaptions: false, shortSide: 2160, frameRate: 30))
-            let joins = await MorphCutMaker(answers: answers).morphs(for: plan, take: take.url, frameRate: 30, shortSide: nil)?.joins ?? []
+            let joins = await MorphCutMaker(answers: answers).morphs(for: plan, take: take.url, frameRate: 30, shortSide: 2160)?.joins ?? []
             let morphed = try await export(take.url, edit: edit, shortSide: 2160, answers: answers)
             defer { try? FileManager.default.removeItem(at: morphed.url) }
             let added = joins.isEmpty ? 0 : (morphed.seconds - plain.seconds) / Double(joins.count)
@@ -142,6 +139,7 @@ struct MorphCut4KDeviceTests {
             let middle = (Double(join.firstFrame) + 2.5) / 30
             for (name, time) in [("morph", middle), ("real", middle - 0.5)] {
                 let big = try await Self.frame(of: morphed.url, at: time), small = try await Self.frame(of: hd.url, at: time)
+                #expect(big.width == small.width && big.height == small.height, "the 4K export of a 1080p take is \(big.width)×\(big.height)")
                 Self.save(big, to: folder.appending(path: "\(name)-4k.png"))
                 Self.save(small, to: folder.appending(path: "\(name)-1080.png"))
                 log(String(format: "%@ frame at %.2f s: PSNR of the 4K export brought to 1080p against the 1080p export %.1f dB", name, time,

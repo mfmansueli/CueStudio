@@ -852,8 +852,9 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
     com o mesmo clipe dos dois lados (sem transição, mesma aparência, zoom, velocidade 1 e enquadramento) e silêncio para os 6 quadros em volta do corte,
     esses 6 quadros são feitos pelo VideoToolbox (low latency) a partir dos quadros reais de cada lado, se o `MorphCutGate` aprovar (rosto nos dois lados,
     o fluxo óptico explica o rosto e a imagem, o rosto quase não se move nem gira). Os quadros feitos substituem quadros da pausa, então o vídeo não muda
-    de duração, e o som sob eles é o da própria pausa. No máximo 15 por vídeo (o resto, corte simples); só até 1080p (a exportação 4K, ou uma gravação
-    4K, fica com o corte simples); nunca entre takes ou partes (0 de 7 no laboratório); no Simulator não há morph (sem os processadores de quadro).
+    de duração, e o som sob eles é o da própria pausa. No máximo 15 por vídeo (o resto, corte simples); só de gravações até 1080p: os quadros são feitos no
+    tamanho da gravação, e a exportação 4K de uma take de 1080p sai em 1080p (a exportação nunca amplia) e tem os mesmos morphs (15 Pro, 18/12:
+    0,13–0,17 s por morph, memória até ~300 MB, temperatura normal); uma gravação 4K fica com o corte simples (os processadores recusam 2160 × 3840); nunca entre takes ou partes (0 de 7 no laboratório); no Simulator não há morph (sem os processadores de quadro).
   - **Som da sala entre gravações** (`RoomTonePlan`, `RoomToneTrack`): num corte entre duas takes ou partes, sem transição, o mergulho de 12 ms continua
     (evita o clique) e por baixo dele entra o som da sala feito da pausa mais próxima de cada lado (`RoomTone`), passando de uma sala para a outra, numa
     faixa de som própria. Sem pausa ouvida em nenhum lado, o mergulho fica como antes. Dentro de uma gravação não há mergulho, então não entra.
