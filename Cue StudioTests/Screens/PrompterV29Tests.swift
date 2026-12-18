@@ -143,19 +143,28 @@ struct PrompterV29Tests {
         #expect(scenario.viewModel.isPlaying && scenario.viewModel.countdown == nil, "resuming is not starting")
     }
 
+    /// Two whole takes, each read to the script's end: the first opens its review, the second asks which is best. A take stopped inside
+    /// the script is a part and stays on the camera (`stopsAsAPart`).
     @Test func theFirstTakeGoesStraightToItsReviewAndTheSecondStartsOnPickYourBest() async {
-        let scenario = makeScenario()
-        defer { scenario.defaults.tearDown() }
-        await scenario.viewModel.appear()
-        await scenario.viewModel.recordButtonTapped()
-        await scenario.viewModel.stopAnyway()
-        #expect(scenario.takes.takes.count == 1)
-        #expect(!scenario.viewModel.reviewStartsWithPick)
-        await scenario.viewModel.retake()
-        await scenario.viewModel.recordButtonTapped()
-        await scenario.viewModel.stopAnyway()
-        #expect(scenario.takes.takes.count == 2)
-        #expect(scenario.viewModel.reviewStartsWithPick)
+        let recorder = ContinuationRecorder()
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        await viewModel.recordButtonTapped()
+        await recorder.read(viewModel, until: nil)
+        await viewModel.stopAnyway()
+        #expect(recorder.takes.takes.count == 1)
+        #expect(viewModel.reviewingTake != nil)
+        #expect(!viewModel.reviewStartsWithPick)
+        await viewModel.retake()
+        await Wait.until { viewModel.followsSpeech }
+        recorder.layOut(viewModel)
+        await viewModel.recordButtonTapped()
+        await recorder.read(viewModel, until: nil)
+        await viewModel.stopAnyway()
+        #expect(recorder.takes.takes.count == 2)
+        #expect(viewModel.reviewingTake != nil, "a whole take opens its review")
+        #expect(viewModel.reviewStartsWithPick)
     }
 
     // MARK: - A take that ends on its own
