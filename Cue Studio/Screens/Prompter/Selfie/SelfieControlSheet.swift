@@ -118,39 +118,45 @@ struct SelfieControlSheet: View {
         let fly = SheetReveal.smoothstep(recording, from: 0.1, to: 0.8)
         let text = SheetReveal.smoothstep(recording, from: 0.5, to: 1.0)
         let tools = SheetReveal.smoothstep(recording, from: 0.6, to: 1.0)
-        return ZStack {
-            HStack {
-                parts.lastTakeButton.opacity(sides).scaleEffect(0.8 + 0.2 * sides).allowsHitTesting(recording < 0.1)
-                Spacer()
-                parts.cameraSettingsButton.opacity(sides).scaleEffect(0.8 + 0.2 * sides).allowsHitTesting(recording < 0.1)
-                Spacer()
-                parts.recordButton.offset(x: -fly * (rowWidth / 2 - Self.recordSize / 2))
-                Spacer()
-                parts.flipButton.opacity(sides).scaleEffect(0.8 + 0.2 * sides).allowsHitTesting(recording < 0.1)
-                Spacer()
-                parts.moreMenu.opacity(sides).scaleEffect(0.8 + 0.2 * sides).allowsHitTesting(recording < 0.1)
-            }
-            HStack(spacing: 10) {
-                // Where the record button lands.
-                Color.clear.frame(width: Self.recordSize, height: Self.recordSize)
-                recordingText
-                    .opacity(text)
-                    .offset(x: (1 - text) * -14)
-                Spacer(minLength: 0)
-                // Only while the row is the take's (they start to show from 0.6): see `playbackButtons`.
-                if recording > 0.5 {
-                    HStack(spacing: 8) {
-                        parts.rewindButton
-                        parts.playButton
-                    }
-                    .opacity(tools)
-                    .scaleEffect(0.85 + 0.15 * tools)
-                    .allowsHitTesting(recording > 0.9)
+        return VStack(alignment: .leading, spacing: 10) {
+            ZStack {
+                HStack {
+                    parts.lastTakeButton.opacity(sides).scaleEffect(0.8 + 0.2 * sides).allowsHitTesting(recording < 0.1)
+                    Spacer()
+                    parts.cameraSettingsButton.opacity(sides).scaleEffect(0.8 + 0.2 * sides).allowsHitTesting(recording < 0.1)
+                    Spacer()
+                    parts.recordButton.offset(x: -fly * (rowWidth / 2 - Self.recordSize / 2))
+                    Spacer()
+                    parts.flipButton.opacity(sides).scaleEffect(0.8 + 0.2 * sides).allowsHitTesting(recording < 0.1)
+                    Spacer()
+                    parts.moreMenu.opacity(sides).scaleEffect(0.8 + 0.2 * sides).allowsHitTesting(recording < 0.1)
                 }
+                HStack(spacing: 10) {
+                    // Where the record button lands.
+                    Color.clear.frame(width: Self.recordSize, height: Self.recordSize)
+                    recordingText
+                        .opacity(text)
+                        .offset(x: (1 - text) * -14)
+                    Spacer(minLength: 0)
+                    // Only while the row is the take's (they start to show from 0.6): see `playbackButtons`.
+                    if recording > 0.5 {
+                        HStack(spacing: 8) {
+                            parts.rewindButton
+                            parts.playButton
+                        }
+                        .opacity(tools)
+                        .scaleEffect(0.85 + 0.15 * tools)
+                        .allowsHitTesting(recording > 0.9)
+                    }
+                }
+                .accessibilityHidden(recording < 0.5)
             }
-            .accessibilityHidden(recording < 0.5)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rowWidth = $0 }
+            // At the accessibility text sizes the column beside the stop button holds a word or two: the line takes the row's width below it.
+            if dynamicTypeSize.isAccessibilitySize, recording > 0.5, showsPausedHint {
+                pausedHint.opacity(text)
+            }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rowWidth = $0 }
         .padding(.horizontal, 6)
     }
 
@@ -177,14 +183,10 @@ struct SelfieControlSheet: View {
                     }
                 }
             }
-            // The creator speaks to a text that waits mid-take (`PausedSpeechHint`): said where the eye goes, at every size, until ▶.
-            if viewModel.showsPausedHint, !viewModel.isPlaying {
-                Text("Text paused · tap ▶ to go on")
-                    .cueFont(.footnote, weight: .semibold)
-                    .foregroundStyle(Palette.ink)
-                    .lineLimit(3)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("prompter.textPausedLine")
+            // The creator speaks to a text that waits mid-take (`PausedSpeechHint`): said where the eye goes, at every size, until ▶
+            // (at the accessibility sizes under the row, `row`).
+            if showsPausedHint {
+                if !dynamicTypeSize.isAccessibilitySize { pausedHint }
             } else if !dynamicTypeSize.isAccessibilitySize {
                 // Beside the stop button there is no room for it at the accessibility text sizes: the card still says it to VoiceOver.
                 Text("Tap the screen for controls")
@@ -195,5 +197,18 @@ struct SelfieControlSheet: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// The creator speaks while the text waits mid-take (`PausedSpeechHint`).
+    private var showsPausedHint: Bool {
+        parts.viewModel.showsPausedHint && !parts.viewModel.isPlaying
+    }
+
+    private var pausedHint: some View {
+        Text("Text paused · tap ▶ to go on")
+            .cueFont(.footnote, weight: .semibold)
+            .foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("prompter.textPausedLine")
     }
 }

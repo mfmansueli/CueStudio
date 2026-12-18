@@ -23,6 +23,13 @@ extension String {
         self = LocalizedStringCache.string(for: resource)
     }
 
+    /// `String(localized:defaultValue:)`, a key that isn't its English (LOCALIZATION.md §2), in the interface language too.
+    /// Foundation's own reads the iPhone's languages: the recorder's `recorder.part` read "Part 1" with Cue in German on an
+    /// iPhone in English.
+    nonisolated init(localized key: StaticString, defaultValue: String.LocalizationValue, comment: StaticString? = nil) {
+        self.init(inInterfaceLanguage: LocalizedStringResource(key, defaultValue: defaultValue, comment: comment))
+    }
+
     /// A resource in the interface language. For a word that means two things in English
     /// ("Take": a recording, or an opinion), a `LocalizedStringResource` with its own key and the
     /// English as `defaultValue` gets a translation for each meaning.

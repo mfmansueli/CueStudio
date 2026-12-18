@@ -107,6 +107,18 @@ final class TakeContinuationUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["prompter.continuation"].exists(within: 2))
     }
 
+    /// The recorder names the part it records in Cue's language, also when it isn't the iPhone's ("Teil 2", never "Part 2").
+    func testThePartIsNamedInTheAppsLanguage() {
+        let app = openRecorder(language: "de")
+        recordAPart(app)
+        let record = app.buttons["prompter.recordButton"]
+        XCTAssertTrue(record.waitForHittable(timeout: 10))
+        record.tap()
+        let title = app.element("prompter.recordingTitle")
+        XCTAssertTrue(title.exists(within: 15), "the take never started")
+        XCTAssertTrue(title.label.contains("Teil 2"), title.label)
+    }
+
     /// Pictures of the line over a white and a dark scene, in Arabic and at the largest text, with the hierarchy beside each for
     /// `tools/contrast/audit.py`. Opt in with `TEST_RUNNER_CUE_FIDELITY_DIR=<folder>`.
     func testPicturesOfTheLine() throws {

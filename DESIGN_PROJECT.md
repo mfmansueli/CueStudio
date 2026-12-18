@@ -791,7 +791,8 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   o dedo move o texto em qualquer ponto da imagem (a área que traz os controles de volta cobre o texto: o toque ainda os traz).
 - **Texto pausado durante a take:** se o criador fala por cerca de 1 s com o texto parado e a câmera gravando (Voice ou Steady: no Steady o nível do
   microfone é ouvido só durante a take), o cartão de gravação troca "Tap the screen for controls" por **"Text paused · tap ▶ to go on"** (`ink`,
-  semibold, em todo tamanho de texto), até o texto voltar a tocar (`PausedSpeechHint`). Nunca volta a tocar sozinho: pausar para falar livre é escolha.
+  semibold, em todo tamanho de texto; nos tamanhos de acessibilidade, numa linha própria na largura do cartão, abaixo da fileira), até o texto voltar a
+  tocar (`PausedSpeechHint`). Nunca volta a tocar sozinho: pausar para falar livre é escolha.
 - **As partes do vídeo** (`TakeParts`, pura; `TakeLibraryService.parts(of:script:)`): as takes do vídeo na ordem do roteiro, seja qual for a ordem em que foram
   gravadas, uma por parte: a estrela do criador enquanto vale, depois a que leu mais, depois a mais nova (`TakeOrder`). As outras são tentativas da parte.
   Diz também o que falta gravar, o que só uma take que não toca tem, e as takes cujas palavras saíram do roteiro. Sem roteiro, a take só guarda o vídeo e o
