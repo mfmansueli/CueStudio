@@ -773,6 +773,8 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   revisão 6; TikTok, YouTube, LinkedIn e Stories sem máximo que valha aviso). Passado ele, o vídeo inteiro somado (as partes antes da take e a take),
   o chip ao lado do REC diz "Past the 3:00 maximum" no lugar da meta (`MonetizationCheck.pastMaximum`); a take segue, nada para sozinho. No Share, a
   linha da rede diz "9:16 · 3:20 · PAST THE 3:00 MAXIMUM" (`ShareNetworkLine`, a duração da edição, que num vídeo em partes juntas é a soma).
+- O selo da contagem no ••• do Selfie ("3s", vi "3 giây") fica numa linha só, na largura dele, e cresce com o texto até `xxxLarge`; no maior tamanho
+  quem diz a contagem é o valor do menu (o VoiceOver lê "More, 3 seconds").
 - **Partes na câmera** (canvas aprovado 17/12/2026; `PartsInCamera`, `ContinuationLine`, `PartsStrip`): as partes são os trechos que as takes
   leram de verdade, não parágrafos. Uma take parada no meio do roteiro (Selfie, com roteiro, gravando de verdade) é uma parte: o Stop fica na
   câmera, sem abrir a revisão (a take entra em Takes como sempre, e a revisão está a um toque, em Last take). Uma take que leu até o fim do
