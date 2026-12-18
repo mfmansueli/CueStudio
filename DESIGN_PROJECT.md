@@ -1843,7 +1843,8 @@ no início: o REC com o relógio e, ao lado, a take ("Take 4", "Freestyle · Tak
 dele, a take no que sobra, com as letras diminuindo até 75% antes de cortar), então nada passa por baixo do relógio em nenhum iPhone, idioma ou tamanho de
 texto (`RecorderTopBarUITests`, rodado no SE, no 17 e no 18 Pro Max, em pt, it e no maior tamanho de texto; `RecordingBarLayoutTests`). A caixa do Selfie começa embaixo da barra
 (`SelfieScreenMetrics.topBarBottom`); a barra de status é medida fora da pilha. Controles de baixo do sistema onde há um: Voice | Steady
-(`ScrollModePicker`), botões redondos `.glass` (`glassIconButton()`), velocidade e sliders como `Slider` com nome e valor (`LabeledSlider`), chips `.glass`
+(`ScrollModePicker`, desenhado pelo Cue com o feitio do segmentado do sistema, palavra e símbolo; as palavras param de crescer no segundo tamanho de
+acessibilidade, para "Stimme | Gleichmäßig" e "Giọng nói | Tốc độ đều" caberem inteiras numa linha do menor iPhone), botões redondos `.glass` (`glassIconButton()`), velocidade e sliders como `Slider` com nome e valor (`LabeledSlider`), chips `.glass`
 (`.glassProminent` quando ligado). Do Cue: gravar, medidor de voz, última take, rótulos de microfone e formato e o painel de vidro noturno. Sem gesto que
 cobre o painel: as ações (`setScrollMode`, `setSpeed`, `togglePlay`, `rewind`) chamam `bar.touch()`. Gravando, os controles recolhidos ficam escondidos do
 VoiceOver (`SelfieControlSheet`); a área de toque da folha é contêiner de acessibilidade (`ControlSheet`). **Nenhuma take se perde:** cada take pede

@@ -11,7 +11,8 @@ import SwiftUI
 ///
 /// The words are never cut, in any language (owner, 02/11/2026: "Const…" in Portuguese): the segments share the track fairly
 /// (`FairShareLayout`: equal halves when both words fit, else each its own width), and when the words and symbols don't fit side by side
-/// the symbols step aside; past that, the words shrink a little rather than lose letters.
+/// the symbols step aside; past that, the words shrink a little rather than lose letters. Its words stop growing at the second accessibility
+/// size: past it, on its own row of the smallest iPhone, "Stimme | Gleichmäßig" and "Giọng nói | Tốc độ đều" would still lose letters.
 struct ScrollModePicker: View {
     let selection: ScrollMode
     let onSelect: (ScrollMode) -> Void
@@ -34,6 +35,7 @@ struct ScrollModePicker: View {
         .background(Palette.overlayFill, in: Capsule())
         .overlay(Capsule().strokeBorder(Palette.glassBorder, lineWidth: 0.5))
         .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: selection)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("prompter.scrollMode")
     }
