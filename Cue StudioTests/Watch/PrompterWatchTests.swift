@@ -86,7 +86,9 @@ struct PrompterWatchTests {
         #expect(scenario.viewModel.reviewingTake != nil, "the review opens on the iPhone as after its own Stop")
     }
 
-    @Test func aTakeStoppedInsideTheScriptStaysOnTheCameraAsAfterTheIPhonesOwnStop() async {
+    /// The watch's Stop does what the iPhone's own does: here the text never moved, so the take read nothing of the script and is no part;
+    /// its review opens (`stopsAsAPart`, QA 18/12/2026). A part that read something keeps the camera (`PrompterSilentTakeTests`).
+    @Test func aTakeStoppedFromTheWatchEndsAsAfterTheIPhonesOwnStop() async {
         let scenario = makeScenario()
         defer { scenario.defaults.tearDown() }
         await scenario.viewModel.appear()
@@ -94,7 +96,7 @@ struct PrompterWatchTests {
         let saved = await send(.stop, to: scenario)
         #expect(saved.phase == .saved(take: 1, seconds: scenario.camera.clipDuration))
         #expect(scenario.takes.takes.count == 1)
-        #expect(scenario.viewModel.reviewingTake == nil, "a part keeps the camera for the next one")
+        #expect(scenario.viewModel.reviewingTake?.id == scenario.takes.takes.first?.id, "a take that read nothing opens its review")
     }
 
     @Test func recordAnotherFromASavedTakeStartsTheNextOne() async {
