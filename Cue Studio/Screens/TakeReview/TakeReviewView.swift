@@ -483,76 +483,29 @@ struct TakeReviewView: View {
         .allowsHitTesting(false)
     }
 
-    /// The scrubber, what the take is, the actions, the export's cards and the line under Share.
+    /// The scrubber, what the take is, the actions, the export's cards and the line under Share: a view of its own (`ReviewControls`), built
+    /// in its own body rather than inside this one's.
     private func controls(for take: Take) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ReviewScrubber(readProgress: { playback.progress }, duration: take.duration, onSeek: { playback.seek(to: $0, of: take.duration) })
-                // Playing, the pause is a tap on the video, which VoiceOver doesn't reach: the playhead offers it.
-                .accessibilityAction(named: playback.isPlaying ? Text("Pause") : Text("Play")) { tapVideo() }
-            Rectangle().fill(Color.white.opacity(0.1)).frame(height: 0.5).padding(.top, 14)
-            ReviewInfoPanel(
-                take: take, stage: viewModel.stage, lengthFit: viewModel.lengthFit, scriptVersion: viewModel.scriptVersionLabel,
-                dotColor: themeColor(of: take), parts: viewModel.partsState
-            )
-                .padding(.top, 20)
-            ReviewActionBar(
-                runningAction: viewModel.runningAction, parts: viewModel.partsState, onNextPart: onRecordAgain,
-                glowsShare: glowsShare,
-                justSaved: justSaved,
-                editTitle: viewModel.hasOpenEdit ? String(localized: "Continue") : String(localized: "Edit"),
-                onEdit: {
-                    playback.pause()
-                    openEditor(on: take)
-                },
-                // An imported video wasn't recorded here: nothing to record again.
-                onRetake: take.isImported ? nil : onRetake,
-                onSave: { export(.save) },
-                onScript: take.scriptID.map { id in { playback.pause(); onOpenScript(id) } },
-                onShare: { export(.share) }
-            )
-            .padding(.top, 22)
-            if let progress = viewModel.exportProgress {
-                ExportProgressCard(progress: progress, mode: viewModel.exportMode).padding(.top, 10)
-            } else if let failure = viewModel.exportFailure {
-                ExportFailedCard(
-                    failure: failure, onRetry: { Task { await viewModel.retryFailedExport() } }, onClose: viewModel.dismissExportFailure
-                )
-                .padding(.top, 10)
-            } else if viewModel.exportStopped {
-                ExportStoppedCard(onSave: { export(.save) }, onClose: viewModel.dismissStoppedExport).padding(.top, 10)
-            }
-            if viewModel.photosDenied {
-                PhotosDeniedCard { viewModel.photosDenied = false }.padding(.top, 10)
-            }
-            if viewModel.arePartsApart {
-                // A part stays in Cue (decision A): nothing to export or count until the parts are one video.
-                Text("Kept in Takes")
-                    .textCase(.uppercase)
-                    .monoFont(size: 10.5, weight: .heavy)
-                    .foregroundStyle(Palette.ink2)
-                    .frame(minHeight: Metrics.hitTarget)
-                    .accessibilityIdentifier("review.keptInTakes")
-            } else {
-            ReviewExportFooter(
-                label: viewModel.exportLabel, showsGoPro: viewModel.exportsLeft != nil,
-                later: services.shareQueue.later(forTake: viewModel.takeID).first?.network,
-                onLater: { continueQueue(services.shareQueue.later(forTake: viewModel.takeID).first?.network) },
-                left: viewModel.exportsLeft, total: viewModel.freeExportLimit,
-                // The calm Pro is for when the free exports are gone; with some left it is just browsing.
-                onGoPro: { viewModel.paywall = viewModel.exportsExhausted ? .export : .profile }
-            )
-            .padding(.top, 4)
-            // Save goes straight to Photos: what it is made with is one quiet tap away, the same options as Share's (D11).
-            ExportOptionsLine(summary: viewModel.outputSummary(for: (viewModel.videoTake ?? take).edit), identifier: "review.exportOptions") {
+        ReviewControls(
+            take: take, viewModel: viewModel, playback: playback, dotColor: themeColor(of: take), glowsShare: glowsShare, justSaved: justSaved,
+            later: services.shareQueue.later(forTake: viewModel.takeID).first?.network,
+            onTapVideo: tapVideo,
+            onNextPart: onRecordAgain,
+            onEdit: {
+                playback.pause()
+                openEditor(on: take)
+            },
+            // An imported video wasn't recorded here: nothing to record again.
+            onRetake: take.isImported ? nil : onRetake,
+            onSave: { export(.save) },
+            onScript: take.scriptID.map { id in { playback.pause(); onOpenScript(id) } },
+            onShare: { export(.share) },
+            onLater: { continueQueue(services.shareQueue.later(forTake: viewModel.takeID).first?.network) },
+            onExportOptions: {
                 playback.pause()
                 showsExportOptions = true
             }
-            .frame(maxWidth: .infinity)
-            .disabled(viewModel.runningAction != nil)
-            }
-        }
-        .padding(.horizontal, Metrics.gutter)
-        .padding(.bottom, 6)
+        )
     }
 
     /// The colour of the take's theme (the dot before its title), amber without one.
