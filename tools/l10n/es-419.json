@@ -1263,6 +1263,10 @@
         "es": "Borrador guardado · Los subtítulos no se han terminado",
         "es-419": "Borrador guardado · Los subtítulos no se terminaron"
       },
+      "Draft saved · Long pauses weren't cut": {
+        "es": "Borrador guardado · No se han cortado las pausas largas",
+        "es-419": "Borrador guardado · No se cortaron las pausas largas"
+      },
       "Draft saved · The Blur area wasn't tracked to the end": {
         "es": "Borrador guardado · La zona desenfocada no se ha seguido hasta el final",
         "es-419": "Borrador guardado · La zona desenfocada no se siguió hasta el final"

@@ -44,6 +44,8 @@ final class EditorJobs {
         case importing(UUID)
         /// A tool's work (`startTool`).
         case tool(UUID)
+        /// Cut long pauses as a video in parts opens (Before you edit): Done says what it waits for (`EditorPendingWork.pauses`).
+        case pauses
     }
 
     /// One run of a job: its result counts while it is current.

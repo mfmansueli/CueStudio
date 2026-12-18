@@ -92,7 +92,15 @@ final class PartsRealUseDeviceUITests: XCTestCase {
         let finish = app.buttons["edit.doneButton"]
         XCTAssertTrue(finish.waitForHittable(timeout: 10))
         finish.tap()
-        sleep(3)
+        // Done waits while the editor still works on the video (Cut long pauses after Before you edit): it says so in a toast and stays.
+        let toast = app.staticTexts["toast"]
+        say("Done answered: '\(toast.exists(within: 1) ? toast.label : "-")' · choices \(app.descendants(matching: .any)["edit.doneSheet"].exists)")
+        if !app.descendants(matching: .any)["edit.doneSheet"].exists(within: 2) {
+            XCTAssertTrue(toast.isGone(within: 30), "the editor's work never ended")
+            finish.tap()
+            say("Done again: choices \(app.descendants(matching: .any)["edit.doneSheet"].exists(within: 5))")
+        }
+        sleep(1)
         shot(app, "after the editor's Done")
         say("after Done: " + visibleButtons(app))
         let share = app.buttons["review.shareButton"]

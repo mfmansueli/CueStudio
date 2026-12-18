@@ -96,6 +96,6 @@ extension QuickEditViewModel {
     /// Once the editor is ready: Cut long pauses, when asked.
     func cleanUpAssembledParts() {
         guard partsAssembled, partsOpening?.cutsLongPauses == true else { return }
-        startJob { [weak self] in await self?.clips.cutLongPauses() }
+        jobs.start(.pauses) { [weak self] _ in await self?.clips.cutLongPauses() }
     }
 }
