@@ -70,7 +70,7 @@ final class EditDocument {
         return true
     }
 
-    /// A video recorded in parts, put together as the editor opened (`QuickEditViewModel+Parts`): where the edit starts, before any
+    /// A video recorded in parts, put together as the editor opened (`QuickEditViewModel+VideoParts`): where the edit starts, before any
     /// undo step (Undo never takes the parts apart), and not saved yet, so Done or a draft keeps it.
     func startAssembled(_ assembled: TakeEdit) {
         assert(!history.canUndo && !history.canRedo && changeBase == nil, "A video is put together only as the editor opens")
@@ -142,6 +142,18 @@ final class EditDocument {
         var joined = edit
         joined.apply(next)
         edit = joined
+    }
+
+    /// Finishes the last undo step instead of making one (the lines heard for clips that step put in), only while it is still the
+    /// last step (`EditHistory.position` as it was then, nothing undone since and nothing going on): Undo then takes back both.
+    /// - Returns: false when it isn't, and nothing changed.
+    func amendLastStep(at position: Int, _ update: (inout TakeEdit) -> Void) -> Bool {
+        guard changeBase == nil, history.position == position, history.canUndo, !history.canRedo else { return false }
+        var changed = edit
+        update(&changed)
+        assert(Self.findings(of: changed) == Self.findings(of: edit), "What listening found changes with updateFindings")
+        edit = changed
+        return true
     }
 
     /// Puts what listening found on the edit (transcripts, Clean Up's suggestions, which recordings were heard): never an
@@ -256,6 +268,7 @@ final class EditDocument {
             var restored = suggestion
             restored.status = decisions[suggestion.id]?.status ?? .pending
             restored.removedSpan = decisions[suggestion.id]?.removedSpan
+            restored.cutWhenOpened = decisions[suggestion.id]?.cutWhenOpened
             restored.attempt?.kept = decisions[suggestion.id]?.attempt?.kept
             return restored
         }

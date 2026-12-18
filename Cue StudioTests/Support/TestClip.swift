@@ -19,14 +19,15 @@ enum TestClip {
     private static let framesPerSecond: Int32 = 30
 
     /// A portrait clip `seconds` long. With `loudSeconds`, it has a mono sound track: a tone during
-    /// those seconds, silence during the others. Written again if the writer sticks (`FootageWriting`).
-    static func make(seconds: Int, loudSeconds: Set<Int>? = nil, width: Int = 360, height: Int = 640) async throws -> URL {
+    /// those seconds (`noise`: a room's hiss instead, the same in every clip), silence during the others. Written again if the
+    /// writer sticks (`FootageWriting`).
+    static func make(seconds: Int, loudSeconds: Set<Int>? = nil, noise: Bool = false, width: Int = 360, height: Int = 640) async throws -> URL {
         try await FootageWriting.withRetry(patience: .seconds(20 + seconds)) {
-            try await write(seconds: seconds, loudSeconds: loudSeconds, width: width, height: height)
+            try await write(seconds: seconds, loudSeconds: loudSeconds, noise: noise, width: width, height: height)
         }
     }
 
-    private static func write(seconds: Int, loudSeconds: Set<Int>?, width: Int, height: Int) async throws -> URL {
+    private static func write(seconds: Int, loudSeconds: Set<Int>?, noise: Bool, width: Int, height: Int) async throws -> URL {
         let url = URL.temporaryDirectory.appending(path: "clip-\(UUID().uuidString).mov")
         let writer = try AVAssetWriter(outputURL: url, fileType: .mov)
         let video = AVAssetWriterInput(mediaType: .video, outputSettings: [
@@ -55,7 +56,7 @@ enum TestClip {
         // The writer interleaves the tracks and may hold one back until the other catches up, so
         // both are fed at once: each append waits only for its own input.
         async let videoFed: Void = feedVideo(videoReceiver, frames: frames)
-        async let audioFed: Void = feedAudio(audioReceiver, frames: frames, loudSeconds: loudSeconds ?? [])
+        async let audioFed: Void = feedAudio(audioReceiver, frames: frames, loudSeconds: loudSeconds ?? [], noise: noise)
         _ = try await (videoFed, audioFed)
         writer.endSession(atSourceTime: CMTime(value: CMTimeValue(seconds), timescale: 1))
         await writer.finishWriting()
@@ -128,11 +129,11 @@ enum TestClip {
     }
 
     /// One chunk of sound per video frame, if the clip has a sound track.
-    static func feedAudio(_ receiver: AVAssetWriterInput.SampleBufferReceiver?, frames: Int, loudSeconds: Set<Int>) async throws {
+    static func feedAudio(_ receiver: AVAssetWriterInput.SampleBufferReceiver?, frames: Int, loudSeconds: Set<Int>, noise: Bool = false) async throws {
         guard let receiver else { return }
         let samplesPerFrame = sampleRate / Int(framesPerSecond)
         for chunk in 0..<frames {
-            let sample = try #require(audioBuffer(start: chunk * samplesPerFrame, count: samplesPerFrame, loudSeconds: loudSeconds))
+            let sample = try #require(audioBuffer(start: chunk * samplesPerFrame, count: samplesPerFrame, loudSeconds: loudSeconds, noise: noise))
             try await receiver.append(CMReadySampleBuffer(unsafeBuffer: sample))
         }
         receiver.finish()
@@ -152,7 +153,7 @@ enum TestClip {
     }
 
     /// 16-bit mono PCM: a 440 Hz tone in the loud seconds, silence in the others.
-    private static func audioBuffer(start: Int, count: Int, loudSeconds: Set<Int>) -> CMSampleBuffer? {
+    private static func audioBuffer(start: Int, count: Int, loudSeconds: Set<Int>, noise: Bool) -> CMSampleBuffer? {
         var description = AudioStreamBasicDescription(
             mSampleRate: Float64(sampleRate), mFormatID: kAudioFormatLinearPCM,
             mFormatFlags: kLinearPCMFormatFlagIsSignedInteger | kLinearPCMFormatFlagIsPacked,
@@ -167,7 +168,11 @@ enum TestClip {
         let samples: [Int16] = (0..<count).map { offset in
             let index = start + offset
             guard loudSeconds.contains(index / sampleRate) else { return 0 }
-            return Int16(sin(2 * Double.pi * 440 * Double(index) / Double(sampleRate)) * 12_000)
+            guard noise else { return Int16(sin(2 * Double.pi * 440 * Double(index) / Double(sampleRate)) * 12_000) }
+            // White noise from the sample's index (a hash), so every clip has the same.
+            var value = UInt64(index) &* 0x9E37_79B9_7F4A_7C15
+            value = (value ^ (value >> 31)) &* 0xBF58_476D_1CE4_E5B9
+            return Int16(truncatingIfNeeded: Int(value >> 52) - 2_048) * 3
         }
         let length = count * 2
         var block: CMBlockBuffer?

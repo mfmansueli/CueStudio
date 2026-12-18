@@ -10,7 +10,7 @@ import Foundation
 /// that ducks). The preview and the export build from it (`build`), so nothing is prepared twice in two ways.
 nonisolated struct EditRenderRequest: Sendable {
     let source: URL
-    let plan: RenderPlan
+    var plan: RenderPlan
     let sound: RecordingSounds
     let speech: VoiceActivity
 

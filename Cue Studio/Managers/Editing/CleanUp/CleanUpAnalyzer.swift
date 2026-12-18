@@ -63,11 +63,32 @@ nonisolated enum CleanUpAnalyzer {
             found = (found + fillers).filter { suggestion in
                 !retakes.contains { $0.span.start <= suggestion.span.start && suggestion.span.end <= $0.span.end }
             } + retakes + tries
+            found = joined(found, transcript: transcript, script: script)
         }
         return CleanUpFindings(
             suggestions: found.sorted { $0.span.start < $1.span.start }, pauseHearing: detection.hearing,
             hearing: CleanUpHearing(wordsLanguage: transcript?.spokenLanguage)
         )
+    }
+
+    /// The pauses with the words around them and, where the take follows its script, the punctuation before them (`PauseJoin`).
+    private static func joined(_ found: [CleanUpSuggestion], transcript: TakeTranscript, script: String) -> [CleanUpSuggestion] {
+        let heard = transcript.words.map { CaptionWord(text: $0.text, start: $0.start, end: $0.end, isEstimated: $0.isEstimated) }
+        guard !script.isEmpty else { return PauseJoin.marked(found, words: heard, followsScript: false) }
+        let spelled = ScriptSpelling.apply(to: heard, script: script, language: CueLanguage.matching(languageCode: transcript.languageCode))
+        // Re-split words share their stretch's time (estimated): the bounds come from the words as heard, the marks from the script.
+        let bounded = PauseJoin.marked(found, words: heard, followsScript: false)
+        guard spelled.followsScript, spelled.words.count == heard.count else { return bounded }
+        let stops = PauseJoin.marked(found, words: spelled.words.map { word in
+            var word = word
+            word.isEstimated = false
+            return word
+        }, followsScript: true)
+        return zip(bounded, stops).map { bounded, stopped in
+            var joined = bounded
+            joined.stop = bounded.wordsAround == nil ? nil : stopped.stop
+            return joined
+        }
     }
 
     /// A new analysis joined with what the creator already decided: kept and removed suggestions

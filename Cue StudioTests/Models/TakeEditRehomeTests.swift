@@ -91,7 +91,7 @@ struct TakeEditRehomeTests {
             "captionAnimation", "captionTranslations", "captionDisplay", "captions", "captionTranscript", "sourceTranscripts", "captionLanguage",
             "texts", "media", "splitScreen", "blurRegions", "blurLook", "brandKit", "voiceOvers", "creatorStyle", "textLook", "textPreset", "cover",
             "copiedLook", "pasteLookChoice",
-            // Takes the editor offered, by id: a moved edit keeps them (none is a recording it plays).
+            // Take ids, not recordings: the deleted take stays seen, the heir was seen already.
             "partsSeen",
             // Heard per recording: moved with it (`moveRecordings`).
             "captionsHeardIn", "setAsideTranscripts",

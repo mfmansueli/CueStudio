@@ -7,14 +7,15 @@ import AVFoundation
 import StoreKit
 import SwiftUI
 
-/// Watch the take (it opens paused), compare it with the video's other takes (swipe), mark the best
-/// one, then continue the edit, retake, save or share. The card under the video says where the
-/// video is on its way out.
+/// Watch the take (it opens paused), compare it with the video's other takes (swipe), mark the best one, then continue the edit,
+/// retake, save or share. The card under the video says where the video is on its way out.
 struct TakeReviewView: View {
     @State private var viewModel: TakeReviewViewModel
     let onRetake: () -> Void
     /// "Record again" in Pick your best take: one more take, not this one again.
     let onRecordAgain: () -> Void
+    /// Before you edit's Record › on a part not recorded yet: the recorder at its words (`PrompterViewModel.recordPart(at:)`).
+    let onRecordPart: (ScriptPlace) -> Void
     let onBack: () -> Void
     /// Another take of the same script, from the strip.
     let onSelect: (Take) -> Void
@@ -44,6 +45,9 @@ struct TakeReviewView: View {
     /// "Pick your best take", opened by ✦ Suggest best.
     @State private var proposal: BestTakeProposal?
     @State private var editingTake: Take?
+    /// The parts the editor puts together as it opens (Before you edit's Edit video); nil opens the take as it is.
+    @State private var editingParts: PartsOpening?
+    @State private var partsSheet: BeforeYouEditViewModel?
     /// The tool the editor opens on (a notification's "Try it"), for the next time it opens.
     @State private var editingTool: EditorTool?
     /// How the editor was left, acted on once its cover is gone (share, download, ready later).
@@ -88,6 +92,7 @@ struct TakeReviewView: View {
         takeID: UUID, services: AppServices,
         onRetake: @escaping () -> Void, onRecordAgain: @escaping () -> Void, onBack: @escaping () -> Void,
         onSelect: @escaping (Take) -> Void, onDeleted: @escaping (Take?) -> Void, onRestored: @escaping @MainActor (Take) -> Void = { _ in },
+        onRecordPart: @escaping (ScriptPlace) -> Void,
         onOpenScript: @escaping (UUID) -> Void = { _ in },
         launchAction: ReviewLaunchAction? = nil, onLaunchActionDone: @escaping () -> Void = {}, arrivedFromNeighbor: Bool = false,
         onBusyChange: @escaping (Bool) -> Void = { _ in }, onEditorRecorderGone: @escaping () -> Void = {}
@@ -95,23 +100,10 @@ struct TakeReviewView: View {
         let store = services.store
         let languages = services.languages
         let model = TakeReviewViewModel(
-            takeID: takeID,
-            takes: services.takes,
-            quota: services.quota,
-            tier: { store.tier },
-            exporter: services.reviewExporter,
-            photos: services.photos,
-            sharing: services.sharing,
-            ledger: services.ledger,
-            editing: services.editing,
-            library: services.library,
-            rules: services.rules,
-            profile: services.profile,
-            preferences: services.preferences,
-            drafts: services.drafts,
-            toast: services.toast,
-            background: services.backgroundExports,
-            speechLanguage: { languages.captionRequest(for: $0) },
+            takeID: takeID, takes: services.takes, quota: services.quota, tier: { store.tier }, exporter: services.reviewExporter,
+            photos: services.photos, sharing: services.sharing, ledger: services.ledger, editing: services.editing, library: services.library,
+            rules: services.rules, profile: services.profile, preferences: services.preferences, drafts: services.drafts, toast: services.toast,
+            background: services.backgroundExports, speechLanguage: { languages.captionRequest(for: $0) },
             likelySpokenLanguages: { languages.likelySpokenLanguages(for: $0) }
         )
         let notifications = services.notifications
@@ -124,6 +116,7 @@ struct TakeReviewView: View {
         self.services = services
         self.onRetake = onRetake
         self.onRecordAgain = onRecordAgain
+        self.onRecordPart = onRecordPart
         self.onBack = onBack
         self.onSelect = onSelect
         self.onDeleted = onDeleted
@@ -157,7 +150,7 @@ struct TakeReviewView: View {
                             isPresented: Binding(get: { exportPastMissingMedia != nil }, set: { if !$0 { exportPastMissingMedia = nil } }),
                             presenting: exportPastMissingMedia
                         ) { request in
-                            Button("Open editor") { editingTake = viewModel.take }
+                            Button("Open editor") { viewModel.take.map { openEditor(on: $0) } }
                             if viewModel.canRemoveMissingMedia {
                                 Button("Remove and export") { if viewModel.removeMissingMedia() { perform(request) } }
                             }
@@ -194,7 +187,7 @@ struct TakeReviewView: View {
                 isPresented: Binding(get: { exportPastUnfinishedEdit != nil }, set: { if !$0 { exportPastUnfinishedEdit = nil } }),
                 presenting: exportPastUnfinishedEdit
             ) { request in
-                Button("Keep editing") { editingTake = viewModel.take }
+                Button("Keep editing") { viewModel.take.map { openEditor(on: $0) } }
                 if viewModel.hasFinishedEdit {
                     Button("Export last finished version") { run(request) }
                 } else {
@@ -255,13 +248,15 @@ struct TakeReviewView: View {
         .cueFullScreenCover(item: $editingTake, onDismiss: handleEditorOutcome, escape: .screenDecides) { take in
             QuickEditView(
                 take: take, services: services, opening: editingTool, exportNote: { viewModel.doneExportNote(for: $0) },
-                review: viewModel, onRecorderGone: onEditorRecorderGone,
+                review: viewModel, parts: editingParts, onRecorderGone: onEditorRecorderGone,
                 onClose: { outcome in
                     pendingOutcome = outcome
-                    editingTool = nil
-                    editingTake = nil
+                    (editingTool, editingParts, editingTake) = (nil, nil, nil)
                 }
             )
+        }
+        .beforeYouEdit($partsSheet, onRecord: onRecordPart) { opening in
+            (editingParts, editingTake) = (opening, opening.takes.first)
         }
         .cueFullScreenCover(item: $proposal, escape: .screenDecides) { proposal in
             PickBestTakeView(
@@ -298,7 +293,7 @@ struct TakeReviewView: View {
             guard let take else { return }
             viewModel.partsEditRequest = nil
             playback.pause()
-            editingTake = take
+            openEditor(on: take)
         }
         .onChange(of: viewModel.savesToPhotos) { _, _ in
             awaitsSavedCheck = true
@@ -507,7 +502,7 @@ struct TakeReviewView: View {
                 editTitle: viewModel.hasOpenEdit ? String(localized: "Continue") : String(localized: "Edit"),
                 onEdit: {
                     playback.pause()
-                    editingTake = take
+                    openEditor(on: take)
                 },
                 // An imported video wasn't recorded here: nothing to record again.
                 onRetake: take.isImported ? nil : onRetake,
@@ -642,6 +637,14 @@ struct TakeReviewView: View {
         }
     }
 
+    /// Every way into the editor: the take alone as always, Before you edit the first time a video in parts is put together, else its holder.
+    private func openEditor(on take: Take) {
+        switch viewModel.editEntry(for: take) {
+        case .beforeYouEdit(let parts): partsSheet = viewModel.beforeYouEdit(parts)
+        case .alone(let take), .together(let take): editingTake = take
+        }
+    }
+
     /// The Takes tab's Share or Edit, once, as the review opens.
     private func applyLaunchAction() {
         guard let launchAction, let take = viewModel.take else { return }
@@ -650,10 +653,10 @@ struct TakeReviewView: View {
         case .share: export(.share)
         case .continueQueue: continueQueue(nil)
         case .postLater(let network): continueQueue(network)
-        case .edit: editingTake = take
+        case .edit: openEditor(on: take)
         case .editTool(let tool):
-            editingTool = tool
-            editingTake = take
+            openEditor(on: take)
+            if editingTake != nil { editingTool = tool }
         case .pickBest: suggestBest()
         }
     }
@@ -720,7 +723,7 @@ struct TakeReviewView: View {
         flow.onEditFirst = {
             viewModel.celebration = nil
             playback.pause()
-            editingTake = viewModel.take
+            viewModel.take.map { openEditor(on: $0) }
         }
     }
 
@@ -848,7 +851,6 @@ struct TakeReviewView: View {
 
     // MARK: - Playback
 
-    /// Reloads the player when the take changes or is edited.
     /// What a tap exports (`export`).
     private enum ReviewExport {
         case save

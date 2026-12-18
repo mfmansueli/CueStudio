@@ -1,0 +1,128 @@
+//
+//  BeforeYouEditViewModel.swift
+//  Cue Studio
+//
+
+import Foundation
+
+/// Before you edit (owner, 17/12/2026): the first time a video recorded in parts is put together, its parts in the script's order, the
+/// take of each (another one picked in place), a part left out with a tick, and Cut long pauses. Everything starts chosen: Edit video is
+/// one tap. Nothing is claimed that wasn't heard: no count of pauses, and the switch greyed only where a take was already heard as too noisy.
+@MainActor
+@Observable
+final class BeforeYouEditViewModel: Identifiable {
+    let id = UUID()
+    let rows: [PartsSheetRow]
+    /// The rows that go in.
+    private(set) var included: Set<String>
+    /// The take each row plays, by row.
+    private(set) var chosen: [String: UUID]
+    /// The row whose takes are open.
+    var expanded: String?
+    /// Cut long pauses; remembered as the creator leaves it.
+    var cutsLongPauses: Bool {
+        didSet { preferences.cutsLongPauses = cutsLongPauses }
+    }
+    /// A take of the video was already heard in a room too noisy to tell pauses apart: the switch is off and says why.
+    let pausesUnreliable: Bool
+
+    private let video: UUID?
+    private let script: Script?
+    private let takes: TakeLibraryService
+    private var preferences: EditorPreferencesStoring
+
+    /// - Parameters:
+    ///   - script: the video's script as it is now; nil reads what its takes read.
+    ///   - takes: where a take picked for its part becomes that part's star (so nothing asks again).
+    init(parts: TakeParts, script: Script?, takes: TakeLibraryService, preferences: EditorPreferencesStoring) {
+        let rows = PartsSheetPlan.rows(of: parts, script: script)
+        self.rows = rows
+        video = parts.video
+        self.script = script
+        self.takes = takes
+        self.preferences = preferences
+        let leftOut = parts.video.map(preferences.partsLeftOut(inVideo:)) ?? []
+        included = Set(rows.filter { row in
+            row.isRecorded && row.startsIncluded && !row.takes.contains { leftOut.contains($0.id) }
+        }.map(\.id))
+        chosen = Dictionary(uniqueKeysWithValues: rows.compactMap { row in row.takes.first.map { (row.id, $0.id) } })
+        pausesUnreliable = rows.flatMap(\.takes).contains { take in
+            take.edit?.pauseHearings.contains { $0.sourceID == nil && $0.hearing == .tooMuchBackgroundSound } == true
+        }
+        cutsLongPauses = pausesUnreliable ? false : preferences.cutsLongPauses
+    }
+
+    // MARK: - Reading
+
+    var count: Int { included.count }
+
+    /// The video's length as chosen: each ticked part's take, whole.
+    var length: TimeInterval {
+        rows.filter { included.contains($0.id) }.compactMap(chosenTake).reduce(0) { $0 + $1.duration }
+    }
+
+    var summary: String {
+        count == 0 ? PartsWords.nothingSelected : PartsWords.summary(count, length: length)
+    }
+
+    var editTitle: String { PartsWords.editVideo(count) }
+    var canEdit: Bool { count > 0 }
+
+    func isIncluded(_ row: PartsSheetRow) -> Bool { included.contains(row.id) }
+
+    func chosenTake(_ row: PartsSheetRow) -> Take? {
+        row.takes.first { $0.id == chosen[row.id] } ?? row.takes.first
+    }
+
+    /// What a take's row says after its number and length: "In your video" on the one chosen, the reason the first one stands (when
+    /// there is a true one), "Newest" on the newest of several when no reason says it already.
+    func notes(for take: Take, in row: PartsSheetRow) -> [String] {
+        var notes: [String] = []
+        if take.id == chosenTake(row)?.id, isIncluded(row) { notes.append(PartsWords.inYourVideo) }
+        if take.id == row.takes.first?.id, let reason = row.reason { notes.append(PartsWords.reason(reason)) }
+        if row.takes.count > 1, take.id == row.newest?.id, !(take.id == row.takes.first?.id && row.reason == .newest) {
+            notes.append(PartsWords.reason(.newest))
+        }
+        return notes
+    }
+
+    // MARK: - Choosing
+
+    func toggle(_ row: PartsSheetRow) {
+        guard row.isRecorded else { return }
+        if included.contains(row.id) { included.remove(row.id) } else { included.insert(row.id) }
+        Haptics.selection()
+        rememberLeftOut()
+    }
+
+    /// Opens or closes a part's takes.
+    func toggleTakes(_ row: PartsSheetRow) {
+        guard row.takes.count > 1 else { return }
+        expanded = expanded == row.id ? nil : row.id
+    }
+
+    /// Another take for the part: it plays, the part goes in, and it becomes the part's pick.
+    func choose(_ take: Take, in row: PartsSheetRow) {
+        guard row.takes.contains(where: { $0.id == take.id }) else { return }
+        Haptics.selection()
+        chosen[row.id] = take.id
+        if !included.contains(row.id) {
+            included.insert(row.id)
+            rememberLeftOut()
+        }
+        // Only the other takes of this part lose their star (`TakeLibraryService.setBest`).
+        takes.setBest(take.id, isBest: true, script: script)
+    }
+
+    /// What the editor opens with; nil with nothing ticked.
+    var opening: PartsOpening? {
+        PartsSheetPlan.opening(rows: rows, included: included, chosen: chosen, cutsLongPauses: cutsLongPauses && !pausesUnreliable)
+    }
+
+    /// The parts unticked that would otherwise go in, kept so the sheet comes back with them unticked (after Record ›).
+    private func rememberLeftOut() {
+        guard let video else { return }
+        let leftOut = rows.filter { $0.isRecorded && $0.startsIncluded && !included.contains($0.id) }.flatMap(\.takes).map(\.id)
+        preferences.setPartsLeftOut(Set(leftOut), inVideo: video)
+    }
+}

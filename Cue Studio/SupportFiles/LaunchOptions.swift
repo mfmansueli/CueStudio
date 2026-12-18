@@ -50,7 +50,9 @@ import Foundation
 /// - `-uiTestSampleVideo`: with the sample takes, writes small real videos behind the "3 morning
 ///   habits" takes, so Quick edit can play, scrub and trim them (with `-uiTestVoyage`, behind the freestyle take too).
 /// - `-uiTestDemoCamera`: the recorder's camera records with no hardware (a small real video per take), for the Simulator.
+/// - `-uiTestPartsVideo [draft]`: with the sample takes, "3 morning habits" as two parts never put together (`SamplePartsVideo`).
 /// - `-uiTestNoTakeContinuation`: every take starts at its script's top, as before `TakeContinuation` (also without `-uiTestInMemory`).
+/// - `-uiTestPlainJoins`: every cut exports as in 1.0.2, without the cut slid in a pause, morph cuts or the room's sound (`BetterJoins`).
 /// - `-uiTestCameraScene <RRGGBB>`: a scene of that colour where the camera's picture goes, to measure what is drawn over it (`CameraBackdrop`).
 /// - `-uiTestAppsInstalled`: with the above, the platforms' apps count as installed and take the video (`DemoVideoSharing`:
 ///   the send-off after "Share to").
@@ -413,9 +415,13 @@ struct LaunchOptions {
             options.assetRoot = URL.temporaryDirectory.appending(path: "UITestAssets-\(rootName ?? UUID().uuidString)", directoryHint: .isDirectory)
             if arguments.contains("-uiTestDemoCamera") { options.recorderCamera = DemoCamera() }
             var takes = Self.sampleTakes(seeded: seeded, arguments: arguments)
+            let partsVideo = SamplePartsVideo(arguments: arguments)
+            partsVideo?.seed(&takes)
             let repository = InMemoryTakeRepository(takes: takes)
             options.takeRepository = repository
-            options.draftStore = InMemoryQuickEditDraftStore()
+            let drafts = InMemoryQuickEditDraftStore()
+            partsVideo?.seed(drafts, with: takes)
+            options.draftStore = drafts
             if let index = arguments.firstIndex(of: "-uiTestExportsLeft"), arguments.indices.contains(index + 1), let left = Int(arguments[index + 1]) {
                 options.exportsUsed = max(0, UsagePolicy.freeExports - left)
             }

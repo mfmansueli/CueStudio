@@ -30,6 +30,8 @@ final class EditorJobs {
         case comparison
         /// The draft written a moment after a change.
         case draft
+        /// The export's cuts decided once the edit settles (`JoinPreparation`).
+        case joins
         /// A short word said once a sheet has gone.
         case notice
         /// Finding the beats of one music file.

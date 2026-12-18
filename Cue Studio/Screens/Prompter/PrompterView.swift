@@ -82,6 +82,7 @@ struct PrompterView: View {
                         arrivedFromNeighbor = false
                         viewModel.reviewingTake = restored
                     },
+                    onRecordPart: { place in Task { await viewModel.recordPart(at: place) } },
                     onOpenScript: { id in
                         presentation.closePrompter()
                         presentation.openScript(id)

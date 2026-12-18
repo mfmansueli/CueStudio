@@ -70,4 +70,12 @@ final class CountingTakeEditor: TakeEditing {
     func extractSound(_ request: SoundExtraction) async throws -> ExtractedSound {
         try await editing.extractSound(request)
     }
+
+    func spokenWords(ofVideoAt url: URL, language: SpeechLanguageRequest, script: String) async -> [CaptionWord]? {
+        await editing.spokenWords(ofVideoAt: url, language: language, script: script)
+    }
+
+    func prepareJoins(forVideoAt url: URL, edit: TakeEdit) async {
+        await editing.prepareJoins(forVideoAt: url, edit: edit)
+    }
 }

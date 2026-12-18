@@ -105,7 +105,7 @@ final class TakeReviewViewModel {
         }
     }
     /// Why the video being exported has no captions although they were asked for.
-    @ObservationIgnored private var captionNotice: String?
+    @ObservationIgnored var captionNotice: String?
     /// Some of the exported video's words came out in the system's face: the message after sending it says so.
     @ObservationIgnored private var fontNotice: String?
     /// What the creator picked in Export options for this video (nil until they pick); the pick is also kept for the next videos
@@ -149,7 +149,7 @@ final class TakeReviewViewModel {
     private let rules: PlatformRulesService
     private let profile: CreatorProfileService
     private let preferences: PreferencesService
-    private let drafts: QuickEditDraftStoring
+    let drafts: QuickEditDraftStoring
     let toast: ToastService
     private let background: BackgroundExportRunning
     /// Bytes free on the iPhone (`StorageSpace.available`); a test gives its own.
@@ -157,9 +157,9 @@ final class TakeReviewViewModel {
     /// Where an export failure the creator saw is written down (Console and Crashlytics, `EditorFailureReport`); tests read it.
     @ObservationIgnored var reportFailure: (EditorFailureReport) -> Void = { $0.send() }
     /// What a script is heard in for captions (`LanguageService.captionRequest(for:)`).
-    private let speechLanguageFor: (Script?) -> SpeechLanguageRequest
+    let speechLanguageFor: (Script?) -> SpeechLanguageRequest
     /// The languages a take without a script is likely spoken in (`LanguageService.likelySpokenLanguages(for:)`).
-    private let likelySpokenLanguagesFor: (Script?) -> [CueLanguage]
+    let likelySpokenLanguagesFor: (Script?) -> [CueLanguage]
 
     init(
         takeID: UUID,
@@ -845,36 +845,9 @@ final class TakeReviewViewModel {
         await export(.share(destination), continuing: video.operationID)
     }
 
-    /// Captions to burn in come from the edit; a take never captioned gets them now from its voice
-    /// (cached as source data). When none can be made, the video exports without them and `captionNotice` says
-    /// why: nothing is ever spread over the take in their place.
-    private func editForExport(_ take: Take) async -> TakeEdit? {
-        captionNotice = nil
-        let (base, needsCaptions) = baseEditForExport(take, edit: take.edit, burnsInCaptions: burnsInCaptions)
-        guard needsCaptions, var edit = base else { return base }
-        let script = take.captionScript(current: library.script(id: take.scriptID))
-        let language = edit.captionLanguage.map(SpeechLanguageRequest.language) ?? speechLanguageFor(script)
-        // On Auto, a take without a script is heard in the language it's spoken in.
-        let candidates = edit.captionLanguage == nil ? likelySpokenLanguagesFor(script) : []
-        let outcome = try? await editing.captions(
-            forVideoAt: takes.videoURL(for: take), script: script?.text ?? "", language: language, spokenAmong: candidates,
-            progress: { _ in }
-        )
-        switch outcome {
-        case .captions(let lines, let transcript)?:
-            edit.captions = lines
-            edit.captionTranscript = transcript
-            takes.cacheCaptions(lines, transcript: transcript, for: take.id)
-        case .unavailable(let reason)?: captionNotice = reason.captionMessage
-        case .noSpeech?, .noAudio?: captionNotice = String(localized: "No speech to caption, so the video has none.")
-        case nil: captionNotice = String(localized: "Couldn’t listen to this take, so the video has no captions.")
-        }
-        return edit
-    }
-
     /// The edit as this export burns it, before any captions are made; `needsCaptions` when they are asked for and the take has none yet (then
     /// they come from its voice, `editForExport`).
-    private func baseEditForExport(_ take: Take, edit source: TakeEdit?, burnsInCaptions: Bool) -> (edit: TakeEdit?, needsCaptions: Bool) {
+    func baseEditForExport(_ take: Take, edit source: TakeEdit?, burnsInCaptions: Bool) -> (edit: TakeEdit?, needsCaptions: Bool) {
         guard burnsInCaptions else { return (source, false) }
         var edit = source ?? TakeEdit(sourceDuration: take.duration, aspect: take.aspect)
         if source == nil {

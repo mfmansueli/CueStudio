@@ -881,6 +881,10 @@
         "es": "Contactar con soporte",
         "es-419": "Contactar a soporte"
       },
+      "Couldn't clean up this time. Your video is as recorded.": {
+        "es": "Esta vez no se pudo limpiar. Tu vídeo está como lo grabaste.",
+        "es-419": "Esta vez no se pudo limpiar. Tu video está como lo grabaste."
+      },
       "Couldn't draw the cover": {
         "es": "No se ha podido dibujar la portada",
         "es-419": "No se pudo dibujar la portada"
@@ -1768,6 +1772,14 @@
       "New kit from this video": {
         "es": "Nuevo kit con este vídeo",
         "es-419": "Nuevo kit con este video"
+      },
+      "New part added at the end": {
+        "es": "Nueva parte añadida al final",
+        "es-419": "Nueva parte agregada al final"
+      },
+      "New part added, in the script's order": {
+        "es": "Nueva parte añadida según el orden del guion",
+        "es-419": "Nueva parte agregada según el orden del guion"
       },
       "New phone? Change these settings before anything else.": {
         "es": "¿Teléfono nuevo? Cambia estos ajustes antes que nada.",

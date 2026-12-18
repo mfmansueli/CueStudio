@@ -180,8 +180,12 @@ extension ClipsViewModel {
             if let cut = cuts[suggestion.id] {
                 decided.status = .removed
                 decided.removedSpan = cut
+                decided.cutWhenOpened = nil
             }
-            if kept.contains(suggestion.id) { decided.status = .kept }
+            if kept.contains(suggestion.id) {
+                decided.status = .kept
+                decided.cutWhenOpened = nil
+            }
             return decided
         }
         player.pause()

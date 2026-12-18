@@ -13,7 +13,7 @@ nonisolated extension TakeStage {
     }
 
     /// The takes playing a video's parts, for `init(takes:hasDraft:parts:)`; nil when the video isn't in parts.
-    static func playing(_ parts: TakeParts?) -> [UUID]? {
+    nonisolated static func playing(_ parts: TakeParts?) -> [UUID]? {
         guard let parts, parts.isInParts else { return nil }
         return parts.parts.map(\.take.id)
     }

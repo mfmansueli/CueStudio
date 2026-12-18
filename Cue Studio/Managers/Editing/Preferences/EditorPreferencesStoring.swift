@@ -28,4 +28,10 @@ protocol EditorPreferencesStoring: AnyObject {
     /// and the look is there when the take opens again.
     func rememberedLook(forTake id: UUID) -> RememberedLook?
     func setRememberedLook(_ look: RememberedLook, forTake id: UUID)
+
+    /// Before you edit's Cut long pauses, as the creator last left it (on the first time).
+    var cutsLongPauses: Bool { get set }
+    /// The takes of a video whose parts the creator unticked in Before you edit, so the sheet never comes back with them ticked.
+    func partsLeftOut(inVideo id: UUID) -> Set<UUID>
+    func setPartsLeftOut(_ takes: Set<UUID>, inVideo id: UUID)
 }

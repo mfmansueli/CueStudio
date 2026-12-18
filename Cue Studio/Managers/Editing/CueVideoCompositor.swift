@@ -67,8 +67,10 @@ final class CueVideoCompositor: NSObject, AVVideoCompositing, @unchecked Sendabl
             let other = instruction.blendTrackID.flatMap { request.sourceReadOnlyPixelBuffer(byTrackID: $0) }
             let media = instruction.mediaTrackIDs.compactMap { id in request.sourceReadOnlyPixelBuffer(byTrackID: id).map { (id, $0) } }
             let bounds = CGRect(origin: .zero, size: size)
-            // A piece whose recording is gone plays black for its length rather than failing.
-            guard let source = request.sourceReadOnlyPixelBuffer(byTrackID: instruction.trackID) else {
+            // At a morphed cut, the frame made in place of the recording's (an export's, `MorphFrames`). A piece whose recording is
+            // gone plays black for its length rather than failing.
+            let morphed = instruction.morphFrames?.frame(at: request.compositionTime)
+            guard let source = morphed ?? request.sourceReadOnlyPixelBuffer(byTrackID: instruction.trackID) else {
                 output.withUnsafeBuffer { output in
                     // Black at the take's frame size, so texts and captions keep their places.
                     let scale = max(0.000_1, instruction.outputScale)

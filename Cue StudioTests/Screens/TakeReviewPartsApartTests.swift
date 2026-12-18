@@ -66,6 +66,31 @@ struct TakeReviewPartsApartTests {
         #expect(scenario.viewModel.partsToPutTogether() == nil)
     }
 
+    /// A draft of the first part edited alone, before the second was recorded, doesn't hold the parts: Edit still opens Before you
+    /// edit (so Share, which asks to put them together first, doesn't send the creator round in a circle). Once a draft holds them,
+    /// Edit goes back to it.
+    @Test func aLoneDraftStillOpensBeforeYouEdit() throws {
+        let all = parts()
+        let drafts = FakeDraftStore()
+        let lone = TakeEdit(sourceDuration: all[0].duration, aspect: all[0].aspect)
+        try drafts.save(QuickEditDraft(takeID: all[0].id, edit: lone, playhead: 0, history: EditHistory(), savedAt: .now))
+        let scenario = review(all, drafts: drafts)
+        defer { scenario.defaults.tearDown() }
+        #expect(scenario.viewModel.partsToPutTogether()?.id == all[0].id)
+        guard case .beforeYouEdit = scenario.viewModel.editEntry(for: all[1]) else {
+            Issue.record("A lone draft skipped Before you edit")
+            return
+        }
+        var together = lone
+        together.partsSeen = [all[1].id]
+        try drafts.save(QuickEditDraft(takeID: all[0].id, edit: together, playhead: 0, history: EditHistory(), savedAt: .now))
+        guard case .together(let open) = scenario.viewModel.editEntry(for: all[1]) else {
+            Issue.record("A draft holding the parts wasn't opened")
+            return
+        }
+        #expect(open.id == all[0].id)
+    }
+
     /// Every way a part apart could leave Cue (Save, Share to a network, Ready to travel's file, a queue's file) says so and asks for the
     /// editor: nothing is made, nothing counted.
     @Test func everyWayOutOfAPartApartOpensTheEditor() async {

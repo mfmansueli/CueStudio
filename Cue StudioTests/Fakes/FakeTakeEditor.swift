@@ -11,9 +11,19 @@ import Foundation
 final class FakeTakeEditor: TakeEditing {
     /// Nil: the recording is missing.
     var duration: TimeInterval? = 64
+    /// The length of one file, when a test needs recordings of different lengths.
+    var durations: [URL: TimeInterval] = [:]
+    /// Files that are gone.
+    var missing: Set<URL> = []
+    /// Runs while a file's length is read (the call is suspended): what the creator does meanwhile.
+    var whileReadingLength: (() -> Void)?
     /// Frames per second the file reports; nil when it doesn't say.
     var nominalFrameRate: Double? = 30
     var silences: [TimeSpan] = [TimeSpan(start: 10, end: 12), TimeSpan(start: 30, end: 31)]
+    /// The words heard in each recording, for the pieces of a take (`spokenWords`); none: nothing heard.
+    var spoken: [URL: [CaptionWord]] = [:]
+    /// The edits whose cuts were decided ahead of the export (`prepareJoins`), in order.
+    var preparedJoins: [TakeEdit] = []
     /// What the transcript heard; nil when no speech model could listen.
     var transcript: TakeTranscript?
     /// The take's sound can't be read.
@@ -45,6 +55,8 @@ final class FakeTakeEditor: TakeEditing {
     /// The likely languages the last captions were asked to choose among.
     private(set) var captionCandidates: [CueLanguage] = []
     private(set) var captionRequests = 0
+    /// The recordings captions listened to, in order.
+    private(set) var captionVideos: [URL] = []
 
     /// The script Clean Up read the language from, when it was left to detect it.
     var cleanUpScript: String? {
@@ -84,7 +96,11 @@ final class FakeTakeEditor: TakeEditing {
     }
 
     func sourceDuration(ofVideoAt url: URL) async throws -> TimeInterval {
-        guard let duration else { throw EditSourceError.missing }
+        if let whileReadingLength {
+            await Task.yield()
+            whileReadingLength()
+        }
+        guard let duration = durations[url] ?? duration, !missing.contains(url) else { throw EditSourceError.missing }
         return duration
     }
 
@@ -150,6 +166,7 @@ final class FakeTakeEditor: TakeEditing {
         captionLanguage = language
         captionCandidates = candidates
         captionRequests += 1
+        captionVideos.append(url)
         for step in captionProgress { progress(step) }
         if let captionDelay { try await Task.sleep(for: captionDelay) }
         if let whileCaptioning {
@@ -214,6 +231,14 @@ final class FakeTakeEditor: TakeEditing {
     var extractionHasNoSound = false
     /// What the creator does while the sound is being written (the call suspends first, as the real one does).
     var whileExtracting: (() -> Void)?
+
+    func spokenWords(ofVideoAt url: URL, language: SpeechLanguageRequest, script: String) async -> [CaptionWord]? {
+        spoken[url]
+    }
+
+    func prepareJoins(forVideoAt url: URL, edit: TakeEdit) async {
+        preparedJoins.append(edit)
+    }
 
     func extractSound(_ request: SoundExtraction) async throws -> ExtractedSound {
         extractions.append(request)
