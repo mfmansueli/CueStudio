@@ -22,6 +22,8 @@ final class FakeTakeEditor: TakeEditing {
     var silences: [TimeSpan] = [TimeSpan(start: 10, end: 12), TimeSpan(start: 30, end: 31)]
     /// The words heard in each recording, for the pieces of a take (`spokenWords`); none: nothing heard.
     var spoken: [URL: [CaptionWord]] = [:]
+    /// The edits whose cuts were decided ahead of the export (`prepareJoins`), in order.
+    var preparedJoins: [TakeEdit] = []
     /// What the transcript heard; nil when no speech model could listen.
     var transcript: TakeTranscript?
     /// The take's sound can't be read.
@@ -232,6 +234,10 @@ final class FakeTakeEditor: TakeEditing {
 
     func spokenWords(ofVideoAt url: URL, language: SpeechLanguageRequest, script: String) async -> [CaptionWord]? {
         spoken[url]
+    }
+
+    func prepareJoins(forVideoAt url: URL, edit: TakeEdit) async {
+        preparedJoins.append(edit)
     }
 
     func extractSound(_ request: SoundExtraction) async throws -> ExtractedSound {

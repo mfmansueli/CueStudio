@@ -225,6 +225,10 @@ final class TakeEditService: TakeEditing {
         return words.isEmpty ? nil : words
     }
 
+    func prepareJoins(forVideoAt url: URL, edit: TakeEdit) async {
+        await JoinPreparation.prepare(edit, take: url, picker: PauseCutPicker(), morphs: VideoExportService.deviceMorphCuts)
+    }
+
     // MARK: - Files
 
     /// The recording's sound on its own; throws `AudioTrackExtractor.ExtractError.noAudio` when it has none.

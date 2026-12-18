@@ -150,7 +150,7 @@ final class VideoExportService: VideoExporting {
         // Each pause cut out inside a take lands where the face is most alike on both sides, the silence kept the same
         // (`PauseCutSlide`): nothing after it moves.
         if let cutPicker, options.edit != nil, BetterJoins.isEnabled {
-            let slides = await cutPicker.slides(for: edit, take: source, frameRate: frameRate)
+            let slides = await cutPicker.slides(for: edit, take: source, frameRate: frameRate, cap: JoinChecks.exportCap)
             edit = PauseCutSlide.applying(slides, to: edit)
             try Task.checkCancellation()
         }

@@ -17,27 +17,37 @@ import VideoToolbox
 nonisolated struct MorphCutMaker: MorphCutMaking {
     typealias Recording = JoinFrameReader.Recording
 
-    /// False morphs every cut that may (no gate): only for timing the frames on an iPhone (`MorphCutExportDeviceTests`).
-    var checksPicture = true
+    /// What was judged ahead of the export, and judged here.
+    var answers = JoinAnswers.shared
 
+    /// The cuts judged ahead of the export morph; one not judged yet is judged here, at most `JoinChecks.exportCap` of them.
     func morphs(for plan: RenderPlan, take: URL, frameRate: Double, shortSide: Double?) async -> MorphFrames? {
         let (recordings, candidates) = await Self.candidates(in: plan, take: take, frameRate: frameRate, shortSide: shortSide)
         // One renderer per frame size, made once: the first use loads the model.
         let renderers = Renderers()
-        var passed: [MorphCutPlan.Join] = []
-        for join in candidates.prefix(MorphCutPlan.attempts) where passed.count < MorphCutPlan.limit {
-            guard !Task.isCancelled else { return nil }
-            guard let recording = recordings[join.recording], let renderer = renderers.renderer(for: recording) else { continue }
-            if !checksPicture { passed.append(join) } else if await Self.refusal(of: join, in: recording, renderer: renderer) == nil {
-                passed.append(join)
-            }
-        }
-        guard !passed.isEmpty else { return nil }
+        let passed = await judged(candidates, in: plan.drawn, recordings: recordings, renderers: renderers, cap: JoinChecks.exportCap)
+        guard !passed.isEmpty, !Task.isCancelled else { return nil }
         let joined = recordings
         return MorphFrames(frameRate: frameRate, joins: passed) { join in
             guard let recording = joined[join.recording] else { return nil }
             return Self.waiting { await Self.frames(for: join, in: recording, renderers: renderers) }?.buffers
         }
+    }
+
+    /// Every cut of `plan` that may morph and wasn't judged yet is judged now, and the answers kept (`JoinAnswers`): the editor runs it
+    /// in the background once an edit settles (`JoinPreparation`).
+    func prepare(for plan: RenderPlan, take: URL, frameRate: Double, shortSide: Double?) async {
+        let (recordings, candidates) = await Self.candidates(in: plan, take: take, frameRate: frameRate, shortSide: shortSide)
+        _ = await judged(candidates, in: plan.drawn, recordings: recordings, renderers: Renderers(), cap: nil)
+    }
+
+    private func judged(
+        _ candidates: [MorphCutPlan.Join], in edit: TakeEdit, recordings: [UUID?: Recording], renderers: Renderers, cap: Int?
+    ) async -> [MorphCutPlan.Join] {
+        await MorphCutChoice(answers: answers, cap: cap).morphing(candidates, in: edit, file: { recordings[$0]?.url }, check: { join in
+            guard let recording = recordings[join.recording], let renderer = renderers.renderer(for: recording) else { return false }
+            return await Self.refusal(of: join, in: recording, renderer: renderer) == nil
+        })
     }
 
     /// Why each cut that may morph keeps the plain cut (nil: it morphs), in order: what the gate saw, for the device tests.

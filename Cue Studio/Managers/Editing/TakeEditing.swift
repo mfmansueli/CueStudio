@@ -57,6 +57,9 @@ protocol TakeEditing: AnyObject {
     /// The words heard in the recording at `url`, in `language`, with when each is said (the transcript Clean up and captions share,
     /// heard once); `script` lends its spelling. Nil when nothing could be heard.
     func spokenWords(ofVideoAt url: URL, language: SpeechLanguageRequest, script: String) async -> [CaptionWord]?
+
+    /// Decides the export's cuts of `edit` ahead of it, in the background (`JoinPreparation`): the export then only draws.
+    func prepareJoins(forVideoAt url: URL, edit: TakeEdit) async
 }
 
 extension TakeEditing {

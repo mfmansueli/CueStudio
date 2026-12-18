@@ -13,7 +13,7 @@ import ImageIO
 /// show silence: a morph never covers moving lips. The edit's length never changes: the frames around the cut are made from the real
 /// frames just outside them, so captions, texts and music keep their times. Never between two recordings (0 of 7 passed in the lab)
 /// and never above 1080p (the frame processors refuse 4K; a 4K export keeps the plain cut). Whether a join really morphs is decided
-/// when the video is written, by the picture (`MorphCutGate`), for at most `limit` joins (each costs about 0.85 s on a 15 Pro).
+/// by the picture (`MorphCutGate`), ahead of the export while the creator edits (`JoinAnswers`), for at most `limit` joins.
 nonisolated enum MorphCutPlan {
     /// A join that may morph: the frames it replaces and the real frames they're made from.
     struct Join: Hashable, Sendable {
@@ -34,7 +34,7 @@ nonisolated enum MorphCutPlan {
     static let count = 6
     /// The most joins an export morphs; the rest keep the plain cut (about 9 s more for a minute's export with many cuts).
     static let limit = 15
-    /// The most joins the picture is judged at (about 0.45 s each when refused); the rest keep the plain cut.
+    /// The most joins of an edit the picture is judged at ahead of the export (about 0.3 s each); the rest keep the plain cut.
     static let attempts = 40
     /// The largest short side, of the export and of the recording, a morph is made at.
     static let largestShortSide: Double = 1080

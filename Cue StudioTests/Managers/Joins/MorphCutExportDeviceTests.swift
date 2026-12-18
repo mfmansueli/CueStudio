@@ -10,10 +10,11 @@ import Testing
 
 #if !targetEnvironment(simulator)
 /// What the export's joins cost on this iPhone (`PauseCutPicker`, `MorphCutMaker`, `RoomToneTrack`): a 30 s 1080p export of a link to
-/// one of its takes (only read; the lab's case 1 when it is there, else the newest of 34 s or more) with 10 and with 40 pauses cut
-/// out, exported plain (as 1.0.2), with the joins, and with every cut that may morph morphed (no gate: the most the frames cost),
-/// timed. The pauses are set evenly (0.6 s heard, 0.1 s cut), so the gate judges whatever the face does there; then the take's real
-/// pauses (`PauseFinder`) are cut and what the gate says of each is counted. Printed as `JOIN EXPORT …` and in
+/// one of its takes with a face (only read; 34 s or more, else the longest played twice) with 10 and with 40 pauses cut out,
+/// exported plain (as 1.0.2), with the cuts decided in the background first (`JoinPreparation`, as the editor does), and with
+/// nothing decided ahead (the export decides `JoinChecks.exportCap` cuts itself), timed. The pauses are set evenly (0.6 s heard,
+/// 0.1 s cut), so the gate judges whatever the face does there; then the take's real pauses (`PauseFinder`) are cut and what the
+/// gate says of each is counted. Printed as `JOIN EXPORT …` and in
 /// `Documents/JoinLab/morph-export/export.txt`.
 ///
 /// Opt-in and on a device: `CUE_DEVICE="<iPhone>" scripts/test.sh device MorphCutExportDeviceTests`.
@@ -62,13 +63,13 @@ struct MorphCutExportDeviceTests {
         return edit
     }
 
-    private enum Joins { case plain, gated, everyMorph }
+    private enum Joins { case plain, decided(JoinAnswers) }
 
     private func export(_ take: URL, edit: TakeEdit, joins: Joins) async throws -> (seconds: Double, length: Double) {
         let service = switch joins {
         case .plain: VideoExportService(sounds: RecordingSoundCache(), morphCuts: nil, cutPicker: nil)
-        case .gated: VideoExportService(sounds: RecordingSoundCache())
-        case .everyMorph: VideoExportService(sounds: RecordingSoundCache(), morphCuts: MorphCutMaker(checksPicture: false))
+        case .decided(let answers):
+            VideoExportService(sounds: RecordingSoundCache(), morphCuts: MorphCutMaker(answers: answers), cutPicker: PauseCutPicker(answers: answers))
         }
         let started = ContinuousClock.now
         let output = try await service.export(
@@ -113,24 +114,31 @@ struct MorphCutExportDeviceTests {
         }
         for cuts in [10, 40] {
             let edit = edit(duration: take.duration, cuts: cuts, copy: copy)
-            let plan = RenderPlan(edit, purpose: .export(burnsInCaptions: false, shortSide: 1080, frameRate: 30))
-            let candidates = MorphCutPlan.joins(in: edit, frameRate: 30) { _ in 1080 }.count
-            let refusals = await MorphCutMaker().refusals(for: plan, take: take.url, frameRate: 30, shortSide: 1080)
-            // The frames really made, not the cut left plain: the first join's first made frame.
-            let every = await MorphCutMaker(checksPicture: false).morphs(for: plan, take: take.url, frameRate: 30, shortSide: 1080)
-            let firstMade = try #require(every?.joins.first?.frames.lowerBound)
-            #expect(every?.frame(at: CMTime(value: CMTimeValue(firstMade), timescale: 30)) != nil, "the morph's frames are made")
             let plain = try await export(take.url, edit: edit, joins: .plain)
-            let joined = try await export(take.url, edit: edit, joins: .gated)
-            let morphed = try await export(take.url, edit: edit, joins: .everyMorph)
+            // Nothing decided ahead: the export decides a few cuts itself (`JoinChecks.exportCap`), the rest stay plain.
+            let cold = try await export(take.url, edit: edit, joins: .decided(JoinAnswers()))
+            // Decided in the background first, as the editor does once the edit settles: the export only draws.
+            let answers = JoinAnswers()
+            let started = ContinuousClock.now
+            await JoinPreparation.prepare(edit, take: take.url, picker: PauseCutPicker(answers: answers), morphs: MorphCutMaker(answers: answers))
+            let background = (ContinuousClock.now - started) / .seconds(1)
+            let slid = PauseCutSlide.applying(
+                await PauseCutPicker(answers: answers).slides(for: edit, take: take.url, frameRate: 30, cap: 0), to: edit
+            )
+            let plan = RenderPlan(slid, purpose: .export(burnsInCaptions: false, shortSide: 1080, frameRate: 30))
+            let candidates = MorphCutPlan.joins(in: slid, frameRate: 30) { _ in 1080 }.count
+            let morphs = await MorphCutMaker(answers: answers).morphs(for: plan, take: take.url, frameRate: 30, shortSide: 1080)
+            for join in morphs?.joins ?? [] {
+                #expect(morphs?.frame(at: CMTime(value: CMTimeValue(join.firstFrame), timescale: 30)) != nil, "the morph's frames are made")
+            }
+            let decided = try await export(take.url, edit: edit, joins: .decided(answers))
             log(String(
-                format: "%d cuts (%d may morph, %d passed the gate): plain %.1f s, with the joins %.1f s (+%.1f s), "
-                    + "every one morphed (%d) %.1f s (+%.1f s); length %.2f, %.2f and %.2f s",
-                cuts, candidates, refusals.count { $0 == nil }, plain.seconds, joined.seconds, joined.seconds - plain.seconds,
-                min(candidates, MorphCutPlan.limit), morphed.seconds, morphed.seconds - plain.seconds, plain.length, joined.length, morphed.length
+                format: "%d cuts (%d may morph, %d morph): plain %.1f s; decided in the background (%.1f s) %.1f s (%.2fx); "
+                    + "nothing decided ahead %.1f s (%.2fx); length %.2f, %.2f and %.2f s",
+                cuts, candidates, morphs?.joins.count ?? 0, plain.seconds, background, decided.seconds, decided.seconds / plain.seconds,
+                cold.seconds, cold.seconds / plain.seconds, plain.length, decided.length, cold.length
             ))
-            log("  the gate: \(Self.tally(refusals))")
-            #expect(abs(plain.length - joined.length) < 0.05 && abs(plain.length - morphed.length) < 0.05)
+            #expect(abs(plain.length - decided.length) < 0.05 && abs(plain.length - cold.length) < 0.05)
         }
         // The take's own pauses: what the gate says where the creator really stopped.
         let sound = try await JoinLabMedia.samples(of: take.url)

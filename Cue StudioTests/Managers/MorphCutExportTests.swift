@@ -31,10 +31,10 @@ extension RealExports {
         /// The fake's made frames are white, a color no second of `TestClip` has.
         private func isMade(_ color: [Int]) -> Bool { color.allSatisfy { $0 > 225 } }
 
-        private func export(_ clip: URL, edit: TakeEdit?, shortSide: CGFloat? = nil) async throws -> URL {
+        private func export(_ clip: URL, edit: TakeEdit?, shortSide: CGFloat? = nil, morphCuts: FakeMorphCuts = FakeMorphCuts()) async throws -> URL {
             var options = ExportOptions(aspect: .portrait, edit: edit)
             options.shortSide = shortSide
-            return try await VideoExportService(sounds: RecordingSoundCache(), morphCuts: FakeMorphCuts()).export(videoAt: clip, options: options)
+            return try await VideoExportService(sounds: RecordingSoundCache(), morphCuts: morphCuts).export(videoAt: clip, options: options)
         }
 
         /// The first test of every stage: a take with no cut exports as in 1.0.2.
@@ -61,6 +61,38 @@ extension RealExports {
             }
             let length = try await AVURLAsset(url: output).load(.duration).seconds
             #expect(abs(length - edit.editedDuration) < 0.05, "\(length) s for \(edit.editedDuration) s")
+        }
+
+        /// Two pauses cut out, the first judged ahead of the export to morph, the second never judged, and the export judging none
+        /// (cap 0): the first is made, the second keeps the plain cut, real frames.
+        @Test func aCutNotJudgedKeepsThePlainCut() async throws {
+            let clip = try await TestClip.make(seconds: 8, loudSeconds: Set(0..<8))
+            defer { try? FileManager.default.removeItem(at: clip) }
+            var edit = TakeEdit(sourceDuration: 8, aspect: .portrait)
+            edit.voiceEnhancement = .off
+            let pauses = [(TimeSpan(start: 1, end: 2.5), TimeSpan(start: 1.5, end: 2)), (TimeSpan(start: 4, end: 6), TimeSpan(start: 4.5, end: 5.5))]
+            for (heard, removed) in pauses {
+                var pause = CleanUpSuggestion(kind: .pause, span: removed, confidence: 0.95, status: .removed)
+                _ = edit.timeline.remove([pause])
+                pause.span = heard
+                pause.removedSpan = removed
+                edit.suggestions.append(pause)
+            }
+            let joins = MorphCutPlan.joins(in: edit, frameRate: 30) { _ in 640 }
+            #expect(joins.map(\.frames) == [42..<48, 117..<123])
+            let answers = JoinAnswers()
+            let judged = try #require(joins.first)
+            answers.setMorphs(true, at: JoinAnswers.Cut(clip, end: judged.before, start: judged.after))
+            let morphCuts = FakeMorphCuts(gate: MorphCutChoice(answers: answers, cap: 0))
+            let output = try await export(clip, edit: edit, morphCuts: morphCuts)
+            defer { try? FileManager.default.removeItem(at: output) }
+            for frame in [42, 45, 47] {
+                #expect(isMade(try await TwoToneClip.color(at: CGPoint(x: 0.5, y: 0.5), time: (Double(frame) + 0.5) / 30, in: output)))
+            }
+            for frame in [117, 120, 122] {
+                let color = try await TwoToneClip.color(at: CGPoint(x: 0.5, y: 0.5), time: (Double(frame) + 0.5) / 30, in: output)
+                #expect(!isMade(color), "frame \(frame), not judged: \(color)")
+            }
         }
 
         @Test func aFourKExportKeepsThePlainCut() async throws {

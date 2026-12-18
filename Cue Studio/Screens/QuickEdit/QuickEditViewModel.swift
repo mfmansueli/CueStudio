@@ -325,6 +325,7 @@ final class QuickEditViewModel: EditorHost, EditorPart {
         player.show(edit)
         player.seek(to: playhead)
         cover.drawCover()
+        prepareJoinsWhenSettled()
         // The script libraries' faces the video's words need, if they aren't here yet.
         brand.requestFontPacks()
         // Only an edit that uses Follow face or Stabilize has its recordings analyzed now; the others when Format or
@@ -384,6 +385,7 @@ final class QuickEditViewModel: EditorHost, EditorPart {
         brand.requestFontPacks()
         draftKeeper.changed(hasChanges: hasUnsavedChanges)
         scheduleDraftSave()
+        prepareJoinsWhenSettled()
     }
 
     /// A script's face arrived or went (`FontPackStore.generation`): the preview and the cover draw their words again.
