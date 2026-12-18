@@ -16,6 +16,8 @@ struct CameraSettingsSheet: View {
     @Environment(AudioInputManager.self) private var audio
     /// Tallest the sheet may grow, so the script above it stays readable. `nil` lets it go full height.
     var maxHeight: CGFloat?
+    /// Opened from the review's tip (`ScriptEndTip`): on Recording, scrolled to "Stop when script ends".
+    var startsAtScriptEnd = false
 
     @Environment(\.dismiss) private var dismiss
     @State private var tab: Tab = .camera
@@ -25,14 +27,23 @@ struct CameraSettingsSheet: View {
     var body: some View {
         // A navigation bar of its own: Camera | Recording in its middle and Done at its end, as the system's toolbar items.
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
-                    switch tab {
-                    case .camera: cameraTab
-                    case .recording: recordingTab
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 8) {
+                        switch tab {
+                        case .camera: cameraTab
+                        case .recording: recordingTab
+                        }
                     }
+                    .padding(EdgeInsets(top: 4, leading: Metrics.gutter, bottom: 40, trailing: Metrics.gutter))
                 }
-                .padding(EdgeInsets(top: 4, leading: Metrics.gutter, bottom: 40, trailing: Metrics.gutter))
+                .task {
+                    guard startsAtScriptEnd else { return }
+                    tab = .recording
+                    // After the Recording part is laid out.
+                    try? await Task.sleep(for: .milliseconds(100))
+                    proxy.scrollTo(Self.scriptEndRow, anchor: .center)
+                }
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
@@ -58,6 +69,8 @@ struct CameraSettingsSheet: View {
         .presentationBackgroundInteraction(maxHeight.map { .enabled(upThrough: .height($0)) } ?? .automatic)
         .onAppear { audio.refreshInputs() }
     }
+
+    private static let scriptEndRow = "camera.stopsWhenScriptEnds"
 
     /// A Mac has one lens, the camera the system prefers (`CameraDiscovery`): nothing to pick there.
     private var showsLenses: Bool { CameraLens.hasBackCameras }
@@ -209,6 +222,7 @@ struct CameraSettingsSheet: View {
             segmentedRow(String(localized: "Countdown"), selection: $session.camera.countdown, options: Countdown.allCases) { $0.label }
             SettingToggleRow(title: String(localized: "Start scrolling with recording"), isOn: $session.camera.scrollsWithRecording, minHeight: 52)
             SettingToggleRow(title: String(localized: "Stop when script ends"), isOn: $session.camera.stopsWhenScriptEnds, minHeight: 52)
+                .id(Self.scriptEndRow)
             segmentedRow(VideoCodec.settingLabel, selection: $session.camera.codec, options: VideoCodec.allCases) { $0.label }
         }
         Text("HEVC keeps files small · H.264 suits older editors")

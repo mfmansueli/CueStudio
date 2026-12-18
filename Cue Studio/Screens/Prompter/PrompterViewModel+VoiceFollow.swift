@@ -236,6 +236,7 @@ extension PrompterViewModel {
         let changed = speaking != isVoiceActive
         showVoice(speaking, heardAt: sample.time)
         notePausedSpeech(speaking, at: sample.time)
+        noteScriptEndVoice(speaking, at: sample.time)
         // The meter jumps with the voice starting or stopping; in between it redraws at a steady pace.
         guard changed || sample.time - levelShownAt >= Self.levelInterval else { return }
         levelShownAt = sample.time

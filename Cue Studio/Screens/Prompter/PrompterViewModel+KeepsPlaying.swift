@@ -17,6 +17,7 @@ extension PrompterViewModel {
     func rewind() {
         bar.touch()
         let wasPlaying = isPlaying
+        textLeftTheEnd()
         rewindText()
         if wasPlaying { goOnPlayingFromHere() }
         toast.show(String(localized: "Back to the top"))
@@ -24,6 +25,7 @@ extension PrompterViewModel {
 
     /// Dragging the text: finger up moves the script forward. Playing, nothing else scrolls it while the finger is on it (`dragEnded`).
     func drag(by translation: Double) {
+        textLeftTheEnd()
         letTextMove(translation > 0 ? .back : .forward)
         engine.scroll(by: -translation)
         syncSpeechPosition()

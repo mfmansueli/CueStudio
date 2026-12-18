@@ -9,6 +9,8 @@ import Foundation
 enum PrompterSheet: Identifiable, Hashable {
     case display
     case camera
+    /// Camera settings at "Stop when script ends", from the review's one-time tip (`ScriptEndTip`).
+    case cameraAtScriptEnd
     /// "Audio Input", from the microphone pill next to the capture controls.
     case audioInput
     /// "This take": the setup in use and where each value comes from, from the pill next to the
@@ -28,6 +30,7 @@ enum PrompterSheet: Identifiable, Hashable {
         switch self {
         case .display: "display"
         case .camera: "camera"
+        case .cameraAtScriptEnd: "cameraAtScriptEnd"
         case .audioInput: "audioInput"
         case .recordingSetup: "recordingSetup"
         case .remote: "remote"

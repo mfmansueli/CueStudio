@@ -1420,6 +1420,10 @@
         "pt": "Centralizar e preencher",
         "pt-PT": "Centrar e preencher"
       },
+      "Change it in Camera settings": {
+        "pt": "Mude isso em Ajustes da câmera",
+        "pt-PT": "Altere isto em Definições da câmara"
+      },
       "Change one thing tomorrow: this.": {
         "pt": "Mude uma coisa amanhã: esta.",
         "pt-PT": "Muda uma coisa amanhã: esta."
@@ -2057,6 +2061,10 @@
       "Cue skips the obvious and goes one level deeper.": {
         "pt": "O Cue pula o óbvio e vai um nível mais fundo.",
         "pt-PT": "O Cue salta o óbvio e vai um nível mais fundo."
+      },
+      "Cue stops when your script ends": {
+        "pt": "O Cue para quando o roteiro acaba",
+        "pt-PT": "O Cue para quando o guião acaba"
       },
       "Cue suggests. You decide.": {
         "pt": "O Cue sugere. Você decide.",
@@ -5848,6 +5856,10 @@
         "pt": "Detalhes do roteiro",
         "pt-PT": "Detalhes do guião"
       },
+      "Script finished · stopping in %lld · tap to keep recording": {
+        "pt": "Roteiro concluído · para em %lld · toque para continuar gravando",
+        "pt-PT": "Guião concluído · para em %lld · toque para continuar a gravar"
+      },
       "Script language": {
         "pt": "Idioma do roteiro",
         "pt-PT": "Idioma do guião"
@@ -6447,6 +6459,10 @@
       "Still drafting · taking a little longer": {
         "pt": "Ainda rascunhando · está demorando um pouco mais",
         "pt-PT": "Ainda a rascunhar · está a demorar um pouco mais"
+      },
+      "Still recording": {
+        "pt": "Ainda gravando",
+        "pt-PT": "Ainda a gravar"
       },
       "Still working · Record when it finishes": {
         "pt": "Ainda trabalhando · Grave quando terminar",

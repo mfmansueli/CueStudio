@@ -100,6 +100,12 @@ struct PrompterView: View {
                     onEditorRecorderGone: { viewModel.takeDevicesBack() }
                 )
                 .id(take.id)
+                // After the first take "Stop when script ends" stopped, once: where to change it (`ScriptEndTip`).
+                .overlay(alignment: .bottom) {
+                    ScriptEndTipHost { viewModel.sheet = .cameraAtScriptEnd }
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, ScriptEndTipHost.reviewBarClearance)
+                }
                 .transition(.opacity)
                 // The review takes the recorder's place without a push: VoiceOver is told the screen changed (recording has stopped).
                 .onAppear { AccessibilityNotification.ScreenChanged(nil).post() }
@@ -251,6 +257,8 @@ struct PrompterView: View {
             DestinationSheet(current: viewModel.platform) { viewModel.setPlatform($0) }
         case .camera:
             CameraSettingsSheet(maxHeight: sheetMaxHeight)
+        case .cameraAtScriptEnd:
+            CameraSettingsSheet(maxHeight: nil, startsAtScriptEnd: true)
         case .audioInput:
             AudioInputSheet()
         case .recordingSetup:

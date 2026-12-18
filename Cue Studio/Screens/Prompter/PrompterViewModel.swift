@@ -29,7 +29,7 @@ final class PrompterViewModel {
     var recordingSeconds = 0 { didSet { noteCoverage(); noteRecordingSecond() } }
     private(set) var countdown: Int?
     var reviewStartsWithPick = false
-    private(set) var showsStopWarning = false
+    var showsStopWarning = false
     /// The compact recording bar and the whole one a tap brings back.
     let bar = RecordingBarState()
 
@@ -134,7 +134,10 @@ final class PrompterViewModel {
     private var driver: DisplayLinkDriver?
     private var countdownTask: Task<Void, Never>?
     private var recordingClock: Task<Void, Never>?
-    private var autoStopTask: Task<Void, Never>?
+    @ObservationIgnored var autoStopTask: Task<Void, Never>?
+    /// "Stop when script ends" (`PrompterViewModel+ScriptEnd`): its countdown, and the seconds the recording card says.
+    @ObservationIgnored var scriptEnd = ScriptEndCountdown()
+    var scriptEndSecondsLeft: Int?
     /// Asks iOS for time in the background, returning what gives it back. A take holds it from its start until it is filed:
     /// an app iOS has suspended never hears that the recording ended (going to the background ends it), so swiped away
     /// then, the take would never reach the library.
@@ -351,7 +354,7 @@ final class PrompterViewModel {
         rememberPrompterSettings()
         countdownTask?.cancel()
         countdown = nil
-        autoStopTask?.cancel()
+        cancelScriptEnd()
         practiceTask?.cancel()
         // Before recognition stops, which is who knows the last word read.
         if isRecording { noteTakeEnd() }
@@ -740,7 +743,7 @@ final class PrompterViewModel {
         guard isRecording, !isSavingTake else { return }
         letGoOfText()
         recordingClock?.cancel()
-        autoStopTask?.cancel()
+        cancelScriptEnd()
         showsStopWarning = false
         isSavingTake = true
         // The last words said before Stop are still on their way from the recognizer while the camera closes the file.
@@ -763,7 +766,7 @@ final class PrompterViewModel {
         guard isRecording else { return }
         letGoOfText()
         recordingClock?.cancel()
-        autoStopTask?.cancel()
+        cancelScriptEnd()
         showsStopWarning = false
         pause()
         AudioRoute.allowHapticsDuringRecording(true)
@@ -819,21 +822,6 @@ final class PrompterViewModel {
                 ? String(localized: "Storage full · The take comes back when there’s room") : String(localized: "The take couldn't be saved")
             toast.show(message, kind: .problem)
             watchOutcome = .failedSave
-        }
-    }
-
-    /// "Stop when script ends": a short beat after the last line, then stop; a video still short of its length goal asks first, as Stop does.
-    private func scriptDidEnd() {
-        if isPractice { practiceTextEnded() }
-        guard isRecording, session.camera.stopsWhenScriptEnds else { return }
-        if hasScript, MonetizationCheck.secondsMissing(elapsed: videoSeconds, preset: preset) != nil {
-            showsStopWarning = true
-            return
-        }
-        autoStopTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(1.2))
-            guard let self, !Task.isCancelled, self.isRecording else { return }
-            await self.stopRecording()
         }
     }
 
