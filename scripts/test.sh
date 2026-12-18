@@ -20,7 +20,7 @@
 #                                    SplitScreenDeviceTests, BlurAreaDeviceTests, BlurTrackingDeviceTests, CustomFontStoreTests,
 #                                    MediaLibraryStoreTests, TextEffectDeviceTests, UltraDeviceTests, UltraCostDeviceTests, IdeaLibraryDeviceTests,
 #                                    ScriptToolsQualityDeviceTests, TakeContinuationDeviceTests)
-#   scripts/test.sh device-ui <class>  a UI test class (or Class/test) on that iPhone (opt-in classes skip without their flag)
+#   scripts/test.sh device-ui <class>…  UI test classes (or Class/test) on that iPhone in one run (opt-in classes skip without their flag)
 #   scripts/test.sh device-smoke     the UISmoke plan on the iPhone or iPad named by CUE_DEVICE: every flow in memory, the device's own
 #                                    takes, scripts and settings untouched (an iPad, or a device without Apple Intelligence, sees what the
 #                                    Simulator doesn't)
@@ -192,8 +192,9 @@ case "$mode" in
         extra+=(-allowProvisioningUpdates)
         ;;
     device-ui)
-        # A UI test class (or one test) on a real iPhone, e.g. RealTakeWorkflowUITests (opt-in through its own TEST_RUNNER_ flag).
-        [ ${#ids[@]} -eq 1 ] || usage
+        # UI test classes (or tests) on a real iPhone, e.g. RealTakeWorkflowUITests (opt-in through its own TEST_RUNNER_ flag). Several
+        # in one run start the UI test runner once: an iPhone with a passcode asks for it each time UI Automation starts.
+        [ ${#ids[@]} -ge 1 ] || usage
         if [ -z "${CUE_DEVICE:-}" ]; then
             echo "Set CUE_DEVICE to the iPhone's name or id (xcrun devicectl list devices)." >&2
             exit 64
@@ -204,7 +205,8 @@ case "$mode" in
         else
             destination="platform=iOS,name=$CUE_DEVICE"
         fi
-        extra+=(-only-testing:"Cue StudioUITests/${ids[0]}" -allowProvisioningUpdates)
+        for id in "${ids[@]}"; do extra+=(-only-testing:"Cue StudioUITests/$id"); done
+        extra+=(-allowProvisioningUpdates)
         ;;
     *) usage ;;
 esac
