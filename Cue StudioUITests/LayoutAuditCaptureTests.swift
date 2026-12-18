@@ -324,7 +324,10 @@ final class LayoutAuditCaptureTests: XCTestCase {
         guard tap(app, "edit.toolbar.mediaSequence") else { return }
         let take = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'edit.addTake.'")).firstMatch
         guard take.exists(within: 8) else { return miss("edit.addTake") }
-        take.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        // On what shows of it: at the accessibility sizes the sheet's footer (the hint) still covers the row's lower part.
+        let hint = app.staticTexts["edit.mediaPickHint"]
+        let bottom = hint.exists ? min(take.frame.maxY, hint.frame.minY) : take.frame.maxY
+        take.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: take.frame.width / 2, dy: (bottom - take.frame.minY) / 2)).tap()
         // The take is copied into the edit before the sheet closes: on a busy simulator that has taken more than 10 s.
         guard app.buttons["toast.action"].exists(within: 30) else {
             miss("toast.action")

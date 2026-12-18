@@ -57,8 +57,9 @@ final class TrackBarsUITests: XCTestCase {
         EditorApp.showEveryTrack(app)
         let music = app.buttons["edit.timeline.bar.music"].firstMatch, voice = app.buttons["edit.timeline.bar.voiceOver"].firstMatch
         XCTAssertTrue(music.exists(within: 5) && voice.exists, "The demo's music and voice-over aren't on the timeline")
-        let shared = music.frame.intersection(voice.frame)
-        XCTAssertTrue(shared.isNull || shared.height < 1, "The music's reach covers the voice-over (\(music.frame) over \(voice.frame))")
+        // Only the heights: the two bars needn't share a moment for one track's reach to cover the other's.
+        let (upper, lower) = music.frame.minY < voice.frame.minY ? (music.frame, voice.frame) : (voice.frame, music.frame)
+        XCTAssertLessThanOrEqual(upper.maxY, lower.minY + 1, "The music's reach covers the voice-over (\(music.frame) over \(voice.frame))")
         for (index, tool) in [(3, "edit.toolbar.beats"), (4, "edit.toolbar.reRecord")] {
             // Picking a bar puts the other tracks away: out again before each.
             EditorApp.showEveryTrack(app)
