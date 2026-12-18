@@ -192,6 +192,28 @@ struct SpokenLanguageIdentifierTests {
         #expect(try await finding(both, among: [.portugueseBrazil, .english]) == .notUnderstood)
     }
 
+    /// Japanese and Korean readings on an iPhone in English (Common Voice, 18/12/2026): English's recognizer wrote nothing, or two
+    /// words it was unsure of, while Korean's understood them. Asked about, never captioned in English; a couple of words heard well
+    /// are kept.
+    @Test func aTakeTheFirstHeardAlmostNothingOfIsAskedAbout() async throws {
+        let nothing = FakeSpokenLanguageListener([.english: SpokenLanguageScore(confidence: 0, words: 0)])
+        #expect(try await finding(nothing, among: [.english]) == .notUnderstood)
+        let unsure = FakeSpokenLanguageListener([.english: SpokenLanguageScore(confidence: 0.13, words: 2)])
+        #expect(try await finding(unsure, among: [.english]) == .notUnderstood)
+        let korean = FakeSpokenLanguageListener([
+            .english: SpokenLanguageScore(confidence: 0.38, words: 2, writtenIn: .english),
+            .korean: SpokenLanguageScore(confidence: 0.97, words: 2, writtenIn: .korean),
+        ])
+        #expect(try await finding(korean, among: [.english, .korean]) == .notUnderstood)
+        let hello = FakeSpokenLanguageListener([.english: SpokenLanguageScore(confidence: 0.9, words: 2, writtenIn: .english)])
+        #expect(try await finding(hello, among: [.english]) == .unsure)
+        // Dictation's languages by their own scale; Indonesian's, which rates no words, only when it wrote none.
+        #expect(SpokenLanguageJudge.heardAlmostNothing(dictated(0.1, .turkish, 2), in: .turkish))
+        #expect(!SpokenLanguageJudge.heardAlmostNothing(dictated(0.6, .turkish, 2), in: .turkish))
+        #expect(!SpokenLanguageJudge.heardAlmostNothing(dictated(0, .indonesian, 2), in: .indonesian))
+        #expect(SpokenLanguageJudge.heardAlmostNothing(dictated(0, .indonesian, 0), in: .indonesian))
+    }
+
     /// It opens with a song or a guest in another language and goes on in the creator's.
     @Test func aStretchFurtherOnDecidesWhereTheStartWasntUnderstood() async throws {
         let listener = FakeSpokenLanguageListener([.english: score(0.31)], later: [.english: score(0.96)])

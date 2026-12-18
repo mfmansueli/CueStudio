@@ -118,6 +118,19 @@ nonisolated enum SpokenLanguageJudge {
         score.engine == .transcriber && score.words >= minimumWords && !score.isWrittenIn(language)
     }
 
+    /// The recognizer heard next to nothing where people were talking: no word, or a couple it was unsure of. English's wrote
+    /// nothing for Japanese and Korean readings it can't follow (7 of 40 readings on an iPhone in English only, Common Voice, 18/12/2026) while each
+    /// one's own recognizer understood them, and the takes were captioned in English. A couple of words heard well (a short "hi")
+    /// still keep the take.
+    static func heardAlmostNothing(_ score: SpokenLanguageScore, in language: CueLanguage) -> Bool {
+        guard score.words < minimumWords else { return false }
+        guard score.words > 0 else { return true }
+        switch score.engine {
+        case .transcriber: return score.confidence < foreign
+        case .dictation: return language != .indonesian && score.confidence < dictationLimit(for: language) * 0.65
+        }
+    }
+
     /// The recognizer heard people talking and made nonsense of it: what was said is in another language. Well under what its own
     /// speakers scored at worst, so a noisy take in the right language is never called foreign.
     static func isForeign(_ score: SpokenLanguageScore, in language: CueLanguage) -> Bool {

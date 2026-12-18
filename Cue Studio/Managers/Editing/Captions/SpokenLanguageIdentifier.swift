@@ -93,7 +93,8 @@ nonisolated struct SpokenLanguageIdentifier: Sendable {
             if let found = winner() { return .spoken(found) }
         }
         guard let heard = scores[first],
-              SpokenLanguageJudge.isForeign(heard, in: first) || SpokenLanguageJudge.wroteAnother(heard, than: first) else { return .unsure }
+              SpokenLanguageJudge.isForeign(heard, in: first) || SpokenLanguageJudge.wroteAnother(heard, than: first)
+                || SpokenLanguageJudge.heardAlmostNothing(heard, in: first) else { return .unsure }
         return .notUnderstood
     }
 
