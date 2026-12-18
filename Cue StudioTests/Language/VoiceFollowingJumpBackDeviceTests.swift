@@ -43,7 +43,7 @@ struct VoiceFollowingJumpBackDeviceTests {
         KeepScreenAwake.enable()
         // A language left out by CUE_SPEECH_LANGUAGES didn't run: cancelled, never counted as passed.
         guard SpeechSample.isPlayed(language) else { try Test.cancel("\(language.rawValue) not run (CUE_SPEECH_LANGUAGES)") }
-        let sample = try SpeechSample.synthetic(of: language)
+        let sample = try SpeechSample.reading(of: language)
         let fixture: SpeechFixture
         do {
             fixture = try await PrompterSpeechRig.fixture(of: sample)
@@ -54,7 +54,7 @@ struct VoiceFollowingJumpBackDeviceTests {
         defer { rig.tearDown() }
         if let reason = try await rig.open() { try notValidated(language, reason) }
         let viewModel = rig.viewModel
-        let header = "JUMPBACK \(language.rawValue) \(PrompterSpeechRig.device) \(await PrompterSpeechRig.recognizer(for: language)) \(jump.rawValue) \(Self.cutoff)"
+        let header = "JUMPBACK \(language.rawValue) \(PrompterSpeechRig.device) \(await PrompterSpeechRig.recognizer(for: language)) \(sample.label) \(jump.rawValue) \(Self.cutoff)"
         await viewModel.recordButtonTapped()
         let count = rig.wordCount
         let middle = max(6, count * 3 / 5)

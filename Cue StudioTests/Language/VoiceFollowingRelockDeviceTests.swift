@@ -231,7 +231,8 @@ struct VoiceFollowingRelockDeviceTests {
         }
         let reached = moments.last?.heard ?? first
         cell.followed = Double(max(0, min(reached, end) - first)) / Double(max(1, end - first))
-        cell.stayedPlaying = moments.allSatisfy { $0.playing == expectsPlaying }
+        // The text stops at the script's end: playing is asked of it only until then.
+        cell.stayedPlaying = moments.filter { $0.heard < count }.allSatisfy { $0.playing == expectsPlaying }
         cell.pulledBack = moments.contains { $0.offset < startOffset - rig.viewModel.lineHeight / 2 }
         return cell
     }
