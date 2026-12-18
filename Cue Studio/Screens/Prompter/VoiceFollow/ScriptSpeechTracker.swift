@@ -21,6 +21,9 @@ nonisolated struct ScriptSpeechTracker: Equatable, Sendable {
     private(set) var position = 0
     /// Put somewhere new (⤒, a finger) and not moved since: the first move stays near the guide unless the reading agrees at length.
     private var settling = false
+    /// Where the text was before it was put somewhere new, and the words just past it the creator may already have said: late words of
+    /// that reading land there, so a first move into it needs the reading to agree at length too.
+    private var leftBehind: ClosedRange<Int>?
     /// What an exact match of each script word is worth (`exactMatch`, or `commonMatch` for the words
     /// the script keeps repeating: its "the", "de", "e").
     private let weights: [Int]
@@ -37,6 +40,10 @@ nonisolated struct ScriptSpeechTracker: Equatable, Sendable {
     /// unless as many words as `settledAgreement` asks for agree in order (a creator who really reads on somewhere else).
     private static let settlingReach = 12
     private static let settledAgreement = 5 * exactMatch
+    /// How far past the old place the creator may have read before the jump: the tracker trails the voice by a word or two, and the
+    /// recognizer reports up to a second late (iPhone 18 Pro Max, dictation in tr-TR, 18/12/2026: stopped at word 10 of 22, the last
+    /// words before ⤒ arrived after it and ran the text back to word 11, inside `settlingReach` of the top).
+    private static let lateReach = 10
 
     private static let exactMatch = 2
     /// A word that appears this many times in the script is common in it.
@@ -61,8 +68,13 @@ nonisolated struct ScriptSpeechTracker: Equatable, Sendable {
     }
 
     mutating func reset(to position: Int) {
+        let old = self.position
         self.position = min(max(0, position), words.count)
         settling = true
+        // Only a jump leaves a place behind; the old place's words just ahead of the new one are the new reading's.
+        let lower = max(old - 2, self.position + 5)
+        let upper = old + Self.lateReach
+        leftBehind = abs(old - self.position) > 4 && lower <= upper ? lower...upper : nil
     }
 
     /// Takes the transcription so far (only its last words matter). Returns true when the
@@ -101,7 +113,9 @@ nonisolated struct ScriptSpeechTracker: Equatable, Sendable {
             let index = window.lowerBound + column - 1
             let score = previous[column]
             guard score >= Self.requiredScore(forMovingBy: index + 1 - position) else { continue }
-            guard !settling || index + 1 - position <= Self.settlingReach || score >= Self.settledAgreement else { continue }
+            if settling, score < Self.settledAgreement {
+                guard index + 1 - position <= Self.settlingReach, leftBehind?.contains(index + 1) != true else { continue }
+            }
             if let current = best {
                 let isCloser = abs(index + 1 - position) < abs(current.index + 1 - position)
                 guard score > current.score || (score == current.score && isCloser) else { continue }
