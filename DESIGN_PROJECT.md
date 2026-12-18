@@ -1840,11 +1840,11 @@ no início: o REC com o relógio e, ao lado, a take ("Take 4", "Freestyle · Tak
 `RecordingTakeTitle`); sem a configuração ("TikTok setup") e sem o chip da rede. Os dois dividem a largura da tela (`RecordingBarLayout`: o REC no tamanho
 dele, a take no que sobra, com as letras diminuindo até 75% antes de cortar), então nada passa por baixo do relógio em nenhum iPhone, idioma ou tamanho de
 texto (`RecorderTopBarUITests`, rodado no SE, no 17 e no 18 Pro Max, em pt, it e no maior tamanho de texto; `RecordingBarLayoutTests`). A caixa do Selfie começa embaixo da barra
-(`SelfieScreenMetrics.topBarBottom`); a barra de status é medida fora da pilha. Sob a barra, a imagem da câmera escurece (`CameraBarShade`:
-62% de preto até o fim da barra, sumindo em 32 pt; `Palette.Camera.barShade`; só na prévia, nunca na take), para o vidro da barra e as palavras nele
-lerem sobre uma parede branca: fechar 4,7:1, Selfie | Studio e o chip da rede 4,8:1 (`PaletteContrastTests.theBarReadsOverAWhiteWall`, medido em
-`RecorderCaptureTests.testTheFirstLookOverAWhiteScene`). Gravando, o título da take tem o vidro tingido do painel (`Palette.Camera.controlGlass`):
-sobre branco, "Take 1" 15:1 e "57s to 1:00" 10,5:1. Controles de baixo do sistema onde há um: Voice | Steady
+(`SelfieScreenMetrics.topBarBottom`); a barra de status é medida fora da pilha. A imagem da câmera fica limpa sob a barra: cada controle dela leva o próprio vidro noturno (`Palette.Camera.controlGlass`, o
+tom do painel): fechar e o chip da rede como `.glassProminent` tingido, Selfie | Studio (o segmented do sistema, cujo vidro não lê outro vidro)
+sobre um preenchimento do mesmo tom, e, gravando, o título da take. Sobre uma parede branca: fechar e o chip 12:1, Selfie 8,2:1, Studio 5,0:1,
+"Take 1" 12:1, "57s to 1:00" 8,5:1; sobre uma cena escura, 13:1 ou mais (`RecorderCaptureTests.testTheFirstLookOverAWhiteScene`,
+`PartsContrastCaptureTests.testTheTopBarOverADarkScene`; o tom em `PaletteContrastTests.theRecordersGlassReadsOverAWhiteWall`). Controles de baixo do sistema onde há um: Voice | Steady
 (`ScrollModePicker`; o escolhido em `ink`, o outro em `inkSoft`), botões redondos `.glass` (`glassIconButton()`), velocidade e sliders como `Slider` com nome e valor (`LabeledSlider`), chips `.glass`
 (`.glassProminent` quando ligado). Do Cue: gravar, medidor de voz, última take, rótulos de microfone e formato e o painel de vidro noturno. Sem gesto que
 cobre o painel: as ações (`setScrollMode`, `setSpeed`, `togglePlay`, `rewind`) chamam `bar.touch()`. Gravando, os controles recolhidos ficam escondidos do

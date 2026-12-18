@@ -59,19 +59,7 @@ extension PaletteContrastTests {
         }
     }
 
-    /// The Selfie bar over a white wall: `barShade` laid over white is what the bar's glass sits on, and white words read 4.5:1 on it
-    /// before the glass (the glass lightens it a little: Studio and the network chip measured 4.8:1 on the capture over white, 18/12/2026;
-    /// with 55% they were 4.1:1).
-    @Test func theBarReadsOverAWhiteWall() {
-        let white = ColorContrast.RGB(red: 1, green: 1, blue: 1)
-        for traits in Self.recorderTraits {
-            let shade = Self.recorderResolved(Palette.Camera.barShade, traits, over: white)
-            let measured = ColorContrast.ratio(Self.recorderResolved(Palette.ink, traits, over: shade), shade)
-            #expect(measured >= ColorContrast.textMinimum, "white on the bar's shade over white: \(measured)")
-        }
-    }
-
-    /// The recorder's glass over a white wall (`controlGlass`: the control sheet and the take's title): `ink` and `accText` ("57s to 1:00")
+    /// The recorder's glass over a white wall (`controlGlass`: the control sheet and the Selfie bar's controls): `ink` and `accText` ("57s to 1:00")
     /// read 4.5:1 on the tint laid over white, before the glass; the glass makes it darker still (on the capture over white the sheet is #272832,
     /// the title #252630: `accText` 10.5:1, `ink2` 5.4:1; the 15% tint it had read 2.3:1, 18/12/2026).
     @Test func theRecordersGlassReadsOverAWhiteWall() {

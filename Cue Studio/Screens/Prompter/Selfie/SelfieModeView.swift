@@ -98,9 +98,6 @@ struct SelfieModeView: View {
                 fillsScreen: viewModel.isPractice,
                 captureMarkY: captureMarkY
             )
-            if !viewModel.isPractice {
-                CameraBarShade(barBottom: viewModel.screenMetrics.topBarBottom)
-            }
             if session.camera.showsGrid, !viewModel.isPractice {
                 GridOverlay(frame: geometry.frameRect)
             }

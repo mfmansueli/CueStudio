@@ -39,6 +39,22 @@ final class PartsContrastCaptureTests: XCTestCase {
         try shot(app, "n03_toast-own-video")
     }
 
+    /// The Selfie bar over a dark scene, the other end from a white wall: at rest, then recording (the take's title).
+    func testTheTopBarOverADarkScene() throws {
+        try requireFolder()
+        let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestDemoCamera", "-uiTestCameraScene", "101010"])
+        let row = app.buttons["row.recordButton"].firstMatch
+        XCTAssertTrue(row.exists(within: 15))
+        row.tap()
+        let record = app.buttons["prompter.recordButton"]
+        XCTAssertTrue(record.exists(within: 10))
+        try shot(app, "d01_selfie-over-dark")
+        record.tap()
+        XCTAssertTrue(app.element("prompter.recordingBadge").exists(within: 15))
+        sleep(2)
+        try shot(app, "d02_recording-bar-over-dark")
+    }
+
     /// Speaking to a text that waits mid-take: "Text paused · tap ▶ to go on" on the recording card.
     func testThePausedHintOverAWhiteScene() throws {
         try requireFolder()
