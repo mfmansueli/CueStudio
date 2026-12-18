@@ -56,4 +56,12 @@ struct ScriptWordsTests {
         #expect(words.wordIndex(atOffset: 40, paragraphFrames: frames, lineHeight: 40, endOffset: 150) == 3)
         #expect(words.wordIndex(atOffset: 150, paragraphFrames: frames, lineHeight: 40, endOffset: 150) == 6)
     }
+
+    /// Measures that come shifted (the box narrowing as a take starts) still read from the text's top: at the top, the first word.
+    @Test func shiftedMeasuresReadFromTheTextsTop() {
+        let shifted = frames.map { ($0.lowerBound - 18)..<($0.upperBound - 18) }
+        #expect(words.wordIndex(atOffset: 0, paragraphFrames: shifted, lineHeight: 40, endOffset: 150) == 0)
+        #expect(words.offset(forWord: 6, paragraphFrames: shifted, lineHeight: 40, endOffset: 150) == 150)
+        #expect(words.wordIndex(atOffset: 40, paragraphFrames: shifted, lineHeight: 40, endOffset: 150) == 3)
+    }
 }

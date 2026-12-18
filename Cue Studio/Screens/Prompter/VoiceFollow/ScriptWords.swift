@@ -68,11 +68,15 @@ nonisolated struct ScriptWords: Equatable, Sendable {
         let location = locations[max(0, index)]
         guard paragraphFrames.indices.contains(location.paragraph), lineHeight > 0 else { return nil }
         let frame = paragraphFrames[location.paragraph]
+        // From the text's own top: the first paragraph starts it (offset 0 is its first line on the guide). A measure taken as the box
+        // narrows can come shifted by part of a line (the first paragraph 18 points above it, 22-point text in the 68% window, 18/12/2026),
+        // and the word on the guide at the top would be the second line's.
+        let top = frame.lowerBound - (paragraphFrames.first?.lowerBound ?? 0)
         let height = frame.upperBound - frame.lowerBound
         let lines = max(1, (height / lineHeight).rounded())
-        guard lines > 1 else { return min(endOffset, frame.lowerBound) }
+        guard lines > 1 else { return min(endOffset, top) }
         let line = min(lines - 1, max(0, location.fraction * lines - 0.5))
-        return min(endOffset, frame.lowerBound + line * (height - lineHeight) / (lines - 1))
+        return min(endOffset, top + line * (height - lineHeight) / (lines - 1))
     }
 
     /// The offset for a position between words (`3.4` is 40% of the way from the fourth word to
