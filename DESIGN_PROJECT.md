@@ -764,7 +764,9 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   depois entre eles. Before you edit dá uma linha a cada pedaço, e o editor corta a take nas palavras que ela disse: ouve a take (a mesma transcrição do
   Clean up e das legendas), alinha as palavras com o texto que ela leu, e cada pedaço vai da primeira palavra à última, com até 0,3 s de pausa de cada
   lado (metade da pausa, quando ela é mais curta). Assim, o trecho gravado depois toca uma vez só. Uma take que não pode ser ouvida é dividida pelo número
-  de palavras de cada pedaço. A take da edição fica com o primeiro pedaço dela.
+  de palavras de cada pedaço. A take da edição fica com o primeiro pedaço dela. Uma parte gravada depois que cai entre dois pedaços de uma take que já está na
+  edição (um trecho que ela pulou, palavras escritas no meio dela) corta a take ali pela mesma regra, no mesmo passo de Undo da parte nova, e entra entre os
+  pedaços; onde nada novo entra, a take fica como o criador a deixou.
 - **Juntas das pausas** (`PauseJoin`, puro; vale para todo corte de pausa, o Remove silences do Clean up inclusive): o corte fica entre as palavras ouvidas, e o
   respiro deixado segue a pontuação do roteiro (fim de frase mais longo, vírgula médio, nada mais curto) quando a take seguiu o roteiro. Sob uma junta de pausa
   o som da sala continua, sem o mergulho de 12 ms das outras juntas (`EditedComposition.levels(quietJoins:)`).

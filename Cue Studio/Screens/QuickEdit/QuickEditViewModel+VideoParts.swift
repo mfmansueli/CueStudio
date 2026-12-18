@@ -53,32 +53,36 @@ extension QuickEditViewModel {
         partsAssembled = true
     }
 
-    /// Where each piece of a take in pieces plays in its recording (`PartsOpening.pieces`, by index of `parts.takes`): from the words
-    /// heard in it lined up with the text it read (`PartPieceTimes.span`), else its share of the take by words. None for a take that
-    /// plays whole.
+    /// Where each piece of a take in pieces plays in its recording (`PartsOpening.pieces`, by index of `parts.takes`). None for a take
+    /// that plays whole.
     private func pieceSpans(of parts: PartsOpening) async -> [Int: TimeSpan] {
-        let pieced = parts.takes.indices.filter { parts.piece(at: $0) != nil }
-        guard !pieced.isEmpty else { return [:] }
-        let language = clips.cleanUpRequest(of: nil).language
-        var heard: [UUID: [CaptionWord]] = [:]
         var spans: [Int: TimeSpan] = [:]
-        for index in pieced {
-            guard let words = parts.piece(at: index), !isClosed else { continue }
-            let piecedTake = parts.takes[index]
-            // The words it read, as it read them: its pieces count them.
-            let read = piecedTake.scriptReference
-            let tokens = read.map { ScriptSentences(text: $0.text, language: $0.language).words.tokens } ?? []
-            if heard[piecedTake.id] == nil, !tokens.isEmpty {
-                heard[piecedTake.id] = await editing.spokenWords(
-                    ofVideoAt: takes.videoURL(for: piecedTake), language: language, script: read?.text ?? ""
-                ) ?? []
-            }
-            let all = parts.takes.indices.filter { parts.takes[$0].id == piecedTake.id }.compactMap { parts.piece(at: $0) }
-            spans[index] = PartPieceTimes.span(
-                of: words, script: tokens, heard: heard[piecedTake.id] ?? [], language: read?.language, duration: piecedTake.duration
-            ) ?? PartPieceTimes.shared(words, among: all, duration: piecedTake.duration)
+        for takeID in Set(parts.takes.map(\.id)) {
+            let indices = parts.takes.indices.filter { parts.takes[$0].id == takeID && parts.piece(at: $0) != nil }
+            guard let first = indices.first, !isClosed else { continue }
+            let times = await pieceTimes(of: parts.takes[first], pieces: indices.compactMap { parts.piece(at: $0) })
+            for (index, time) in zip(indices, times) { spans[index] = time }
         }
         return spans
+    }
+
+    /// Where each of `pieces` (`TakeParts.Part.spoken`: words of the text `take` read, its `scriptReference`) plays in the take: from
+    /// the words heard in it lined up with that text (`PartPieceTimes.span`), else its share of the take by words. In the order given.
+    /// - Parameter duration: the recording's length as the edit has it; nil: the take's.
+    func pieceTimes(of take: Take, pieces: [Range<Int>], duration: TimeInterval? = nil) async -> [TimeSpan] {
+        let duration = duration ?? take.duration
+        let read = take.scriptReference
+        let tokens = read.map { ScriptSentences(text: $0.text, language: $0.language).words.tokens } ?? []
+        var heard: [CaptionWord] = []
+        if !tokens.isEmpty {
+            heard = await editing.spokenWords(
+                ofVideoAt: takes.videoURL(for: take), language: clips.cleanUpRequest(of: nil).language, script: read?.text ?? ""
+            ) ?? []
+        }
+        return pieces.map { words in
+            PartPieceTimes.span(of: words, script: tokens, heard: heard, language: read?.language, duration: duration)
+                ?? PartPieceTimes.shared(words, among: pieces, duration: duration)
+        }
     }
 
     /// The take the edit is kept on, cut to its piece: only while it plays as one clip (a draft that already cut it stays as it is).
