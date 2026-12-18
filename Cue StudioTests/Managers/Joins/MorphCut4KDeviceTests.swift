@@ -17,8 +17,8 @@ import UniformTypeIdentifiers
 /// 4K export of a 1080p take is drawn at 1080p and its morphs must be the 1080p export's frames.
 /// For 10 and 40 pauses cut out of 30 s (a take shorter than 34 s played twice): the 4K export plain and with the morphs decided in the
 /// background, timed, the memory it grew to at most, the heat after it, and the quality of a morph's middle frame against the same
-/// frame of the 1080p export (PSNR of the 4K frame brought to 1080p, next to a real frame's half a second before). How many of the iPhone's takes are 4K recordings
-/// with a face is counted (a 4K recording keeps the plain cut: not measured here).
+/// frame of the 1080p export (PSNR of the 4K frame brought to 1080p, next to a real frame's half a second before). How many of the
+/// iPhone's takes are 4K recordings with a face is counted (a 4K recording keeps the plain cut: not measured here).
 ///
 /// GO, set before measuring: each morph adds at most 1.2 s to a 4K export; the memory grows at most 300 MB more than the plain
 /// export's; the heat is no worse than fair after the 40 cuts; the morph's PSNR is within 1 dB of the real frame's; the length
