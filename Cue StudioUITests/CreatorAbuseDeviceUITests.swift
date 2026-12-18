@@ -227,9 +227,11 @@ final class CreatorAbuseDeviceUITests: XCTestCase {
         let stopping = Date()
         stopTake(app)
         let review = app.buttons["review.backButton"]
-        // In the silent room nothing was read: the take is no part, so the camera comes back with it under Last take (1.0.4, "Partes na
-        // câmera"); its review is one tap away there, as a creator opens it.
-        if !review.exists(within: 10) {
+        // In the silent room nothing was read: a take that read nothing is no part, so its review opens by itself (QA 18/12/2026). If it
+        // doesn't, the test says so and goes on as a creator would, through Last take.
+        let reviewCame = review.exists(within: 10)
+        XCTAssertTrue(reviewCame, "A three-minute take that read nothing didn't open its review by itself")
+        if !reviewCame {
             shot(app, "the camera after Stop")
             let lastTake = app.buttons["prompter.lastTakeButton"]
             if !lastTake.isHittable { app.element("prompter.showControlsArea").tap() }
