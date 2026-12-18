@@ -218,7 +218,7 @@ Ajustes do iOS e continua desligado), o convite depois de uma sessão (Allow per
 notificações desligadas, toque frio abre o script, introdução da ferramenta e Not now, Try it abre Clean Up na take, script apagado, payload
 ilegível, toque repetido; `ShareToUITests.testPostLaterCanRemindTheCreatorTomorrow`. Ganchos Debug: `-uiTestNotificationAuth
 <notDetermined|refuses|authorized|denied|provisional>` (central em memória, sem prompt do sistema) e `-uiTestNotificationTap
-<script|cleanUp|share|deletedScript|invalid|duplicate|routine|logbook|universe>` e `-uiTestNotificationInvite` (o convite pode aparecer;
+<script|cleanUp|share|deletedScript|invalid|duplicate|routine|logbook|universe|takeReminder|takeReminderShared|takeReminderGone>` e `-uiTestNotificationInvite` (o convite pode aparecer;
 sem ele nunca aparece num teste de UI) e `-uiTestFeatureIntro` (a introdução de uma ferramenta depois de uma sessão no teleprompter; sem ele
 um teste de UI não a vê, e a pedida por uma notificação aparece do mesmo jeito).
 

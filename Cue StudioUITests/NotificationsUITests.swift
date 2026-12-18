@@ -178,14 +178,22 @@ final class NotificationsUITests: XCTestCase {
         keepScreenshot(app, named: "takes-reminder-to-finish")
     }
 
-    /// A video posted since the reminder was set: Shared, brought up from the foot of the list.
+    /// A video posted since the reminder was set: Shared, its card brought up from below the fold of the grid (9:16 cards, the last one
+    /// under the tab bar at first), clear of the tab bar.
     func testATakesReminderAboutAPostedVideoBringsItIntoViewOnShared() {
-        let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestNotificationTap", "takeReminderShared"])
+        let app = CueApp.launch(
+            seeded: true, extraArguments: ["-uiTestNotificationTap", "takeReminderShared", "-takesLayout", "grid"]
+        )
         let shelf = app.segmentedControls["takes.shelf"]
         XCTAssertTrue(shelf.exists(within: 15), "Takes opens")
         XCTAssertTrue(waitUntil { shelf.buttons.element(boundBy: 1).isSelected }, "on Shared")
+        XCTAssertTrue(app.segmentedControls["takes.layout"].buttons["Grid"].isSelected, "the grid, where the card starts below the fold")
         let video = app.takeRow(titled: "Weekly Q&A")
-        XCTAssertTrue(waitUntil { video.exists && video.isHittable }, "The reminder's video isn't in view")
+        let tabBarTop = app.cueTabBar.frame.minY
+        XCTAssertTrue(
+            waitUntil { video.exists && video.frame.minY >= 0 && video.frame.maxY <= tabBarTop },
+            "The reminder's video isn't brought into view: \(video.frame), tab bar at \(tabBarTop)"
+        )
         keepScreenshot(app, named: "takes-reminder-shared")
     }
 
