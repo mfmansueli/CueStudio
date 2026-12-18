@@ -142,8 +142,10 @@ final class TakeContinuationUITests: XCTestCase {
         XCTAssertTrue(record.waitForHittable(timeout: 10))
         record.tap()
         XCTAssertTrue(app.element("prompter.recordingBadge").exists(within: 15), "the take never started")
-        // Real time: the text has to scroll past a sentence, not to the end (the script reads in about 19 s).
-        sleep(5)
+        // Real time: the text has to scroll past a sentence, not to the end (the script, 48 words, scrolls by in about 16 s). Its second
+        // sentence is a long one (23 words), read again from its start by the part after a take stopped inside it: 7 s reach its end, where
+        // 5 s stopped 2 or 3 words short in a slow simulator and the part kept nothing.
+        sleep(7)
         // While recording the controls fold away: a first tap brings them back.
         if !record.waitForHittable(timeout: 1) { app.buttons["prompter.showControlsArea"].tap() }
         XCTAssertTrue(record.waitForHittable(timeout: 5))
