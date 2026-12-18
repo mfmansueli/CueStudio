@@ -79,6 +79,10 @@
         "es": "Icono %@ desbloqueado",
         "es-419": "Ícono %@ desbloqueado"
       },
+      "%@ is a video of its own": {
+        "es": "%@ es un vídeo aparte",
+        "es-419": "%@ es un video aparte"
+      },
       "%@ is back · videos that use it show it again": {
         "es": "%@ ha vuelto · los vídeos que la usan la muestran otra vez",
         "es-419": "%@ volvió · los videos que la usan la muestran otra vez"

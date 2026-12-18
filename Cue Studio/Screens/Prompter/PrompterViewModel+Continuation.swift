@@ -55,6 +55,7 @@ extension PrompterViewModel {
     /// The text where the next take starts (`TakeParts.next`, or the part asked for, `askedPart`): opening the recorder, coming back from a
     /// review, entering Selfie for the first time. Studio and the first flight's practice record nothing, so they start at the top.
     func putTextWhereTheTakesStopped() {
+        rehearsal = nil
         refreshPartsInCamera()
         if mode == .selfie, !isPractice, let part = askedPart, let words = currentWords() {
             putText(at: words.word(at: part), of: words)
@@ -100,6 +101,55 @@ extension PrompterViewModel {
         let tries = video.part(holding: newest).map { $0.tries.count + 1 } ?? 1
         parts.newest = .init(number: parts.part(startingAt: places.start(of: newest) ?? 0).number, isRedone: tries > 1)
         partsInCamera = parts
+        matchTheFirstPart(of: video)
+    }
+
+    /// While a video has parts, the camera records in its first part's frame, resolution and frame rate, for this session (decision D,
+    /// 17/12/2026): the parts join with no crop and no repeated frames. Its network's recommended setup isn't offered meanwhile.
+    private func matchTheFirstPart(of video: TakeParts) {
+        guard mode == .selfie, !isPractice, !recordsForEdit, !isRecording, let first = video.parts.first?.take else { return }
+        var camera = session.camera
+        camera.aspect = first.aspect
+        camera.resolution = first.resolution
+        camera.frameRate = first.frameRate
+        if camera != session.camera { session.camera = camera }
+    }
+
+    /// "Create for" from the recorder's chip (the Scripts dock's picker): the network of this recording only. The next takes are filed
+    /// under it, the safe zone follows it and its setup is offered; the script keeps its own network. Each network is a video of its own
+    /// (`TakeVideoKey`): leaving one recorded in parts says so, with the way back (decision C, 17/12/2026).
+    func setPlatform(_ platform: Platform) {
+        sheet = nil
+        let before = self.platform
+        let leavesParts = platform != before && partsInCamera != nil && mode == .selfie && !isPractice
+        chosenPlatform = platform
+        refreshPartsInCamera()
+        offerRecommendation()
+        takesChanged()
+        guard leavesParts else { return }
+        let back = ToastAction(title: String(localized: "Back")) { [weak self] in self?.setPlatform(before) }
+        toast.show(String(localized: "\(platform.label) is a video of its own"), action: back)
+    }
+
+    // MARK: - Rehearsing
+
+    /// Play in Selfie without recording is a rehearsal: where it starts is kept, and Record goes back there (decision H, 17/12/2026), unless
+    /// the creator moves the text by hand meanwhile.
+    func noteRehearsalStart() {
+        guard mode == .selfie, !isPractice, !isRecording, !isStartingTake, countdown == nil, rehearsal == nil,
+              let place = placeBeingRead else { return }
+        rehearsal = (place, placedText, textWasMoved)
+    }
+
+    /// Record after a rehearsal: the text back where the rehearsal started, waiting as it did there.
+    func endRehearsal() {
+        guard let rehearsal else { return }
+        self.rehearsal = nil
+        guard mode == .selfie, !isRecording, let words = currentWords() else { return }
+        pause()
+        putText(at: words.word(at: rehearsal.start), of: words)
+        placedText = rehearsal.placed
+        textWasMoved = rehearsal.wasMoved
     }
 
     /// What the line over the controls says of the parts: after a take that is a part, while the text waits where the next one starts, and
@@ -221,6 +271,8 @@ extension PrompterViewModel {
         case .forward: noteJump()
         case nil: break
         }
+        // A finger on the text decides where the next take starts, rehearsal or not.
+        if move != nil, !isRecording { rehearsal = nil }
         if layoutAnchor != nil { layoutAnchor = nil }
         if placedText != nil { placedText = nil }
         hearsLastWords = false
@@ -343,6 +395,7 @@ extension PrompterViewModel {
     func noteTakeStart() {
         takePart = partBeingRecorded
         askedPart = nil
+        rehearsal = nil
         guard let words = currentWords() else {
             takeReading = nil
             videoSecondsBefore = 0

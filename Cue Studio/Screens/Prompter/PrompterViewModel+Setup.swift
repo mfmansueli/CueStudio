@@ -38,8 +38,8 @@ extension PrompterViewModel {
     /// A new recommendation for this recording (a script, another network): asked only when something on screen would change;
     /// otherwise it is settled at once, so a later change of frame never brings the card up by itself.
     func offerRecommendation() {
-        // One more clip of a video being edited keeps that video's format.
-        guard !recordsForEdit else { return }
+        // One more clip of a video being edited keeps that video's format, and so does a part of a video in parts (`matchTheFirstPart`).
+        guard !recordsForEdit, partsInCamera == nil else { return }
         session.recommend(recordableRecommendation)
         if session.choice == .undecided, session.recommendation != nil, recommendationChanges.isEmpty { session.keepAsIs() }
     }

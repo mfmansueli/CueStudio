@@ -15,7 +15,7 @@ import Foundation
 final class PrompterViewModel {
     private(set) var scriptID: UUID?
     /// The network picked on the recorder's chip for this session (`platform`); nil follows the script's, or the default.
-    private(set) var chosenPlatform: Platform?
+    var chosenPlatform: Platform?
     /// The network the recorder was opened for (a Retake of a video recorded for Reels records for Reels, `PrompterLaunch.platform`).
     private let launchPlatform: Platform?
     private(set) var mode: PrompterMode
@@ -192,6 +192,8 @@ final class PrompterViewModel {
     @ObservationIgnored var startedVideo: UUID?
     /// A part still to record that the creator asked for (`recordPart(at:)`): the text waits there until a take starts.
     @ObservationIgnored var askedPart: ScriptPlace?
+    /// Play without recording in Selfie: where the rehearsal started, and how the text waited there (`noteRehearsalStart`).
+    @ObservationIgnored var rehearsal: (start: ScriptPlace, placed: PlacedText?, wasMoved: Bool)?
     @ObservationIgnored var takeReading: TakeReading?
     @ObservationIgnored var takePart: TakePart?
     /// The note written next to the recording (`TakeRecoveryNote`), rewritten as the take goes on so a take lost mid-way keeps its end.
@@ -405,15 +407,6 @@ final class PrompterViewModel {
         offerRecommendation()
     }
 
-    /// "Create for" from the recorder's chip (the Scripts dock's picker): the network of this recording only. The next takes are filed
-    /// under it, the safe zone follows it and its setup is offered; the script keeps its own network.
-    func setPlatform(_ platform: Platform) {
-        sheet = nil
-        chosenPlatform = platform
-        offerRecommendation()
-        takesChanged()
-    }
-
     /// The network chip at the end of the bar, with a script or without: it opens "Create for".
     func platformChipTapped() {
         sheet = .destination
@@ -472,6 +465,7 @@ final class PrompterViewModel {
 
     func play() {
         guard hasScript else { return }
+        noteRehearsalStart()
         // Read to its end, it starts over; not when Cue put it on its last line to go on from there.
         if engine.isAtEnd, placedText == nil {
             letTextMove()
@@ -601,6 +595,7 @@ final class PrompterViewModel {
             await stopRecording()
             return
         }
+        endRehearsal()
         guard cameraCanRecord else { return }
         let seconds = session.camera.countdown.rawValue
         if seconds > 0 {
@@ -802,15 +797,16 @@ final class PrompterViewModel {
                 fileAt: clip.url, duration: clip.duration, script: script, camera: session.camera, background: camera.background,
                 delivered: (clip.resolution, clip.frameRate), platform: platform, reading: takeReading, part: takePart
             )
-            // A part stopped inside the script keeps the camera, with where the next one starts (`stopsAsAPart`).
-            if openReview, let onClipForEdit { onClipForEdit(take) } else if openReview, stopsAsAPart { putTextWhereTheTakesStopped() } else if openReview {
-                reviewStartsWithPick = shouldPickBest(after: take)
-                reviewingTake = take
-            }
+            // Said against the format asked for, before a part's camera takes the video's (`matchTheFirstPart`).
             if let message {
                 toast.show(message, kind: .problem)
             } else {
                 tellIfFormatDiffers(take)
+            }
+            // A part stopped inside the script keeps the camera, with where the next one starts (`stopsAsAPart`).
+            if openReview, let onClipForEdit { onClipForEdit(take) } else if openReview, stopsAsAPart { putTextWhereTheTakesStopped() } else if openReview {
+                reviewStartsWithPick = shouldPickBest(after: take)
+                reviewingTake = take
             }
             watchOutcome = .saved(take: take.number, seconds: clip.duration)
         } catch {

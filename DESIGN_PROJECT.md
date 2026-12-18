@@ -729,7 +729,10 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   Done · Edit video · 3 parts abre a revisão da take mais nova já no editor (o botão de gravar continua). Gravando,
   o título ao lado do REC diz "Part 2" ("Part 2 again" ao refazer), na ordem do roteiro (preencher um buraco renumera as seguintes); nunca um total
   antes do fim. Um roteiro sem takes ou um vídeo de takes inteiras não tem faixa nem parte: "Take 4" como sempre. O Studio não grava e não tem
-  partes: a linha de progresso sobre o tempo ("0:42 LEFT") é a faixa dele, só com a posição no roteiro.
+  partes: a linha de progresso sobre o tempo ("0:42 LEFT") é a faixa dele, só com a posição no roteiro. Enquanto o vídeo tem partes, a câmera grava
+  no quadro, na resolução e na taxa de quadros da parte 1 (só nesta sessão) e o setup recomendado da rede não é oferecido; trocar a rede no chip
+  começa outro vídeo, e o aviso diz "Reels is a video of its own" com **Back**, que volta à rede das partes. Play sem gravar é um ensaio: o Record
+  devolve o texto aonde o ensaio começou, como esperava ali, a menos que o criador tenha movido o texto com o dedo.
 - **As partes do vídeo** (`TakeParts`, pura; `TakeLibraryService.parts(of:script:)`): as takes do vídeo na ordem do roteiro, seja qual for a ordem em que foram
   gravadas, uma por parte: a estrela do criador enquanto vale, depois a que leu mais, depois a mais nova (`TakeOrder`). As outras são tentativas da parte.
   Diz também o que falta gravar, o que só uma take que não toca tem, e as takes cujas palavras saíram do roteiro. Sem roteiro, a take só guarda o vídeo e o

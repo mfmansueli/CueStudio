@@ -428,17 +428,107 @@ struct PrompterContinuationTests {
 
     // MARK: - What the creator is told
 
-    @Test func theLineWaitsForTheRecommendedSetupAndGoesWithTheTake() async {
-        let recorder = recorder(takes: twoParts)
+    /// A part records in the video's format: its first part's frame, resolution and frame rate, whatever the Creator Setup says. No network
+    /// setup is offered meanwhile, so the line shows at once (decision D).
+    @Test func aPartRecordsInTheVideosFormat() async {
+        let parts = twoParts.map { take in
+            var take = take
+            take.aspect = .landscape
+            take.frameRate = .fps60
+            return take
+        }
+        let recorder = recorder(takes: parts)
         defer { recorder.tearDown() }
         recorder.preferences.camera.aspect = .square
         let viewModel = await recorder.open()
         recorder.layOut(viewModel)
-        #expect(viewModel.showsRecommendation && viewModel.continuationNote == nil)
-        viewModel.keepAsIs()
-        #expect(viewModel.continuationNote == .continues)
+        #expect(!viewModel.showsRecommendation && viewModel.continuationNote == .continues)
+        #expect(viewModel.session.camera.aspect == .landscape && viewModel.session.camera.frameRate == .fps60)
         await viewModel.recordButtonTapped()
         #expect(viewModel.continuationNote == nil)
+        await viewModel.stopRecording()
+        await viewModel.disappear()
+    }
+
+    /// Another network while a video is in parts is a video of its own: the toast says so, and Back returns to the parts (decision C).
+    @Test func changingTheNetworkMidVideoSaysSo() async throws {
+        let recorder = recorder(takes: twoParts)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        viewModel.setPlatform(.shorts)
+        #expect(recorder.toast.message == "\(Platform.shorts.label) is a video of its own")
+        try #require(recorder.toast.action).perform()
+        #expect(viewModel.platform == script.platform && viewModel.placedText == .continues)
+        await viewModel.disappear()
+    }
+
+    @Test func changingTheNetworkOfAFreshScriptSaysNothing() async {
+        let recorder = recorder()
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        viewModel.setPlatform(.shorts)
+        #expect(recorder.toast.message == nil)
+        await viewModel.disappear()
+    }
+
+    // MARK: - Rehearsing
+
+    /// Play without recording is a rehearsal: Record starts where it started, as the text waited there (decision H).
+    @Test func recordAfterARehearsalStartsWhereTheRehearsalDid() async {
+        let recorder = recorder(takes: twoParts, scrollMode: .steady)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        #expect(waiting(viewModel, in: recorder) == "terceira parte a")
+        viewModel.play()
+        recorder.run(viewModel, for: 4)
+        viewModel.pause()
+        #expect(viewModel.placedText == nil, "the rehearsal moved the text")
+        await viewModel.recordButtonTapped()
+        #expect(recorder.words(at: viewModel.takeReading?.start) == "terceira parte a")
+        await viewModel.stopRecording()
+        await viewModel.disappear()
+    }
+
+    /// A finger on the text during a rehearsal decides instead.
+    @Test func aRehearsalTheCreatorMovedStartsWhereTheyPutIt() async {
+        let recorder = recorder(takes: twoParts, scrollMode: .steady)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        viewModel.play()
+        recorder.run(viewModel, for: 2)
+        viewModel.drag(by: -300)
+        viewModel.pause()
+        await viewModel.recordButtonTapped()
+        #expect(recorder.words(at: viewModel.takeReading?.start) != "terceira parte a")
+        await viewModel.stopRecording()
+        await viewModel.disappear()
+    }
+
+    /// Filling a part left out earlier renumbers the ones after it: the order is the script's (decision J).
+    @Test func fillingAMissingPartRenumbersTheOnesAfter() async throws {
+        let takes = [
+            ContinuationData.take(2, of: script, from: "Terceira parte", until: "Última parte"),
+            ContinuationData.take(1, of: script, until: "Segunda parte"),
+        ]
+        let recorder = recorder(takes: takes)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        let words = try #require(viewModel.currentWords())
+        let third = words.word(at: ContinuationData.place("Terceira parte", in: script))
+        #expect(try #require(viewModel.partsInCamera).part(startingAt: third).number == 2)
+        viewModel.askedPart = ContinuationData.place("Segunda parte", in: script)
+        viewModel.putTextWhereTheTakesStopped()
+        recorder.layOut(viewModel)
+        await viewModel.recordButtonTapped()
+        #expect(viewModel.recordingPart?.number == 2 && viewModel.recordingPart?.isAgain == false)
+        await recorder.read(viewModel, from: "Segunda parte", until: "Terceira parte")
+        await viewModel.stopRecording()
+        #expect(try #require(viewModel.partsInCamera).part(startingAt: third).number == 3)
         await viewModel.disappear()
     }
 
