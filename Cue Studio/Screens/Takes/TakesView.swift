@@ -38,6 +38,7 @@ struct TakesView: View {
     /// Bumped by the magnifier: the list goes back to its top, where the field is.
     @State private var searchRecall = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(services: AppServices) {
         self.services = services
@@ -87,7 +88,9 @@ struct TakesView: View {
         }
         .skyBackground()
         .navigationTitle("Takes")
-        .toolbarTitleDisplayMode(.inlineLarge)
+        // At the accessibility sizes the title takes its own line under the bar: beside List | Grid, the magnifier and Import it had
+        // no room left, and the longest names ("Takes" in German, "Çekimler") were cut or dropped (18/12/2026).
+        .toolbarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .large : .inlineLarge)
         .toolbar {
             // The segmented control has its own track: no glass capsule of the bar's around it.
             if !viewModel.isEmpty {
@@ -110,6 +113,10 @@ struct TakesView: View {
                     Text("Import")
                 }
                 .accessibilityLabel("Import video")
+                // Like a system bar button, the word stays at the bar's size and a long press shows it large: grown with the text, the
+                // longest words ("Importieren", "İçe aktar") pushed the screen's title out at the accessibility sizes (18/12/2026).
+                .dynamicTypeSize(...DynamicTypeSize.large)
+                .accessibilityShowsLargeContentViewer()
                 // In the bar's ink like the app's other bar buttons, not the yellow of an action (owner, 30/10/2026).
                 .tint(Palette.ink)
                 .disabled(viewModel.isImporting)

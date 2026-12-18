@@ -90,6 +90,10 @@ struct TakesCollection<Header: View>: View {
                     .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
+            } header: {
+                // A section without a header gets the inset list's empty title height above it; a zero one keeps the halves' control
+                // as close under the toolbar as in the grid and in Scripts.
+                Color.clear.frame(height: 0).listRowInsets(EdgeInsets())
             }
             ForEach(blocks) { block in
                 Section {
@@ -109,6 +113,7 @@ struct TakesCollection<Header: View>: View {
             }
         }
         .listStyle(.insetGrouped)
+        .environment(\.defaultMinListHeaderHeight, 0)
         .scrollContentBackground(.hidden)
         .foldsFilterFan($fan)
     }
@@ -148,13 +153,8 @@ struct TakesCollection<Header: View>: View {
             .accessibilityIdentifier("takes.section.\(block.id)")
     }
 
-    /// The grid's title on the bar's own material, so the cards scrolling under it never show through its words.
     private func pinnedTitle(of block: TakesBlock) -> some View {
-        title(of: block)
-            .padding(EdgeInsets(top: 14, leading: Metrics.textGutter, bottom: 8, trailing: Metrics.textGutter))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.bar)
-            .padding(.top, 8)
+        TakesPinnedTitle { title(of: block) }
     }
 
     /// "Show all 23 ›": the moment alone, on its own screen.
