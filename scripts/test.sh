@@ -209,22 +209,51 @@ case "$mode" in
     *) usage ;;
 esac
 
-# Prints a result bundle's counts and every failure.
+# A device run that reuses the last build needs a signed one: scripts/build.sh device only compiles (no signature), and an unsigned app
+# fails to install, so nothing would run.
+if [[ $mode == device* && $action == test-without-building ]]; then
+    app="$DERIVED_DATA/Build/Products/Debug-iphoneos/Cue Studio.app"
+    if [ ! -d "$app" ] || ! codesign -v "$app" >/dev/null 2>&1; then
+        echo "✘ NOTHING RAN: the last device build is missing or unsigned (scripts/build.sh device only compiles). Run without --no-build." >&2
+        exit 65
+    fi
+fi
+
+# Prints a result bundle's counts, the devices it ran on and every failure. Returns 1 when nothing ran: no bundle, no test passed
+# or failed, or Cue never installed on the device (18/12/2026: an unsigned build and a filter that matched nothing were reported as
+# device runs that never happened).
 summarize() {
-    [ -d "$1" ] || return 0
+    if [ ! -d "$1" ]; then
+        echo "✘ NOTHING RAN: no result bundle (the run stopped before its tests)."
+        return 1
+    fi
     xcrun xcresulttool get test-results summary --path "$1" 2>/dev/null | python3 -c '
 import json, sys
-d = json.load(sys.stdin)
+try:
+    d = json.load(sys.stdin)
+except ValueError:
+    print("✘ NOTHING RAN: the result bundle holds no test results.")
+    sys.exit(1)
 seconds = d.get("finishTime", 0) - d.get("startTime", 0)
+devices = sorted({(c.get("device") or {}).get("deviceName", "?") for c in d.get("devicesAndConfigurations", [])})
 counts = (d.get("result"), d.get("passedTests", 0), d.get("failedTests", 0), d.get("skippedTests", 0),
-          d.get("expectedFailures", 0), seconds)
-print("▸ %s: %d passed, %d failed, %d skipped, %d expected failures in %.0f s" % counts)
-for failure in d.get("testFailures", []):
+          d.get("expectedFailures", 0), seconds, " on " + ", ".join(devices) if devices else "")
+print("▸ %s: %d passed, %d failed, %d skipped, %d expected failures in %.0f s%s" % counts)
+failures = d.get("testFailures", [])
+for failure in failures:
     print("  ✘ " + (failure.get("testIdentifierString") or failure.get("testName") or "?"))
     print("    " + failure.get("failureText", "").replace("\n", "\n    "))
-' || true
+if any("Failed to install or launch the test runner" in f.get("failureText", "") for f in failures):
+    print("✘ NOTHING RAN: Cue did not install on%s (an unsigned build? scripts/build.sh device only compiles: run without --no-build)."
+          % (" " + ", ".join(devices) if devices else " the device"))
+    sys.exit(1)
+if d.get("passedTests", 0) + d.get("failedTests", 0) + d.get("expectedFailures", 0) == 0:
+    print("✘ NOTHING RAN: no test passed or failed (a filter that matched nothing, or every test skipped). This is not a result.")
+    sys.exit(1)
+' || return 1
     echo "  result: ${1#"$REPO_ROOT"/}"
 }
+
 
 # Fails when a test process was started again in the middle of a run (returns 1). A test past its time allowance makes Xcode kill
 # the whole process: the new one runs only what hadn't started, and the tests that were waiting in the old one never run and are
@@ -264,12 +293,12 @@ if [ "$mode" = full ] && [ ${#parallel[@]} -gt 0 ]; then
     unit="$RESULTS/full-unit-$(timestamp).xcresult"
     xcb "test-full-unit" "${plan[@]}" -destination "$destination" "${diagnostics[@]}" -resultBundlePath "$unit" \
         -only-testing:"Cue StudioTests" ${extra[@]+"${extra[@]}"} "$action" || status=$?
-    summarize "$unit"
+    summarize "$unit" || status=1
     relaunches "$LOGS/test-full-unit.log" || status=1
     ui="$RESULTS/full-ui-$(timestamp).xcresult"
     xcb "test-full-ui" "${plan[@]}" -destination "$destination" "${diagnostics[@]}" -resultBundlePath "$ui" \
         -only-testing:"Cue StudioUITests" "${parallel[@]}" ${extra[@]+"${extra[@]}"} test-without-building || status=$?
-    summarize "$ui"
+    summarize "$ui" || status=1
     relaunches "$LOGS/test-full-ui.log" || status=1
     exit "$status"
 fi
@@ -285,6 +314,6 @@ fi
 result="$RESULTS/$mode$tag-$(timestamp).xcresult"
 xcb "test-$mode$tag" "${plan[@]}" -destination "$destination" "${diagnostics[@]}" \
     -resultBundlePath "$result" ${parallel[@]+"${parallel[@]}"} ${extra[@]+"${extra[@]}"} "$action" || status=$?
-summarize "$result"
+summarize "$result" || status=1
 relaunches "$LOGS/test-$mode$tag.log" || status=1
 exit "$status"
