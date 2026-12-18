@@ -119,7 +119,7 @@ extension ScriptDetailViewModel {
 
     /// The page goes away (back, or another tab): what was written is kept, a writing in progress stops. Leaving never changes the
     /// script's state (the owner's call, 20/10/2026: Back is how creators leave, and it must not decide that a script is a draft or ready);
-    /// only the "Ready to record" switch does, and recording. A recorded script's strip says "Changed since take" after edits.
+    /// only the "Ready to record" switch does, and recording. A recorded script's strip says "Changed since the last take" after edits.
     /// Leaving: a script that has arrived and is still showing its words is kept whole (it was paid for, and saved already); one still
     /// being asked for stops.
     func leavePage() {

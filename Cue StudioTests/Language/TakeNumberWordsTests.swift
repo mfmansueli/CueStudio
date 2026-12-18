@@ -7,7 +7,7 @@ import Foundation
 import Testing
 @testable import Cue_Studio
 
-/// A take keeps its number only as a name: the review's title, Takes, the rows of Before you edit, a clip's name, the script's strip.
+/// A take keeps its number only as a name: the review's title, Takes, the rows of Before you edit, a clip's name.
 /// What Cue says (toasts, lines on a screen) names no take by its number: a video in parts has many, and "Take 6" tells the creator
 /// nothing about which part it is (ux-situacoes rule 6). Reads the compiled Portuguese table of the app the tests run in (the English one
 /// holds only the keys that aren't their own English): its keys are the English.
@@ -18,7 +18,6 @@ struct TakeNumberWordsTests {
     /// unless it is a name too, and then it goes here.
     private static let names: Set<String> = [
         "Take %lld", "TAKE %lld", "Take %lld of %lld", "TAKE %lld OF %lld", "%@ · Take %lld", "Take %lld · %@",
-        "Changed since take %lld",
     ]
 
     @Test func noSentenceNamesATakeByItsNumber() throws {

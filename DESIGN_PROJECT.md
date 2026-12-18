@@ -1554,8 +1554,8 @@ sentir livre para escrever como quiser). **Sem dicas embaixo do texto** (gancho 
   (`TakePlatformMigration`, `DefaultsKey.takeNetworkMigration`), sem nada mudar na tela. Roteiros escritos pela IA vão para a rede padrão do
   criador (Profile), como os em branco, a não ser que ele tenha escolhido outra no Create for do dock.
 - **Rascunho ou pronto (decisão do dono, 20/10/2026):** a faixa sob o título (`ScriptStateStrip`, sem caixa) tem o par **Draft** e **Ready to record**
-  lado a lado, um dos dois sempre aceso (`DraftChoice` + `ReadyToggle`; RECORDED num roteiro gravado e, em amarelo ao lado, "Changed since take N"
-  quando as palavras mudaram depois do take) e Stop no fim enquanto a IA escreve; sem linha de detalhes (dono, 31/10/2026: o par diz se é rascunho, as
+  lado a lado, um dos dois sempre aceso (`DraftChoice` + `ReadyToggle`; RECORDED num roteiro gravado e, em amarelo ao lado, "Changed since the last take"
+  quando as palavras mudaram depois do take mais novo, sem número de take: um, vários ou partes, o mais novo é o último gravado) e Stop no fim enquanto a IA escreve; sem linha de detalhes (dono, 31/10/2026: o par diz se é rascunho, as
   palavras e o Cues mostram as cues, o formato está em Script details). **Draft** (lápis) aceso é roxo, o mesmo do título DRAFTS da lista (dono,
   02/11/2026: `Palette.Scripts.draftText` sobre `Palette.Page.draftFill`, 15% de `0xC084FC`, 4,6:1 no pior fundo); tocá-lo num roteiro pronto o
   devolve a rascunho. **Ready to record** apagado tem um anel vazio cuja borda **respira** em verde (2,9 s de luz, 8 s de escuro, nunca enquanto se

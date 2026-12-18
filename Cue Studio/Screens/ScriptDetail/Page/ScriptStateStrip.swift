@@ -6,8 +6,8 @@
 import SwiftUI
 
 /// The state strip under the title: "Draft" and "Ready to record" side by side (`DraftChoice`, `ReadyToggle`; one of the two is always
-/// lit; a recorded script shows RECORDED instead), and beside RECORDED, in yellow, "Changed since take 3" once the words have moved on
-/// from the take. Nothing else shares the row, so the pair always says its whole names (owner, 31/10/2026: the line of details and
+/// lit; a recorded script shows RECORDED instead), and beside RECORDED, in yellow, "Changed since the last take" once the words have moved
+/// on from the newest take. Nothing else shares the row, so the pair always says its whole names (owner, 31/10/2026: the line of details and
 /// "✦ Shape" squeezed it to "Ready to r…"; Shape is in the tools row, `ScriptToolsRow`). Light, with no box of its own, so it reads as
 /// part of the page. The Record button is the page's own, at the bottom: one per screen. While the AI writes the strip is already there,
 /// with Stop at its end: the pair takes its whole names first, and Stop the room left, its word where it fits and its symbol alone where

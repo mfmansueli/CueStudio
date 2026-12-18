@@ -81,7 +81,7 @@ struct ScriptStripTests {
         var script = TestData.script(text: "Words")
         script.version = 2
         let strip = ScriptStrip(script: script, takes: [take(script, number: 1), take(script, number: 3)], isEdited: true)
-        #expect(strip.changedSinceTake == 3)
-        #expect(strip.signal == "Changed since take 3")
+        #expect(strip.isChangedSinceLastTake)
+        #expect(strip.signal == "Changed since the last take")
     }
 }
