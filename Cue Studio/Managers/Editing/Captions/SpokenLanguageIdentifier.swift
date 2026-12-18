@@ -43,8 +43,9 @@ nonisolated struct SpokenLanguageIdentifier: Sendable {
         return second.finding == .unsure && !second.heardWords ? found : second.finding
     }
 
-    /// What one stretch said, and whether the first language heard words in it.
-    private func hearing(
+    /// What one stretch said, and whether the first language heard words in it. Not private for the replay of the scores heard on
+    /// iPhones (`SpokenLanguageReplayTests`).
+    func hearing(
         _ clip: URL, among candidates: [CueLanguage], progress: (@Sendable (CaptionProgress) -> Void)?
     ) async throws -> (finding: SpokenLanguageFinding, heardWords: Bool) {
         var own: SpokenLanguageScore?
@@ -92,9 +93,7 @@ nonisolated struct SpokenLanguageIdentifier: Sendable {
             scores[language] = score
             if let found = winner() { return .spoken(found) }
         }
-        guard let heard = scores[first],
-              SpokenLanguageJudge.isForeign(heard, in: first) || SpokenLanguageJudge.wroteAnother(heard, than: first)
-                || SpokenLanguageJudge.heardAlmostNothing(heard, in: first) else { return .unsure }
+        guard let heard = scores[first], SpokenLanguageJudge.asks(about: heard, in: first) else { return .unsure }
         return .notUnderstood
     }
 
@@ -117,8 +116,25 @@ nonisolated struct SpokenLanguageIdentifier: Sendable {
 
     private static func spokenSpan(of audio: URL) throws -> TimeSpan? {
         let interval = 0.05
-        return TranscriptTimingCheck.spokenSpan(levels: try AudioLevelReader.levels(of: audio, interval: interval), interval: interval)
+        let levels = try AudioLevelReader.levels(of: audio, interval: interval)
+        return TranscriptTimingCheck.spokenSpan(levels: levels, interval: interval, threshold: speechLevel(for: levels))
     }
+
+    /// How loud speech has to be to be heard for its language: captions' level (`TranscriptTimingCheck.level(for:)`), or for a take
+    /// recorded quietly, `quietUnderLoudest` under its loudest and never under `quietestSpeech`, as long as the take is
+    /// `quietRange` over its noise. Two Japanese readings whose loudest moment was -53 and -46 dBFS, over a room at -120 and -88,
+    /// were never heard (`.unsure`) and kept the iPhone's English; recordings of nothing (-106 to -120, one -71) still have no
+    /// speech (Common Voice on the iPhone 15 Pro, 18/12/2026).
+    static func speechLevel(for levels: [Float]) -> Float {
+        let level = TranscriptTimingCheck.level(for: levels)
+        let sorted = levels.sorted()
+        guard let loudest = sorted.last, loudest - sorted[sorted.count / 10] >= quietRange else { return level }
+        return min(level, max(quietestSpeech, loudest - quietUnderLoudest))
+    }
+
+    static let quietUnderLoudest: Float = 10
+    static let quietestSpeech: Float = -65
+    static let quietRange: Float = 20
 
     /// `sampleLength` seconds of `audio` from `start`, as a file of their own; nil when nothing is left there.
     static func clip(of audio: URL, from start: TimeInterval) throws -> URL? {

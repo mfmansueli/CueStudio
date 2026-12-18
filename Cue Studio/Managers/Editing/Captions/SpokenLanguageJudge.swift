@@ -131,6 +131,40 @@ nonisolated enum SpokenLanguageJudge {
         }
     }
 
+    // MARK: - Asking
+
+    /// Nobody won the take, and what the first language made of it is worth asking about before captions are written in it:
+    /// nonsense (`isForeign`), another language's writing (`wroteAnother`), next to nothing (`heardAlmostNothing`), or less
+    /// than its own speakers are ever heard at (`keptLimit`).
+    static func asks(about score: SpokenLanguageScore, in language: CueLanguage) -> Bool {
+        if wroteAnother(score, than: language) || heardAlmostNothing(score, in: language) { return true }
+        if writesANeighbour(score, in: language) { return false }
+        if isForeign(score, in: language) { return true }
+        return score.engine == .transcriber && score.words > 0 && score.confidence < keptLimit(for: language, words: score.words)
+    }
+
+    /// How well the first language's transcriber has to understand a take nobody won to keep it without asking. English's and
+    /// Portuguese's wrote their own language for people speaking another, rated under what their own speakers got: on an iPhone in
+    /// English only, English heard Arabic, German, Hindi, Thai, Turkish, Vietnamese… at 0.51 to 0.69 with three words or more and
+    /// 0.51 to 0.80 with one or two, where English speakers scored 0.73 or more but for 2 of 27 (0.51 and 0.55); Portuguese heard
+    /// English at 0.50 to 0.69, its own speakers at 0.87 or more (Common Voice on the iPhone 15 Pro, 1,368 decisions, 18/12/2026;
+    /// the same limits come out of half of the speakers and hold on the other half). Other languages had no one else's speech
+    /// kept, and keep `foreign`.
+    static func keptLimit(for language: CueLanguage, words: Int) -> Double {
+        switch language.base {
+        case .english: words < minimumWords ? 0.85 : 0.7
+        case .portugueseBrazil: words < minimumWords ? 0.85 : 0.75
+        default: foreign
+        }
+    }
+
+    /// Norwegian's dictation, sure of a few words, writes them as Danish, Dutch, Swedish or French: 4 of 20 Norwegian speakers on an
+    /// iPhone in Norwegian (three words at 0.84 to 0.99, Common Voice, 18/12/2026) were asked about. A reason not to ask, never to win.
+    private static func writesANeighbour(_ score: SpokenLanguageScore, in language: CueLanguage) -> Bool {
+        language.base == .norwegian && score.engine == .dictation && (minimumWords..<6).contains(score.words)
+            && score.confidence >= dictationLimit(for: language)
+    }
+
     /// The recognizer heard people talking and made nonsense of it: what was said is in another language. Well under what its own
     /// speakers scored at worst, so a noisy take in the right language is never called foreign.
     static func isForeign(_ score: SpokenLanguageScore, in language: CueLanguage) -> Bool {
