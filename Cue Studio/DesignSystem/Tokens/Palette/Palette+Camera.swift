@@ -11,6 +11,12 @@ extension Palette {
         /// Darkens the screen outside the recorded frame.
         static let frameMask = Color.black.opacity(0.6)
 
+        /// The night glass's tint on the recorder's glass over the camera: the control sheet (and its row while recording) and the Selfie
+        /// bar's controls (Close, Selfie | Studio, the network chip, the take's title while recording), each carrying its own contrast so the
+        /// picture stays as the camera sees it. Dark enough that `ink2` and `accText` read 4.5:1 on it over a white wall; clear glass, or
+        /// the 15% tint the sheet had, let a white scene show through at 2 to 2.3:1 (18/12/2026).
+        static let controlGlass = Palette.glassBase.opacity(0.78)
+
         /// Hairlines at the edges of the recorded frame.
         static let frameEdge = Color.white.opacity(0.45)
         /// "16:9 · ONLY THE FRAME IS RECORDED" on the darkened part (`FrameMaskCaption`): white, over `frameMask` on the brightest feed.

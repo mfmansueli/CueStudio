@@ -65,7 +65,8 @@ struct ScrollModePicker: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
             }
-            .foregroundStyle(isSelected ? Palette.ink : Palette.ink2)
+            // The other one in `inkSoft`: `ink2` on the track read 4.3:1 over a white wall, under the recorder's darkest glass.
+            .foregroundStyle(isSelected ? Palette.ink : Palette.inkSoft)
             .padding(.horizontal, 10)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Capsule())

@@ -59,6 +59,20 @@ extension PaletteContrastTests {
         }
     }
 
+    /// The recorder's glass over a white wall (`controlGlass`: the control sheet and the Selfie bar's controls): `ink` and `accText` ("57s to 1:00")
+    /// read 4.5:1 on the tint laid over white, before the glass; the glass makes it darker still (on the capture over white the sheet is #272832,
+    /// the title #252630: `accText` 10.5:1, `ink2` 5.4:1; the 15% tint it had read 2.3:1, 18/12/2026).
+    @Test func theRecordersGlassReadsOverAWhiteWall() {
+        let white = ColorContrast.RGB(red: 1, green: 1, blue: 1)
+        for traits in Self.recorderTraits {
+            let glass = Self.recorderResolved(Palette.Camera.controlGlass, traits, over: white)
+            for (name, token) in [("ink", Palette.ink), ("accText", Palette.accText)] {
+                let measured = ColorContrast.ratio(Self.recorderResolved(token, traits, over: glass), glass)
+                #expect(measured >= ColorContrast.textMinimum, "\(name) on the recorder's glass over white: \(measured)")
+            }
+        }
+    }
+
     private static let recorderTraits = [UIAccessibilityContrast.normal, .high].map { contrast in
         UITraitCollection(userInterfaceStyle: .dark).modifyingTraits { $0.accessibilityContrast = contrast }
     }

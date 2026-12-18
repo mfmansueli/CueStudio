@@ -86,6 +86,22 @@ extension PaletteContrastTests {
         }
     }
 
+    /// The Voice chip turned off ("OFF", `IdeaCardChip.Style.off`): its words in `inkSoft` on `fill` over the dock, at rest and at the
+    /// wave's peak (the light behind it for a fifth of a second), with and without Increase Contrast.
+    @Test func theVoiceChipOffReadsAtTheWavesPeak() {
+        let strength = DockWaveStrength.current
+        for contrast in [UIAccessibilityContrast.normal, .high] {
+            let traits = UITraitCollection(userInterfaceStyle: .dark).modifyingTraits { $0.accessibilityContrast = contrast }
+            let dock = Self.solid(Palette.Scripts.dockBase, traits, over: Self.solid(Palette.surface2, traits))
+            let lit = Self.solid(Palette.Scripts.waveFill.opacity(strength.fill), traits, over: dock)
+            for (name, under) in [("at rest", dock), ("lit", lit)] {
+                let chip = Self.solid(Palette.fill, traits, over: under)
+                let value = ColorContrast.ratio(Self.solid(Palette.inkSoft, traits, over: chip), chip)
+                #expect(value >= ColorContrast.textMinimum, "OFF \(name), contrast \(contrast.rawValue): \(value)")
+            }
+        }
+    }
+
     /// The Drafts group's purple title on the Scripts list, on the night, its cards and the interstellar sky.
     @Test func theDraftsTitleReadsOnTheList() {
         for contrast in [UIAccessibilityContrast.normal, .high] {
