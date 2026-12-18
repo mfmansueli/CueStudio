@@ -39,6 +39,7 @@ final class TakeContinuationUITests: XCTestCase {
         XCTAssertEqual(line.label, "Part 2 is in.")
 
         let toTheTop = app.buttons["prompter.continuation.backToTheTop"]
+        // 43.99999 is 44: the frame comes back through floating point.
         XCTAssertGreaterThanOrEqual(toTheTop.frame.height.rounded(), 44)
         toTheTop.tap()
         XCTAssertTrue(line.isGone(within: 5))

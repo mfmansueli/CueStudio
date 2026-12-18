@@ -274,11 +274,11 @@ if [ "$mode" = full ] && [ ${#parallel[@]} -gt 0 ]; then
     exit "$status"
 fi
 
-# Two iPhones at once (`tools/ultra/study/apple_run.py --parallel`, the owner's call, 04/11/2026): a device run that builds nothing may take
+# Two iPhones at once (`tools/ultra/study/apple_run.py --parallel`, the owner's call, 04/11/2026): a device run (`device` or `device-ui`) that builds nothing may take
 # its iPhone's own lock instead of the Mac's (CUE_DEVICE_OWN_LOCK=1), with its log and result named by the iPhone. A build, and every other
 # run, still waits for each xcodebuild on the Mac.
 tag=""
-if [[ $mode == device && $action == test-without-building && -n ${CUE_DEVICE_OWN_LOCK:-} ]]; then
+if [[ ($mode == device || $mode == device-ui) && $action == test-without-building && -n ${CUE_DEVICE_OWN_LOCK:-} ]]; then
     tag="-${CUE_DEVICE//[^A-Za-z0-9]/}"
     LOCK="$SHARED/xcodebuild-device$tag.lock"
 fi

@@ -170,6 +170,12 @@ final class PrompterViewModel {
     /// move it.
     var heardFirstWord = false
     var speechOnset = SpeechOnset()
+    /// A finger is on the text while it plays (`drag(by:)`), and when Steady goes on after ⤒ or the finger (`goOnPlayingFromHere`).
+    @ObservationIgnored var fingerOnText = false
+    @ObservationIgnored var resumesAt: TimeInterval = 0
+    /// The creator speaks while the text waits mid-take: the card asks for ▶ (`PausedSpeechHint`).
+    @ObservationIgnored var pausedSpeech = PausedSpeechHint()
+    var showsPausedHint = false
     /// When the level meter last changed, so it redraws at most `levelInterval` apart.
     var levelShownAt: TimeInterval = 0
     var scriptWords = ScriptWords(text: "")
@@ -286,7 +292,7 @@ final class PrompterViewModel {
 
     var hasScript: Bool { script != nil }
 
-    var paragraphs: [String] { CueParser.paragraphs(in: script?.text ?? "") }
+    @ObservationIgnored var paragraphCache: (text: String, paragraphs: [String])?
 
     /// Which way the script reads: its language's direction, whatever the interface's is. The
     /// text view asks every frame, so the answer is kept until the script changes.
@@ -341,8 +347,10 @@ final class PrompterViewModel {
 
     func disappear() async {
         hasLeft = true
+        letGoOfText()
         rememberPrompterSettings()
         countdownTask?.cancel()
+        countdown = nil
         autoStopTask?.cancel()
         practiceTask?.cancel()
         // Before recognition stops, which is who knows the last word read.
@@ -464,7 +472,8 @@ final class PrompterViewModel {
     }
 
     func play() {
-        guard hasScript else { return }
+        guard hasScript, !hasLeft else { return }
+        letGoOfText()
         noteRehearsalStart()
         // Read to its end, it starts over; not when Cue put it on its last line to go on from there.
         if engine.isAtEnd, placedText == nil {
@@ -486,6 +495,8 @@ final class PrompterViewModel {
         driver?.start()
         publishRemoteStatus()
     }
+
+    var drivesText: Bool { driver?.isRunning == true } // The display link runs: only while the text plays.
 
     func pause() {
         isPlaying = false
@@ -509,23 +520,9 @@ final class PrompterViewModel {
         reanchorToReadingWord()
     }
 
-    func rewind() {
-        bar.touch()
-        rewindText()
-        pause()
-        toast.show(String(localized: "Back to the top"))
-    }
-
     func jump(lines: Int) {
         letTextMove(lines < 0 ? .back : .forward)
         engine.jump(lines: lines)
-        syncSpeechPosition()
-    }
-
-    /// Dragging the text: finger up moves the script forward.
-    func drag(by translation: Double) {
-        letTextMove(translation > 0 ? .back : .forward)
-        engine.scroll(by: -translation)
         syncSpeechPosition()
     }
 
@@ -542,18 +539,18 @@ final class PrompterViewModel {
             speechLead.advance(to: now, quiet: heardFirstWord ? voiceGate.quietTime(at: now) : nil)
             // Until a word is recognized the text stays exactly where it is.
             guard heardFirstWord else { return }
-            guard !isHeldInPlace, let target = speechTarget else { return }
+            guard !isHeldInPlace, !fingerOnText, let target = speechTarget else { return }
             let glideTime = voiceGlide.time(forDistance: target - start, lineHeight: lineHeight)
             reachedEnd = engine.glide(toward: target, by: seconds, glideTime: glideTime)
             if engine.offset > start { voiceMetrics.moved(at: now) }
         case .voice:
             let now = clock()
             showVoice(voiceGate.isSpeaking(at: now), heardAt: now)
-            guard isVoiceActive, speechOnset.hasStarted, !isHeldInPlace else { return }
+            guard isVoiceActive, speechOnset.hasStarted, !isHeldInPlace, !fingerOnText else { return }
             reachedEnd = engine.advance(by: seconds, speed: settings.speed)
             voiceMetrics.moved(at: now)
         case .steady:
-            guard !isHeldInPlace else { return }
+            guard !isHeldInPlace, !waitsForTheBeat else { return }
             reachedEnd = engine.advance(by: seconds, speed: settings.speed)
         }
         if engine.offset != start { letTextMove() }
@@ -681,6 +678,7 @@ final class PrompterViewModel {
     private func beginRecording() async {
         // A take's review over the camera (opened during the countdown) records nothing behind it.
         guard !isStartingTake, !isRecording, reviewingTake == nil, cameraCanRecord else { return }
+        letGoOfText()
         isStartingTake = true
         defer { isStartingTake = false }
         // A sheet left open (a take from the Remote or the watch, with no countdown to close it) would change the take while it records.
@@ -709,6 +707,7 @@ final class PrompterViewModel {
         watchOutcome = nil
         keepPlaceWhileTheBoxNarrows()
         isRecording = true
+        updateVoiceMonitoring()
         endRecordingGrace = recordingGrace()
         // The creator left while the camera was still starting the take, after `disappear` found nothing to stop: it is
         // filed like a take left mid-way.
@@ -739,6 +738,7 @@ final class PrompterViewModel {
     func stopRecording(openReview: Bool = true) async {
         // Stopping already (a second Stop, the script's end at the same moment): one clip, filed once.
         guard isRecording, !isSavingTake else { return }
+        letGoOfText()
         recordingClock?.cancel()
         autoStopTask?.cancel()
         showsStopWarning = false
@@ -752,6 +752,7 @@ final class PrompterViewModel {
         guard isRecording else { return }
         AudioRoute.allowHapticsDuringRecording(true)
         isRecording = false
+        updateVoiceMonitoring()
         bar.collapse()
         file(clip, openReview: openReview, message: nil)
     }
@@ -760,12 +761,14 @@ final class PrompterViewModel {
     /// and a toast says why it stopped (04 · F3).
     func recordingEndedByItself(_ clip: RecordedClip?, reason: RecordingEndReason) {
         guard isRecording else { return }
+        letGoOfText()
         recordingClock?.cancel()
         autoStopTask?.cancel()
         showsStopWarning = false
         pause()
         AudioRoute.allowHapticsDuringRecording(true)
         isRecording = false
+        updateVoiceMonitoring()
         bar.collapse()
         file(clip, openReview: true, message: reason.toast)
     }

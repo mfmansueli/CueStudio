@@ -51,6 +51,8 @@ import Foundation
 ///   habits" takes, so Quick edit can play, scrub and trim them (with `-uiTestVoyage`, behind the freestyle take too).
 /// - `-uiTestDemoCamera`: the recorder's camera records with no hardware (a small real video per take), for the Simulator.
 /// - `-uiTestPartsVideo [draft]`: with the sample takes, "3 morning habits" as two parts never put together (`SamplePartsVideo`).
+/// - `-uiTestPrompterLook <smallest|largest|firstUse>`: the prompter's text at its sliders' ends or the first-use look (`PrompterLookSeed`);
+///   `-uiTestPrompterProbe`: an invisible probe in the prompter tells UI tests where the text is and how often its layout reported (`PrompterProbe`).
 /// - `-uiTestNoTakeContinuation`: every take starts at its script's top, as before `TakeContinuation` (also without `-uiTestInMemory`).
 /// - `-uiTestPlainJoins`: every cut exports as in 1.0.2, without the cut slid in a pause, morph cuts or the room's sound (`BetterJoins`).
 /// - `-uiTestCameraScene <RRGGBB>`: a scene of that colour where the camera's picture goes, to measure what is drawn over it (`CameraBackdrop`).
@@ -305,12 +307,19 @@ struct LaunchOptions {
     }
 
     /// Voice Following is the default, but the simulator can't recognize speech: a UI test's prompter opens Steady unless the test scripts
-    /// the recognition (`-uiTestVoiceFollowing`).
+    /// the recognition (`-uiTestVoiceFollowing`). `-uiTestPrompterLook` starts the text at its sliders' ends or the first-use look
+    /// (`PrompterLookSeed`).
     private static func readPrompterMode(_ arguments: [String], into defaults: UserDefaults) {
-        guard !arguments.contains("-uiTestVoiceFollowing") else { return }
-        var steady = PrompterSettings.firstUse(regularWidth: PreferencesService.isRegularWidthDevice)
-        steady.scrollMode = .steady
-        defaults.set(try? JSONEncoder().encode(steady), forKey: DefaultsKey.prompterSettings)
+        // The owner's first look (`PrompterSettings.firstUse`), Steady unless the test scripts the voice; Voice Following alone leaves the defaults.
+        let followsVoice = arguments.contains("-uiTestVoiceFollowing")
+        var settings = followsVoice ? PrompterSettings() : PrompterSettings.firstUse(regularWidth: PreferencesService.isRegularWidthDevice)
+        if !followsVoice { settings.scrollMode = .steady }
+        if let index = arguments.firstIndex(of: "-uiTestPrompterLook"), arguments.indices.contains(index + 1),
+           let look = PrompterLookSeed(rawValue: arguments[index + 1]) {
+            look.apply(to: &settings)
+        }
+        guard settings != PrompterSettings() else { return }
+        defaults.set(try? JSONEncoder().encode(settings), forKey: DefaultsKey.prompterSettings)
     }
 
     private static func readGenerationExperiment(_ arguments: [String], into options: inout LaunchOptions) {

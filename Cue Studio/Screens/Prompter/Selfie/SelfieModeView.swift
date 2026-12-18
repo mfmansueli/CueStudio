@@ -24,6 +24,10 @@ struct SelfieModeView: View {
     /// recorded (`CaptureWatermark`).
     @State private var practiceCardBottom: CGFloat?
     @State private var practiceBarTop: CGFloat?
+    /// A finger moving the text through the picture while the take records (the area that brings the bar back sits over the text).
+    @State private var dragTranslation: CGFloat = 0
+    /// Back to rest when the drag ends or the system takes it away (`onEnded` misses that), so the text never waits for a lost finger.
+    @GestureState private var fingerDown = false
 
     var body: some View {
         let geometry = viewModel.frameGeometry
@@ -31,9 +35,28 @@ struct SelfieModeView: View {
             cameraLayers(geometry)
             if viewModel.showsCompactBar {
                 // Anywhere on the picture brings the whole bar back for a few seconds.
+                // It covers the text too, so a finger dragging on it moves the text, as on the text itself (owner, 17/12/2026: mid-take the
+                // text wouldn't follow a finger).
                 Color.clear
                     .contentShape(Rectangle())
                     .onTapGesture { viewModel.bar.expand() }
+                    .gesture(
+                        DragGesture(minimumDistance: 4)
+                            .updating($fingerDown) { _, down, _ in down = true }
+                            .onChanged { value in
+                                viewModel.drag(by: value.translation.height - dragTranslation)
+                                dragTranslation = value.translation.height
+                            }
+                            .onEnded { _ in
+                                dragTranslation = 0
+                                viewModel.dragEnded()
+                            }
+                    )
+                    .onChange(of: fingerDown) { _, down in
+                        guard !down else { return }
+                        dragTranslation = 0
+                        viewModel.dragEnded()
+                    }
                     .accessibilityElement()
                     // What it does, for VoiceOver; Voice Control also takes the hint the bar shows.
                     .accessibilityLabel(Text("Show controls"))
