@@ -247,6 +247,10 @@ if any("Failed to install or launch the test runner" in f.get("failureText", "")
     print("✘ NOTHING RAN: Cue did not install on%s (an unsigned build? scripts/build.sh device only compiles: run without --no-build)."
           % (" " + ", ".join(devices) if devices else " the device"))
     sys.exit(1)
+if any(s in f.get("failureText", "") for f in failures for s in ("failed to initialize for UI testing", "enabling automation mode")):
+    print("✘ NOTHING RAN: the UI test runner never started on%s: UI Automation waits for the passcode on the device (unlock it and"
+          " type the passcode when it asks), or Settings › Developer › Enable UI Automation is off." % (" " + ", ".join(devices) if devices else " the device"))
+    sys.exit(1)
 if d.get("passedTests", 0) + d.get("failedTests", 0) + d.get("expectedFailures", 0) == 0:
     print("✘ NOTHING RAN: no test passed or failed (a filter that matched nothing, or every test skipped). This is not a result.")
     sys.exit(1)
