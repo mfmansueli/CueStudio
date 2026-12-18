@@ -91,6 +91,10 @@ final class TakeContinuationUITests: XCTestCase {
         XCTAssertEqual(line.label, "All 3 parts are in.")
         try ScreenFolder.save(app, "continuation_done")
         done.tap()
+        // The first time, Before you edit puts the parts in order (`PartsEditEntry`); its Edit video opens the editor on them.
+        let edit = app.buttons["beforeYouEdit.edit"]
+        XCTAssertTrue(edit.waitForHittable(timeout: 15), "Done didn't open Before you edit")
+        edit.tap()
         XCTAssertTrue(app.buttons["edit.doneButton"].exists(within: 30), "Done didn't open the video's edit")
     }
 
