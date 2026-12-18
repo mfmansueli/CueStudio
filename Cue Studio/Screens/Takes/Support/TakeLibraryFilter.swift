@@ -5,9 +5,8 @@
 
 import Foundation
 
-/// Builds the Takes library: takes grouped into videos (`TakeVideoKey`, each with its stage), filtered by the network they were recorded for
-/// and by the stage picked in the pipeline, in sections by date (`TakeDay`). Pure, so it is
-/// tested without files or the clock.
+/// Builds the Takes library: takes grouped into videos (`TakeVideoKey`, each with its stage), filtered by the network they were recorded
+/// for, in sections by date (`TakeDay`). Pure, so it is tested without files or the clock.
 nonisolated struct TakeLibraryFilter: Hashable, Sendable {
     struct Section: Hashable, Identifiable, Sendable {
         let day: TakeDay
@@ -18,8 +17,6 @@ nonisolated struct TakeLibraryFilter: Hashable, Sendable {
 
     /// Nil shows every platform.
     var platform: Platform?
-    /// Nil shows every stage; tapping a stage in the pipeline filters to it, and again clears it.
-    var stage: TakeStage?
 
     /// One video per script and network (`TakeVideoKey`), and one per freestyle recording, filed under the network its takes were recorded
     /// for. `hasDraft` says whether an edit is open on a take (it decides "In edit"); `script` gives a take's script as it is now (nil: the
@@ -54,14 +51,8 @@ nonisolated struct TakeLibraryFilter: Hashable, Sendable {
         }
     }
 
-    /// The platform filter alone: what the pipeline counts, so its numbers don't change when a
-    /// stage is picked.
-    func onPlatform(_ videos: [TakeVideo]) -> [TakeVideo] {
-        videos.filter { platform == nil || $0.platform == platform }
-    }
-
     func apply(to videos: [TakeVideo]) -> [TakeVideo] {
-        onPlatform(videos).filter { stage == nil || $0.stage == stage }
+        videos.filter { platform == nil || $0.platform == platform }
     }
 
     func sections(of videos: [TakeVideo], now: Date, calendar: Calendar = .current) -> [Section] {

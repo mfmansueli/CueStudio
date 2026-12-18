@@ -81,10 +81,8 @@ struct TakeStageTests {
         #expect(stage(takes, drafts: [takes[0].id]) == .edit)
     }
 
-    @Test func theStagesRunInOrderAndSharedHasNothingNext() {
+    @Test func theStagesRunInOrder() {
         #expect(TakeStage.allCases == [.pick, .edit, .ready, .shared])
         #expect(TakeStage.pick < .edit && TakeStage.edit < .ready && TakeStage.ready < .shared)
-        #expect(TakeStage.shared.nextVerb == nil)
-        #expect([TakeStage.pick, .edit, .ready].allSatisfy { $0.nextVerb != nil })
     }
 }

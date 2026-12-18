@@ -212,24 +212,21 @@ final class ButtonPromisesUITests: XCTestCase {
 
     // MARK: - Takes
 
-    func testAnEmptyFilteredListOffersEveryVideoBack() {
+    func testAnEmptyNetworkOffersEveryNetworkBack() {
         let app = CueApp.launch(seeded: true)
         goToTab(app, "Takes")
-        let ready = app.buttons["takes.stage.ready"]
-        XCTAssertTrue(ready.exists(within: 10))
-        ready.tap()
-        // YouTube's video is shared, none ready (a network with no videos has no chip).
+        XCTAssertTrue(app.segmentedControls["takes.shelf"].exists(within: 10))
+        // YouTube's video is shared, none to finish (a network with no videos has no chip).
         app.pickFilter("takes.platform.youtube")
-        let empty = app.element("takes.emptyStage")
+        let empty = app.element("takes.emptyHalf")
         XCTAssertTrue(empty.exists(within: 5), "A list with nothing in it said nothing")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'YouTube'")).count > 0, "It does not say which platform has nothing")
-        let showAll = app.buttons["takes.showAll"]
+        let showAll = app.buttons["takes.emptyHalf.action"]
         if !showAll.exists(within: 5) { snap(app, "takes-empty") }
         XCTAssertTrue(showAll.exists, "An empty list is a dead end")
         showAll.tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.'")).firstMatch.exists(within: 5))
-        XCTAssertFalse(app.element("takes.emptyStage").exists)
-        XCTAssertFalse(ready.isSelected, "The stage is still picked after showing everything")
+        XCTAssertFalse(app.element("takes.emptyHalf").exists)
     }
 
     // MARK: - Settings

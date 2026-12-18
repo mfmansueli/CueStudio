@@ -73,15 +73,14 @@ struct TakeLibraryFilterTests {
         #expect(TakeLibraryFilter(platform: .reels).apply(to: videos).map { $0.takes.count } == [2])
     }
 
-    @Test func platformAndStageFiltersCombine() {
+    @Test func theNetworkFilterKeepsItsNetworksVideos() {
         let videos = TakeLibraryFilter.videos(from: [
             take(scriptA, 1, hoursAgo: 1, platform: .reels, best: true, exported: true),
             take(scriptB, 1, hoursAgo: 1, platform: .tiktok, edited: true),
         ])
-        #expect(TakeLibraryFilter(platform: .reels).apply(to: videos).count == 1)
-        #expect(TakeLibraryFilter(stage: .shared).apply(to: videos).map(\.platform) == [.reels])
-        #expect(TakeLibraryFilter(stage: .ready).apply(to: videos).map(\.platform) == [.tiktok])
-        #expect(TakeLibraryFilter(platform: .reels, stage: .ready).apply(to: videos).isEmpty)
+        #expect(TakeLibraryFilter(platform: .reels).apply(to: videos).map(\.stage) == [.shared])
+        #expect(TakeLibraryFilter(platform: .tiktok).apply(to: videos).map(\.stage) == [.ready])
+        #expect(TakeLibraryFilter().apply(to: videos).count == 2)
     }
 
     @Test func everyVideoCarriesTheStageItsTakesPutItIn() {
@@ -100,18 +99,6 @@ struct TakeLibraryFilterTests {
         let editing = TakeLibraryFilter.videos(from: [draft], hasDraft: { $0 == draft.id })
         #expect(editing[0].stage == .edit)
         #expect(open != draft.id)
-    }
-
-    @Test func thePipelineCountsIgnoreTheStagePickedButNotThePlatform() {
-        let videos = TakeLibraryFilter.videos(from: [
-            take(scriptA, 1, hoursAgo: 2, platform: .reels, exported: true),
-            take(scriptB, 1, hoursAgo: 1, platform: .tiktok),
-        ])
-        let filter = TakeLibraryFilter(platform: .tiktok, stage: .shared)
-        #expect(filter.apply(to: videos).isEmpty)
-        let pipeline = TakePipeline(videos: filter.onPlatform(videos))
-        #expect(pipeline.count(of: .ready) == 1)
-        #expect(pipeline.count(of: .shared) == 0)
     }
 
     @Test func sectionsFollowTheNewestTakeOfEachVideo() {

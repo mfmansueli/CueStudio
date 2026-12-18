@@ -40,10 +40,16 @@ struct RecorderMoreMenu: View {
                 Text(countdown.shortLabel)
                     .monoFont(size: 9.5, weight: .heavy)
                     .foregroundStyle(Palette.accInk)
+                    // One line at its own width: the overlay offers the round button's 44 pt, and at the accessibility sizes "3 giây" (vi)
+                    // stood upright in it, a letter a line.
+                    .lineLimit(1)
+                    .fixedSize()
                     .padding(.horizontal, 4)
                     .padding(.vertical, 2)
                     .frame(minHeight: 16)
                     .background(Palette.acc, in: Capsule())
+                    // A badge on a round button of fixed size: it follows the text size up to a point, then the menu's value says it.
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .offset(x: 6, y: -4)
             }
         }

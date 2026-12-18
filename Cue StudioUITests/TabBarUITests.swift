@@ -42,7 +42,7 @@ final class TabBarUITests: XCTestCase {
         let takes = app.cueTabs["Takes"]
         XCTAssertTrue(takes.exists(within: 15))
         takes.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["takes.pipeline"].firstMatch.exists(within: 5), "Takes isn't up")
+        XCTAssertTrue(app.segmentedControls["takes.shelf"].exists(within: 5), "Takes isn't up")
 
         for _ in 0..<3 { app.swipeUp() }
         // Give the bar the moment it would take to draw back, then look.

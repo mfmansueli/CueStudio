@@ -8,11 +8,30 @@ import PhotosUI
 import SwiftUI
 
 /// The Takes library: videos (takes grouped by script and the network they were recorded for, `TakeVideoKey`, each at the stage its takes
-/// put it in) filtered by that network and by the stage picked in the pipeline, by day.
+/// put it in) filtered by that network, in two halves (`TakeShelves`): To finish, by moment, and Shared, by date; and a search over both.
 @MainActor
 @Observable
 final class TakesViewModel {
     var filter = TakeLibraryFilter()
+    /// To finish or Shared.
+    var shelf: TakeShelf = .toFinish
+    /// The search field's text: while it has some, the results of both halves replace the half picked.
+    var query = ""
+    /// A moment (or Waiting over a month) open on its own screen.
+    var focus: TakesFocus?
+
+    /// Why the half picked has nothing to show.
+    enum Emptiness: Equatable {
+        /// Every video is shared.
+        case nothingToFinish
+        case nothingShared
+        /// The network chip leaves nothing in this half.
+        case network(Platform)
+        /// The yellow chip leaves nothing in this half.
+        case scope
+        /// No title holds the words searched.
+        case search
+    }
     /// Bumped when the tab shows again: an edit left open in the editor changes a stage without
     /// touching the takes.
     private(set) var editRevision = 0
@@ -115,13 +134,53 @@ final class TakesViewModel {
         )
     }
 
-    /// The header: how many at each stage, and the next step, for the platform picked, inside the scope when there is one.
-    var pipeline: TakePipeline {
-        TakePipeline(videos: filter.onPlatform(scopedVideos))
+    /// Both halves of what the network chip and the yellow chip leave. Kept until the takes, an edit, a filter or the day change: the
+    /// screen asks several times a frame.
+    var shelves: TakeShelves {
+        let key = ShelvesKey(
+            takes: takes.takes, revision: editRevision, filter: filter, isScoped: scope != nil, scope: scopeTakeIDs,
+            day: Calendar.current.startOfDay(for: now())
+        )
+        if let shelvesCache, shelvesCache.key == key { return shelvesCache.shelves }
+        let shelves = TakeShelves(videos: filter.apply(to: scopedVideos), now: now()) { [drafts] video in
+            // The newest recording, or a later save of an edit left open.
+            (video.takes.compactMap { drafts.savedAt(for: $0.id) } + [video.latest?.recordedAt].compactMap { $0 }).max()
+        }
+        shelvesCache = (key, shelves)
+        return shelves
     }
 
-    var sections: [TakeLibraryFilter.Section] {
-        filter.sections(of: scopedVideos, now: now())
+    private struct ShelvesKey: Equatable {
+        let takes: [Take]
+        let revision: Int
+        let filter: TakeLibraryFilter
+        let isScoped: Bool
+        let scope: Set<UUID>
+        let day: Date
+    }
+
+    @ObservationIgnored private var shelvesCache: (key: ShelvesKey, shelves: TakeShelves)?
+
+    /// What the screen draws: the search's results while it has a query, else the half picked.
+    var blocks: [TakesBlock] {
+        let shelves = shelves
+        if !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return shelves.searchBlocks(query) }
+        return shelf == .toFinish ? shelves.toFinishBlocks : shelves.sharedBlocks
+    }
+
+    func blocks(for focus: TakesFocus) -> [TakesBlock] {
+        shelves.blocks(for: focus)
+    }
+
+    var isSearching: Bool { !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    /// Nil while something shows.
+    var emptiness: Emptiness? {
+        guard blocks.isEmpty else { return nil }
+        if isSearching { return .search }
+        if let platform = filter.platform { return .network(platform) }
+        if scope != nil { return .scope }
+        return shelf == .toFinish ? .nothingToFinish : .nothingShared
     }
 
     /// The videos with a take that was shared inside the scope (all of them without one).
@@ -139,19 +198,6 @@ final class TakesViewModel {
         return [nil] + Platform.allCases.filter { used.contains($0) || filter.platform == $0 }
     }
 
-    /// "Today · 9:12 AM", "Sep 18 · 4:10 PM", "Oct 12, 2025 · 4:10 PM"
-    func whenLabel(for take: Take) -> String {
-        let time = take.recordedAt.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: .interface))
-        switch TakeDay(date: take.recordedAt, now: now(), calendar: .current) {
-        case .today: return String(localized: "Today · \(time)")
-        case .yesterday: return String(localized: "Yesterday · \(time)")
-        case .month(_, _, isThisYear: false):
-            return take.recordedAt.formatted(.dateTime.month(.abbreviated).day().year().locale(.interface)) + " · " + time
-        case .thisWeek, .thisMonth, .month:
-            return take.recordedAt.formatted(.dateTime.month(.abbreviated).day().locale(.interface)) + " · " + time
-        }
-    }
-
     // MARK: - The first star
 
     /// The first star waiting for Takes (its review was left without a confirmed post) lights on that video's card, when the card is in the
@@ -164,7 +210,7 @@ final class TakesViewModel {
             onboarding.dropWaitingFirstStar()
             return false
         }
-        guard let video = sections.flatMap(\.videos).first(where: { video in video.takes.contains { $0.id == takeID } }) else { return false }
+        guard let video = blocks.flatMap(\.videos).first(where: { video in video.takes.contains { $0.id == takeID } }) else { return false }
         firstStarVideoID = video.id
         onboarding.markFirstStarShown()
         guidance?.celebrated()
@@ -177,7 +223,8 @@ final class TakesViewModel {
         editRevision += 1
     }
 
-    /// A request from "Your universe" or a script's "×3 ›": the chip goes first and the network and stage filters are cleared. A planet's
+    /// A request from "Your universe" or a script's "×3 ›": the chip goes first and the network filter and the search are cleared; a planet's
+    /// videos are shared, so Takes shows Shared, and a script's show To finish (each the other half when its own is empty). A planet's
     /// request names where the videos were posted, which is the scope's own (a Reels video posted on TikTok is on the TikTok planet): it never
     /// picks a network chip, which files videos by the network they were recorded for and would hide it.
     func apply(_ request: TakesRequest, sharedVideos: [UniverseVideo]) {
@@ -188,7 +235,12 @@ final class TakesViewModel {
             scopeTakeIDs = request.matching(sharedVideos)
         }
         filter.platform = nil
-        filter.stage = nil
+        query = ""
+        focus = nil
+        let preferred: TakeShelf = request.script != nil ? .toFinish : .shared
+        let other: TakeShelf = preferred == .toFinish ? .shared : .toFinish
+        let shelves = shelves
+        shelf = shelves.count(of: preferred) == 0 && shelves.count(of: other) > 0 ? other : preferred
     }
 
     /// ✕ on the chip: every video again.
@@ -197,18 +249,21 @@ final class TakesViewModel {
         scopeTakeIDs = []
     }
 
-    /// Whether a stage, a platform or a year is narrowing the list: when it comes up empty, that is why.
-    var isNarrowed: Bool { filter.stage != nil || filter.platform != nil || scope != nil }
-
-    /// The way out of an empty list: every video again.
+    /// The way out of an empty half: every network, and every video again.
     func showEverything() {
         clearScope()
         filter = TakeLibraryFilter()
     }
 
-    /// Tapping the stage that is picked clears it.
-    func toggle(_ stage: TakeStage) {
-        filter.stage = filter.stage == stage ? nil : stage
+    /// The tag's step, straight there: Pick best, the edit, Share; a video in parts not put together opens on its review, whose "Edit video"
+    /// puts them together.
+    func step(_ video: TakeVideo) {
+        let action: ReviewLaunchAction = switch video.stage {
+        case .pick: .pickBest
+        case .edit: .edit
+        case .ready, .shared: .share
+        }
+        open(video, then: video.isApart ? nil : action)
     }
 
     /// A video "In edit" (and its Edit) opens on the take whose edit is open, not on the best one, where a new edit would start.

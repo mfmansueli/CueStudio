@@ -6,10 +6,10 @@
 import SwiftUI
 
 /// A video in the Takes grid (6.2): its best take as a poster with the step it waits for on top ("● POST ›", `TakeStageTag`), a ring in
-/// the stage's colour, the title at the bottom and under it the platform and length ("● TIKTOK · 1:02"). Under the poster it says what it
-/// holds, never both words: a quiet stack of two cards peeks above a video with several whole takes ("3 takes"), a thin strip of its parts
-/// runs under a video recorded in parts ("3 parts · 1 to record", `TakePartsStrip`). Every card keeps the same height, stack or not. The
-/// first video carries its first star over the title when Takes lights it (`TakeFirstStarPill`, D4).
+/// the stage's colour, the title at the bottom and under it the platform and the day ("● TIKTOK · DEC 17"). Under the poster it says what it
+/// holds and how long it plays, never both words: a quiet stack of two cards peeks above a video with several whole takes ("3 takes · 0:58"),
+/// a thin strip of its parts runs under a video recorded in parts ("3 parts · 1 to record", `TakePartsStrip`). Every card keeps the same
+/// height, stack or not. The first video carries its first star over the title when Takes lights it (`TakeFirstStarPill`, D4).
 struct TakeVideoCard: View {
     let video: TakeVideo
     var showsFirstStar = false
@@ -125,8 +125,8 @@ struct TakeVideoCard: View {
 
     private var hudText: String {
         let platform = video.platform?.label ?? String(localized: "Freestyle")
-        guard let duration = video.duration else { return platform }
-        return platform + " · " + DurationText.clock(duration)
+        let date = video.dateLabel
+        return date.isEmpty ? platform : platform + " · " + date
     }
 
     private var accessibilityText: String {

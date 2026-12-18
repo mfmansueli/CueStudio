@@ -63,10 +63,10 @@ struct TakesFirstStarTests {
         let scenario = makeScenario([take])
         defer { scenario.defaults.tearDown() }
         scenario.onboarding.keepFirstStar(for: take.id)
-        scenario.viewModel.toggle(.shared)
+        scenario.viewModel.shelf = .shared
         #expect(!scenario.viewModel.lightFirstStar(), "not on screen: it waits")
         #expect(scenario.onboarding.firstStarWaitingTake == take.id)
-        scenario.viewModel.toggle(.shared)
+        scenario.viewModel.shelf = .toFinish
         #expect(scenario.viewModel.lightFirstStar())
     }
 }

@@ -17,6 +17,8 @@ nonisolated struct PlatformPreset: Hashable, Sendable {
     /// Minimum length to earn money; only set when monetization goals are on.
     var minimum: TimeInterval?
     var goal: MonetizationGoal?
+    /// The longest video the network takes as this kind of post (`PlatformRules.Entry.maximum`), whatever the goals.
+    var maximum: TimeInterval?
     /// Long-form content is usually read on a rig, so Studio mode becomes the primary action.
     var prefersStudio: Bool
     /// Parts of the frame covered by the platform's buttons and captions, in VideoSpace.

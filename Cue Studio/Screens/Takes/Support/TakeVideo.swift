@@ -110,10 +110,21 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
     }
 
     /// What the card says it holds, never both words: "3 parts · 1 to record" (or "· 1:20" once nothing is left) for a video in parts,
-    /// "3 takes" or "1 take" for whole versions.
+    /// "3 takes · 0:58" or "1 take · 0:48" for whole versions.
     var contentsLabel: String {
         if let parts = partsLabel { return parts }
+        return duration.map { holdsLabel + " · " + DurationText.clock($0) } ?? holdsLabel
+    }
+
+    /// What it holds without the length, for a row whose thumbnail already says it: "3 parts · 1 to record", "3 takes", "1 take".
+    var holdsLabel: String {
+        if let parts = partsLabel { return parts }
         return takes.count == 1 ? String(localized: "1 take") : String(localized: "\(takes.count) takes")
+    }
+
+    /// "Dec 17": the day of its newest recording.
+    var dateLabel: String {
+        latest.map { TakeDateLabel.short($0.recordedAt) } ?? ""
     }
 
     private var partsLabel: String? {
