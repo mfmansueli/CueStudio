@@ -134,6 +134,22 @@ nonisolated struct TakeParts: Equatable, Sendable {
         self.init(of: newest, among: takes, script: script)
     }
 
+    /// A video of one part so far (QA 18/12/2026: the camera said "Part 1 is in." while Takes said Ready to post): every take of it knows
+    /// its video and what it read (no take from before, no import), the newest read words of the script, and words no take says are still
+    /// to record. Takes, the Scripts row and the reminders show it as a video in parts ("1 part · 2 to record"); `isInParts` stays two
+    /// parts or more for everything else. Nil for any other video.
+    static func lonePart(video takes: [Take], script: Script?, isOn: Bool = TakeContinuation.isEnabled) -> TakeParts? {
+        guard isOn, let newest = takes.max(by: { $0.recordedAt < $1.recordedAt }),
+              takes.allSatisfy({ $0.part != nil && $0.reading != nil && $0.scriptID != nil }),
+              let text = script ?? newest.scriptReference else { return nil }
+        // A take that read nothing (Voice in a silent room) has no place: it is no part.
+        var places = ScriptTakePlaces(script: text)
+        guard places.place(newest) != nil else { return nil }
+        let parts = TakeParts(of: newest, among: takes, script: script, isOn: isOn)
+        guard !parts.isInParts, parts.video != nil, parts.missing.contains(where: \.heldBy.isEmpty) else { return nil }
+        return parts
+    }
+
     /// How long each part plays: its take's length, shared by words among the pieces of a take that skipped a stretch.
     var seconds: [TimeInterval] {
         parts.map { part in

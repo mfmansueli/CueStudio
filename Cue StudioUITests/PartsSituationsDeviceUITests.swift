@@ -206,6 +206,13 @@ final class PartsSituationsDeviceUITests: XCTestCase {
         shot(app, "Takes after New video")
         say("Takes after New video: \(rows.allElementsBoundByIndex.map { "'\($0.label)'" }.joined(separator: " "))")
         XCTAssertGreaterThanOrEqual(rows.count, 2, "New video didn't make a video of its own in Takes")
+        // One part so far is a video in parts, as the camera says ("Part 1 is in."), never Ready to post (QA 18/12/2026).
+        let lone = rows.allElementsBoundByIndex.first { $0.label.contains("1 part ·") }
+        XCTAssertNotNil(lone, "the new video's one part doesn't read as a video in parts")
+        if let lone {
+            XCTAssertTrue(lone.label.contains("Put together") && lone.label.contains("to record"), "the one part reads '\(lone.label)'")
+            XCTAssertFalse(lone.label.contains("Ready to post"), "Takes tells the creator to post one part of the video")
+        }
     }
 
     // MARK: - Helpers

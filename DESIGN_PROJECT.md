@@ -145,7 +145,7 @@ amarelo), o aviso de Pouca Energia e a dica da barra de ferramentas vestem a mes
   **DRAFTS** roxo (`Palette.Scripts.draftText`, só dele: 7,4:1 sobre `bg`, 11:1 com Aumentar Contraste) e **RECORDED** `ink2`, sem números, em mono
   semibold de 12 pt em maiúsculas com espaçamento largo (1,4); **SELECT** no fim do primeiro na mesma letra, em `ink2`. O título de um roteiro é
   15,5 medium (§53). A linha mono de um roteiro pronto diz só **● TIKTOK** (a duração e os cues ficam na página do roteiro); rascunho "● SHORTS · 2H AGO", gravado "● TIKTOK · 3 TAKES ·
-  READY" (`ScriptRowLine`). O tópico é a **barra no início do card** (`ThemeRail`, 3 × 30 pt) na cor do mundo dele, cinza (`separator`) sem
+  READY" (`ScriptRowLine`); em partes, "● TIKTOK · 2 PARTS · IN EDIT", e uma parte só com palavras por gravar "● TIKTOK · 1 PART · IN EDIT". O tópico é a **barra no início do card** (`ThemeRail`, 3 × 30 pt) na cor do mundo dele, cinza (`separator`) sem
   tópico (`ScriptRow`, `TopicTaggingService.world(of:)`; o VoiceOver lê o tópico como valor do título). As cores dos mundos passam de 3:1 sobre o
   card (`PaletteContrastTests+Scripts`).
 - **Linhas:** um toque abre a página do roteiro em qualquer estado (rascunho já abre escrevendo); a ponta direita é a ação do estado: **● REC** grava,
@@ -1448,7 +1448,9 @@ cor do estágio, a **etiqueta do próximo passo** (`TakeStageTag`), título e "�
 takes inteiras com mais de uma ganha uma pilha discreta de dois cartões espiando acima do pôster (`Palette.Takes.stackNear`/`stackFar`, decorativa) e
 "3 takes" ("1 take" com uma); um vídeo em partes ganha uma faixa fina (`TakePartsStrip`, 5 pt, `ink2`) com um segmento por parte na ordem do roteiro,
 do tamanho que ela toca, e um tracejado para o trecho que falta gravar (até 8; depois, uma faixa só), e "3 parts · 1 to record" (ou "3 parts · 1:20"
-quando nada falta). Todo cartão tem a mesma altura, com pilha ou sem. **A etiqueta é um botão com o próximo passo**, nas cores de hoje de cada etapa
+quando nada falta). Uma parte só, parada no meio do roteiro e com palavras por gravar (`TakeParts.lonePart`: todas as takes do vídeo sabem o que
+leram, nenhuma take da 1.0.2 nem importada), também é vídeo em partes: "1 part · 1 to record", a faixa, ● PUT TOGETHER e Record what's left, nunca
+POST, como a câmera diz ("Part 1 is in."). Todo cartão tem a mesma altura, com pilha ou sem. **A etiqueta é um botão com o próximo passo**, nas cores de hoje de cada etapa
 (mono 10 bold, anel de 1 pt na cor a 50%): "● PICK A TAKE ›" abre o Pick best, "● PUT TOGETHER ›" (vídeo em partes ainda não juntas) abre a revisão
 dele, onde o amarelo "Edit video" junta, "● EDIT ›" abre a edição, "● POST ›" abre o Share; "✦ SHARED" não é botão. O toque tem 44 pt de altura (a
 pílula, 24); o resto do cartão abre o vídeo como antes. No pôster, o fundo é `Palette.Takes.stageTag` (`#0E101C` a 86%, mais escuro que `posterPill`: o

@@ -96,14 +96,23 @@ nonisolated enum NotificationCopy {
 
     // MARK: - Set by the creator
 
-    /// - Parameter partsApart: a take's reminder whose video is in parts not put together yet says so.
-    static func reminder(_ subject: ReminderSubject, title: String, showsTitles: Bool, partsApart: Bool = false) -> NotificationContent {
+    /// - Parameters:
+    ///   - partsApart: a take's reminder whose video is in parts not put together yet says so.
+    ///   - partsToRecord: and words of its script are still to record (one part so far, too): it asks for them, as the campaign does.
+    static func reminder(
+        _ subject: ReminderSubject, title: String, showsTitles: Bool, partsApart: Bool = false, partsToRecord: Bool = false
+    ) -> NotificationContent {
         let named = showsTitles && !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? quoted(title) : nil
         switch subject {
         case .script:
             return NotificationContent(
                 title: named.map { String(localized: "Back to \($0)") } ?? String(localized: "Back to your script"),
                 body: String(localized: "Here’s the reminder you set. Your script is ready to edit or record.")
+            )
+        case .take where partsApart && partsToRecord:
+            return NotificationContent(
+                title: String(localized: "Record what’s left of your video"),
+                body: String(localized: "Your parts are safe in Takes. Pick up where you stopped.")
             )
         case .take where partsApart:
             return NotificationContent(

@@ -22,9 +22,11 @@ nonisolated struct ScriptRowLine: Equatable, Sendable {
             // A video recorded in parts says what Takes says of it: "3 PARTS · IN EDIT", pieces of one video, not takes to pick from.
             let newest = takes.max { $0.recordedAt < $1.recordedAt }
             let video = newest.map { $0.videoKey.takes(in: takes) } ?? []
-            if let parts = TakeParts(video: video, script: script), parts.isInParts {
+            // One part so far (`TakeParts.lonePart`) says "1 PART · IN EDIT", as Takes does, never "1 TAKE · READY".
+            let found = TakeParts(video: video, script: script).flatMap { $0.isInParts ? $0 : nil }
+            if let parts = found ?? TakeParts.lonePart(video: video, script: script) {
                 values.append(String(localized: "\(parts.parts.count) parts"))
-                values.append(TakeStage(takes: video, hasDraft: hasDraft, parts: TakeStage.playing(parts)).pipelineLabel)
+                values.append(TakeStage(takes: video, hasDraft: hasDraft, parts: parts.parts.map(\.take.id)).pipelineLabel)
             } else {
                 values.append(takes.count == 1 ? String(localized: "1 take") : String(localized: "\(takes.count) takes"))
                 values.append(TakeStage(takes: takes, hasDraft: hasDraft).pipelineLabel)
