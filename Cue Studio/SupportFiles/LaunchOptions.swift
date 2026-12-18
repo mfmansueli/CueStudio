@@ -56,6 +56,7 @@ import Foundation
 ///   `-uiTestPrompterProbe`: an invisible probe in the prompter tells UI tests where the text is and how often its layout reported (`PrompterProbe`).
 /// - `-uiTestNoTakeContinuation`: every take starts at its script's top, as before `TakeContinuation` (also without `-uiTestInMemory`).
 /// - `-uiTestPlainJoins`: every cut exports as in 1.0.2, without the cut slid in a pause, morph cuts or the room's sound (`BetterJoins`).
+/// - `-uiTestLayoutProbe`: the prompter's text says where it is measured and which word is on the guide (`prompter.layoutProbe`).
 /// - `-uiTestCameraScene <RRGGBB>`: a scene of that colour where the camera's picture goes, to measure what is drawn over it (`CameraBackdrop`).
 /// - `-uiTestAppsInstalled`: with the above, the platforms' apps count as installed and take the video (`DemoVideoSharing`:
 ///   the send-off after "Share to").
