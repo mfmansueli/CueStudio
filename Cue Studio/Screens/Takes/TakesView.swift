@@ -134,8 +134,9 @@ struct TakesView: View {
             importing = nil
             Task { await viewModel.importVideo(item) }
         }
-        .onAppear { viewModel.refresh(); takeRequest(); lightFirstStar() }
+        .onAppear { viewModel.refresh(); takeRequest(); takeLanding(); lightFirstStar() }
         .onChange(of: presentation.takesRequest) { _, _ in takeRequest() }
+        .onChange(of: presentation.takesLanding) { _, _ in takeLanding() }
         // Back from the camera or a review, or on its tab again: the first star lights where the creator sees it.
         .onChange(of: isQuiet) { _, quiet in if quiet { lightFirstStar() } }
         .onChange(of: scenePhase) { _, phase in
@@ -163,6 +164,13 @@ struct TakesView: View {
             records: milestones.records, takes: takes.takes, scripts: library.scripts, fallbackDate: milestones.firstShareDate ?? .now
         )
         viewModel.apply(request, sharedVideos: videos)
+    }
+
+    /// The video a reminder named, taken once: its half, brought into view and lit (`TakesViewModel.land`).
+    private func takeLanding() {
+        guard let landing = presentation.takesLanding else { return }
+        presentation.takesLanding = nil
+        viewModel.land(landing)
     }
 
     /// The empty state (E): the mark, one line, one action and a way to a script.

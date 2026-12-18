@@ -25,6 +25,8 @@ final class PresentationService {
     @ObservationIgnored private var sheetClosedAt: Date?
     /// Takes opens filtered this way (from "Your universe"); Takes takes it and clears it.
     var takesRequest: TakesRequest?
+    /// Takes opens on one video, lit for a moment (a reminder about it), or on To finish when it is gone; Takes takes it and clears it.
+    var takesLanding: TakesLanding?
     var prompter: PrompterLaunch?
     /// The take whose review is on screen (`TakeReviewView` sets it): a notification about that take doesn't open it a second time, which
     /// came back after the creator closed it (B18).
@@ -117,6 +119,13 @@ final class PresentationService {
     func openTakes(_ request: TakesRequest) {
         sheet = nil
         takesRequest = request
+        selectedTab = .takes
+    }
+
+    /// A reminder set from Takes: Takes on that video, lit for a moment (`TakesLanding`).
+    func openTakes(landing: TakesLanding) {
+        sheet = nil
+        takesLanding = landing
         selectedTab = .takes
     }
 

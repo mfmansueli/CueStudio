@@ -19,6 +19,11 @@ final class TakesViewModel {
     var query = ""
     /// A moment (or Waiting over a month) open on its own screen.
     var focus: TakesFocus?
+    /// The video a reminder brought the creator to, lit for a moment where it is drawn (`TakesCollection` brings it into view).
+    private(set) var litVideoID: String?
+    @ObservationIgnored private var unlight: Task<Void, Never>?
+    /// How long the video stays lit: as long as the Logbook's idea that lands.
+    static let litDuration: Duration = .seconds(1.4)
 
     /// Why the half picked has nothing to show.
     enum Emptiness: Equatable {
@@ -241,6 +246,30 @@ final class TakesViewModel {
         let other: TakeShelf = preferred == .toFinish ? .shared : .toFinish
         let shelves = shelves
         shelf = shelves.count(of: preferred) == 0 && shelves.count(of: other) > 0 ? other : preferred
+    }
+
+    /// A reminder set from Takes: the half that holds its video (To finish while it waits for work, Shared once it is posted), its moment's
+    /// own screen when To finish doesn't draw it there (past the six, or waiting over a month), and the video lit for a moment. The search
+    /// goes; the network and yellow chips stay unless they hide it. A take that is gone opens To finish, nothing lit.
+    func land(_ landing: TakesLanding) {
+        query = ""
+        unlight?.cancel()
+        litVideoID = nil
+        guard let takeID = landing.takeID, let video = allVideos.first(where: { $0.takes.contains { $0.id == takeID } }) else {
+            shelf = .toFinish
+            focus = nil
+            return
+        }
+        if shelves.place(of: video.id) == nil { showEverything() }
+        guard let place = shelves.place(of: video.id) else { return }
+        shelf = place.shelf
+        focus = place.focus
+        litVideoID = video.id
+        unlight = Task { [weak self] in
+            try? await Task.sleep(for: Self.litDuration)
+            guard !Task.isCancelled else { return }
+            self?.litVideoID = nil
+        }
     }
 
     /// ✕ on the chip: every video again.

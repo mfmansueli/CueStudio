@@ -15,6 +15,8 @@ struct TakeVideoCard: View {
     var showsFirstStar = false
     /// Takes lays the tag's button over the card (`TakeStageTag`), outside the card's own button; the lifted card of the menu draws it here.
     var drawsStageTag = true
+    /// A reminder brought the creator to this video: outlined in the accent for a moment (`landingLight`).
+    var isLit = false
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -42,6 +44,7 @@ struct TakeVideoCard: View {
             .clipShape(shape)
             .overlay(shape.strokeBorder(video.stage.cardRing, lineWidth: 1))
             .cardDepth(shape, edge: nil)
+            .landingLight(isLit, in: shape)
     }
 
     /// Two cards behind the poster's top edge, for whole takes to choose from.

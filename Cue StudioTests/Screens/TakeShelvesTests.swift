@@ -60,6 +60,21 @@ struct TakeShelvesTests {
         #expect(shelves.videos(at: .ready).map(\.title) == ["Fresh"])
     }
 
+    @Test func aVideosPlaceIsItsHalfAndTheScreenThatDrawsIt() {
+        let moving = (0..<7).map { video("Ready \($0)", daysAgo: Double($0)) }
+        let old = video("Old", daysAgo: 45), done = video("Done", exported: true)
+        let shelves = shelves(moving + [old, done])
+        let drawn = shelves.place(of: moving[0].id)
+        #expect(drawn?.shelf == .toFinish && drawn?.focus == nil, "one of the six its moment draws")
+        let seventh = shelves.place(of: moving[6].id)
+        #expect(seventh?.shelf == .toFinish && seventh?.focus == .moment(.ready), "past the six: its moment's own screen")
+        let waiting = shelves.place(of: old.id)
+        #expect(waiting?.shelf == .toFinish && waiting?.focus == .waiting, "Waiting over a month draws no cards")
+        let shared = shelves.place(of: done.id)
+        #expect(shared?.shelf == .shared && shared?.focus == nil)
+        #expect(shelves.place(of: "gone") == nil)
+    }
+
     @Test func anEditSavedLatelyKeepsAnOldRecordingMoving() {
         let old = video("Old", daysAgo: 45, draft: true)
         let shelves = TakeShelves(videos: [old], now: now, calendar: calendar) { _ in now }

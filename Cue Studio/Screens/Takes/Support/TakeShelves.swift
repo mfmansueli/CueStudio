@@ -75,6 +75,17 @@ nonisolated struct TakeShelves: Sendable {
         }
     }
 
+    /// Where a video is drawn: its half, and the screen of its own it is on when the half doesn't draw it (past the six its moment shows, or
+    /// waiting over a month, which draws no cards). Nil when the filters leave it out.
+    func place(of videoID: String) -> (shelf: TakeShelf, focus: TakesFocus?)? {
+        if shared.contains(where: { $0.id == videoID }) { return (.shared, nil) }
+        guard let video = toFinish.first(where: { $0.id == videoID }) else { return nil }
+        if waitingIDs.contains(videoID) { return (.toFinish, .waiting) }
+        guard let moment = TakeMoment(video) else { return (.toFinish, nil) }
+        let drawn = videos(at: moment).prefix(Self.shownPerMoment).contains { $0.id == videoID }
+        return (.toFinish, drawn ? nil : .moment(moment))
+    }
+
     /// The titles holding `query` (any case, any accent), in To finish and in Shared: the section says where each one is.
     func searchBlocks(_ query: String) -> [TakesBlock] {
         let query = query.trimmingCharacters(in: .whitespacesAndNewlines)

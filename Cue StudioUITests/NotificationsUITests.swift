@@ -167,6 +167,44 @@ final class NotificationsUITests: XCTestCase {
         XCTAssertFalse(app.pageBackButton.exists)
     }
 
+    /// A reminder set from Takes opens Takes on To finish with that video in view, lit for a moment (`TakesLandingTests`).
+    func testATakesReminderOpensToFinishOnItsVideo() {
+        let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestNotificationTap", "takeReminder"])
+        let shelf = app.segmentedControls["takes.shelf"]
+        XCTAssertTrue(shelf.exists(within: 15), "Takes opens")
+        XCTAssertTrue(shelf.buttons.element(boundBy: 0).isSelected, "on To finish")
+        let video = app.takeRow(titled: "3 morning habits")
+        XCTAssertTrue(waitUntil { video.exists && video.isHittable }, "The reminder's video isn't in view")
+        keepScreenshot(app, named: "takes-reminder-to-finish")
+    }
+
+    /// A video posted since the reminder was set: Shared, its card brought up from below the fold of the grid (9:16 cards, the last one
+    /// under the tab bar at first), clear of the tab bar.
+    func testATakesReminderAboutAPostedVideoBringsItIntoViewOnShared() {
+        let app = CueApp.launch(
+            seeded: true, extraArguments: ["-uiTestNotificationTap", "takeReminderShared", "-takesLayout", "grid"]
+        )
+        let shelf = app.segmentedControls["takes.shelf"]
+        XCTAssertTrue(shelf.exists(within: 15), "Takes opens")
+        XCTAssertTrue(waitUntil { shelf.buttons.element(boundBy: 1).isSelected }, "on Shared")
+        XCTAssertTrue(app.segmentedControls["takes.layout"].buttons["Grid"].isSelected, "the grid, where the card starts below the fold")
+        let video = app.takeRow(titled: "Weekly Q&A")
+        let tabBarTop = app.cueTabBar.frame.minY
+        XCTAssertTrue(
+            waitUntil { video.exists && video.frame.minY >= 0 && video.frame.maxY <= tabBarTop },
+            "The reminder's video isn't brought into view: \(video.frame), tab bar at \(tabBarTop)"
+        )
+        keepScreenshot(app, named: "takes-reminder-shared")
+    }
+
+    func testATakesReminderAboutADeletedVideoOpensToFinishAndSaysSo() {
+        let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestNotificationTap", "takeReminderGone"])
+        XCTAssertTrue(app.staticTexts["That recording is no longer in Cue"].exists(within: 15))
+        let shelf = app.segmentedControls["takes.shelf"]
+        XCTAssertTrue(shelf.exists(within: 5))
+        XCTAssertTrue(shelf.buttons.element(boundBy: 0).isSelected, "on To finish")
+    }
+
     func testATapTheSystemRepeatsOpensOnce() {
         let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestNotificationTap", "duplicate"])
         XCTAssertTrue(app.element("notifications.screen").exists(within: 15))
@@ -175,6 +213,13 @@ final class NotificationsUITests: XCTestCase {
     }
 
     // MARK: - Helpers
+
+    private func keepScreenshot(_ app: XCUIApplication, named name: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
 
     private func openNotificationSettings(_ app: XCUIApplication) {
         let settings = app.cueTabs["Settings"]

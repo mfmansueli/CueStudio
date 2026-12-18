@@ -30,7 +30,7 @@ Prioridade 1 é a primeira. "Automática" = o Cue decide a hora, sob os limites 
 
 | Campanha (`NotificationCampaign`) | Categoria | Prior. | Elegibilidade (estado real) | Espera | Destino | Texto (chaves) |
 |---|---|---|---|---|---|---|
-| `reminder` | My reminders | 1 | O criador escolheu Tonight / Tomorrow / data e hora (script, take, ou rede deixada para depois) | a hora escolhida | script → página; take → revisão; rede → passo da fila daquela rede | "Back to your script" / "Back to %@", "Back to your take", "Time for %@" + corpo |
+| `reminder` | My reminders | 1 | O criador escolheu Tonight / Tomorrow / data e hora (script, take, ou rede deixada para depois) | a hora escolhida | script → página; take → Takes, na metade do vídeo, que vem à vista e acende por um momento (DESIGN_PROJECT §6.2; um lembrete já entregue por um build anterior ainda abre a revisão); rede → passo da fila daquela rede | "Back to your script" / "Back to %@", "Back to your take", "Time for %@" + corpo |
 | `exportReady` | Continue my projects | 2 | Uma exportação terminou com o app fora da tela | imediata (1 s) | revisão da take | "Your video is ready" / "Saved to Photos. Share it from Cue and light up a new star." |
 | `incompleteSharing` | Continue my projects | 3 | Uma `ShareQueue` com redes `pending` ou `later` | 24 h desde `ShareQueue.updatedAt` | próximo passo da fila (`.continueQueue` / `.postLater(rede)`) | "Next stop: %@" / "Your video is ready for the platforms you picked. Tap for the next one." |
 | `firstRecording` | Continue my projects | 4 | O primeiro script pronto (READY) e nenhuma take no app | 48 h | página do script (botão Record; nada liga a câmera) | "Your first script is ready to read" / "Read it on the teleprompter and record. Your first star is one take away." |
@@ -218,7 +218,7 @@ Ajustes do iOS e continua desligado), o convite depois de uma sessão (Allow per
 notificações desligadas, toque frio abre o script, introdução da ferramenta e Not now, Try it abre Clean Up na take, script apagado, payload
 ilegível, toque repetido; `ShareToUITests.testPostLaterCanRemindTheCreatorTomorrow`. Ganchos Debug: `-uiTestNotificationAuth
 <notDetermined|refuses|authorized|denied|provisional>` (central em memória, sem prompt do sistema) e `-uiTestNotificationTap
-<script|cleanUp|share|deletedScript|invalid|duplicate|routine|logbook|universe>` e `-uiTestNotificationInvite` (o convite pode aparecer;
+<script|cleanUp|share|deletedScript|invalid|duplicate|routine|logbook|universe|takeReminder|takeReminderShared|takeReminderGone>` e `-uiTestNotificationInvite` (o convite pode aparecer;
 sem ele nunca aparece num teste de UI) e `-uiTestFeatureIntro` (a introdução de uma ferramenta depois de uma sessão no teleprompter; sem ele
 um teste de UI não a vê, e a pedida por uma notificação aparece do mesmo jeito).
 
