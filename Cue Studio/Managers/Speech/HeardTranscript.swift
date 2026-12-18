@@ -35,6 +35,8 @@ nonisolated struct HeardTranscript: Sendable {
     private var epoch = 0
     /// Audio said before this second belongs to the text's previous place.
     private var cutoff: Double = 0
+    /// How far past the cut a piece can end and still hold only words said before it.
+    static let reportedLate = 0.75
     /// Words in each piece of the latest result, by when the piece began: this epoch's, and the one before the cut.
     private var latestUnits: [Double: Int] = [:]
     private var unitsBeforeTheCut: [Double: Int] = [:]
@@ -58,8 +60,12 @@ nonisolated struct HeardTranscript: Sendable {
             guard let start = piece.start else { continue }
             let units = Self.units(of: piece.text).count
             latestUnits[start] = units
-            // A piece still ending before the cut, after the jump: more of what was said before it.
-            if cutoff > 0, let end = piece.end, end <= cutoff { unitsBeforeTheCut[start] = max(unitsBeforeTheCut[start] ?? 0, units) }
+            // A piece still ending before the cut, or just after it, after the jump: more of what was said before it. A piece of the
+            // words still being said ends where the recognizer has listened to, up to 0.6 s past its last word (a person reading
+            // en-US on the iPhone 15 Pro, 18/12/2026): what it adds that soon after the cut was said before the tap.
+            if cutoff > 0, let end = piece.end, end <= cutoff + Self.reportedLate {
+                unitsBeforeTheCut[start] = max(unitsBeforeTheCut[start] ?? 0, units)
+            }
         }
         let kept = pieces.compactMap(partSaidAfterTheCut)
         lastDropped = pieces.count - kept.count
