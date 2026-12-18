@@ -56,7 +56,8 @@ amarelo), o aviso de Pouca Energia e a dica da barra de ferramentas vestem a mes
 - **Linha 1:** Format · a rede **com o logo dela** (`Platform.logo`, 15 pt; "For TikTok" ou "TikTok") · ✦ Voz nn% · lâmpada do Find inspiration (§30).
   Chips de 30 pt (36 de toque), aparecem também na primeira visita, **8 pt entre eles em todo iPhone** (`ScriptsDock.chipGap`, dono, 30/10/2026): o
   espaço que sobra fica depois da lâmpada. **Cor pelo papel** (`IdeaCardChip`, contornos de 1 pt, decorativos): os ajustes do roteiro (Format, a rede)
-  em vidro claro (`Palette.Scripts.heroChipGlass` + `heroChipStroke`), o da IA em violeta (`heroChipAI` + `heroChipAIStroke`), a lâmpada em amarelo
+  em vidro claro (`Palette.Scripts.heroChipGlass` + `heroChipStroke`), o da IA em violeta (`heroChipAI` + `heroChipAIStroke`), o ✦ Voice desligado ("OFF")
+  em `inkSoft` sobre `fill` (4,5:1 ou mais também no pico da onda, `PaletteContrastTests.theVoiceChipOffReadsAtTheWavesPeak`), a lâmpada em amarelo
   (cápsula de 44 × 30 pt em `accSoft` com contorno `accLine`). Menus com `chevron.up.chevron.down`; o valor do ✦ Voice ("65%") em sans medium violeta.
   O ✦ Voz abre **as perguntas que faltam** (`VoiceSetupSheet`, `CreatorProfile.pendingSetupSteps`), uma por tela, de onde o criador parou;
   **com as cinco respondidas** (o tipo, como os roteiros falam dele, os temas com algum subtema, o público e o tom:
@@ -681,7 +682,7 @@ realce de palavras. Ficam a linha de leitura, o trilho de seções e o chip de v
 
 **Studio** (`Screens/Prompter/Studio`): sem câmera, sem gravar, sem permissão de câmera; para ensaiar, ajustar o texto ou ler com outra câmera filmando
 (espelho e Remote continuam). Gravar é do Selfie. Texto `PrompterTextView` em tela cheia com a linha em `guidePosition`; um toque toca ou pausa.
-**Barra** (`StudioControlPanel`, Liquid Glass `.regular` tingido de vidro noturno a 15%, sem borda própria (a do vidro); decisão do dono (10/11): fica em 15% mesmo abaixo do mínimo sobre uma cena branca, o pior caso (Voice 2,3:1, Speed 2,7:1, Steady 3,0:1; 1× e a linha de setup passam), medido com `-uiTestCameraScene FFFFFF` em `RecorderCaptureTests.testTheSheetOverAWhiteScene`, como o painel do Selfie (`SheetFrame`); ela e o painel do Selfie terminam a 21 pt da borda, na faixa do indicador de início, como a tab bar de Scripts: `FloatingBottomBarPlacement`, `Metrics.floatingBarBottom`; sem indicador de início ficam onde estavam; alça que guarda e ⌃ que traz): (1) Voice | Steady, ‹‹ 3 linhas, play, 3 linhas ››; (2) velocidade ou linha
+**Barra** (`StudioControlPanel`, Liquid Glass `.regular` tingido de vidro noturno a 78% (`Palette.Camera.controlGlass`), sem borda própria (a do vidro); sobre uma cena branca, o pior caso, tudo passa (Voice 7,6:1, Steady 5,5:1, Speed 5,4:1, 1× e a linha de setup 14,6:1), medido com `-uiTestCameraScene FFFFFF` em `RecorderCaptureTests.testTheFirstLookOverAWhiteScene`, como o painel do Selfie (`SheetFrame`, o mesmo vidro); ela e o painel do Selfie terminam a 21 pt da borda, na faixa do indicador de início, como a tab bar de Scripts: `FloatingBottomBarPlacement`, `Metrics.floatingBarBottom`; sem indicador de início ficam onde estavam; alça que guarda e ⌃ que traz): (1) Voice | Steady, ‹‹ 3 linhas, play, 3 linhas ››; (2) velocidade ou linha
 de voz e estado; (3) chips **Size · Line · Margin · Mirror · Aa More** (`StudioAdjustBar`): um slider por vez (tamanho 12–56 pt, linha 10–70%, margens 8–40 pt; numa tela de largura regular, o iPad atrás do vidro de um
 teleprompter, tamanho até 80 pt e margens até 30% da largura de cada lado, `CueSliderSpec.textSize(regularWidth:)`, `margins(screenWidth:regularWidth:)`;
 o Selfie desenha no máximo 56 pt e 40 pt, `PrompterSettings.heldToSelfie`; o slider
@@ -1839,8 +1840,12 @@ no início: o REC com o relógio e, ao lado, a take ("Take 4", "Freestyle · Tak
 `RecordingTakeTitle`); sem a configuração ("TikTok setup") e sem o chip da rede. Os dois dividem a largura da tela (`RecordingBarLayout`: o REC no tamanho
 dele, a take no que sobra, com as letras diminuindo até 75% antes de cortar), então nada passa por baixo do relógio em nenhum iPhone, idioma ou tamanho de
 texto (`RecorderTopBarUITests`, rodado no SE, no 17 e no 18 Pro Max, em pt, it e no maior tamanho de texto; `RecordingBarLayoutTests`). A caixa do Selfie começa embaixo da barra
-(`SelfieScreenMetrics.topBarBottom`); a barra de status é medida fora da pilha. Controles de baixo do sistema onde há um: Voice | Steady
-(`ScrollModePicker`), botões redondos `.glass` (`glassIconButton()`), velocidade e sliders como `Slider` com nome e valor (`LabeledSlider`), chips `.glass`
+(`SelfieScreenMetrics.topBarBottom`); a barra de status é medida fora da pilha. Sob a barra, a imagem da câmera escurece (`CameraBarShade`:
+62% de preto até o fim da barra, sumindo em 32 pt; `Palette.Camera.barShade`; só na prévia, nunca na take), para o vidro da barra e as palavras nele
+lerem sobre uma parede branca: fechar 4,7:1, Selfie | Studio e o chip da rede 4,8:1 (`PaletteContrastTests.theBarReadsOverAWhiteWall`, medido em
+`RecorderCaptureTests.testTheFirstLookOverAWhiteScene`). Gravando, o título da take tem o vidro tingido do painel (`Palette.Camera.controlGlass`):
+sobre branco, "Take 1" 15:1 e "57s to 1:00" 10,5:1. Controles de baixo do sistema onde há um: Voice | Steady
+(`ScrollModePicker`; o escolhido em `ink`, o outro em `inkSoft`), botões redondos `.glass` (`glassIconButton()`), velocidade e sliders como `Slider` com nome e valor (`LabeledSlider`), chips `.glass`
 (`.glassProminent` quando ligado). Do Cue: gravar, medidor de voz, última take, rótulos de microfone e formato e o painel de vidro noturno. Sem gesto que
 cobre o painel: as ações (`setScrollMode`, `setSpeed`, `togglePlay`, `rewind`) chamam `bar.touch()`. Gravando, os controles recolhidos ficam escondidos do
 VoiceOver (`SelfieControlSheet`); a área de toque da folha é contêiner de acessibilidade (`ControlSheet`). **Nenhuma take se perde:** cada take pede

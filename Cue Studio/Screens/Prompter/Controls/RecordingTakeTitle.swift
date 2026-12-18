@@ -27,11 +27,11 @@ struct RecordingTakeTitle: View {
                     .minimumScaleFactor(Self.smallestScale)
             }
         }
-        // The recording item hides the bar's shared glass (the REC pill is red), so this has its own: without it the words are lost over the
-        // picture.
+        // The recording item hides the bar's shared glass (the REC pill is red), so this has its own, tinted like the control sheet's: without
+        // it the words are lost over the picture, and clear glass over a white wall read 2:1.
         .padding(.horizontal, 14)
         .padding(.vertical, 6)
-        .glassEffect(.regular, in: Capsule())
+        .glassEffect(.regular.tint(Palette.Camera.controlGlass), in: Capsule())
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("prompter.recordingTitle")
     }

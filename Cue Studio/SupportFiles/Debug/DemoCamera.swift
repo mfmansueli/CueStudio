@@ -40,6 +40,25 @@ final class DemoCamera: CameraControlling {
 
     func setAudioHandler(_ handler: (@Sendable (AVAudioPCMBuffer) -> Void)?) {}
 
-    func setLevelHandler(_ handler: (@Sendable (AudioLevelSample) -> Void)?) {}
+    /// `-uiTestDemoVoice`: the microphone hears a quiet room for two seconds, then someone speaking (words and the short gaps between
+    /// them) for as long as it listens, so a UI test can see what the recorder says to a voice (the paused text's hint).
+    func setLevelHandler(_ handler: (@Sendable (AudioLevelSample) -> Void)?) {
+        levelTask?.cancel()
+        levelTask = nil
+        guard let handler, Self.speaks else { return }
+        levelTask = Task {
+            let start = ProcessInfo.processInfo.systemUptime
+            while !Task.isCancelled {
+                let now = ProcessInfo.processInfo.systemUptime
+                let elapsed = now - start
+                let level: Float = elapsed < 2 ? -60 : (elapsed.truncatingRemainder(dividingBy: 0.5) < 0.4 ? -18 : -45)
+                handler(AudioLevelSample(level: level, time: now, duration: 0.05))
+                try? await Task.sleep(for: .milliseconds(50))
+            }
+        }
+    }
+
+    private var levelTask: Task<Void, Never>?
+    private static let speaks = ProcessInfo.processInfo.arguments.contains("-uiTestDemoVoice")
 }
 #endif
