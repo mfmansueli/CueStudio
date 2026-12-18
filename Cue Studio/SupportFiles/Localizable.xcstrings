@@ -67651,6 +67651,143 @@
         }
       }
     },
+    "Draft saved · Long pauses weren't cut" : {
+      "comment" : "Quick edit: toast on Back while Cut long pauses was still running; the draft is kept, nothing was cut",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم حفظ المسودة · لم تُقصّ الوقفات الطويلة"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udkast gemt · Lange pauser blev ikke klippet"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entwurf gesichert · Lange Pausen wurden nicht geschnitten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrador guardado · No se han cortado las pausas largas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrador guardado · No se cortaron las pausas largas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brouillon enregistré · Les pauses longues n’ont pas été coupées"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brouillon enregistré · Les pauses longues n’ont pas été coupées"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ड्राफ़्ट सेव हुआ · लंबे ठहराव नहीं काटे गए"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draf disimpan · Jeda panjang tidak dipotong"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bozza salvata · Le pause lunghe non sono state tagliate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下書きを保存しました · 長い無音はカットされていません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "초안 저장됨 · 긴 멈춤을 자르지 않았어요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utkast lagret · Lange pauser ble ikke klippet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concept bewaard · Lange pauzes zijn niet geknipt"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rascunho salvo · As pausas longas não foram cortadas"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rascunho guardado · As pausas longas não foram cortadas"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utkastet sparades · Långa pauser klipptes inte"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกร่างแล้ว · ยังไม่ได้ตัดช่วงหยุดนาน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taslak kaydedildi · Uzun duraklamalar kesilmedi"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã lưu bản nháp · Chưa cắt khoảng dừng dài"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已存储草稿 · 未剪掉长停顿"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已儲存草稿 · 未剪掉長停頓"
+          }
+        }
+      }
+    },
     "Draft saved · The Blur area wasn't tracked to the end" : {
       "comment" : "Editor toast on Back: the draft was kept, but a Blur area stopped following its subject before the end",
       "localizations" : {
@@ -111041,6 +111178,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "長停頓和同一句的前幾次（保留最後一次）"
+          }
+        }
+      }
+    },
+    "Long pauses are still being cut · Wait a moment" : {
+      "comment" : "Quick edit: toast on Done while Cut long pauses (asked in Before you edit) is still running; Done waits",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يزال قصّ الوقفات الطويلة جاريًا · انتظر قليلًا"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lange pauser klippes stadig · Vent et øjeblik"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lange Pausen werden noch geschnitten · Einen Moment"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún se están cortando pausas largas · Espera un momento"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún se están cortando pausas largas · Espera un momento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coupure des pauses longues en cours · Patientez un instant"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coupure des pauses longues en cours · Patientez un instant"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लंबे ठहराव अभी काटे जा रहे हैं · थोड़ा रुकें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeda panjang masih dipotong · Tunggu sebentar"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taglio delle pause lunghe ancora in corso · Attendi un momento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長い無音をカット中です · 少しお待ちください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "긴 멈춤을 아직 자르는 중이에요 · 잠시 기다리세요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lange pauser klippes fortsatt · Vent litt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lange pauzes worden nog geknipt · Even geduld"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As pausas longas ainda estão sendo cortadas · Aguarde um momento"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As pausas longas ainda estão a ser cortadas · Aguarde um momento"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Långa pauser klipps fortfarande · Vänta lite"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังตัดช่วงหยุดนานอยู่ · รอสักครู่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzun duraklamalar hâlâ kesiliyor · Biraz bekle"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vẫn đang cắt khoảng dừng dài · Chờ một chút"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍在剪掉长停顿 · 请稍候"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍在剪掉長停頓 · 請稍候"
           }
         }
       }

@@ -35,6 +35,7 @@ extension PrompterViewModel {
             }
             isRetake = true
             retakenVideo = take?.videoKey.video
+            redoneTake = nil
             refreshPartsInCamera()
         }
     }
@@ -183,6 +184,7 @@ extension PrompterViewModel {
         textWasMoved = false
         isRetake = true
         retakenVideo = newest.videoKey.video
+        redoneTake = newest.id
     }
 
     /// "Done · Edit video · N parts": the newest take's review, opening the editor on the video (where Before you edit puts the parts in order).
@@ -482,7 +484,7 @@ extension PrompterViewModel {
     /// Without, every take is a video of its own, part 1 (grouping them waits for 1.0.4).
     private var partBeingRecorded: TakePart {
         let video = retakenVideo ?? takes.take(id: editedTakeID)?.videoKey.video ?? recordingVideo?.video
-        return video.map { TakePart(video: $0) } ?? TakePart(video: UUID(), number: 1)
+        return video.map { TakePart(video: $0, redoes: isRetake ? redoneTake : nil) } ?? TakePart(video: UUID(), number: 1)
     }
 
     // MARK: - The recovery note

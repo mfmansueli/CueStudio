@@ -236,9 +236,11 @@ final class TakeReviewViewModel {
 
     /// The video's length against its platform's ideal range: "✓ FITS 1:00–1:30", or how far off. A video in parts is measured whole; a try
     /// that doesn't play in it has no line.
-    var lengthFit: LengthFit? {
+    var lengthFit: LengthFit? { lengthFit(parts: partsState) }
+
+    /// `lengthFit` with the video's parts already worked out (`partsState`), for a view that shows them too: once per body, not once each.
+    func lengthFit(parts: ReviewPartsState?) -> LengthFit? {
         guard let take else { return nil }
-        let parts = partsState
         if parts?.isInVideo == false { return nil }
         let platform = take.platform ?? library.script(id: take.scriptID)?.platform
         guard let platform else { return nil }

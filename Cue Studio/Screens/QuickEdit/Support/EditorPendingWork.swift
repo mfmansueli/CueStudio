@@ -21,6 +21,8 @@ nonisolated enum EditorPendingWork: Equatable, Sendable {
     case clip
     /// Auto measuring the picture (Adjust).
     case auto
+    /// Cut long pauses, asked in Before you edit, as a video in parts opens.
+    case pauses
 
     /// Said on Done, which waits.
     var waitMessage: String {
@@ -31,6 +33,7 @@ nonisolated enum EditorPendingWork: Equatable, Sendable {
         case .blurArea: String(localized: "A Blur area is still being tracked · Wait a moment")
         case .clip: String(localized: "A clip is still being prepared · Wait a moment")
         case .auto: String(localized: "Auto is still measuring the picture · Wait a moment")
+        case .pauses: String(localized: "Long pauses are still being cut · Wait a moment")
         }
     }
 
@@ -43,6 +46,7 @@ nonisolated enum EditorPendingWork: Equatable, Sendable {
         case .blurArea: String(localized: "Draft saved · The Blur area wasn't tracked to the end")
         case .clip: String(localized: "Draft saved · A clip being prepared was stopped")
         case .auto: String(localized: "Draft saved · Auto wasn't finished")
+        case .pauses: String(localized: "Draft saved · Long pauses weren't cut")
         }
     }
 }

@@ -95,13 +95,14 @@ nonisolated struct TakeParts: Equatable, Sendable {
         }
         placed = Self.redoneMiddles(in: placed, places: &places)
         // Words written into a recorded part are missing too (M9): never what takes a whole take apart.
-        var pieces = Self.pieces(of: placed, withAdded: false)
+        let redone = Self.redone(among: placed)
+        var pieces = Self.pieces(of: placed, withAdded: false, redone: redone)
         var playing = TakeOrder.playing(pieces.map(\.span))
         let isWhole = playing.count == 1 && playing.allSatisfy {
             $0.start <= ScriptSentences.imprecision && places.now.reachesTheEnd($0.end, heard: true)
         }
         if !isWhole, placed.contains(where: { !$0.added.isEmpty }) {
-            pieces = Self.pieces(of: placed, withAdded: true)
+            pieces = Self.pieces(of: placed, withAdded: true, redone: redone)
             playing = TakeOrder.playing(pieces.map(\.span))
         }
         let isInParts = playing.count > 1
@@ -177,6 +178,8 @@ nonisolated struct TakeParts: Equatable, Sendable {
         let placed: ScriptTakePlaces.Placed
         let index: Int
         let words: Range<Int>
+        /// A later take of the video was recorded to redo this one (`TakePart.redoes`).
+        let isRedone: Bool
 
         var take: Take { placed.take }
 
@@ -186,7 +189,8 @@ nonisolated struct TakeParts: Equatable, Sendable {
         var span: TakeOrder.Span {
             let star: TakeOrder.Star? = take.isBest ? take.bestMarkedAt.map { .since($0) } ?? .always : nil
             return TakeOrder.Span(
-                id: TakeParts.pieceID(of: take.id, index), start: words.lowerBound, end: words.upperBound, recordedAt: take.recordedAt, star: star
+                id: TakeParts.pieceID(of: take.id, index), start: words.lowerBound, end: words.upperBound, recordedAt: take.recordedAt, star: star,
+                isRedone: isRedone
             )
         }
     }
@@ -208,10 +212,22 @@ nonisolated struct TakeParts: Equatable, Sendable {
         return result
     }
 
-    private static func pieces(of placed: [ScriptTakePlaces.Placed], withAdded: Bool) -> [Piece] {
+    private static func pieces(of placed: [ScriptTakePlaces.Placed], withAdded: Bool, redone: Set<UUID>) -> [Piece] {
         placed.flatMap { here in
-            here.pieces(withAdded: withAdded).enumerated().map { Piece(placed: here, index: $0.offset, words: $0.element) }
+            here.pieces(withAdded: withAdded).enumerated().map {
+                Piece(placed: here, index: $0.offset, words: $0.element, isRedone: redone.contains(here.take.id))
+            }
         }
+    }
+
+    /// The takes a later take redoes (Redo this part), when that one was read over the same words: one read somewhere else redoes nothing.
+    private static func redone(among placed: [ScriptTakePlaces.Placed]) -> Set<UUID> {
+        let byID = Dictionary(placed.map { ($0.take.id, $0) }) { first, _ in first }
+        return Set(placed.compactMap { redo in
+            guard let id = redo.take.part?.redoes, let tried = byID[id], tried.take.recordedAt < redo.take.recordedAt,
+                  min(redo.end, tried.end) > max(redo.start, tried.start) else { return nil }
+            return id
+        })
     }
 
     /// A piece's own id: the take's for its first piece (a take in one piece is the part), one made from it for the others.
@@ -270,8 +286,10 @@ nonisolated struct TakeParts: Equatable, Sendable {
             let until = position < playing.count ? playing[position].start : script.count
             let isGap = position < playing.count ? until - word > ScriptSentences.imprecision : !script.reachesTheEnd(word, heard: true)
             if isGap {
-                // A take whose pieces only go around the stretch (it jumped over it) doesn't say it.
-                let held = pieces.filter { min($0.words.upperBound, until) - max($0.words.lowerBound, word) > ScriptSentences.imprecision }.map(\.take)
+                // A take whose pieces only go around the stretch (it jumped over it) doesn't say it, nor one redone since.
+                let held = pieces.filter {
+                    !$0.isRedone && min($0.words.upperBound, until) - max($0.words.lowerBound, word) > ScriptSentences.imprecision
+                }.map(\.take)
                 let place = script.words.place(ofWord: word)
                 let before = position > 0 ? numbers[playing[position - 1].id] : nil
                 found.append(Missing(

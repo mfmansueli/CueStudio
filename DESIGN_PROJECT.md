@@ -782,7 +782,8 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   câmera, sem abrir a revisão (a take entra em Takes como sempre, e a revisão está a um toque, em Last take). Uma take que leu até o fim do
   roteiro, uma take sem roteiro e o Studio abrem a revisão como antes. Na câmera, o cartão sobre os controles mostra a faixa (cada parte gravada um traço
   sólido da largura da sua fatia do roteiro, o que falta um traço tracejado no seu lugar), "Part 1 is in." · "Next: Part 2, right where the text
-  is." e **Redo this part** (grava de novo a última parte do começo dela; a nova tentativa vira a parte, a anterior fica em Takes: "Part 2 redone.
+  is." e **Redo this part** (grava de novo a última parte do começo dela; a nova tentativa vira a parte mesmo se parar antes, e o que ela não leu volta a faltar
+  (`TakePart.redoes`); a anterior fica em Takes: "Part 2 redone.
   The first try stays in Takes."); Back to the top só a partir da parte 2. Quando nada falta: "All 3 parts are in." · "Edit them into one video, or
   record another try." e **Done · Edit video · 3 parts**; enquanto a primeira viagem não terminou (nenhum vídeo compartilhado), o cartão também
   tem **Watch**, que abre a revisão da parte, onde a viagem segue (Pick, Polish, Share), e nenhuma dica espera uma revisão que não abriu. As frases e
@@ -3419,7 +3420,7 @@ O editor por dentro, para milhares de criadores: nada se perde, nada some, nada 
   (`ItemKey.sources`; teste Mirror de `EditSegment`). Um item que falha depois de tocar mostra "The preview couldn't be built · Your edit is safe" com
   **Try again**, e o Cue tenta sozinho ao voltar para a frente.
 - **Sair do editor** cancela tudo que ele começou (`startJob`, prévias curtas, comparação, tradução); o que termina depois é descartado. O trabalho que muda a
-  edição quando termina (`EditorPendingWork`: legendas, tradução, Track, Desfocar área seguindo, um clipe sendo feito, Auto) segura o **Done** com a frase do
+  edição quando termina (`EditorPendingWork`: legendas, tradução, Track, Desfocar área seguindo, um clipe sendo feito, Auto, o Cut long pauses do Before you edit) segura o **Done** com a frase do
   que falta ("Captions are still being made · Wait a moment"…); o **Back** guarda o rascunho, para o trabalho e diz qual não terminou ("Draft saved ·
   Captions weren't finished"…). Back enquanto o vídeo carrega, ou depois de ele não abrir, deixa o rascunho de antes como estava.
 - **Rascunho que não abre inteiro** (`QuickEditDraftReading`): um rascunho ilegível (danificado, ou de um Cue mais novo) abre a edição da take com "Couldn't

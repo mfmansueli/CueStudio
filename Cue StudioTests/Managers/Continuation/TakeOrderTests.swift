@@ -44,6 +44,18 @@ struct TakeOrderTests {
         #expect(playing(take(1, 0..<50), take(2, 8..<58)) == [2], "a retry that began a bit later is a retry")
     }
 
+    /// Redo this part: the redo stands for what it redid even when it stops earlier, and the words it didn't reach stay missing
+    /// (18/12/2026, on the iPhone 15 Pro: the longer first try played). The creator's star still comes first.
+    @Test func aRedoStandsForTheTakeItRedidEvenWhenShorter() {
+        let first = take(1, 0..<30), last = take(5, 60..<100)
+        var redone = take(2, 30..<60)
+        redone.isRedone = true
+        #expect(playing(first, redone, take(3, 30..<45), last) == [1, 3, 5])
+        var starred = take(2, 30..<60, starred: 2.5)
+        starred.isRedone = true
+        #expect(playing(first, starred, take(3, 30..<45), last) == [1, 2, 5], "a star counts over a redo")
+    }
+
     @Test func theStarComesFirstUntilALaterTryReadsAsMuch() {
         let first = take(1, 0..<30), last = take(5, 60..<100)
         #expect(playing(first, take(2, 30..<60, starred: 3.5), take(3, 30..<60), last) == [1, 2, 5])

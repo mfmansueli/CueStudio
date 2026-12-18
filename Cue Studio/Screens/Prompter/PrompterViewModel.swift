@@ -194,6 +194,8 @@ final class PrompterViewModel {
     /// The next take is a Retake, of a take of this video (`retakenVideo`; nil in Freestyle).
     @ObservationIgnored var isRetake = false
     @ObservationIgnored var retakenVideo: UUID?
+    /// The take "Redo this part" redoes: the next take stands for it (`TakePart.redoes`) while it is still a Retake.
+    @ObservationIgnored var redoneTake: UUID?
     /// "New video" from ⤒, or the video a part was asked for in (`PrompterLaunch.video`): this session's takes go in it (`recordingVideo`).
     @ObservationIgnored var startedVideo: UUID?
     /// A part still to record that the creator asked for (`recordPart(at:)`): the text waits there until a take starts.

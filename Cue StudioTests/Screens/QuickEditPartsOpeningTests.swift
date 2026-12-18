@@ -174,6 +174,28 @@ struct QuickEditPartsOpeningTests {
         #expect(viewModel.edit.editedDuration == 120)
     }
 
+    /// Done while Cut long pauses still runs waits and says that, not "A clip is still being prepared" (18/12/2026, iPhone 18 Pro Max:
+    /// the editor was ready in 0.8 s and Done came during the cut); once the cut ends, Done asks if the video is ready to post.
+    @Test func doneWaitsForLongPausesAndSaysSo() async throws {
+        let (hold, release) = AsyncStream<Void>.makeStream()
+        let scenario = try await makeScenario(
+            opening: { parts, _ in PartsOpening(takes: parts, seen: [], cutsLongPauses: true) },
+            prepare: { editor, _, _ in editor.cleanUpHold = hold }
+        )
+        defer { scenario.cleanUp() }
+        let viewModel = scenario.viewModel
+        await Wait.until { scenario.toast.message == "Cutting long pauses…" }
+        viewModel.askIfReadyToPost()
+        #expect(viewModel.sheet == nil)
+        #expect(scenario.toast.message == "Long pauses are still being cut · Wait a moment")
+        #expect(viewModel.pendingWork?.waitMessage == "Long pauses are still being cut · Wait a moment")
+        release.finish()
+        await Wait.until { scenario.toast.message?.hasSuffix("long pauses cut") == true }
+        #expect(viewModel.pendingWork == nil)
+        viewModel.askIfReadyToPost()
+        #expect(viewModel.sheet == .done)
+    }
+
     @Test func aRoomTooNoisyIsSaidAndNothingIsCut() async throws {
         let scenario = try await makeScenario(
             opening: { parts, _ in PartsOpening(takes: parts, seen: [], cutsLongPauses: true) },

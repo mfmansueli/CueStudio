@@ -2352,6 +2352,10 @@
         "pt": "Rascunho salvo · As legendas não foram concluídas",
         "pt-PT": "Rascunho guardado · As legendas não foram concluídas"
       },
+      "Draft saved · Long pauses weren't cut": {
+        "pt": "Rascunho salvo · As pausas longas não foram cortadas",
+        "pt-PT": "Rascunho guardado · As pausas longas não foram cortadas"
+      },
       "Draft saved · The Blur area wasn't tracked to the end": {
         "pt": "Rascunho salvo · A área desfocada não foi seguida até o fim",
         "pt-PT": "Rascunho guardado · A área desfocada não foi seguida até ao fim"
@@ -3871,6 +3875,10 @@
       "Long distance": {
         "pt": "Relacionamento à distância",
         "pt-PT": "Relação à distância"
+      },
+      "Long pauses are still being cut · Wait a moment": {
+        "pt": "As pausas longas ainda estão sendo cortadas · Aguarde um momento",
+        "pt-PT": "As pausas longas ainda estão a ser cortadas · Aguarde um momento"
       },
       "Look copied · pick a clip and Paste look": {
         "pt": "Visual copiado · escolha um clipe e toque em Colar visual",

@@ -101,6 +101,22 @@ struct TakePartsTests {
 
     // MARK: - Retakes, deletes, starting over
 
+    /// Redo this part, stopped earlier than the first try: the redo is the part (the first try one of its tries), and the words it didn't reach
+    /// are what comes next. Deleting the redo gives the part back to the first try. On 18/12/2026 on the iPhone 15 Pro the longer first try
+    /// played and the camera went on after it, while the card said "Part 2 redone".
+    @Test func aRedoThatStopsEarlierStandsAndAsksForTheRest() throws {
+        let first = take(1, until: "Segunda parte")
+        let tried = take(2, from: "Segunda parte", until: "Terceira parte")
+        var redo = take(3, from: "Segunda parte", until: "O fundo verde")
+        redo.part?.redoes = tried.id
+        let takes = [first, tried, redo]
+        let parts = try video(takes)
+        #expect(numbers(parts) == [1, 3])
+        #expect(parts.parts.last?.tries.map(\.number) == [2])
+        #expect(next(takes) == "o fundo verde")
+        #expect(numbers(try video([first, tried])) == [1, 2], "without the redo, the first try is the part again")
+    }
+
     @Test func aRetakeOfAnEarlierPartGoesOnAfterTheLast() {
         #expect(next(Array(parts.prefix(3)) + [take(4, until: "Segunda parte")]) == "ultima parte a")
         #expect(TakeParts.start(of: parts[0], in: script) == nil, "the top")

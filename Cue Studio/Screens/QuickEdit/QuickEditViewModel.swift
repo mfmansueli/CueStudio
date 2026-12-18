@@ -695,24 +695,6 @@ final class QuickEditViewModel: EditorHost, EditorPart {
         sheet = .done
     }
 
-    /// Work started here that changes the edit when it ends, the first that runs (`EditorPendingWork`).
-    var pendingWork: EditorPendingWork? {
-        if captions.captionState.isWorking { return .captions }
-        if captions.translationState.isWorking { return .translation }
-        if overlays.isTracking { return .tracking }
-        if blur.isFollowing { return .blurArea }
-        if jobs.isRunning(where: Self.makesAClip) { return .clip }
-        if jobs.isRunning(.auto) { return .auto }
-        return nil
-    }
-
-    private nonisolated static func makesAClip(_ kind: EditorJobs.Kind) -> Bool {
-        switch kind {
-        case .reverse, .importing, .tool: true
-        default: false
-        }
-    }
-
     /// Leaves the editor the way the creator answered: the edit is saved on the take (share, download,
     /// ready later), kept as a draft the video stays in edit with (not yet), or kept as a draft
     /// without asking (back).
