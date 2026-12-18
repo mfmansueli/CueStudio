@@ -136,7 +136,10 @@ final class PrompterSpeechRig {
         var moments: [Moment] = []
         var acted = moment == nil
         let traces = ProcessInfo.processInfo.environment["CUE_SPEECH_TRACE"] != nil
-        if traces { Self.trace(String(format: "CUE WATCH %.2f s of audio, words end at %@", fixture.duration, fixture.wordEnds.map { String(format: "%.2f", $0) }.joined(separator: " "))) }
+        if traces {
+            let ends = fixture.wordEnds.map { String(format: "%.2f", $0) }.joined(separator: " ")
+            Self.trace(String(format: "CUE WATCH %.2f s of audio, words end at %@", fixture.duration, ends))
+        }
         var lastHeard = -1
         while !playback.isFinished || Self.uptime < start + fixture.duration + 0.3 {
             if !acted, let moment, Self.uptime >= start + moment {

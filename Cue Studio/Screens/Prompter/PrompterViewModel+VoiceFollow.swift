@@ -162,6 +162,11 @@ extension PrompterViewModel {
     /// count over.
     private func restartSpeech(after generation: Int) async {
         speechRestarts += 1
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["CUE_SPEECH_TRACE"] != nil {
+            FileHandle.standardError.write(Data("CUE SPEECH restart \(speechRestarts)\n".utf8))
+        }
+        #endif
         let quick = speechRestarts <= Self.maximumSpeechRestarts
         if speechRestarts == Self.maximumSpeechRestarts + 1 {
             toast.show(String(localized: "Voice Following paused · Scrolling while you talk"), kind: .problem)

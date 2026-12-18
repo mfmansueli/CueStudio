@@ -127,10 +127,14 @@ final class SpeechRecognitionManager: SpeechTranscribing {
             let transcripts = listen(to: module)
             let feed = AudioFeed(analyzerFormat: format, input: input)
             self.feed = feed
+            #if DEBUG
+            Self.traceLine("CUE SPEECH listening \(route.engine) \(route.locale.identifier)")
+            #endif
             return .listening(SpeechTranscription(audio: { feed.append($0) }, transcripts: transcripts), route)
         } catch {
             #if DEBUG
             Logger(subsystem: "studio.cue", category: "VoiceFollowing").error("Recognition couldn't start: \(error, privacy: .public)")
+            Self.traceLine("CUE SPEECH couldn't start: \(error)")
             #endif
             opening?.input?.finish()
             if let opening { await opening.analyzer.cancelAndFinishNow() }
@@ -145,6 +149,9 @@ final class SpeechRecognitionManager: SpeechTranscribing {
     }
 
     func stop() {
+        #if DEBUG
+        if analyzer != nil { Self.traceLine("CUE SPEECH stop") }
+        #endif
         generation += 1
         input?.finish()
         input = nil
@@ -253,8 +260,12 @@ final class SpeechRecognitionManager: SpeechTranscribing {
                 // Cancelled or failed: the stream ends, and Voice follow falls back to the level.
                 #if DEBUG
                 Logger(subsystem: "studio.cue", category: "VoiceFollowing").error("Recognition ended: \(error, privacy: .public)")
+                Self.traceLine("CUE SPEECH ended: \(error)")
                 #endif
             }
+            #if DEBUG
+            Self.traceLine("CUE SPEECH results finished")
+            #endif
             output.finish()
         }
         return transcripts
@@ -263,6 +274,11 @@ final class SpeechRecognitionManager: SpeechTranscribing {
     #if DEBUG
     /// Device tests (`CUE_SPEECH_TRACE`): each result, when its pieces were said and what the cut left out.
     private nonisolated static let traces = ProcessInfo.processInfo.environment["CUE_SPEECH_TRACE"] != nil
+
+    private nonisolated static func traceLine(_ line: String) {
+        guard traces else { return }
+        FileHandle.standardError.write(Data((line + "\n").utf8))
+    }
 
     private nonisolated static func trace(
         _ pieces: [HeardTranscript.Piece], isFinal: Bool, epoch: Int, cutoff: Double, dropped: Int, heard: String
