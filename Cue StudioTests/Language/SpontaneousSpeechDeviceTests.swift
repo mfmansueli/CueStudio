@@ -14,6 +14,7 @@ import Testing
 /// The readings in `Fixtures/Speech` are cleaner than any of them. The recordings are never part of the repository: whoever runs it
 /// puts them in the app's `Documents/SpokenEval` with an `index.json` (`file`, `language`, `text`, `accent`) and takes them away after.
 /// Reports a line per recording and language and the totals; opt-in (`TEST_RUNNER_CUE_SPONTANEOUS=1`, `_LANGUAGES=tr,en`).
+/// `TEST_RUNNER_CUE_SPONTANEOUS_CLEANUP=1` only takes the recordings away (`devicectl` can't delete a file in the app's container).
 @Suite(
     "Spontaneous speech on this device",
     .serialized,
@@ -43,7 +44,7 @@ struct SpontaneousSpeechDeviceTests {
         return [("in its language", [own]), ("in English, its language listed", ["en-US", own]), ("in English only", ["en-US"])]
     }
 
-    @Test(.timeLimit(.minutes(20)))
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["CUE_SPONTANEOUS_CLEANUP"] == nil), .timeLimit(.minutes(20)))
     func theLanguageSpokenIsFound() async throws {
         KeepScreenAwake.enable()
         var totals: [String: (right: Int, asked: Int, kept: Int, wrong: Int)] = [:]
@@ -77,7 +78,7 @@ struct SpontaneousSpeechDeviceTests {
     }
 
     /// The whole captions, in the language spoken: how many of the words said come out wrong (`CaptionErrorRate`).
-    @Test(.timeLimit(.minutes(20)))
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["CUE_SPONTANEOUS_CLEANUP"] == nil), .timeLimit(.minutes(20)))
     func theWordsSaidComeBack() async throws {
         KeepScreenAwake.enable()
         for recording in try Self.recordings() where !recording.text.isEmpty {
@@ -100,5 +101,12 @@ struct SpontaneousSpeechDeviceTests {
                 print("WORDS \(recording.file): FAILED \((error as NSError).domain) \((error as NSError).code)")
             }
         }
+    }
+
+    /// The recordings leave the iPhone after the last run: their terms allow them only for it.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["CUE_SPONTANEOUS_CLEANUP"] != nil))
+    func theRecordingsAreTakenAway() throws {
+        if FileManager.default.fileExists(atPath: Self.folder.path()) { try FileManager.default.removeItem(at: Self.folder) }
+        #expect(!FileManager.default.fileExists(atPath: Self.folder.path()))
     }
 }

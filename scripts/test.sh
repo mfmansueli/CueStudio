@@ -16,7 +16,7 @@
 #                                    LengthVariantsDeviceTests, ScriptToolsDeviceTests, IdeaRelevanceDeviceTests, IdeaSuggestionsDeviceTests, IdeaLanguageDeviceTests,
 #                                    CreatorDayDeviceTests,
 #                                    InspirationDeviceTests, QuickEditPreviewLatencyTests, EditorExportDeviceTests, RetakeAudioDeviceTests, CameraLifecycleDeviceTests, SkinSmoothingDeviceTests,
-#                                    BackgroundDeviceTests, ContinuedTaskDeviceTests, MotionAnalysisDeviceTests, EditorMotionDeviceTests,
+#                                    BackgroundDeviceTests, ContinuedTaskDeviceTests, RecorderAbuseDeviceTests, MotionAnalysisDeviceTests, EditorMotionDeviceTests,
 #                                    SplitScreenDeviceTests, BlurAreaDeviceTests, BlurTrackingDeviceTests, CustomFontStoreTests,
 #                                    MediaLibraryStoreTests, TextEffectDeviceTests, UltraDeviceTests, UltraCostDeviceTests, IdeaLibraryDeviceTests,
 #                                    ScriptToolsQualityDeviceTests)
@@ -153,6 +153,8 @@ case "$mode" in
             CameraMountDeviceTests*) export TEST_RUNNER_CUE_CAMERA_MOUNT=1 ;;
             # The camera closed while it starts, and a take running when its session fails.
             CameraLifecycleDeviceTests*) export TEST_RUNNER_CUE_CAMERA_LIFECYCLE=1 ;;
+            # 30 takes back to back, Stop the instant Record lands and twice at once, a three-minute take (each clip deleted at once).
+            RecorderAbuseDeviceTests*) export TEST_RUNNER_CUE_RECORDER_ABUSE=1 ;;
             # A take, its review playing it, then Retake: the second take's sound and the microphone's live levels (Documents/RetakeAudio.txt).
             RetakeAudioDeviceTests*) export TEST_RUNNER_CUE_RETAKE_AUDIO=1 ;;
             # Real exports that only an iPhone can run (an HLG take: the Simulator's VideoToolbox can't convert it), with no flag.

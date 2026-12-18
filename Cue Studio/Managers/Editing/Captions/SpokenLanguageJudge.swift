@@ -109,6 +109,15 @@ nonisolated enum SpokenLanguageJudge {
         }
     }
 
+    /// The original recognizer wrote what it heard in another language than its own: someone speaking a language the iPhone doesn't
+    /// list. English's wrote Spanish or Italian for 7 of 36 takes on an iPhone in English only, at 0.50 to 0.66, over `foreign`, and
+    /// they were captioned in English nonsense; a recognizer hearing its own language wrote another one in 1 of about 370 takes
+    /// (people talking freely and reading, Common Voice and FLEURS, 16 and 17/12/2026). Only for asking: never a reason for another
+    /// language to win (`isEnglish`).
+    static func wroteAnother(_ score: SpokenLanguageScore, than language: CueLanguage) -> Bool {
+        score.engine == .transcriber && score.words >= minimumWords && !score.isWrittenIn(language)
+    }
+
     /// The recognizer heard people talking and made nonsense of it: what was said is in another language. Well under what its own
     /// speakers scored at worst, so a noisy take in the right language is never called foreign.
     static func isForeign(_ score: SpokenLanguageScore, in language: CueLanguage) -> Bool {

@@ -77,6 +77,8 @@ struct AppServices {
     let voyage: FirstVoyageService
     /// What Cue suggests on its own, one at a time (`GuidanceGate`).
     let guidance: GuidanceGate
+    /// The Scripts dock's wave through its first row and its resting caret (`DockWaveService`).
+    let dockWave: DockWaveService
     /// Cue's drafts, and what the creator made of them once recorded.
     let draftLearning: DraftLearningService
     let shareQueue: ShareQueueService
@@ -143,7 +145,7 @@ struct AppServices {
             library: library, takes: takes, milestones: milestones, shareQueue: shareQueue, defaults: options.defaults,
             isEnabled: !options.isInMemory || options.showsVoyage
         )
-        guidance = GuidanceGate()
+        (guidance, dockWave) = (GuidanceGate(), DockWaveService(defaults: options.defaults, moves: options.movesDockInvitations))
         defaults = options.defaults
         let iconSwitcher: any AppIconSwitching = options.isInMemory ? InMemoryAppIcon() : SystemAppIcon()
         appIcon = AppIconService(switcher: iconSwitcher)
@@ -576,6 +578,7 @@ extension View {
             .environment(services.milestones)
             .environment(services.voyage)
             .environment(services.guidance)
+            .environment(services.dockWave)
             .environment(services.draftLearning)
             .environment(services.shareQueue)
             .environment(services.appIcon)

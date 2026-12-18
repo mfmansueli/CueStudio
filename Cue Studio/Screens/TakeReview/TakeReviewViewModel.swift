@@ -349,8 +349,8 @@ final class TakeReviewViewModel {
     }
 
     /// Deletes this take and returns the one to show next (the newest sibling left), or nil to
-    /// leave the review.
-    func delete() -> Take? {
+    /// leave the review. The toast's Undo puts the take back and hands it to `onUndo`, so the review can show it again.
+    func delete(onUndo: @escaping @MainActor (Take) -> Void = { _ in }) -> Take? {
         guard let take else { return nil }
         let rest = siblings.filter { $0.id != take.id }
         guard let removed = takes.remove(take.id) else { return nil }
@@ -360,6 +360,7 @@ final class TakeReviewViewModel {
         library.awaitPurge(removed)
         toast.show(String(localized: "\(take.label) deleted"), action: ToastAction(title: String(localized: "Undo")) {
             library.restore(removed)
+            onUndo(removed.take)
         })
         toast.onLeave(of: toast.pill) { library.purgeAwaiting(removed.take.id) }
         return rest.last

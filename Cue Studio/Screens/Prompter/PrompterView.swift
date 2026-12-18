@@ -74,6 +74,13 @@ struct PrompterView: View {
                             leaveReview()
                         }
                     },
+                    // Undo while still in the review: back to the take it put back. Out of the review (its last take was deleted, or
+                    // the recorder records again), the take is back in Takes and nothing opens over the camera.
+                    onRestored: { restored in
+                        guard viewModel.reviewingTake != nil else { return }
+                        arrivedFromNeighbor = false
+                        viewModel.reviewingTake = restored
+                    },
                     onOpenScript: { id in
                         presentation.closePrompter()
                         presentation.openScript(id)

@@ -18,6 +18,8 @@ struct TakeReviewView: View {
     let onSelect: (Take) -> Void
     /// After deleting: the take to show next, or nil to leave the review.
     let onDeleted: (Take?) -> Void
+    /// The deleted take put back by the toast's Undo: the review shows it again (it stayed on the take shown after the delete).
+    let onRestored: @MainActor (Take) -> Void
     /// "From script ›": leaves the review for the script this take was read from.
     let onOpenScript: (UUID) -> Void
     /// Share or Edit asked for by the Takes tab as it opened this review; `onLaunchActionDone` tells
@@ -83,7 +85,7 @@ struct TakeReviewView: View {
     init(
         takeID: UUID, services: AppServices,
         onRetake: @escaping () -> Void, onBack: @escaping () -> Void,
-        onSelect: @escaping (Take) -> Void, onDeleted: @escaping (Take?) -> Void,
+        onSelect: @escaping (Take) -> Void, onDeleted: @escaping (Take?) -> Void, onRestored: @escaping @MainActor (Take) -> Void = { _ in },
         onOpenScript: @escaping (UUID) -> Void = { _ in },
         launchAction: ReviewLaunchAction? = nil, onLaunchActionDone: @escaping () -> Void = {}, arrivedFromNeighbor: Bool = false,
         onBusyChange: @escaping (Bool) -> Void = { _ in }, onEditorRecorderGone: @escaping () -> Void = {}
@@ -122,6 +124,7 @@ struct TakeReviewView: View {
         self.onBack = onBack
         self.onSelect = onSelect
         self.onDeleted = onDeleted
+        self.onRestored = onRestored
         self.onOpenScript = onOpenScript
         self.launchAction = launchAction
         self.onLaunchActionDone = onLaunchActionDone
@@ -427,7 +430,7 @@ struct TakeReviewView: View {
             // Gone at once, with 4 s of Undo in the toast (04 · F4): no question first.
             onDelete: {
                 playback.pause()
-                onDeleted(viewModel.delete())
+                onDeleted(viewModel.delete(onUndo: onRestored))
             },
             onPrevious: viewModel.neighbor(-1) == nil ? nil : { leave(.neighbor(-1)) },
             onNext: viewModel.neighbor(1) == nil ? nil : { leave(.neighbor(1)) },

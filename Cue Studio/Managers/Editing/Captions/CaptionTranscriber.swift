@@ -28,7 +28,7 @@ nonisolated enum CaptionTranscriber {
     ) async throws -> TakeTranscript {
         progress?(.preparing)
         let route: SpeechRoute
-        switch await resolver.resolve(language, scriptText: script) {
+        switch await resolver.resolve(language, scriptText: SpeechLocaleResolver.writing(of: script, for: language)) {
         case .success(let resolved): route = resolved
         case .failure(let reason): throw reason
         }

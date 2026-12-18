@@ -111,6 +111,21 @@ struct SpeechLocaleResolverTests {
         #expect(detected.engine == .dictation)
     }
 
+    /// Nothing written yet (a take without a script, an idea dictated into an empty card): heard in Devanagari, Hindi's own letters,
+    /// where `SpeechTranscriber` wrote all 15 Hindi takes of a device run in Latin ones.
+    @Test func hindiWithNothingWrittenIsHeardInDevanagari() async throws {
+        let resolver = SpeechLocaleResolver(catalog: FakeSpeechLocaleCatalog(transcriber: ["hi-IN"], dictation: ["hi-IN"]))
+        let empty = try await resolver.resolve(.language(.hindi), scriptText: SpeechLocaleResolver.writing(of: " ", for: .language(.hindi))).get()
+        #expect(empty.engine == .dictation)
+        // What is written keeps its letters, and Auto-detect and the other languages are heard as before.
+        #expect(SpeechLocaleResolver.writing(of: "Ye teen aadatein hain", for: .language(.hindi)) == "Ye teen aadatein hain")
+        #expect(SpeechLocaleResolver.writing(of: "", for: .detect(text: "", systemLanguages: ["hi-IN"])).isEmpty)
+        for language in CueLanguage.allCases where language != .hindi {
+            let letters = SpeechLocaleResolver.writing(of: "", for: .language(language))
+            #expect(SpeechLocaleResolver.engines(for: language, scriptText: letters) == [.transcriber, .dictation])
+        }
+    }
+
     @Test func otherLanguagesTryTheOriginalRecognizerFirst() {
         for language in CueLanguage.allCases where language != .hindi {
             #expect(SpeechLocaleResolver.engines(for: language, scriptText: "x") == [.transcriber, .dictation])

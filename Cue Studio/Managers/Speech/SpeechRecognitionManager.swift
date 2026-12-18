@@ -50,7 +50,7 @@ final class SpeechRecognitionManager: SpeechTranscribing {
         let current = generation
         preparation(.preparing)
         let route: SpeechRoute
-        switch await resolver.resolve(language, scriptText: script) {
+        switch await resolver.resolve(language, scriptText: SpeechLocaleResolver.writing(of: script, for: language)) {
         case .success(let resolved): route = resolved
         case .failure(let reason): return current == generation ? .unavailable(reason) : .cancelled
         }
