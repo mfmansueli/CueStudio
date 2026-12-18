@@ -126,10 +126,18 @@ final class PrompterSpeechRig {
     }
 
     /// Plays `fixture` and samples the prompter until a moment after it ends; `at` runs once, that many seconds into it.
+    /// A trace line on standard error (not buffered, so it survives the test process ending).
+    static func trace(_ line: String) {
+        FileHandle.standardError.write(Data((line + "\n").utf8))
+    }
+
     func watch(_ fixture: SpeechFixture, at moment: TimeInterval? = nil, _ action: (() async throws -> Void)? = nil) async throws -> [Moment] {
         let (start, playback) = play(fixture)
         var moments: [Moment] = []
         var acted = moment == nil
+        let traces = ProcessInfo.processInfo.environment["CUE_SPEECH_TRACE"] != nil
+        if traces { Self.trace(String(format: "CUE WATCH %.2f s of audio, words end at %@", fixture.duration, fixture.wordEnds.map { String(format: "%.2f", $0) }.joined(separator: " "))) }
+        var lastHeard = -1
         while !playback.isFinished || Self.uptime < start + fixture.duration + 0.3 {
             if !acted, let moment, Self.uptime >= start + moment {
                 acted = true
@@ -140,6 +148,10 @@ final class PrompterSpeechRig {
                 playing: viewModel.isPlaying, hint: viewModel.showsPausedHint,
                 countdown: viewModel.scriptEndSecondsLeft, recording: viewModel.isRecording
             ))
+            if traces, viewModel.speechTracker.position != lastHeard {
+                lastHeard = viewModel.speechTracker.position
+                Self.trace(String(format: "CUE TRACKER %.2f s word %d", Self.uptime - start, lastHeard))
+            }
             try await Task.sleep(for: .milliseconds(10))
         }
         return moments

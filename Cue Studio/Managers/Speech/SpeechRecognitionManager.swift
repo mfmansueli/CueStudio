@@ -232,9 +232,10 @@ final class SpeechRecognitionManager: SpeechTranscribing {
             func heard(_ text: AttributedString, isFinal: Bool) {
                 let (epoch, cutoff) = transcriptEpoch.current
                 let pieces = Self.pieces(of: text)
-                output.yield(transcript.heard(pieces, isFinal: isFinal, epoch: epoch, cutoff: cutoff))
+                let now = transcript.heard(pieces, isFinal: isFinal, epoch: epoch, cutoff: cutoff)
+                output.yield(now)
                 #if DEBUG
-                Self.trace(pieces, isFinal: isFinal, epoch: epoch, cutoff: cutoff, dropped: transcript.lastDropped)
+                Self.trace(pieces, isFinal: isFinal, epoch: epoch, cutoff: cutoff, dropped: transcript.lastDropped, heard: now)
                 #endif
             }
             do {
@@ -263,12 +264,21 @@ final class SpeechRecognitionManager: SpeechTranscribing {
     /// Device tests (`CUE_SPEECH_TRACE`): each result, when its pieces were said and what the cut left out.
     private nonisolated static let traces = ProcessInfo.processInfo.environment["CUE_SPEECH_TRACE"] != nil
 
-    private nonisolated static func trace(_ pieces: [HeardTranscript.Piece], isFinal: Bool, epoch: Int, cutoff: Double, dropped: Int) {
+    private nonisolated static func trace(
+        _ pieces: [HeardTranscript.Piece], isFinal: Bool, epoch: Int, cutoff: Double, dropped: Int, heard: String
+    ) {
         guard traces else { return }
         let first = pieces.first?.start.map { String(format: "%.2f", $0) } ?? "-"
         let last = pieces.last?.end.map { String(format: "%.2f", $0) } ?? "-"
         let timed = pieces.filter { $0.start != nil }.count
-        print("CUE HEARD epoch \(epoch) cutoff \(String(format: "%.2f", cutoff)) \(isFinal ? "final" : "volatile") pieces \(pieces.count) timed \(timed) \(first)…\(last) dropped \(dropped)")
+        let said = pieces.map { piece in
+            let times = piece.start.map { String(format: "%.2f", $0) } ?? "-"
+            return "[\(times)]\(piece.text)"
+        }.joined()
+        let line = "CUE HEARD epoch \(epoch) cutoff \(String(format: "%.2f", cutoff)) \(isFinal ? "final" : "volatile") pieces \(pieces.count)"
+            + " timed \(timed) \(first)…\(last) dropped \(dropped) · \(said) · now …\(heard.suffix(60))\n"
+        // Standard error isn't buffered: a print to standard output can be lost when the test process ends.
+        FileHandle.standardError.write(Data(line.utf8))
     }
     #endif
 
