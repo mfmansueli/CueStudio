@@ -4533,7 +4533,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ er sin egen video"
+            "value" : "%@ bliver en video for sig"
           }
         },
         "de" : {
@@ -13415,37 +13415,37 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld للتسجيل"
+                  "value" : "بقي %lld"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld للتسجيل"
+                  "value" : "بقي %lld"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld للتسجيل"
+                  "value" : "بقي %lld"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld للتسجيل"
+                  "value" : "بقي %lld"
                 }
               },
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld للتسجيل"
+                  "value" : "بقي %lld"
                 }
               },
               "zero" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld للتسجيل"
+                  "value" : "بقي %lld"
                 }
               }
             }
@@ -13550,16 +13550,22 @@
         "fr" : {
           "variations" : {
             "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld à filmer"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld à enregistrer"
+                  "value" : "%lld à filmer"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld à enregistrer"
+                  "value" : "%lld à filmer"
                 }
               }
             }
@@ -13568,16 +13574,22 @@
         "fr-CA" : {
           "variations" : {
             "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld à filmer"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld à enregistrer"
+                  "value" : "%lld à filmer"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld à enregistrer"
+                  "value" : "%lld à filmer"
                 }
               }
             }
@@ -13604,7 +13616,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未撮影 %lld"
+            "value" : "残り%lldパート"
           }
         },
         "ko" : {
@@ -13649,13 +13661,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "falta gravar %lld"
+                  "value" : "%lld por gravar"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "faltam gravar %lld"
+                  "value" : "%lld por gravar"
                 }
               }
             }
@@ -13670,13 +13682,13 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เหลืออัด %lld"
+            "value" : "รออัด %lld ส่วน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld kayıt kaldı"
+            "value" : "%lld bölüm eksik"
           }
         },
         "vi" : {
@@ -25364,7 +25376,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AirDrop, Beskeder, Filer …"
+            "value" : "AirDrop, Beskeder, Filer…"
           }
         },
         "de" : {
@@ -25400,7 +25412,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AirDrop, Messages, फ़ाइलें…"
+            "value" : "AirDrop, संदेश, फ़ाइलें…"
           }
         },
         "id" : {
@@ -25695,13 +25707,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Alle %lld Teil ist drin."
+                  "value" : "%lld Teil ist im Kasten."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Alle %lld Teile sind drin."
+                  "value" : "Alle %lld Teile sind im Kasten."
                 }
               }
             }
@@ -33915,7 +33927,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "عودة إلى الفيديو"
+            "value" : "عُد إلى فيديوك"
           }
         },
         "da" : {
@@ -33933,13 +33945,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De vuelta a tu vídeo"
+            "value" : "Vuelve a tu vídeo"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De vuelta a tu video"
+            "value" : "Vuelve a tu video"
           }
         },
         "fr" : {
@@ -33957,7 +33969,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "वीडियो पर वापस चलें"
+            "value" : "अपने वीडियो पर लौटें"
           }
         },
         "id" : {
@@ -44131,7 +44143,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आखिरी टेक के बाद बदला"
+            "value" : "आखिरी टेक के बाद बदला गया"
           }
         },
         "id" : {
@@ -44143,7 +44155,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modificato dopo l'ultima ripresa"
+            "value" : "Modificato dopo l’ultima ripresa"
           }
         },
         "ja" : {
@@ -44191,7 +44203,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เปลี่ยนไปตั้งแต่เทคล่าสุด"
+            "value" : "แก้ไขหลังเทคล่าสุด"
           }
         },
         "tr" : {
@@ -44209,7 +44221,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自上一个镜头后已修改"
+            "value" : "录完最近一个镜头后已修改"
           }
         },
         "zh-Hant" : {
@@ -69802,7 +69814,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Redigera ihop dem till en video eller spela in ett försök till."
+            "value" : "Klipp ihop dem till en video eller spela in ett nytt försök."
           }
         },
         "th" : {
@@ -84669,7 +84681,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fra hvor denne optagelse startede"
+            "value" : "Fra starten af denne optagelse"
           }
         },
         "de" : {
@@ -84783,7 +84795,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从这条镜头的起点开始"
+            "value" : "从这个镜头的开头开始"
           }
         },
         "zh-Hant" : {
@@ -97460,7 +97472,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I din video"
+            "value" : "Med i din video"
           }
         },
         "de" : {
@@ -97526,7 +97538,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I videoen din"
+            "value" : "Med i videoen din"
           }
         },
         "nl" : {
@@ -97544,13 +97556,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No teu vídeo"
+            "value" : "No seu vídeo"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I din video"
+            "value" : "Med i din video"
           }
         },
         "th" : {
@@ -102859,13 +102871,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continuer l’enregistrement"
+            "value" : "Continuer à filmer"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continuer l’enregistrement"
+            "value" : "Continuer à filmer"
           }
         },
         "hi" : {
@@ -103806,7 +103818,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In Takes gesichert"
+            "value" : "Bleibt in Takes"
           }
         },
         "es" : {
@@ -113835,7 +113847,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Markeret som bedst"
+            "value" : "Markeret som den bedste"
           }
         },
         "de" : {
@@ -113871,7 +113883,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "बेस्ट चुना गया"
+            "value" : "बेस्ट टेक चुना गया"
           }
         },
         "id" : {
@@ -113901,7 +113913,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Markert som best"
+            "value" : "Markert som beste"
           }
         },
         "nl" : {
@@ -113925,13 +113937,13 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Markerad som bäst"
+            "value" : "Markerad som bästa"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ทำเครื่องหมายเป็นเทคที่ดีที่สุดแล้ว"
+            "value" : "ตั้งเป็นเทคที่ดีที่สุดแล้ว"
           }
         },
         "tr" : {
@@ -122736,13 +122748,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vídeo nuevo"
+            "value" : "Nuevo vídeo"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Video nuevo"
+            "value" : "Nuevo video"
           }
         },
         "fr" : {
@@ -123689,7 +123701,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weiter: Teil %lld, genau da, wo der Text steht."
+            "value" : "Weiter mit Teil %lld, genau da, wo der Text steht."
           }
         },
         "es" : {
@@ -126995,7 +127007,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ikke i din video"
+            "value" : "Ikke med i din video"
           }
         },
         "de" : {
@@ -127061,7 +127073,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ikke i videoen din"
+            "value" : "Ikke med i videoen din"
           }
         },
         "nl" : {
@@ -127079,13 +127091,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fora do teu vídeo"
+            "value" : "Fora do seu vídeo"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inte i din video"
+            "value" : "Inte med i din video"
           }
         },
         "th" : {
@@ -127097,7 +127109,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videonda değil"
+            "value" : "Videonda yok"
           }
         },
         "vi" : {
@@ -133524,7 +133536,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teil %lld ist drin."
+            "value" : "Teil %lld ist im Kasten."
           }
         },
         "es" : {
@@ -140315,19 +140327,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On reprend la partie qui reste à enregistrer"
+            "value" : "Reprise à la partie encore à filmer"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On reprend la partie qui reste à enregistrer"
+            "value" : "Reprise à la partie encore à filmer"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "जो हिस्सा अभी रिकॉर्ड होना बाकी है, वहाँ से"
+            "value" : "जो हिस्सा बाकी है, वहाँ से"
           }
         },
         "id" : {
@@ -140339,7 +140351,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riprendiamo dalla parte ancora da registrare"
+            "value" : "Dalla parte ancora da registrare"
           }
         },
         "ja" : {
@@ -140393,7 +140405,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksik kalan kısımdan devam"
+            "value" : "Çekilmemiş bölümden devam"
           }
         },
         "vi" : {
@@ -140452,13 +140464,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On reprend où vous en étiez"
+            "value" : "Reprise là où vous en étiez"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On reprend où vous en étiez"
+            "value" : "Reprise là où vous en étiez"
           }
         },
         "hi" : {
@@ -140476,7 +140488,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riprendiamo da dove avevi lasciato"
+            "value" : "Da dove avevi lasciato"
           }
         },
         "ja" : {
@@ -140997,7 +141009,7 @@
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "ولديك أيضًا %lld نص مجاني."
+                  "value" : "ولديك أيضًا %lld نصّان مجانيان."
                 }
               },
               "zero" : {
@@ -142312,7 +142324,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Del"
+            "value" : "Slå op"
           }
         },
         "de" : {
@@ -142372,7 +142384,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "올리기"
+            "value" : "게시하기"
           }
         },
         "nb" : {
@@ -145715,19 +145727,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Füg sie mit einem Tippen zusammen und teile dann."
+            "value" : "Mit einem Tippen zusammenfügen, dann teilen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Júntalas con un toque y luego compártelas."
+            "value" : "Júntalas con un toque y comparte el vídeo."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Júntalas con un toque y luego compártelas."
+            "value" : "Júntalas con un toque y comparte el video."
           }
         },
         "fr" : {
@@ -145805,7 +145817,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "รวมเข้าด้วยกันในแตะเดียว แล้วแชร์ได้เลย"
+            "value" : "แตะครั้งเดียวเพื่อรวม แล้วแชร์ได้เลย"
           }
         },
         "tr" : {
@@ -146067,7 +146079,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Junta primeiro as tuas partes"
+            "value" : "Junte primeiro as suas partes"
           }
         },
         "sv" : {
@@ -146085,7 +146097,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Önce parçalarını birleştir"
+            "value" : "Önce bölümlerini birleştir"
           }
         },
         "vi" : {
@@ -148433,13 +148445,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrer la suite"
+            "value" : "Filmer la suite"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrer la suite"
+            "value" : "Filmer la suite"
           }
         },
         "hi" : {
@@ -148570,13 +148582,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrez la suite de votre vidéo"
+            "value" : "Filmez la suite de votre vidéo"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrez la suite de votre vidéo"
+            "value" : "Filmez la suite de votre vidéo"
           }
         },
         "hi" : {
@@ -149934,7 +149946,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أعده كما تشاء. يحتفظ Cue باللقطات التي تدخل في الفيديو."
+            "value" : "أعد التسجيل كلما شئت. يحتفظ Cue باللقطات التي تدخل في فيديوك."
           }
         },
         "da" : {
@@ -149988,13 +150000,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rifalla quante volte vuoi. Cue tiene le riprese che entrano nel tuo video."
+            "value" : "Rifai tutte le volte che vuoi. Cue tiene le riprese che entrano nel tuo video."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "何度でも撮り直せます。動画に使うテイクは Cue が残します。"
+            "value" : "何度でも撮り直せます。動画に使うテイクはCueが残します。"
           }
         },
         "ko" : {
@@ -150012,7 +150024,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doe het zo vaak als je wilt. Cue bewaart de opnames die in je video komen."
+            "value" : "Doe het zo vaak opnieuw als je wilt. Cue bewaart de opnames die in je video komen."
           }
         },
         "pt" : {
@@ -150113,7 +150125,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इस वीडियो की शुरुआत फिर से करें"
+            "value" : "इस वीडियो की शुरुआत फिर से रिकॉर्ड करें"
           }
         },
         "id" : {
@@ -150185,7 +150197,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quay lại phần đầu của video này"
+            "value" : "Quay phần đầu video này lần nữa"
           }
         },
         "zh-Hans" : {
@@ -156898,7 +156910,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "สคริปต์เดิม วิดีโอแยกกัน"
+            "value" : "สคริปต์เดิม แยกเป็นวิดีโอใหม่"
           }
         },
         "tr" : {
@@ -175000,7 +175012,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "टेक डिलीट किया गया"
+            "value" : "टेक डिलीट हो गया"
           }
         },
         "id" : {
@@ -211158,37 +211170,37 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld من أجزائك محفوظة بأمان"
+                  "value" : "أجزاؤك الـ%lld محفوظة بأمان في اللقطات"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld من أجزائك محفوظة بأمان"
+                  "value" : "أجزاؤك الـ%lld محفوظة بأمان في اللقطات"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld من أجزائك محفوظ بأمان"
+                  "value" : "جزؤك (%lld) محفوظ بأمان في اللقطات"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld من أجزائك محفوظة بأمان"
+                  "value" : "أجزاؤك الـ%lld محفوظة بأمان في اللقطات"
                 }
               },
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld من أجزائك محفوظة بأمان"
+                  "value" : "جزآك (%lld) محفوظان بأمان في اللقطات"
                 }
               },
               "zero" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld من أجزائك محفوظة بأمان"
+                  "value" : "أجزاؤك (%lld) محفوظة بأمان في اللقطات"
                 }
               }
             }
@@ -211344,13 +211356,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "आपका %lld हिस्सा सुरक्षित है"
+                  "value" : "आपका %lld हिस्सा टेक में सुरक्षित है"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "आपके %lld हिस्से सुरक्षित हैं"
+                  "value" : "आपके %lld हिस्से टेक में सुरक्षित हैं"
                 }
               }
             }
@@ -211485,7 +211497,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld ส่วนของคุณปลอดภัยแล้ว"
+            "value" : "%lld ส่วนของคุณอยู่ในเทคอย่างปลอดภัย"
           }
         },
         "tr" : {
@@ -214272,7 +214284,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أجزاؤك محفوظة بأمان. أكمل من حيث توقفت."
+            "value" : "أجزاؤك محفوظة بأمان في اللقطات. أكمل من حيث توقفت."
           }
         },
         "da" : {
@@ -214314,7 +214326,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपके हिस्से सुरक्षित हैं। जहाँ रुके थे, वहीं से आगे बढ़ें।"
+            "value" : "आपके हिस्से टेक में सुरक्षित हैं। जहाँ रुके थे, वहीं से आगे बढ़ें।"
           }
         },
         "id" : {
@@ -659062,7 +659074,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Text pausiert · tippe auf ▶, um weiterzumachen"
+            "value" : "Text pausiert · weiter mit ▶"
           }
         },
         "es" : {
@@ -659158,7 +659170,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Metin duraklatıldı · devam etmek için ▶'e dokun"
+            "value" : "Metin duraklatıldı · devam etmek için ▶’e dokun"
           }
         },
         "vi" : {
