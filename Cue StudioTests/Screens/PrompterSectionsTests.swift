@@ -45,6 +45,18 @@ struct PrompterSectionsTests {
         #expect(sections.markers.allSatisfy { $0.firstParagraph < 2 })
     }
 
+    @Test func theReadingParagraphIsMeasuredFromTheTextsTop() {
+        let frames: [Range<Double>] = [0..<80, 100..<180, 200..<280]
+        #expect(PrompterSections.paragraph(atOffset: 0, paragraphFrames: frames, lineHeight: 40) == 0)
+        #expect(PrompterSections.paragraph(atOffset: 90, paragraphFrames: frames, lineHeight: 40) == 1)
+        // The first layout put paragraph 0 18 pt above zero: at the top the rail still reads paragraph 0, not the next one ahead.
+        let shifted = frames.map { ($0.lowerBound - 18)..<($0.upperBound - 18) }
+        #expect(PrompterSections.paragraph(atOffset: 0, paragraphFrames: shifted, lineHeight: 40) == 0)
+        #expect(PrompterSections.paragraph(atOffset: 75, paragraphFrames: shifted, lineHeight: 40) == 0)
+        #expect(PrompterSections.paragraph(atOffset: 90, paragraphFrames: shifted, lineHeight: 40) == 1)
+        #expect(PrompterSections.paragraph(atOffset: 0, paragraphFrames: [], lineHeight: 40) == 0)
+    }
+
     @Test func theStarsSitEvenlyAlongTheRail() {
         #expect(SectionRail.position(of: 0, of: 3) == 0)
         #expect(SectionRail.position(of: 1, of: 3) == 0.5)
