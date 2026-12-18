@@ -25,7 +25,7 @@
 #                                    takes, scripts and settings untouched (an iPad, or a device without Apple Intelligence, sees what the
 #                                    Simulator doesn't)
 #
-# After the mode: --no-build reuses the last build; --repeat N runs until a failure, at most N times (for flaky tests);
+# After the mode: --build-only builds (signed, for CUE_DEVICE in a device mode) without running, and --no-build reuses the last build; --repeat N runs until a failure, at most N times (for flaky tests);
 # --parallel N spreads the test classes over N simulator clones (ui and full use 2 unless given; --parallel 1 runs one at a time);
 # the clones are deleted when the run ends.
 # CUE_SWIFT_OPTIMIZATION=-O builds the Swift code optimized, as Release does (still the Debug configuration, so tests and launch
@@ -62,6 +62,8 @@ if [ -n "${CUE_SWIFT_OPTIMIZATION:-}" ]; then extra+=(SWIFT_OPTIMIZATION_LEVEL="
 while [ $# -gt 0 ]; do
     case "$1" in
         --no-build) action="test-without-building" ;;
+        # A device run in two steps: build signed for the device now (the phone stays free), then run with --no-build.
+        --build-only) action="build-for-testing" ;;
         --repeat)
             [ $# -ge 2 ] || usage
             extra+=(-test-iterations "$2" -run-tests-until-failure)
@@ -320,6 +322,10 @@ fi
 result="$RESULTS/$mode$tag-$(timestamp).xcresult"
 xcb "test-$mode$tag" "${plan[@]}" -destination "$destination" "${diagnostics[@]}" \
     -resultBundlePath "$result" ${parallel[@]+"${parallel[@]}"} ${extra[@]+"${extra[@]}"} "$action" || status=$?
+if [ "$action" = build-for-testing ]; then
+    [ "$status" = 0 ] && echo "▸ Built for testing, nothing ran. Run it with --no-build (CUE_DEVICE_OWN_LOCK=1 on a device: the Mac stays free)."
+    exit "$status"
+fi
 summarize "$result" || status=1
 relaunches "$LOGS/test-$mode$tag.log" || status=1
 exit "$status"
