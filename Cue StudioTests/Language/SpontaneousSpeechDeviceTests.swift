@@ -96,11 +96,20 @@ struct SpontaneousSpeechDeviceTests {
                 let errors = CaptionErrorRate.of(lines.map(\.text), against: recording.text, language: spoken)
                 // Lines whose times cross as heard: the edit shows them one at a time (`CaptionTimelineMapping`).
                 let crossed = zip(lines, lines.dropFirst()).filter { $1.start < $0.end - 0.001 }.map { String(format: "%.2f", $0.end - $1.start) }
-                print("WORDS \(recording.file): \(String(format: "%.2f", errors)) wrong · \(lines.count) lines, crossed \(crossed) · \(recording.accent)")
+                print("WORDS \(recording.file): \(String(format: "%.2f", errors)) wrong · \(lines.count) lines, crossed \(crossed) · latin \(Self.latinShare(of: lines.map(\.text))) · \(recording.accent)")
             } catch {
                 print("WORDS \(recording.file): FAILED \((error as NSError).domain) \((error as NSError).code)")
             }
         }
+    }
+
+    /// How much of the captions' letters are Latin, as a percentage (no words in the log): a language with its own writing
+    /// (Hindi, Arabic, Thai…) captioned in Latin letters shows here, where the error rate alone can't say why.
+    private static func latinShare(of texts: [String]) -> String {
+        let letters = texts.joined().unicodeScalars.filter { $0.properties.isAlphabetic }
+        guard !letters.isEmpty else { return "-" }
+        let latin = letters.filter { $0.value < 0x250 || (0x1E00...0x1EFF).contains($0.value) }.count
+        return "\(latin * 100 / letters.count)%"
     }
 
     /// The recordings leave the iPhone after the last run: their terms allow them only for it.
