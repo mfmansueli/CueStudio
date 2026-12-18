@@ -115,7 +115,10 @@ struct SpontaneousSpeechDeviceTests {
     /// The recordings leave the iPhone after the last run: their terms allow them only for it.
     @Test(.enabled(if: ProcessInfo.processInfo.environment["CUE_SPONTANEOUS_CLEANUP"] != nil))
     func theRecordingsAreTakenAway() throws {
-        if FileManager.default.fileExists(atPath: Self.folder.path()) { try FileManager.default.removeItem(at: Self.folder) }
-        #expect(!FileManager.default.fileExists(atPath: Self.folder.path()))
+        // By a path without the folder's trailing slash: a copy of a lone file to "SpokenEval" leaves a file of that name, which
+        // `fileExists` at "SpokenEval/" doesn't see (18/12/2026).
+        let path = URL.documentsDirectory.appending(path: "SpokenEval").path(percentEncoded: false)
+        if FileManager.default.fileExists(atPath: path) { try FileManager.default.removeItem(atPath: path) }
+        #expect(!FileManager.default.fileExists(atPath: path))
     }
 }
