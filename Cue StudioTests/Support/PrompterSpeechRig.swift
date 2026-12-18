@@ -199,7 +199,9 @@ final class PrompterSpeechRig {
 
     static func recognizer(for language: CueLanguage) async -> String {
         switch await SpeechLocaleResolver().resolve(.language(language)) {
-        case .success(let route): "\(route.engine) \(route.locale.identifier(.bcp47))"
+        case .success(let route):
+            "\(route.engine) \(route.locale.identifier(.bcp47))"
+                + (route.engine == .dictation && ScriptLanguageModel.isEnabled ? " +script model" : "")
         case .failure: "no recognizer"
         }
     }
