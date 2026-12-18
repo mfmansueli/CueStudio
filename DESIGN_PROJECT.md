@@ -853,9 +853,11 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
     com o mesmo clipe dos dois lados (sem transição, mesma aparência, zoom, velocidade 1 e enquadramento) e silêncio para os 6 quadros em volta do corte,
     esses 6 quadros são feitos pelo VideoToolbox (low latency) a partir dos quadros reais de cada lado, se o `MorphCutGate` aprovar (rosto nos dois lados,
     o fluxo óptico explica o rosto e a imagem, o rosto quase não se move nem gira). Os quadros feitos substituem quadros da pausa, então o vídeo não muda
-    de duração, e o som sob eles é o da própria pausa. No máximo 15 por vídeo (o resto, corte simples); só de gravações até 1080p: os quadros são feitos no
-    tamanho da gravação, e a exportação 4K de uma take de 1080p sai em 1080p (a exportação nunca amplia) e tem os mesmos morphs (15 Pro, 18/12:
-    0,13–0,17 s por morph, memória até ~300 MB, temperatura normal); uma gravação 4K fica com o corte simples (os processadores recusam 2160 × 3840); nunca entre takes ou partes (0 de 7 no laboratório); no Simulator não há morph (sem os processadores de quadro).
+    de duração, e o som sob eles é o da própria pausa. No máximo 15 por vídeo (o resto, corte simples). Os quadros são feitos no tamanho da gravação, então só
+    gravações até 1080p têm morph. Uma take de 1080p exportada em 4K tem o morph: a exportação nunca amplia, sai em 1080p, com os mesmos quadros da
+    exportação 1080p (15 Pro, 18/12, 30 s de vídeo: 10 cortes com 4 morphs, 6,2 s sem e 6,7 s com; 40 cortes com 15 morphs, 5,9 s sem e 8,5 s
+    com; 0,12–0,17 s por morph, memória até ~300 MB contra ~65 MB sem, temperatura normal). Uma gravação 4K de verdade fica com o corte simples,
+    sem aviso nem erro (os processadores recusam 2160 × 3840); fazer os quadros do meio em 1080p e ampliá-los fica para a 1.0.5 (decisão do dono, 18/12); nunca entre takes ou partes (0 de 7 no laboratório); no Simulator não há morph (sem os processadores de quadro).
   - **Som da sala entre gravações** (`RoomTonePlan`, `RoomToneTrack`): num corte entre duas takes ou partes, sem transição, o mergulho de 12 ms continua
     (evita o clique) e por baixo dele entra o som da sala feito da pausa mais próxima de cada lado (`RoomTone`), passando de uma sala para a outra, numa
     faixa de som própria. Sem pausa ouvida em nenhum lado, o mergulho fica como antes. Dentro de uma gravação não há mergulho, então não entra.
