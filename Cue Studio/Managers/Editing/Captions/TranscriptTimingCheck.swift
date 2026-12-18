@@ -38,11 +38,11 @@ nonisolated enum TranscriptTimingCheck {
     static let squeezedPace = 8.0
     static let squeezedTail: TimeInterval = 1
 
-    /// The stretch of the take that is speaking, from the level of each `interval`: from the first reading above `level(for:)`
-    /// that half of the next `sustain` are too, to the last such reading. Nil when nothing is.
-    static func spokenSpan(levels: [Float], interval: TimeInterval) -> TimeSpan? {
+    /// The stretch of the take that is speaking, from the level of each `interval`: from the first reading above `threshold`
+    /// (`level(for:)` unless given) that half of the next `sustain` are too, to the last such reading. Nil when nothing is.
+    static func spokenSpan(levels: [Float], interval: TimeInterval, threshold given: Float? = nil) -> TimeSpan? {
         guard !levels.isEmpty else { return nil }
-        let threshold = level(for: levels)
+        let threshold = given ?? level(for: levels)
         let run = max(1, Int((sustain / interval).rounded()))
         let needed = max(1, run / 2)
         let sustained = { (range: Range<Int>) in levels[range].count { $0 > threshold } >= needed }

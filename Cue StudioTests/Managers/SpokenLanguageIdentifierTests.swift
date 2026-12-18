@@ -175,14 +175,14 @@ struct SpokenLanguageIdentifierTests {
     }
 
     /// Spanish on an iPhone in English only (Common Voice, 17/12/2026): English's recognizer wrote Spanish at 0.63, over the line where
-    /// it would be nonsense. The creator is asked rather than given English captions; English that wrote English is kept as before.
+    /// it would be nonsense. The creator is asked rather than given English captions; English that wrote English as well as its own speakers is kept.
     @Test func aTakeTheFirstWroteInAnotherLanguageIsAskedAbout() async throws {
         let spanish = FakeSpokenLanguageListener([.english: SpokenLanguageScore(confidence: 0.63, words: 12, writtenIn: .spanish)])
         #expect(try await finding(spanish, among: [.english]) == .notUnderstood)
-        let english = FakeSpokenLanguageListener([.english: SpokenLanguageScore(confidence: 0.63, words: 12, writtenIn: .english)])
+        let english = FakeSpokenLanguageListener([.english: SpokenLanguageScore(confidence: 0.73, words: 12, writtenIn: .english)])
         #expect(try await finding(english, among: [.english]) == .unsure)
-        // Too few words to tell what they were written in: kept.
-        let short = FakeSpokenLanguageListener([.english: SpokenLanguageScore(confidence: 0.69, words: 2, writtenIn: .portugueseBrazil)])
+        // Too few words to tell what they were written in: kept when heard well.
+        let short = FakeSpokenLanguageListener([.english: SpokenLanguageScore(confidence: 0.9, words: 2, writtenIn: .portugueseBrazil)])
         #expect(try await finding(short, among: [.english]) == .unsure)
         // Never a reason for another language to win: Portuguese and English both wrote Spanish, and the creator is asked.
         let both = FakeSpokenLanguageListener([
@@ -190,6 +190,85 @@ struct SpokenLanguageIdentifierTests {
             .english: SpokenLanguageScore(confidence: 0.63, words: 12, writtenIn: .spanish),
         ])
         #expect(try await finding(both, among: [.portugueseBrazil, .english]) == .notUnderstood)
+    }
+
+    /// Japanese and Korean readings on an iPhone in English (Common Voice, 18/12/2026): English's recognizer wrote nothing, or two
+    /// words it was unsure of, while Korean's understood them. Asked about, never captioned in English; a couple of words heard well
+    /// are kept.
+    @Test func aTakeTheFirstHeardAlmostNothingOfIsAskedAbout() async throws {
+        let nothing = FakeSpokenLanguageListener([.english: SpokenLanguageScore(confidence: 0, words: 0)])
+        #expect(try await finding(nothing, among: [.english]) == .notUnderstood)
+        let unsure = FakeSpokenLanguageListener([.english: SpokenLanguageScore(confidence: 0.13, words: 2)])
+        #expect(try await finding(unsure, among: [.english]) == .notUnderstood)
+        let korean = FakeSpokenLanguageListener([
+            .english: SpokenLanguageScore(confidence: 0.38, words: 2, writtenIn: .english),
+            .korean: SpokenLanguageScore(confidence: 0.97, words: 2, writtenIn: .korean),
+        ])
+        #expect(try await finding(korean, among: [.english, .korean]) == .notUnderstood)
+        let hello = FakeSpokenLanguageListener([.english: SpokenLanguageScore(confidence: 0.9, words: 2, writtenIn: .english)])
+        #expect(try await finding(hello, among: [.english]) == .unsure)
+        // Dictation's languages by their own scale; Indonesian's, which rates no words, only when it wrote none.
+        #expect(SpokenLanguageJudge.heardAlmostNothing(dictated(0.1, .turkish, 2), in: .turkish))
+        #expect(!SpokenLanguageJudge.heardAlmostNothing(dictated(0.6, .turkish, 2), in: .turkish))
+        #expect(!SpokenLanguageJudge.heardAlmostNothing(dictated(0, .indonesian, 2), in: .indonesian))
+        #expect(SpokenLanguageJudge.heardAlmostNothing(dictated(0, .indonesian, 0), in: .indonesian))
+    }
+
+    /// English wrote English for people speaking another language on an iPhone in English only, under what English speakers get
+    /// (Arabic at 0.66, six words; Hindi at 0.69 in letters it can't read; a Hindi "hi" at 0.80), and Portuguese wrote Portuguese
+    /// for English at 0.69 (Common Voice on the iPhone 15 Pro, 18/12/2026): asked about, where they were captioned in English.
+    @Test func whatTheFirstUnderstoodLessThanItsOwnSpeakersIsAskedAbout() async throws {
+        let arabic = FakeSpokenLanguageListener([.english: SpokenLanguageScore(confidence: 0.66, words: 6, writtenIn: .english)])
+        #expect(try await finding(arabic, among: [.english]) == .notUnderstood)
+        let hindi = FakeSpokenLanguageListener([.english: SpokenLanguageScore(confidence: 0.69, words: 6)])
+        #expect(try await finding(hindi, among: [.english]) == .notUnderstood)
+        let hello = FakeSpokenLanguageListener([.english: SpokenLanguageScore(confidence: 0.8, words: 2, writtenIn: .english)])
+        #expect(try await finding(hello, among: [.english]) == .notUnderstood)
+        let english = FakeSpokenLanguageListener([.portugueseBrazil: SpokenLanguageScore(confidence: 0.69, words: 9, writtenIn: .portugueseBrazil)])
+        #expect(try await finding(english, among: [.portugueseBrazil]) == .notUnderstood)
+        // English speakers in a noisy room, or a clear "hi", keep English; other languages keep `foreign`.
+        let noisy = FakeSpokenLanguageListener([.english: SpokenLanguageScore(confidence: 0.73, words: 10, writtenIn: .english)])
+        #expect(try await finding(noisy, among: [.english]) == .unsure)
+        let hi = FakeSpokenLanguageListener([.english: SpokenLanguageScore(confidence: 0.94, words: 2, writtenIn: .english)])
+        #expect(try await finding(hi, among: [.english]) == .unsure)
+        let german = FakeSpokenLanguageListener([.german: SpokenLanguageScore(confidence: 0.6, words: 9, writtenIn: .german)])
+        #expect(try await finding(german, among: [.german]) == .unsure)
+    }
+
+    /// Norwegian's dictation, sure of three words, wrote them as Danish or Dutch for 4 of 20 Norwegian speakers on an iPhone in
+    /// Norwegian: they keep Norwegian. Norwegian heard almost nothing still asks.
+    @Test func norwegianWrittenAsANeighbourIsntAskedAbout() async throws {
+        let danish = SpokenLanguageScore(confidence: 0.99, words: 3, writtenIn: .danish, engine: .dictation)
+        #expect(try await finding(FakeSpokenLanguageListener([.norwegian: danish]), among: [.norwegian]) == .unsure)
+        let dutch = SpokenLanguageScore(confidence: 0.85, words: 3, writtenIn: .dutch, engine: .dictation)
+        #expect(!SpokenLanguageJudge.asks(about: dutch, in: .norwegian))
+        // Never a reason to win, nor for Swedish or Danish, nor with more words.
+        #expect(!SpokenLanguageJudge.hasUnderstood(danish, in: .norwegian))
+        #expect(SpokenLanguageJudge.asks(about: SpokenLanguageScore(confidence: 0.99, words: 3, writtenIn: .norwegian, engine: .dictation), in: .swedish))
+        #expect(SpokenLanguageJudge.asks(about: SpokenLanguageScore(confidence: 0.99, words: 8, writtenIn: .danish, engine: .dictation), in: .norwegian))
+        let nothing = SpokenLanguageScore(confidence: 0.14, words: 1, writtenIn: .danish, engine: .dictation)
+        #expect(try await finding(FakeSpokenLanguageListener([.norwegian: nothing]), among: [.norwegian]) == .notUnderstood)
+    }
+
+    /// Readings recorded quietly (the loudest moment at -53 and -46 dBFS, the room at -120 and -88) are heard for their language;
+    /// recordings of nothing still aren't, and a take at a usual level is told from its room as captions tell it.
+    @Test func quietSpeechIsHeardForItsLanguage() {
+        let interval = 0.05
+        func take(room: Float, speech: [Float]) -> [Float] { Array(repeating: room, count: 40) + speech + Array(repeating: room, count: 40) }
+        let quiet = take(room: -120, speech: (0..<60).map { $0 % 3 == 0 ? -53.4 : -60.6 })
+        #expect(TranscriptTimingCheck.spokenSpan(levels: quiet, interval: interval) == nil)
+        let span = TranscriptTimingCheck.spokenSpan(levels: quiet, interval: interval, threshold: SpokenLanguageIdentifier.speechLevel(for: quiet))
+        #expect(abs((span?.start ?? 0) - 2) < 0.01 && abs((span?.end ?? 0) - 5) < 0.01)
+        let softer = take(room: -87.6, speech: (0..<60).map { $0 % 3 == 0 ? -46.1 : -50.7 })
+        #expect(TranscriptTimingCheck.spokenSpan(levels: softer, interval: interval, threshold: SpokenLanguageIdentifier.speechLevel(for: softer)) != nil)
+        // Never under -65 dBFS, and only 20 dB over the room.
+        let hum = take(room: -120, speech: Array(repeating: -71, count: 60))
+        #expect(SpokenLanguageIdentifier.speechLevel(for: hum) == -65)
+        #expect(TranscriptTimingCheck.spokenSpan(levels: hum, interval: interval, threshold: SpokenLanguageIdentifier.speechLevel(for: hum)) == nil)
+        let silence = take(room: -120, speech: Array(repeating: -106, count: 60))
+        #expect(SpokenLanguageIdentifier.speechLevel(for: silence) == TranscriptTimingCheck.level(for: silence))
+        let usual = take(room: -60, speech: Array(repeating: -20, count: 60))
+        #expect(SpokenLanguageIdentifier.speechLevel(for: usual) == TranscriptTimingCheck.level(for: usual))
     }
 
     /// It opens with a song or a guest in another language and goes on in the creator's.
@@ -200,9 +279,10 @@ struct SpokenLanguageIdentifierTests {
         #expect(try await finding(listener, in: take, among: [.english]) == .spoken(.english))
     }
 
-    /// Worse than its best but not nonsense (wind, a bad microphone): never asked about, heard in the first as before.
+    /// Worse than its best but not nonsense (wind, a bad microphone): never asked about, heard in the first as before. English's
+    /// own readers scored 0.68 or more in the worst background, people talking freely 0.73 or more but for 2 of 27.
     @Test func aNoisyTakeInTheFirstLanguageIsNeverAskedAbout() async throws {
-        let listener = FakeSpokenLanguageListener([.english: score(0.62), .turkish: dictated(0.2, .turkish)])
+        let listener = FakeSpokenLanguageListener([.english: score(0.72), .turkish: dictated(0.2, .turkish)])
         #expect(try await finding(listener, among: [.english, .turkish]) == .unsure)
     }
 
