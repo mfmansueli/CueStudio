@@ -18,7 +18,7 @@ struct SettingsPrompterView: View {
         bindings.screenScale = screenScale
         return List {
             Section {
-                SettingsEntryRows(entries: [.followVoice, .speed, .countdownBeforePlay, .aiCoach], bindings: bindings)
+                SettingsEntryRows(entries: [.followVoice, .speed, .countdownBeforePlay, .cues], bindings: bindings)
             } header: {
                 CueSectionHeader("Reading")
             }

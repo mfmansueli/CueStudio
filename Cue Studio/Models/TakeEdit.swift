@@ -140,6 +140,12 @@ nonisolated struct TakeEdit: Codable, Hashable, Sendable {
     var captionTranscript: CaptionTranscript?
     /// The same for a montage's other recordings.
     var sourceTranscripts: [CaptionTranscript] = []
+    /// The language each recording's lines were heard in, kept by undo with the lines (`CaptionsHeardIn`); nil until lines are heard
+    /// in the editor, and in edits saved before.
+    var captionsHeardIn: CaptionsHeardIn?
+    /// What was heard in another language than the lines', kept so a language picked and undone isn't heard again (`hear`,
+    /// `useTranscripts`).
+    var setAsideTranscripts: [CaptionTranscript] = []
     /// The language spoken in the take, when the creator picked it for captions; nil listens in
     /// the Voice Following language, or the script's.
     var captionLanguage: CueLanguage?
@@ -458,7 +464,7 @@ nonisolated struct TakeEdit: Codable, Hashable, Sendable {
         case vibrance, tint, autoCorrection, autoAmount, lookVersion, skin, faceFollow, safeGuide
         case aspect, cropOffset, showsCaptions, suggestsEmphasis, phraseZooms, cutZoom, phraseZoomStrength
         case captionStyle, captionLook, captionPreset, captionPosition, captions
-        case captionTranscript, sourceTranscripts, captionLanguage, captionAnimation, captionTranslations, captionDisplay
+        case captionTranscript, sourceTranscripts, captionsHeardIn, setAsideTranscripts, captionLanguage, captionAnimation, captionTranslations, captionDisplay
         case captionCollection
         case texts, media, voiceOvers, creatorStyle, textLook, textPreset, cover
         case splitScreen, brandKit, blurRegions, blurLook
@@ -549,6 +555,8 @@ nonisolated struct TakeEdit: Codable, Hashable, Sendable {
         captions = container.decodeLossy([CaptionCue].self, forKey: .captions)
         captionTranscript = container.decodeLenient(CaptionTranscript.self, forKey: .captionTranscript, report: report)
         sourceTranscripts = container.decodeLossy([CaptionTranscript].self, forKey: .sourceTranscripts)
+        captionsHeardIn = try? container.decodeIfPresent(CaptionsHeardIn.self, forKey: .captionsHeardIn)
+        setAsideTranscripts = container.decodeLossy([CaptionTranscript].self, forKey: .setAsideTranscripts)
         captionLanguage = try? container.decodeIfPresent(CueLanguage.self, forKey: .captionLanguage)
         captionAnimation = (try? container.decodeIfPresent(CaptionAnimation.self, forKey: .captionAnimation)) ?? .line
         captionTranslations = container.decodeLossy([CaptionTranslation].self, forKey: .captionTranslations)

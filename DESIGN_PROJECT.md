@@ -448,7 +448,8 @@ não mostra número. Teste: `-uiTestWriterStalls`.
   deles (mesma palavra ou mesmo começo de 5 letras), subtemas só quando a ideia os nomeia; ideia de menos de duas palavras leva todos. O prompt diz "Write
   about this idea and only this one" e termina em "Stay on the idea: …". (Antes um subtema do perfil virava o assunto do roteiro.)
 - **Depois do roteiro** (`VoiceConstraintChecker`, `VoiceCheckedWriting`): palavra proibida, "eu"/"nós" trocado (en/pt/es), bordão como primeira frase,
-  nome do estilo de abertura escrito, emoji, concordância de gênero escolhida (pt/es/fr/it), resultado atribuído ao criador que ninguém deu. Se
+  nome do estilo de abertura escrito (só um estilo da lista: uma abertura que o criador digitou é a frase dele, e o roteiro que abre com ela fez o
+  pedido), emoji, concordância de gênero escolhida (pt/es/fr/it), resultado atribuído ao criador que ninguém deu. Se
   quebrou, o roteiro é escrito **uma** vez mais dizendo a regra. **Qual fica** (`RevisionChoice`,
   `DraftAssessment`): o segundo só substitui o primeiro se o que quebra for **menos grave** (`VoiceViolation.Kind.severity`: palavra proibida e resultado
   inventado 3; eu/nós, concordância, emoji, nome do estilo 2; bordão cedo 1; o que é só contado 0) **e** não perdeu nada: a frase de abertura do brief, ≥ 80% da cobertura do ângulo (ou da
@@ -688,8 +689,12 @@ só existe aberto, `showsSlider`), Mirror para rig (espelha o texto, a linha do 
 **Contagem:** play do começo usa a de Settings › Prompter (Off, 3, 5, 10 s); a barra some e um toque cancela; retomar toca na hora. Voice Following ouve
 pelo medidor do microfone.
 
-**AI Coach é ligado de fábrica** (dono, 16/12/2026: quem marca o roteiro com cues quer lê-las; `PrompterSettings.showsCues`): PAUSE, SMILE e as outras
-marcas aparecem pequenas e amarelas entre as palavras, no Selfie e no Studio; um roteiro sem marcas fica igual. Quem vinha de uma versão em que ele
+**Cues é ligado de fábrica** (dono, 16/12/2026: quem marca o roteiro com cues quer lê-las; `PrompterSettings.showsCues`; a chave se chama
+**Cues**, a palavra das marcações no app, com "Cues like PAUSE or SMILE in the text" embaixo: dono, 17/12/2026, nada de "AI" nela; a busca de
+Settings ainda acha "coach"): PAUSE, SMILE e as outras
+marcas aparecem pequenas e amarelas entre as palavras, no Selfie e no Studio, cada uma sobre a sua placa escura (`Palette.Cues.prompterPlate`,
+`PrompterParagraphs.cueBackground`: o amarelo lê ≥ 4,5:1 sobre ela por cima da cena mais clara, branco puro com a janela a 0%, e da mais escura;
+`PaletteContrastTests.theAICoachCuesReadOverAnyCameraScene`); um roteiro sem marcas fica igual. Quem vinha de uma versão em que ele
 nascia desligado o vê ligado uma vez (`cuesRevision`); desligado no Aa › Reading ou em Settings › Prompter depois disso, fica desligado. O botão
 **Cues** da página do roteiro é outro (só o que a página mostra).
 
@@ -1725,7 +1730,7 @@ sessão; a Custom salva continua) e diz "Using TikTok setup". Some quando nada m
 Freestyle, só aparece quando o criador troca a rede. A janela de texto e a legenda da zona segura terminam acima de tudo o que fica sobre os controles enquanto aparece (o cartão, a linha de espaço, os avisos; `SelfieScreenMetrics.cardTop`): numa tela baixa (SE) nada cobre as palavras, e a janela volta à altura toda quando eles saem. A zona segura nunca diz outra rede que não a do vídeo (`SafeZoneChoice.resolve`): YouTube em 9:16 é um Short (a zona do Shorts), 1:1 fica Custom, e uma rede sem zona medida nesse quadro (TikTok em 4:5) não mostra nenhuma. Num quadro que deixa parte da câmera de fora (16:9, 1:1, 4:5), a primeira linha sobre os controles diz "16:9 · ONLY THE FRAME IS RECORDED" (`FrameMaskCaption`, branco `Palette.Camera.frameCaption`, medido sobre a máscara na imagem mais clara): ali ela sempre tem lugar, acima da linha de espaço e dos avisos, e a janela termina acima dela. A borda do quadro tem 1 pt. Gravar sem responder é Keep as is. A folha **This take** (`RecordingSetupSheet`, aberta pela
 pílula "1080P · 9:16 ›") mostra a mesma recomendação com as mesmas linhas e os mesmos dois nomes (Keep as is, Use Recommended).
 **Aa** (`AaSettingsSheet`): no topo um `Picker` `.segmented` do sistema com as abas e o ✕ de vidro; Selfie **Reading | Text | Window | Camera**
-(Reading: Voice Following, velocidade, AI coach; Text: tamanho, fonte, espaçamento, alinhamento, cor; Window: caixa do texto, linha de leitura, rigs e
+(Reading: Voice Following, velocidade, Cues; Text: tamanho, fonte, espaçamento, alinhamento, cor; Window: caixa do texto, linha de leitura, rigs e
 a **Safe zone** da rede ou **Custom** com as quatro margens, `AaSafeZoneSection`; Camera: fundo e desfoque sobre a câmera), Studio **Reading | Text |
 Studio** (Studio: linha de leitura e posição, fundo, margens, contagem, rigs). No Selfie, a contagem fica no Camera e no •••, não no Aa. A folha do
 Studio para acima da linha de leitura (`textWindowBottom`); a do Selfie, abaixo da janela do texto. O que muda no Aa
@@ -3223,7 +3228,9 @@ O editor por dentro, para milhares de criadores: nada se perde, nada some, nada 
 - **Desfazer cobre tudo:** a edição só muda por um caminho (`edit` é `private(set)`; `changeEdit`, `change`, `commit` fazem um passo; `restore` é
   Desfazer/Refazer; `updateFindings` põe o que a escuta achou, transcrições e Clean Up, fora do histórico). O enquadramento arrastado é um passo (o
   Follow face para dentro dele), e o botão de legendas, o cadeado e o idioma das legendas entram no desfazer; um Desfazer em outra coisa nunca os leva
-  junto. `EditSnapshotCompletenessTests` falha quando um campo novo de `TakeEdit` não volta num passo nem é listado como achado.
+  junto. Escolher um idioma que pede escuta e as linhas que ela traz são **um** passo; o passo guarda em que idioma as linhas foram ouvidas
+  (`captionsHeardIn`) e Desfazer traz de volta a transcrição daquele idioma (as de outro idioma ficam guardadas de lado, até 3 por gravação:
+  `setAsideTranscripts`), também depois de Delete all e para legendas feitas na revisão ou salvas antes (o documento diz o idioma ao abrir). `EditSnapshotCompletenessTests` falha quando um campo novo de `TakeEdit` não volta num passo nem é listado como achado.
 - **Edições salvas por uma versão mais nova abrem:** filtros, fontes, cores, pesos, transições, temas de legenda, formato… desconhecidos viram um padrão
   seguro (`LenientChoice`); um som, adesivo ou tipo de mídia que não dá para mostrar sai sozinho da lista; uma edição ilegível abre a take como gravada; um
   rascunho com passos ilegíveis mantém a edição. O que ficou de fora é anotado (`DecodingReport`), vai ao Console e o `takes.json` é guardado ao lado

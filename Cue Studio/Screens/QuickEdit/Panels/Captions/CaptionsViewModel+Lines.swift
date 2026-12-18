@@ -35,7 +35,12 @@ extension CaptionsViewModel {
             return
         }
         listenAfterAsking = nil
-        if let picked = listen.picking { pick(picked) }
+        languagePickStep = nil
+        if let picked = listen.picking {
+            let before = snapshot
+            pick(picked)
+            if snapshot != before { languagePickStep = (before, snapshot) }
+        }
         let recordings = captionRecordings(hearing: edit.captionLanguage)
         captionState = .working(.preparing)
         listeningSupportID = nil
@@ -369,12 +374,11 @@ extension CaptionsViewModel {
             sayWhyThereAreNoCaptions()
             return
         }
-        updateFindings { edit in
-            edit.captionTranscript = takeTranscript
-            edit.sourceTranscripts = others
-        }
+        // What was heard before in another language is set aside: undoing these lines brings it back with the old ones.
+        updateFindings { $0.hear(take: takeTranscript, others: others) }
         // One undo step: the lines, shown (unless hidden while they were made).
         var made = snapshot
+        made.captionsHeardIn = CaptionsHeardIn(take: takeTranscript, sources: others)
         startsCaptionsInDefaultStyle(&made)
         lines.sort { $0.start < $1.start }
         // New lines are cut by the edit's format (the default style's, else short phrases); an edit from before formats that already had
@@ -385,11 +389,13 @@ extension CaptionsViewModel {
             made.captionCollection = settings
             lines = Self.blocked(lines, format: format, settings: settings, aspect: edit.aspect)
         }
-        changeEdit { edit in
+        // A language picked for these lines and the lines are one step: Undo takes both back (the language never stays on the old lines).
+        changeEdit(finishing: languagePickStep) { edit in
             edit.apply(made)
             edit.captions = lines
             edit.showsCaptions = shows
         }
+        languagePickStep = nil
         // Lines made, but a language they should have had was left out, or a whole clip: the creator is told, never left to find out.
         let leavesAClipOut = outcomes.contains { $0.outcome == .unavailable(.unknownLanguage) }
         captionState = unheard.isEmpty ? (leavesAClipOut ? .clipsLeftOut : .idle) : .missingLanguages(unheard)

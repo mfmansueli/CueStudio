@@ -102,6 +102,15 @@ struct VoiceConstraintCheckerTests {
         #expect(kinds("POV: you finally stopped losing your mornings.", voice(openings: ["POV"])).isEmpty, "“POV:” is what that style looks like")
     }
 
+    /// An opening the creator typed is their own sentence, not the name of a style: a script that opens with it does what they asked,
+    /// and is never written again to take it away. A style's name saved in another language ("Pregunta") is still a name.
+    @Test func anOpeningTheCreatorTypedIsNeverReadAsAStyleName() {
+        let typed = voice(openings: ["Bom dia, galera"])
+        #expect(kinds("Bom dia, galera! Hoje são três hábitos que mudaram minhas manhãs.", typed, language: .portugueseBrazil).isEmpty)
+        #expect(kinds("Stop scrolling: this changes your mornings.", voice(openings: ["Stop scrolling"])).isEmpty)
+        #expect(kinds("Pregunta. ¿Por qué cuesta tanto madrugar?", voice(openings: ["Pregunta"]), language: .spanish) == [.styleName])
+    }
+
     /// The opening line the creator typed, dash included, is kept when the answer is cleaned (`ScriptRequest.preservedPhrases`), so the script
     /// still opens with it; the dash the model wrote after it goes.
     @Test func anOpeningLineTypedWithADashIsStillTheOpening() {

@@ -48,6 +48,8 @@ nonisolated enum ExportFingerprint {
         if let margins = edit.captionCollection?.safeMargins { untouched.captionCollection?.safeMargins = margins }
         untouched.captions = edit.captions
         untouched.captionTranscript = edit.captionTranscript
+        untouched.captionsHeardIn = edit.captionsHeardIn
+        untouched.setAsideTranscripts = edit.setAsideTranscripts
         return untouched == edit
     }
 

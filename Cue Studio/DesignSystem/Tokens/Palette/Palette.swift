@@ -91,8 +91,6 @@ enum Palette {
     static let inkOnLight = Color.black.opacity(0.62)
     static let accSoft = Color(hex: 0xFFD60A, opacity: 0.16)
     static let accLine = Color(hex: 0xFFD60A, opacity: 0.3)
-    /// Behind AI Coach cues in the prompter: present, but quieter than the words.
-    static let accCueWash = Color(hex: 0xFFD60A, opacity: 0.12)
     /// Border of the highlighted prompt card.
     static let accBorder = Color(hex: 0xFFD60A, opacity: 0.38)
     /// Yellow wash at the top of highlighted cards, fading to `accWashFaint`.

@@ -16,7 +16,7 @@ nonisolated enum SettingsEntry: String, CaseIterable, Identifiable, Sendable {
     // Recording
     case startsWith, resolution, frameRate, defaultFormat, microphone, countdown, grid
     // Prompter
-    case followVoice, speed, countdownBeforePlay, aiCoach
+    case followVoice, speed, countdownBeforePlay, cues
     case textSize, font, lineSpacing, alignment, textColor
     case showReadingLine, readingLinePosition, resetReadingLine
     case windowHeight, windowWidth, sideMargins
@@ -66,7 +66,7 @@ nonisolated enum SettingsEntry: String, CaseIterable, Identifiable, Sendable {
         case .grid: String(localized: "Grid")
         case .followVoice: String(localized: "Voice Following")
         case .speed: String(localized: "Speed")
-        case .aiCoach: String(localized: "AI Coach")
+        case .cues: String(localized: "Cues")
         case .textSize: String(localized: "Text size")
         case .font: String(localized: "Font")
         case .lineSpacing: String(localized: "Line spacing")
@@ -121,7 +121,7 @@ nonisolated enum SettingsEntry: String, CaseIterable, Identifiable, Sendable {
         case .windowWidth: String(localized: "Narrow means less eye movement")
         case .followVoice: String(localized: "The text moves when you speak")
         case .speed: String(localized: "Used when Cue isn't following you")
-        case .aiCoach: String(localized: "Cues like PAUSE or SMILE in the text")
+        case .cues: String(localized: "Cues like PAUSE or SMILE in the text")
         case .mirrorText: String(localized: "For beam-splitter glass")
         case .flipVertically: String(localized: "For rigs that reflect from below")
         case .appIcon: String(localized: "Unlock with milestones. Some come with Pro.")
@@ -146,7 +146,7 @@ nonisolated enum SettingsEntry: String, CaseIterable, Identifiable, Sendable {
         case .defaultFormat: Self.path(.recording, String(localized: "Default frame"))
         case .microphone: Self.path(.recording, String(localized: "Microphone"))
         case .countdown, .grid: Self.path(.recording, String(localized: "While recording"))
-        case .followVoice, .speed, .countdownBeforePlay, .aiCoach: Self.path(.prompter, String(localized: "Reading"))
+        case .followVoice, .speed, .countdownBeforePlay, .cues: Self.path(.prompter, String(localized: "Reading"))
         case .textSize, .font, .lineSpacing, .alignment, .textColor: Self.path(.prompter, String(localized: "Text"))
         case .showReadingLine, .readingLinePosition, .resetReadingLine: Self.path(.prompter, String(localized: "Reading line"))
         case .windowHeight, .windowWidth, .sideMargins: Self.path(.prompter, String(localized: "Text window"))
@@ -189,7 +189,8 @@ nonisolated enum SettingsEntry: String, CaseIterable, Identifiable, Sendable {
         case .grid: ["lines", "thirds", "framing"]
         case .followVoice: ["voice following", "speech", "scroll"]
         case .speed: ["pace", "wpm", "words", "scroll", "slow", "fast"]
-        case .aiCoach: ["cues", "pause", "smile", "coach"]
+        // "coach": the switch was AI Coach until 17/12/2026, so an old search still finds it.
+        case .cues: ["cues", "pause", "smile", "coach"]
         case .textSize: ["size", "smaller", "bigger", "points", "font size"]
         case .font: ["typeface", "lexend", "atkinson", "serif", "rounded", "new york"]
         case .lineSpacing: ["leading", "tight", "airy", "gap"]

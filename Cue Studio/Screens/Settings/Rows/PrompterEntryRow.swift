@@ -34,7 +34,7 @@ struct PrompterEntryRow: View {
                 minLabel: SpeedScale.label(forMultiple: SpeedScale.stops[0]),
                 maxLabel: SpeedScale.label(forMultiple: SpeedScale.stops[SpeedScale.stops.count - 1]), identifier: "settings.speedSlider"
             )
-        case .aiCoach:
+        case .cues:
             SettingsListToggle(title: entry.title, detail: entry.detail, isOn: settings.showsCues)
         case .textSize:
             SettingsSliderRow(
