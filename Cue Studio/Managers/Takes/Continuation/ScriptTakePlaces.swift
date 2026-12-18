@@ -75,6 +75,26 @@ nonisolated struct ScriptTakePlaces: Sendable {
         return placed
     }
 
+    /// `words` of the script now as words of the text `take` read (`Take.scriptReference`), to cut its video by the transcript; nil when
+    /// it read none of them.
+    mutating func read(_ words: Range<Int>, of take: Take) -> Range<Int>? {
+        guard let finder = text(of: take)?.finder else { return nil }
+        let lower = finder.readWord(at: words.lowerBound), upper = finder.readWord(at: words.upperBound)
+        return upper > lower ? lower..<upper : nil
+    }
+
+    /// `placed` with `stretch` (words now) said again by a newer take: it plays in pieces around it, as around a stretch it jumped over.
+    mutating func skipping(_ stretch: Range<Int>, in placed: Placed) -> Placed {
+        var placed = placed
+        placed.skipped.append(stretch)
+        if let finder = text(of: placed.take)?.finder {
+            for word in [stretch.lowerBound, stretch.upperBound] where placed.readWords[word] == nil {
+                placed.readWords[word] = finder.readWord(at: word)
+            }
+        }
+        return placed
+    }
+
     /// The stretches `take` jumped over, in words now: from the sentence it had got to (as a stop there would go on) to the sentence it
     /// read on from. One a word or two long is no gap.
     private mutating func skipped(by take: Take) -> [Range<Int>] {

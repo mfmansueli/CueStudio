@@ -130,7 +130,7 @@ case "$mode" in
             # The join lab (reports/plano-1-0-3/join-lab): morph cut, the cut's frames, colour and sound at a join, on links to this
             # iPhone's takes (only read); sheets and clips in Documents/JoinLab.
             JoinProbeDeviceTests* | MorphCutDeviceTests* | CutFrameDeviceTests* | ColorMatchDeviceTests* | JoinSoundDeviceTests* | MorphCutExportDeviceTests* | \
-            MirroredTakeDeviceTests*)
+            MirroredTakeDeviceTests* | MorphCut4KDeviceTests* | QuickEditJoinRepeatDeviceTests*)
                 export TEST_RUNNER_CUE_JOIN_E2E=1 ;;
             # Blur area and Mask: preview drawing rate, tracking speed and export time, on links to this iPhone's newest takes; small
             # areas tracked against the face landmarks of CUE_REAL_TAKE (BlurTrackingDeviceTests).

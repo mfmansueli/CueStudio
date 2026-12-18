@@ -48,6 +48,27 @@ final class TrackBarsUITests: XCTestCase {
         XCTAssertTrue(effect.isGone(within: 5), "Adding an effect didn't close the sheet")
     }
 
+    /// At the largest text size the tracks are about 27 pt tall: each bar's reach stays on its own track (the music's 44 pt covered the
+    /// voice-over's top), and a tap in the middle of each track picks that track's bar.
+    func testAtTheLargestTextEachTrackIsTappedOnItsOwn() {
+        let app = EditorApp.open(demo: true, arguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        let timeline = app.descendants(matching: .any)["edit.timeline"]
+        XCTAssertTrue(timeline.exists(within: 10))
+        EditorApp.showEveryTrack(app)
+        let music = app.buttons["edit.timeline.bar.music"].firstMatch, voice = app.buttons["edit.timeline.bar.voiceOver"].firstMatch
+        XCTAssertTrue(music.exists(within: 5) && voice.exists, "The demo's music and voice-over aren't on the timeline")
+        // Only the heights: the two bars needn't share a moment for one track's reach to cover the other's.
+        let (upper, lower) = music.frame.minY < voice.frame.minY ? (music.frame, voice.frame) : (voice.frame, music.frame)
+        XCTAssertLessThanOrEqual(upper.maxY, lower.minY + 1, "The music's reach covers the voice-over (\(music.frame) over \(voice.frame))")
+        for (index, tool) in [(3, "edit.toolbar.beats"), (4, "edit.toolbar.reRecord")] {
+            // Picking a bar puts the other tracks away: out again before each.
+            EditorApp.showEveryTrack(app)
+            let y = EditorApp.trackMiddle(index, of: 5, in: timeline, largeText: true)
+            timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 110, dy: y)).tap()
+            XCTAssertTrue(app.descendants(matching: .any)[tool].firstMatch.exists(within: 5), "A tap in the middle of track \(index) didn't pick its bar (\(tool))")
+        }
+    }
+
     // MARK: - Helpers
 
     /// The demo's five tracks out (Photos and videos, Texts, Captions, Music, Voice-over) and the one at `index` tapped by its icon.
