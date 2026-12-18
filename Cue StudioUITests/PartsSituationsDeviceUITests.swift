@@ -49,7 +49,7 @@ final class PartsSituationsDeviceUITests: XCTestCase {
         if share.waitForHittable(timeout: 5) {
             say("Share on a part reads '\(share.label)'")
             share.tap()
-            let toast = app.staticTexts["toast"]
+            let toast = app.staticTexts.matching(identifier: "toast").firstMatch
             let together = app.element("beforeYouEdit.sheet")
             let alone = app.descendants(matching: .any).matching(NSPredicate(format: "identifier IN {'shareFlow.start', 'ready.sheet'}")).firstMatch
             _ = together.exists(within: 8) || toast.exists
@@ -71,7 +71,8 @@ final class PartsSituationsDeviceUITests: XCTestCase {
         delete.tap()
         let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Delete'")).allElementsBoundByIndex.last { $0.isHittable && $0.identifier != "review.deleteButton" }
         confirm?.tap()
-        let toast = app.staticTexts["toast"]
+        // The toast can be in the tree twice (over the review and under it): the first says it.
+        let toast = app.staticTexts.matching(identifier: "toast").firstMatch
         let said = toast.exists(within: 5) ? toast.label : "-"
         shot(app, "a part deleted")
         say("deleting a part says '\(said)'")
@@ -214,6 +215,8 @@ final class PartsSituationsDeviceUITests: XCTestCase {
         if !close.isHittable { app.element("prompter.showControlsArea").tap() }
         XCTAssertTrue(close.waitForHittable(timeout: 10), "no way out of the camera")
         close.tap()
+        // The camera closes onto the script's page, which hides the tabs: back to Scripts first.
+        if app.pageBackButton.waitForHittable(timeout: 5) { app.pageBackButton.tap() }
         let takes = app.cueTabs["Takes"]
         XCTAssertTrue(takes.exists(within: 10), "no Takes tab")
         takes.tap()
