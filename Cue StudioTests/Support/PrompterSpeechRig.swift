@@ -27,6 +27,9 @@ final class PrompterSpeechRig {
         let offset: Double
         let playing: Bool
         let hint: Bool
+        /// "Script finished · stopping in N": the N, nil while the line isn't shown.
+        let countdown: Int?
+        let recording: Bool
     }
 
     let viewModel: PrompterViewModel
@@ -38,11 +41,12 @@ final class PrompterSpeechRig {
 
     static var uptime: TimeInterval { ProcessInfo.processInfo.systemUptime }
 
-    /// Voice Following on, countdown off, the look's text size.
-    init(sample: SpeechSample, fixture: SpeechFixture, look: Look = .current) {
+    /// Voice Following on, countdown off, the look's text size; a TikTok script unless `platform` says (TikTok's 1:00 goal asks before
+    /// the take stops at the script's end).
+    init(sample: SpeechSample, fixture: SpeechFixture, look: Look = .current, platform: Platform = .tiktok) {
         self.fixture = fixture
         self.look = look
-        let script = TestData.script(text: sample.script)
+        let script = TestData.script(text: sample.script, platform: platform)
         let library = ScriptLibraryService(repository: FakeScriptRepository(scripts: [script]))
         library.load()
         let preferences = PreferencesService(defaults: defaults.defaults)
@@ -58,7 +62,7 @@ final class PrompterSpeechRig {
             launch: PrompterLaunch(scriptID: script.id, mode: .selfie),
             library: library, takes: TakeLibraryService(repository: FakeTakeRepository()), preferences: preferences,
             profile: CreatorProfileService(defaults: defaults.defaults), rules: TestData.rulesService(),
-            camera: camera, audio: meter, microphones: FakeMicrophones(), speech: SpeechRecognitionManager(),
+            camera: camera, audio: meter, microphones: FakeMicrophones(), speech: Self.recognition(),
             languages: TestData.languages(defaults: defaults.defaults),
             remote: RemoteControlService(transport: FakeRemoteTransport()), toast: ToastService()
         )
@@ -133,7 +137,8 @@ final class PrompterSpeechRig {
             }
             moments.append(Moment(
                 time: Self.uptime - start, heard: viewModel.speechTracker.position, offset: viewModel.engine.offset,
-                playing: viewModel.isPlaying, hint: viewModel.showsPausedHint
+                playing: viewModel.isPlaying, hint: viewModel.showsPausedHint,
+                countdown: viewModel.scriptEndSecondsLeft, recording: viewModel.isRecording
             ))
             try await Task.sleep(for: .milliseconds(10))
         }
@@ -197,6 +202,11 @@ final class PrompterSpeechRig {
         case .success(let route): "\(route.engine) \(route.locale.identifier(.bcp47))"
         case .failure: "no recognizer"
         }
+    }
+
+    /// The prompter's recognizer; `CUE_JUMP_CUTOFF=off` without the cut at jumps (`HeardTranscript`), to measure it.
+    private static func recognition() -> SpeechRecognitionManager {
+        SpeechRecognitionManager(cutsAtJumps: ProcessInfo.processInfo.environment["CUE_JUMP_CUTOFF"] != "off")
     }
 
     /// The model, as `iPhone16,1`.

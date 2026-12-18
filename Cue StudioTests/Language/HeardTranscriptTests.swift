@@ -45,6 +45,30 @@ struct HeardTranscriptTests {
         #expect(transcript.heard([piece("depois", 10.5, 10.9)], isFinal: false, epoch: 1, cutoff: 10.6) == "depois")
     }
 
+    /// The old recognizer (dictation) times the words still being said as one piece from where the sentence began, across the cut
+    /// (iPad Pro, 18/12/2026: 14.64…23.52 s with the cut at 20.48 s). Its words before the cut go, its words after it stay.
+    @Test func onePieceAcrossTheCutKeepsItsWordsAfterIt() {
+        var transcript = HeardTranscript(use: .dictation)
+        _ = transcript.heard([piece("one two three four five six", 14, 20)], isFinal: false, epoch: 0, cutoff: 0)
+        let across = piece("one two three four five six seven eight", 14, 22.5)
+        #expect(transcript.heard([across], isFinal: false, epoch: 1, cutoff: 20.4) == "seven eight")
+        let more = piece("one two three four five six seven eight nine", 14, 23)
+        #expect(transcript.heard([more], isFinal: false, epoch: 1, cutoff: 20.4) == "seven eight nine")
+    }
+
+    /// With nothing heard of it before the jump, the share of time before the cut says how many words go.
+    @Test func aPieceAcrossTheCutDropsItsShareOfTimeBeforeIt() {
+        var transcript = HeardTranscript(use: .dictation)
+        #expect(transcript.heard([piece("a b c d e f g h", 10, 18)], isFinal: false, epoch: 1, cutoff: 14) == "e f g h")
+        #expect(transcript.heard([piece("a b c d", 10, 14)], isFinal: false, epoch: 1, cutoff: 14).isEmpty)
+    }
+
+    /// Thai and Chinese write no spaces between words: the piece is cut by characters.
+    @Test func anUnspacedPieceAcrossTheCutIsCutByCharacters() {
+        var transcript = HeardTranscript(use: .dictation)
+        #expect(transcript.heard([piece("你好世界今天", 0, 6)], isFinal: false, epoch: 1, cutoff: 3) == "界今天")
+    }
+
     @Test func piecesWithoutTimesAreKept() {
         var transcript = HeardTranscript(use: .following)
         let untimed = Piece(text: "no times", start: nil, end: nil)

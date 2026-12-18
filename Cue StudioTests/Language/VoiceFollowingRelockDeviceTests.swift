@@ -62,7 +62,10 @@ struct VoiceFollowingRelockDeviceTests {
     @Test(arguments: CueLanguage.allCases)
     func findsTheVoiceAgain(in language: CueLanguage) async throws {
         KeepScreenAwake.enable()
-        for sample in try SpeechSample.samples(of: language) {
+        let samples = try SpeechSample.samples(of: language)
+        // A language left out by CUE_SPEECH_LANGUAGES didn't run: cancelled, never counted as passed.
+        guard !samples.isEmpty else { try Test.cancel("\(language.rawValue) not run (CUE_SPEECH_LANGUAGES)") }
+        for sample in samples {
             try await run(sample)
         }
     }

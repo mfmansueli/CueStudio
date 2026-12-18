@@ -14,7 +14,12 @@ import Testing
 /// opening again, and counts the moments the text ran back toward the old place (`jumped back`) or moved backwards while they read
 /// forward (`stuttered`). One line a try and one a case: `JUMPBACK <language> <device> <jump> · …`.
 ///
-/// `CUE_SPEECH_LANGUAGES` picks the languages (pt-BR and en-US first), `CUE_JUMP_TRIES` the tries a case (8).
+/// A try counts only when the text followed the first reading to near the middle (`valid`); one whose reading of the opening never
+/// brought the text along is `lost` (the text didn't find the voice again), a failure too. A case starts no try after `budget`
+/// seconds, so it ends inside the 300 s a test has. Too few valid tries: NOT VALIDATED.
+///
+/// `CUE_SPEECH_LANGUAGES` picks the languages (pt-BR and en-US first), `CUE_JUMP_TRIES` the tries a case (8), `CUE_JUMP_CUTOFF=off`
+/// measures without leaving out what was said before the jump (`HeardTranscript`), and `CUE_SPEECH_TRACE` prints every result.
 @MainActor
 @Suite(
     "Voice Following stays at the top after ⤒ or a finger takes it there",
@@ -30,11 +35,14 @@ struct VoiceFollowingJumpBackDeviceTests {
     private static let pauses: [TimeInterval] = [0, 0.2, 0.5, 1, 0.1]
 
     private static var tries: Int { Int(ProcessInfo.processInfo.environment["CUE_JUMP_TRIES"] ?? "") ?? 8 }
+    private static let budget: TimeInterval = 200
+    private static var cutoff: String { ProcessInfo.processInfo.environment["CUE_JUMP_CUTOFF"] == "off" ? "cut off" : "cut on" }
 
     @Test(arguments: CueLanguage.allCases, Jump.allCases)
     func staysAtTheTop(in language: CueLanguage, jump: Jump) async throws {
         KeepScreenAwake.enable()
-        guard SpeechSample.isPlayed(language) else { return }
+        // A language left out by CUE_SPEECH_LANGUAGES didn't run: cancelled, never counted as passed.
+        guard SpeechSample.isPlayed(language) else { try Test.cancel("\(language.rawValue) not run (CUE_SPEECH_LANGUAGES)") }
         let sample = try SpeechSample.synthetic(of: language)
         let fixture: SpeechFixture
         do {
@@ -46,15 +54,19 @@ struct VoiceFollowingJumpBackDeviceTests {
         defer { rig.tearDown() }
         if let reason = try await rig.open() { try notValidated(language, reason) }
         let viewModel = rig.viewModel
-        let header = "JUMPBACK \(language.rawValue) \(PrompterSpeechRig.device) \(await PrompterSpeechRig.recognizer(for: language)) \(jump.rawValue)"
+        let header = "JUMPBACK \(language.rawValue) \(PrompterSpeechRig.device) \(await PrompterSpeechRig.recognizer(for: language)) \(jump.rawValue) \(Self.cutoff)"
         await viewModel.recordButtonTapped()
         let count = rig.wordCount
         let middle = max(6, count * 3 / 5)
         let opening = max(4, count / 3)
         var jumpedBack: [String] = []
         var stuttered: [String] = []
+        var lost: [String] = []
+        var (ran, valid) = (0, 0)
+        let began = PrompterSpeechRig.uptime
 
-        for attempt in 0..<Self.tries {
+        for attempt in 0..<Self.tries where PrompterSpeechRig.uptime - began < Self.budget {
+            ran += 1
             let pause = Self.pauses[attempt % Self.pauses.count]
             viewModel.rewind()
             try await Task.sleep(for: .milliseconds(600))
@@ -81,17 +93,27 @@ struct VoiceFollowingJumpBackDeviceTests {
                 }
             }
             let backwards = zip(reading, reading.dropFirst()).filter { $1.offset < $0.offset - 2 }
+            // Followed to near the middle before the jump, or the try says nothing about the jump.
+            let isValid = stopped >= middle - 4
+            let relocked = (reading.last?.heard ?? 0) >= opening - 3
+            if isValid { valid += 1 }
             let line = "\(header) · try \(attempt + 1) · pause \(pause) s · stopped at word \(stopped) of \(count)"
                 + " · read again to \(reading.last?.heard ?? 0) of \(opening)"
                 + (problems.isEmpty ? "" : " · " + problems.joined(separator: " · "))
                 + (backwards.isEmpty ? "" : " · moved backwards \(backwards.count)× (most \(Int(backwards.map { $0.0.offset - $0.1.offset }.max() ?? 0)) pt)")
+                + (isValid ? "" : " · not valid: the first reading wasn't followed")
+                + (isValid && problems.isEmpty && !relocked ? " · LOST: the text never found the voice again" : "")
             print(line)
+            guard isValid else { continue }
             if !problems.isEmpty { jumpedBack.append(line) }
+            if problems.isEmpty, !relocked { lost.append(line) }
             if !backwards.isEmpty { stuttered.append(line) }
         }
         await viewModel.disappear()
-        print("\(header) · \(Self.tries) tries · jumped back \(jumpedBack.count) · stuttered \(stuttered.count)")
+        print("\(header) · \(ran) tries · valid \(valid) · jumped back \(jumpedBack.count) · lost \(lost.count) · stuttered \(stuttered.count)")
+        if valid < 3 { try notValidated(language, "\(valid) of \(ran) tries valid: the first reading wasn't followed") }
         #expect(jumpedBack.isEmpty, "\(jumpedBack.joined(separator: "\n"))")
+        #expect(lost.isEmpty, "\(lost.joined(separator: "\n"))")
         #expect(stuttered.isEmpty, "\(stuttered.joined(separator: "\n"))")
     }
 

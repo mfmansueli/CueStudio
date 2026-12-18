@@ -39,10 +39,17 @@ final class SpeechRecognitionManager: SpeechTranscribing {
     /// The creator's names and terms, listened for after the script's (`RecognitionHints`).
     private let myWords: MyWordsStoring
 
-    init(catalog: SpeechLocaleCatalog = AppleSpeechLocaleCatalog(), use: SpeechUse = .following, myWords: MyWordsStoring = MyWordsStore()) {
+    /// Leaves out what is reported late about the audio before `discardHeard` (`HeardTranscript`); off only to measure it on a device.
+    private let cutsAtJumps: Bool
+
+    init(
+        catalog: SpeechLocaleCatalog = AppleSpeechLocaleCatalog(), use: SpeechUse = .following, myWords: MyWordsStoring = MyWordsStore(),
+        cutsAtJumps: Bool = true
+    ) {
         resolver = SpeechLocaleResolver(catalog: catalog)
         self.use = use
         self.myWords = myWords
+        self.cutsAtJumps = cutsAtJumps
     }
 
     func start(
@@ -206,11 +213,16 @@ final class SpeechRecognitionManager: SpeechTranscribing {
         let (transcripts, output) = AsyncStream.makeStream(of: String.self, bufferingPolicy: .bufferingNewest(1))
         let use = use
         let transcriptEpoch = transcriptEpoch
+        let cutsAtJumps = cutsAtJumps
         resultsTask = Task {
-            var transcript = HeardTranscript(use: use)
+            var transcript = HeardTranscript(use: use, cutsAtJumps: cutsAtJumps)
             func heard(_ text: AttributedString, isFinal: Bool) {
                 let (epoch, cutoff) = transcriptEpoch.current
-                output.yield(transcript.heard(Self.pieces(of: text), isFinal: isFinal, epoch: epoch, cutoff: cutoff))
+                let pieces = Self.pieces(of: text)
+                output.yield(transcript.heard(pieces, isFinal: isFinal, epoch: epoch, cutoff: cutoff))
+                #if DEBUG
+                Self.trace(pieces, isFinal: isFinal, epoch: epoch, cutoff: cutoff, dropped: transcript.lastDropped)
+                #endif
             }
             do {
                 switch module {
@@ -233,6 +245,19 @@ final class SpeechRecognitionManager: SpeechTranscribing {
         }
         return transcripts
     }
+
+    #if DEBUG
+    /// Device tests (`CUE_SPEECH_TRACE`): each result, when its pieces were said and what the cut left out.
+    private nonisolated static let traces = ProcessInfo.processInfo.environment["CUE_SPEECH_TRACE"] != nil
+
+    private nonisolated static func trace(_ pieces: [HeardTranscript.Piece], isFinal: Bool, epoch: Int, cutoff: Double, dropped: Int) {
+        guard traces else { return }
+        let first = pieces.first?.start.map { String(format: "%.2f", $0) } ?? "-"
+        let last = pieces.last?.end.map { String(format: "%.2f", $0) } ?? "-"
+        let timed = pieces.filter { $0.start != nil }.count
+        print("CUE HEARD epoch \(epoch) cutoff \(String(format: "%.2f", cutoff)) \(isFinal ? "final" : "volatile") pieces \(pieces.count) timed \(timed) \(first)…\(last) dropped \(dropped)")
+    }
+    #endif
 
     /// A result cut where its time ranges change, each stretch with when it was said.
     private nonisolated static func pieces(of text: AttributedString) -> [HeardTranscript.Piece] {
