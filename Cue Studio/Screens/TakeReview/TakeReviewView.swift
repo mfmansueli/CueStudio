@@ -13,6 +13,8 @@ import SwiftUI
 struct TakeReviewView: View {
     @State private var viewModel: TakeReviewViewModel
     let onRetake: () -> Void
+    /// "Record again" in Pick your best take: one more take, not this one again.
+    let onRecordAgain: () -> Void
     let onBack: () -> Void
     /// Another take of the same script, from the strip.
     let onSelect: (Take) -> Void
@@ -84,7 +86,7 @@ struct TakeReviewView: View {
 
     init(
         takeID: UUID, services: AppServices,
-        onRetake: @escaping () -> Void, onBack: @escaping () -> Void,
+        onRetake: @escaping () -> Void, onRecordAgain: @escaping () -> Void, onBack: @escaping () -> Void,
         onSelect: @escaping (Take) -> Void, onDeleted: @escaping (Take?) -> Void, onRestored: @escaping @MainActor (Take) -> Void = { _ in },
         onOpenScript: @escaping (UUID) -> Void = { _ in },
         launchAction: ReviewLaunchAction? = nil, onLaunchActionDone: @escaping () -> Void = {}, arrivedFromNeighbor: Bool = false,
@@ -121,6 +123,7 @@ struct TakeReviewView: View {
         ))
         self.services = services
         self.onRetake = onRetake
+        self.onRecordAgain = onRecordAgain
         self.onBack = onBack
         self.onSelect = onSelect
         self.onDeleted = onDeleted
@@ -270,7 +273,7 @@ struct TakeReviewView: View {
                 },
                 onRecordAgain: {
                     self.proposal = nil
-                    onRetake()
+                    onRecordAgain()
                 },
                 onOpen: { opened in
                     self.proposal = nil
@@ -289,6 +292,13 @@ struct TakeReviewView: View {
             connectFlow()
             applyLaunchAction()
             announcePlace()
+        }
+        // An export of a part apart, from any way in (Ready to travel, a queue, the share sheet): the editor, where the parts become one video.
+        .onChange(of: viewModel.partsEditRequest) { _, take in
+            guard let take else { return }
+            viewModel.partsEditRequest = nil
+            playback.pause()
+            editingTake = take
         }
         .onChange(of: viewModel.savesToPhotos) { _, _ in
             awaitsSavedCheck = true
@@ -418,7 +428,7 @@ struct TakeReviewView: View {
     private func toolbar(for take: Take) -> ReviewToolbar {
         ReviewToolbar(
             take: take,
-            placeLabel: placeLabel(for: take),
+            placeLabel: viewModel.placeLabel(for: take),
             onBack: { leave(.back) },
             onToggleBest: {
                 if !take.isBest {
@@ -487,11 +497,11 @@ struct TakeReviewView: View {
             Rectangle().fill(Color.white.opacity(0.1)).frame(height: 0.5).padding(.top, 14)
             ReviewInfoPanel(
                 take: take, stage: viewModel.stage, lengthFit: viewModel.lengthFit, scriptVersion: viewModel.scriptVersionLabel,
-                dotColor: themeColor(of: take)
+                dotColor: themeColor(of: take), parts: viewModel.partsState
             )
                 .padding(.top, 20)
             ReviewActionBar(
-                runningAction: viewModel.runningAction,
+                runningAction: viewModel.runningAction, parts: viewModel.partsState, onNextPart: onRecordAgain,
                 glowsShare: glowsShare,
                 justSaved: justSaved,
                 editTitle: viewModel.hasOpenEdit ? String(localized: "Continue") : String(localized: "Edit"),
@@ -519,6 +529,15 @@ struct TakeReviewView: View {
             if viewModel.photosDenied {
                 PhotosDeniedCard { viewModel.photosDenied = false }.padding(.top, 10)
             }
+            if viewModel.arePartsApart {
+                // A part stays in Cue (decision A): nothing to export or count until the parts are one video.
+                Text("Kept in Takes")
+                    .textCase(.uppercase)
+                    .monoFont(size: 10.5, weight: .heavy)
+                    .foregroundStyle(Palette.ink2)
+                    .frame(minHeight: Metrics.hitTarget)
+                    .accessibilityIdentifier("review.keptInTakes")
+            } else {
             ReviewExportFooter(
                 label: viewModel.exportLabel, showsGoPro: viewModel.exportsLeft != nil,
                 later: services.shareQueue.later(forTake: viewModel.takeID).first?.network,
@@ -529,12 +548,13 @@ struct TakeReviewView: View {
             )
             .padding(.top, 4)
             // Save goes straight to Photos: what it is made with is one quiet tap away, the same options as Share's (D11).
-            ExportOptionsLine(summary: viewModel.outputSummary(for: take.edit), identifier: "review.exportOptions") {
+            ExportOptionsLine(summary: viewModel.outputSummary(for: (viewModel.videoTake ?? take).edit), identifier: "review.exportOptions") {
                 playback.pause()
                 showsExportOptions = true
             }
             .frame(maxWidth: .infinity)
             .disabled(viewModel.runningAction != nil)
+            }
         }
         .padding(.horizontal, Metrics.gutter)
         .padding(.bottom, 6)
@@ -547,19 +567,14 @@ struct TakeReviewView: View {
         return OnboardingTopic.color(at: index)
     }
 
-    /// "TAKE 2 OF 3", or "TAKE 1" for a video of one take.
-    private func placeLabel(for take: Take) -> String {
-        let siblings = viewModel.siblings
-        guard siblings.count > 1, let index = siblings.firstIndex(where: { $0.id == take.id }) else { return String(localized: "TAKE \(take.number)") }
-        return String(localized: "TAKE \(index + 1) OF \(siblings.count)")
-    }
-
     // MARK: - Takes
 
     /// Swipe or the chip: another take of the same video, paused.
     /// Save or Share. With an edit left open that would change the video, "Unfinished edit" asks first: they export the finished video
     /// (or the recording, when no edit was ever finished), never the draft.
     private func export(_ request: ReviewExport) {
+        // A part apart never leaves alone: the view model says so and asks for the editor (`partsEditRequest`).
+        if viewModel.refusesAPart() { return }
         guard viewModel.hasUnfinishedEdit else { return run(request) }
         playback.pause()
         exportPastUnfinishedEdit = request
@@ -747,9 +762,11 @@ struct TakeReviewView: View {
         viewModel.take != nil && editingTake == nil && viewModel.celebration == nil
     }
 
-    /// The take on screen, when it has siblings to compare with ("Compare" opens "Pick the best take").
+    /// The take on screen, when it has siblings to compare with ("Compare" opens "Pick the best take"); never the parts of a video.
     private var comparableTake: Take? {
-        guard let take = viewModel.take, services.takes.siblings(of: take).count > 1 else { return nil }
+        guard let take = viewModel.take else { return nil }
+        let siblings = services.takes.siblings(of: take)
+        guard siblings.count > 1, TakeParts(video: siblings, script: nil)?.isInParts != true else { return nil }
         return take
     }
 

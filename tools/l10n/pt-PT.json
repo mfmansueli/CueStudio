@@ -2442,6 +2442,10 @@
         "pt": "Edição salva · %@",
         "pt-PT": "Edição guardada · %@"
       },
+      "Edit them into one video, or record another try.": {
+        "pt": "Edite tudo num vídeo só ou grave outra tentativa.",
+        "pt-PT": "Edite tudo num só vídeo ou grave outra tentativa."
+      },
       "Editing idea": {
         "pt": "Editando a ideia",
         "pt-PT": "A editar a ideia"
@@ -3138,6 +3142,10 @@
         "pt": "Tem uma coisa sobre %@ que quase ninguém sabe.",
         "pt-PT": "Há uma coisa sobre %@ que quase ninguém sabe."
       },
+      "Here’s the reminder you set. Your parts are ready to put together.": {
+        "pt": "Você pediu este lembrete. Suas partes estão prontas para juntar.",
+        "pt-PT": "Aqui tem o lembrete que definiu. As suas partes estão prontas para juntar."
+      },
       "Here’s the reminder you set. Your script is ready to edit or record.": {
         "pt": "Você pediu este lembrete. Seu roteiro está pronto para editar ou gravar.",
         "pt-PT": "Aqui tem o lembrete que definiu. O seu guião está pronto para editar ou gravar."
@@ -3535,6 +3543,10 @@
       "In the share sheet, tap %@": {
         "pt": "Na folha de compartilhamento, toque em %@",
         "pt-PT": "Na folha de partilha, toque em %@"
+      },
+      "In your video": {
+        "pt": "No seu vídeo",
+        "pt-PT": "No teu vídeo"
       },
       "Install the app and go to Profile › Invite friends › type the code above before you export your first video. ✨": {
         "pt": "Instale o app e vá em Perfil › Convidar amigos › digite o código acima antes de exportar seu primeiro vídeo. ✨",
@@ -4244,6 +4256,10 @@
         "pt": "Próxima linha",
         "pt-PT": "Linha seguinte"
       },
+      "Next part": {
+        "pt": "Próxima parte",
+        "pt-PT": "Parte seguinte"
+      },
       "Next stop: %@": {
         "pt": "Próxima parada: %@",
         "pt-PT": "Próxima paragem: %@"
@@ -4259,6 +4275,10 @@
       "Next: %@ · %@": {
         "pt": "Próximo: %@ · %@",
         "pt-PT": "A seguir: %@ · %@"
+      },
+      "Next: Part %lld, right where the text is.": {
+        "pt": "Próxima: parte %lld, de onde o texto parou.",
+        "pt-PT": "A seguir: parte %lld, de onde o texto parou."
       },
       "Next: brand brief. #ad is added for you.": {
         "pt": "Próximo: briefing da marca. #ad entra automaticamente.",
@@ -4427,6 +4447,10 @@
       "Not every trend is worth your money. Here’s what I’d skip.": {
         "pt": "Nem toda tendência vale seu dinheiro. Aqui está o que eu pularia.",
         "pt-PT": "Nem todas as tendências valem o teu dinheiro. Isto é o que eu saltaria."
+      },
+      "Not in your video": {
+        "pt": "Fora do seu vídeo",
+        "pt-PT": "Fora do teu vídeo"
       },
       "Not saved": {
         "pt": "Não salvo",
@@ -4902,6 +4926,14 @@
         "pt": "Escolha seu melhor take",
         "pt-PT": "Escolha o seu melhor take"
       },
+      "Picking up the part still to record": {
+        "pt": "Continuando a parte que falta gravar",
+        "pt-PT": "A continuar a parte que falta gravar"
+      },
+      "Picking up where you stopped": {
+        "pt": "Continuando de onde você parou",
+        "pt-PT": "A continuar de onde parou"
+      },
       "Play, pause, change speed and move through the script from a second iPhone or iPad. Both need Cue, and Wi-Fi on.": {
         "pt": "Reproduza, pause, mude a velocidade e navegue pelo roteiro a partir de um segundo iPhone ou iPad. Os dois precisam do Cue e do Wi-Fi ligado.",
         "pt-PT": "Reproduza, pause, mude a velocidade e navegue pelo guião a partir de um segundo iPhone ou iPad. Os dois precisam do Cue e do Wi-Fi ligado."
@@ -4979,6 +5011,10 @@
       "Polishing the draft": {
         "pt": "Lapidando o rascunho",
         "pt-PT": "A afinar o rascunho"
+      },
+      "Post": {
+        "pt": "Postar",
+        "pt-PT": "Publicar"
       },
       "Post it": {
         "pt": "Poste agora",
@@ -5101,6 +5137,14 @@
       "Put the viewer in a moment": {
         "pt": "Coloque quem assiste dentro de um momento",
         "pt-PT": "Coloque quem vê dentro de um momento"
+      },
+      "Put them together in one tap, then share.": {
+        "pt": "Junte tudo com um toque e depois poste.",
+        "pt-PT": "Junte tudo com um toque e depois publique."
+      },
+      "Put your parts together first": {
+        "pt": "Junte suas partes primeiro",
+        "pt-PT": "Junta primeiro as tuas partes"
       },
       "Puts it in the composer to make it yours.": {
         "pt": "Coloca no campo para você deixar do seu jeito.",
@@ -5242,9 +5286,9 @@
         "pt": "Registra que você revisou esta versão",
         "pt-PT": "Regista que reviu esta versão"
       },
-      "Redo it as often as you like. You pick the take that's posted.": {
-        "pt": "Refaça quantas vezes quiser. Você escolhe o take que vai ao ar.",
-        "pt-PT": "Refaça quantas vezes quiser. Escolha o take que vai ser publicado."
+      "Redo the start of this video": {
+        "pt": "Refazer o começo deste vídeo",
+        "pt-PT": "Refazer o início deste vídeo"
       },
       "Referee whistle": {
         "pt": "Apito do juiz",
@@ -5483,6 +5527,10 @@
       "Same picture as Before · pick a frame": {
         "pt": "Mesma imagem do Antes · escolha um quadro",
         "pt-PT": "Mesma imagem do Antes · escolha um fotograma"
+      },
+      "Same script, a separate video": {
+        "pt": "Mesmo roteiro, outro vídeo",
+        "pt-PT": "Mesmo guião, outro vídeo"
       },
       "Save": {
         "pt": "Salvar",
@@ -8024,6 +8072,16 @@
         "pt": "Seus %1$lld roteiros grátis já foram rascunhados. O Cue Pro dá %2$lld por mês.",
         "pt-PT": "Os seus %1$lld guiões grátis já foram rascunhados. O Cue Pro dá %2$lld por mês."
       },
+      "Your %lld parts are safe in Takes": {
+        "pt": {
+          "one": "Sua %lld parte está salva em Takes",
+          "other": "Suas %lld partes estão salvas em Takes"
+        },
+        "pt-PT": {
+          "one": "A sua %lld parte está guardada em Takes",
+          "other": "As suas %lld partes estão guardadas em Takes"
+        }
+      },
       "Your Cue": {
         "pt": "Seu Cue",
         "pt-PT": "O seu Cue"
@@ -8501,6 +8559,10 @@
       "personPlace.you": {
         "pt": "Você",
         "pt-PT": "A sua figura"
+      },
+      "recorder.partAgain": {
+        "pt": "Parte %lld de novo",
+        "pt-PT": "Parte %lld outra vez"
       },
       "status.recording": {
         "pt": "Gravando",

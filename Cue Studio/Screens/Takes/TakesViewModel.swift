@@ -33,11 +33,14 @@ final class TakesViewModel {
     private(set) var firstStarVideoID: String?
     private let onboarding: OnboardingService?
     private let guidance: GuidanceGate?
+    /// The scripts as they are now: a video in parts is read against them, as the review and the reminders read it.
+    private let library: ScriptLibraryService?
 
     init(
         takes: TakeLibraryService, drafts: QuickEditDraftStoring,
         presentation: PresentationService, toast: ToastService, importer: TakeVideoImporting? = nil,
-        onboarding: OnboardingService? = nil, guidance: GuidanceGate? = nil, now: @escaping () -> Date = Date.init
+        onboarding: OnboardingService? = nil, guidance: GuidanceGate? = nil, library: ScriptLibraryService? = nil,
+        now: @escaping () -> Date = Date.init
     ) {
         self.takes = takes
         self.drafts = drafts
@@ -46,6 +49,7 @@ final class TakesViewModel {
         self.importer = importer ?? TakeVideoImporter()
         self.onboarding = onboarding
         self.guidance = guidance
+        self.library = library
         self.now = now
     }
 
@@ -106,7 +110,9 @@ final class TakesViewModel {
     /// Every video, newest first, with its stage.
     var allVideos: [TakeVideo] {
         _ = editRevision
-        return TakeLibraryFilter.videos(from: takes.takes, hasDraft: { [drafts] in drafts.hasDraft(for: $0) })
+        return TakeLibraryFilter.videos(
+            from: takes.takes, hasDraft: { [drafts] in drafts.hasDraft(for: $0) }, script: { [library] in library?.script(id: $0) }
+        )
     }
 
     /// The header: how many at each stage, and the next step, for the platform picked, inside the scope when there is one.
@@ -133,13 +139,16 @@ final class TakesViewModel {
         return [nil] + Platform.allCases.filter { used.contains($0) || filter.platform == $0 }
     }
 
-    /// "Today · 9:12 AM", "Sep 18 · 4:10 PM"
+    /// "Today · 9:12 AM", "Sep 18 · 4:10 PM", "Oct 12, 2025 · 4:10 PM"
     func whenLabel(for take: Take) -> String {
         let time = take.recordedAt.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: .interface))
         switch TakeDay(date: take.recordedAt, now: now(), calendar: .current) {
         case .today: return String(localized: "Today · \(time)")
         case .yesterday: return String(localized: "Yesterday · \(time)")
-        case .earlier: return take.recordedAt.formatted(.dateTime.month(.abbreviated).day().locale(.interface)) + " · " + time
+        case .month(_, _, isThisYear: false):
+            return take.recordedAt.formatted(.dateTime.month(.abbreviated).day().year().locale(.interface)) + " · " + time
+        case .thisWeek, .thisMonth, .month:
+            return take.recordedAt.formatted(.dateTime.month(.abbreviated).day().locale(.interface)) + " · " + time
         }
     }
 
@@ -205,17 +214,23 @@ final class TakesViewModel {
     /// A video "In edit" (and its Edit) opens on the take whose edit is open, not on the best one, where a new edit would start.
     func open(_ video: TakeVideo, then action: ReviewLaunchAction? = nil) {
         let inEdit = action == .edit || video.stage == .edit ? drafts.takeInEdit(among: video.takes) : nil
-        guard let take = inEdit ?? video.best else { return }
+        guard let take = inEdit ?? video.opening else { return }
         presentation.openReview(of: take, then: action)
     }
 
+    /// The video again, from its script's top (a Retake on one take's review starts where that take did).
     func retake(_ video: TakeVideo) {
+        presentation.openPrompter(scriptID: video.best?.scriptID, mode: .selfie, platform: video.platform, startsAtTheTop: true)
+    }
+
+    /// A video in parts, from where its takes stopped (the recorder puts the text at what is missing).
+    func recordWhatsLeft(_ video: TakeVideo) {
         presentation.openPrompter(scriptID: video.best?.scriptID, mode: .selfie, platform: video.platform)
     }
 
     func markBest(_ video: TakeVideo) {
         guard let best = video.best, !best.isBest else { return }
-        takes.setBest(best.id, isBest: true)
+        takes.setBest(best.id, isBest: true, script: library?.script(id: best.scriptID))
         toast.show(String(localized: "\(best.label) marked as best"))
     }
 

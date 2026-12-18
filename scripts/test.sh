@@ -19,7 +19,7 @@
 #                                    BackgroundDeviceTests, ContinuedTaskDeviceTests, RecorderAbuseDeviceTests, MotionAnalysisDeviceTests, EditorMotionDeviceTests,
 #                                    SplitScreenDeviceTests, BlurAreaDeviceTests, BlurTrackingDeviceTests, CustomFontStoreTests,
 #                                    MediaLibraryStoreTests, TextEffectDeviceTests, UltraDeviceTests, UltraCostDeviceTests, IdeaLibraryDeviceTests,
-#                                    ScriptToolsQualityDeviceTests)
+#                                    ScriptToolsQualityDeviceTests, TakeContinuationDeviceTests)
 #   scripts/test.sh device-ui <class>  a UI test class (or Class/test) on that iPhone (opt-in classes skip without their flag)
 #   scripts/test.sh device-smoke     the UISmoke plan on the iPhone or iPad named by CUE_DEVICE: every flow in memory, the device's own
 #                                    takes, scripts and settings untouched (an iPad, or a device without Apple Intelligence, sees what the
@@ -157,6 +157,8 @@ case "$mode" in
             RecorderAbuseDeviceTests*) export TEST_RUNNER_CUE_RECORDER_ABUSE=1 ;;
             # A take, its review playing it, then Retake: the second take's sound and the microphone's live levels (Documents/RetakeAudio.txt).
             RetakeAudioDeviceTests*) export TEST_RUNNER_CUE_RETAKE_AUDIO=1 ;;
+            # A script recorded in parts, read by the system voice: each take starts where the last one stopped.
+            TakeContinuationDeviceTests*) export TEST_RUNNER_CUE_TAKE_CONTINUATION=1 ;;
             # Real exports that only an iPhone can run (an HLG take: the Simulator's VideoToolbox can't convert it), with no flag.
             RealExports/*) ;;
             *) usage ;;

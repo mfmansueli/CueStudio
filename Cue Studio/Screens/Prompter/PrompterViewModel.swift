@@ -15,16 +15,18 @@ import Foundation
 final class PrompterViewModel {
     private(set) var scriptID: UUID?
     /// The network picked on the recorder's chip for this session (`platform`); nil follows the script's, or the default.
-    private(set) var chosenPlatform: Platform?
+    var chosenPlatform: Platform?
     /// The network the recorder was opened for (a Retake of a video recorded for Reels records for Reels, `PrompterLaunch.platform`).
     private let launchPlatform: Platform?
     private(set) var mode: PrompterMode
-    private(set) var engine = PrompterScrollEngine()
+    /// Settable from the view model's extensions (`reanchorToReadingWord`); views only read it.
+    var engine = PrompterScrollEngine()
     private(set) var isPlaying = false
 
     // MARK: Recording state
     private(set) var isRecording = false
-    private(set) var recordingSeconds = 0
+    /// The take's seconds, from the recording clock (`startRecordingClock`; tests set it).
+    var recordingSeconds = 0 { didSet { noteCoverage(); noteRecordingSecond() } }
     private(set) var countdown: Int?
     var reviewStartsWithPick = false
     private(set) var showsStopWarning = false
@@ -162,7 +164,7 @@ final class PrompterViewModel {
     let countdownTick: Duration
     var transcription: SpeechTranscription?
     var voiceGate = VoiceFollowGate()
-    var speechLead = SpeechLead()
+    @ObservationIgnored var speechLead = SpeechLead()
     /// Since the text last began to play: a word was recognized (`followsSpeech`), and the voice really started (the level, when the words
     /// can't be followed). Until then the text stays where it is: counting in, starting, getting ready, a noise or the time passing never
     /// move it.
@@ -171,13 +173,40 @@ final class PrompterViewModel {
     /// When the level meter last changed, so it redraws at most `levelInterval` apart.
     var levelShownAt: TimeInterval = 0
     var scriptWords = ScriptWords(text: "")
-    var speechTracker = ScriptSpeechTracker(words: [])
+    @ObservationIgnored var speechTracker = ScriptSpeechTracker(words: [])
     /// Vertical extent of each paragraph in the text, for placing words on the guide.
     private(set) var paragraphFrames: [Range<Double>] = []
-    /// The word each mode was left on (see `putBackPlace(of:)`).
-    private var readingPlaces: [PrompterMode: Int] = [:]
-    /// The word to put back on the guide until the layout of the mode just entered has settled.
-    private var layoutAnchor: LayoutAnchor?
+    // Where the text waits and what the take being recorded reads, for PrompterViewModel+Continuation.
+    /// Where each mode was left (see `putBackPlace(of:)`).
+    var readingPlaces: [PrompterMode: PlaceLeft] = [:]
+    /// The word the text was put at, kept on the guide until it moves. Read by no view: putting it back never redraws the screen by itself.
+    @ObservationIgnored var layoutAnchor: LayoutAnchor?
+    /// Why the text waits inside the script; nil at the top, once it moved, and where the creator put it.
+    var placedText: PlacedText?
+    /// The creator moved the text since Cue last put it somewhere: their place stays, whatever happens to the takes.
+    @ObservationIgnored var textWasMoved = false
+    /// The next take is a Retake, of a take of this video (`retakenVideo`; nil in Freestyle).
+    @ObservationIgnored var isRetake = false
+    @ObservationIgnored var retakenVideo: UUID?
+    /// "New video" from ⤒, or the video a part was asked for in (`PrompterLaunch.video`): this session's takes go in it (`recordingVideo`).
+    @ObservationIgnored var startedVideo: UUID?
+    /// A part still to record that the creator asked for (`recordPart(at:)`): the text waits there until a take starts.
+    @ObservationIgnored var askedPart: ScriptPlace?
+    /// Play without recording in Selfie: where the rehearsal started, and how the text waited there (`noteRehearsalStart`).
+    @ObservationIgnored var rehearsal: (start: ScriptPlace, placed: PlacedText?, wasMoved: Bool)?
+    @ObservationIgnored var takeReading: TakeReading?
+    @ObservationIgnored var takePart: TakePart?
+    /// The note written next to the recording (`TakeRecoveryNote`), rewritten as the take goes on so a take lost mid-way keeps its end.
+    @ObservationIgnored var recoveryNote: (note: TakeRecoveryNote, file: URL)?
+    /// What the video's parts before the take being recorded already last: its length goal counts them (`videoSeconds`).
+    @ObservationIgnored var videoSecondsBefore: TimeInterval = 0
+    /// The video's parts as the camera shows them, the part being recorded, and Done's review opening the editor (`+Continuation`).
+    var partsInCamera: PartsInCamera?
+    var recordingPart: PartsInCamera.PartNumber?
+    var reviewOpensEditor = false
+    /// Words heard still count though the text stands still: the last line was reached, or Stop was tapped, while the take is recorded.
+    @ObservationIgnored var hearsLastWords = false
+    @ObservationIgnored var countedWords: CountedWords?
     private var hasStartedSession = false
     /// The camera and mic the creator was already told are missing, so the notice shows once.
     private var noticedLens: CameraLens?
@@ -246,6 +275,8 @@ final class PrompterViewModel {
         openedOnReview = launch.reviewTakeID != nil
         isPractice = launch.isPractice
         editedTakeID = launch.editedTakeID
+        textWasMoved = launch.startsAtTheTop
+        (startedVideo, askedPart) = (launch.video, launch.part)
         matchEditedTake()
     }
 
@@ -314,6 +345,8 @@ final class PrompterViewModel {
         countdownTask?.cancel()
         autoStopTask?.cancel()
         practiceTask?.cancel()
+        // Before recognition stops, which is who knows the last word read.
+        if isRecording { noteTakeEnd() }
         stopVoiceMonitoring()
         pause()
         if isRecording { await stopRecording(openReview: false) }
@@ -338,7 +371,7 @@ final class PrompterViewModel {
     func switchMode(to newMode: PrompterMode) async {
         guard newMode != mode, !isRecording, countdown == nil else { return }
         pause()
-        if let word = wordOnTheGuide() { readingPlaces[mode] = word }
+        keepPlace(of: mode)
         mode = newMode
         putBackPlace(of: newMode)
         await enter(newMode)
@@ -370,14 +403,7 @@ final class PrompterViewModel {
     private func startSessionOnce() {
         guard !hasStartedSession else { return }
         hasStartedSession = true
-        offerRecommendation()
-    }
-
-    /// "Create for" from the recorder's chip (the Scripts dock's picker): the network of this recording only. The next takes are filed
-    /// under it, the safe zone follows it and its setup is offered; the script keeps its own network.
-    func setPlatform(_ platform: Platform) {
-        sheet = nil
-        chosenPlatform = platform
+        if reviewingTake == nil, !textWasMoved { putTextWhereTheTakesStopped() }
         offerRecommendation()
     }
 
@@ -396,6 +422,7 @@ final class PrompterViewModel {
     // MARK: - Scrolling
 
     func updateLayout(contentHeight: Double) {
+        guard contentHeight != engine.contentHeight || lineHeight != engine.lineHeight else { return }
         engine.updateLayout(
             contentHeight: contentHeight,
             lineHeight: lineHeight,
@@ -406,64 +433,13 @@ final class PrompterViewModel {
 
     /// Where paragraph `index` sits in the text (top..<bottom), for Voice follow.
     func updateParagraphFrame(_ frame: Range<Double>, at index: Int) {
-        guard index >= 0 else { return }
+        // The same measure again changes nothing: the text is put back only when its layout really moved.
+        guard index >= 0, paragraphFrames.count <= index || paragraphFrames[index] != frame else { return }
         if paragraphFrames.count <= index {
             paragraphFrames += Array(repeating: frame, count: index + 1 - paragraphFrames.count)
         }
         paragraphFrames[index] = frame
         reanchorToReadingWord()
-    }
-
-    /// The words the script is counted in, the ones recognition follows while it does.
-    private func currentWords() -> ScriptWords? {
-        guard let script else { return nil }
-        let words = followsSpeech ? scriptWords : ScriptWords(text: script.text, language: script.language)
-        return words.count > 0 ? words : nil
-    }
-
-    /// The word on the guide now, in this mode's layout.
-    private func wordOnTheGuide() -> Int? {
-        guard !paragraphFrames.isEmpty, let words = currentWords() else { return nil }
-        return words.wordIndex(
-            atOffset: engine.offset, paragraphFrames: paragraphFrames, lineHeight: lineHeight, endOffset: engine.endOffset
-        )
-    }
-
-    /// Each mode keeps its own place (`readingPlaces`, noted before the mode changes, while the
-    /// layout is still its own): coming back puts that word on the guide again, and a mode not
-    /// visited yet starts at the top, so what one does never moves the other.
-    private func putBackPlace(of newMode: PrompterMode) {
-        guard let words = currentWords() else { return }
-        let word = readingPlaces[newMode] ?? 0
-        layoutAnchor = LayoutAnchor(words: words, word: word, until: clock() + LayoutAnchor.settling)
-        resumeSpeech(at: word)
-    }
-
-    /// Reads on from `word` with a fresh transcript: the words heard before are still in the
-    /// transcript's last words, and would match where they were read.
-    private func resumeSpeech(at word: Int) {
-        guard followsSpeech else { return }
-        speech.discardHeard()
-        speechTracker.reset(to: word)
-        speechLead.reset(to: word)
-    }
-
-    /// Puts the word that was on the guide back on it, each time the new layout reports a part of
-    /// itself, until the swap has settled. The last report has the final measures.
-    private func reanchorToReadingWord() {
-        guard let anchor = layoutAnchor else { return }
-        guard clock() < anchor.until else {
-            layoutAnchor = nil
-            return
-        }
-        guard let offset = anchor.words.offset(
-            forWord: anchor.word, paragraphFrames: paragraphFrames, lineHeight: lineHeight, endOffset: engine.endOffset
-        ) else { return }
-        engine.seek(to: offset)
-        if followsSpeech {
-            speechTracker.reset(to: anchor.word)
-            speechLead.reset(to: anchor.word)
-        }
     }
 
     func togglePlay() {
@@ -489,7 +465,10 @@ final class PrompterViewModel {
 
     func play() {
         guard hasScript else { return }
-        if engine.isAtEnd {
+        noteRehearsalStart()
+        // Read to its end, it starts over; not when Cue put it on its last line to go on from there.
+        if engine.isAtEnd, placedText == nil {
+            letTextMove()
             engine.rewind()
             resumeSpeech(at: 0)
         }
@@ -499,6 +478,7 @@ final class PrompterViewModel {
         heardFirstWord = false
         speechOnset.reset()
         if followsSpeech { speech.discardHeard() }
+        hearsLastWords = false
         isPlaying = true
         if driver == nil {
             driver = DisplayLinkDriver { [weak self] seconds in self?.advance(by: seconds) }
@@ -515,9 +495,18 @@ final class PrompterViewModel {
 
     /// The text back at its first word, and the voice listening from there.
     func rewindText() {
-        layoutAnchor = nil
+        letTextMove(.back)
+        isRetake = false
         engine.rewind()
         resumeSpeech(at: 0)
+    }
+
+    /// The text at `word`, until it moves; nil: the top, as a script opens.
+    func putText(at word: Int?, of words: ScriptWords?) {
+        layoutAnchor = word.flatMap { word in words.map { LayoutAnchor(words: $0, word: word) } }
+        if layoutAnchor == nil { engine.rewind() }
+        resumeSpeech(at: word ?? 0)
+        reanchorToReadingWord()
     }
 
     func rewind() {
@@ -528,14 +517,14 @@ final class PrompterViewModel {
     }
 
     func jump(lines: Int) {
-        layoutAnchor = nil
+        letTextMove(lines < 0 ? .back : .forward)
         engine.jump(lines: lines)
         syncSpeechPosition()
     }
 
     /// Dragging the text: finger up moves the script forward.
     func drag(by translation: Double) {
-        layoutAnchor = nil
+        letTextMove(translation > 0 ? .back : .forward)
         engine.scroll(by: -translation)
         syncSpeechPosition()
     }
@@ -545,6 +534,7 @@ final class PrompterViewModel {
         guard isPlaying else { return }
         let reachedEnd: Bool
         let settings = session.prompter
+        let start = engine.offset
         switch settings.scrollMode {
         case .voice where followsSpeech:
             let now = clock()
@@ -552,22 +542,24 @@ final class PrompterViewModel {
             speechLead.advance(to: now, quiet: heardFirstWord ? voiceGate.quietTime(at: now) : nil)
             // Until a word is recognized the text stays exactly where it is.
             guard heardFirstWord else { return }
-            guard let target = speechTarget else { return }
-            let start = engine.offset
+            guard !isHeldInPlace, let target = speechTarget else { return }
             let glideTime = voiceGlide.time(forDistance: target - start, lineHeight: lineHeight)
             reachedEnd = engine.glide(toward: target, by: seconds, glideTime: glideTime)
             if engine.offset > start { voiceMetrics.moved(at: now) }
         case .voice:
             let now = clock()
             showVoice(voiceGate.isSpeaking(at: now), heardAt: now)
-            guard isVoiceActive, speechOnset.hasStarted else { return }
+            guard isVoiceActive, speechOnset.hasStarted, !isHeldInPlace else { return }
             reachedEnd = engine.advance(by: seconds, speed: settings.speed)
             voiceMetrics.moved(at: now)
         case .steady:
+            guard !isHeldInPlace else { return }
             reachedEnd = engine.advance(by: seconds, speed: settings.speed)
         }
+        if engine.offset != start { letTextMove() }
         if reachedEnd {
             pause()
+            hearsLastWords = isRecording
             scriptDidEnd()
         }
     }
@@ -594,14 +586,16 @@ final class PrompterViewModel {
         // A take starting, or one being filed: a second tap (or the watch, the remote at the same moment) changes nothing.
         if isStartingTake || isSavingTake { return }
         if isRecording {
-            if !showsStopWarning, hasScript,
-               MonetizationCheck.secondsMissing(elapsed: TimeInterval(recordingSeconds), preset: preset) != nil {
+            // A part stopped inside the script is never asked to be the video's length: only a take that read to the end is.
+            if !showsStopWarning, hasScript, !TakeContinuation.isEnabled || takeReadsToTheEnd,
+               MonetizationCheck.secondsMissing(elapsed: videoSeconds, preset: preset) != nil {
                 showsStopWarning = true
                 return
             }
             await stopRecording()
             return
         }
+        endRehearsal()
         guard cameraCanRecord else { return }
         let seconds = session.camera.countdown.rawValue
         if seconds > 0 {
@@ -678,6 +672,7 @@ final class PrompterViewModel {
     func sceneChanged(isActive: Bool) {
         guard isActive else {
             cancelCountdown()
+            refreshRecoveryNote()
             return
         }
         resumeSpeechIfStopped()
@@ -698,13 +693,10 @@ final class PrompterViewModel {
         do {
             // Written before a frame is: a take Cue loses mid-way (closed, out of memory) comes back under this script and network, in
             // this frame and quality (what the camera in use records of it) and with this background.
-            if let file = try await camera.startRecording() {
-                let asked = session.camera
-                TakeRecoveryNote(
-                    scriptID: script?.id, scriptVersion: script?.version, platform: platform, aspect: asked.aspect,
-                    resolution: camera.recordableResolution(asked.resolution, frameRate: asked.frameRate) ?? asked.resolution,
-                    frameRate: asked.frameRate, background: camera.background.isActive ? camera.background : nil
-                ).write(for: file)
+            let file = try await camera.startRecording()
+            noteTakeStart()
+            if let file {
+                writeRecoveryNote(for: file)
             }
         } catch {
             AudioRoute.allowHapticsDuringRecording(true)
@@ -715,6 +707,7 @@ final class PrompterViewModel {
         }
         recordingStartedAt = .now
         watchOutcome = nil
+        keepPlaceWhileTheBoxNarrows()
         isRecording = true
         endRecordingGrace = recordingGrace()
         // The creator left while the camera was still starting the take, after `disappear` found nothing to stop: it is
@@ -750,6 +743,8 @@ final class PrompterViewModel {
         autoStopTask?.cancel()
         showsStopWarning = false
         isSavingTake = true
+        // The last words said before Stop are still on their way from the recognizer while the camera closes the file.
+        hearsLastWords = hearsLastWords || isPlaying
         pause()
         let clip = await camera.stopRecording()
         // The take ended on its own while it was stopping, and `recordingEndedByItself` filed it: the same clip again would
@@ -777,11 +772,17 @@ final class PrompterViewModel {
 
     /// The recorded clip becomes a take; `message` (why it stopped) replaces nothing when the take can't be saved.
     private func file(_ clip: RecordedClip?, openReview: Bool, message: String?) {
+        // Leaving noted it already, while recognition was still there to ask (`disappear`).
+        if !hasLeft { noteTakeEnd() }
         // Filed or not, the take no longer needs time in the background; the watch hears how it ended.
         defer {
             endRecordingGrace?()
             endRecordingGrace = nil
             isSavingTake = false
+            takeReading = nil
+            takePart = nil
+            videoSecondsBefore = 0
+            hearsLastWords = false
             recordingStartedAt = nil
             refreshFreeSpace()
             publishRemoteStatus()
@@ -794,16 +795,18 @@ final class PrompterViewModel {
         do {
             let take = try takes.addTake(
                 fileAt: clip.url, duration: clip.duration, script: script, camera: session.camera, background: camera.background,
-                delivered: (clip.resolution, clip.frameRate), platform: platform
+                delivered: (clip.resolution, clip.frameRate), platform: platform, reading: takeReading, part: takePart
             )
-            if openReview, let onClipForEdit { onClipForEdit(take) } else if openReview {
-                reviewStartsWithPick = shouldPickBest(after: take)
-                reviewingTake = take
-            }
+            // Said against the format asked for, before a part's camera takes the video's (`matchTheFirstPart`).
             if let message {
                 toast.show(message, kind: .problem)
             } else {
                 tellIfFormatDiffers(take)
+            }
+            // A part stopped inside the script keeps the camera, with where the next one starts (`stopsAsAPart`).
+            if openReview, let onClipForEdit { onClipForEdit(take) } else if openReview, stopsAsAPart { putTextWhereTheTakesStopped() } else if openReview {
+                reviewStartsWithPick = shouldPickBest(after: take)
+                reviewingTake = take
             }
             watchOutcome = .saved(take: take.number, seconds: clip.duration)
         } catch {
@@ -816,24 +819,14 @@ final class PrompterViewModel {
         }
     }
 
-    /// The camera recorded in less than was asked for (no 4K at 60 fps on this camera): said once per format this session, so the take's
-    /// "1080p" isn't a surprise and nobody exports it in 4K hoping for more.
-    private func tellIfFormatDiffers(_ take: Take) {
-        let asked = session.camera
-        guard take.resolution != asked.resolution || take.frameRate != asked.frameRate else { return }
-        let key = "\(asked.resolution.rawValue)-\(asked.frameRate.rawValue)>\(take.resolution.rawValue)-\(take.frameRate.rawValue)"
-        guard !toldFormats.contains(key) else { return }
-        toldFormats.insert(key)
-        let message = String(
-            localized: "Recorded in \(take.resolution.label) at \(take.frameRate.rawValue) fps · This camera can’t do \(asked.resolution.label) at \(asked.frameRate.rawValue) fps"
-        )
-        toast.show(message, kind: .problem)
-    }
-
-    /// "Stop when script ends": a short beat after the last line, then stop.
+    /// "Stop when script ends": a short beat after the last line, then stop; a video still short of its length goal asks first, as Stop does.
     private func scriptDidEnd() {
         if isPractice { practiceTextEnded() }
         guard isRecording, session.camera.stopsWhenScriptEnds else { return }
+        if hasScript, MonetizationCheck.secondsMissing(elapsed: videoSeconds, preset: preset) != nil {
+            showsStopWarning = true
+            return
+        }
         autoStopTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(1.2))
             guard let self, !Task.isCancelled, self.isRecording else { return }
@@ -843,12 +836,12 @@ final class PrompterViewModel {
 
     // MARK: - Review
 
-    func retake() async {
+    /// From a take's review to the camera, with the text where `placing` puts it (`PrompterViewModel+Continuation`).
+    func leaveReview(placing: () -> Void) async {
         reviewingTake = nil
         openedOnReview = false
-        engine.rewind()
-        resumeSpeech(at: 0)
         mode = .selfie
+        placing()
         // A session opened on a take's review never settled how the text scrolls (`appear`): with the microphone refused, Steady.
         prepareScrollMode()
         await enter(.selfie)
@@ -863,7 +856,7 @@ final class PrompterViewModel {
         engine = PrompterScrollEngine()
         paragraphFrames = []
         readingPlaces = [:]
-        layoutAnchor = nil
+        putTextWhereTheTakesStopped()
         sheet = nil
         offerRecommendation()
         updateVoiceMonitoring()

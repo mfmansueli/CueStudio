@@ -747,6 +747,61 @@ texto é um só nos dois modos: o que o Selfie muda, o Studio lê, e vice-versa;
 (`guidePosition`) e a contagem do Studio. Câmera, qualidade, microfone e a recomendação da plataforma são só da sessão; "Back to my setup" volta ao que
 estava ao abrir. A prática do onboarding não grava nada. Barra e controles: §22.
 
+**A próxima take continua de onde a última parou** (16/12/2026, pedido do dono; `TakeParts.next`): quem grava um roteiro em partes reencontra o texto no
+começo da frase em que a última take salva parou. Cada take guarda os lugares do roteiro em que começou e parou (`TakeReading`: parágrafo e letra, nunca a
+rolagem), então fonte, tamanho da caixa e rotação não mudam o ponto; num roteiro editado depois, as palavras em volta dizem onde ele ficou. Em Voice Following
+o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
+- **Quando vale:** ao abrir o gravador, no ‹ da revisão, em Record again, no relógio e no Remote. **Retake** na revisão volta ao começo **daquela** take; Retake de
+  um vídeo em Takes e "Back to the top" abrem no topo, para outra tentativa da primeira parte. Só contam as takes do mesmo vídeo (`TakePart.video`: o do
+  roteiro e da rede, decidido quando a gravação começa); uma take apagada deixa de contar, e o Undo a traz de volta. O que outra take já cobre é pulado.
+- **Quem grava o roteiro inteiro numa take não vê nada de novo:** com takes inteiras, ou com o fim do roteiro já gravado, a próxima começa no topo.
+- **A linha** sobre os controles (`ContinuationLine`, cápsula opaca como a de pouco espaço): "Picking up where you stopped · Back to the top",
+  "Picking up the part still to record" quando o texto volta a uma parte que ficou para trás (e não onde a última take parou) e "From where this take started"
+  no Retake; nunca o número de uma take (decisão do dono, 17/12). Some quando o texto anda, quando o criador o move e durante a take; espera a recomendação da rede ser respondida. O VoiceOver a lê ao aparecer.
+- **⤒ vira menu** quando o vídeo que está sendo gravado já tem uma take (antes, é o botão de hoje): **Back to the top** ("Redo the start of this video",
+  outra tentativa da abertura deste vídeo) e **New video** ("Same script, a separate video"): as próximas takes da sessão formam outro vídeo do
+  roteiro (`PrompterViewModel.startedVideo`, um `TakePart.video` novo), com cartão, partes e estrela próprios, a partir do topo; o aviso "New video" confirma.
+  Gravar de novo um vídeo já postado não abre outro sozinho: só o New video.
+- **Mover o texto vence:** onde o criador o deixa, a take começa. Trocar de modo não mexe no lugar do outro; o Studio abre no topo.
+- A meta de duração da rede (o "1:00" do TikTok) é do vídeo, não da take: o chip ao lado do REC soma as partes que tocam antes da take que
+  está sendo gravada ("18s to 1:00", "Length goal met · 1:00"), e o aviso ao parar ("8s short of 1:00" · Stop anyway · Keep going) só aparece
+  quando a take leu o roteiro até o fim e o vídeo inteiro ainda é curto; parar no meio do roteiro nunca avisa, nem na primeira parte (é uma
+  parte, e a linha depois de parar diz de onde o texto segue). Com "Stop when script ends", o fim do roteiro num vídeo ainda curto mostra o
+  aviso em vez de parar sozinho. Sem roteiro, nada muda. "Pick your best take" não abre sozinho num roteiro gravado em partes.
+- **Partes na câmera** (canvas aprovado 17/12/2026; `PartsInCamera`, `ContinuationLine`, `PartsStrip`): as partes são os trechos que as takes
+  leram de verdade, não parágrafos. Uma take parada no meio do roteiro (Selfie, com roteiro, gravando de verdade) é uma parte: o Stop fica na
+  câmera, sem abrir a revisão (a take entra em Takes como sempre, e a revisão está a um toque, em Last take). Uma take que leu até o fim do
+  roteiro, uma take sem roteiro e o Studio abrem a revisão como antes. Na câmera, o cartão sobre os controles mostra a faixa (cada parte gravada um traço
+  sólido da largura da sua fatia do roteiro, o que falta um traço tracejado no seu lugar), "Part 1 is in." · "Next: Part 2, right where the text
+  is." e **Redo this part** (grava de novo a última parte do começo dela; a nova tentativa vira a parte, a anterior fica em Takes: "Part 2 redone.
+  The first try stays in Takes."); Back to the top só a partir da parte 2. Quando nada falta: "All 3 parts are in." · "Edit them into one video, or
+  record another try." e **Done · Edit video · 3 parts**; enquanto a primeira viagem não terminou (nenhum vídeo compartilhado), o cartão também
+  tem **Watch**, que abre a revisão da parte, onde a viagem segue (Pick, Polish, Share), e nenhuma dica espera uma revisão que não abriu.
+  Done · Edit video · 3 parts abre a revisão da take mais nova já no editor (o botão de gravar continua). Gravando,
+  o título ao lado do REC diz "Part 2" ("Part 2 again" ao refazer), na ordem do roteiro (preencher um buraco renumera as seguintes); nunca um total
+  antes do fim. Um roteiro sem takes ou um vídeo de takes inteiras não tem faixa nem parte: "Take 4" como sempre. O Studio não grava e não tem
+  partes: a linha de progresso sobre o tempo ("0:42 LEFT") é a faixa dele, só com a posição no roteiro. Enquanto o vídeo tem partes, a câmera grava
+  no quadro, na resolução e na taxa de quadros da parte 1 (só nesta sessão) e o setup recomendado da rede não é oferecido; trocar a rede no chip
+  começa outro vídeo, e o aviso diz "Reels is a video of its own" com **Back**, que volta à rede das partes. Play sem gravar é um ensaio: o Record
+  devolve o texto aonde o ensaio começou, como esperava ali, a menos que o criador tenha movido o texto com o dedo.
+- **As partes do vídeo** (`TakeParts`, pura; `TakeLibraryService.parts(of:script:)`): as takes do vídeo na ordem do roteiro, seja qual for a ordem em que foram
+  gravadas, uma por parte: a estrela do criador enquanto vale, depois a que leu mais, depois a mais nova (`TakeOrder`). As outras são tentativas da parte.
+  Diz também o que falta gravar, o que só uma take que não toca tem, e as takes cujas palavras saíram do roteiro. Sem roteiro, a take só guarda o vídeo e o
+  número; takes antigas, importadas ou inteiras ficam como sempre.
+- **Uma gravação, uma take** (`PrompterViewModel.noteCoverage`): voltar ao topo, arrastar o texto para trás e reler, tudo dentro da mesma
+  gravação, é a mesma take. Ela cobre da primeira palavra lida (o topo, se o texto voltou a ele e rolou de lá) até a mais longe a que chegou, nunca
+  onde o texto estava no Stop; cobrir do topo ao fim faz dela uma take inteira (a revisão abre), senão é uma parte. Um arrasto para a frente de
+  mais que umas linhas, seguido de leitura, pula o trecho (`TakeReading.skipped`): a take toca em pedaços (`TakeParts.Part.piece`, cada um
+  uma parte, com a duração dividida pelas palavras) e o trecho pulado é uma parte que falta, que "Record what's left" pede e que, gravada, toca
+  entre os pedaços. Um arrasto sem leitura depois não pula nada: a take termina antes dele. As frases relidas são tentativas
+  dentro dela: o Clean up as mostra ("Try 2 of 3") e o Quick pass guarda a última.
+- **Juntas** (`TakeStage.holder`): as partes viram um vídeo quando o Done do Quick edit guarda uma edição montada a partir delas, que já ofereceu
+  (`TakeEdit.partsSeen`) cada take que toca uma parte agora. Uma parte cortada ou legendada sozinha não junta nada, e uma parte gravada depois do
+  Done separa o vídeo de novo (Edit video · N parts volta) até o editor oferecê-la. Takes, a revisão, Scripts e os lembretes leem a mesma regra.
+- **Desligar:** `TakeContinuation.isEnabled` (em Debug, `-uiTestNoTakeContinuation`); as três escolhas do dono são constantes no mesmo arquivo.
+- **Testes:** `TakePartsTests`, `TakeOrderTests`, `ScriptSentencesTests`, `ScriptPlaceFinderTests`, `PrompterTakeReadingTests`, `PrompterContinuationTests`,
+  `TakeContinuationUITests`; no aparelho, `TakeContinuationDeviceTests`.
+
 ## 6. Argumentos de teste
 
 Ver `CLAUDE.md` (Launch arguments) e `SupportFiles/LaunchOptions.swift`.
@@ -1286,9 +1341,19 @@ só o que o chip amarelo deixa na lista, quando há um; **fichas** (`TakesFilter
 rede para a qual há vídeos gravados (a rede da take, não a atual do roteiro nem onde foi postado), nenhuma com 0, na mesma linha que se recolhe na escolhida de Scripts, `FilterFan`, §2; a escolhida branca com texto preto). O "See in Takes ›" de um planeta
 mostra os vídeos postados naquela rede pelo chip amarelo e deixa a ficha de rede em All: um vídeo de Reels postado no TikTok aparece no planeta TikTok
 e em Takes; o ✕ tira o amarelo. **List | Grid** é `Picker` `.segmented` (`TakesLayoutToggle`). Card da grade (`TakeVideoCard`, 177:270): anel de 1 pt na
-cor do estágio, pílula do estágio, título e "● TIKTOK · 1:02" no pé. Uma take gravada depois da ★ (o vídeo foi gravado de novo) volta o vídeo
+cor do estágio, a **etiqueta do próximo passo** (`TakeStageTag`), título e "● TIKTOK · 1:02" no pé; **embaixo do pôster ele diz o que tem dentro, nunca as duas palavras**: um vídeo de
+takes inteiras com mais de uma ganha uma pilha discreta de dois cartões espiando acima do pôster (`Palette.Takes.stackNear`/`stackFar`, decorativa) e
+"3 takes" ("1 take" com uma); um vídeo em partes ganha uma faixa fina (`TakePartsStrip`, 5 pt, `ink2`) com um segmento por parte na ordem do roteiro,
+do tamanho que ela toca, e um tracejado para o trecho que falta gravar (até 8; depois, uma faixa só), e "3 parts · 1 to record" (ou "3 parts · 1:20"
+quando nada falta). Todo cartão tem a mesma altura, com pilha ou sem. **A etiqueta é um botão com o próximo passo**, nas cores de hoje de cada etapa
+(mono 10 bold, anel de 1 pt na cor a 50%): "● PICK A TAKE ›" abre o Pick best, "● PUT TOGETHER ›" (vídeo em partes ainda não juntas) abre a revisão
+dele, onde o amarelo "Edit video" junta, "● EDIT ›" abre a edição, "● POST ›" abre o Share; "✦ SHARED" não é botão. O toque tem 44 pt de altura (a
+pílula, 24); o resto do cartão abre o vídeo como antes. No pôster, o fundo é `Palette.Takes.stageTag` (`#0E101C` a 86%, mais escuro que `posterPill`: o
+verde de READY lê 4,5:1 sobre o quadro mais claro, `PaletteContrastTests.theStageTagsReadOverAnyPoster`); na lista, a etiqueta fica na linha das fichas
+sobre `surface2`, a linha não é mais um botão (o resto dela abre o vídeo) e o VoiceOver tem o passo como ação da linha. Um vídeo em partes conta como
+IN EDIT na trilha e o Up next diz "UP NEXT · EDIT VIDEO · 3 PARTS" com **Edit**, que abre a revisão. Uma take gravada depois da ★ (o vídeo foi gravado de novo) volta o vídeo
 para TO PICK e é a que abre (`TakeStage.takeAfterStar`, `Take.bestMarkedAt`); dar a ★ de novo, até à antiga, resolve. Segurar um vídeo importado não
-oferece Retake; o Retake de um vídeo abre o gravador na rede do vídeo (`PrompterLaunch.platform`). **Delete** (menu de contexto, deslize da lista)
+oferece Retake; o Retake de um vídeo abre o gravador na rede do vídeo (`PrompterLaunch.platform`), no topo do roteiro. **Delete** (menu de contexto, deslize da lista)
 apaga na hora, sem pergunta: o toast "Video deleted · 3 takes" ("Video deleted" com uma take) tem **Undo**, que traz todas de volta; os arquivos só
 somem quando o Undo sai de alcance (o mesmo caminho da lixeira da revisão, `TakeLibraryService.awaitPurge`). **A primeira estrela** (§16, `TakeFirstStarPill`): no primeiro vídeo, quando a revisão
 dele foi deixada sem postagem, a pílula **"✦ FIRST STAR"** (mono 10 heavy, `accText`) aparece sobre o título do cartão (no fundo `Palette.Takes.posterPill`)
@@ -1296,7 +1361,10 @@ ou à frente das fichas da linha (no `surface2`): abre de 60% com uma mola depoi
 aparece. Um toque `.soft`, o VoiceOver ouve "Your first video. Your first star." e o rótulo do cartão ganha "First star". Acende uma vez, quando o vídeo
 está na lista da frente (um filtro que o esconde faz esperar), e fica no cartão até o Cue fechar; um take apagado deixa a estrela esperando a próxima revisão. Lista (`TakeVideoRow`, título 16 medium, §53): §24. Lista vazia por filtro: "No videos for Shorts here" + **Show every video**.
 Segurar um vídeo abre o menu de contexto (a prévia recebe `.environment(services)` e o pôster lê os serviços como opcionais: o sistema redesenha o cartão
-fora do ambiente do app). **Não feito (decisão do dono):** Select (sem seleção em massa), bolinha de tema no card; títulos de dia (Today, Yesterday) ficam.
+fora do ambiente do app). **Seções por data** (`TakeDay`, pela gravação mais nova do vídeo: uma parte gravada hoje o traz para cima): Today, Yesterday, This week (a
+semana começa onde o calendário do aparelho a começa), This month e depois o nome de cada mês ("November"; de outro ano, "October 2025", na forma que a
+língua escreve, "novembro de 2026"); a linha da lista diz a data com o ano quando é de outro ano ("Oct 12, 2025 · 4:10 PM"). **Não feito (decisão do
+dono):** Select (sem seleção em massa), bolinha de tema no card.
 
 **Diferenças em aberto para o dono:** a fonte é SF (o quadro usa Geist, mais larga): títulos que quebram no quadro têm escala
 mínima (9.2).
@@ -1496,7 +1564,7 @@ sentir livre para escrever como quiser). **Sem dicas embaixo do texto** (gancho 
   linha rola de lado em vez de quebrar uma palavra. Inserir uma cue pela barra do teclado dá um tick. O texto da página cresce com o Dynamic Type
   sobre o tamanho do Aa (até o 3º tamanho de acessibilidade, `ScriptTextSize.points(for:)`: o Medium vai ao dobro).
 - **Record preso ao pé** (`ScriptRecordButton`, no `safeAreaBar`): cápsula de largura toda (`CueStudioButtonStyle` grande, Liquid Glass amarelo,
-  igual em Record e Retake: decisão do dono, 30/10/2026) sobre o efeito de borda do sistema. Sempre visível (sobe com o teclado do título); o teclado do texto põe as cues
+  igual em Record, Retake e Continue, que aparece num roteiro gravado em partes com algo por gravar, §5.4: decisão do dono, 30/10/2026) sobre o efeito de borda do sistema. Sempre visível (sobe com o teclado do título); o teclado do texto põe as cues
   no lugar dele; apagado enquanto a IA escreve. (A barra de baixo do sistema não dá largura toda.)
 - **Cues sobre o teclado** (`ScriptCuesBar`, no mesmo `safeAreaBar`): uma barra de Liquid Glass (tingida com `surface`), cues como etiquetas amarelas que
   rolam com degradê nas pontas, divisor e **+** fixo. A cue entra no cursor; com palavras selecionadas, entra antes delas e as palavras ficam (um espaço de cada lado, nunca dois). O + abre "New cue" (sem colchetes, até 24 caracteres, `ScriptCueName`): entra no cursor e fica na barra
@@ -1549,12 +1617,21 @@ antes e depois no iPhone 17 e no iPad Pro 13" (M5)):
 - **Deitado no editor** (ED-1): o editor deitado continua com a prévia em cima (1376 × 674 pt num 13" com a linha do tempo recolhida); prévia e
   ferramentas lado a lado é uma mudança maior, ainda não feita.
 
-**Revisão da take (6.3):** barra de navegação do sistema (`ReviewToolbar`, `NavigationStack` próprio, fundo escondido sobre o vídeo): voltar (‹ leva à câmera para outra take; a Takes quando a revisão foi aberta de lá ou a take já saiu do Cue, salva ou compartilhada, `PrompterView.leaveReview`), "TAKE 2 OF 3 ✦ ⌄"
+**Revisão da take (6.3):** barra de navegação do sistema (`ReviewToolbar`, `NavigationStack` próprio, fundo escondido sobre o vídeo): voltar (‹ leva à câmera para a próxima take, de onde esta parou, §5.4; a Takes quando a revisão foi aberta de lá ou a take já saiu do Cue, salva ou compartilhada, `PrompterView.leaveReview`), "TAKE 2 OF 3 ✦ ⌄"
 como título com menu (takes vizinhas, Suggest best) numa cápsula de vidro, estrela (`star` / `star.fill`) e lixeira numa cápsula à direita.
 A take ocupa a tela (`ReviewVideoFrame`): uma 9:16 preenche o iPhone (só os lados são cortados); numa tela mais larga que ela (iPad em pé ou deitado)
 cabe inteira, com preto ao lado, como na tela cheia do editor; os outros quadros aparecem no seu recorte, da largura da tela e nunca mais altos que ela.
 "TAKE 2 OF 3", o deslize entre takes, a ★ (uma por vídeo) e o estágio contam as takes do vídeo (o roteiro na mesma rede, `TakeVideoKey`): as takes
-do mesmo roteiro para outra rede são outro vídeo. **Pick your best take** (`PickBestTakeView`) diz sob o título o estágio real do vídeo ("TO PICK · 3
+do mesmo roteiro para outra rede são outro vídeo. Num vídeo gravado em partes o título continua "TAKE 2 OF 3" (o número de uma parte muda quando as
+partes são gravadas fora de ordem; o de uma take, nunca). **Vídeo em partes** (`ReviewPartsState`): uma take só, com mais roteiro para ler, troca
+Script por **Next part** (grava no vídeo revisto); partes ainda não juntadas mostram Next part (só quando há palavras que nenhuma take diz;
+senão Script) · Retake e o botão amarelo **Edit video · N parts**, com a linha discreta "KEPT IN TAKES" no lugar das exportações grátis: uma
+parte fica no Cue e nunca conta (decisão A, 17/12/2026), sem Save nem Share até as partes virarem um vídeo, e o ‹ volta para a câmera enquanto
+elas estão separadas. Toda saída de uma parte separada (Save, Share, Ready to travel, uma fila, a folha do sistema) diz "Put your parts
+together first" e abre o editor; juntas, Save e Share na revisão de qualquer parte levam o vídeo (a gravação e a edição da take que o guarda),
+nunca a parte sozinha. A linha de informação diz "Reels · 3 parts · 1:12" e se a take está no vídeo ("In
+your video" / "Not in your video"); a linha da meta de duração mede o vídeo inteiro (a soma das partes, ou a edição quando juntas), e uma
+tentativa fora do vídeo não tem essa linha. **Pick your best take** (`PickBestTakeView`) diz sob o título o estágio real do vídeo ("TO PICK · 3
 TAKES", "SHARED · 3 TAKES" quando já foi compartilhado), nunca TO PICK fixo. Abrir a revisão de uma take leva a rede dela ao gravador (Retake grava
 para a mesma rede).
 Refinamento do dono (22/10/2026, canvas "Revisão da take, refinada"): **Play** fica no meio do espaço livre do vídeo, acima dos controles (nunca sobre a
@@ -1711,7 +1788,8 @@ pode ser gravada (iPhone cheio), apagar uma take para abrir espaço a grava de n
 na abertura seguinte; a take nova não entra e o vídeo volta para `tmp/take-*.mov` com o nome da câmera ("Storage full · The take comes back when there’s room";
 outra falha da biblioteca diz "The take couldn't be saved"). Ao lado
 de cada gravação fica, desde o primeiro quadro, uma nota do roteiro, da versão e da rede da sessão, e do quadro, da qualidade e do fundo (Blur, Color…)
-com que ela grava (`TakeRecoveryNote`, escrita quando a câmera começa e de novo, com o formato que a câmera entregou, quando a biblioteca não a recebe; apagada
+com que ela grava (`TakeRecoveryNote`, escrita quando a câmera começa, reescrita a cada 5 s de gravação e quando o Cue sai da tela com até onde a take
+leu, para voltar como a parte que era, e de novo, com o formato que a câmera entregou, quando a biblioteca não a recebe; apagada
 quando a take entra na biblioteca): a recuperação a acha e devolve a take sob aquele roteiro e aquela rede, no quadro, na qualidade e com o fundo dela (nunca
 os do Creator Setup da abertura seguinte; uma nota antiga sem eles usa o Creator Setup), também quando Cue parou no meio;
 sem nota ou com o roteiro apagado, volta como "Freestyle recording" (com a rede, se a nota tinha): nunca um vídeo na biblioteca sem take que aponte para ele. Um Retake aberto da revisão (Takes › Retake) sem
@@ -3084,7 +3162,7 @@ de tela e os 25 estados). O relógio é **companion**: grava, encerra, ensaia e 
   relógio ouve "Prepare on your iPhone"), `WatchConnectivityTransport` (mensagem com resposta quando o relógio está ao alcance e o
   application context sempre, para o relógio ler ao abrir). `PrompterViewModel+Watch`: cada comando muda o que mudaria no iPhone e o estado
   diz qual comando já aconteceu (`answering`): **Gravar** começa a contagem ou o take como o botão vermelho (de um take salvo, **Gravar outro**
-  faz o Refazer da revisão e grava; sem microfone, como o botão vermelho apagado, não começa e o relógio ouve que não deu); **Encerrar** para e salva sem o aviso de monetização (o criador escolheu no pulso) e a revisão abre no
+  sai da revisão como o ‹ dela, de onde a última parou (§5.4), e grava; sem microfone, como o botão vermelho apagado, não começa e o relógio ouve que não deu); **Encerrar** para e salva sem o aviso de monetização (o criador escolheu no pulso) e a revisão abre no
   iPhone como depois do Stop dele; **Ensaiar** toca o roteiro sem gravar (pausado continua sendo ensaio); texto (ler/pausar, voltar 3 linhas,
   − e + de velocidade, a coroa com a velocidade exata). **Indisponível** no Studio (teleprompter para outra câmera) e na prática do primeiro voo.
 - **Relógio** (`Cue Studio Watch/`): `WatchSessionModel` (último estado do iPhone, comando à espera, Encerrar armado por 3 s, coroa, página),

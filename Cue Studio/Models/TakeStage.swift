@@ -25,9 +25,14 @@ nonisolated enum TakeStage: Int, CaseIterable, Identifiable, Comparable, Sendabl
 
     /// The first rule that matches wins: more than one take and none starred, or one recorded after the star, is **pick**; an edit
     /// still open (a Quick edit draft on any of the takes) is **edit**; nothing exported yet is
-    /// **ready**; otherwise **shared**.
-    init(takes: [Take], hasDraft: (UUID) -> Bool) {
-        if takes.count > 1 && (!takes.contains(where: \.isBest) || Self.takeAfterStar(in: takes) != nil) {
+    /// **ready**; otherwise **shared**. A video recorded in parts (`TakeParts.isInParts`) is never to pick: its takes aren't versions of one
+    /// another. Until an edit puts them together it is **edit**, and so is a draft open on it.
+    /// - Parameter parts: a video in parts, the takes playing its parts (`TakeParts`); nil for a video of whole takes.
+    init(takes: [Take], hasDraft: (UUID) -> Bool, parts: [UUID]? = nil) {
+        if let parts {
+            self = takes.contains(where: { hasDraft($0.id) }) || Self.holder(of: takes, playing: parts) == nil ? .edit
+                : takes.contains(where: \.isExported) ? .shared : .ready
+        } else if takes.count > 1 && (!takes.contains(where: \.isBest) || Self.takeAfterStar(in: takes) != nil) {
             self = .pick
         } else if takes.contains(where: { hasDraft($0.id) }) {
             self = .edit
@@ -35,6 +40,17 @@ nonisolated enum TakeStage: Int, CaseIterable, Identifiable, Comparable, Sendabl
             self = .ready
         } else {
             self = .shared
+        }
+    }
+
+    /// The take whose edit puts a video in parts together: an edit Quick edit assembled from the parts (`TakeEdit.partsSeen`, saved by Done)
+    /// that has offered every take playing a part now. A part trimmed or captioned alone isn't one, and a part recorded after Done takes the
+    /// video apart again until the editor offers it. Nil while the parts are apart: each is a file of its own, and sharing one would post a
+    /// piece of the video.
+    static func holder(of takes: [Take], playing parts: [UUID]) -> Take? {
+        takes.first { take in
+            guard take.isEdited, let seen = take.edit?.partsSeen else { return false }
+            return Set(parts).isSubset(of: Set(seen + [take.id]))
         }
     }
 

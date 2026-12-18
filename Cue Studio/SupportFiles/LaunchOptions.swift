@@ -50,6 +50,7 @@ import Foundation
 /// - `-uiTestSampleVideo`: with the sample takes, writes small real videos behind the "3 morning
 ///   habits" takes, so Quick edit can play, scrub and trim them (with `-uiTestVoyage`, behind the freestyle take too).
 /// - `-uiTestDemoCamera`: the recorder's camera records with no hardware (a small real video per take), for the Simulator.
+/// - `-uiTestNoTakeContinuation`: every take starts at its script's top, as before `TakeContinuation` (also without `-uiTestInMemory`).
 /// - `-uiTestCameraScene <RRGGBB>`: a scene of that colour where the camera's picture goes, to measure what is drawn over it (`CameraBackdrop`).
 /// - `-uiTestAppsInstalled`: with the above, the platforms' apps count as installed and take the video (`DemoVideoSharing`:
 ///   the send-off after "Share to").

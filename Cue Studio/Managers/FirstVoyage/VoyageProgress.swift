@@ -12,7 +12,8 @@ import Foundation
 /// - "Prepare your first script": any script, the first flight's included.
 /// - Practice: the teleprompter really read a script (`VoyageMarks.practiced`), or a take was recorded (that reads it too).
 /// - Record: a take recorded with Cue. A video imported from Photos is never a recording, a practice or a script.
-/// - Pick: a best take marked, or a video with a single take (nothing to choose between).
+/// - Pick: a best take marked, a video with a single take (nothing to choose between), or a video recorded in parts (`TakeParts`: its
+///   takes are pieces of it, not versions to choose from).
 /// - Polish: captions turned on, or a pause or word cut by Clean Up, in a take's edit or in the editor before Done (`VoyageMarks.polished`).
 ///   Skip or ✕ on its tip puts it away for good (it is optional). The captions an export makes for itself aren't the creator's.
 ///
@@ -23,7 +24,8 @@ nonisolated struct VoyageProgress: Equatable, Sendable {
     /// The steps done, whatever their order.
     let done: Set<VoyageStep>
 
-    init(scripts: Int, takes: [Take], shares: Int, marks: VoyageMarks) {
+    /// - Parameter script: the scripts as they are now, for a video in parts (as Takes reads it).
+    init(scripts: Int, takes: [Take], shares: Int, marks: VoyageMarks, script: (UUID) -> Script? = { _ in nil }) {
         let shared = shares > 0
         let recordings = takes.filter { $0.origin != .imported }
         let recorded = !recordings.isEmpty
@@ -32,7 +34,7 @@ nonisolated struct VoyageProgress: Equatable, Sendable {
         // Recording reads the script on the teleprompter too: "Skip, record now" never leaves the step behind.
         if marks.practiced || recorded || shared { done.insert(.practice) }
         if recorded || shared { done.insert(.record) }
-        if shared || takes.contains(where: \.isBest) || Self.hasSingleTake(takes) { done.insert(.pick) }
+        if shared || takes.contains(where: \.isBest) || Self.hasSingleTake(takes) || Self.hasVideoInParts(takes, script: script) { done.insert(.pick) }
         if shared || marks.skippedPolish || marks.polished || takes.contains(where: { Self.isPolished($0.edit) }) { done.insert(.polish) }
         if shared { done.insert(.share) }
         done.formUnion(marks.announced)
@@ -43,6 +45,13 @@ nonisolated struct VoyageProgress: Equatable, Sendable {
     /// is the one, nothing to pick.
     static func hasSingleTake(_ takes: [Take]) -> Bool {
         Dictionary(grouping: takes, by: \.videoKey).values.contains { $0.count == 1 }
+    }
+
+    /// A video recorded in parts, from the text its takes read.
+    static func hasVideoInParts(_ takes: [Take], script: (UUID) -> Script? = { _ in nil }) -> Bool {
+        Dictionary(grouping: takes, by: \.videoKey).values.contains { video in
+            TakeParts(video: video, script: video.first?.scriptID.flatMap(script))?.isInParts == true
+        }
     }
 
     /// Captions turned on, or a pause or word cut by Clean Up. Captions only cached by an export (shown off) don't count.

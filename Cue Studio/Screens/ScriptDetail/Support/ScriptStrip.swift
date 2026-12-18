@@ -20,8 +20,10 @@ nonisolated struct ScriptStrip: Equatable, Sendable {
     /// The tools row offers "✦ Shape": there are words, and no cues yet but a disclosure's. Shape is rules, so it is there without
     /// Apple Intelligence too.
     let canShape: Bool
+    /// It is being recorded in parts and its takes stopped before its end: the button goes on from there (`TakeParts.next`).
+    let hasPartsLeft: Bool
 
-    init(script: Script, takes: [Take], isEdited: Bool) {
+    init(script: Script, takes: [Take], isEdited: Bool, hasPartsLeft: Bool = false) {
         state = script.state(takeCount: takes.count)
         cueCount = CueParser.count(in: script.text)
         let latest = takes.max { $0.number < $1.number }
@@ -29,6 +31,7 @@ nonisolated struct ScriptStrip: Equatable, Sendable {
         let changed = script.changedSince(latestTakeVersion: latest?.scriptVersion) || (isEdited && !takes.isEmpty)
         changedSinceTake = changed ? latest?.number : nil
         self.isEdited = isEdited
+        self.hasPartsLeft = hasPartsLeft && !takes.isEmpty
         canShape = ScriptCueShaper.cueCount(in: script.text) == 0 && !script.isEmpty
     }
 

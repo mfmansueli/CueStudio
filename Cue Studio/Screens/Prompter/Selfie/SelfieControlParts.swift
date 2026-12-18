@@ -18,10 +18,32 @@ struct SelfieControlParts {
         ScrollModePicker(selection: session.prompter.scrollMode) { viewModel.setScrollMode($0) }
     }
 
+    /// ⤒: back to the top; once the video has a take, a menu that also starts another video of the script (`startNewVideo`).
+    @ViewBuilder
     var rewindButton: some View {
-        Button { viewModel.rewind() } label: { Image(systemName: "arrow.up.to.line") }
+        if viewModel.offersNewVideo {
+            Menu {
+                Button { viewModel.rewind() } label: {
+                    Text("Back to the top")
+                    Text("Redo the start of this video")
+                }
+                Button { viewModel.startNewVideo() } label: {
+                    Text("New video")
+                    Text("Same script, a separate video")
+                }
+                .accessibilityIdentifier("prompter.newVideo")
+            } label: {
+                Image(systemName: "arrow.up.to.line")
+            }
+            .menuStyle(.button)
             .glassIconButton()
             .accessibilityLabel(Text("Back to the top"))
+            .accessibilityIdentifier("prompter.topMenu")
+        } else {
+            Button { viewModel.rewind() } label: { Image(systemName: "arrow.up.to.line") }
+                .glassIconButton()
+                .accessibilityLabel(Text("Back to the top"))
+        }
     }
 
     var playButton: some View {

@@ -31,6 +31,7 @@ extension XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["prompter.recordingBadge"].firstMatch.exists(within: 15), "recording", file: file, line: line)
         sleep(3)
         record.tap()
+        app.openReviewOfTheNewTake(timeout: 30)
         XCTAssertTrue(app.buttons["review.shareButton"].exists(within: 30), "the review of the first take", file: file, line: line)
         return app
     }

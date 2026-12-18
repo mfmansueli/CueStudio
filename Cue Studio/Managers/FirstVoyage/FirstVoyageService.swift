@@ -66,7 +66,9 @@ final class FirstVoyageService {
     // MARK: - Reading
 
     var progress: VoyageProgress {
-        VoyageProgress(scripts: library.scripts.count, takes: takes.takes, shares: milestones.shares, marks: marks)
+        VoyageProgress(
+            scripts: library.scripts.count, takes: takes.takes, shares: milestones.shares, marks: marks, script: { [library] in library.script(id: $0) }
+        )
     }
 
     var isActive: Bool { marks.stage == .active }

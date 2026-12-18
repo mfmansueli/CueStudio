@@ -69,7 +69,9 @@ nonisolated enum TakeRecovery {
                 // A library that can't take it in now leaves the file where it is, for the next launch.
                 let added = try? takes.addTake(
                     fileAt: url, duration: duration, script: readFrom, camera: note?.settings(over: camera) ?? camera, background: note?.background,
-                    platform: note?.platform
+                    platform: note?.platform,
+                    // Its places are in the text it was read from, which an edited script no longer has.
+                    reading: note?.scriptID.flatMap(script)?.version == note?.scriptVersion ? note?.reading : nil, part: note?.part
                 )
                 if added != nil {
                     recovered += 1

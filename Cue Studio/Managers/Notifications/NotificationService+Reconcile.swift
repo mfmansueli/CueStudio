@@ -32,7 +32,7 @@ extension NotificationService {
                 $0.scheduledSignatures = [:]
             }
         }
-        let reminders = reminderRequests(at: moment)
+        let reminders = reminderRequests(at: moment, facts: facts)
         let routine = routineRequests()
         let plan = automaticPlan(facts: facts, projects: projects, at: moment)
         let accepted = await apply(reminders + routine + plan.requests)
@@ -145,17 +145,20 @@ extension NotificationService {
     // MARK: - What should be scheduled
 
     /// The nearest future reminders, as many as there are places for.
-    private func reminderRequests(at moment: Date) -> [LocalNotificationRequest] {
+    private func reminderRequests(at moment: Date, facts: NotificationFacts) -> [LocalNotificationRequest] {
         guard isOn(.reminders), authorization.canSchedule else { return [] }
         let calendar = calendar()
         let upcoming = state.reminders.filter { !$0.isDue(at: moment, calendar: calendar) }.sorted { $0.time < $1.time }
-        return upcoming.prefix(policy.reminderCapacity).map { request(for: $0, calendar: calendar) }
+        return upcoming.prefix(policy.reminderCapacity).map { request(for: $0, calendar: calendar, facts: facts) }
     }
 
-    func request(for reminder: Reminder, calendar: Calendar) -> LocalNotificationRequest {
-        LocalNotificationRequest(
+    /// - Parameter facts: what the app holds now, for a take's video recorded in parts; nil says what a take's reminder says.
+    func request(for reminder: Reminder, calendar: Calendar, facts: NotificationFacts? = nil) -> LocalNotificationRequest {
+        var partsApart = false
+        if case .take(let id) = reminder.subject { partsApart = (facts?.take(id)?.partsApart ?? 0) > 0 }
+        return LocalNotificationRequest(
             identifier: reminder.requestID,
-            content: NotificationCopy.reminder(reminder.subject, title: reminder.title, showsTitles: state.showsTitles),
+            content: NotificationCopy.reminder(reminder.subject, title: reminder.title, showsTitles: state.showsTitles, partsApart: partsApart),
             payload: NotificationPayload(
                 campaign: .reminder, destination: reminder.subject.destination, projectKey: reminder.subject.projectKey, reminderID: reminder.id
             ),

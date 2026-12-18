@@ -33,11 +33,14 @@ extension PrompterViewModel {
 
     var monetizationChip: String? {
         guard isRecording, hasScript else { return nil }
-        return MonetizationCheck.chipLabel(elapsed: TimeInterval(recordingSeconds), preset: preset)
+        return MonetizationCheck.chipLabel(elapsed: videoSeconds, preset: preset)
     }
 
+    /// The network's length goal is the whole video's: the parts before the take being recorded and the take so far.
+    var videoSeconds: TimeInterval { videoSecondsBefore + TimeInterval(recordingSeconds) }
+
     var stopWarningTitle: String? {
-        MonetizationCheck.warningTitle(elapsed: TimeInterval(recordingSeconds), preset: preset)
+        MonetizationCheck.warningTitle(elapsed: videoSeconds, preset: preset)
     }
 
     var stopWarningMessage: String? { preset?.goal?.stopWarning }

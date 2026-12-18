@@ -109,6 +109,8 @@ final class ShareFlow {
 
     /// The networks sheet over "Ready to travel": the one the script is for is already ticked.
     func openPicker(with video: ExportedVideo) {
+        // A part of a video whose parts are apart never goes out alone: the review says so and opens the editor.
+        guard !review.refusesAPart() else { return }
         self.video = video
         // Back to a video half posted, the networks still waiting (left for later or paused) come ticked: they are what the creator came for,
         // and the script's network may already be live.

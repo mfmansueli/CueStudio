@@ -39,6 +39,11 @@ nonisolated struct Take: Codable, Identifiable, Hashable, Sendable {
     var edit: TakeEdit?
     /// Recorded with Cue (nil, takes from before imports) or imported from Photos.
     var origin: TakeOrigin?
+    /// What of `scriptReference` it read, for the next take to go on from and for its place in the video (`TakeParts`). Nil without a
+    /// script, and on takes from before it was noted.
+    var reading: TakeReading?
+    /// The video it belongs to. Nil on takes from before it was noted and on imported videos: each stands as it always did.
+    var part: TakePart?
 
     init(
         id: UUID = UUID(), scriptID: UUID?, scriptTitle: String, scriptVersion: Int?, number: Int,
@@ -103,6 +108,8 @@ nonisolated struct Take: Codable, Identifiable, Hashable, Sendable {
         // An edit that can't be read never hides the take: it opens as recorded, and the store keeps the file as it was.
         edit = container.decodeLenient(TakeEdit.self, forKey: .edit, report: decoder.decodingReport)
         origin = try? container.decodeIfPresent(TakeOrigin.self, forKey: .origin)
+        reading = try? container.decodeIfPresent(TakeReading.self, forKey: .reading)
+        part = try? container.decodeIfPresent(TakePart.self, forKey: .part)
     }
 
     func captionScript(current: Script?) -> Script? {

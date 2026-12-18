@@ -50,6 +50,20 @@ struct ScriptRowLineTests {
         #expect(edit.values.last == "In edit")
     }
 
+    /// A video recorded in parts says what Takes says of it: its parts and In edit, never "takes" to pick from.
+    @Test func aScriptRecordedInPartsShowsItsParts() {
+        let script = ContinuationData.script()
+        let parts = [
+            ContinuationData.take(1, of: script, until: "Segunda parte"),
+            ContinuationData.take(2, of: script, from: "Segunda parte", until: "Terceira parte"),
+            ContinuationData.take(3, of: script, from: "Segunda parte", until: "Terceira parte"),
+        ]
+        let line = ScriptRowLine(script: script, state: .recorded, takes: parts, hasDraft: { _ in false })
+        #expect(line.values.dropFirst() == ["2 parts", "In edit"])
+        let whole = [ContinuationData.take(1, of: script, until: nil), ContinuationData.take(2, of: script, until: nil)]
+        #expect(ScriptRowLine(script: script, state: .recorded, takes: whole, hasDraft: { _ in false }).values.dropFirst() == ["2 takes", "To pick"])
+    }
+
     @Test func cuesAreCountedWithoutEmptyBrackets() {
         #expect(CueParser.count(in: "A [pause] b [] c [ ] d [look at camera]") == 2)
         #expect(CueParser.count(in: "No cues here.") == 0)

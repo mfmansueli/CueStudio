@@ -129,12 +129,13 @@ extension PrompterViewModel {
         speechLead.initialRate = ReadTime.wordsPerMinute(speed: session.prompter.speed) / 60
         followsSpeech = true
         routeSpeechAudio()
-        syncSpeechPosition()
+        followFromTheText()
         voiceMetrics.listening(at: clock())
         for await heard in started.transcripts {
             let received = clock()
-            // Words heard while the text stands still (counting in, paused) don't move it: it would jump when it starts.
-            guard isPlaying else { continue }
+            // Words heard while the text stands still (counting in, paused) don't move it: it would jump when it starts. The last ones of a
+            // take still say where it stopped (`hearsLastWords`).
+            guard isPlaying || hearsLastWords else { continue }
             if speechTracker.hear(heard) {
                 heardFirstWord = true
                 speechRestarts = 0

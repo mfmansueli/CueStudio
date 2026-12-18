@@ -16,6 +16,8 @@ struct SelfieModeView: View {
 
     @Environment(SessionSetupService.self) private var session
     @Environment(AudioInputManager.self) private var audio
+    /// The first voyage: until the first video is shared, a part's card also offers its take (`ContinuationLine.onWatch`).
+    @Environment(FirstVoyageService.self) private var voyage: FirstVoyageService?
     /// A finger is on the window's corner: the window follows it right away instead of gliding.
     @State private var isResizingWindow = false
     /// The practice's card bottom and buttons top, measured: the free plan's mark goes between them while the screen is
@@ -235,6 +237,8 @@ struct SelfieModeView: View {
         }
         .animation(.spring(duration: 0.3), value: viewModel.showsStopWarning)
         .animation(.spring(duration: 0.3), value: viewModel.showsRecommendation)
+        .animation(.easeOut(duration: 0.25), value: viewModel.continuationNote)
+        .animation(.easeOut(duration: 0.25), value: viewModel.partsNote)
         // The controls start under the navigation bar: that is where the text window may begin.
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { top in
             viewModel.measured { $0.topBarBottom = top }
@@ -243,8 +247,9 @@ struct SelfieModeView: View {
         .floatingBottomBarPlacement()
     }
 
-    /// The frame's caption, the recommendation, the storage line and the notices over the controls. Their top, while any shows, is where the text window and
-    /// the safe zone's caption end (`SelfieScreenMetrics.cardTop`): nothing over the controls covers the words or the caption.
+    /// The frame's caption, the recommendation, the storage line, where the text goes on from and the notices over the controls. Their top,
+    /// while any shows, is where the text window and the safe zone's caption end (`SelfieScreenMetrics.cardTop`): nothing over the controls
+    /// covers the words or the caption.
     private var cardsOverTheControls: some View {
         VStack(spacing: 0) {
             // A frame that leaves part of the camera out says so, first over the controls: it always has its room there.
@@ -267,6 +272,16 @@ struct SelfieModeView: View {
             // Little room left on the iPhone: a quiet line over the controls, never a pop-up ("About 9 min left in 4K").
             if let notice = viewModel.storageNotice {
                 StorageNotice(text: notice)
+                    .padding(.horizontal, 18)
+                    .padding(.bottom, 10)
+                    .transition(.opacity)
+            }
+            if viewModel.continuationNote != nil || viewModel.partsNote != nil {
+                ContinuationLine(
+                    note: viewModel.continuationNote, partsNote: viewModel.partsNote, parts: viewModel.partsInCamera,
+                    onBackToTheTop: { viewModel.rewind() }, onRedo: { viewModel.redoThisPart() }, onDone: { viewModel.editTheVideo() },
+                    onWatch: voyage?.isActive == true && voyage?.progress.isComplete == false ? { viewModel.openLastTake() } : nil
+                )
                     .padding(.horizontal, 18)
                     .padding(.bottom, 10)
                     .transition(.opacity)

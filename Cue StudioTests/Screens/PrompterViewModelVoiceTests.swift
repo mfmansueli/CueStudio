@@ -216,6 +216,8 @@ struct PrompterViewModelVoiceTests {
         #expect(viewModel.followsSpeech)
         let (started, stopped) = (scenario.speech.startCount, scenario.speech.stopCount)
         await viewModel.stopRecording()
+        // Stopped inside the script, the take is a part and the camera stays: its review is a tap away.
+        if viewModel.reviewingTake == nil { viewModel.openLastTake() }
         #expect(viewModel.reviewingTake != nil)
         #expect(scenario.speech.stopCount > stopped)
         #expect(!viewModel.followsSpeech)

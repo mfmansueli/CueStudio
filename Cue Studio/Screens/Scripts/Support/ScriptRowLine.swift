@@ -7,7 +7,7 @@ import Foundation
 
 /// The mono line under a script's title (v29), in capitals: "TIKTOK" for a script that is ready (the owner took its length, cues and
 /// topic off the list, 30/10/2026), "SHORTS · 2H AGO" for a draft, "TIKTOK · 3 TAKES · READY" once there are takes (the video's own
-/// stage, the same `TakeStage` the Takes tab shows).
+/// stage, the same `TakeStage` the Takes tab shows), "TIKTOK · 3 PARTS · IN EDIT" when its newest video is recorded in parts.
 nonisolated struct ScriptRowLine: Equatable, Sendable {
     let values: [String]
 
@@ -19,8 +19,16 @@ nonisolated struct ScriptRowLine: Equatable, Sendable {
         case .draft:
             values.append(script.isEmpty ? String(localized: "Blank") : Self.ago(script.updatedAt))
         case .recorded:
-            values.append(takes.count == 1 ? String(localized: "1 take") : String(localized: "\(takes.count) takes"))
-            values.append(TakeStage(takes: takes, hasDraft: hasDraft).pipelineLabel)
+            // A video recorded in parts says what Takes says of it: "3 PARTS · IN EDIT", pieces of one video, not takes to pick from.
+            let newest = takes.max { $0.recordedAt < $1.recordedAt }
+            let video = newest.map { $0.videoKey.takes(in: takes) } ?? []
+            if let parts = TakeParts(video: video, script: script), parts.isInParts {
+                values.append(String(localized: "\(parts.parts.count) parts"))
+                values.append(TakeStage(takes: video, hasDraft: hasDraft, parts: TakeStage.playing(parts)).pipelineLabel)
+            } else {
+                values.append(takes.count == 1 ? String(localized: "1 take") : String(localized: "\(takes.count) takes"))
+                values.append(TakeStage(takes: takes, hasDraft: hasDraft).pipelineLabel)
+            }
         }
         self.values = values
     }

@@ -16,6 +16,8 @@ struct ReviewInfoPanel: View {
     let scriptVersion: String?
     /// The colour of the take's theme, for the dot before the title.
     var dotColor: Color = Palette.World.warm
+    /// The video this take is a part of: the line counts its parts and their length, and a tag says whether this try plays in it.
+    var parts: ReviewPartsState?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -55,11 +57,13 @@ struct ReviewInfoPanel: View {
                     titleText
                         .fixedSize(horizontal: false, vertical: true)
                     if take.isEdited { editedBadge }
+                    partBadge
                 }
             } else {
                 titleText
                     .lineLimit(1)
                 if take.isEdited { editedBadge }
+                partBadge
             }
             Spacer(minLength: 0)
         }
@@ -72,7 +76,19 @@ struct ReviewInfoPanel: View {
     }
 
     private var editedBadge: some View {
-        Text("Edited")
+        badge(Text("Edited"))
+    }
+
+    /// "IN YOUR VIDEO": this try is the one its part plays (the star, or Cue's pick); "NOT IN YOUR VIDEO" for the others.
+    @ViewBuilder private var partBadge: some View {
+        if let isInVideo = parts?.isInVideo {
+            badge(isInVideo ? Text("In your video") : Text("Not in your video"))
+                .accessibilityIdentifier("review.inVideoBadge")
+        }
+    }
+
+    private func badge(_ text: Text) -> some View {
+        text
             .textCase(.uppercase)
             .monoFont(size: 9.5, weight: .heavy)
             .interfaceTracking(0.5)
@@ -87,6 +103,14 @@ struct ReviewInfoPanel: View {
 
     private var platformName: String { take.platform?.label ?? String(localized: "Freestyle") }
 
+    /// "TikTok · 0:10", or for a video in parts "TikTok · 3 parts · 1:20": the parts together.
+    private var summary: String {
+        guard let parts, parts.stage == .apart || parts.stage == .together else {
+            return "\(platformName) · \(DurationText.clock(take.duration))"
+        }
+        return "\(platformName) · \(String(localized: "\(parts.partCount) parts")) · \(DurationText.clock(parts.duration))"
+    }
+
     /// "● TikTok · 0:10 ›": where it goes and how long it is; a tap opens the rest.
     private var summaryButton: some View {
         Button {
@@ -98,7 +122,7 @@ struct ReviewInfoPanel: View {
                     .fill(take.platform?.tint ?? Palette.Platform.neutral)
                     .frame(width: 7, height: 7)
                     .accessibilityHidden(true)
-                Text(verbatim: "\(platformName) · \(DurationText.clock(take.duration))")
+                Text(verbatim: summary)
                     .cueFont(.subheadline, weight: .medium)
                     .foregroundStyle(Palette.ink2)
                 Image(systemName: "chevron.forward")

@@ -101,6 +101,11 @@ final class TakeLibraryService {
         takes.reduce(0) { $0 + ($1.scriptID == scriptID ? 1 : 0) }
     }
 
+    /// The script's videos (`TakeVideoKey`): the cards Takes shows for it.
+    func videoCount(for scriptID: UUID) -> Int {
+        TakeVideoKey.count(in: takes(for: scriptID))
+    }
+
     func videoURL(for take: Take) -> URL {
         repository.videoURL(named: take.fileName)
     }
@@ -120,10 +125,13 @@ final class TakeLibraryService {
     /// `TakeRecovery` finds it at the next launch: never a video in the library that no take points to.
     /// - Parameter platform: the network the recording was made for (the recorder's, which the creator may have changed for this session);
     ///   nil takes the script's (a freestyle take then has none). It decides which video the take joins (`TakeVideoKey`).
+    /// - Parameter reading: what of the script it read, written with the take, so there is never a place to go on from without its video.
+    /// - Parameter part: the video it belongs to, as decided when its recording started.
     @discardableResult
     func addTake(
         fileAt url: URL, duration: TimeInterval, script: Script?, camera: CameraSettings, background: BackgroundEffect? = nil,
-        delivered: (resolution: VideoResolution?, frameRate: FrameRate?) = (nil, nil), platform: Platform? = nil
+        delivered: (resolution: VideoResolution?, frameRate: FrameRate?) = (nil, nil), platform: Platform? = nil, reading: TakeReading? = nil,
+        part: TakePart? = nil
     ) throws -> Take {
         let platform = platform ?? script?.platform
         let fileName = try repository.storeVideo(from: url)
@@ -141,6 +149,8 @@ final class TakeLibraryService {
             platform: platform
         )
         take.scriptReference = script
+        take.reading = script == nil ? nil : reading
+        take.part = part
         if let background, background.isActive {
             var edit = TakeEdit(sourceDuration: duration, aspect: camera.aspect)
             edit.setBackground(background, for: nil)
@@ -158,7 +168,7 @@ final class TakeLibraryService {
                 TakeRecoveryNote(
                     scriptID: script?.id, scriptVersion: script?.version, platform: platform, aspect: camera.aspect,
                     resolution: delivered.resolution ?? camera.resolution, frameRate: delivered.frameRate ?? camera.frameRate,
-                    background: background?.isActive == true ? background : nil
+                    background: background?.isActive == true ? background : nil, reading: take.reading, part: part
                 ).write(for: url)
             } catch {
                 logger.error("Could not put the unsaved take's video back: \(error.localizedDescription)")
@@ -196,11 +206,19 @@ final class TakeLibraryService {
     }
 
     /// One best take per video (`TakeVideoKey`): marking a take unmarks the others of its video, never those the script has for another
-    /// network. A freestyle take is a video of its own, so it never unmarks other freestyle takes.
-    func setBest(_ id: UUID, isBest: Bool) {
+    /// network. A freestyle take is a video of its own, so it never unmarks other freestyle takes. In a video recorded in parts
+    /// (`TakeParts`) each part has its own: only the other tries of the take's part lose theirs.
+    /// - Parameter script: the take's script as it is now, for its parts; nil reads the text its takes read.
+    func setBest(_ id: UUID, isBest: Bool, script: Script? = nil) {
         guard let target = take(id: id) else { return }
         let key = target.videoKey
-        let video = takes.indices.filter { takes[$0].videoKey == key }
+        var video = takes.indices.filter { takes[$0].videoKey == key }
+        if let parts = TakeParts(video: video.map { takes[$0] }, script: script), parts.isInParts {
+            // A video in parts: the star picks among one part's tries. A take with no place in it (its words gone from the script) touches
+            // only itself, never the other parts' stars.
+            let tries = parts.part(holding: target).map { Set(([$0.take] + $0.tries).map(\.id)) } ?? [target.id]
+            video = video.filter { tries.contains(takes[$0].id) }
+        }
         // The star settles every take the video has now, whatever the clock says about their dates (`TakeStage.takeAfterStar`).
         let markedAt = max(.now, video.map { takes[$0].recordedAt }.max() ?? .now)
         for index in video {
@@ -257,6 +275,10 @@ final class TakeLibraryService {
     struct RemovedTake: Equatable {
         let take: Take
         let position: Int
+        /// The take of its video its edit went on to (`remove(_:keepingEditFor:)`), as it was before; nil when nothing moved.
+        var heir: Take?
+        /// The deleted take's recording linked into the edit's media, which the moved edit plays.
+        var formerTakeFile: String?
     }
 
     /// Removes a take at once, **keeping its video** until `purge` (Delete with 4 s of Undo).
@@ -268,9 +290,64 @@ final class TakeLibraryService {
         return removed
     }
 
-    /// Undo: the take is back where it was, with its video.
+    /// Delete on one take of a video in parts (the review's trash): when it held the video's edit, the edit and the draft open on it go on to
+    /// another of its takes (`EditHeirChoice`), playing this take's recording where it played, so deleting a try never loses the video's edit.
+    /// Anything else is `remove`. Undo puts both takes back as they were.
+    /// - Parameter script: the take's script as it is now (`TakeParts`).
+    func remove(_ id: UUID, keepingEditFor script: Script?) -> RemovedTake? {
+        guard let holder = take(id: id) else { return nil }
+        let handed = handOverEdit(of: holder, script: script)
+        guard var removed = remove(id) else { return nil }
+        removed.heir = handed?.before
+        removed.formerTakeFile = handed?.file
+        return removed
+    }
+
+    /// The edit of `holder` and its draft on the take that inherits them; that take as it was, and the file of `holder`'s recording they play.
+    private func handOverEdit(of holder: Take, script: Script?) -> (before: Take, file: String)? {
+        let draft = drafts?.draft(for: holder.id)
+        guard let going = holder.edit ?? draft?.edit else { return nil }
+        let parts = TakeParts(of: holder, among: takes, script: script)
+        let isFree = { [drafts] (take: Take) in take.edit == nil && !(drafts?.hasDraft(for: take.id) ?? false) }
+        guard let heir = EditHeirChoice.heir(of: holder.id, in: parts, playing: going, isFree: isFree),
+              let index = takes.firstIndex(where: { $0.id == heir.id }) else { return nil }
+        let file: String
+        do {
+            file = try EditMediaFiles.link(videoURL(for: holder))
+        } catch {
+            logger.error("Could not keep the deleted take's recording for its edit: \(error.localizedDescription)")
+            return nil
+        }
+        func moved(_ edit: TakeEdit) -> TakeEdit {
+            let source = edit.sources.first { $0.takeID == heir.id }
+            var former = ClipSource(
+                fileName: file, duration: edit.sourceDuration, title: String(localized: "\(holder.scriptTitle) · Take \(holder.number)"),
+                takeID: holder.id
+            )
+            former.scriptReference = holder.captionScript(current: script)
+            return edit.rehomed(heir: source?.id, heirDuration: source?.duration ?? heir.duration, formerTake: former)
+        }
+        let before = takes[index]
+        if let edit = holder.edit {
+            takes[index].edit = moved(edit)
+            takes[index].isEdited = holder.isEdited
+            takes[index].isExported = holder.isExported || before.isExported
+        }
+        if let draft, let drafts {
+            let kept = QuickEditDraft(takeID: heir.id, edit: moved(draft.edit), playhead: draft.playhead, history: EditHistory(), savedAt: draft.savedAt)
+            do { try drafts.save(kept) } catch { logger.error("Could not keep the draft on the take that inherits it: \(error.localizedDescription)") }
+        }
+        return (before, file)
+    }
+
+    /// Undo: the take is back where it was, with its video, and the edit it held back on it.
     func restore(_ removed: RemovedTake) {
         guard !takes.contains(where: { $0.id == removed.take.id }) else { return }
+        if let heir = removed.heir, let index = takes.firstIndex(where: { $0.id == heir.id }) {
+            takes[index] = heir
+            drafts?.discard(takeID: heir.id)
+            if let file = removed.formerTakeFile { EditMediaFiles.remove([file]) }
+        }
         takes.insert(removed.take, at: min(removed.position, takes.count))
         persist()
         pendingDeletions?.remove([removed.take.fileName])
@@ -305,7 +382,11 @@ final class TakeLibraryService {
     func purge(_ removed: RemovedTake) {
         guard !takes.contains(where: { $0.id == removed.take.id }) else { return }
         deleteVideo(of: removed.take)
-        removeEditFiles(of: removed.take)
+        // What the edit it held names is the heir's now (`remove(_:keepingEditFor:)`).
+        let heir = removed.heir.flatMap { take(id: $0.id) }
+        var kept = heir?.edit?.mediaFileNames ?? []
+        if let heir, let draft = drafts?.draft(for: heir.id) { kept.formUnion(draft.edit.mediaFileNames) }
+        removeEditFiles(of: removed.take, keeping: kept)
         saveAgainIfFailed()
     }
 
@@ -322,13 +403,14 @@ final class TakeLibraryService {
 
     /// What Quick edit added belongs to this take alone: the saved edit's media, and the draft with the media only it names
     /// (B-roll added since the last Done); and what other services keep for it (`takeGone`).
-    private func removeEditFiles(of take: Take) {
+    private func removeEditFiles(of take: Take, keeping kept: Set<String> = []) {
         takeGone?(take)
         var names = take.edit?.mediaFileNames ?? []
         if let drafts {
             names.formUnion(drafts.draft(for: take.id)?.edit.mediaFileNames ?? [])
             drafts.forget(takeID: take.id)
         }
+        names.subtract(kept)
         if !names.isEmpty { EditMediaFiles.remove(names) }
     }
 
