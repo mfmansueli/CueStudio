@@ -25797,13 +25797,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld partie enregistrée."
+                  "value" : "%lld partie filmée."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Les %lld parties sont enregistrées."
+                  "value" : "Les %lld parties sont filmées."
                 }
               }
             }
@@ -25815,13 +25815,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld partie enregistrée."
+                  "value" : "%lld partie filmée."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Les %lld parties sont enregistrées."
+                  "value" : "Les %lld parties sont filmées."
                 }
               }
             }
@@ -68051,7 +68051,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "用 Ultra AI 起草 · 免费 %lld 份"
+            "value" : "用 Ultra AI 起草 · 免费 %lld 个"
           }
         },
         "zh-Hant" : {
@@ -69820,7 +69820,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แก้ไขรวมเป็นวิดีโอเดียว หรือถ่ายอีกครั้ง"
+            "value" : "แก้ไขรวมเป็นวิดีโอเดียว หรืออัดใหม่"
           }
         },
         "tr" : {
@@ -133417,13 +133417,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partie %lld refaite. Le premier essai reste dans Prises."
+            "value" : "Partie %lld refilmée. Le premier essai reste dans Prises."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partie %lld refaite. Le premier essai reste dans Prises."
+            "value" : "Partie %lld refilmée. Le premier essai reste dans Prises."
           }
         },
         "hi" : {
@@ -133489,7 +133489,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ถ่ายส่วนที่ %lld ใหม่แล้ว ครั้งแรกยังอยู่ในเทค"
+            "value" : "อัดส่วนที่ %lld ใหม่แล้ว ครั้งแรกยังอยู่ในเทค"
           }
         },
         "tr" : {
@@ -133554,13 +133554,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La partie %lld est enregistrée."
+            "value" : "La partie %lld est filmée."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La partie %lld est enregistrée."
+            "value" : "La partie %lld est filmée."
           }
         },
         "hi" : {
@@ -148719,13 +148719,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistré en %1$@ à %2$lld ips · Cette caméra ne peut pas filmer en %3$@ à %4$lld ips"
+            "value" : "Filmé en %1$@ à %2$lld ips · Cette caméra ne peut pas filmer en %3$@ à %4$lld ips"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistré en %1$@ à %2$lld ips · Cette caméra ne peut pas filmer en %3$@ à %4$lld ips"
+            "value" : "Filmé en %1$@ à %2$lld ips · Cette caméra ne peut pas filmer en %3$@ à %4$lld ips"
           }
         },
         "hi" : {
@@ -149976,13 +149976,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recommencez autant de fois que vous voulez. Cue garde les prises qui composent votre vidéo."
+            "value" : "Refilmez autant de fois que vous voulez. Cue garde les prises qui composent votre vidéo."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recommencez autant de fois que vous voulez. Cue garde les prises qui composent votre vidéo."
+            "value" : "Refilmez autant de fois que vous voulez. Cue garde les prises qui composent votre vidéo."
           }
         },
         "hi" : {
@@ -150048,7 +150048,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ถ่ายใหม่ได้ตามใจ Cue เก็บเทคที่จะอยู่ในวิดีโอของคุณไว้ให้"
+            "value" : "อัดใหม่ได้ตามใจ Cue เก็บเทคที่จะอยู่ในวิดีโอของคุณไว้ให้"
           }
         },
         "tr" : {
@@ -150113,13 +150113,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Refaire le début de cette vidéo"
+            "value" : "Refilmer le début de cette vidéo"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Refaire le début de cette vidéo"
+            "value" : "Refilmer le début de cette vidéo"
           }
         },
         "hi" : {
@@ -150185,7 +150185,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ถ่ายตอนต้นของวิดีโอนี้ใหม่"
+            "value" : "อัดตอนต้นของวิดีโอนี้ใหม่"
           }
         },
         "tr" : {
@@ -150250,13 +150250,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Refaire cette partie"
+            "value" : "Refilmer cette partie"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Refaire cette partie"
+            "value" : "Refilmer cette partie"
           }
         },
         "hi" : {
@@ -150322,7 +150322,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ถ่ายส่วนนี้ใหม่"
+            "value" : "อัดส่วนนี้ใหม่"
           }
         },
         "tr" : {
@@ -179521,13 +179521,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La caméra fonctionne avec une seule app à la fois. Utilisez Cue en plein écran pour enregistrer."
+            "value" : "La caméra fonctionne avec une seule app à la fois. Utilisez Cue en plein écran pour filmer."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La caméra fonctionne avec une seule app à la fois. Utilisez Cue en plein écran pour enregistrer."
+            "value" : "La caméra fonctionne avec une seule app à la fois. Utilisez Cue en plein écran pour filmer."
           }
         },
         "hi" : {
@@ -191990,7 +191990,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ultra AI · 免费 %lld 份"
+            "value" : "Ultra AI · 免费 %lld 个"
           }
         },
         "zh-Hant" : {
@@ -201818,13 +201818,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ti diamo il benvenuto in Cue Pro · %lld copione Ultra AI questo mese"
+                  "value" : "Eccoti in Cue Pro · %lld copione Ultra AI questo mese"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ti diamo il benvenuto in Cue Pro · %lld copioni Ultra AI questo mese"
+                  "value" : "Eccoti in Cue Pro · %lld copioni Ultra AI questo mese"
                 }
               }
             }
@@ -297203,7 +297203,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bäst"
+            "value" : "Bästa"
           }
         },
         "th" : {
@@ -297883,7 +297883,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bäst: %@"
+            "value" : "Bästa: %@"
           }
         },
         "th" : {
@@ -306127,7 +306127,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "导入一份脚本"
+            "value" : "导入一个脚本"
           }
         },
         "zh-Hant" : {
@@ -571010,7 +571010,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "录制一份脚本，每个镜头都会出现在这里。"
+            "value" : "录制一个脚本，每个镜头都会出现在这里。"
           }
         },
         "zh-Hant" : {
@@ -571401,7 +571401,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "อัดอีกครั้ง"
+            "value" : "อัดใหม่"
           }
         },
         "tr" : {
@@ -571739,13 +571739,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrez-en une et elle apparaîtra ici."
+            "value" : "Filmez-en une et elle apparaîtra ici."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrez-en une et elle apparaîtra ici."
+            "value" : "Filmez-en une et elle apparaîtra ici."
           }
         },
         "hi" : {
@@ -584698,13 +584698,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Refaire"
+            "value" : "Refilmer"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Refaire"
+            "value" : "Refilmer"
           }
         },
         "hi" : {
@@ -619951,13 +619951,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affiche l’image telle qu’enregistrée"
+            "value" : "Affiche l’image telle que filmée"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affiche l’image telle qu’enregistrée"
+            "value" : "Affiche l’image telle que filmée"
           }
         },
         "hi" : {
@@ -724255,7 +724255,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ti diamo il bentornato. Cue accende il suo pianeta quando il video è online."
+            "value" : "Rieccoti. Cue accende il suo pianeta quando il video è online."
           }
         },
         "ja" : {
@@ -724391,7 +724391,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ti diamo il benvenuto in Cue Pro"
+            "value" : "Eccoti in Cue Pro"
           }
         },
         "ja" : {
@@ -724527,7 +724527,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ti diamo il benvenuto in Cue Pro · video esportato"
+            "value" : "Eccoti in Cue Pro · video esportato"
           }
         },
         "ja" : {
@@ -742743,7 +742743,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bäst hittills"
+            "value" : "Bästa hittills"
           }
         },
         "th" : {
