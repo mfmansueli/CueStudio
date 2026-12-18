@@ -787,10 +787,15 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
     Medido numa exportação real (`RoomToneExportTests`, duas gravações com o mesmo chiado): o buraco no corte cai de −8,3 dB para −0,9 dB.
   - **Sem** igualar a cor entre takes (NO-GO do laboratório).
   - **Desligar:** `BetterJoins.isEnabled` (em Debug, `-uiTestPlainJoins`): toda junta exporta como na 1.0.2.
+  - **Decididas antes da exportação** (`JoinPreparation`, `JoinAnswers`, `JoinChecks`): o portão e a escolha do quadro custam caro (no 15 Pro, cerca de 0,3 s
+    e 0,25 s por corte), então o editor os decide em segundo plano, 2 s depois que a edição para de mudar, e guarda a resposta de cada corte pela gravação e
+    pelos tempos dos dois lados. A exportação só lê as respostas e desenha. Um corte que mudou de lugar é outro corte e é decidido de novo. Um corte ainda sem
+    resposta na exportação (o editor fechou antes) é decidido ali, no máximo 4 de cada tipo, a pausa mais longa primeiro; o resto fica com o corte simples.
+    As respostas valem enquanto o Cue está aberto.
   - **Tempo de exportação** (30 s em 1080p, `MorphCutExportDeviceTests`, iPhone 15 Pro, 18/12/2026; uma take de 26 s com rosto tocada duas vezes, pois
-    nenhuma de 34 s tinha rosto): com 10 cortes, 6,2 s sem as juntas, 12,5 s com elas (2 passaram no portão), 10,0 s com as 10 transformadas sem portão;
-    com 40 cortes, 5,9 s, 29,5 s (18 passaram, 15 transformadas) e 18,5 s (15 sem portão). O custo maior é o portão, que lê e mede cada corte que pode
-    se transformar (até 40). Nas 5 pausas reais da take, nenhuma passou (rosto sem explicação no fluxo).
+    nenhuma de 34 s tinha rosto): com 10 cortes, 6,2 s sem as juntas e 6,6 s com elas decididas antes (1,08×; 4 se transformam; o segundo plano levou 5,5 s);
+    sem nada decidido antes, 8,6 s (1,40×). Com 40 cortes, 6,0 s, 8,5 s decididas antes (1,42×; 15 se transformam; o segundo plano levou 22,2 s) e 8,6 s
+    sem nada decidido (1,44×). Nas 5 pausas reais da take, nenhuma passou no portão (rosto sem explicação no fluxo).
 - **Uma parte gravada depois** (`QuickEditViewModel+NewParts`, `PartsPlacement`): ao abrir de novo um vídeo já juntado, a parte nova entra no lugar dela no
   roteiro ("New part added, in the script's order") ou no fim, se o criador mudou a ordem ("New part added at the end"), num passo de Undo. Desfeita ou
   apagada, ela não volta (`TakeEdit.partsSeen` não entra no Undo). Se o vídeo tem legendas, só ela é ouvida e as linhas dela entram no mesmo passo; as que já
