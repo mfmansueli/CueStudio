@@ -8,8 +8,9 @@ import Testing
 @testable import Cue_Studio
 
 /// A take the system ends by itself (a call, Siri or an alarm taking the camera; the iPhone full) in the middle of the script (1.0.4 parts):
-/// what the movie output finished is kept as a part, the toast says why it stopped, and the camera stays with the text where the next
-/// part starts, as after a Stop there. One ended before a word was read opens its review, like a silent take (QA 18/12/2026).
+/// what the movie output finished is kept and the toast says why it stopped. After a call the camera stays with the text where the next
+/// part starts, as after a Stop there; a full iPhone opens the take's review instead, since the camera couldn't record the next part. One
+/// ended before a word was read opens its review, like a silent take (QA 18/12/2026).
 @MainActor
 @Suite("Prompter interrupted part")
 struct PrompterInterruptedPartTests {
@@ -19,8 +20,8 @@ struct PrompterInterruptedPartTests {
         RecordedClip(url: URL.temporaryDirectory.appending(path: "take-\(UUID().uuidString).mov"), duration: 20)
     }
 
-    @Test(arguments: [RecordingEndReason.interrupted, .storageFull])
-    func aTakeEndedMidScriptIsAPartAndTheNextStartsWhereItStopped(_ reason: RecordingEndReason) async {
+    @Test func aCallMidScriptLeavesAPartAndTheNextStartsWhereItStopped() async {
+        let reason = RecordingEndReason.interrupted
         let recorder = ContinuationRecorder(script: script)
         defer { recorder.tearDown() }
         let viewModel = await recorder.open()
@@ -34,6 +35,21 @@ struct PrompterInterruptedPartTests {
         #expect(viewModel.reviewingTake == nil && viewModel.partsNote == .partIn(1), "a part: the camera stays, its card saying it is in")
         recorder.layOut(viewModel)
         #expect(recorder.words(at: viewModel.layoutAnchor?.place) == "segunda parte o", "the next part starts where the take was cut")
+        await viewModel.disappear()
+    }
+
+    @Test func aFullIPhoneMidScriptOpensTheTakesReview() async {
+        let recorder = ContinuationRecorder(script: script)
+        defer { recorder.tearDown() }
+        let viewModel = await recorder.open()
+        recorder.layOut(viewModel)
+        await viewModel.recordButtonTapped()
+        await recorder.read(viewModel, until: "Segunda parte")
+        recorder.camera.onRecordingEnded?(clip(), .storageFull)
+        #expect(!viewModel.isRecording)
+        #expect(recorder.takes.takes.count == 1, "what the system finished is kept")
+        #expect(recorder.toast.message == "Storage full · Take saved")
+        #expect(viewModel.reviewingTake?.number == 1, "no room for a next part: the take's review, not the camera")
         await viewModel.disappear()
     }
 

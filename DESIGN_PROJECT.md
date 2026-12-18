@@ -781,7 +781,7 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   leram de verdade, não parágrafos. Uma take parada no meio do roteiro (Selfie, com roteiro, gravando de verdade) é uma parte: o Stop fica na
   câmera, sem abrir a revisão (a take entra em Takes como sempre, e a revisão está a um toque, em Last take). Uma take que leu até o fim do
   roteiro, uma take sem roteiro e o Studio abrem a revisão como antes; uma take que não leu nenhuma palavra do roteiro (o Voice numa sala em
-  silêncio ou sem ouvir quem fala, o texto parado) não é parte e também abre a revisão, para minutos gravados nunca terminarem só na câmera. Na câmera, o cartão sobre os controles mostra a faixa (cada parte gravada um traço
+  silêncio ou sem ouvir quem fala, o texto parado) não é parte e também abre a revisão, para minutos gravados nunca terminarem só na câmera. Uma take que o iPhone cheio encerrou no meio do roteiro ("Storage full · Take saved") também abre a revisão, já que a câmera não teria onde gravar a próxima parte; uma que uma ligação encerrou continua parte. Na câmera, o cartão sobre os controles mostra a faixa (cada parte gravada um traço
   sólido da largura da sua fatia do roteiro, o que falta um traço tracejado no seu lugar), "Part 1 is in." · "Next: Part 2, right where the text
   is." e **Redo this part** (grava de novo a última parte do começo dela; a nova tentativa vira a parte mesmo se parar antes, e o que ela não leu volta a faltar
   (`TakePart.redoes`); a anterior fica em Takes: "Part 2 redone.
