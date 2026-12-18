@@ -12,8 +12,9 @@ import Testing
 /// Captions the way a creator asks for them, on this device: a video of each recording of the run's voice (`SpeechSample`) goes
 /// through `TakeEditService.captions`, in the language `LanguageService` works out from the iPhone's languages, the Script
 /// Language and the script. `CaptionSpeechTests` says how well a language is heard once it is chosen; this says whether the
-/// right one is chosen. Every case is reported, and has to come back in the language spoken. A language this device can't run is
-/// *not validated*, never passed. Opt-in, like `CaptionSpeechTests` (`TEST_RUNNER_CUE_SPEECH_E2E=1`, `_LANGUAGES`, `_VOICE`).
+/// right one is chosen. Every case is reported, and has to come back in the language spoken or ask for it (the captions panel asking
+/// is the designed answer when Cue isn't sure, LOCALIZATION §5): only captions kept in another language, unasked, fail. A language this
+/// device can't run is *not validated*, never passed. Opt-in, like `CaptionSpeechTests` (`TEST_RUNNER_CUE_SPEECH_E2E=1`, `_LANGUAGES`, `_VOICE`).
 @Suite(
     "Language captions are heard in on this device",
     .serialized,
@@ -100,6 +101,10 @@ struct CaptionLanguageDeviceTests {
             return
         }
         let took = String(format: "%.1f", (ContinuousClock.now - started) / .seconds(1))
+        if case .unavailable(.unknownLanguage) = outcome {
+            print("CAPTION LANGUAGE \(sample.label) \(setting): ASKS · \(took) s")
+            return
+        }
         guard case .captions(let lines, let transcript) = outcome else {
             print("CAPTION LANGUAGE \(sample.label) \(setting): NO CAPTIONS · \(outcome) · \(took) s")
             Issue.record("\(sample.label) \(setting): \(outcome)")
