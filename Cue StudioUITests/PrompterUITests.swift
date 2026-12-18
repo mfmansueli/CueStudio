@@ -133,16 +133,23 @@ final class PrompterUITests: XCTestCase {
         aaTab(app, "Window")
         // The list is under the sheet's handle: drag from its lower half, where the rows are, along the left edge (the sliders' thumbs
         // in the middle would take the drag).
-        for _ in 0..<6 where !(position.exists && position.isHittable) {
+        // Clear of the bottom edge too: on the iPhone 18 Pro Max the slider first rests over the home indicator, where its sideways drag
+        // switches to the previous app instead of moving the thumb (18/12/2026).
+        let clearOfBottom = app.frame.maxY - 140
+        for _ in 0..<6 where !(position.exists && position.isHittable && position.frame.maxY < clearOfBottom) {
             let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.85))
             from.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.55)))
         }
         XCTAssertTrue(position.exists(within: 5))
+        position.waitUntilStill()
+        XCTAssertLessThan(position.frame.maxY, clearOfBottom, "The slider is still over the home indicator")
         position.adjust(toNormalizedSliderPosition: 0.9)
         XCTAssertNotEqual(handle.frame.midY, lineY, accuracy: 1)
         let movedY = handle.frame.midY
 
+        // Under the fold on the larger iPhones (the Pro Max's list hasn't built the row yet): brought up first.
         let reset = app.element("settings.resetReadingLine")
+        app.scroll(to: reset)
         XCTAssertTrue(reset.exists(within: 5))
         reset.tap()
         // The line glides back up to where it is recommended, just under the lens: at or a little below the first one, far above the moved one.
@@ -345,9 +352,16 @@ final class PrompterUITests: XCTestCase {
         // The same ends as Settings › Prompter: 0.2× to 2×.
         speed.adjust(toNormalizedSliderPosition: 1)
         XCTAssertEqual(speed.value as? String, "2×")
-        speed.adjust(toNormalizedSliderPosition: 0)
         // The region decides the separator ("0.2×", "0,2×").
-        XCTAssertTrue(["0.2×", "0,2×"].contains(speed.value as? String ?? ""), "\(String(describing: speed.value))")
+        let lowest = ["0.2×", "0,2×"]
+        speed.adjust(toNormalizedSliderPosition: 0)
+        // On a stepped slider the position `adjust` lands on can round to the second stop (0.3× on an iPhone 18 Pro Max, 18/12/2026):
+        // the thumb, near the left end, is dragged past it, where the slider holds at its first stop.
+        for _ in 0..<3 where !lowest.contains(speed.value as? String ?? "") {
+            let thumb = speed.coordinate(withNormalizedOffset: CGVector(dx: max(0.04, speed.normalizedSliderPosition), dy: 0.5))
+            thumb.press(forDuration: 0.1, thenDragTo: speed.coordinate(withNormalizedOffset: CGVector(dx: -0.3, dy: 0.5)))
+        }
+        XCTAssertTrue(lowest.contains(speed.value as? String ?? ""), "\(String(describing: speed.value))")
         app.buttons["prompter.closeButton"].tap()
     }
 

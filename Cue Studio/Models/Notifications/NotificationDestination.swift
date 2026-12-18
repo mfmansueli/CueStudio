@@ -47,4 +47,7 @@ nonisolated enum NotificationDestination: Codable, Hashable, Sendable {
     case nextAction
     /// Settings › Notifications.
     case notificationSettings
+    /// Takes, on the half that holds the take's video (To finish while it waits for work), the video brought into view and lit for a moment
+    /// (a reminder set from Takes).
+    case takeInTakes(UUID)
 }

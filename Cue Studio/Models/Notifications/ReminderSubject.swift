@@ -11,11 +11,12 @@ nonisolated enum ReminderSubject: Codable, Hashable, Sendable {
     case take(UUID)
     case share(takeID: UUID, network: ShareDestination)
 
-    /// Where the reminder opens: the script's page, the take's review, the queue's step for that network. Never a camera, an export or a post.
+    /// Where the reminder opens: the script's page; Takes, on the take's video, lit for a moment (it was set from there); the queue's step for
+    /// that network. Never a camera, an export or a post.
     var destination: NotificationDestination {
         switch self {
         case .script(let id): .script(id)
-        case .take(let id): .takeReview(id)
+        case .take(let id): .takeInTakes(id)
         case .share(let takeID, let network): .shareQueue(takeID: takeID, network: network)
         }
     }

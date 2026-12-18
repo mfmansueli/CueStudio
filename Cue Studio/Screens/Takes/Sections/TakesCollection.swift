@@ -7,7 +7,8 @@ import SwiftUI
 
 /// The videos of Takes in sections (`TakesBlock`), as a 9:16 grid or a list: each section's title with how many it holds ("Editing · 23"),
 /// its cards or rows, "Show all 23 ›" when a moment holds more than it draws, and Waiting over a month closed, as a way in. The same on the
-/// tab and on a moment's own screen (`TakesFocusView`), under a header of the caller's (the halves, the networks, why it is empty).
+/// tab and on a moment's own screen (`TakesFocusView`), under a header of the caller's (the halves, the networks, why it is empty). The video
+/// a reminder brought the creator to (`TakesViewModel.litVideoID`) is brought into view where it is drawn, and lit for a moment.
 struct TakesCollection<Header: View>: View {
     let blocks: [TakesBlock]
     let layout: TakeLayout
@@ -22,6 +23,7 @@ struct TakesCollection<Header: View>: View {
     @ViewBuilder let header: () -> Header
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -29,10 +31,20 @@ struct TakesCollection<Header: View>: View {
                 .onChange(of: toTop) {
                     withAnimation(.smooth(duration: 0.25)) { proxy.scrollTo(Self.top, anchor: .top) }
                 }
+                .task(id: viewModel.litVideoID) { await bringLitIntoView(proxy) }
         }
     }
 
     private static var top: String { "takes.top" }
+
+    /// The lit video, when this list draws it, to the middle of the screen (Reduce Motion: there at once).
+    private func bringLitIntoView(_ proxy: ScrollViewProxy) async {
+        guard let id = viewModel.litVideoID, blocks.contains(where: { $0.videos.contains { $0.id == id } }) else { return }
+        // A moment for the tab or the moment's screen to lay its videos out: a scroll asked before that goes nowhere.
+        try? await Task.sleep(for: .milliseconds(150))
+        guard !Task.isCancelled else { return }
+        withAnimation(reduceMotion ? nil : .smooth(duration: 0.35)) { proxy.scrollTo(id, anchor: .center) }
+    }
 
     // MARK: - Grid
 
@@ -67,7 +79,10 @@ struct TakesCollection<Header: View>: View {
         return LazyVGrid(columns: columns, spacing: 14) {
             ForEach(videos) { video in
                 Button { viewModel.open(video) } label: {
-                    TakeVideoCard(video: video, showsFirstStar: video.id == viewModel.firstStarVideoID, drawsStageTag: false)
+                    TakeVideoCard(
+                        video: video, showsFirstStar: video.id == viewModel.firstStarVideoID, drawsStageTag: false,
+                        isLit: video.id == viewModel.litVideoID
+                    )
                 }
                 .buttonStyle(.plain)
                 .contextMenu { TakesVideoMenu(video: video, viewModel: viewModel, reminding: $reminding) } preview: { peek(video) }
@@ -125,7 +140,9 @@ struct TakesCollection<Header: View>: View {
                 .onTapGesture { viewModel.open(video) }
                 .accessibilityAction { viewModel.open(video) }
                 .listRowInsets(EdgeInsets())
-                .cardRowSurface(Palette.surface, position: CardRowPosition(index: index, count: videos.count))
+                .cardRowSurface(
+                    Palette.surface, position: CardRowPosition(index: index, count: videos.count), isLit: video.id == viewModel.litVideoID
+                )
                 .contextMenu { TakesVideoMenu(video: video, viewModel: viewModel, reminding: $reminding) } preview: { peek(video) }
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                     Button(role: .destructive) { viewModel.delete(video) } label: { Label("Delete", systemImage: "trash") }
