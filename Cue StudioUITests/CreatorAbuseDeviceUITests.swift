@@ -227,6 +227,16 @@ final class CreatorAbuseDeviceUITests: XCTestCase {
         let stopping = Date()
         stopTake(app)
         let review = app.buttons["review.backButton"]
+        // In the silent room nothing was read: the take is no part, so the camera comes back with it under Last take (1.0.4, "Partes na
+        // câmera"); its review is one tap away there, as a creator opens it.
+        if !review.exists(within: 10) {
+            shot(app, "the camera after Stop")
+            let lastTake = app.buttons["prompter.lastTakeButton"]
+            if !lastTake.isHittable { app.element("prompter.showControlsArea").tap() }
+            XCTAssertTrue(lastTake.waitForHittable(timeout: 20), "Neither the review nor Last take after a three-minute take")
+            say("three-minute take: the camera came back with it under Last take '\(lastTake.label)'")
+            lastTake.tap()
+        }
         XCTAssertTrue(review.exists(within: 60), "No review after a three-minute take")
         say("three-minute take: review \(String(format: "%.1f", Date().timeIntervalSince(stopping))) s after Stop")
         let edit = app.buttons["review.editButton"]
