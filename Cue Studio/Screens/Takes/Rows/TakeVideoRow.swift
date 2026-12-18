@@ -74,7 +74,7 @@ struct TakeVideoRow: View {
             .frame(width: 72, height: 112)
             .background(Palette.Takes.thumbnailWell, in: RoundedRectangle(cornerRadius: Metrics.fieldRadius, style: .continuous))
             .overlay(alignment: .topLeading) {
-                if take.isBest {
+                if take.isBest, video.offersBest {
                     Image(systemName: "star.fill")
                         .font(.fixed(10, weight: .bold))
                         .foregroundStyle(Palette.accInk)
@@ -84,7 +84,8 @@ struct TakeVideoRow: View {
                 }
             }
             .overlay(alignment: .bottomTrailing) {
-                Text(DurationText.clock(take.duration))
+                // The video's length: a video in parts plays all of them, not only the part it is shown through.
+                Text(DurationText.clock(video.duration ?? take.duration))
                     .cueFont(.caption2, weight: .semibold).monospacedDigit()
                     .foregroundStyle(.white)
                     .padding(.horizontal, 5)
@@ -133,7 +134,7 @@ struct TakeVideoRow: View {
     }
 
     private var accessibilityText: String {
-        var parts = [video.title, video.stage.sentence, video.platform?.label ?? String(localized: "Freestyle"), whenLabel]
+        var parts = [video.title, video.stageSentence, video.platform?.label ?? String(localized: "Freestyle"), whenLabel]
         if let label = video.takesLabel { parts.append(label) }
         if video.isEdited { parts.append(String(localized: "Edited")) }
         if showsFirstStar { parts.append(String(localized: "First star")) }

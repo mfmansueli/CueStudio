@@ -49,7 +49,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         XCTAssertTrue(app.element("prompter.recordingBadge").exists(within: 12))
         found += try audit(app, "Recording")
         app.buttons["prompter.recordButton"].tap()
-        // The script is a TikTok one with Creator Rewards' one-minute minimum: a stop seconds in asks first (Stop anyway · Keep going).
+        // The script is a TikTok one with Creator Rewards' one-minute minimum: a stop seconds in asks first (Stop anyway · Keep recording).
         // Unanswered, the take ran on to the script's end (0:45) and its review came after the waits below had given up (iPhone 17
         // Simulator, 24/11/2026); a faster run made it in time.
         let stopAnyway = app.buttons["prompter.stopAnywayButton"]

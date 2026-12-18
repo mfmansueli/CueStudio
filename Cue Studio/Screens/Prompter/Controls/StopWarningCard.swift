@@ -29,7 +29,8 @@ struct StopWarningCard: View {
                 Button("Stop anyway", action: onStop)
                     .buttonStyle(.cueGlass())
                     .accessibilityIdentifier("prompter.stopAnywayButton")
-                Button("Keep going", action: onKeepGoing)
+                // "Keep recording" (owner, decision G of 17/12/2026: the camera canvas' words).
+                Button("Keep recording", action: onKeepGoing)
                     .buttonStyle(.cuePrimary())
                     .accessibilityIdentifier("prompter.keepGoingButton")
             }

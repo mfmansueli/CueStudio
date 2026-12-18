@@ -11,6 +11,8 @@ nonisolated enum NotificationSubject: Hashable, Sendable {
     case project(NotificationCampaign, title: String, network: ShareDestination?)
     /// A video recorded in parts, waiting to be put together (`recordingToFinish` in its own words).
     case parts(count: Int)
+    /// A video in parts with words of its script nobody recorded yet: those first, never "put together and share" half a video.
+    case partsToRecord
     /// No project to point at: the ways to start one.
     case entryPoint
     /// An idea the model wrote for one of the creator's topics.

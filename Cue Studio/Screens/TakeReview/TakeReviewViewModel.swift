@@ -340,14 +340,15 @@ final class TakeReviewViewModel {
     /// "Use take 2": it becomes the video's best take.
     func markBest(_ chosen: Take) {
         takes.setBest(chosen.id, isBest: true, script: library.script(id: chosen.scriptID))
-        toast.show(String(localized: "\(chosen.label) marked as best"))
+        // No take number in a sentence (a part's number changes as parts are recorded): the strip shows which one.
+        toast.show(String(localized: "Marked as best"))
     }
 
     func toggleBest() {
         guard let take else { return }
         takes.setBest(takeID, isBest: !take.isBest, script: library.script(id: take.scriptID))
         if !take.isBest {
-            toast.show(String(localized: "\(take.label) marked as best"))
+            toast.show(String(localized: "Marked as best"))
         }
     }
 
@@ -362,7 +363,7 @@ final class TakeReviewViewModel {
         // another toast in its place) or Cue goes to the background (`TakeLibraryService.purgeAwaiting`), never on a clock of its own.
         let library = takes
         library.awaitPurge(removed)
-        toast.show(String(localized: "\(take.label) deleted"), action: ToastAction(title: String(localized: "Undo")) {
+        toast.show(String(localized: "Take deleted"), action: ToastAction(title: String(localized: "Undo")) {
             library.restore(removed)
             onUndo(removed.take)
         })
