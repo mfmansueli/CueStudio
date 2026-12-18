@@ -183,7 +183,13 @@ final class ButtonPromisesUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'version saved'")).firstMatch.exists(within: 10))
         XCTAssertEqual(editorText(app), original, "The script that was translated changed")
         app.pageBackButton.tap()
-        XCTAssertTrue(app.staticTexts["Unboxing the Lumen desk lamp (Spanish)"].exists(within: 10) || app.scriptRowExists(containing: "(Spanish)"))
+        // A new script beside the original. Its title is the one the writer gave, one line with no language glued to it (`ScriptTitle`):
+        // the test writer leaves the title's words as they were.
+        let rows = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH 'scripts.row.' AND label CONTAINS %@", "Unboxing the Lumen desk lamp")
+        )
+        XCTAssertTrue(rows.element(boundBy: 1).waitForExistence(timeout: 10), "The translation isn't a script of its own")
+        XCTAssertFalse(app.scriptRowExists(containing: "(Spanish)"), "The language was glued to the title")
     }
 
     func testAToolHasNothingToWorkOnInABlankScript() {
