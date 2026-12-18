@@ -18,8 +18,9 @@ struct EditSnapshotCompletenessTests {
         "cleanUpAnalyzed", "cleanUpAnalyzedSources", "cleanUpHearing", "pauseHearings", "captionTranscript", "sourceTranscripts",
         "setAsideTranscripts",
     ]
-    /// What Paste look remembers in the project: never an undo step (`EditDocument.remember`).
-    static let remembered: Set<String> = ["copiedLook", "pasteLookChoice"]
+    /// What Paste look remembers in the project (`EditDocument.remember`), and the takes a video in parts has offered
+    /// (`EditDocument.see`): never an undo step.
+    static let remembered: Set<String> = ["copiedLook", "pasteLookChoice", "partsSeen"]
 
     @Test func everyPartIsChangedHere() {
         let blank = Self.parts(of: Self.blank())
