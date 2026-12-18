@@ -675,6 +675,8 @@ struct PrompterContinuationTests {
             guard let word = viewModel.wordOnTheGuide(), word < third else { break }
             viewModel.drag(by: -10)
         }
+        // The finger lets go: Steady goes on from there (while it is on the text, nothing else moves it).
+        viewModel.dragEnded()
         viewModel.recordingSeconds += 1
         recorder.scroll(viewModel, until: "Última parte")
         viewModel.recordingSeconds += 1

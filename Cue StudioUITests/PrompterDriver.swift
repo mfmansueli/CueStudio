@@ -219,7 +219,8 @@ struct PrompterDriver {
         return true
     }
 
-    /// Stop (and Stop anyway), then the review; a second whole take opens Pick your best take first, where the newest is used.
+    /// Stop (and Stop anyway), then the review; a second whole take opens Pick your best take first, where the newest is used. A take
+    /// stopped mid-script is a part: it stays in the camera, under its line ("Part 1 is in."), with no review (`PartsInCamera`).
     mutating func stopTake(_ step: String, file: StaticString = #filePath, line: UInt = #line) {
         let record = app.buttons["prompter.recordButton"]
         // The compact bar: a tap on the picture brings Stop back if it folded.
@@ -229,8 +230,16 @@ struct PrompterDriver {
         if stopAnyway.exists(within: 2) { stopAnyway.tap() }
         let review = app.buttons["review.backButton"]
         let pick = app.element("pick.sheet")
-        let deadline = Date().addingTimeInterval(20)
-        while !review.exists, !pick.exists, Date() < deadline { Thread.sleep(forTimeInterval: 0.2) }
+        let part = app.element("prompter.continuation")
+        let stopped = Date()
+        let deadline = stopped.addingTimeInterval(20)
+        // A take that read nothing (Voice with nobody speaking) is no part: the camera simply comes back, without a line.
+        func backInTheCamera() -> Bool { Date().timeIntervalSince(stopped) > 5 && app.element("prompter.scrollMode").isHittable }
+        while !review.exists, !pick.exists, !part.exists, !backInTheCamera(), Date() < deadline { Thread.sleep(forTimeInterval: 0.2) }
+        if !review.exists, !pick.exists, part.exists || backInTheCamera() {
+            XCTAssertTrue(app.buttons["prompter.recordButton"].waitForHittable(timeout: 15), "\(step): no camera after the part", file: file, line: line)
+            return
+        }
         leaveThePick()
         XCTAssertTrue(review.waitForHittable(timeout: 20), "\(step): no review after the take", file: file, line: line)
     }
@@ -242,16 +251,18 @@ struct PrompterDriver {
         if use.waitForHittable(timeout: 5) { use.tap() }
     }
 
-    /// From the review back to the camera (‹), the text where the take stopped.
+    /// From the review back to the camera (‹), the text where the take stopped; a part already left the camera there.
     mutating func backFromReview(_ step: String, file: StaticString = #filePath, line: UInt = #line) {
-        app.buttons["review.backButton"].tap()
+        let back = app.buttons["review.backButton"]
+        if back.exists { back.tap() }
         XCTAssertTrue(app.buttons["prompter.recordButton"].waitForHittable(timeout: 15), "\(step): no camera after ‹", file: file, line: line)
         expectStill("\(step) · back", file: file, line: line)
     }
 
-    /// Retake from the review.
+    /// Retake from the review, or Redo this part on the camera's line after a part.
     mutating func retake(_ step: String, file: StaticString = #filePath, line: UInt = #line) {
-        app.buttons["review.retakeButton"].tap()
+        let retake = app.buttons["review.retakeButton"]
+        if retake.exists { retake.tap() } else { app.buttons["prompter.continuation.redo"].tap() }
         XCTAssertTrue(app.buttons["prompter.recordButton"].waitForHittable(timeout: 15), "\(step): no camera after Retake", file: file, line: line)
         expectStill("\(step) · retake", file: file, line: line)
     }
@@ -266,10 +277,12 @@ struct PrompterDriver {
         while reachable() == nil, Date() < deadline { Thread.sleep(forTimeInterval: 0.3) }
         guard let play = reachable() else {
             let probe = app.element("prompter.probe")
-            XCTFail("\(step): no ▶ (\(plays.count) in the tree; \(probe.exists ? probe.label : "no probe"))", file: file, line: line)
+            let frames = plays.allElementsBoundByIndex.map { "\($0.frame) \($0.isHittable)" }.joined(separator: ", ")
+            XCTFail("\(step): no ▶ (\(frames); \(probe.exists ? probe.label : "no probe"))", file: file, line: line)
             return
         }
-        play.tap()
+        // By its point: an element tap first scrolls the controls to "show" it, and at the largest text that slid Voice under the finger.
+        play.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         var reading = read("\(step) · play", file: file, line: line)
         // Studio from the top may count in first.
         let countIn = Date().addingTimeInterval(15)
@@ -279,7 +292,7 @@ struct PrompterDriver {
         }
         expectMoving(step, file: file, line: line)
         if reachable() == nil { bringReadingControlsOut() }
-        (reachable() ?? play).tap()
+        (reachable() ?? play).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         expectStill("\(step) · paused", file: file, line: line)
     }
 
