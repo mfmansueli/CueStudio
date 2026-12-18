@@ -63,7 +63,7 @@ nonisolated struct HeardTranscript: Sendable {
             // A piece still ending before the cut, or just after it, after the jump: more of what was said before it. A piece of the
             // words still being said ends where the recognizer has listened to, up to 0.6 s past its last word (a person reading
             // en-US on the iPhone 15 Pro, 18/12/2026): what it adds that soon after the cut was said before the tap.
-            if cutoff > 0, let end = piece.end, end <= cutoff + Self.reportedLate {
+            if cutoff > 0, start < cutoff, let end = piece.end, end <= cutoff + Self.reportedLate {
                 unitsBeforeTheCut[start] = max(unitsBeforeTheCut[start] ?? 0, units)
             }
         }

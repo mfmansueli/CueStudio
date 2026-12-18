@@ -76,6 +76,14 @@ struct HeardTranscriptTests {
         #expect(transcript.heard([piece(" However", 7.80, 8.87)], isFinal: false, epoch: 4, cutoff: 5.29).hasSuffix("However"))
     }
 
+    /// Read at the new place right after the tap: a piece that began after the cut is the creator's, however soon it ends.
+    @Test func aPieceStartedAfterTheCutIsKeptEvenWhenItEndsSoonAfter() {
+        var transcript = HeardTranscript(use: .following)
+        _ = transcript.heard([piece("styles in the West", 3.9, 5.2)], isFinal: false, epoch: 3, cutoff: 0)
+        #expect(transcript.heard([piece("However", 5.4, 5.79)], isFinal: false, epoch: 4, cutoff: 5.29) == "However")
+        #expect(transcript.heard([piece("However, due", 5.4, 6.3)], isFinal: false, epoch: 4, cutoff: 5.29) == "However, due")
+    }
+
     /// Read again right after the tap, in the same piece: the words reported a second after the cut are the creator's.
     @Test func wordsReadAfterTheCutInTheSamePieceStay() {
         var transcript = HeardTranscript(use: .following)
