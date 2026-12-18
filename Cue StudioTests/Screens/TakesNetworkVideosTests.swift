@@ -74,13 +74,15 @@ struct TakesNetworkVideosTests {
         #expect(takes.takes == before)
     }
 
-    @Test func aScriptsScopeCountsOnlyItsVideosInThePipeline() {
+    @Test func aScriptsScopeCountsOnlyItsVideosAndOpensWhereTheyWait() {
         let mine = take(1, .reels), elsewhere = TestData.take(scriptID: UUID(), number: 1)
         let (viewModel, _, _) = makeViewModel([mine, elsewhere])
-        #expect(viewModel.pipeline.count(of: .ready) == 2)
+        #expect(viewModel.shelves.count(of: .toFinish) == 2)
+        viewModel.shelf = .shared
         viewModel.apply(TakesRequest(script: script, title: "Mine"), sharedVideos: [])
-        #expect(viewModel.pipeline.count(of: .ready) == 1)
-        #expect(viewModel.pipeline.next?.video.takes.first?.id == mine.id)
+        #expect(viewModel.shelf == .toFinish, "its video waits to be posted")
+        #expect(viewModel.shelves.count(of: .toFinish) == 1)
+        #expect(viewModel.blocks.flatMap(\.videos).map { $0.takes.first?.id } == [mine.id])
     }
 
     @Test func aPlanetShowsTheVideoPostedThereWhateverItWasRecordedFor() {
@@ -90,6 +92,6 @@ struct TakesNetworkVideosTests {
         let year = Calendar.current.component(.year, from: TestData.now)
         viewModel.apply(TakesRequest(platform: .tiktok, topic: nil, year: year), sharedVideos: [posted])
         #expect(viewModel.filter.platform == nil, "the network chip stays on All")
-        #expect(viewModel.sections.flatMap(\.videos).map(\.platform) == [.reels])
+        #expect(viewModel.blocks.flatMap(\.videos).map(\.platform) == [.reels])
     }
 }

@@ -88,6 +88,12 @@ final class LayoutAuditCaptureTests: XCTestCase {
         let app = launch(seeded: true, sampleVideo: true, extra: ["-uiTestExportsLeft", "0"])
         guard openTab(app, "Takes"), let row = morningHabits(app) else { return }
         shot(app, "takes")
+        let halves = app.segmentedControls["takes.shelf"]
+        if halves.exists(within: 3) {
+            halves.buttons.element(boundBy: 1).tap()
+            shot(app, "takes-shared")
+            halves.buttons.element(boundBy: 0).tap()
+        } else { miss("takes.shelf") }
         scrollDown(app)
         shot(app, "takes-scrolled")
         let list = app.segmentedControls["takes.layout"].buttons.element(boundBy: 1)

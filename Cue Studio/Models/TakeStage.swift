@@ -93,33 +93,4 @@ nonisolated enum TakeStage: Int, CaseIterable, Identifiable, Comparable, Sendabl
         case .shared: String(localized: "Shared")
         }
     }
-
-    /// What the "NEXT" line asks for when a video waits in this stage; nil when nothing waits
-    /// (shared videos are done).
-    var nextVerb: String? {
-        switch self {
-        case .pick: String(localized: "Pick the best take")
-        case .edit: String(localized: "Finish the edit")
-        case .ready: String(localized: "Post it")
-        case .shared: nil
-        }
-    }
-
-    /// The title and the line under it when a stage has no video (a stage picked in the pipeline).
-    var emptyTitle: String {
-        switch self {
-        case .pick, .edit: String(localized: "All caught up")
-        case .ready: String(localized: "Nothing ready yet")
-        case .shared: String(localized: "Nothing here yet")
-        }
-    }
-
-    var emptyDetail: String {
-        switch self {
-        case .pick: String(localized: "Every video has a best take.")
-        case .edit: String(localized: "No edits waiting.")
-        case .ready: String(localized: "Tap Done in the editor, or pick a best take. It lands here, ready to post.")
-        case .shared: String(localized: "Nothing shared yet.")
-        }
-    }
 }
