@@ -196,11 +196,14 @@ struct VoiceFollowingRelockDeviceTests {
         await viewModel.switchMode(to: .selfie)
         _ = try await PrompterSpeechRig.waitUntil(timeout: 30) { viewModel.followsSpeech }
         rig.layOut()
+        let placeBeforeRecord = viewModel.wordOnTheGuide() ?? 0
         await viewModel.recordButtonTapped()
         let selfieStart = viewModel.wordOnTheGuide() ?? 0
         var selfie = try await read(rig, "back to Selfie, Record", from: selfieStart, to: min(count, selfieStart + max(4, count / 3)), expectsPlaying: true)
         selfie.limit = limit
-        if !viewModel.isRecording { selfie.note = "the take didn't start" }
+        // Where Selfie had the text and where Record put it: a take starts where the creator left the text (or, after a rehearsal, where
+        // it began); the line says which, so a start away from the top can be read against that rule.
+        selfie.note = "Selfie at word \(placeBeforeRecord), Record from \(selfieStart)" + (viewModel.isRecording ? "" : " · the take didn't start")
         await viewModel.stopRecording(openReview: false)
         return [studio, selfie]
     }
