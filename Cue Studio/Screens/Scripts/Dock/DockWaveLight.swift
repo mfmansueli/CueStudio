@@ -29,9 +29,11 @@ struct DockWaveLight: ViewModifier {
         let rise = CueMotion.Duration.dockWaveStep * CueMotion.dockWavePeak
         return content
             .keyframeAnimator(initialValue: 0.0, trigger: wave.waves) { button, lift in
+                // The light exists only while it shows: at rest there is nothing beside the button (its capsules, hidden or not, were
+                // read as elements with no description by the accessibility audit, 18/12/2026).
                 button
-                    .background { Self.fill(colors.fill, strength).opacity(lift) }
-                    .overlay { Self.rim(colors, strength).opacity(lift) }
+                    .background { if lift > 0 { Self.fill(colors.fill, strength).opacity(lift).accessibilityHidden(true) } }
+                    .overlay { if lift > 0 { Self.rim(colors, strength).opacity(lift).accessibilityHidden(true) } }
                     .scaleEffect(1 + strength.grow * lift)
             } keyframes: { _ in
                 KeyframeTrack {
