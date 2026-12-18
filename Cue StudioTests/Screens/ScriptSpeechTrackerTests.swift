@@ -89,6 +89,27 @@ struct ScriptSpeechTrackerTests {
         #expect(!moved)
     }
 
+    /// The owner's jump-back on the old recognizer: after ⤒, a few words read before it still arrive. They match where they were read,
+    /// far from the top, and must not run the text back there.
+    @Test func afterAJumpAFewOldWordsDoNotRunTheTextBack() {
+        var tracker = makeTracker()
+        tracker.hear("Second, I stretch")
+        tracker.reset(to: 0)
+        let moved = tracker.hear("for five minutes")
+        #expect(!moved)
+        #expect(tracker.position == 0)
+        tracker.hear("Hi, I'm Ana")
+        #expect(tracker.position == 3)
+    }
+
+    /// A creator who really reads on somewhere else after the jump is still followed once the reading agrees at length.
+    @Test func afterAJumpAReadingElsewhereStillMovesTheText() {
+        var tracker = makeTracker()
+        tracker.reset(to: 0)
+        tracker.hear("Second, I stretch for five minutes")
+        #expect(tracker.position == index(of: "minutes") + 1)
+    }
+
     @Test func resetIsClamped() {
         var tracker = makeTracker()
         tracker.reset(to: 1000)

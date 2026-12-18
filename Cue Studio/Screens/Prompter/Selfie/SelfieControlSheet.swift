@@ -153,7 +153,9 @@ struct SelfieControlSheet: View {
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rowWidth = $0 }
             // At the accessibility text sizes the column beside the stop button holds a word or two: the line takes the row's width below it.
-            if dynamicTypeSize.isAccessibilitySize, recording > 0.5, showsPausedHint {
+            if dynamicTypeSize.isAccessibilitySize, recording > 0.5, let seconds = parts.viewModel.scriptEndSecondsLeft {
+                scriptEndLine(seconds).opacity(text)
+            } else if dynamicTypeSize.isAccessibilitySize, recording > 0.5, showsPausedHint {
                 pausedHint.opacity(text)
             }
         }
@@ -185,7 +187,10 @@ struct SelfieControlSheet: View {
             }
             // The creator speaks to a text that waits mid-take (`PausedSpeechHint`): said where the eye goes, at every size, until ▶
             // (at the accessibility sizes under the row, `row`).
-            if showsPausedHint {
+            if let seconds = viewModel.scriptEndSecondsLeft {
+                // The script ended and the creator is quiet: the take stops in a few seconds unless they tap (`ScriptEndCountdown`).
+                if !dynamicTypeSize.isAccessibilitySize { scriptEndLine(seconds) }
+            } else if showsPausedHint {
                 if !dynamicTypeSize.isAccessibilitySize { pausedHint }
             } else if !dynamicTypeSize.isAccessibilitySize {
                 // Beside the stop button there is no room for it at the accessibility text sizes: the card still says it to VoiceOver.
@@ -202,6 +207,10 @@ struct SelfieControlSheet: View {
     /// The creator speaks while the text waits mid-take (`PausedSpeechHint`).
     private var showsPausedHint: Bool {
         parts.viewModel.showsPausedHint && !parts.viewModel.isPlaying
+    }
+
+    private func scriptEndLine(_ seconds: Int) -> some View {
+        ScriptEndLine(seconds: seconds) { parts.viewModel.keepRecordingPastTheEnd() }
     }
 
     private var pausedHint: some View {

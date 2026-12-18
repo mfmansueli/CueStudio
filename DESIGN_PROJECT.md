@@ -797,12 +797,24 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   devolve o texto aonde o ensaio começou, como esperava ali, a menos que o criador tenha movido o texto com o dedo.
 - **Só o Pause pausa, e o dedo vence** (dono, 17/12/2026; `PrompterViewModel+KeepsPlaying`): ⤒ (Back to the top, também o restart do Remote e do
   relógio) e o dedo arrastando o texto mantêm o estado: tocando, segue tocando; pausado, fica pausado. Enquanto o dedo está no texto, nem a voz nem o
-  Steady o movem; ao soltar (ou no topo), o Voice espera a próxima palavra a partir da que está na guia e o Steady retoma depois de 1 s. Durante a take,
+  Steady o movem; ao soltar (ou no topo), o Voice espera a próxima palavra a partir da que está na guia e o Steady retoma depois de 1 s. O que o
+  reconhecedor ainda entrega sobre a fala de antes do salto (ele finaliza palavras até ~1 s depois) é descartado pelo tempo em que foi dito
+  (`HeardTranscript`): o texto nunca volta sozinho ao parágrafo onde o criador parou. Durante a take,
   o dedo move o texto em qualquer ponto da imagem (a área que traz os controles de volta cobre o texto: o toque ainda os traz).
 - **Texto pausado durante a take:** se o criador fala por cerca de 1 s com o texto parado e a câmera gravando (Voice ou Steady: no Steady o nível do
   microfone é ouvido só durante a take), o cartão de gravação troca "Tap the screen for controls" por **"Text paused · tap ▶ to go on"** (`ink`,
   semibold, em todo tamanho de texto; nos tamanhos de acessibilidade, numa linha própria na largura do cartão, abaixo da fileira), até o texto voltar a
   tocar (`PausedSpeechHint`). Nunca volta a tocar sozinho: pausar para falar livre é escolha.
+- **Fim do roteiro gravando** (dono, 18/12/2026; "Stop when script ends", ligado de fábrica; `ScriptEndCountdown`, `PrompterViewModel+ScriptEnd`):
+  a take não para mais 1,2 s depois de o texto chegar ao fim. A contagem começa só quando o texto chegou ao fim (no Voice, a última palavra ouvida) e
+  o criador está em silêncio: o cartão de gravação troca a linha por **"Script finished · stopping in 5 · tap to keep recording"** (no lugar e no
+  visual da linha do texto pausado: `ink`, semibold; nos tamanhos de acessibilidade, numa linha própria abaixo da fileira), contando 5…1 (o número
+  rola; com Reduzir Movimento só troca). Falar durante a contagem a esconde e a take segue; o próximo silêncio recomeça do 5. Um toque na linha ou na
+  imagem mantém a take gravando até o Stop, sem contagem de novo nessa take; ⤒ ou o dedo tirando o texto do fim cancelam a contagem até ele chegar
+  ao fim outra vez. O VoiceOver ouve a linha quando ela começa (e "Still recording" depois do toque). Um vídeo ainda curto da meta da rede pergunta
+  antes, como o Stop. Só no Selfie: o Studio não grava; o ensaio não muda. Depois da primeira take que parou assim, a revisão mostra uma vez a dica
+  **"Cue stops when your script ends" · "Change it in Camera settings"** (TipKit, no formato `TipCard` com ★, acima da barra de baixo, onde fica o
+  cartão de continuar postando; espera a dica da primeira viagem sair), e o toque abre Camera settings em Recording, rolado até o interruptor.
 - **As partes do vídeo** (`TakeParts`, pura; `TakeLibraryService.parts(of:script:)`): as takes do vídeo na ordem do roteiro, seja qual for a ordem em que foram
   gravadas, uma por parte: a estrela do criador enquanto vale, depois a que leu mais, depois a mais nova (`TakeOrder`). As outras são tentativas da parte.
   Diz também o que falta gravar, o que só uma take que não toca tem, e as takes cujas palavras saíram do roteiro. Sem roteiro, a take só guarda o vídeo e o

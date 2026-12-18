@@ -39,7 +39,11 @@ struct SelfieModeView: View {
                 // text wouldn't follow a finger).
                 Color.clear
                     .contentShape(Rectangle())
-                    .onTapGesture { viewModel.bar.expand() }
+                    .onTapGesture {
+                        // While "Stop when script ends" counts, a tap anywhere keeps the take recording (`ScriptEndLine`).
+                        viewModel.keepRecordingPastTheEnd()
+                        viewModel.bar.expand()
+                    }
                     .gesture(
                         DragGesture(minimumDistance: 4)
                             .updating($fingerDown) { _, down, _ in down = true }
