@@ -5200,9 +5200,9 @@ um logotipo, que a WCAG 1.4.3 deixa fora do mínimo de contraste, e a auditoria 
   `QuickEditViewModel+BarMoves`): Move to playhead, Start at playhead, End at playhead, Move earlier e Move later (um décimo de segundo); a Blur
   area só apara, travada não tem nenhuma. Cada uma é um passo de desfazer e o novo intervalo é dito. A Timeline continua ajustável (o playhead 1 s
   por gesto) e o toque duplo nela escolhe o clipe no playhead; ▾ é "All tracks" (Selected com todas as faixas para fora); a dica de uma faixa vazia
-  é botão. Uma barra rolada para fora fica alcançável (uma fresta na borda da faixa) e toda parte tem pelo menos 44 pt, sem passar da metade do
-  vão até a faixa vizinha: no maior tamanho de texto as faixas têm uns 27 pt, e o alcance de uma barra fica na faixa dela (o da música cobria
-  13 pt da narração). Starts e Ends −/+
+  é botão. Uma barra rolada para fora fica alcançável (uma fresta na borda da faixa) e toda parte tem pelo menos 44 pt; nos tamanhos de texto
+  de acessibilidade, com as faixas de fora, o alcance não passa da metade do vão até a faixa vizinha: as faixas têm uns 27 pt, e o alcance de uma
+  barra fica na faixa dela (o da música cobria 13 pt da narração). Com um painel aberto (faixas finas) e nos outros tamanhos, são os 44 pt inteiros. Starts e Ends −/+
   (`nudgeLayerEdge`) valem também para música e narração.
 - **Voice Control:** onde o nome dito difere do que se vê, o rótulo de entrada é a palavra da tela (`accessibilityInputLabels`): REC e Record, I
   checked, a rede e o formato da dock, o roteirista, Cues, ‹ do editor, o idioma e o Style das legendas, Record e Stop da narração, o botão de

@@ -42,6 +42,10 @@ final class FirstCelebrationUITests: XCTestCase {
         XCTAssertTrue(app.cueTabs["Takes"].waitForHittable(timeout: 5), "a screen covers Profile after the send-off")
         // The send-off told the star: Takes doesn't light it again.
         app.cueTabs["Takes"].tap()
+        // A posted video is under Shared (Takes opens on To finish, empty once every video is shared).
+        let shelf = app.segmentedControls["takes.shelf"]
+        XCTAssertTrue(shelf.exists(within: 5))
+        shelf.buttons.element(boundBy: 1).tap()
         let card = firstVideoCard(app)
         XCTAssertTrue(card.exists(within: 10))
         XCTAssertFalse(card.label.contains("First star"), card.label)
