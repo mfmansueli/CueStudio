@@ -84,6 +84,13 @@ struct PrompterView: View {
                         arrivedFromNeighbor = false
                         viewModel.reviewingTake = restored
                     },
+                    isTakeInUse: { viewModel.reviewHoldsWork && viewModel.reviewingTake?.id == $0 },
+                    // Still on one of the takes just deleted: the review goes to the best one. Closed meanwhile, nothing opens.
+                    onDeletedOthers: { best, gone in
+                        guard let showing = viewModel.reviewingTake, gone.contains(showing.id) else { return }
+                        arrivedFromNeighbor = false
+                        viewModel.reviewingTake = best
+                    },
                     onRecordPart: { place in Task { await viewModel.recordPart(at: place) } },
                     onOpenScript: { id in
                         presentation.closePrompter()

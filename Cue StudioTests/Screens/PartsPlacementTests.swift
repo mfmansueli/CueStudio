@@ -35,4 +35,20 @@ struct PartsPlacementTests {
         #expect(new.map(\.take.number) == [3], "part two was offered and taken out: it never comes back")
         #expect(new.first?.position == 2)
     }
+
+    /// A newer try at a part in the edit is offered, never brought in; a part with no take in the edit is new, not a try.
+    @Test func aNewerTryAtAPartInTheEditIsOffered() throws {
+        let script = ContinuationData.script()
+        let takes = [
+            ContinuationData.take(1, of: script, until: "Segunda parte"),
+            ContinuationData.take(2, of: script, from: "Segunda parte", until: "Terceira parte"),
+            ContinuationData.take(3, of: script, from: "Segunda parte", until: "Terceira parte"),
+            ContinuationData.take(4, of: script, from: "Terceira parte", until: "Última parte"),
+        ]
+        let video = TakeParts(of: try #require(takes.last), among: takes.reversed(), script: script, isOn: true)
+        let playing = Set([takes[0].id, takes[1].id])
+        #expect(PartsPlacement.newParts(of: video, playing: playing, seen: playing).map(\.take.number) == [4])
+        #expect(PartsPlacement.newTries(of: video, playing: playing, seen: playing) == [takes[2].id])
+        #expect(PartsPlacement.newTries(of: video, playing: playing, seen: playing.union([takes[2].id])).isEmpty, "offered once")
+    }
 }

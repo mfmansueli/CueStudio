@@ -6,7 +6,8 @@
 import Foundation
 
 /// The two halves of Takes from the videos the filters leave (6.2). **To finish**, by moment in the order of the work (`TakeMoment`), each
-/// with up to six videos, newest first, and the rest behind "Show all N ›"; a video no one touched for over a month leaves its moment for
+/// with up to six videos, the one worked on last first (recorded, starred, edited), and the rest behind "Show all N ›": a video just marked
+/// best is at the top of the section it went to (owner, 19/12/2026). A video no one touched for over a month leaves its moment for
 /// **Waiting over a month**, last and closed, so what is moving stays on top. **Shared**, by date (`TakeDay`). And the search, over both.
 /// Pure: the clock and the last touch come in.
 nonisolated struct TakeShelves: Sendable {
@@ -15,8 +16,9 @@ nonisolated struct TakeShelves: Sendable {
     /// Untouched this many days, a video to finish waits at the end, closed.
     static let waitingDays = 30
 
-    /// Newest first, as `TakeLibraryFilter.videos` returns them.
+    /// The one worked on last first.
     let toFinish: [TakeVideo]
+    /// Newest recording first, as `TakeLibraryFilter.videos` returns them.
     let shared: [TakeVideo]
     /// To finish and untouched since `waitingSince`.
     let waiting: [TakeVideo]
@@ -25,15 +27,20 @@ nonisolated struct TakeShelves: Sendable {
     private let calendar: Calendar
     private let waitingIDs: Set<String>
 
-    /// - Parameter touched: when the video was last worked on: its newest recording, or a later save of its edit.
-    init(videos: [TakeVideo], now: Date, calendar: Calendar = .current, touched: (TakeVideo) -> Date? = { $0.latest?.recordedAt }) {
+    /// - Parameter touched: when the video was last worked on (`TakeVideo.lastActivity`): what orders To finish and what waits over a month.
+    init(videos: [TakeVideo], now: Date, calendar: Calendar = .current, touched: (TakeVideo) -> Date? = { $0.lastActivity() }) {
         self.now = now
         self.calendar = calendar
-        toFinish = videos.filter { TakeShelf.toFinish.holds($0) }
+        // Two worked on at the same moment stay as they came (newest recording first).
+        let unfinished = videos.filter { TakeShelf.toFinish.holds($0) }.map { (video: $0, touched: touched($0) ?? .distantPast) }
+        let moving = unfinished.enumerated().sorted { lhs, rhs in
+            lhs.element.touched == rhs.element.touched ? lhs.offset < rhs.offset : lhs.element.touched > rhs.element.touched
+        }.map(\.element)
+        toFinish = moving.map(\.video)
         shared = videos.filter { TakeShelf.shared.holds($0) }
         let since = calendar.date(byAdding: .day, value: -Self.waitingDays, to: now) ?? now
         waitingSince = since
-        waiting = toFinish.filter { (touched($0) ?? .distantPast) < since }
+        waiting = moving.filter { $0.touched < since }.map(\.video)
         waitingIDs = Set(waiting.map(\.id))
     }
 

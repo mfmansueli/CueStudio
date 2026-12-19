@@ -479,7 +479,33 @@ struct TakeReviewViewModelTests {
         #expect(scenario.viewModel.siblings.allSatisfy { !$0.isBest })
         scenario.viewModel.markBest(scenario.takes[1])
         #expect(scenario.viewModel.siblings.filter(\.isBest).map(\.id) == [scenario.takes[1].id])
-        #expect(scenario.toast.message == "Marked as best")
+        #expect(scenario.toast.message == "Marked as best · now in Ready to post")
+    }
+
+    /// The review's star: given, the video is ready and the list goes to it; taken off, it is to pick again and the list follows.
+    @Test func theStarSaysWhereTheVideoIsGivenAndTakenOff() {
+        let scenario = makeBestTakeScenario(tier: .free)
+        defer { scenario.defaults.tearDown() }
+        #expect(scenario.viewModel.toggleBest())
+        #expect(scenario.toast.message == "Marked as best · now in Ready to post")
+        #expect(scenario.viewModel.toggleBest())
+        #expect(scenario.toast.message == "Back in Pick a take")
+        #expect(scenario.viewModel.siblings.allSatisfy { !$0.isBest })
+    }
+
+    /// From the review, as from Takes: the other takes go at the tap and the best stays.
+    @Test func theReviewsStarOffersTheOtherTakes() throws {
+        let scenario = makeBestTakeScenario(tier: .free)
+        defer { scenario.defaults.tearDown() }
+        let files = scenario.takes.map { URL.temporaryDirectory.appending(path: $0.fileName) }
+        defer { for file in files { try? FileManager.default.removeItem(at: file) } }
+        for file in files { try Data(count: 1_000).write(to: file) }
+        var gone: Set<UUID> = []
+        scenario.viewModel.markBest(scenario.takes[1], onDeletedOthers: { _, others in gone = others })
+        #expect(scenario.toast.action?.title.hasPrefix("Delete 2 other takes ·") == true)
+        scenario.toast.perform(scenario.toast.action)
+        #expect(gone == [scenario.takes[0].id, scenario.takes[2].id])
+        #expect(scenario.toast.message == "2 takes deleted")
     }
 
     @Test func aSingleTakeHasNothingToCompare() {

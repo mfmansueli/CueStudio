@@ -161,6 +161,14 @@ final class ToastService {
         }
     }
 
+    /// A button of the toast, tapped: what it does, then the toast goes, unless the button put up a toast of its own ("Undid · Split",
+    /// "2 takes deleted" with its Undo): that one stays. Dismissed too, it would take its Undo, and what waits on it (`onLeave`), with it.
+    func perform(_ action: ToastAction?) {
+        let shown = pill
+        action?.perform()
+        if pill == shown { dismiss() }
+    }
+
     /// The toast of `pill` is gone: whoever waited on it is told.
     private func left(_ pill: UUID) {
         leaveHandlers.removeValue(forKey: pill)?()

@@ -23,6 +23,10 @@ struct TakeReviewView: View {
     let onDeleted: (Take?) -> Void
     /// The deleted take put back by the toast's Undo: the review shows it again (it stayed on the take shown after the delete).
     let onRestored: @MainActor (Take) -> Void
+    /// "Delete 2 other takes" in the star's toast: a take the review has work open on stays, and once they are gone, the review leaves one of
+    /// them for the best take.
+    let isTakeInUse: @MainActor (UUID) -> Bool
+    let onDeletedOthers: @MainActor (Take, Set<UUID>) -> Void
     /// "From script ›": leaves the review for the script this take was read from.
     let onOpenScript: (UUID) -> Void
     /// Share or Edit asked for by the Takes tab as it opened this review; `onLaunchActionDone` tells
@@ -92,6 +96,8 @@ struct TakeReviewView: View {
         takeID: UUID, services: AppServices,
         onRetake: @escaping () -> Void, onRecordAgain: @escaping () -> Void, onBack: @escaping () -> Void,
         onSelect: @escaping (Take) -> Void, onDeleted: @escaping (Take?) -> Void, onRestored: @escaping @MainActor (Take) -> Void = { _ in },
+        isTakeInUse: @escaping @MainActor (UUID) -> Bool = { _ in false },
+        onDeletedOthers: @escaping @MainActor (Take, Set<UUID>) -> Void = { _, _ in },
         onRecordPart: @escaping (ScriptPlace) -> Void,
         onOpenScript: @escaping (UUID) -> Void = { _ in },
         launchAction: ReviewLaunchAction? = nil, onLaunchActionDone: @escaping () -> Void = {}, arrivedFromNeighbor: Bool = false,
@@ -121,6 +127,8 @@ struct TakeReviewView: View {
         self.onSelect = onSelect
         self.onDeleted = onDeleted
         self.onRestored = onRestored
+        self.isTakeInUse = isTakeInUse
+        self.onDeletedOthers = onDeletedOthers
         self.onOpenScript = onOpenScript
         self.launchAction = launchAction
         self.onLaunchActionDone = onLaunchActionDone
@@ -262,7 +270,8 @@ struct TakeReviewView: View {
             PickBestTakeView(
                 proposal: proposal,
                 onUse: { chosen in
-                    viewModel.markBest(chosen)
+                    viewModel.markBest(chosen, isInUse: isTakeInUse, onDeletedOthers: onDeletedOthers)
+                    showInTakes(chosen.id)
                     self.proposal = nil
                     if chosen.id != viewModel.takeID { onSelect(chosen) }
                 },
@@ -430,7 +439,7 @@ struct TakeReviewView: View {
                     HapticPatterns.playBestTake()
                     bestBursts += 1
                 }
-                viewModel.toggleBest()
+                if viewModel.toggleBest(isInUse: isTakeInUse, onDeletedOthers: onDeletedOthers) { showInTakes(take.id) }
             },
             // Gone at once, with 4 s of Undo in the toast (04 · F4): no question first.
             onDelete: {
@@ -793,6 +802,11 @@ struct TakeReviewView: View {
         guard let icon = sendOff.icon else { return }
         guard !icon.needsPro || store.tier.isPro else { return endSendOff(then: .pro) }
         Task { await appIcon.choose(icon) }
+    }
+
+    /// The star changed: Takes goes to the video where it is now and lights it, once the review closes (`TakesLanding.isAfterStar`).
+    private func showInTakes(_ takeID: UUID) {
+        presentation.takesLanding = TakesLanding(takeID: takeID, isAfterStar: true)
     }
 
     /// Opens "Pick your best take" with Cue's suggestion.

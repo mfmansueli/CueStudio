@@ -25,15 +25,9 @@ struct ToastHost: ViewModifier {
                 if let message = toast.message, inSheet || toast.frontHosts == 0 {
                     ToastView(
                         message: message, kind: toast.kind, action: toast.action,
-                        onAction: {
-                            toast.action?.perform()
-                            toast.dismiss()
-                        },
+                        onAction: { toast.perform(toast.action) },
                         secondaryAction: toast.secondaryAction,
-                        onSecondaryAction: {
-                            toast.secondaryAction?.perform()
-                            toast.dismiss()
-                        }
+                        onSecondaryAction: { toast.perform(toast.secondaryAction) }
                     )
                     .padding(.horizontal, Metrics.gutter)
                     .padding(.top, 8 + tabsBelow)
