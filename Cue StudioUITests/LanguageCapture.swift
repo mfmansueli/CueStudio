@@ -88,16 +88,20 @@ struct LanguageCapture {
     func openScript(_ app: XCUIApplication, titled title: String) -> Bool {
         let row = app.staticTexts[title]
         _ = app.buttons["scripts.selectButton"].exists(within: 15)
+        // In the list's upper part: at the largest size a row low on the screen counted as hittable under the composer and the tab bar,
+        // where the tap never reached it (German, 19/12/2026).
+        let height = app.frame.height
+        func reachable() -> Bool { row.exists && row.isHittable && row.frame.midY < height * 0.6 }
         // A slow drag in the list's upper part: at the largest text size the composer covers the lower half, and swipes from the
         // middle of the screen left the list where it was (every locale, 390 × 844).
         let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
         let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15))
         // Held at its end, so the list doesn't glide on past a row found hittable (German at the largest size, 19/12/2026).
-        for _ in 0..<15 where !(row.exists && row.isHittable) {
+        for _ in 0..<15 where !reachable() {
             from.press(forDuration: 0.1, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.3)
         }
         // Still not there: the search finds it by a word of its title.
-        if !(row.exists && row.isHittable), let word = title.split(separator: " ").last {
+        if !reachable(), let word = title.split(separator: " ").last {
             let magnifier = app.navigationBars.buttons["scripts.searchButton"]
             if magnifier.exists(within: 5) {
                 magnifier.tap()

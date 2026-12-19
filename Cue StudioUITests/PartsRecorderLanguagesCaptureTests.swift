@@ -132,11 +132,12 @@ final class PartsRecorderLanguagesCaptureTests: XCTestCase {
 
     /// A take long enough to pass a sentence, stopped inside the script: the camera stays and the card says the part is in. With
     /// `titleShot`, a picture of the take's title beside REC while it records.
-    /// The compact bar's ⏸: the text waits where it is and the take goes on.
+    /// The compact bar's ⏸: the text waits where it is and the take goes on. The lowest of the Play buttons: the panel's own, hidden
+    /// above the bar, can count as hittable.
     private func pauseTheText(_ app: XCUIApplication) {
         let plays = app.buttons.matching(identifier: "prompter.playButton")
         guard plays.firstMatch.exists(within: 5) else { return }
-        let pause = plays.allElementsBoundByIndex.first { $0.isHittable } ?? plays.firstMatch
+        let pause = plays.allElementsBoundByIndex.filter(\.isHittable).max { $0.frame.minY < $1.frame.minY } ?? plays.firstMatch
         pause.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         sleep(1)
     }

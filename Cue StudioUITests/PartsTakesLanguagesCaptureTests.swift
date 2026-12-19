@@ -127,15 +127,22 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
     }
 
     /// The compact bar's ⏸ while the take records and the voice goes on: the line on the recording card.
+    /// The lowest of the Play buttons is the compact bar's: the panel's own, hidden above it, can count as hittable. Without a picture to
+    /// take, no blind tap after it either: one in the middle of the open panel landed on ⤒, the take read the script from the top again and
+    /// became a whole one (German at the largest size, 19/12/2026).
     private func pauseTheText(_ app: XCUIApplication, _ run: LanguageCapture, shot: String? = "b01_text-paused") {
         let plays = app.buttons.matching(identifier: "prompter.playButton")
         guard plays.firstMatch.exists(within: 5) else { return run.miss(app, "the text's Pause") }
-        let pause = plays.allElementsBoundByIndex.first { $0.isHittable } ?? plays.firstMatch
+        let pause = plays.allElementsBoundByIndex.filter(\.isHittable).max { $0.frame.minY < $1.frame.minY } ?? plays.firstMatch
         pause.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        guard let shot else {
+            sleep(1)
+            return
+        }
         let hint = app.element("prompter.textPausedLine")
         if !hint.exists(within: 10) { app.buttons["prompter.showControlsArea"].tap() }
         if !hint.exists(within: 10) { return run.miss(app, "Text paused · tap ▶ to go on") }
-        if let shot { run.shot(app, shot, settle: 0) }
+        run.shot(app, shot, settle: 0)
     }
 
     /// The ⤒ menu once the video has a take: New video (Same script, a separate video) and Back to the top.
