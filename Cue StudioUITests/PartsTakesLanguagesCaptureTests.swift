@@ -16,10 +16,10 @@ import XCTest
 final class PartsTakesLanguagesCaptureTests: XCTestCase {
     /// A sample script with no takes yet (`TakeContinuationUITests`).
     private static let script = "Oat & Co. · sponsored read"
-    /// Where each part is paused, in percent of the text (`letTheTextReach`): part 1 in the script's second sentence, part 2 past it and
-    /// short of the end.
+    /// Where each part is paused, in percent of the text (`letTheTextReach`): both in the script's second sentence, part 2 further on,
+    /// short of "Watch this pour." (61 %), which stays Not recorded in Before you edit.
     private static let partOneStops = 30
-    private static let partTwoStops = 60
+    private static let partTwoStops = 50
 
     override func setUpWithError() throws {
         continueAfterFailure = true
@@ -257,13 +257,13 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
         return true
     }
 
-    /// Part 2, from where part 1 stopped, stopped inside the script past part 1's sentence: Part 2 is in, on the camera.
+    /// Part 2, from the sentence where part 1 stopped, stopped further on inside the script: Part 2 is in, on the camera.
     private func recordPartTwo(_ app: XCUIApplication, _ run: LanguageCapture) -> Bool {
         let record = app.buttons["prompter.recordButton"]
         guard record.waitForHittable(timeout: 10) else { run.miss(app, "Record part 2"); return false }
         record.tap()
         guard app.element("prompter.recordingBadge").exists(within: 15) else { run.miss(app, "part 2"); return false }
-        // Paused inside the script: reaching its end makes the video whole and opens its review.
+        // Paused inside the script, past where part 1 stopped: reaching its end makes the video whole and opens its review.
         guard letTheTextReach(Self.partTwoStops, app, run, "part 2 at \(Self.partTwoStops)% of the text") else { return false }
         // A text already stopped at its end would take the Pause as ▶ and start over from the top, a whole take (`letTheTextReach`).
         guard (textProgress(app) ?? 0) < 100 else { run.miss(app, "part 2 at the script's end before Pause"); return false }
