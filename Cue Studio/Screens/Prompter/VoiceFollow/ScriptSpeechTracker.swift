@@ -70,17 +70,13 @@ nonisolated struct ScriptSpeechTracker: Equatable, Sendable {
 
     mutating func reset(to position: Int) {
         let old = self.position
-        let wasSettling = settling
         self.position = min(max(0, position), words.count)
         settling = true
         // Only a jump leaves a place behind; the old place's words just ahead of the new one are the new reading's.
         let lower = max(old - 2, self.position + 5)
         let upper = old + Self.lateReach
-        let jumped = abs(old - self.position) > 4 && lower <= upper ? lower...upper : nil
-        // The prompter can place the text again right after a jump (the guide read once more): that keeps the place the jump left
-        // (es-ES on the iPhone 18 Pro Max, 19/12/2026: "en el área", said before ⤒, ran the text to word 18 of the old place).
-        leftBehind = jumped ?? (wasSettling ? leftBehind : nil)
-        Self.trace("CUE TRACKER reset \(old) → \(self.position) · was settling \(wasSettling) · left behind \(leftBehind.map { "\($0)" } ?? "-")")
+        leftBehind = abs(old - self.position) > 4 && lower <= upper ? lower...upper : nil
+        Self.trace("CUE TRACKER reset \(old) → \(self.position) · left behind \(leftBehind.map { "\($0)" } ?? "-")")
     }
 
     /// Takes the transcription so far (only its last words matter). Returns true when the

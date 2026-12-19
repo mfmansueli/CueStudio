@@ -134,17 +134,17 @@ struct ScriptSpeechTrackerTests {
         #expect(tracker.position == 2)
     }
 
-    /// The same run, the other try: the text placed again at the top right after ⤒ forgot the old place, and "en el área" ran it to
-    /// word 18.
-    @Test func aSecondResetRightAfterAJumpKeepsTheOldPlace() {
+    /// ⤒ by mistake, then the finger takes the text back to where it was and the creator reads on there: the old place is the reading
+    /// again, and its words move the text.
+    @Test func afterAMistakenJumpTheFingerBackToTheOldPlaceFollowsTheReadingThere() {
         var tracker = makeSpanishTracker()
         tracker.hear("Se recomienda enfáticamente a los viajeros que se informen sobre cualquier riesgo del clima extremo")
+        #expect(tracker.position == 15)
         tracker.reset(to: 0)
-        tracker.reset(to: 0)
+        for word in 1...15 { tracker.reset(to: word) }
         let moved = tracker.hear("en el área")
-        #expect(!moved, "late words from before ⤒ moved the text to \(tracker.position)")
-        tracker.hear("Se recomienda enfáticamente")
-        #expect(tracker.position == 3)
+        #expect(moved)
+        #expect(tracker.position == 18)
     }
 
     /// Placed at the top with nothing before it (a take starting), one word still moves the text at once.
