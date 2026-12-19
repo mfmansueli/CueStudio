@@ -129,7 +129,8 @@ struct TakeVideoCard: View {
     private var hudText: String {
         let platform = video.platform?.label ?? String(localized: "Freestyle")
         let date = video.dateLabel
-        return date.isEmpty ? platform : platform + " · " + date
+        // Each piece isolated in Arabic (`BidiText`): the network stays beside its dot, as on the list's rows.
+        return date.isEmpty ? platform : BidiText.list([platform, date])
     }
 
     private var accessibilityText: String {

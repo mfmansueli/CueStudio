@@ -15,6 +15,7 @@ struct BeforeYouEditSheet: View {
     /// Edit video: the editor opens on the first take with the rest.
     let onEdit: (PartsOpening) -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(viewModel: BeforeYouEditViewModel, onRecord: @escaping (ScriptPlace) -> Void, onEdit: @escaping (PartsOpening) -> Void) {
         _viewModel = State(initialValue: viewModel)
@@ -47,6 +48,9 @@ struct BeforeYouEditSheet: View {
                         }
                     }
                     .disabled(viewModel.pausesUnreliable)
+                    // The sheet's ink tint would make the switch, when on, a white pill hiding its white knob: the app's switch colour
+                    // instead (`SettingToggleRow`).
+                    .tint(Palette.success)
                     .accessibilityIdentifier("beforeYouEdit.cutPauses")
                 }
             }
@@ -120,27 +124,39 @@ struct BeforeYouEditSheet: View {
         }
     }
 
+    /// At the accessibility sizes Record › goes under the words: beside them it had 74 to 86 pt and split inside its word in every
+    /// language ("Rec-ord", "Aufn-ehm-en", 390 × 844 at the largest size, 19/12/2026).
     private func missingRow(_ row: PartsSheetRow, place: ScriptPlace, index: Int) -> some View {
-        HStack(spacing: 12) {
+        let stacks = dynamicTypeSize.isAccessibilitySize
+        return HStack(alignment: stacks ? .top : .center, spacing: 12) {
             Image(systemName: "circle.dashed").font(.title3).foregroundStyle(Palette.ink2).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: PartsWords.quoted(row.opening)).cueFont(.body).foregroundStyle(Palette.ink).lineLimit(1)
-                Text(verbatim: PartsWords.notRecorded).cueFont(.footnote).foregroundStyle(Palette.ink2)
-            }
-            .accessibilityElement(children: .combine)
-            Spacer(minLength: 0)
-            Button { onRecord(place) } label: {
-                HStack(spacing: 2) {
-                    Text(verbatim: PartsWords.record)
-                    Image(systemName: "chevron.forward").imageScale(.small)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: PartsWords.quoted(row.opening)).cueFont(.body).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(verbatim: PartsWords.notRecorded).cueFont(.footnote).foregroundStyle(Palette.ink2)
                 }
-                .cueFont(.footnote, weight: .semibold)
-                .foregroundStyle(Palette.ink)
-                .frame(minHeight: 44)
+                .accessibilityElement(children: .combine)
+                if stacks { recordButton(place, index: index) }
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("beforeYouEdit.record.\(index)")
+            if !stacks {
+                Spacer(minLength: 0)
+                recordButton(place, index: index)
+            }
         }
+    }
+
+    private func recordButton(_ place: ScriptPlace, index: Int) -> some View {
+        Button { onRecord(place) } label: {
+            HStack(spacing: 2) {
+                Text(verbatim: PartsWords.record).lineLimit(1).minimumScaleFactor(0.75)
+                Image(systemName: "chevron.forward").imageScale(.small)
+            }
+            .cueFont(.footnote, weight: .semibold)
+            .foregroundStyle(Palette.ink)
+            .frame(minHeight: 44)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("beforeYouEdit.record.\(index)")
     }
 
     private func takeRow(_ take: Take, in row: PartsSheetRow) -> some View {
