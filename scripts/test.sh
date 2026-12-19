@@ -19,7 +19,7 @@
 #                                    BackgroundDeviceTests, ContinuedTaskDeviceTests, RecorderAbuseDeviceTests, MotionAnalysisDeviceTests, EditorMotionDeviceTests,
 #                                    SplitScreenDeviceTests, BlurAreaDeviceTests, BlurTrackingDeviceTests, CustomFontStoreTests,
 #                                    MediaLibraryStoreTests, TextEffectDeviceTests, UltraDeviceTests, UltraCostDeviceTests, IdeaLibraryDeviceTests,
-#                                    ScriptToolsQualityDeviceTests, TakeContinuationDeviceTests)
+#                                    ScriptToolsQualityDeviceTests, TakeContinuationDeviceTests, CaptionEndDeviceTests)
 #   scripts/test.sh device-ui <class>…  UI test classes (or Class/test) on that iPhone in one run (opt-in classes skip without their flag)
 #   scripts/test.sh device-smoke     the UISmoke plan on the iPhone or iPad named by CUE_DEVICE: every flow in memory, the device's own
 #                                    takes, scripts and settings untouched (an iPad, or a device without Apple Intelligence, sees what the
@@ -116,6 +116,8 @@ case "$mode" in
             VoiceFollowingSpeechTests* | VoiceFollowingLatencyTests* | CaptionSpeechTests* | SpokenLanguageDeviceTests* | CaptionLanguageDeviceTests* | CaptionRegionDeviceTests* | SpeechModelDownloadDeviceTests* | RecognizersAtOnceDeviceTests* | EditByTextDeviceTests* | \
             SpeechResultsDeviceTests* | VoiceFollowingRelockDeviceTests* | VoiceFollowingJumpBackDeviceTests* | VoiceFollowingScriptEndDeviceTests*) export TEST_RUNNER_CUE_SPEECH_E2E=1 ;;
             SpokenLanguageScoresDeviceTests*) export TEST_RUNNER_CUE_SPOKEN_SCORES=1 ;;
+            # The last seconds of a real take (TEST_RUNNER_CUE_REAL_TAKE) heard as captions hear them, on a copy.
+            CaptionEndDeviceTests*) export TEST_RUNNER_CUE_CAPTION_END=1 ;;
             SpontaneousSpeechDeviceTests*) export TEST_RUNNER_CUE_SPONTANEOUS=1 ;;
             LanguageModelDeviceTests* | ScriptGenerationFlowDeviceTests* | VoicePersonaDeviceTests* | PromptBudgetDeviceTests* | WritingImportDeviceTests* | PlatformLengthDeviceTests* | LengthVariantsDeviceTests* | ScriptToolsDeviceTests* | IdeaRelevanceDeviceTests* | IdeaSuggestionsDeviceTests* | IdeaLanguageDeviceTests* | CreatorDayDeviceTests* | InspirationDeviceTests* | ScriptQualityDeviceTests* | CreatorInputsDeviceTests*)
                 export TEST_RUNNER_CUE_AI_E2E=1 ;;
