@@ -100,6 +100,39 @@ struct HeardTranscriptTests {
         #expect(transcript.heard([piece("a b c d", 10, 14)], isFinal: false, epoch: 1, cutoff: 14).isEmpty)
     }
 
+    /// pt-BR on the iPhone 18 Pro Max (device-000081600014398611100036-20261219-084454): Selfie ⇄ Studio at 52.97 s, the reading of
+    /// the top from about 53.5 s, and the recognizer timed its piece from 49.26 s, the end of the reading before (the voice there:
+    /// the rig's 4 s of quiet after it, and half a second before the first word). By time half the piece went, "O design" with it,
+    /// and the text found the voice 3 s late. By the voice heard, all of it was said after the cut.
+    @Test func aPieceTimedFromQuietBeforeTheCutKeepsItsWordsAfterIt() {
+        var transcript = HeardTranscript(use: .following)
+        var voice = VoicedStretches()
+        voice.hear(level: 0.1, from: 47.0, to: 49.4)
+        voice.hear(level: 0, from: 49.4, to: 53.5)
+        voice.hear(level: 0.1, from: 53.5, to: 54.81)
+        #expect(transcript.heard([piece("O", 49.26, 54.81)], isFinal: false, epoch: 22, cutoff: 52.97, voice: voice) == "O")
+        voice.hear(level: 0.1, from: 54.81, to: 56.71)
+        let said = transcript.heard([piece("O design inter", 49.26, 56.71)], isFinal: false, epoch: 22, cutoff: 52.97, voice: voice)
+        #expect(said == "O design inter")
+    }
+
+    /// The voice heard right up to the cut and on after it: the words go by the share of voice, as they did by time.
+    @Test func aPieceVoicedAcrossTheCutDropsItsShareOfVoiceBeforeIt() {
+        var transcript = HeardTranscript(use: .dictation)
+        var voice = VoicedStretches()
+        voice.hear(level: 0.1, from: 14, to: 22)
+        let across = piece("one two three four five six seven eight", 14, 22.5)
+        #expect(transcript.heard([across], isFinal: false, epoch: 1, cutoff: 20.4, voice: voice) == "seven eight")
+    }
+
+    /// Too little voice to say where the words were (a soft voice, or none measured): the share is by time, as without it.
+    @Test func withTooLittleVoiceThePieceGoesByTime() {
+        var transcript = HeardTranscript(use: .dictation)
+        var voice = VoicedStretches()
+        voice.hear(level: 0.1, from: 17.9, to: 18)
+        #expect(transcript.heard([piece("a b c d e f g h", 10, 18)], isFinal: false, epoch: 1, cutoff: 14, voice: voice) == "e f g h")
+    }
+
     /// Thai and Chinese write no spaces between words: the piece is cut by characters.
     @Test func anUnspacedPieceAcrossTheCutIsCutByCharacters() {
         var transcript = HeardTranscript(use: .dictation)

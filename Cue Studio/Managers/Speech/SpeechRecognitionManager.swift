@@ -124,8 +124,10 @@ final class SpeechRecognitionManager: SpeechTranscribing {
             }
             self.analyzer = analyzer
             self.input = input
-            let transcripts = listen(to: module)
-            let feed = AudioFeed(analyzerFormat: format, input: input)
+            // When a voice was heard, on the same clock as the recognizer's timings: this recognition's own.
+            let voice = HeardVoice()
+            let transcripts = listen(to: module, voice: voice)
+            let feed = AudioFeed(analyzerFormat: format, input: input, voice: voice)
             self.feed = feed
             #if DEBUG
             Self.traceLine("CUE SPEECH listening \(route.engine) \(route.locale.identifier)")
@@ -229,7 +231,7 @@ final class SpeechRecognitionManager: SpeechTranscribing {
     }
 
     /// Finalized text plus the words still being recognized, as one running transcript.
-    private func listen(to module: Module) -> AsyncStream<String> {
+    private func listen(to module: Module, voice: HeardVoice) -> AsyncStream<String> {
         let (transcripts, output) = AsyncStream.makeStream(of: String.self, bufferingPolicy: .bufferingNewest(1))
         let use = use
         let transcriptEpoch = transcriptEpoch
@@ -239,10 +241,11 @@ final class SpeechRecognitionManager: SpeechTranscribing {
             func heard(_ text: AttributedString, isFinal: Bool) {
                 let (epoch, cutoff) = transcriptEpoch.current
                 let pieces = Self.pieces(of: text)
-                let now = transcript.heard(pieces, isFinal: isFinal, epoch: epoch, cutoff: cutoff)
+                let heardVoice = voice.current
+                let now = transcript.heard(pieces, isFinal: isFinal, epoch: epoch, cutoff: cutoff, voice: heardVoice)
                 output.yield(now)
                 #if DEBUG
-                Self.trace(pieces, isFinal: isFinal, epoch: epoch, cutoff: cutoff, dropped: transcript.lastDropped, heard: now)
+                Self.trace(pieces, isFinal: isFinal, epoch: epoch, cutoff: cutoff, dropped: transcript.lastDropped, heard: now, voice: heardVoice)
                 #endif
             }
             do {
@@ -281,9 +284,10 @@ final class SpeechRecognitionManager: SpeechTranscribing {
     }
 
     private nonisolated static func trace(
-        _ pieces: [HeardTranscript.Piece], isFinal: Bool, epoch: Int, cutoff: Double, dropped: Int, heard: String
+        _ pieces: [HeardTranscript.Piece], isFinal: Bool, epoch: Int, cutoff: Double, dropped: Int, heard: String, voice: VoicedStretches
     ) {
         guard traces else { return }
+        let voiced = voice.stretches.suffix(4).map { String(format: "%.2f-%.2f", $0.lowerBound, $0.upperBound) }.joined(separator: " ")
         let first = pieces.first?.start.map { String(format: "%.2f", $0) } ?? "-"
         let last = pieces.last?.end.map { String(format: "%.2f", $0) } ?? "-"
         let timed = pieces.filter { $0.start != nil }.count
@@ -292,7 +296,7 @@ final class SpeechRecognitionManager: SpeechTranscribing {
             return "[\(times)]\(piece.text)"
         }.joined()
         let line = "CUE HEARD epoch \(epoch) cutoff \(String(format: "%.2f", cutoff)) \(isFinal ? "final" : "volatile") pieces \(pieces.count)"
-            + " timed \(timed) \(first)…\(last) dropped \(dropped) · \(said) · now …\(heard.suffix(60))\n"
+            + " timed \(timed) \(first)…\(last) dropped \(dropped) · \(said) · now …\(heard.suffix(60)) · voice \(voiced)\n"
         // Standard error isn't buffered: a print to standard output can be lost when the test process ends.
         FileHandle.standardError.write(Data(line.utf8))
     }
@@ -356,6 +360,13 @@ final class SpeechRecognitionManager: SpeechTranscribing {
         func advance(cutoff: Double) { value.withLock { $0 = ($0.count + 1, cutoff) } }
     }
 
+    /// When a voice was heard in the audio fed so far (`VoicedStretches`), written on the audio thread, read by the transcript's task.
+    private nonisolated final class HeardVoice: Sendable {
+        private let value = Mutex(VoicedStretches())
+        var current: VoicedStretches { value.withLock { $0 } }
+        func hear(level: Float, from start: Double, to end: Double) { value.withLock { $0.hear(level: level, from: start, to: end) } }
+    }
+
     // MARK: - Audio
 
     /// Converts microphone buffers to the analyzer's format on the audio thread. A new converter
@@ -374,21 +385,45 @@ final class SpeechRecognitionManager: SpeechTranscribing {
         private let input: AsyncStream<AnalyzerInput>.Continuation
         /// Seconds of audio handed to the analyzer: where its clock is, since it places the inputs one after the other.
         private let fed = Mutex(0.0)
+        private let voice: HeardVoice
 
         var fedSeconds: Double { fed.withLock { $0 } }
 
-        init(analyzerFormat: AVAudioFormat, input: AsyncStream<AnalyzerInput>.Continuation) {
+        init(analyzerFormat: AVAudioFormat, input: AsyncStream<AnalyzerInput>.Continuation, voice: HeardVoice) {
             self.analyzerFormat = analyzerFormat
             self.input = input
+            self.voice = voice
         }
 
         func append(_ buffer: AVAudioPCMBuffer) {
             let converted = lock.withLock { convert(buffer) }
             if let converted {
                 let seconds = Double(converted.frameLength) / max(1, analyzerFormat.sampleRate)
-                fed.withLock { $0 += seconds }
+                let end = fed.withLock { fed in
+                    fed += seconds
+                    return fed
+                }
+                voice.hear(level: Self.level(of: converted), from: end - seconds, to: end)
                 input.yield(AnalyzerInput(buffer: converted))
             }
+        }
+
+        /// The buffer's loudness: the RMS of its first channel, as a share of full scale.
+        private static func level(of buffer: AVAudioPCMBuffer) -> Float {
+            let count = Int(buffer.frameLength)
+            guard count > 0 else { return 0 }
+            var sum: Float = 0
+            if let samples = buffer.floatChannelData?[0] {
+                for index in 0..<count { sum += samples[index] * samples[index] }
+            } else if let samples = buffer.int16ChannelData?[0] {
+                for index in 0..<count {
+                    let sample = Float(samples[index]) / Float(Int16.max)
+                    sum += sample * sample
+                }
+            } else {
+                return 0
+            }
+            return (sum / Float(count)).squareRoot()
         }
 
         /// Called with `lock` held. Nil when the buffer can't be converted (it is skipped).
