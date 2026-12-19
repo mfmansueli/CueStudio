@@ -66,13 +66,18 @@ nonisolated enum ExportFingerprint {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         encoder.dateEncodingStrategy = .secondsSince1970
-        // Which takes of a video in parts the editor offered, and which cuts it made by itself, aren't in the file.
+        // Which takes of a video in parts the editor offered, and which cuts it made by itself, aren't in the file; nor is what it keeps to
+        // hear captions again (the language each recording's lines were heard in, what was heard in another language), which 1.0.4 began
+        // writing: with it, every video exported before would be another one, and sharing it again would cost another free export.
         var edit = edit
         edit.partsSeen = nil
+        edit.captionsHeardIn = nil
+        edit.setAsideTranscripts = []
         for index in edit.suggestions.indices { edit.suggestions[index].cutWhenOpened = nil }
-        guard let data = try? encoder.encode(edit), let object = try? JSONSerialization.jsonObject(with: data),
-              let text = try? JSONSerialization.data(withJSONObject: inOrder(object, key: nil), options: [.sortedKeys])
-        else { return nil }
+        guard let data = try? encoder.encode(edit), var object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        // An empty list is still written, where an edit saved before had nothing.
+        object["setAsideTranscripts"] = nil
+        guard let text = try? JSONSerialization.data(withJSONObject: inOrder(object, key: nil), options: [.sortedKeys]) else { return nil }
         return String(bytes: text, encoding: .utf8)
     }
 

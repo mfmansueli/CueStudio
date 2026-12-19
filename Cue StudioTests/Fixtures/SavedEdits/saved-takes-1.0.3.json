@@ -1,0 +1,561 @@
+[
+  {
+    "aspect" : "9:16",
+    "duration" : 20,
+    "edit" : {
+      "aspect" : "1:1",
+      "audioVersion" : 1,
+      "autoAmount" : 0.5,
+      "autoCorrection" : {
+        "highlights" : 1,
+        "shadows" : 0,
+        "tone" : [
+          {
+            "x" : 0,
+            "y" : 0
+          },
+          {
+            "x" : 0.25,
+            "y" : 0.25
+          },
+          {
+            "x" : 0.5,
+            "y" : 0.5
+          },
+          {
+            "x" : 0.75,
+            "y" : 0.75
+          },
+          {
+            "x" : 1,
+            "y" : 1
+          }
+        ],
+        "version" : 1,
+        "vibrance" : 0
+      },
+      "autoEdit" : {
+        "madeCaptions" : true,
+        "madePunchIn" : true,
+        "offSteps" : [
+          "zoom"
+        ],
+        "punchedClips" : 2,
+        "ranSteps" : [
+          "speech",
+          "captions",
+          "zoom"
+        ],
+        "removedSeconds" : 1.5,
+        "removedSuggestions" : [
+          "9BAB7217-EBA6-4CEF-B4C9-EF826F6674B3"
+        ],
+        "zoomIDs" : [
+          "87151763-07ED-4549-9CC4-4C8C3892DCD4"
+        ]
+      },
+      "backgrounds" : [
+        {
+          "effect" : {
+            "blur" : 0.5,
+            "color" : "black",
+            "cutout" : "person",
+            "key" : {
+              "blue" : 0.25,
+              "green" : 0.69,
+              "red" : 0,
+              "softness" : 0.15,
+              "spill" : 0.5,
+              "tolerance" : 0.3
+            },
+            "style" : "original"
+          }
+        }
+      ],
+      "blurLook" : {
+        "feather" : 0.2,
+        "shape" : "rectangle",
+        "strength" : 0.8,
+        "style" : "solid"
+      },
+      "blurRegions" : [
+        {
+          "box" : [
+            0.2,
+            0.2,
+            0.3,
+            0.3
+          ],
+          "color" : "offBlack",
+          "feather" : 0,
+          "id" : "8495F1FD-1012-43FE-A17F-4E0397DA982A",
+          "isFollowed" : false,
+          "keyframes" : [
+
+          ],
+          "shape" : "rectangle",
+          "span" : {
+            "end" : 3,
+            "start" : 1
+          },
+          "strength" : 0.6,
+          "style" : "solid",
+          "subject" : "area",
+          "target" : {
+
+          },
+          "unchecked" : [
+
+          ]
+        }
+      ],
+      "brandKit" : {
+        "colors" : [
+          "#1A66F5"
+        ],
+        "id" : "91AED3B1-74D2-4934-95A5-B78335F01BF8",
+        "name" : "Acme"
+      },
+      "captionAnimation" : "fade",
+      "captionCollection" : {
+        "followsWords" : true,
+        "motion" : {
+          "entry" : "pop",
+          "reveal" : "line",
+          "spoken" : "color"
+        },
+        "safeMargins" : {
+          "bottom" : 22,
+          "left" : 6,
+          "right" : 11,
+          "top" : 11
+        },
+        "sizeScale" : 1,
+        "styleVersion" : 3,
+        "theme" : "pop"
+      },
+      "captionDisplay" : {
+        "translation" : {
+          "_0" : "en-US"
+        }
+      },
+      "captionLanguage" : "es-ES",
+      "captionLook" : {
+        "alignment" : "center",
+        "background" : "box",
+        "backgroundColor" : "yellow",
+        "backgroundOpacity" : 1,
+        "color" : "offBlack",
+        "font" : "dmSans",
+        "glow" : 0,
+        "hasOutline" : false,
+        "hasShadow" : true,
+        "isUppercase" : false,
+        "lettering" : "outside",
+        "sizeScale" : 1,
+        "tracking" : -0.01,
+        "verticalOffset" : 0,
+        "weight" : "bold"
+      },
+      "captionPosition" : "top",
+      "captionPreset" : "cue",
+      "captionStyle" : "classic",
+      "captionTranscript" : {
+        "languageCode" : "pt",
+        "version" : 3,
+        "words" : [
+
+        ]
+      },
+      "captionTranslations" : [
+        {
+          "language" : "en-US",
+          "lines" : [
+
+          ]
+        }
+      ],
+      "captions" : [
+        {
+          "end" : 2,
+          "id" : "EAE59B2D-5B6B-4191-B876-3FAB7F263162",
+          "isRevised" : false,
+          "needsTimingReview" : false,
+          "origin" : "speech",
+          "start" : 1,
+          "text" : "Oi",
+          "words" : [
+
+          ]
+        }
+      ],
+      "cleanUpAnalyzed" : true,
+      "cleanUpAnalyzedSources" : [
+        "FCD33911-6A57-4935-A68D-7AFF3C95F99D"
+      ],
+      "cleanUpHearing" : {
+        "wordsLanguage" : "en"
+      },
+      "contrast" : 11,
+      "copiedLook" : {
+        "background" : {
+          "blur" : 0.5,
+          "color" : "black",
+          "cutout" : "person",
+          "key" : {
+            "blue" : 0.25,
+            "green" : 0.69,
+            "red" : 0,
+            "softness" : 0.15,
+            "spill" : 0.5,
+            "tolerance" : 0.3
+          },
+          "style" : "original"
+        },
+        "look" : {
+          "auto" : {
+            "highlights" : 1,
+            "shadows" : 0,
+            "tone" : [
+              {
+                "x" : 0,
+                "y" : 0
+              },
+              {
+                "x" : 0.25,
+                "y" : 0.25
+              },
+              {
+                "x" : 0.5,
+                "y" : 0.5
+              },
+              {
+                "x" : 0.75,
+                "y" : 0.75
+              },
+              {
+                "x" : 1,
+                "y" : 1
+              }
+            ],
+            "version" : 1,
+            "vibrance" : 0
+          },
+          "autoAmount" : 0.5,
+          "contrast" : 11,
+          "exposure" : 10,
+          "filter" : "warmFilm",
+          "filterAmount" : 0.4,
+          "highlights" : 14,
+          "saturation" : 13,
+          "shadows" : 15,
+          "sharpness" : 16,
+          "skin" : {
+            "antiShine" : 23,
+            "faceLight" : 22,
+            "smoothing" : {
+              "amount" : 19,
+              "engine" : 2,
+              "texture" : 21
+            }
+          },
+          "tint" : 18,
+          "vibrance" : 17,
+          "warmth" : 12
+        },
+        "zoomAmount" : 0.5
+      },
+      "cover" : {
+        "source" : {
+          "frame" : {
+            "_0" : 0
+          }
+        },
+        "style" : "bold",
+        "title" : "",
+        "titleY" : 0.2
+      },
+      "creatorStyle" : "clean",
+      "cropFit" : "fit",
+      "cropOffset" : 0.3,
+      "cutZoom" : {
+        "strength" : "strong"
+      },
+      "enhancesVoice" : false,
+      "evensOutVoices" : false,
+      "exposure" : 10,
+      "faceFollow" : {
+        "pace" : "natural"
+      },
+      "filter" : "warmFilm",
+      "filterAmount" : 0.4,
+      "highlights" : 14,
+      "lockedLayers" : [
+        "FCD33911-6A57-4935-A68D-7AFF3C95F99D"
+      ],
+      "lookVersion" : 1,
+      "media" : [
+        {
+          "aspect" : 1,
+          "center" : {
+            "x" : 0.5,
+            "y" : 0.5
+          },
+          "fileName" : "p.jpg",
+          "id" : "6198E924-EA7D-4397-9B03-01C5918AF45B",
+          "kind" : "photo",
+          "layout" : "fullFrame",
+          "shape" : "original",
+          "span" : {
+            "end" : 5,
+            "start" : 2
+          },
+          "width" : 0.6
+        }
+      ],
+      "music" : [
+        {
+          "ducksUnderVoice" : true,
+          "fadeIn" : 1,
+          "fadeOut" : 1.5,
+          "fileDuration" : 60,
+          "fileName" : "m.m4a",
+          "id" : "F49C316E-710B-4494-AF08-6FC2E6ACB08C",
+          "isMuted" : false,
+          "length" : 10,
+          "offset" : 0,
+          "start" : 0,
+          "title" : "Loop",
+          "volume" : 0.5
+        }
+      ],
+      "newMusic" : {
+        "duck" : {
+          "depth" : 18,
+          "pauses" : "comesBack"
+        },
+        "volume" : 0.25
+      },
+      "noiseReduction" : "strong",
+      "pasteLookChoice" : {
+        "everyClip" : true,
+        "parts" : [
+          "filter"
+        ]
+      },
+      "pauseGap" : "tight",
+      "pauseHearings" : [
+        {
+          "hearing" : "overBackgroundSound",
+          "sourceID" : "FCD33911-6A57-4935-A68D-7AFF3C95F99D"
+        }
+      ],
+      "pauseThreshold" : 1.2,
+      "phraseZoomStrength" : "strong",
+      "phraseZooms" : [
+        {
+          "id" : "1CB8B270-8559-4E08-98DD-C70EDC860D1A",
+          "span" : {
+            "end" : 2,
+            "start" : 1
+          },
+          "strength" : "strong"
+        }
+      ],
+      "reducesNoise" : true,
+      "safeGuide" : "shorts",
+      "saturation" : 13,
+      "shadows" : 15,
+      "sharpness" : 16,
+      "showsCaptions" : true,
+      "skin" : {
+        "antiShine" : 23,
+        "faceLight" : 22,
+        "smoothing" : {
+          "amount" : 19,
+          "engine" : 2,
+          "texture" : 21
+        }
+      },
+      "snapsToBeats" : false,
+      "sourceTranscripts" : [
+        {
+          "languageCode" : "en",
+          "version" : 3,
+          "words" : [
+
+          ]
+        }
+      ],
+      "sources" : [
+        {
+          "duration" : 10,
+          "fileName" : "walk.mov",
+          "id" : "FCD33911-6A57-4935-A68D-7AFF3C95F99D",
+          "title" : "Walk"
+        }
+      ],
+      "splitScreen" : {
+        "captionsOnSeam" : false,
+        "framings" : [
+          {
+            "framing" : {
+              "center" : {
+                "x" : 0.5,
+                "y" : 0.5
+              },
+              "fit" : "fit",
+              "zoom" : 1.5
+            }
+          }
+        ],
+        "layouts" : [
+          {
+            "arrangement" : "sideBySide",
+            "first" : "support",
+            "id" : "8E5502DF-C817-4B88-96BE-8902E75FA34C",
+            "larger" : "main",
+            "ratio" : "sixtyForty",
+            "seam" : "none"
+          }
+        ],
+        "mutesMedia" : true
+      },
+      "suggestions" : [
+        {
+          "confidence" : 0.9,
+          "id" : "4F0D15BC-3575-435A-98FD-652C024C8129",
+          "kind" : "pause",
+          "span" : {
+            "end" : 2,
+            "start" : 1
+          },
+          "status" : "pending"
+        }
+      ],
+      "suggestsEmphasis" : true,
+      "textLook" : {
+        "alignment" : "center",
+        "background" : "box",
+        "backgroundColor" : "yellow",
+        "backgroundOpacity" : 1,
+        "color" : "offBlack",
+        "font" : "dmSans",
+        "glow" : 0,
+        "hasOutline" : false,
+        "hasShadow" : true,
+        "isUppercase" : false,
+        "lettering" : "outside",
+        "sizeScale" : 1,
+        "tracking" : -0.01,
+        "verticalOffset" : 0,
+        "weight" : "heavy"
+      },
+      "textPreset" : "cue",
+      "texts" : [
+        {
+          "alignment" : "center",
+          "background" : "box",
+          "backgroundColor" : "yellow",
+          "backgroundOpacity" : 1,
+          "center" : {
+            "x" : 0.5,
+            "y" : 0.22
+          },
+          "color" : "peach",
+          "customized" : [
+
+          ],
+          "font" : "montserrat",
+          "hasOutline" : false,
+          "hasShadow" : true,
+          "id" : "FD0C969B-818A-4342-8B0C-FB9F8C071B63",
+          "isUppercase" : false,
+          "lettering" : "outside",
+          "preset" : "cue",
+          "role" : "title",
+          "size" : 53.326530612244895,
+          "span" : {
+            "end" : 2,
+            "start" : 0
+          },
+          "text" : "Comidas de SP",
+          "tracking" : -0.01,
+          "weight" : "heavy"
+        }
+      ],
+      "timeline" : {
+        "isArranged" : true,
+        "otherSources" : [
+          "FCD33911-6A57-4935-A68D-7AFF3C95F99D",
+          10
+        ],
+        "segments" : [
+          {
+            "id" : "2074F77D-2537-41C3-A6B3-5385954DA66A",
+            "isMirrored" : false,
+            "isMuted" : false,
+            "keepsPitch" : true,
+            "quarterTurns" : 0,
+            "soundFadeIn" : 0,
+            "soundFadeOut" : 0,
+            "sourceEnd" : 20,
+            "sourceStart" : 0,
+            "speed" : 1,
+            "transitionIn" : "hardCut",
+            "volume" : 1,
+            "zoomAmount" : 0.5
+          },
+          {
+            "id" : "CC98B047-1705-41AB-B6A2-A38496A18A7A",
+            "isMirrored" : false,
+            "isMuted" : false,
+            "keepsPitch" : true,
+            "quarterTurns" : 0,
+            "soundFadeIn" : 0,
+            "soundFadeOut" : 0,
+            "sourceEnd" : 10,
+            "sourceID" : "FCD33911-6A57-4935-A68D-7AFF3C95F99D",
+            "sourceStart" : 0,
+            "speed" : 1,
+            "transitionIn" : "push",
+            "volume" : 1,
+            "zoomAmount" : 0.5
+          }
+        ],
+        "sourceDuration" : 20
+      },
+      "tint" : 18,
+      "vibrance" : 17,
+      "voiceEnhancement" : "strong",
+      "voiceOvers" : [
+        {
+          "anchor" : 1,
+          "duration" : 2,
+          "fileName" : "v.m4a",
+          "id" : "DFBE9DD0-637F-4CD2-9C9A-B251F3C91A81",
+          "volume" : 1
+        }
+      ],
+      "voiceReach" : {
+        "takeOnly" : {
+
+        }
+      },
+      "volume" : 0.5,
+      "warmth" : 12
+    },
+    "fileName" : "take-D1626158-8171-4ABC-9EF3-2875AC02037F.mov",
+    "frameRate" : 30,
+    "id" : "07F30094-5EDC-4439-9F78-0269B6C7AFA4",
+    "isBest" : false,
+    "isEdited" : true,
+    "isExported" : false,
+    "number" : 1,
+    "platform" : "tiktok",
+    "recordedAt" : "2027-01-15T08:00:00Z",
+    "resolution" : "1080p",
+    "scriptTitle" : "Test script",
+    "scriptVersion" : 1
+  }
+]
