@@ -47,10 +47,52 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
     func test_zhHans() throws { try walk("zh-Hans") }
     func test_zhHant() throws { try walk("zh-Hant") }
 
+    /// Back to the top from the ⤒ menu, then Close straight away: the toast "Back to the top" and where it sits over the camera's bar.
+    func test_backToTheTop_en() throws { try backToTheTopThenClose("en") }
+    func test_backToTheTop_nl() throws { try backToTheTopThenClose("nl") }
+
     private func walk(_ locale: String) throws {
         for run in try LanguageCapture.runs(locale: locale, suite: "takes") {
             onePartSoFar(run)
             partsNeverPutTogether(run)
+        }
+    }
+
+    // MARK: - Back to the top, then Close
+
+    private func backToTheTopThenClose(_ locale: String) throws {
+        for run in try LanguageCapture.runs(locale: locale, suite: "takes") {
+            let app = run.launch(["-uiTestDemoCamera", "-uiTestCameraScene", "FFFFFF", "-uiTestDemoVoice"])
+            defer { app.terminate() }
+            guard run.openScript(app, titled: Self.script),
+                  run.tap(app, app.buttons["detail.recordButton"], "the script page's Record") else { continue }
+            let record = app.buttons["prompter.recordButton"]
+            guard record.waitForHittable(timeout: 10) else { run.miss(app, "recorder"); continue }
+            record.tap()
+            guard app.element("prompter.recordingBadge").exists(within: 15) else { run.miss(app, "the first take"); continue }
+            sleep(5)
+            pauseTheText(app, run, shot: nil)
+            if !record.waitForHittable(timeout: 1) { app.buttons["prompter.showControlsArea"].tap() }
+            guard record.waitForHittable(timeout: 5) else { run.miss(app, "Stop"); continue }
+            record.tap()
+            guard app.staticTexts["prompter.continuation"].exists(within: 20) else { run.miss(app, "Part 1 is in"); continue }
+            let menu = app.buttons.matching(identifier: "prompter.topMenu").element(boundBy: 0)
+            guard menu.exists(within: 5) else { run.miss(app, "the ⤒ menu"); continue }
+            menu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            let newVideo = app.buttons["prompter.newVideo"]
+            guard newVideo.exists(within: 5) else { run.miss(app, "New video in the ⤒ menu"); continue }
+            // Back to the top is the item right above New video.
+            newVideo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: -30)).tap()
+            run.shot(app, "p01_back-to-the-top", settle: 0)
+            // Where a finger would: the toast may be over the button.
+            let close = app.buttons["prompter.closeButton"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            close.tap()
+            let page = app.buttons["detail.recordButton"]
+            if page.waitForHittable(timeout: 6) { run.shot(app, "p02_closed"); continue }
+            run.shot(app, "p02_close-did-nothing", settle: 0)
+            sleep(4)
+            close.tap()
+            if page.waitForHittable(timeout: 6) { run.shot(app, "p03_closed-the-second-time") } else { run.miss(app, "the script page after Close twice") }
         }
     }
 
@@ -85,14 +127,15 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
     }
 
     /// The compact bar's ⏸ while the take records and the voice goes on: the line on the recording card.
-    private func pauseTheText(_ app: XCUIApplication, _ run: LanguageCapture) {
+    private func pauseTheText(_ app: XCUIApplication, _ run: LanguageCapture, shot: String? = "b01_text-paused") {
         let plays = app.buttons.matching(identifier: "prompter.playButton")
         guard plays.firstMatch.exists(within: 5) else { return run.miss(app, "the text's Pause") }
         let pause = plays.allElementsBoundByIndex.first { $0.isHittable } ?? plays.firstMatch
         pause.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let hint = app.element("prompter.textPausedLine")
         if !hint.exists(within: 10) { app.buttons["prompter.showControlsArea"].tap() }
-        if hint.exists(within: 10) { run.shot(app, "b01_text-paused", settle: 0) } else { run.miss(app, "Text paused · tap ▶ to go on") }
+        if !hint.exists(within: 10) { return run.miss(app, "Text paused · tap ▶ to go on") }
+        if let shot { run.shot(app, shot, settle: 0) }
     }
 
     /// The ⤒ menu once the video has a take: New video (Same script, a separate video) and Back to the top.
@@ -102,7 +145,11 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
         menu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         guard app.buttons["prompter.newVideo"].exists(within: 5) else { return run.miss(app, "New video in the ⤒ menu") }
         run.shot(app, "b02_top-menu")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).tap()
+        // Outside the menu, on the parts card's words: at the largest sizes the menu reaches the middle of the screen, where a tap chose
+        // Back to the top (Dutch, 19/12/2026).
+        let card = app.staticTexts["prompter.continuation"]
+        (card.exists ? card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            : app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12))).tap()
         _ = app.buttons["prompter.newVideo"].isGone(within: 5)
     }
 
@@ -147,6 +194,8 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
         record.tap()
         guard app.element("prompter.recordingBadge").exists(within: 15) else { run.miss(app, "part 2"); return false }
         sleep(7)
+        // Paused, so the part stops inside the script however slow the run: reaching its end makes the video whole and opens its review.
+        pauseTheText(app, run, shot: nil)
         if !record.waitForHittable(timeout: 1) { app.buttons["prompter.showControlsArea"].tap() }
         guard record.waitForHittable(timeout: 5) else { run.miss(app, "Stop part 2"); return false }
         record.tap()
