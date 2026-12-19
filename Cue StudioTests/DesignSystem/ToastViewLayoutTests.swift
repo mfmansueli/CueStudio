@@ -94,7 +94,8 @@ struct ToastViewLayoutTests {
             .scaledValue(for: 26, compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(type)))
         for language in Bundle.main.localizations where language != "Base" {
             let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
-            let message = String(localized: "Marked as best", bundle: try #require(Bundle(path: path)))
+            let bundle = try #require(Bundle(path: path))
+            let message = String(localized: "Marked as best", bundle: bundle)
             for width in Self.widths {
                 // The pill's padding (9, 16) and the space beside the icon (10); 4 pt to spare, so a rounding never asks for a line more.
                 let room = width - 9 - 16 - 10 - icon + 4
