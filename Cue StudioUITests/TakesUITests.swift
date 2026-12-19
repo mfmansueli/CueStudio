@@ -158,6 +158,7 @@ final class TakesUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Marked as best · now in Ready to post"].exists(within: 5))
         let others = app.buttons["toast.action"]
         XCTAssertTrue(others.label.hasPrefix("Delete "), "the toast offers the other takes: \(others.label)")
+        keepScreenshot(app, named: "star-toast")
         others.tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9]+ takes? deleted'")).firstMatch.exists(within: 5))
         XCTAssertEqual(app.buttons["toast.action"].label, "Undo")
@@ -170,6 +171,7 @@ final class TakesUITests: XCTestCase {
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         app.buttons["review.backButton"].tap()
         XCTAssertTrue(row.waitForHittable(timeout: 5))
+        keepScreenshot(app, named: "takes-after-the-star")
         XCTAssertFalse(app.element("takes.section.moment.pick").exists)
         XCTAssertTrue(app.element("takes.section.moment.ready").exists)
     }
@@ -208,6 +210,13 @@ final class TakesUITests: XCTestCase {
     }
 
     // MARK: - Helpers
+
+    private func keepScreenshot(_ app: XCUIApplication, named name: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
 
     private func openTakes() -> XCUIApplication {
         let app = CueApp.launch(seeded: true)
