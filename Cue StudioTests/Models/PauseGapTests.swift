@@ -8,7 +8,8 @@ import Testing
 @testable import Cue_Studio
 
 /// "Gap left" (D8): Natural is the cut every pause had before; Tight and Relaxed move both ends by the same amount; a pause
-/// shorter than the gap isn't cut (never made longer); what was removed stays as it was cut.
+/// shorter than the gap isn't cut (never made longer); what was removed stays as it was cut. A silence heard from a recording's
+/// start, or to its end, is cut to that edge: no sliver of the breath is left there to play alone.
 @Suite("Pause gap")
 struct PauseGapTests {
     /// A 1.2 s silence from 4.0 to 5.2 s, as the detector reports it (its padding kept on each side).
@@ -47,6 +48,78 @@ struct PauseGapTests {
         let last = CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 20.72, end: 21.6), confidence: 0.9)
         let cut = try #require(last.cut(leaving: .tight, recordingLength: 21.6))
         #expect(cut.end <= 21.6)
+    }
+
+    // MARK: - The edges of the recording
+
+    /// The shapes of a video in parts recorded on the 15 Pro (19/12/2026): its second part (10.47 s) opened on 0.85 s of silence,
+    /// its first (10.0 s) ended on 1.3 s of it. Each cut left the detector's padding, 0.12 s, which outlasts the timeline's shortest
+    /// clip: two 0.12 s pieces played at the join between the parts, three cuts in 8 frames.
+    @Test func aSilenceFromTheRecordingsStartIsCutFromIt() throws {
+        let opening = CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 0.12, end: 0.73), confidence: 0.95)
+        for gap in PauseGap.allCases {
+            let cut = try #require(opening.cut(leaving: gap, recordingLength: 10.466_666))
+            #expect(cut.start == 0, "\(gap)")
+        }
+        #expect(opening.cut(leaving: .natural, recordingLength: 10.466_666) == TimeSpan(start: 0, end: 0.73))
+    }
+
+    @Test func aSilenceToTheRecordingsEndIsCutToIt() throws {
+        let ending = CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 8.82, end: 9.88), confidence: 0.95)
+        // Its readings ran 0.03 s past the video, as a recording's last reading can.
+        let past = CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 9.62, end: 10.38), confidence: 0.95)
+        for gap in PauseGap.allCases {
+            #expect(try #require(ending.cut(leaving: gap, recordingLength: 10)).end == 10, "\(gap)")
+            #expect(try #require(past.cut(leaving: gap, recordingLength: 10.466_666)).end == 10.466_666, "\(gap)")
+        }
+        #expect(ending.cut(leaving: .natural, recordingLength: 10) == TimeSpan(start: 8.82, end: 10))
+    }
+
+    /// The two pauses between that video's sentences, as the 15 Pro cut them (words heard on each side, a sentence before):
+    /// the same cuts, with the recording's length or without it.
+    @Test func aPauseInTheMiddleIsCutAsBefore() throws {
+        var first = CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 5.47, end: 6.23), confidence: 0.95)
+        first.wordsAround = TimeSpan(start: 5.43, end: 6.3)
+        first.stop = .sentence
+        var second = CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 4.32, end: 5.13), confidence: 0.95)
+        second.wordsAround = TimeSpan(start: 4.26, end: 5.22)
+        second.stop = .sentence
+        let natural = [try #require(first.cut(leaving: .natural, recordingLength: 10)), try #require(second.cut(leaving: .natural, recordingLength: 10.466_666))]
+        #expect(abs(natural[0].start - 5.53) < 0.000_1 && abs(natural[0].end - 6.17) < 0.000_1)
+        #expect(abs(natural[1].start - 4.38) < 0.000_1 && abs(natural[1].end - 5.07) < 0.000_1)
+        for gap in PauseGap.allCases {
+            #expect(first.cut(leaving: gap, recordingLength: 10) == first.cut(leaving: gap))
+            #expect(pause.cut(leaving: gap, recordingLength: 21.6) == pause.cut(leaving: gap))
+        }
+    }
+
+    /// A word that ends or starts near an edge keeps its sound and its breath: heard in the loudness (the silence starts a reading
+    /// or two in) or only in the words (`wordsAround`), at every gap.
+    @Test func aWordNearTheEdgeIsNeverCut() throws {
+        let padding = SilenceDetector.padding
+        // Sound in the first reading; a word to 0.1 s; a word heard to 0.1 s where the loudness was already low.
+        var heardBefore = CleanUpSuggestion(kind: .pause, span: TimeSpan(start: padding, end: 1), confidence: 0.95)
+        heardBefore.wordsAround = TimeSpan(start: 0.1, end: 1.2)
+        let starts: [(CleanUpSuggestion, TimeInterval)] = [
+            (CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 0.05 + padding, end: 1), confidence: 0.95), 0.05),
+            (CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 0.1 + padding, end: 1), confidence: 0.95), 0.1),
+            (heardBefore, 0.1),
+        ]
+        var heardAfter = CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 8, end: 10 - padding), confidence: 0.95)
+        heardAfter.wordsAround = TimeSpan(start: 7.8, end: 9.9)
+        let ends: [(CleanUpSuggestion, TimeInterval)] = [
+            (CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 8, end: 9.95 - padding), confidence: 0.95), 9.95),
+            (CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 8, end: 9.9 - padding), confidence: 0.95), 9.9),
+            (heardAfter, 9.9),
+        ]
+        for gap in PauseGap.allCases {
+            for (suggestion, soundEnds) in starts {
+                #expect(try #require(suggestion.cut(leaving: gap, recordingLength: 10)).start >= soundEnds, "\(gap)")
+            }
+            for (suggestion, soundStarts) in ends {
+                #expect(try #require(suggestion.cut(leaving: gap, recordingLength: 10)).end <= soundStarts, "\(gap)")
+            }
+        }
     }
 
     @Test func whatWasRemovedStaysAsItWasCut() {
