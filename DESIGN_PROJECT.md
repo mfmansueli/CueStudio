@@ -859,7 +859,8 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   O silêncio em que o vídeo termina também (`CleanUpEnd`, dono 19/12/2026; com "Stop when script ends" uma take acaba em uns 5 s quietos): fica
   0,5 s depois do último som ouvido (uma palavra ouvida depois só atrasa o corte), no mesmo passo, contado no toast e em Removed com Put back. Só
   numa take (a da edição ou outra parte do vídeo), nunca num vídeo trazido do Fotos, e nunca sob um texto, foto ou vídeo que termine no que sairia.
-  O fim de uma parte no meio do vídeo é uma junta: o silêncio dali sai como pausa, até a borda da parte, com o respiro de sempre. Não entra Punch in. Esses cortes ficam
+  O fim de uma parte no meio do vídeo é uma junta: o silêncio dali sai como pausa, até a borda da parte, com o respiro de sempre. Uma gravação em
+  silêncio do começo ao fim (algo só mostrado) não tem pausa: fica inteira. Não entra Punch in. Esses cortes ficam
   marcados como do Cue (`CleanUpSuggestion.cutWhenOpened`, fora da receita da exportação), então o Polish da primeira viagem espera um corte do criador.
 - **A meia frase dita duas vezes** (`JoinRepeat`, `QuickEditViewModel+JoinRepeats`): uma parte que parou no meio de uma frase, seguida da parte que a
   releu do começo (a câmera volta ao começo da frase), é cortada onde essa frase começa nela, nas palavras ouvidas (`PartPieceTimes`), e a frase toca
@@ -5051,12 +5052,12 @@ escolha de palavras. Em Pauses ele abre na **fileira de pausas**; "Pauses longer
   (texto `ink2`, não `ink3`). O tempo economizado conta cada segundo uma vez, por mais que as marcas se sobreponham, em cada lugar que toca (um
   clipe copiado conta duas vezes, porque o corte sai dos dois). Toast "Removed 4 pauses · 4.1s" (ou "Speech cleaned up · 4.1s") **com Undo**.
 - **Sem pedacinhos** (`CutPieces`, puro; Remove, Auto edit e o Cut long pauses do Before you edit): nenhum corte automático deixa entre dois cortes,
-  ou entre um corte e a borda de um clipe, um pedaço de menos de 0,3 s, que tocava como um piscar. Um pedaço ouvido em silêncio (dentro do silêncio de
-  uma pausa da gravação, sem palavra ouvida nele) sai com o corte ao lado: uma hesitação ou repetição na borda da gravação vai até ela. Um pedaço com
-  som, talvez uma palavra, fica e cresce até 0,3 s para dentro das pausas cortadas ao lado (o respiro delas volta), nunca para dentro de uma palavra
-  sendo cortada nem dele mesmo; uma pausa que daria assim quase todo o seu corte não é cortada. Pedaços de 0,3 s ou mais ficam como eram. Ao lado
-  de uma hesitação, um pedaço onde o detector não achou silêncio (menos de 0,3 s de quieto) fica como antes: sem a escuta, não há como saber se está
-  vazio. O tempo economizado no rodapé já conta assim.
+  ou entre um corte e a borda de um clipe, um pedaço de menos de 0,3 s, que tocava como um piscar. Um pedaço sem palavra (em silêncio pela escuta, ou entre as palavras que o Clean up
+  ouviu em volta dos cortes, `wordsAround`: o respiro entre dois "um") sai com o corte ao lado; uma hesitação ou repetição junto da borda da gravação
+  vai até ela. Um pedaço com palavra, ou com um som que não dá para distinguir de uma, fica e cresce até 0,3 s para dentro das pausas cortadas ao lado
+  (o respiro delas volta); uma pausa que daria assim quase todo o seu corte não é cortada. Uma palavra entre duas hesitações ou repetições, sem pausa
+  ao lado, fica do tamanho dela: crescer traria de volta um pedaço do "um". Pedaços de 0,3 s ou mais ficam como eram. O tempo economizado no rodapé já
+  conta assim.
 - **Put back** (`EditTimeline+PutBack`, `ClipsViewModel+PutBack`): devolve só aquele trecho, ao lado do clipe que tocava logo antes dele (ou logo
   depois, quando o de antes saiu); um clipe movido ou com outra velocidade não impede (volta na velocidade do clipe ao lado); um clipe copiado é
   um lugar a mais. Uma pausa no fim (ou no começo) do take, que ao sair moveu o fim (ou o começo) do vídeo, volta levando a borda

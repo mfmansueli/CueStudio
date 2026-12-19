@@ -43,6 +43,20 @@ struct CleanUpAnalyzerTests {
         #expect(!found[2].isSure)
     }
 
+    /// An "um" knows the words around it (none before the first, none after the last), so a short piece beside it is known to hold a
+    /// word or not (`CutPieces`); next to a word timed with others it knows nothing.
+    @Test func fillersKnowTheWordsAroundThem() throws {
+        func fillers(_ words: [TimedWord]) -> [CleanUpSuggestion] {
+            CleanUpAnalyzer.suggestions(silences: [], transcript: TakeTranscript(words: words, languageCode: "en")).filter { $0.kind == .filler }
+        }
+        let found = fillers(said([("um", 0.25), ("today", 1), ("we", 1.5), ("cook", 2), ("um", 2.5)]))
+        #expect(found.map(\.wordsAround) == [
+            TimeSpan(start: 0, end: 1), TimeSpan(start: 2.25, end: CleanUpSuggestion.noWordAfter),
+        ])
+        let estimated = said([("um", 0.25)]) + [TimedWord(text: "today", start: 1, end: 3, isEstimated: true)]
+        #expect(fillers(estimated).allSatisfy { $0.wordsAround == nil })
+    }
+
     /// A take heard in a regional variant ("pt-PT", "en-GB") has its language's hesitations and restarts, and Clean up says it heard
     /// the language.
     @Test func aTakeHeardInARegionalVariantFindsItsLanguagesFillers() {
