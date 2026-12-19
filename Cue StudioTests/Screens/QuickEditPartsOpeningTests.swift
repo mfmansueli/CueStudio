@@ -233,21 +233,26 @@ struct QuickEditPartsOpeningTests {
     }
 
     /// Cut long pauses left two 0.12 s pieces at the join (the first part's end, the second's start: three cuts in 8 frames) and the
-    /// video opening on 1.85 s of silence. Now the join goes straight from one sentence to the next, and the video starts a moment
-    /// before its first sound, as the start row trims it: one step, counted in the toast, and one Undo brings it all back.
+    /// video opening on 1.85 s of silence. Now the join goes straight from one sentence to the next, the video starts a moment before
+    /// its first sound, as the start row trims it, and ends half a second after its last: one step, counted in the toast, and one Undo
+    /// brings it all back.
     @Test func theMeasuredPartsOpenWithoutPiecesOrASilentStart() async throws {
         let scenario = try await measuredScenario(cutsLongPauses: true)
         defer { scenario.cleanUp() }
         let viewModel = scenario.viewModel
         await Wait.until { scenario.toast.message?.hasSuffix("long pauses cut") == true }
         #expect(scenario.toast.message == "6 long pauses cut")
-        expectClips(scenario, [(0, 1.85 - CleanUpStart.margin, 5.47), (0, 6.23, 8.82), (1, 0.73, 4.32), (1, 5.13, 9.62)])
+        // The first part's end is a join: its silence goes as a pause, to the part's edge, so the join runs from a breath after its
+        // last sound (8.70 s) to a breath before the second part's first (0.85 s). The video's end keeps half a second after its last
+        // sound (9.50 s).
+        expectClips(scenario, [(0, 1.85 - CleanUpStart.margin, 5.47), (0, 6.23, 8.82), (1, 0.73, 4.32), (1, 5.13, 9.5 + CleanUpEnd.margin)])
         let pauses = viewModel.edit.suggestions.filter { $0.kind == .pause }
         #expect(pauses.count == 6 && pauses.allSatisfy { $0.status == .removed && $0.cutWhenOpened == true })
         #expect(viewModel.document.history.past.count == 1)
         viewModel.undo()
         #expect(scenario.order == scenario.parts.map(\.id))
         #expect(viewModel.edit.timeline.segments.first?.sourceStart == 0)
+        #expect(viewModel.edit.timeline.segments.last?.sourceEnd == Self.secondLength)
         #expect(abs(viewModel.edit.editedDuration - (Self.firstLength + Self.secondLength)) < 0.001)
     }
 

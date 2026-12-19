@@ -240,8 +240,9 @@ struct QuickEditCleanUpPanelTests {
         #expect(abs(viewModel.edit.editedDuration - 21.6) < 0.001)
     }
 
-    /// Cut long pauses (Before you edit) trims the silence the take opens on as the start row does, with the pauses, in one step:
-    /// the toast counts it, it's listed with the removed pauses (Put back brings the start back), and one Undo brings back both.
+    /// Cut long pauses (Before you edit) trims the silence the take opens on as the start row does, and the one it ends on to half a
+    /// second after the last sound, with the pauses, in one step: the toast counts both, they're listed with the removed pauses (Put
+    /// back brings each back), and one Undo brings back the start, the end and the pauses.
     @Test func cutLongPausesTrimsTheStartWithThePauses() async throws {
         let opening = CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 0.12, end: 1.08), confidence: 0.9)
         let scenario = await makeScenario { edit in
@@ -252,9 +253,11 @@ struct QuickEditCleanUpPanelTests {
         }
         let viewModel = scenario.viewModel
         await viewModel.clips.cutLongPauses()
+        // Three pauses, the start and the end (the demo's last 1 s of silence, from 20.6 s).
         #expect(scenario.toast.message == "5 long pauses cut")
         #expect(abs((viewModel.edit.timeline.segments.first?.sourceStart ?? 0) - 1.0) < 0.001, "a moment before the first sound")
-        #expect(abs(viewModel.edit.editedDuration - (21.6 - 4.06 - 1.0)) < 0.001)
+        #expect(abs((viewModel.edit.timeline.segments.last?.sourceEnd ?? 0) - (20.6 + CleanUpEnd.margin)) < 0.001, "half a second after the last")
+        #expect(abs(viewModel.edit.editedDuration - (21.6 - 3.18 - 1.0 - 0.5)) < 0.001)
         #expect(viewModel.edit.suggestions.first { $0.id == opening.id }?.cutWhenOpened == true)
         #expect(viewModel.clips.pauseCandidates.isEmpty)
         #expect(viewModel.clips.cleanUpStart == nil)
@@ -263,7 +266,23 @@ struct QuickEditCleanUpPanelTests {
         try #require(scenario.toast.action).perform()
         #expect(abs(viewModel.edit.editedDuration - 21.6) < 0.001)
         #expect(viewModel.edit.timeline.segments.first?.sourceStart == 0)
+        #expect(viewModel.edit.timeline.segments.last?.sourceEnd == 21.6)
         #expect(viewModel.clips.cleanUpStart != nil)
+    }
+
+    /// A text on the end keeps it: the pauses are cut, the end and its silence stay.
+    @Test func cutLongPausesKeepsAnEndATextIsOn() async throws {
+        let scenario = await makeScenario { edit in
+            edit.captionTranscript = nil
+            edit.texts.append(TextOverlay(
+                role: .subtitle, look: TypePreset.minimal.look(for: .title), preset: .minimal, span: TimeSpan(start: 19, end: 21.6)
+            ))
+        }
+        let viewModel = scenario.viewModel
+        await viewModel.clips.cutLongPauses()
+        #expect(scenario.toast.message == "3 long pauses cut")
+        #expect(viewModel.edit.timeline.segments.last?.sourceEnd == 21.6)
+        #expect(viewModel.edit.suggestions.last { $0.kind == .pause }?.status == .pending)
     }
 
     /// A title on the start keeps it, as with the start row: the pauses are cut, the start isn't, and the toast counts the pauses.
