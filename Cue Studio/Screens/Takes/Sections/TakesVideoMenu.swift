@@ -5,7 +5,8 @@
 
 import SwiftUI
 
-/// Hold a video: Share, Edit, Retake, mark the best, Delete (at once, with Undo in the toast). A video in parts not put together has one way
+/// Hold a video: Share, Edit, Retake, mark the best, Delete (at once, with Undo in the toast). With several takes and none picked, **Pick a
+/// take** opens the pick, as its tag does: starring the newest unseen would leave the good one behind. A video in parts not put together has one way
 /// in, Edit video (its review, where they are put together), "Record what's left" while something is missing, and no star of its own: each
 /// part has its take.
 struct TakesVideoMenu: View {
@@ -40,11 +41,15 @@ struct TakesVideoMenu: View {
         }
         Button { reminding = video } label: { Label("Remind me…", systemImage: "bell") }
         if video.offersBest {
-            Button { viewModel.markBest(video) } label: {
-                if video.best?.isBest == true {
-                    Label("Best take", systemImage: "star.fill")
-                } else {
-                    Label("Mark as best", systemImage: "star")
+            if video.stage == .pick {
+                Button { viewModel.step(video) } label: { Label("Pick a take", systemImage: "star") }
+            } else {
+                Button { viewModel.markBest(video) } label: {
+                    if video.best?.isBest == true {
+                        Label("Best take", systemImage: "star.fill")
+                    } else {
+                        Label("Mark as best", systemImage: "star")
+                    }
                 }
             }
         }

@@ -100,7 +100,7 @@ nonisolated enum DefaultsKey {
     /// The last `ScriptTitle.version` that ran (`Int`; absent = never): titles saved as a whole brief, or with a translation's language glued on
     /// by a name only Cue writes ("(Portuguese (Brazil))", never "(English)": `ScriptTitle.withoutLanguageName`), are one line from then on.
     static let scriptTitleRepair = "scriptTitleRepair"
-    /// How the Takes tab lays videos out (`TakeLayout` raw value); absent = the grid.
+    /// How the Takes tab lays videos out (`TakeLayout` raw value); absent = the list (`TakeLayout.standard`).
     static let takesLayout = "takesLayout"
     /// The quality last picked in Export options (`ExportQuality` raw value; absent = the recording's own).
     static let exportQuality = "exportQuality"

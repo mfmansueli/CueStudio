@@ -48,9 +48,25 @@ nonisolated enum TakeStage: Int, CaseIterable, Identifiable, Comparable, Sendabl
     /// video apart again until the editor offers it. Nil while the parts are apart: each is a file of its own, and sharing one would post a
     /// piece of the video.
     static func holder(of takes: [Take], playing parts: [UUID]) -> Take? {
-        takes.first { take in
-            guard take.isEdited, let seen = take.edit?.partsSeen else { return false }
-            return Set(parts).isSubset(of: Set(seen + [take.id]))
+        takes.first { $0.isEdited && holds(seen: $0.edit?.partsSeen, on: $0.id, playing: parts) }
+    }
+
+    /// Whether an edit on `take`, saved or left open as a draft, has the video's parts in it: Quick edit assembled it from them (`seen`, its
+    /// `TakeEdit.partsSeen`) and has offered every take playing a part now.
+    static func holds(seen: [UUID]?, on take: UUID, playing parts: [UUID]) -> Bool {
+        guard let seen else { return false }
+        return Set(parts).isSubset(of: Set(seen + [take]))
+    }
+
+    /// Where Takes keeps a video of whole takes at this stage (`TakeMoment`, `TakeShelf`), as a sentence names it: "Pick a take", "Editing",
+    /// "Ready to post", or the half of the finished ones, "Finished" (owner, 19/12/2026: a video only saved to Photos is there too). Parts
+    /// still apart are under Put together, which is no stage.
+    var placeTitle: String {
+        switch self {
+        case .pick: String(localized: "Pick a take")
+        case .edit: String(localized: "Editing")
+        case .ready: String(localized: "Ready to post")
+        case .shared: String(localized: "Finished", comment: "Takes: the half that holds the videos already saved or posted, beside To finish. Plural: the finished videos.")
         }
     }
 

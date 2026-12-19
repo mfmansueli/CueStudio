@@ -9,10 +9,10 @@ import SwiftUI
 /// Every recording, one card or row per video (takes grouped by script and the network they were recorded for), in two halves (6.2): **To
 /// finish**, by the moment each waits at in the order of the work (Put together, Pick a take, Editing, Ready to post; up to six each, then
 /// "Show all N ›", and Waiting over a month closed at the end), and **Shared**, by date. The network chips under the halves, a search pulled
-/// down from the top, a 9:16 grid by default or a list on request. "Import" brings a video from Photos in to edit, shown as imported.
+/// down from the top, a list by default or a 9:16 grid on request. "Import" brings a video from Photos in to edit, shown as imported.
 struct TakesView: View {
     @State private var viewModel: TakesViewModel
-    @AppStorage(DefaultsKey.takesLayout) private var layoutValue = TakeLayout.grid.rawValue
+    @AppStorage(DefaultsKey.takesLayout) private var layoutValue: String?
 
     /// Every service, for the lifted card (`peek`), which the system draws outside this screen's hierarchy.
     private let services: AppServices
@@ -55,7 +55,7 @@ struct TakesView: View {
     }
 
     private var layout: Binding<TakeLayout> {
-        Binding(get: { TakeLayout(rawValue: layoutValue) ?? .grid }, set: { layoutValue = $0.rawValue })
+        Binding(get: { TakeLayout(kept: layoutValue) }, set: { layoutValue = $0.rawValue })
     }
 
     var body: some View {
@@ -138,7 +138,7 @@ struct TakesView: View {
         .onChange(of: presentation.takesRequest) { _, _ in takeRequest() }
         .onChange(of: presentation.takesLanding) { _, _ in takeLanding() }
         // Back from the camera or a review, or on its tab again: the first star lights where the creator sees it.
-        .onChange(of: isQuiet) { _, quiet in if quiet { lightFirstStar() } }
+        .onChange(of: isQuiet) { _, quiet in if quiet { lightFirstStar(); takeLanding() } }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { viewModel.refresh() }
         }
@@ -160,15 +160,18 @@ struct TakesView: View {
     private func takeRequest() {
         guard let request = presentation.takesRequest else { return }
         presentation.takesRequest = nil
+        // Asked for by name: a star given before it no longer moves the list.
+        if presentation.takesLanding?.isAfterStar == true { presentation.takesLanding = nil }
         let videos = UniverseVideo.resolve(
             records: milestones.records, takes: takes.takes, scripts: library.scripts, fallbackDate: milestones.firstShareDate ?? .now
         )
         viewModel.apply(request, sharedVideos: videos)
     }
 
-    /// The video a reminder named, taken once: its half, brought into view and lit (`TakesViewModel.land`).
+    /// The video a reminder named, or the one just starred, taken once: its half, brought into view and lit (`TakesViewModel.land`). After
+    /// the star, once the review has left: behind it, nobody would see the list move.
     private func takeLanding() {
-        guard let landing = presentation.takesLanding else { return }
+        guard let landing = presentation.takesLanding, !landing.isAfterStar || isQuiet else { return }
         presentation.takesLanding = nil
         viewModel.land(landing)
     }

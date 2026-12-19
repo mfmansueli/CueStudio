@@ -232,11 +232,11 @@ final class ExploratoryTourTests: XCTestCase {
     private func takesAndEditor() {
         tab(1)
         shot("takes")
-        let list = app.segmentedControls["takes.layout"].buttons["List"]
-        if list.exists(within: 4) {
-            list.tap()
+        let grid = app.segmentedControls["takes.layout"].buttons["Grid"]
+        if grid.exists(within: 4) {
+            grid.tap()
             sleep(1)
-            shot("takes-list")
+            shot("takes-grid")
         } else {
             misses.append("takes.layout")
         }

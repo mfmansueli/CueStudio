@@ -96,10 +96,11 @@ final class LayoutAuditCaptureTests: XCTestCase {
         } else { miss("takes.shelf") }
         scrollDown(app)
         shot(app, "takes-scrolled")
-        let list = app.segmentedControls["takes.layout"].buttons.element(boundBy: 1)
-        if list.exists(within: 3) {
-            list.tap()
-            shot(app, "takes-list")
+        // The list is how Takes comes; the grid is its second segment.
+        let grid = app.segmentedControls["takes.layout"].buttons.element(boundBy: 1)
+        if grid.exists(within: 3) {
+            grid.tap()
+            shot(app, "takes-grid")
             app.segmentedControls["takes.layout"].buttons.element(boundBy: 0).tap()
         } else { miss("takes.layout") }
         app.swipeDown()

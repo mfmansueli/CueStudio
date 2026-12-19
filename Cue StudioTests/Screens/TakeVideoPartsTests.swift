@@ -20,8 +20,12 @@ struct TakeVideoPartsTests {
         ]
     }
 
-    private func video(_ takes: [Take], drafts: Set<UUID> = []) throws -> TakeVideo {
-        try #require(TakeLibraryFilter.videos(from: takes, hasDraft: { drafts.contains($0) }).first)
+    /// - Parameter draftSeen: drafts left open, by take, with the takes each has offered (`TakeEdit.partsSeen`; nil for a draft of a part
+    ///   edited alone).
+    private func video(_ takes: [Take], drafts: Set<UUID> = [], draftSeen: [UUID: [UUID]?] = [:]) throws -> TakeVideo {
+        try #require(TakeLibraryFilter.videos(
+            from: takes, hasDraft: { drafts.contains($0) || draftSeen.keys.contains($0) }, draftSeen: { draftSeen[$0] ?? nil }
+        ).first)
     }
 
     @Test func partsNotTogetherAreInEditNeverToPick() throws {
@@ -66,6 +70,51 @@ struct TakeVideoPartsTests {
         #expect(video.stage == .edit)
         together[1].isExported = true
         #expect(try self.video(together).stage == .shared)
+    }
+
+    /// Played together in the editor and left with Back or Not yet (owner, 19/12/2026): the draft has every part, so the card reads as any
+    /// open edit, "Edit" under Editing, "In edit" for VoiceOver. No take holds an edit yet: Save and Share still wait for Done.
+    @Test func aDraftHoldingEveryPartReadsAsAnOpenEdit() throws {
+        let parts = parts
+        // As the editor writes it: the takes it offered, the one it is kept on aside.
+        let video = try video(parts, draftSeen: [parts[1].id: [parts[0].id, parts[2].id]])
+        #expect(video.stage == .edit && video.draftHoldsParts && !video.waitsToBePutTogether)
+        #expect(video.isApart && video.holder == nil, "sharing waits for Done")
+        #expect(video.nextStep == String(localized: "Edit") && TakeMoment(video) == .editing)
+        #expect(video.stageSentence == TakeStage.edit.sentence)
+        #expect(video.duration == 90, "the parts' length until Done")
+    }
+
+    /// A draft that doesn't have every part playing: one part edited alone, some of the parts, or parts put together before another part
+    /// was recorded. Still "Put together", under Put together.
+    @Test func aDraftMissingAPartReadsPutTogether() throws {
+        let parts = parts
+        let drafts: [[UUID: [UUID]?]] = [
+            [parts[0].id: nil],
+            [parts[0].id: [parts[1].id]],
+            [parts[2].id: [parts[1].id]],
+        ]
+        for draft in drafts {
+            let video = try video(parts, draftSeen: draft)
+            #expect(video.stage == .edit && !video.draftHoldsParts && video.waitsToBePutTogether)
+            #expect(video.nextStep == String(localized: "Put together") && TakeMoment(video) == .putTogether)
+            #expect(video.stageSentence == String(localized: "Put together"))
+        }
+        // A part recorded after the draft had them all.
+        let earlier = Array(parts.prefix(2))
+        #expect(try video(earlier, draftSeen: [earlier[0].id: [earlier[1].id]]).draftHoldsParts)
+        let later = try video(parts, draftSeen: [earlier[0].id: [earlier[1].id]])
+        #expect(later.waitsToBePutTogether && TakeMoment(later) == .putTogether)
+    }
+
+    /// Done saves the edit on the take: as before, a draft opened on it again is an open edit, and none reads Ready to post.
+    @Test func doneIsAsBeforeWithOrWithoutADraft() throws {
+        var together = parts
+        ContinuationData.putTogether(&together, holder: 0)
+        let saved = try video(together)
+        #expect(!saved.isApart && !saved.draftHoldsParts && saved.nextStep == String(localized: "Post") && TakeMoment(saved) == .ready)
+        let reopened = try video(together, draftSeen: [together[0].id: together.map(\.id)])
+        #expect(!reopened.draftHoldsParts && reopened.nextStep == String(localized: "Edit") && TakeMoment(reopened) == .editing)
     }
 
     /// VoiceOver reads the step the tag shows, "Put together", never "In edit" for parts nobody opened in the editor yet.

@@ -20,10 +20,9 @@ struct EditorToastHost: ViewModifier {
                 if let message = toast.message {
                     ToastView(
                         message: message, kind: toast.kind, action: toast.action,
-                        // Its button may say what it did ("Undid · Split", "Unlocked"): that toast stays, else this one goes.
-                        onAction: { perform(toast.action) },
+                        onAction: { toast.perform(toast.action) },
                         secondaryAction: toast.secondaryAction,
-                        onSecondaryAction: { perform(toast.secondaryAction) }
+                        onSecondaryAction: { toast.perform(toast.secondaryAction) }
                     )
                     .padding(.horizontal, 16)
                     .padding(.top, 10)
@@ -37,12 +36,5 @@ struct EditorToastHost: ViewModifier {
             .animation(reduceMotion ? .easeOut(duration: 0.15) : .easeOut(duration: 0.2), value: toast.message)
             .onAppear { toast.frontHostAppeared(editor: true) }
             .onDisappear { toast.frontHostDisappeared(editor: true) }
-    }
-
-    /// A button of the toast: what it does, then the toast goes, unless the button put up a toast of its own.
-    private func perform(_ action: ToastAction?) {
-        let shown = toast.pill
-        action?.perform()
-        if toast.pill == shown { toast.dismiss() }
     }
 }

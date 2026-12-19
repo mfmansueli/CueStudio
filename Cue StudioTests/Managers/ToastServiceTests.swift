@@ -169,6 +169,27 @@ struct ToastServiceTests {
         #expect(toast.message == "Saved")
     }
 
+    /// A button tapped takes its toast away, with what waited on it; one that puts up a toast of its own ("2 takes deleted" with Undo) leaves
+    /// that one up: dismissed with the first, it would take the Undo, and the files it keeps, with it.
+    @Test func aButtonThatSaysWhatItDidLeavesItsOwnToastUp() {
+        let toast = ToastService()
+        var left: [String] = []
+        toast.show("Take deleted", action: ToastAction(title: "Undo") {})
+        toast.onLeave(of: toast.pill) { left.append("first") }
+        toast.perform(toast.action)
+        #expect(toast.message == nil && left == ["first"])
+
+        toast.show("Marked as best", action: ToastAction(title: "Delete") {
+            toast.show("2 takes deleted", action: ToastAction(title: "Undo") {})
+            toast.onLeave(of: toast.pill) { left.append("second") }
+        })
+        toast.perform(toast.action)
+        #expect(toast.message == "2 takes deleted" && toast.action?.title == "Undo")
+        #expect(left == ["first"], "what waits on the new toast still waits")
+        toast.perform(toast.action)
+        #expect(toast.message == nil && left == ["first", "second"])
+    }
+
     /// Whoever waits on a toast hears when it leaves: its time, a dismiss, or another toast in its place; at once when it is already gone.
     @Test func leavingIsTold() {
         let toast = ToastService()

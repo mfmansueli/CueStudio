@@ -50,6 +50,41 @@ struct TakeShelvesTests {
         #expect(shelves.blocks(for: .moment(.ready)).first?.videos.count == 8)
     }
 
+    /// Each section goes by what was worked on last: a recording, a star, Done, or an edit left open. Show all goes the same way, and nothing
+    /// worked on lately waits over a month.
+    @Test func theOneWorkedOnLastIsFirstInItsSection() {
+        func touched(_ title: String, daysAgo: Double, _ change: (inout Take) -> Void = { _ in }) -> TakeVideo {
+            var take = TestData.take(scriptID: UUID(), number: 1, recordedAt: now.addingTimeInterval(-daysAgo * 86_400), isBest: true)
+            take.scriptTitle = title
+            change(&take)
+            return TakeLibraryFilter.videos(from: [take]).first!
+        }
+        let recent = (1...7).map { touched("Recorded \($0)", daysAgo: Double($0)) }
+        // A star from before `Take.workedOnAt` was kept still counts.
+        let starred = touched("Starred", daysAgo: 20) { $0.bestMarkedAt = now.addingTimeInterval(-60) }
+        let done = touched("Done", daysAgo: 40) { $0.workedOnAt = now.addingTimeInterval(-120) }
+        let shelves = shelves(recent + [starred, done])
+        #expect(shelves.toFinishBlocks.first?.videos.map(\.title) == ["Starred", "Done"] + (1...4).map { "Recorded \($0)" })
+        #expect(shelves.blocks(for: .moment(.ready)).first?.videos.map(\.title) == ["Starred", "Done"] + (1...7).map { "Recorded \($0)" })
+        #expect(shelves.waiting.isEmpty, "Done lately: not waiting over a month")
+        #expect(shelves.place(of: starred.id)?.focus == nil && shelves.place(of: recent[6].id)?.focus == .moment(.ready))
+        // An edit left open, saved after everything else.
+        let open = recent[6].takes[0].id
+        let saved = TakeShelves(videos: recent + [starred], now: now, calendar: calendar) { video in
+            video.lastActivity { $0 == open ? now : nil }
+        }
+        #expect(saved.videos(at: .ready).prefix(2).map(\.title) == ["Recorded 7", "Starred"])
+    }
+
+    /// Shared goes by the day of each video's newest recording, whatever was worked on since.
+    @Test func sharedStaysByDate() {
+        var take = video("Older", daysAgo: 1, exported: true).takes[0]
+        take.bestMarkedAt = now
+        take.workedOnAt = now
+        let shelves = shelves([video("Newer", exported: true), TakeLibraryFilter.videos(from: [take]).first!])
+        #expect(shelves.sharedBlocks.flatMap(\.videos).map(\.title) == ["Newer", "Older"])
+    }
+
     @Test func aVideoUntouchedForAMonthWaitsAtTheEndClosed() throws {
         let shelves = shelves([video("Fresh"), video("Old", daysAgo: 45), video("Old shared", daysAgo: 45, exported: true)])
         let blocks = shelves.toFinishBlocks

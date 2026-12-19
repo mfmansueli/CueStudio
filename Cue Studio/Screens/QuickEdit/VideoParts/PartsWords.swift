@@ -56,6 +56,22 @@ enum PartsWords {
         String(localized: "New part added at the end", comment: "Quick edit: a part recorded later went in after the last clip; with Undo")
     }
 
+    /// A part recorded again after the video was put together: the new take never goes in by itself, and this says where it is.
+    static var recordedAgain: String {
+        String(
+            localized: "What you recorded again isn’t in the video yet · + › \(TimelineAddSource.takes.label)",
+            comment: "Quick edit, as it opens: the creator recorded a part of the script again after putting the video together. The new take is not in the video; it is under the timeline's + button, then Your takes (the argument, as that menu says it)."
+        )
+    }
+
+    /// The same, with a new part that did go in (the toast has Undo for it).
+    static var newPartAndRecordedAgain: String {
+        String(
+            localized: "New part added. What you recorded again is in + › \(TimelineAddSource.takes.label)",
+            comment: "Quick edit, as it opens, with Undo: a part never recorded before went into the video, and another part was recorded again: that new take did not go in and is under the timeline's + button, then Your takes (the argument, as that menu says it)."
+        )
+    }
+
     // MARK: - Before you edit
 
     static var beforeYouEdit: String {

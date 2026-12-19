@@ -33,6 +33,9 @@ nonisolated struct Take: Codable, Identifiable, Hashable, Sendable {
     var platform: Platform?
     /// Changed in Quick edit (the original file is never touched).
     var isEdited: Bool = false
+    /// When the creator last worked on it here, beyond recording it: its star given or taken off, an edit kept with Done (nil: before this
+    /// was kept, or never). Only where its video sits in Takes goes by it (`TakeVideo.lastActivity`).
+    var workedOnAt: Date?
     /// Saved or shared at least once; "Not shared" in the library means false.
     var isExported: Bool = false
     /// Quick edit's recipe, applied on top of the recording when it plays or exports.
@@ -104,6 +107,7 @@ nonisolated struct Take: Codable, Identifiable, Hashable, Sendable {
         aspect = try container.decode(AspectRatio.self, forKey: .aspect)
         platform = try container.decodeIfPresent(Platform.self, forKey: .platform)
         isEdited = try container.decodeIfPresent(Bool.self, forKey: .isEdited) ?? false
+        workedOnAt = try container.decodeIfPresent(Date.self, forKey: .workedOnAt)
         isExported = try container.decodeIfPresent(Bool.self, forKey: .isExported) ?? false
         // An edit that can't be read never hides the take: it opens as recorded, and the store keeps the file as it was.
         edit = container.decodeLenient(TakeEdit.self, forKey: .edit, report: decoder.decodingReport)
