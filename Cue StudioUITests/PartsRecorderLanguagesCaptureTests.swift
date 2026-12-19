@@ -132,18 +132,27 @@ final class PartsRecorderLanguagesCaptureTests: XCTestCase {
 
     /// A take long enough to pass a sentence, stopped inside the script: the camera stays and the card says the part is in. With
     /// `titleShot`, a picture of the take's title beside REC while it records.
+    /// The compact bar's ⏸: the text waits where it is and the take goes on.
+    private func pauseTheText(_ app: XCUIApplication) {
+        let plays = app.buttons.matching(identifier: "prompter.playButton")
+        guard plays.firstMatch.exists(within: 5) else { return }
+        let pause = plays.allElementsBoundByIndex.first { $0.isHittable } ?? plays.firstMatch
+        pause.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        sleep(1)
+    }
+
     private func recordPart(_ app: XCUIApplication, _ run: LanguageCapture, titleShot: String? = nil) -> Bool {
         let record = app.buttons["prompter.recordButton"]
         guard record.waitForHittable(timeout: 10) else { return false }
         record.tap()
         guard app.element("prompter.recordingBadge").exists(within: 15) else { return false }
+        // Real time: the text has to scroll past the script's long second sentence (`TakeContinuationUITests`). Then ⏸, so the part
+        // ends inside the script however slow the run: a picture at an accessibility size takes seconds, and a part that reads to the end
+        // warns that the video is short instead of stopping (German, 19/12/2026).
+        sleep(titleShot == nil ? 7 : 6)
+        pauseTheText(app)
         if let titleShot {
-            sleep(2)
             if app.element("prompter.recordingTitle").exists { run.shot(app, titleShot, settle: 0) } else { run.miss(titleShot) }
-            sleep(4)
-        } else {
-            // Real time: the text has to scroll past the script's long second sentence (`TakeContinuationUITests`).
-            sleep(7)
         }
         if !record.waitForHittable(timeout: 1) { app.buttons["prompter.showControlsArea"].tap() }
         guard record.waitForHittable(timeout: 5) else { return false }

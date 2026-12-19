@@ -92,7 +92,10 @@ struct LanguageCapture {
         // middle of the screen left the list where it was (every locale, 390 × 844).
         let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
         let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15))
-        for _ in 0..<15 where !(row.exists && row.isHittable) { from.press(forDuration: 0.1, thenDragTo: to) }
+        // Held at its end, so the list doesn't glide on past a row found hittable (German at the largest size, 19/12/2026).
+        for _ in 0..<15 where !(row.exists && row.isHittable) {
+            from.press(forDuration: 0.1, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.3)
+        }
         // Still not there: the search finds it by a word of its title.
         if !(row.exists && row.isHittable), let word = title.split(separator: " ").last {
             let magnifier = app.navigationBars.buttons["scripts.searchButton"]
