@@ -30,4 +30,17 @@ nonisolated enum PartsPlacement {
             return (position, part.take)
         }
     }
+
+    /// The takes of the parts already in an edit (one of each part's takes plays there, or was offered) that it hasn't offered yet: a newer
+    /// try at a part, Redo this part, a take of a part added from Your takes. They never go in by themselves (`newParts` leaves them out);
+    /// once offered, they no longer keep the video apart (`TakeStage.holder`). Each once, in the script's order.
+    static func newTries(of video: TakeParts, playing: Set<UUID>, seen: Set<UUID>) -> [UUID] {
+        var found: [UUID] = []
+        for part in video.parts {
+            let all = [part.take] + part.tries
+            guard all.contains(where: { playing.contains($0.id) || seen.contains($0.id) }) else { continue }
+            for take in all where !seen.contains(take.id) && !found.contains(take.id) { found.append(take.id) }
+        }
+        return found
+    }
 }

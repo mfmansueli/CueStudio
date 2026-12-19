@@ -6,7 +6,8 @@
 import Foundation
 
 /// A video whose parts were put together, opened again after a new part was recorded: the new part goes in at its place in the script
-/// (`PartsPlacement`), as one undo step. A new take of a part already in the edit doesn't go in by itself: it waits in Replace. A part
+/// (`PartsPlacement`), as one undo step. A new take of a part already in the edit doesn't go in by itself: it waits in Your takes, offered
+/// (`TakeEdit.partsSeen`), so it no longer keeps the video apart and Done holds the parts together again. A part
 /// that goes between two pieces of a take (a stretch it went over, words written into it) cuts that take's clips there first, as the
 /// first opening cuts it (`PartPieceTimes`), in the same step.
 extension QuickEditViewModel {
@@ -18,6 +19,8 @@ extension QuickEditViewModel {
         guard video.isInParts else { return [] }
         let playing = Set([take.id] + edit.sources.compactMap(\.takeID))
         let new = PartsPlacement.newParts(of: video, playing: playing, seen: Set(seen + [take.id]))
+        // Before, the video stayed apart for good: Share asked to put the parts together, and the editor changed nothing (19/12/2026).
+        document.see(PartsPlacement.newTries(of: video, playing: playing, seen: Set(seen + [take.id])))
         guard !new.isEmpty else { return [] }
         let pieces = await piecesAround(new.map(\.position), in: video)
         let brought = await clips.bring(new.map(\.take))
