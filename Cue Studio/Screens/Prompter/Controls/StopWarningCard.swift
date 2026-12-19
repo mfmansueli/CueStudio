@@ -23,6 +23,10 @@ struct StopWarningCard: View {
                     header
                     ScrollView { header }
                         .scrollBounceBehavior(.basedOnSize)
+                        .scrollIndicatorsFlash(onAppear: true)
+                        // The title and the message's first line, at the first accessibility size (the card's largest): on a 390 × 844
+                        // iPhone at the largest size the controls left the words 7 pt, and Record still had this much room below.
+                        .frame(minHeight: 64)
                 }
                 VStack(spacing: 8) {
                     keepButton
