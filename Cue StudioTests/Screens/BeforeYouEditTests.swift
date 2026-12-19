@@ -58,6 +58,42 @@ struct BeforeYouEditTests {
         #expect(rows.map(\.startsIncluded) == [true, true, false, true])
     }
 
+    // MARK: - A take in pieces (QA 19/12/2026, video 7)
+
+    /// A whole take whose middle was recorded again: each piece says where it starts and how long it plays, and the video is as long
+    /// as Takes says (it said "3 parts · 2:10" for a 0:56 take in two pieces around a 0:17 middle).
+    @Test func aRedoneMiddleShowsEachPieceAndItsShare() throws {
+        let whole = take(1, until: nil), middle = take(2, from: "Segunda parte", until: "Terceira parte")
+        let parts = try parts([whole, middle])
+        let sheet = try viewModel([whole, middle])
+        #expect(sheet.rows.map(\.opening) == ["Primeira parte: a ideia.", "Segunda parte: o cenário.", "Terceira parte: a gravação."])
+        #expect(sheet.rows.map { $0.seconds == nil } == [false, true, false])
+        #expect(abs(sheet.length - parts.seconds.reduce(0, +)) < 0.001 && sheet.length < whole.duration + middle.duration)
+        let last = try #require(sheet.rows.last)
+        #expect(sheet.takeLine(whole, in: last) == PartsWords.take(whole, length: parts.seconds[2]))
+    }
+
+    /// A take that jumped over a stretch (a drag forward), the stretch recorded later: the same, and its length is the take's plus the
+    /// stretch's, the jump never counted.
+    @Test func aSkippedStretchShowsEachPieceAndItsShare() throws {
+        var jumped = take(1, until: nil)
+        jumped.reading?.skipped = [
+            TakeReading.Skip(from: ContinuationData.place("Segunda parte", in: script), to: ContinuationData.place("Terceira parte", in: script))
+        ]
+        let stretch = take(2, from: "Segunda parte", until: "Terceira parte")
+        let sheet = try viewModel([jumped, stretch])
+        #expect(sheet.rows.map(\.opening) == ["Primeira parte: a ideia.", "Segunda parte: o cenário.", "Terceira parte: a gravação."])
+        #expect(abs(sheet.length - (jumped.duration + stretch.duration)) < 0.001)
+    }
+
+    /// Parts one after another play their takes whole, as before.
+    @Test func partsOneAfterAnotherShowTheirTakesWhole() throws {
+        let sheet = try viewModel()
+        #expect(sheet.rows.allSatisfy { $0.seconds == nil })
+        #expect(sheet.length == [takes[0], takes[2], takes[3]].reduce(0) { $0 + $1.duration })
+        #expect(sheet.takeLine(takes[0], in: sheet.rows[0]) == PartsWords.take(takes[0]))
+    }
+
     /// A part rewritten since its take shows what the script says there now, and says the script changed.
     @Test func aRewrittenPartShowsTheWordsNowAndSaysSo() throws {
         var rewritten = script

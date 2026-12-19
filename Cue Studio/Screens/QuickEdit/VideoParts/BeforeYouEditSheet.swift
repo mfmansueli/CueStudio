@@ -87,7 +87,7 @@ struct BeforeYouEditSheet: View {
                         .foregroundStyle(included ? Palette.acc : Palette.ink2)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: PartsWords.quoted(row.opening)).cueFont(.body).foregroundStyle(Palette.ink).lineLimit(1)
-                        Text(verbatim: included ? viewModel.chosenTake(row).map(PartsWords.take) ?? "" : PartsWords.notInYourVideo)
+                        Text(verbatim: included ? viewModel.chosenTake(row).map { viewModel.takeLine($0, in: row) } ?? "" : PartsWords.notInYourVideo)
                             .cueFont(.footnote)
                             .foregroundStyle(Palette.ink2)
                         if row.isRewritten {
@@ -150,7 +150,8 @@ struct BeforeYouEditSheet: View {
                 Image(systemName: isChosen ? "largecircle.fill.circle" : "circle")
                     .foregroundStyle(isChosen ? Palette.acc : Palette.ink2)
                     .accessibilityHidden(true)
-                Text(verbatim: ([PartsWords.take(take)] + viewModel.notes(for: take, in: row)).joined(separator: " · "))
+                let line = [viewModel.takeLine(take, in: row)] + viewModel.notes(for: take, in: row)
+                Text(verbatim: line.joined(separator: " · "))
                     .cueFont(.subheadline)
                     .foregroundStyle(Palette.ink)
                 Spacer(minLength: 0)

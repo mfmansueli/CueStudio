@@ -30,10 +30,14 @@ nonisolated enum PartsSheetPlan {
             guard position < parts.parts.count else { continue }
             let part = parts.parts[position]
             let isPiece = inPieces.contains(part.take.id)
+            // A piece after the first says where it starts, not where its take did, and plays only its share of the take.
+            let pieceOpening = part.piece > 0 ? opening(of: part, script: script ?? part.take.scriptReference) : nil
             rows.append(PartsSheetRow(
-                id: "part-\(part.take.id.uuidString)" + (part.piece > 0 ? "-\(part.piece)" : ""), opening: opening(of: part.take, script: script),
+                id: "part-\(part.take.id.uuidString)" + (part.piece > 0 ? "-\(part.piece)" : ""),
+                opening: pieceOpening ?? opening(of: part.take, script: script),
                 takes: [part.take] + part.tries, reason: part.tries.isEmpty ? nil : part.reason, kind: .recorded, startsIncluded: true,
-                isRewritten: part.isRewritten, words: isPiece ? part.spoken : nil
+                isRewritten: part.isRewritten, words: isPiece ? part.spoken : nil,
+                seconds: isPiece && parts.seconds.indices.contains(position) ? parts.seconds[position] : nil
             ))
         }
         return rows
@@ -60,6 +64,13 @@ nonisolated enum PartsSheetPlan {
         guard let script = script ?? take.scriptReference else { return "" }
         let place = TakeParts.start(of: take, in: script) ?? .top
         return ScriptSentences(text: script.text, language: script.language).opening(at: place)
+    }
+
+    /// What is written where a piece of a take starts (`TakeParts.Part.words`, words of the script now); nil without its words.
+    private static func opening(of piece: TakeParts.Part, script: Script?) -> String? {
+        guard let words = piece.words, let script else { return nil }
+        let sentences = ScriptSentences(text: script.text, language: script.language)
+        return sentences.opening(at: sentences.words.place(ofWord: words.lowerBound))
     }
 
     private static func allTakes(of parts: TakeParts) -> [Take] {

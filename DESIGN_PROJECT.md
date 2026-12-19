@@ -857,7 +857,8 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   (`PartPieceTimes.repeatEnd`); uma parte que não pode ser ouvida assim fica inteira (um palpite tiraria palavras ditas uma vez só), e um clipe que o
   criador já encurtou antes desse ponto fica como está.
 - **Uma take em pedaços** (`TakeParts.Part.spoken`, `PartPieceTimes`): a take que passou por um trecho sem dizê-lo toca em pedaços, com o trecho gravado
-  depois entre eles. Before you edit dá uma linha a cada pedaço, e o editor corta a take nas palavras que ela disse: ouve a take (a mesma transcrição do
+  depois entre eles. Before you edit dá uma linha a cada pedaço, com a frase onde ele começa e a duração da parte dele (a mesma de Takes, que o total do
+  topo soma), e o editor corta a take nas palavras que ela disse: ouve a take (a mesma transcrição do
   Clean up e das legendas), alinha as palavras com o texto que ela leu, e cada pedaço vai da primeira palavra à última, com até 0,3 s de pausa de cada
   lado (metade da pausa, quando ela é mais curta). Assim, o trecho gravado depois toca uma vez só. Uma take que não pode ser ouvida é dividida pelo número
   de palavras que ela leu: as de cada pedaço e as do meio que outra take refez (que ela também disse), nunca as de um trecho que ela pulou; a
