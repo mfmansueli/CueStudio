@@ -25,7 +25,8 @@ final class TakeReviewViewModel {
         case prepare(alsoSavesToPhotos: Bool)
     }
 
-    let takeID: UUID
+    /// The take on screen: the one the review opened on, unless Before you edit threw it away meanwhile (`goOn(with:)`).
+    private(set) var takeID: UUID
     private(set) var runningAction: ExportAction?
     /// The running export's file is on its way (Photos, the share sheet, another app): from here it can't be called back, and it ends as it
     /// would have.
@@ -208,6 +209,15 @@ final class TakeReviewViewModel {
     func dismissStoppedExport() {
         exportStopped = false
         preferences.stoppedExports.remove(takeID)
+    }
+
+    /// The take on screen was thrown away from Before you edit, over the review: the review goes on with another of its video where it is, with
+    /// nothing left of what it knew of the first (nothing was running: the sheet was up).
+    func goOn(with next: Take) {
+        takeID = next.id
+        (phase, prepared, exportFailure, exportDeclined) = (.idle, nil, nil, false)
+        (pickedOutput, recordingUprightSize) = (nil, nil)
+        exportStopped = preferences.stoppedExports.contains(next.id)
     }
 
     // MARK: - Reading

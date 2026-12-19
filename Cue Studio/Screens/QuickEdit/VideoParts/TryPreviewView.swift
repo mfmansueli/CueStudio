@@ -11,7 +11,8 @@ import SwiftUI
 /// the review's scrubber over that stretch alone, the part's words, where the take is among the part's ("2 of 3") with what its line in the list
 /// says, **Use this** (it plays for the part, as a tap on it in the list, and the list comes back) and **Next ›** (the part's next take in the
 /// list's order, the first again after the last, so two takes are compared back and forth; a swipe goes to them too, as in the review). ✕
-/// goes back to the list as it was.
+/// goes back to the list as it was. The review's trash throws a bad take away there and then, with its Undo, only where nothing else is lost
+/// with it (`BeforeYouEditViewModel.canDelete`).
 struct TryPreviewView: View {
     let sheet: BeforeYouEditViewModel
 
@@ -49,10 +50,11 @@ struct TryPreviewView: View {
             guard let now else { return playback.pause() }
             let isAnother = now.take.id != preview.take.id
             preview = now
-            // The focus stays on Next: VoiceOver says which take it went to.
-            if isAnother { AccessibilityNotification.Announcement(sheet.takeLine(now.take, in: now.row) + ", " + sheet.previewDetails(now)).post() }
+            if isAnother { announce(now) }
         }
         .background { keys }
+        // "Take deleted · Undo" shows in front of the cover.
+        .toastHost(inSheet: true)
         .onDisappear { playback.pause() }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("tryPreview.screen")
@@ -140,6 +142,22 @@ struct TryPreviewView: View {
                 .accessibilityIdentifier("tryPreview.title")
         }
         .sharedBackgroundVisibility(.hidden)
+        if sheet.canDelete(preview) {
+            ToolbarItem(placement: .topBarTrailing) {
+                // The review's trash: gone at once, with its Undo in the toast.
+                Button {
+                    playback.pause()
+                    sheet.deleteWatched()
+                } label: {
+                    Image(systemName: "trash").foregroundStyle(Palette.ink)
+                }
+                .buttonStyle(.glassProminent)
+                .tint(Palette.Camera.controlGlass)
+                .accessibilityLabel(Text("Delete take"))
+                .accessibilityInputLabels([Text("Delete"), Text("Delete take")])
+                .accessibilityIdentifier("tryPreview.delete")
+            }
+        }
     }
 
     /// The free space with Play in it, and the panel under it, over the review's scrim. At the accessibility sizes the panel scrolls when it
@@ -260,6 +278,13 @@ struct TryPreviewView: View {
         .padding(.top, -56)
         .ignoresSafeArea(edges: .bottom)
         .allowsHitTesting(false)
+    }
+
+    /// The focus stays where it was (Next, the trash): VoiceOver says which take is on screen now, after what it is saying ("Take deleted, Undo").
+    private func announce(_ shown: BeforeYouEditViewModel.Preview) {
+        var words = AttributedString(sheet.takeLine(shown.take, in: shown.row) + ", " + sheet.previewDetails(shown))
+        words.accessibilitySpeechAnnouncementPriority = .low
+        AccessibilityNotification.Announcement(words).post()
     }
 
     // MARK: - Playing

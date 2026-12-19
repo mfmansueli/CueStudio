@@ -12,9 +12,9 @@ extension TakeReviewViewModel {
         return PartsEditEntry.of(take, parts: parts, draftHoldsParts: { [drafts] in drafts.draft(for: $0)?.edit.partsSeen != nil })
     }
 
-    /// Before you edit for `parts`: a take picked there becomes its part's star.
+    /// Before you edit for `parts`: a take picked there becomes its part's star, and one thrown away there has the review's Undo.
     func beforeYouEdit(_ parts: TakeParts, preferences: EditorPreferencesStoring = EditorPreferencesStore()) -> BeforeYouEditViewModel {
         let script = parts.parts.first.flatMap { library.script(id: $0.take.scriptID) }
-        return BeforeYouEditViewModel(parts: parts, script: script, takes: takes, preferences: preferences)
+        return BeforeYouEditViewModel(parts: parts, script: script, takes: takes, drafts: drafts, toast: toast, preferences: preferences)
     }
 }

@@ -862,7 +862,13 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   escolhe como o toque na lista e volta para ela (na que já está no vídeo, só volta). Deslizar o vídeo para a esquerda vai à próxima e para a direita à de
   antes, pela mesma regra da revisão em todo idioma (`TakeSwipe`); no teclado, Espaço, ← e →. O VoiceOver diz em qual take chegou, e o Play/Pause é uma
   ação da barra de tempo e o toque mágico. Um toque no vídeo pausa. Nos tamanhos de acessibilidade os botões ficam um sobre o outro e as palavras rolam
-  sob a barra de tempo, que fica parada. Com Reduzir Movimento, o Play só aparece e some.
+  sob a barra de tempo, que fica parada. Com Reduzir Movimento, o Play só aparece e some. No canto de cima, a **lixeira da revisão** (mesmo vidro escuro
+  do ✕; dono, 19/12/2026) joga uma take ruim fora ali mesmo, sem pergunta, com "Take deleted · Undo" na frente (`TakeDeletion`), e a próxima take entra;
+  sobrando uma só, a prévia fecha e a lista mostra a parte com ela. Apagada a que estava no vídeo, toca a que a regra das partes dá (a estrela, a lida até
+  o fim, a mais nova); o Undo a traz de volta, escolhida se era, a menos que o criador tenha escolhido outra no meio. Ela só existe quando nada além
+  daquela take se perde (`canDelete`): nunca na única take da parte, numa que também está em outra parte (toca em pedaços, ou diz outra parte inteira),
+  nem numa com edição pronta ou aberta, já salva ou compartilhada (`OtherTakes.holdsWork`). Se a apagada era a da revisão que está embaixo da folha, a
+  revisão segue com a próxima ali mesmo (`TakeReviewViewModel.goOn(with:)`), sem fechar a folha, e volta a ela com o Undo.
 - **"Stopped mid-sentence"** (`PartsSheetPlan.stoppedMidSentence`): só numa take ouvida pelo Voice Following que parou dentro de uma frase, antes do fim da
   parte, pela regra com que a câmera volta ao começo da frase (até 2 palavras sem ouvir contam como ditas). Um texto que só rolou não diz nada, nem uma take que
   passou para a parte seguinte e parou lá.
@@ -933,7 +939,7 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
 - **Testes:** `TakePartsTests`, `TakeOrderTests`, `ScriptSentencesTests`, `ScriptPlaceFinderTests`, `PrompterTakeReadingTests`, `PrompterContinuationTests`,
   `TakeContinuationUITests`, `BeforeYouEditTests`, `QuickEditPartsOpeningTests`, `QuickEditNewPartsTests`, `PartsPlacementTests`, `PauseJoinTests`,
   `PauseJoinExportTests`, `TakeReviewPartsApartTests`, `TakeNumberWordsTests`, `MorphCutPlanTests`, `MorphCutExportTests`, `PauseCutSlideTests`,
-  `RoomTonePlanTests`, `RoomToneExportTests`, `PartPieceTimesTests`, `QuickEditPartPiecesTests`, `TakeSwipeTests`, `ReviewPlaybackTests`, `TryPreviewUITests`; no aparelho, `TakeContinuationDeviceTests`, `MorphCutExportDeviceTests`.
+  `RoomTonePlanTests`, `RoomToneExportTests`, `PartPieceTimesTests`, `QuickEditPartPiecesTests`, `TakeSwipeTests`, `ReviewPlaybackTests`, `PartsTakeDeletionTests`, `TryPreviewUITests`; no aparelho, `TakeContinuationDeviceTests`, `MorphCutExportDeviceTests`.
 
 ## 6. Argumentos de teste
 

@@ -31,6 +31,9 @@ nonisolated struct PartsSheetRow: Identifiable, Equatable, Sendable {
     var seconds: TimeInterval?
     /// Its takes heard stopping inside one of its sentences, before its end (`PartsSheetPlan.stoppedMidSentence`): "Stopped mid-sentence".
     var stoppedMidSentence: Set<UUID> = []
+    /// Its takes that say another of the parts whole too (`PartsSheetPlan.sayingAnotherPart`): throwing one away would lose more than a take of
+    /// this part.
+    var saysAnotherPart: Set<UUID> = []
 
     var isRecorded: Bool { kind == .recorded }
 

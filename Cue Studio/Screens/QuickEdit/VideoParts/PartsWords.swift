@@ -142,6 +142,11 @@ enum PartsWords {
         String(localized: "Watch \(take.label)")
     }
 
+    /// The toast after the preview's trash (the review's words).
+    static var takeDeleted: String {
+        String(localized: "Take deleted")
+    }
+
     /// The preview's main action: the take on screen plays for its part. No take number: the bar above names it.
     static var useThis: String {
         String(

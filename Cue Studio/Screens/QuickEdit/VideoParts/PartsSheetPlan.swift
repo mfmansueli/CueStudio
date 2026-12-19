@@ -35,13 +35,14 @@ nonisolated enum PartsSheetPlan {
             // A piece after the first says where it starts, not where its take did, and plays only its share of the take.
             let pieceOpening = part.piece > 0 ? opening(of: part, script: script ?? part.take.scriptReference) : nil
             let stopped = stoppedMidSentence(in: part, places: &places)
+            let others = parts.parts.indices.filter { $0 != position }.compactMap { parts.parts[$0].words }
             rows.append(PartsSheetRow(
                 id: "part-\(part.take.id.uuidString)" + (part.piece > 0 ? "-\(part.piece)" : ""),
                 opening: pieceOpening ?? opening(of: part.take, script: script),
                 takes: [part.take] + part.tries, reason: part.tries.isEmpty ? nil : part.reason, kind: .recorded, startsIncluded: true,
                 isRewritten: part.isRewritten, words: isPiece ? part.spoken : nil,
                 seconds: isPiece && parts.seconds.indices.contains(position) ? parts.seconds[position] : nil,
-                stoppedMidSentence: stopped
+                stoppedMidSentence: stopped, saysAnotherPart: sayingAnotherPart([part.take] + part.tries, others: others, places: &places)
             ))
         }
         return rows
@@ -79,6 +80,18 @@ nonisolated enum PartsSheetPlan {
         guard let words = part.words, var here = places else { return [] }
         defer { places = here }
         return stoppedMidSentence([part.take] + part.tries, before: words.upperBound, places: &here)
+    }
+
+    /// The takes of `takes` that say one of the `others` (the other parts' words) from its start to its end: a whole take listed as a try of
+    /// its longest part. A sentence a part says again from its start doesn't count.
+    private static func sayingAnotherPart(_ takes: [Take], others: [Range<Int>], places: inout ScriptTakePlaces?) -> Set<UUID> {
+        guard var here = places, !others.isEmpty else { return [] }
+        defer { places = here }
+        let margin = ScriptSentences.imprecision
+        return Set(takes.filter { take in
+            guard let placed = here.place(take) else { return false }
+            return others.contains { placed.start <= $0.lowerBound + margin && placed.end >= $0.upperBound - margin }
+        }.map(\.id))
     }
 
     /// Where `take` plays as `row` in its recording, what its preview shows: its piece's share of it by words when it is the take that plays

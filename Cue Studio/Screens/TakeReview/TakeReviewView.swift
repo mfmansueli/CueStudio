@@ -23,6 +23,8 @@ struct TakeReviewView: View {
     let onDeleted: (Take?) -> Void
     /// The deleted take put back by the toast's Undo: the review shows it again (it stayed on the take shown after the delete).
     let onRestored: @MainActor (Take) -> Void
+    /// The review goes on with this take where it is: the one it showed was thrown away from Before you edit, over it.
+    let onReplaced: (Take) -> Void
     /// "Delete 2 other takes" in the star's toast: a take the review has work open on stays, and once they are gone, the review leaves one of
     /// them for the best take.
     let isTakeInUse: @MainActor (UUID) -> Bool
@@ -98,7 +100,7 @@ struct TakeReviewView: View {
         onSelect: @escaping (Take) -> Void, onDeleted: @escaping (Take?) -> Void, onRestored: @escaping @MainActor (Take) -> Void = { _ in },
         isTakeInUse: @escaping @MainActor (UUID) -> Bool = { _ in false },
         onDeletedOthers: @escaping @MainActor (Take, Set<UUID>) -> Void = { _, _ in },
-        onRecordPart: @escaping (ScriptPlace) -> Void,
+        onReplaced: @escaping (Take) -> Void = { _ in }, onRecordPart: @escaping (ScriptPlace) -> Void,
         onOpenScript: @escaping (UUID) -> Void = { _ in },
         launchAction: ReviewLaunchAction? = nil, onLaunchActionDone: @escaping () -> Void = {}, arrivedFromNeighbor: Bool = false,
         onBusyChange: @escaping (Bool) -> Void = { _ in }, onEditorRecorderGone: @escaping () -> Void = {}
@@ -127,6 +129,7 @@ struct TakeReviewView: View {
         self.onSelect = onSelect
         self.onDeleted = onDeleted
         self.onRestored = onRestored
+        self.onReplaced = onReplaced
         self.isTakeInUse = isTakeInUse
         self.onDeletedOthers = onDeletedOthers
         self.onOpenScript = onOpenScript
@@ -245,7 +248,7 @@ struct TakeReviewView: View {
         }
         .task(id: PlayerKey(takeID: viewModel.takeID, edit: viewModel.take?.edit)) { await runPlayer() }
         // The recording's frame, for the quiet lines and the editor's Done to say the file's real size (606×1080) when a crop makes it smaller.
-        .task { await viewModel.loadRecordingFrame() }
+        .task(id: viewModel.takeID) { await viewModel.loadRecordingFrame() }
         .cueSheet(isPresented: $showsExportOptions) {
             ShareExportOptions(review: viewModel, edit: viewModel.take?.edit)
                 // At the accessibility sizes the options can be taller than half the screen: the sheet also goes to full height.
@@ -601,9 +604,32 @@ struct TakeReviewView: View {
     /// Every way into the editor: the take alone as always, Before you edit the first time a video in parts is put together, else its holder.
     private func openEditor(on take: Take) {
         switch viewModel.editEntry(for: take) {
-        case .beforeYouEdit(let parts): partsSheet = viewModel.beforeYouEdit(parts)
+        case .beforeYouEdit(let parts): openBeforeYouEdit(parts)
         case .alone(let take), .together(let take): editingTake = take
         }
+    }
+
+    /// Before you edit over the review. The take the review shows can be thrown away there (its preview's trash): the review goes on with
+    /// another of the video under the sheet, which stays up, and back to it with Undo.
+    private func openBeforeYouEdit(_ parts: TakeParts) {
+        let sheet = viewModel.beforeYouEdit(parts)
+        var gone: UUID?
+        sheet.onDeleted = { deleted, next in
+            guard deleted.id == viewModel.takeID else { return }
+            gone = deleted.id
+            goOn(with: next)
+        }
+        sheet.onRestored = { take in
+            // Undo can come once another review, or none, is on screen.
+            if take.id == gone, presentation.reviewOnScreen == viewModel.takeID { goOn(with: take) }
+        }
+        partsSheet = sheet
+    }
+
+    private func goOn(with next: Take) {
+        viewModel.goOn(with: next)
+        presentation.reviewOnScreen = next.id
+        onReplaced(next)
     }
 
     /// The Takes tab's Share or Edit, once, as the review opens.

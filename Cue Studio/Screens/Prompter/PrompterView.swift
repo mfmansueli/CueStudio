@@ -15,6 +15,11 @@ struct PrompterView: View {
     @State private var launchActionTaken = false
     /// The review on screen was reached by a swipe from another take.
     @State private var arrivedFromNeighbor = false
+    /// The review on screen went on with another take without being opened again (`TakeReviewView.onReplaced`): the take, and the one the review
+    /// was opened on.
+    @State private var replacedReview: (take: UUID, opened: UUID)?
+    /// Raised when a review that went on in place gives way to another: a new one, even on the take it was opened on.
+    @State private var reviewRound = 0
     /// Reports a frozen teleprompter, with "Help improve Cue" on (`PrompterHangWatchdog`).
     @State private var hangWatchdog = PrompterHangWatchdog()
     private let services: AppServices
@@ -65,31 +70,27 @@ struct PrompterView: View {
                     onRetake: { Task { await viewModel.retake() } },
                     onRecordAgain: { Task { await viewModel.recordNextTake() } },
                     onBack: leaveReview,
-                    onSelect: { next in
-                        arrivedFromNeighbor = true
-                        viewModel.reviewingTake = next
-                    },
+                    onSelect: { review($0, fromNeighbor: true) },
                     onDeleted: { next in
-                        arrivedFromNeighbor = false
-                        if let next {
-                            viewModel.reviewingTake = next
-                        } else {
-                            leaveReview()
-                        }
+                        if let next { review(next) } else { leaveReview() }
                     },
                     // Undo while still in the review: back to the take it put back. Out of the review (its last take was deleted, or
                     // the recorder records again), the take is back in Takes and nothing opens over the camera.
                     onRestored: { restored in
                         guard viewModel.reviewingTake != nil else { return }
-                        arrivedFromNeighbor = false
-                        viewModel.reviewingTake = restored
+                        review(restored)
                     },
                     isTakeInUse: { viewModel.reviewHoldsWork && viewModel.reviewingTake?.id == $0 },
                     // Still on one of the takes just deleted: the review goes to the best one. Closed meanwhile, nothing opens.
                     onDeletedOthers: { best, gone in
                         guard let showing = viewModel.reviewingTake, gone.contains(showing.id) else { return }
-                        arrivedFromNeighbor = false
-                        viewModel.reviewingTake = best
+                        review(best)
+                    },
+                    // The same review stays up (Before you edit is open over it).
+                    onReplaced: { next in
+                        guard let showing = viewModel.reviewingTake else { return }
+                        replacedReview = (next.id, reviewIdentity(of: showing).take)
+                        viewModel.reviewingTake = next
                     },
                     onRecordPart: { place in Task { await viewModel.recordPart(at: place) } },
                     onOpenScript: { id in
@@ -106,7 +107,7 @@ struct PrompterView: View {
                     onBusyChange: { viewModel.reviewHoldsWork = $0 },
                     onEditorRecorderGone: { viewModel.takeDevicesBack() }
                 )
-                .id(take.id)
+                .id(reviewIdentity(of: take))
                 // After the first take "Stop when script ends" stopped, once: where to change it (`ScriptEndTip`).
                 .overlay(alignment: .bottom) {
                     ScriptEndTipHost { viewModel.sheet = .cameraAtScriptEnd }
@@ -302,6 +303,23 @@ struct PrompterView: View {
     /// Tallest a Selfie sheet may grow while the text window above it stays in sight.
     private var sheetMaxHeight: CGFloat? {
         viewModel.sheetCeiling.map { ScriptPanelClearance.sheetHeight(panelBottom: $0, safeAreaBottom: safeAreaBottom) }
+    }
+
+    /// Another take's review takes the place of the one on screen.
+    private func review(_ take: Take, fromNeighbor: Bool = false) {
+        arrivedFromNeighbor = fromNeighbor
+        if replacedReview != nil { (replacedReview, reviewRound) = (nil, reviewRound + 1) }
+        viewModel.reviewingTake = take
+    }
+
+    /// What tells one review from the next: the take it was opened on.
+    private struct ReviewIdentity: Hashable {
+        let take: UUID
+        let round: Int
+    }
+
+    private func reviewIdentity(of take: Take) -> ReviewIdentity {
+        ReviewIdentity(take: replacedReview?.take == take.id ? replacedReview?.opened ?? take.id : take.id, round: reviewRound)
     }
 
     /// Back from a take: to the Takes tab when the review was opened from there or the take has left Cue (saved or shared: the video is

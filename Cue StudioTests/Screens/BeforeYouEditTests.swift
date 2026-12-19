@@ -45,7 +45,9 @@ struct BeforeYouEditTests {
             library.load()
             return library
         }()
-        return BeforeYouEditViewModel(parts: try parts(takes), script: script, takes: library, preferences: preferences)
+        return BeforeYouEditViewModel(
+            parts: try parts(takes), script: script, takes: library, drafts: FakeDraftStore(), toast: ToastService(), preferences: preferences
+        )
     }
 
     private func numbers(_ opening: PartsOpening?) -> [Int] { opening?.takes.map(\.number) ?? [] }

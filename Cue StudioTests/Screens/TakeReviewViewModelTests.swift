@@ -567,6 +567,22 @@ struct TakeReviewViewModelTests {
         #expect(restored?.id == deleted.id)
     }
 
+    /// The take on screen thrown away from Before you edit, over the review: the review goes on with another of the video, and back with Undo.
+    @Test func theReviewGoesOnWithAnotherTakeInPlace() throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        let first = try #require(scenario.viewModel.take)
+        let other = TestData.take(scriptID: first.scriptID, number: 2)
+        scenario.takes.restore(TakeLibraryService.RemovedTake(take: other, position: 0))
+        let removed = try #require(scenario.takes.remove(first.id))
+        #expect(scenario.viewModel.take == nil)
+        scenario.viewModel.goOn(with: other)
+        #expect(scenario.viewModel.take?.id == other.id && scenario.viewModel.siblings.map(\.number) == [2])
+        scenario.takes.restore(removed)
+        scenario.viewModel.goOn(with: first)
+        #expect(scenario.viewModel.take?.id == first.id && scenario.viewModel.siblings.map(\.number) == [1, 2])
+    }
+
     @Test func aRefusedPhotosPermissionShowsTheCardAndNoToast() async {
         let scenario = makeScenario()
         defer { scenario.defaults.tearDown() }
