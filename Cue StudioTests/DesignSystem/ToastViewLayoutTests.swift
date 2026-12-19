@@ -10,7 +10,8 @@ import UIKit
 
 /// A toast with a button never cuts its words at the larger text sizes: on an SE, beside "Move music along" in German, Spanish,
 /// Italian, Dutch or Portuguese, the words had 21 to 90 pt at the largest size before the accessibility ones, so the button goes
-/// under them there. At the default size and smaller, and wherever the words fit beside the button, the pill is the row it was.
+/// under them there. At the default size and smaller, and wherever the words fit beside the button, the pill is the row it was. A
+/// message alone takes the lines it needs at the accessibility sizes.
 @MainActor
 @Suite("ToastView layout")
 struct ToastViewLayoutTests {
@@ -82,6 +83,24 @@ struct ToastViewLayoutTests {
         }
         for type in [DynamicTypeSize.large, .xLarge, .xxxLarge] {
             #expect(height(of: toast("Duplicated", "Undo", at: type), width: 343) <= 58, "\(type)")
+        }
+    }
+
+    /// A message alone (no button) at the accessibility sizes takes the lines it needs: two cut "Marquée comme la meilleure" to
+    /// "Marquée comme la me…" at the largest.
+    @Test func aMessageAloneIsNeverCutAtTheAccessibilitySizes() throws {
+        let type = DynamicTypeSize.accessibility5
+        let icon = UIFontMetrics(forTextStyle: .subheadline)
+            .scaledValue(for: 26, compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(type)))
+        for language in Bundle.main.localizations where language != "Base" {
+            let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
+            let message = String(localized: "Marked as best", bundle: try #require(Bundle(path: path)))
+            for width in Self.widths {
+                // The pill's padding (9, 16) and the space beside the icon (10); 4 pt to spare, so a rounding never asks for a line more.
+                let room = width - 9 - 16 - 10 - icon + 4
+                let needed = height(of: words(message, at: type), width: room)
+                #expect(height(of: toast(message, nil, at: type), width: width) >= needed, "\(language) at \(width) pt is cut")
+            }
         }
     }
 

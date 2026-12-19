@@ -6,8 +6,8 @@
 import SwiftUI
 
 /// A toast (`ToastService`), the same in the whole app and the editor: its kind's round icon (`ToastIcon`), the message on a line
-/// (two when a language needs them, so an instruction is never cut; at the accessibility text sizes, and at the larger sizes
-/// before them when it doesn't fit beside the buttons, as many as it needs with the buttons under it) and its button ("Undo") at
+/// (two when a language needs them, so an instruction is never cut; at the accessibility text sizes as many as it needs, with the
+/// buttons under it, and at the larger sizes before them too when it doesn't fit beside the buttons) and its button ("Undo") at
 /// the end, in the app's yellow, with a quieter second one before it when the toast has two ("Change"), on the toasts' pill
 /// (`toastSurface(in:)`). When work under way ends, the same pill turns into what came of it: a new icon arrives and the words cross-fade.
 struct ToastView: View {
@@ -27,7 +27,8 @@ struct ToastView: View {
         Group {
             if action == nil || dynamicTypeSize <= .large {
                 HStack(spacing: 10) {
-                    message(lineLimit: 2)
+                    // A message alone at the accessibility sizes takes the lines it needs: two cut "Marquée comme la meilleure".
+                    message(lineLimit: dynamicTypeSize.isAccessibilitySize ? nil : 2)
                     buttons
                 }
             } else if dynamicTypeSize.isAccessibilitySize {

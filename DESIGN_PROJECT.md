@@ -28,8 +28,8 @@ reproduz a pílula violeta) e as dicas (`TipCard`: a da primeira viagem e a do M
 
 **Avisos (toasts)** (`ToastView`, `ToastIcon`, `ToastService`; os mesmos no app e no editor; o iOS não tem toast nativo): uma pílula **opaca** no topo
 (`Palette.Toast`, `toastSurface(in:)`: `#2B2F48`, contorno claro de 24%, 40% com Aumentar Contraste, e sombra), para ler sobre a noite do app, o céu e um
-vídeo claro; texto 15 pt semibold em até duas linhas (Dynamic Type; nos tamanhos de acessibilidade, um toast com botão dá a largura toda ao
-texto, sem limite de linhas, e põe os botões embaixo, porque na linha o alemão virava "Look auf…" e "Änder/n" no SE; nos maiores
+vídeo claro; texto 15 pt semibold em até duas linhas (Dynamic Type; nos tamanhos de acessibilidade, o texto não tem limite de linhas, para
+"Marquée comme la meilleure" não terminar em reticências, e um toast com botão dá a largura toda ao texto e põe os botões embaixo, porque na linha o alemão virava "Look auf…" e "Änder/n" no SE; nos maiores
 que o padrão antes deles, só quando o texto não cabe inteiro em duas linhas ao lado do botão; no padrão e nos menores é sempre a linha); o botão (**Undo**, **Settings**,
 **Write it**) é amarelo com texto preto. À esquerda,
 o ícone do tipo (`ToastKind`), escolhido em cada chamada:
