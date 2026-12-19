@@ -299,6 +299,23 @@ struct QuickEditCleanUpPanelTests {
         #expect(viewModel.edit.suggestions.first { $0.id == opening.id }?.status == .pending)
     }
 
+    /// A photo over the start and another over the end keep both, as a text does.
+    @Test func cutLongPausesKeepsTheEdgesAPhotoIsOn() async {
+        let scenario = await makeScenario { edit in
+            edit.texts = []
+            edit.captionTranscript = nil
+            edit.suggestions.append(CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 0.12, end: 1.08), confidence: 0.9))
+            edit.media = [TimeSpan(start: 0, end: 2), TimeSpan(start: 19, end: 21.6)].map { span in
+                MediaOverlay(kind: .photo, fileName: "photo.jpg", aspect: 1, mediaDuration: nil, span: span)
+            }
+        }
+        let viewModel = scenario.viewModel
+        await viewModel.clips.cutLongPauses()
+        #expect(scenario.toast.message == "3 long pauses cut")
+        #expect(viewModel.edit.timeline.segments.first?.sourceStart == 0)
+        #expect(viewModel.edit.timeline.segments.last?.sourceEnd == 21.6)
+    }
+
     /// A take ending on silence as the detector hears it (its padding kept at the end too): Remove cuts it to the end, with no
     /// 0.12 s piece of it left to play after the last word.
     @Test func removeLeavesNoPieceOfTheEnd() async throws {
