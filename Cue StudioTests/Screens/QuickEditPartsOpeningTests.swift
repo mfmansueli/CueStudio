@@ -37,12 +37,12 @@ struct QuickEditPartsOpeningTests {
 
     /// Three parts of 40 s (the editor opened on the first), and a take of the second part left out.
     private func makeScenario(
-        opening: (_ parts: [Take], _ leftOut: Take) -> PartsOpening?, home: Int = 0, drafts: FakeDraftStore = FakeDraftStore(),
+        opening: (_ parts: [Take], _ leftOut: Take) -> PartsOpening?, home: Int = 0, count: Int = 3, drafts: FakeDraftStore = FakeDraftStore(),
         prepare: (_ editor: FakeTakeEditor, _ others: [URL], _ home: URL) -> Void = { _, _, _ in }
     ) async throws -> Scenario {
         let script = TestData.script(text: "One. Two. Three.")
-        let parts = (1...3).map { TestData.take(scriptID: script.id, number: $0) }
-        let leftOut = TestData.take(scriptID: script.id, number: 4)
+        let parts = (1...count).map { TestData.take(scriptID: script.id, number: $0) }
+        let leftOut = TestData.take(scriptID: script.id, number: count + 1)
         let takes = TakeLibraryService(repository: FakeTakeRepository(takes: parts + [leftOut]))
         takes.load()
         let library = ScriptLibraryService(repository: FakeScriptRepository(scripts: [script]))
@@ -194,6 +194,74 @@ struct QuickEditPartsOpeningTests {
         #expect(viewModel.pendingWork == nil)
         viewModel.askIfReadyToPost()
         #expect(viewModel.sheet == .done)
+    }
+
+    // MARK: - A video in parts as the 15 Pro heard it (19/12/2026)
+
+    /// Its first part (10.0 s, the take the edit is kept on), as Clean up heard it: silent until 1.85 s, a pause between two sentences,
+    /// and 1.3 s of silence at its end, each cut keeping the detector's padding.
+    private static let firstLength: TimeInterval = 10
+    private static let firstPauses = [TimeSpan(start: 0.12, end: 1.73), TimeSpan(start: 5.47, end: 6.23), TimeSpan(start: 8.82, end: 9.88)]
+    /// Its second part (10.47 s): silent until 0.85 s, a pause, and silence to its end.
+    private static let secondLength: TimeInterval = 10.466_666
+    private static let secondPauses = [TimeSpan(start: 0.12, end: 0.73), TimeSpan(start: 4.32, end: 5.13), TimeSpan(start: 9.62, end: 10.38)]
+
+    private func measuredScenario(cutsLongPauses: Bool) async throws -> Scenario {
+        try await makeScenario(
+            opening: { parts, _ in PartsOpening(takes: parts, seen: [], cutsLongPauses: cutsLongPauses) }, count: 2,
+            prepare: { editor, _, home in
+                editor.duration = Self.secondLength
+                editor.durations[home] = Self.firstLength
+                let padding = SilenceDetector.padding
+                editor.pauseDetections[home] = PauseDetection(hearing: .clear, pauses: Self.firstPauses.map { cut in
+                    PauseDetection.Pause(cut: cut, silence: TimeSpan(start: cut.start - padding, end: cut.end + padding), isClear: true)
+                })
+                editor.silences = Self.secondPauses
+            }
+        )
+    }
+
+    /// Each clip as (its part, from, to), to compare with what should play.
+    private func expectClips(_ scenario: Scenario, _ expected: [(Int, TimeInterval, TimeInterval)]) {
+        let segments = scenario.viewModel.edit.timeline.segments
+        #expect(segments.count == expected.count)
+        for ((part, start, end), (segment, take)) in zip(expected, zip(segments, scenario.order)) {
+            #expect(take == scenario.parts[part].id)
+            #expect(abs(segment.sourceStart - start) < 0.001 && abs(segment.sourceEnd - end) < 0.001, "\(segment.sourceStart)–\(segment.sourceEnd)")
+        }
+        #expect(segments.allSatisfy { $0.duration >= 0.3 }, "no piece shorter than 0.3 s left to play alone")
+    }
+
+    /// Cut long pauses left two 0.12 s pieces at the join (the first part's end, the second's start: three cuts in 8 frames) and the
+    /// video opening on 1.85 s of silence. Now the join goes straight from one sentence to the next, and the video starts a moment
+    /// before its first sound, as the start row trims it: one step, counted in the toast, and one Undo brings it all back.
+    @Test func theMeasuredPartsOpenWithoutPiecesOrASilentStart() async throws {
+        let scenario = try await measuredScenario(cutsLongPauses: true)
+        defer { scenario.cleanUp() }
+        let viewModel = scenario.viewModel
+        await Wait.until { scenario.toast.message?.hasSuffix("long pauses cut") == true }
+        #expect(scenario.toast.message == "6 long pauses cut")
+        expectClips(scenario, [(0, 1.85 - CleanUpStart.margin, 5.47), (0, 6.23, 8.82), (1, 0.73, 4.32), (1, 5.13, 9.62)])
+        let pauses = viewModel.edit.suggestions.filter { $0.kind == .pause }
+        #expect(pauses.count == 6 && pauses.allSatisfy { $0.status == .removed && $0.cutWhenOpened == true })
+        #expect(viewModel.document.history.past.count == 1)
+        viewModel.undo()
+        #expect(scenario.order == scenario.parts.map(\.id))
+        #expect(viewModel.edit.timeline.segments.first?.sourceStart == 0)
+        #expect(abs(viewModel.edit.editedDuration - (Self.firstLength + Self.secondLength)) < 0.001)
+    }
+
+    /// Clean up's Remove on the same parts leaves no piece of their edges either (the silence the video opens on stays the start
+    /// row's).
+    @Test func theMeasuredPartsRemoveWithoutPieces() async throws {
+        let scenario = try await measuredScenario(cutsLongPauses: false)
+        defer { scenario.cleanUp() }
+        let viewModel = scenario.viewModel
+        await viewModel.clips.analyzeIfNeeded()
+        viewModel.clips.applyCleanUp()
+        #expect(scenario.toast.message?.hasPrefix("Removed 5 pauses") == true)
+        expectClips(scenario, [(0, 0, 5.47), (0, 6.23, 8.82), (1, 0.73, 4.32), (1, 5.13, 9.62)])
+        #expect(viewModel.clips.cleanUpStart != nil)
     }
 
     @Test func aRoomTooNoisyIsSaidAndNothingIsCut() async throws {
