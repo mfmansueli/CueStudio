@@ -211,16 +211,21 @@ final class PartsPortugueseDeviceUITests: XCTestCase {
             XCTFail("\(step): Edit video didn't open Before you edit")
         }
         let opening = Date()
-        let card = app.descendants(matching: .any)["edit.opening"]
-        if card.exists(within: 5) {
-            say("\(step) · the editor's opening card: '\(card.label)'")
+        // Read from one snapshot: the card goes as the editor gets ready, and an element read after it went fails the test.
+        let card = Date().addingTimeInterval(5)
+        var cardLabel: String?
+        while cardLabel == nil, Date() < card {
+            cardLabel = label(app, "edit.opening")
+            if cardLabel == nil { Thread.sleep(forTimeInterval: 0.2) }
+        }
+        if let cardLabel {
+            say("\(step) · the editor's opening card: '\(cardLabel)'")
             shot(app, "\(step) · the editor opening")
         }
         EditorApp.waitUntilReady(app)
         say("\(step) · editor ready \(String(format: "%.1f", Date().timeIntervalSince(opening))) s · length \(EditorApp.length(app))")
         for _ in 0..<12 {
-            let toast = app.staticTexts.matching(identifier: "toast").firstMatch
-            if toast.exists { say("\(step) · the editor says '\(toast.label)'") }
+            if let toast = label(app, "toast") { say("\(step) · the editor says '\(toast)'") }
             Thread.sleep(forTimeInterval: 2)
         }
         describeScreen(app, "\(step) · the editor on the parts")
@@ -307,6 +312,14 @@ final class PartsPortugueseDeviceUITests: XCTestCase {
         }
         walk(root)
         say("\(step) · on screen: " + words.joined(separator: " "))
+    }
+
+    /// The label of the first element with `identifier`, from one snapshot of the screen; nil when none is there.
+    private func label(_ app: XCUIApplication, _ identifier: String) -> String? {
+        func find(_ node: XCUIElementSnapshot) -> String? {
+            node.identifier == identifier ? node.label : node.children.lazy.compactMap(find).first
+        }
+        return (try? app.snapshot()).flatMap(find)
     }
 
     nonisolated private func say(_ text: String) {
