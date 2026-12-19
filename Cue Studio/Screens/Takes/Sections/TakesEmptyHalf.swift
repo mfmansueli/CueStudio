@@ -20,9 +20,11 @@ struct TakesEmptyHalf: View {
     /// was under the keyboard (390 × 844, every language).
     private var fitsAboveTheKeyboard: Bool { emptiness == .search && dynamicTypeSize.isAccessibilitySize }
 
-    /// Above the keyboard the words and Clear search stop growing at the third accessibility size: at the largest, with the message on two
-    /// lines and Clear search on two (French, Italian, Dutch), the button went under the keyboard of a 390 × 844 iPhone.
-    private var largestType: DynamicTypeSize { fitsAboveTheKeyboard ? .accessibility3 : .accessibility5 }
+    /// Above the keyboard the words and Clear search stop growing at this size: at the largest, with the message on two lines and Clear
+    /// search on two (French, Italian, Dutch), the button went under the keyboard of a 390 × 844 iPhone.
+    static let largestTypeAboveTheKeyboard = DynamicTypeSize.accessibility2
+
+    private var largestType: DynamicTypeSize { fitsAboveTheKeyboard ? Self.largestTypeAboveTheKeyboard : .accessibility5 }
 
     var body: some View {
         Group {

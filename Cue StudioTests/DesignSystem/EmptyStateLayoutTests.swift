@@ -40,13 +40,28 @@ struct EmptyStateLayoutTests {
         #expect(height(of: words, offered: needed - 40) >= needed - 0.5, "\(type)")
     }
 
-    /// Every language at the largest size: "No matches", its line and Clear search, under the field and above the keyboard.
+    /// Every language at the size the empty search stops growing at: "No matches", its line and Clear search, under the field and above
+    /// the keyboard.
     @Test func theEmptySearchFitsAboveTheKeyboardInEveryLanguage() {
-        let search = TakesEmptyHalf(emptiness: .search, shelf: .toFinish, onRecord: {}, onShowAll: {})
+        let limit = TakesEmptyHalf.largestTypeAboveTheKeyboard
         for language in Bundle.main.localizations where language != "Base" {
-            // The half's own room around it: 8 pt above, 40 below.
-            let shown = height(of: sized(search, at: .accessibility5, language: language)) - 8 - 40
-            #expect(shown <= Self.roomAboveTheKeyboard, "\(language): \(shown) pt")
+            func shown(at type: DynamicTypeSize) -> CGFloat {
+                let state = EmptyState(icon: nil, title: "No matches", message: "Try another word.", actionTitle: "Clear search")
+                return height(of: sized(state, at: type, language: language))
+            }
+            let atLimit = shown(at: limit)
+            #expect(
+                atLimit <= Self.roomAboveTheKeyboard,
+                "\(language): \(atLimit) pt; accessibility1 \(shown(at: .accessibility1)), accessibility2 \(shown(at: .accessibility2))"
+            )
         }
+    }
+
+    /// The empty search at the largest size is the one at that limit: the words don't grow past it.
+    @Test func theEmptySearchStopsGrowingAtItsLimit() {
+        let search = TakesEmptyHalf(emptiness: .search, shelf: .toFinish, onRecord: {}, onShowAll: {})
+        let largest = height(of: sized(search, at: .accessibility5, language: "fr"))
+        let atLimit = height(of: sized(search, at: TakesEmptyHalf.largestTypeAboveTheKeyboard, language: "fr"))
+        #expect(abs(largest - atLimit) < 0.5, "\(largest) pt at the largest size, \(atLimit) pt at the limit")
     }
 }
