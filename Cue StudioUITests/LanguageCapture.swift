@@ -88,7 +88,21 @@ struct LanguageCapture {
     func openScript(_ app: XCUIApplication, titled title: String) -> Bool {
         let row = app.staticTexts[title]
         _ = app.buttons["scripts.selectButton"].exists(within: 15)
-        for _ in 0..<15 where !(row.exists && row.isHittable) { app.swipeUp() }
+        // A slow drag in the list's upper part: at the largest text size the composer covers the lower half, and swipes from the
+        // middle of the screen left the list where it was (every locale, 390 × 844).
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
+        let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15))
+        for _ in 0..<15 where !(row.exists && row.isHittable) { from.press(forDuration: 0.1, thenDragTo: to) }
+        // Still not there: the search finds it by a word of its title.
+        if !(row.exists && row.isHittable), let word = title.split(separator: " ").last {
+            let magnifier = app.navigationBars.buttons["scripts.searchButton"]
+            if magnifier.exists(within: 5) {
+                magnifier.tap()
+                let field = app.scriptsSearchField
+                if field.exists(within: 5) { field.typeText(String(word)) }
+                _ = row.waitForHittable(timeout: 5)
+            }
+        }
         guard row.exists, row.isHittable else {
             miss(app, "the row of " + title)
             return false
