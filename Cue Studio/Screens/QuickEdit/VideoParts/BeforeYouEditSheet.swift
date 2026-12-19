@@ -5,9 +5,10 @@
 
 import SwiftUI
 
-/// Before you edit (DESIGN_PROJECT §37): a system list of the video's parts in the script's order, each by its first words with the
-/// take that plays ("3 takes ›" opens the others in place), a part not recorded dashed with Record ›, Cut long pauses, and Edit video
-/// pinned at the bottom. Opened by Edit video the first time a video in parts is put together (`PartsSheetPlan.needsSheet`).
+/// Before you edit (DESIGN_PROJECT §5.4, "Editar um vídeo em partes"): a system list of the video's parts in the script's order, each by its
+/// first words with the take that plays ("3 takes ›" opens the others in place, each with ▶︎ to watch it full screen, `TryPreviewView`), a part
+/// not recorded dashed with Record ›, Cut long pauses, and Edit video pinned at the bottom. Opened by Edit video the first time a video in parts
+/// is put together (`PartsSheetPlan.needsSheet`).
 struct BeforeYouEditSheet: View {
     @State private var viewModel: BeforeYouEditViewModel
     /// Record › on a part not recorded: the recorder at its words.
@@ -61,6 +62,9 @@ struct BeforeYouEditSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }.accessibilityIdentifier("beforeYouEdit.cancel")
                 }
+            }
+            .cueFullScreenCover(item: $viewModel.preview) { shown in
+                TryPreviewView(sheet: viewModel, shown: shown)
             }
         }
         .tint(Palette.ink)
@@ -159,7 +163,24 @@ struct BeforeYouEditSheet: View {
         .accessibilityIdentifier("beforeYouEdit.record.\(index)")
     }
 
+    /// A take of a part: a tap picks it, ▶︎ watches it. At the accessibility sizes ▶︎ goes under the words, which keep the row's width (as
+    /// Record › does).
+    @ViewBuilder
     private func takeRow(_ take: Take, in row: PartsSheetRow) -> some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 0) {
+                chooseButton(take, in: row)
+                watchButton(take, in: row).padding(.leading, 36)
+            }
+        } else {
+            HStack(spacing: 8) {
+                chooseButton(take, in: row)
+                watchButton(take, in: row)
+            }
+        }
+    }
+
+    private func chooseButton(_ take: Take, in row: PartsSheetRow) -> some View {
         let isChosen = viewModel.chosenTake(row)?.id == take.id
         return Button { viewModel.choose(take, in: row) } label: {
             HStack(spacing: 12) {
@@ -178,6 +199,20 @@ struct BeforeYouEditSheet: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(isChosen ? .isSelected : [])
         .accessibilityIdentifier("beforeYouEdit.take.\(take.number)")
+    }
+
+    /// ▶︎: the take full screen, only what goes in the video for the part.
+    private func watchButton(_ take: Take, in row: PartsSheetRow) -> some View {
+        Button { viewModel.watch(take, in: row) } label: {
+            Image(systemName: "play.circle")
+                .font(.title3)
+                .foregroundStyle(Palette.ink)
+                .frame(minWidth: Metrics.hitTarget, minHeight: Metrics.hitTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: PartsWords.watch(take)))
+        .accessibilityIdentifier("beforeYouEdit.preview.\(take.number)")
     }
 
     private var editButton: some View {

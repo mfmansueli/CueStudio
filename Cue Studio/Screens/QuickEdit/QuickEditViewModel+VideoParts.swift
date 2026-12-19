@@ -84,19 +84,7 @@ extension QuickEditViewModel {
         let heard = await heardWords(of: take)
         return pieces.map { words in
             PartPieceTimes.span(of: words, script: heard.tokens, heard: heard.words, language: take.scriptReference?.language, duration: duration)
-                ?? PartPieceTimes.shared(words, among: pieces, skipped: Self.skippedWords(of: take), duration: duration)
-        }
-    }
-
-    /// The stretches `take` jumped over (`TakeReading.skipped`, a drag forward), in words of the text it read, as `ScriptTakePlaces` places
-    /// them (from the sentence after it stopped to the one it read on from), with the raw places too: they take no share of its length.
-    static func skippedWords(of take: Take) -> [Range<Int>] {
-        guard let read = take.scriptReference, let reading = take.reading, let skips = reading.skipped else { return [] }
-        let sentences = ScriptSentences(text: read.text, language: read.language)
-        return skips.map { skip in
-            let from = sentences.words.word(at: skip.from), to = sentences.words.word(at: skip.to)
-            let lower = min(from, sentences.next(afterStoppingAt: from, heard: reading.followedVoice))
-            return lower..<max(lower + 1, to, sentences.start(near: to))
+                ?? PartPieceTimes.shared(words, among: pieces, skipped: PartPieceTimes.skipped(by: take), duration: duration)
         }
     }
 

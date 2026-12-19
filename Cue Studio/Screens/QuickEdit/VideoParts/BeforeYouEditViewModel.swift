@@ -19,6 +19,8 @@ final class BeforeYouEditViewModel: Identifiable {
     private(set) var chosen: [String: UUID]
     /// The row whose takes are open.
     var expanded: String?
+    /// A take of a part watched full screen (its ▶︎); nil when none is.
+    var preview: Preview?
     /// Cut long pauses; remembered as the creator leaves it.
     var cutsLongPauses: Bool {
         didSet { preferences.cutsLongPauses = cutsLongPauses }
@@ -93,6 +95,7 @@ final class BeforeYouEditViewModel: Identifiable {
         if row.takes.count > 1, take.id == row.newest?.id, !(take.id == row.takes.first?.id && row.reason == .newest) {
             notes.append(PartsWords.reason(.newest))
         }
+        if row.stoppedMidSentence.contains(take.id) { notes.append(PartsWords.stoppedMidSentence) }
         return notes
     }
 
@@ -122,6 +125,54 @@ final class BeforeYouEditViewModel: Identifiable {
         }
         // Only the other takes of this part lose their star (`TakeLibraryService.setBest`).
         takes.setBest(take.id, isBest: true, script: script)
+    }
+
+    // MARK: - Watching a take
+
+    /// A part's take watched full screen: the row and which of its takes (`row.takes`, in the list's order).
+    struct Preview: Identifiable, Equatable {
+        let row: PartsSheetRow
+        var index: Int
+
+        /// The part: going on to its next take keeps the same screen up.
+        var id: String { row.id }
+        var take: Take { row.takes[index] }
+        /// The last take of the part has no next one: the list's order ends there, as the review's Next take and Pick best do.
+        var hasNext: Bool { index + 1 < row.takes.count }
+    }
+
+    /// ▶︎ on a take of a part: it plays full screen.
+    func watch(_ take: Take, in row: PartsSheetRow) {
+        guard let index = row.takes.firstIndex(where: { $0.id == take.id }) else { return }
+        preview = Preview(row: row, index: index)
+    }
+
+    /// The part's next take, in the list's order.
+    func watchNext() {
+        guard var shown = preview, shown.hasNext else { return }
+        shown.index += 1
+        preview = shown
+    }
+
+    /// Use Take 3 in the preview: the take plays for its part, as a tap on it in the list does, and the list comes back.
+    func useWatched() {
+        guard let shown = preview else { return }
+        choose(shown.take, in: shown.row)
+        preview = nil
+    }
+
+    /// Where `take` plays as `row` in its recording: what goes in the video, and what its preview shows (`PartsSheetPlan.stretch`).
+    func stretch(of take: Take, in row: PartsSheetRow) -> TimeSpan {
+        PartsSheetPlan.stretch(of: take, in: row, among: rows)
+    }
+
+    func videoURL(for take: Take) -> URL {
+        takes.videoURL(for: take)
+    }
+
+    /// "2 of 3 · In your video · Newest": where the preview's take is among the part's, and what its line in the list says.
+    func previewDetails(_ shown: Preview) -> String {
+        ([PartsWords.place(shown.index + 1, of: shown.row.takes.count)] + notes(for: shown.take, in: shown.row)).joined(separator: " · ")
     }
 
     /// What the editor opens with; nil with nothing ticked.

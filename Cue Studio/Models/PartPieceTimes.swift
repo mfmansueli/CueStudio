@@ -59,6 +59,19 @@ nonisolated enum PartPieceTimes {
         return WordAlignment.reliable(WordAlignment.matches(keys, script), keys: keys).map { (owners[$0.first], $0.second) }
     }
 
+    /// The stretches `take` jumped over (`TakeReading.skipped`, a drag forward), in words of the text it read, as `ScriptTakePlaces` places
+    /// them (from the sentence after it stopped to the one it read on from), with the raw places too: they take no share of its length
+    /// (`shared`). The editor cuts a take in pieces by them, and Before you edit's preview shows a piece by them.
+    static func skipped(by take: Take) -> [Range<Int>] {
+        guard let read = take.scriptReference, let reading = take.reading, let skips = reading.skipped else { return [] }
+        let sentences = ScriptSentences(text: read.text, language: read.language)
+        return skips.map { skip in
+            let from = sentences.words.word(at: skip.from), to = sentences.words.word(at: skip.to)
+            let lower = min(from, sentences.next(afterStoppingAt: from, heard: reading.followedVoice))
+            return lower..<max(lower + 1, to, sentences.start(near: to))
+        }
+    }
+
     /// Without the words: the take's length shared among its pieces (`pieces`) by how many words each says, as the review counts a
     /// part's length (`TakeParts.seconds`). A stretch between two pieces that the take read (a middle a later take redid, decision F)
     /// takes its share too; one it jumped over (`skipped`, a drag forward, `TakeReading.skipped`) doesn't.

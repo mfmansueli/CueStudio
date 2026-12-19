@@ -29,6 +29,8 @@ nonisolated struct PartsSheetRow: Identifiable, Equatable, Sendable {
     var words: Range<Int>?
     /// How long its piece plays when its take plays in pieces (`TakeParts.seconds`, as Takes counts it); nil: the take whole.
     var seconds: TimeInterval?
+    /// Its takes heard stopping inside one of its sentences, before its end (`PartsSheetPlan.stoppedMidSentence`): "Stopped mid-sentence".
+    var stoppedMidSentence: Set<UUID> = []
 
     var isRecorded: Bool { kind == .recorded }
 

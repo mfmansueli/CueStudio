@@ -1,0 +1,256 @@
+//
+//  TryPreviewView.swift
+//  Cue Studio
+//
+
+import AVFoundation
+import SwiftUI
+
+/// A part's take full screen, from its ▶︎ in Before you edit (owner, 19/12/2026: to choose a part's take knowing what each one says, not only
+/// the newest): only what goes in the video for the part (`BeforeYouEditViewModel.stretch`), playing at once, on the review's player. Under it
+/// the part's words, where the take is among the part's ("2 of 3") with what its line in the list says, **Use Take 3** (it plays for the part,
+/// as a tap on it in the list, and the list comes back) and **Next take ›** (the part's next take in the list's order; none on the last, as the
+/// review's Next take and Pick best end there). ✕ goes back to the list as it was.
+struct TryPreviewView: View {
+    let sheet: BeforeYouEditViewModel
+
+    /// The take on screen: the sheet's, and the last one while the cover goes down once the sheet's is gone (what was watched, never the
+    /// take it came up with).
+    @State private var preview: BeforeYouEditViewModel.Preview
+    @State private var playback = ReviewPlayback()
+    /// Each tap that pauses blinks the pause sign once (`ReviewPauseFlash`).
+    @State private var pauseFlashes = 0
+    /// The panel's height at the accessibility sizes, where it scrolls when the screen can't hold it.
+    @State private var largeTextPanelHeight: CGFloat?
+    @SceneCaptured private var isSceneCaptured
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    init(sheet: BeforeYouEditViewModel, shown: BeforeYouEditViewModel.Preview) {
+        self.sheet = sheet
+        _preview = State(initialValue: shown)
+    }
+
+    var body: some View {
+        let take = preview.take
+        NavigationStack {
+            ZStack {
+                Palette.Takes.thumbnailWell.ignoresSafeArea()
+                video(for: take)
+                chrome(for: take)
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+            .toolbar { toolbar(for: take) }
+        }
+        .task(id: take.id) { await run(take) }
+        .onChange(of: sheet.preview) { _, now in
+            if let now { preview = now } else { playback.pause() }
+        }
+        .onDisappear { playback.pause() }
+        .accessibilityAction(.magicTap) { togglePlay() }
+        .accessibilityIdentifier("tryPreview.screen")
+    }
+
+    // MARK: - Video
+
+    private func video(for take: Take) -> some View {
+        GeometryReader { proxy in
+            let frame = ReviewVideoFrame.size(for: take.aspect, in: proxy.size)
+            PlayerView(player: playback.player)
+                .frame(width: frame.width, height: frame.height)
+                .clipped()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .ignoresSafeArea()
+        // Signed on the free plan while the screen is recorded or mirrored, as the review is (`CaptureWatermark`).
+        .captureWatermarked(isSceneCaptured)
+        .contentShape(Rectangle())
+        .onTapGesture { togglePlay() }
+        // VoiceOver plays and pauses from the panel (and the magic tap): the video itself says nothing.
+        .accessibilityHidden(true)
+    }
+
+    /// Play, while paused (and once the take has played its stretch): in the middle of the free space above the panel, as in the review.
+    private var playButton: some View {
+        ZStack {
+            ReviewPauseFlash(trigger: pauseFlashes)
+            if !playback.isPlaying {
+                Button {
+                    Haptics.light()
+                    playback.play()
+                } label: {
+                    Image(systemName: "play.fill").offset(x: 2)
+                }
+                .buttonStyle(.cueIcon(.glass, diameter: 64))
+                .accessibilityLabel(Text("Play"))
+                .accessibilityIdentifier("tryPreview.play")
+                .transition(reduceMotion ? .opacity : .scale(scale: 0.55).combined(with: .opacity))
+            }
+        }
+        .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.3, dampingFraction: 0.72), value: playback.isPlaying)
+    }
+
+    // MARK: - Chrome
+
+    @ToolbarContentBuilder
+    private func toolbar(for take: Take) -> some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) {
+            Button(role: .close) { sheet.preview = nil }
+                .accessibilityIdentifier("tryPreview.close")
+        }
+        ToolbarItem(placement: .principal) {
+            let line = sheet.takeLine(take, in: preview.row)
+            Text(verbatim: line)
+                .monoFont(.subheadline, weight: .bold)
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .padding(.horizontal, 14)
+                .frame(minHeight: Metrics.hitTarget)
+                // Glass like the close button: the title reads over any frame of the video, as the review's does.
+                .glassEffect(.regular, in: Capsule())
+                // The bar's title keeps to the bar past the largest standard size; held at an accessibility text size, it shows large.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityShowsLargeContentViewer { Text(verbatim: line) }
+                .accessibilityIdentifier("tryPreview.title")
+        }
+        .sharedBackgroundVisibility(.hidden)
+    }
+
+    /// The free space with Play in it, and the panel under it, over the review's scrim. At the accessibility sizes the panel scrolls when it
+    /// is taller than the screen leaves it; the free space keeps at least its 80 pt.
+    private func chrome(for take: Take) -> some View {
+        VStack(spacing: 0) {
+            Color.clear
+                .frame(minHeight: 80)
+                .overlay { playButton }
+            if dynamicTypeSize.isAccessibilitySize {
+                ScrollView {
+                    panel(for: take)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { largeTextPanelHeight = $0 }
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(maxHeight: largeTextPanelHeight ?? .infinity)
+                .layoutPriority(1)
+                .background { scrim }
+            } else {
+                panel(for: take)
+                    .background { scrim }
+            }
+        }
+    }
+
+    /// The part's words, where the take is among the part's with what its line says, and the two actions.
+    private func panel(for take: Take) -> some View {
+        VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: PartsWords.quoted(preview.row.opening))
+                    .cueFont(.body, weight: .semibold)
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(3)
+                Text(verbatim: sheet.previewDetails(preview))
+                    .cueFont(.footnote)
+                    .foregroundStyle(Palette.ink2)
+                    .accessibilityIdentifier("tryPreview.details")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentTransition(.opacity)
+            .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: preview.index)
+            .accessibilityElement(children: .combine)
+            // Playing, the pause is a tap on the video, which VoiceOver doesn't reach: the words offer it, as the review's playhead does.
+            .accessibilityAction(named: playback.isPlaying ? Text("Pause") : Text("Play")) { togglePlay() }
+            actions(for: take)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+        .padding(.bottom, 12)
+    }
+
+    /// Use Take 3 beside Next take while both fit whole; otherwise one over the other, Use first.
+    @ViewBuilder
+    private func actions(for take: Take) -> some View {
+        if preview.hasNext {
+            ViewThatFits(in: .horizontal) {
+                FairShareLayout(spacing: 10) {
+                    nextButton
+                    useButton(take)
+                }
+                VStack(spacing: 10) {
+                    useButton(take)
+                    nextButton
+                }
+            }
+            // The row is as tall as its buttons (the layout would take all the height it is offered).
+            .fixedSize(horizontal: false, vertical: true)
+        } else {
+            useButton(take)
+        }
+    }
+
+    private func useButton(_ take: Take) -> some View {
+        Button {
+            playback.pause()
+            sheet.useWatched()
+        } label: {
+            Text(verbatim: PartsWords.use(take))
+        }
+        .buttonStyle(.cuePrimary(.large))
+        .accessibilityIdentifier("tryPreview.use")
+    }
+
+    private var nextButton: some View {
+        Button {
+            Haptics.light()
+            sheet.watchNext()
+        } label: {
+            HStack(spacing: 4) {
+                Text(verbatim: PartsWords.nextTake)
+                Image(systemName: "chevron.forward").imageScale(.small).accessibilityHidden(true)
+            }
+        }
+        .buttonStyle(CueStudioButtonStyle(variant: .glass, size: .large))
+        .accessibilityIdentifier("tryPreview.next")
+    }
+
+    /// The panel reads over any frame: the scrim is full under it and fades out above it (the review's, `reviewPanelScrim`).
+    private var scrim: some View {
+        VStack(spacing: 0) {
+            LinearGradient(colors: [.clear, Palette.Takes.reviewPanelScrim], startPoint: .top, endPoint: .bottom).frame(height: 56)
+            Palette.Takes.reviewPanelScrim
+        }
+        .padding(.top, -56)
+        .ignoresSafeArea(edges: .bottom)
+        .allowsHitTesting(false)
+    }
+
+    // MARK: - Playing
+
+    /// The take's stretch, from its start, playing at once: ▶︎ asked to watch it.
+    private func run(_ take: Take) async {
+        let span = sheet.stretch(of: take, in: preview.row)
+        playback.load(AVPlayerItem(url: sheet.videoURL(for: take)), within: span)
+        guard !Task.isCancelled else { return }
+        playback.play()
+        await playback.follow { length(of: span) }
+    }
+
+    /// How long what plays is: the stretch, never past the recording's real end.
+    private func length(of span: TimeSpan) -> TimeInterval {
+        let real = playback.player.currentItem?.duration.seconds ?? .nan
+        return real.isFinite ? max(0, min(span.end, real) - span.start) : span.duration
+    }
+
+    /// A tap on the video plays it, or pauses it and blinks the pause sign.
+    private func togglePlay() {
+        if playback.isPlaying {
+            playback.pause()
+            Haptics.soft()
+            pauseFlashes += 1
+        } else {
+            Haptics.light()
+            playback.play()
+        }
+    }
+}

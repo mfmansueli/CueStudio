@@ -111,6 +111,36 @@ enum PartsWords {
         }
     }
 
+    /// Beside a take of a part that was heard stopping inside one of its sentences, before the part's end.
+    static var stoppedMidSentence: String {
+        String(
+            localized: "Stopped mid-sentence",
+            comment: "Before you edit, beside a take of a part (and in its preview): the recording stopped in the middle of a sentence, before the part's end. Short."
+        )
+    }
+
+    // MARK: - Preview of a take
+
+    /// The ▶︎ of a take in a part's list, for VoiceOver: "Watch Take 3" (Pick best's words).
+    static func watch(_ take: Take) -> String {
+        String(localized: "Watch \(take.label)")
+    }
+
+    /// The preview's main action: this take plays for its part (Pick best's words).
+    static func use(_ take: Take) -> String {
+        String(localized: "Use \(take.label)")
+    }
+
+    /// The preview goes on to the part's next take (the review's words).
+    static var nextTake: String {
+        String(localized: "Next take")
+    }
+
+    /// "2 of 3": which of the part's takes the preview shows.
+    static func place(_ index: Int, of count: Int) -> String {
+        String(localized: "\(index) of \(count)")
+    }
+
     static var cutLongPauses: String {
         String(localized: "Cut long pauses", comment: "Before you edit: the switch that cuts long pauses when the editor opens")
     }

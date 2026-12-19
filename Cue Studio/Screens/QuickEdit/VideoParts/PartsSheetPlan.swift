@@ -19,6 +19,8 @@ nonisolated enum PartsSheetPlan {
         var rows: [PartsSheetRow] = []
         // A take that jumped over a stretch plays in pieces, one row each; any other plays whole.
         let inPieces = Set(Dictionary(grouping: parts.parts, by: \.take.id).filter { $0.value.count > 1 }.keys)
+        // The words the parts are in (`TakeParts`): the script now, else what the newest take read.
+        var places = (script ?? allTakes(of: parts).max { $0.recordedAt < $1.recordedAt }?.scriptReference).map(ScriptTakePlaces.init)
         for position in 0...parts.parts.count {
             for missing in parts.missing where missing.position == position {
                 let takes = missing.heldBy.sorted { $0.recordedAt > $1.recordedAt }
@@ -32,12 +34,14 @@ nonisolated enum PartsSheetPlan {
             let isPiece = inPieces.contains(part.take.id)
             // A piece after the first says where it starts, not where its take did, and plays only its share of the take.
             let pieceOpening = part.piece > 0 ? opening(of: part, script: script ?? part.take.scriptReference) : nil
+            let stopped = stoppedMidSentence(in: part, places: &places)
             rows.append(PartsSheetRow(
                 id: "part-\(part.take.id.uuidString)" + (part.piece > 0 ? "-\(part.piece)" : ""),
                 opening: pieceOpening ?? opening(of: part.take, script: script),
                 takes: [part.take] + part.tries, reason: part.tries.isEmpty ? nil : part.reason, kind: .recorded, startsIncluded: true,
                 isRewritten: part.isRewritten, words: isPiece ? part.spoken : nil,
-                seconds: isPiece && parts.seconds.indices.contains(position) ? parts.seconds[position] : nil
+                seconds: isPiece && parts.seconds.indices.contains(position) ? parts.seconds[position] : nil,
+                stoppedMidSentence: stopped
             ))
         }
         return rows
@@ -57,6 +61,33 @@ nonisolated enum PartsSheetPlan {
         return PartsOpening(
             takes: picked.map(\.take), seen: rows.flatMap(\.takes).map(\.id), cutsLongPauses: cutsLongPauses, pieces: picked.map(\.words)
         )
+    }
+
+    /// The takes of `takes` heard stopping inside a sentence before the word `end` (a part's end): what they say of the part ends half way
+    /// through a sentence. Only as Voice Following heard it (a text that only scrolled says nothing of what was said), and by the recorder's
+    /// own rule (`ScriptSentences.next(afterStoppingAt:heard:)`): a sentence with a word or two left unheard counts as said.
+    static func stoppedMidSentence(_ takes: [Take], before end: Int, places: inout ScriptTakePlaces) -> Set<UUID> {
+        Set(takes.filter { take in
+            guard take.reading?.followedVoice == true, let placed = places.place(take), !placed.isRewritten,
+                  placed.stopped < min(end, places.now.count) else { return false }
+            return places.now.sentence(around: placed.stopped).lowerBound < placed.stopped
+        }.map(\.id))
+    }
+
+    /// The takes of `part` that stopped inside one of its sentences; none without its words.
+    private static func stoppedMidSentence(in part: TakeParts.Part, places: inout ScriptTakePlaces?) -> Set<UUID> {
+        guard let words = part.words, var here = places else { return [] }
+        defer { places = here }
+        return stoppedMidSentence([part.take] + part.tries, before: words.upperBound, places: &here)
+    }
+
+    /// Where `take` plays as `row` in its recording, what its preview shows: its piece's share of it by words when it is the take that plays
+    /// in pieces (as Takes counts its length, `TakeParts.seconds`; the editor then cuts it where the words are heard, `PartPieceTimes.span`),
+    /// the whole take otherwise, as the editor plays another try. `rows`: the sheet's, for the take's other pieces.
+    static func stretch(of take: Take, in row: PartsSheetRow, among rows: [PartsSheetRow]) -> TimeSpan {
+        guard take.id == row.takes.first?.id, let words = row.words else { return TimeSpan(start: 0, end: take.duration) }
+        let pieces = rows.filter { $0.takes.first?.id == take.id }.compactMap(\.words)
+        return PartPieceTimes.shared(words, among: pieces, skipped: PartPieceTimes.skipped(by: take), duration: take.duration)
     }
 
     /// What is written where `take` started reading, in the script as it is now (else in what it read).

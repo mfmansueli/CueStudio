@@ -7,7 +7,7 @@ import AVFoundation
 import Foundation
 
 /// The review's player: the take opens paused, a tap plays or pauses it, the scrubber seeks it, and the screen reads where
-/// it is.
+/// it is. Before you edit's preview of a part's take plays it too, only the stretch that goes in the video (`load(_:within:)`).
 @MainActor
 @Observable
 final class ReviewPlayback {
@@ -19,6 +19,8 @@ final class ReviewPlayback {
     @ObservationIgnored private let audioSession: PlaybackAudioSession
     /// Readies the audio session, then plays; anything that stops playback cancels it.
     @ObservationIgnored private var startTask: Task<Void, Never>?
+    /// Where it plays from, and goes back to once it has played to the end: the take's start, or its stretch's (`load(_:within:)`).
+    @ObservationIgnored private var start = CMTime.zero
 
     init(audioSession: PlaybackAudioSession = PlaybackAudioManager()) {
         self.audioSession = audioSession
@@ -29,8 +31,16 @@ final class ReviewPlayback {
 
     /// Shows `item` from its start, paused.
     func load(_ item: AVPlayerItem) {
+        load(item, within: nil)
+    }
+
+    /// Shows `span` of `item` (nil: all of it) from its start, paused: it stops at the span's end, and `progress` is of the span.
+    func load(_ item: AVPlayerItem, within span: TimeSpan?) {
         pause()
+        start = CMTime(seconds: span?.start ?? 0, preferredTimescale: 600)
+        if let span { item.forwardPlaybackEndTime = CMTime(seconds: span.end, preferredTimescale: 600) }
         player.replaceCurrentItem(with: item)
+        if start > .zero { player.seek(to: start, toleranceBefore: .zero, toleranceAfter: .zero) }
         progress = 0
     }
 
@@ -60,18 +70,18 @@ final class ReviewPlayback {
     }
 
     /// Follows the player until the task is cancelled: the progress, whether it plays, and back to the start once it has played
-    /// to the end.
+    /// to the end. `duration`: how long what plays is, from where it starts.
     func follow(duration: () -> TimeInterval) async {
         while !Task.isCancelled {
             let length = duration()
-            let seconds = player.currentTime().seconds
-            let played = length > 0 && seconds.isFinite ? min(1, seconds / length) : 0
+            let seconds = (player.currentTime() - start).seconds
+            let played = length > 0 && seconds.isFinite ? min(1, max(0, seconds / length)) : 0
             if played != progress { progress = played }
             // Only when it changes: every write tells the review, which reads it, to draw itself again.
             let playing = startTask != nil || player.timeControlStatus != .paused
             if playing != isPlaying { isPlaying = playing }
             if progress >= 0.999 && !isPlaying {
-                await player.seek(to: .zero)
+                await player.seek(to: start, toleranceBefore: .zero, toleranceAfter: .zero)
                 progress = 0
             }
             try? await Task.sleep(for: .milliseconds(100))
