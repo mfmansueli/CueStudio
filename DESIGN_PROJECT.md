@@ -937,7 +937,9 @@ ajuda um idioma, então o idioma vem antes). Escrever à mão, importar, telepro
   (`ScriptTitle.draftParts`): um brief do Find inspiration dá o título dele, e "Angle: …" e "Open with: “…”" ficam na página para escrever a partir deles
   (até 17/12/2026 o brief inteiro virava o título e aparecia sob "Ready to travel."); uma ideia longa de uma linha dá as primeiras palavras e fica inteira na
   página. Os títulos salvos assim antes, e os das traduções salvas como "Título (Portuguese (Brazil))", são consertados uma vez ao abrir
-  (`ScriptTitle.repaired`, `DefaultsKey.scriptTitleRepair`; as takes acompanham). **Translate** dá à cópia o título traduzido pelo mesmo modelo (o do
+  (`ScriptTitle.repaired`, `DefaultsKey.scriptTitleRepair`; as takes acompanham). Da tradução só sai um nome de idioma com parênteses próprios
+  (região ou escrita: "Portuguese (Brazil)", "Français (Canada)"), que só o Foundation escreve; um nome simples ("Intro (English)", "Rotina (Inglês)")
+  fica como está, porque o script não guarda nada que diga que é uma tradução e é assim que o criador rotula o próprio roteiro. **Translate** dá à cópia o título traduzido pelo mesmo modelo (o do
   original, sem nada colado, quando ele não traduz). O mesmo vale para o
   Logbook (a ideia continua esperando), Find inspiration, a última pergunta do My Cue Voice ("Done" em vez de "✦ Draft my script") e "+ › Let Cue draft
   it" (some, como sem IA). Com a **Ultra AI escolhida** no chip, nada disso vale para o Logbook, o "+ › Let Cue draft it" e o patrocinado: ela escreve

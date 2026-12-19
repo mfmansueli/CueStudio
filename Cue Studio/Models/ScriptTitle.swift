@@ -9,7 +9,8 @@ import Foundation
 /// Two ways put more in it until 17/12/2026, both seen on the owner's iPhone: a blank draft named after a Find inspiration brief took the whole
 /// brief (its headline, "Angle: …" and "Open with: “…”") as its title, and a translation was named "Title (Portuguese (Brazil))", the source's
 /// words with the language glued on. New scripts get one line (`draftParts(of:)`, the translation's own title); `repaired` cleans the ones saved
-/// before, once (`version`, `DefaultsKey.scriptTitleRepair`). Pure.
+/// before, once (`version`, `DefaultsKey.scriptTitleRepair`), and only what Cue wrote: a script keeps no mark of being a translation, so a
+/// language's name is taken off only when nobody but Cue writes it that way (`withoutLanguageName`). Pure.
 nonisolated enum ScriptTitle {
     /// The version written once the saved titles were repaired; a later change of the rule asks for a new one.
     static let version = 1
@@ -33,7 +34,7 @@ nonisolated enum ScriptTitle {
 
     /// `script` with its title made one line again, or nil when it already is: the lines after the first go on an empty page (they were all there
     /// was of the idea) and are dropped from one with words; a translation's language name after the title goes (only the name of the
-    /// script's own language, in a language Cue speaks: `names`).
+    /// script's own language, in a language Cue speaks, `names`, and only one with brackets of its own: `withoutLanguageName`).
     static func repaired(_ script: Script, names: (CueLanguage) -> [String] = languageNames) -> Script? {
         let title = script.title.trimmingCharacters(in: .whitespacesAndNewlines)
         let parts = draftParts(of: title)
@@ -55,15 +56,25 @@ nonisolated enum ScriptTitle {
         return newTitle == title ? nil : newTitle
     }
 
-    /// `title` without " (Portuguese (Brazil))" at its end, when what is in the brackets is one of `names` and something is left before it.
+    /// `title` without " (Portuguese (Brazil))" at its end, when what is in the brackets is one of `names` with brackets of its own and something
+    /// is left before it. Translate wrote "\(title) (\(language name))" in every interface language up to 1.0.3, and kept nothing else that tells a
+    /// translation from a script the creator wrote: no source, no mark. A name that says a region or a writing system in brackets ("Portuguese
+    /// (Brazil)", "Français (Canada)", "Chinesisch (traditionell)") is Foundation's, never typed by hand; a plain one ("English", "Inglês") is also
+    /// how a creator labels their own script ("Intro (English)"), so a translation named that way keeps its title too.
     static func withoutLanguageName(_ title: String, names: [String]) -> String {
-        for name in names where !name.isEmpty {
+        for name in names where hasOwnBrackets(name) {
             let suffix = " (\(name))"
             if title.hasSuffix(suffix), title.count > suffix.count {
                 return String(title.dropLast(suffix.count)).trimmingCharacters(in: .whitespaces)
             }
         }
         return title
+    }
+
+    /// Whether a language's name says something in brackets of its own (a region or a writing system), as Foundation names pt-BR and the
+    /// regional variants in every language, and Chinese and Norwegian in some.
+    static func hasOwnBrackets(_ name: String) -> Bool {
+        name.contains { $0 == "(" || $0 == "（" } && name.contains { $0 == ")" || $0 == "）" }
     }
 
     /// `language`'s name in every language Cue's interface speaks: a translation was named in the interface language of its day.
