@@ -45,6 +45,8 @@ import Foundation
 /// - `-uiTestRealTake <file name or path>`: "3 morning habits" Take 3 plays a copy of one of the creator's own recordings (in
 ///   Takes, or a path on the Mac for the Simulator; with its motion analysis), in memory: the take itself is never changed
 ///   (UI tests of Blur area on a real face).
+/// - `-uiTestRealParts <take> "<file>@<words>|<words>@<seconds>;…"`: a video in parts made of copies of the creator's own recordings,
+///   each read from some words of `take`'s script to others, in memory (`RealPartsSeed`): the recording the creator would have made, stood in for.
 /// - `-uiTestRealTakeUnscripted`: with `-uiTestRealTake`, that copy plays as a take with no script linked (captions guess the
 ///   language spoken, as for a video recorded without one).
 /// - `-uiTestSampleVideo`: with the sample takes, writes small real videos behind the "3 morning
@@ -463,6 +465,7 @@ struct LaunchOptions {
             // folder, with its motion analysis: the editor works on it in memory and the take itself, its edit and its draft are
             // never touched (`-uiTestRealTake <file name in Takes>`, device UI tests of Blur area on a real face).
             Self.openRealTake(asked: arguments, in: &takes, repository: repository)
+            RealPartsSeed.add(asked: arguments, to: &takes, repository: repository)
             Self.filmSamples(asked: arguments, habits: habits, freestyle: freestyle, repository: repository)
             let suite = "studio.cue.uitests"
             if !arguments.contains("-uiTestKeepsDefaults") { UserDefaults().removePersistentDomain(forName: suite) }
