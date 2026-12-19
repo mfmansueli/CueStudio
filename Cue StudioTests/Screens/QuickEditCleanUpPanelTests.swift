@@ -267,7 +267,27 @@ struct QuickEditCleanUpPanelTests {
         #expect(abs(viewModel.edit.editedDuration - 21.6) < 0.001)
         #expect(viewModel.edit.timeline.segments.first?.sourceStart == 0)
         #expect(viewModel.edit.timeline.segments.last?.sourceEnd == 21.6)
+        #expect(viewModel.edit.timeline.segments.count == 1, "the pauses are back")
         #expect(viewModel.clips.cleanUpStart != nil)
+    }
+
+    /// The start and the end Cut long pauses trimmed are in Removed: Put back brings each back alone.
+    @Test func theTrimmedStartAndEndCanBePutBack() async throws {
+        let scenario = await makeScenario { edit in
+            edit.texts = []
+            edit.captionTranscript = nil
+            edit.suggestions.append(CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 0.12, end: 1.08), confidence: 0.9))
+        }
+        let viewModel = scenario.viewModel
+        await viewModel.clips.cutLongPauses()
+        let clips = viewModel.edit.timeline.segments.count
+        viewModel.clips.putBack(try #require(viewModel.clips.removedPauses.last))
+        #expect(viewModel.edit.timeline.segments.last?.sourceEnd == 21.6)
+        #expect(abs((viewModel.edit.timeline.segments.first?.sourceStart ?? 0) - 1.0) < 0.001, "the start stays trimmed")
+        viewModel.clips.putBack(try #require(viewModel.clips.removedPauses.first))
+        #expect(viewModel.edit.timeline.segments.first?.sourceStart == 0)
+        #expect(viewModel.edit.timeline.segments.count == clips)
+        #expect(viewModel.clips.removedPauses.count == 3)
     }
 
     /// A text on the end keeps it: the pauses are cut, the end and its silence stay.

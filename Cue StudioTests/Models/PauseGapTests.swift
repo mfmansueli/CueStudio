@@ -81,6 +81,25 @@ struct PauseGapTests {
         for gap in PauseGap.allCases { #expect(all.cut(leaving: gap, recordingLength: 10) == nil, "\(gap)") }
     }
 
+    /// No word before a pause (or after it) isn't silence: a laugh or a clap there keeps its breath, and the cut is what it was
+    /// without words known.
+    @Test func aSoundThatIsNoWordKeepsItsBreath() throws {
+        let afterALaugh = CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 1.12, end: 2.9), confidence: 0.95)
+        let beforeAClap = CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 12.12, end: 14.88), confidence: 0.95)
+        for (plain, words) in [
+            (afterALaugh, TimeSpan(start: 0, end: 3.02)), (beforeAClap, TimeSpan(start: 12, end: CleanUpSuggestion.noWordAfter)),
+        ] {
+            var known = plain
+            known.wordsAround = words
+            for length in [nil, 20] as [TimeInterval?] {
+                for gap in PauseGap.allCases {
+                    #expect(known.cut(leaving: gap, recordingLength: length) == plain.cut(leaving: gap, recordingLength: length), "\(gap)")
+                }
+                #expect(try #require(known.cut(leaving: .natural, recordingLength: length)) == plain.span)
+            }
+        }
+    }
+
     /// The two pauses between that video's sentences, as the 15 Pro cut them (words heard on each side, a sentence before):
     /// the same cuts, with the recording's length or without it.
     @Test func aPauseInTheMiddleIsCutAsBefore() throws {

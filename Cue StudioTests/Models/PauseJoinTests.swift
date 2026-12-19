@@ -93,11 +93,11 @@ struct PauseJoinTests {
         #expect(PauseJoin.marked([pause(1.2, 1.8)], words: words, followsScript: false)[0].stop == nil)
     }
 
-    /// A pause with no word before it (or after it) joins over the silence it was heard as on that side: a laugh or a sound may be there.
-    @Test func aPauseWithNoWordOnASideJoinsOverItsSilence() throws {
+    /// A pause with no word before it (or after it) joins as one with no words known: a laugh or a sound may be there.
+    @Test func aPauseWithNoWordOnASideJoinsAsHeard() throws {
         for (words, expected) in [
-            (TimeSpan(start: 0, end: 12.12), TimeSpan(start: 9.88, end: 12.12)),
-            (TimeSpan(start: 9.88, end: CleanUpSuggestion.noWordAfter), TimeSpan(start: 9.88, end: 12.12)),
+            (TimeSpan(start: 0, end: 12.12), TimeSpan(start: 10, end: 12)),
+            (TimeSpan(start: 9.88, end: CleanUpSuggestion.noWordAfter), TimeSpan(start: 10, end: 12)),
             (TimeSpan(start: 9.5, end: 12.3), TimeSpan(start: 9.5, end: 12.3)),
         ] {
             var removed = pause(10, 12)
