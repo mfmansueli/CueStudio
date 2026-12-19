@@ -25,7 +25,7 @@ import UIKit
 )
 struct VoiceFollowingRereadDeviceTests {
     /// How far ahead the repeat or the free talk may take the text.
-    private static let fewWords = 3
+    private nonisolated static let fewWords = 3
     /// How long the text may take to find the script again after the free talk.
     private static let relockLimit: TimeInterval = 1.5
     /// How long it may take to find the line after a skipped one.
