@@ -17,9 +17,9 @@ import Foundation
 nonisolated extension CleanUpSuggestion {
     /// Less than this would be cut: the pause isn't offered (nothing worth hearing changes).
     static let minimumCut: TimeInterval = 0.1
-    /// A silence heard this close to an edge of its recording reaches it: one loudness reading (`TakeEditService` reads one every
-    /// 0.05 s), so nothing was heard between the silence and the edge.
-    static let edgeReach: TimeInterval = 0.05
+    /// A silence heard this close to an edge of its recording reaches it: half a loudness reading (`TakeEditService` reads one every
+    /// 0.05 s, so a silence heard from the first reading starts at 0 and one after a loud first reading at 0.05).
+    static let edgeReach: TimeInterval = 0.025
 
     /// The silence a pause stands for, in seconds of its recording: the one it was heard as (`silence`), or its span and the
     /// breath on each side.
