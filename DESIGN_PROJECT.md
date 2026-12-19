@@ -853,7 +853,9 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
 - **O editor junta as partes ao abrir** (`QuickEditViewModel+VideoParts`): o cartão de abertura diz "Putting your 3 parts in the script's order"; a take da
   edição fica no lugar dela, e as outras entram antes e depois. Juntar não é um passo de Undo, mas fica como mudança não salva. Uma parte cujo arquivo sumiu
   aparece no aviso "1 part couldn't be found. The others are in.". Com Cut long pauses, o Clean up ouve cada parte e corta as pausas longas que ouviu com
-  clareza, num passo só: "Cutting long pauses…", depois "7 long pauses cut · Undo", e o Undo tira só esses cortes. Não entra Punch in. Esses cortes ficam
+  clareza, num passo só: "Cutting long pauses…", depois "7 long pauses cut · Undo", e o Undo tira só esses cortes. O silêncio em que o vídeo abre
+  entra no mesmo passo e na conta do toast, aparado como a linha do começo do Clean up (`CleanUpStart`: até 0,2 s antes do primeiro som; um texto,
+  foto ou vídeo do criador nesse começo o mantém), e fica em Removed com Put back; antes ele ficava, e o vídeo abria em silêncio (19/12/2026). Não entra Punch in. Esses cortes ficam
   marcados como do Cue (`CleanUpSuggestion.cutWhenOpened`, fora da receita da exportação), então o Polish da primeira viagem espera um corte do criador.
 - **A meia frase dita duas vezes** (`JoinRepeat`, `QuickEditViewModel+JoinRepeats`): uma parte que parou no meio de uma frase, seguida da parte que a
   releu do começo (a câmera volta ao começo da frase), é cortada onde essa frase começa nela, nas palavras ouvidas (`PartPieceTimes`), e a frase toca
@@ -5004,6 +5006,9 @@ escolha de palavras. Em Pauses ele abre na **fileira de pausas**; "Pauses longer
   Natural · Longo; 0,12 · 0,24 · 0,40 s de silêncio, metade de cada lado; Natural é o corte de antes; `PauseGap`, `TakeEdit.pauseGap`, passo de
   Desfazer). Uma pausa só entra se sobra algo a cortar (nunca alonga uma pausa mais curta que o respiro); lista, marcas, Listen, tempo economizado e
   corte leem a mesma regra (`CleanUpSuggestion.cut(leaving:)`). Mudar o respiro não mexe no que já foi cortado (o corte fica em `removedSpan`).
+  Uma pausa ouvida desde a primeira leitura da gravação, ou até a última, não tem palavra desse lado: o corte vai até a borda (antes sobravam os
+  0,12 s de folga do detector, um pedaço de 4 quadros que tocava sozinho numa junta, 19/12/2026); um som ouvido mais perto da borda (uma leitura,
+  ou uma palavra ouvida) mantém o respiro.
   Depois, a **linha do começo** quando o take abre com pelo menos 0,3 s de silêncio antes da primeira palavra (`CleanUpStart`): "Starts at
   “Today…” · 1.8s before the first word", Listen (só ao tocar; toca o novo começo) e **Trim −1.8s**, que apara até 0,2 s antes do primeiro som
   (o silêncio vem da escuta, a palavra só pode adiantar), a partir de onde a edição começa agora, com toast "Starts at “Today” · −1.8s" e Undo.
@@ -5040,6 +5045,13 @@ escolha de palavras. Em Pauses ele abre na **fileira de pausas**; "Pauses longer
 - **Remove** diz o que tira: "Remove 3 pauses", "Remove hesitations", "Remove repeats", "Remove pauses and hesitations", … , "Nothing selected"
   (texto `ink2`, não `ink3`). O tempo economizado conta cada segundo uma vez, por mais que as marcas se sobreponham, em cada lugar que toca (um
   clipe copiado conta duas vezes, porque o corte sai dos dois). Toast "Removed 4 pauses · 4.1s" (ou "Speech cleaned up · 4.1s") **com Undo**.
+- **Sem pedacinhos** (`CutPieces`, puro; Remove, Auto edit e o Cut long pauses do Before you edit): nenhum corte automático deixa entre dois cortes,
+  ou entre um corte e a borda de um clipe, um pedaço de menos de 0,3 s, que tocava como um piscar. Um pedaço ouvido em silêncio (dentro do silêncio de
+  uma pausa da gravação, sem palavra ouvida nele) sai com o corte ao lado: uma hesitação ou repetição na borda da gravação vai até ela. Um pedaço com
+  som, talvez uma palavra, fica e cresce até 0,3 s para dentro das pausas cortadas ao lado (o respiro delas volta), nunca para dentro de uma palavra
+  sendo cortada nem dele mesmo; uma pausa que daria assim quase todo o seu corte não é cortada. Pedaços de 0,3 s ou mais ficam como eram. Ao lado
+  de uma hesitação, um pedaço onde o detector não achou silêncio (menos de 0,3 s de quieto) fica como antes: sem a escuta, não há como saber se está
+  vazio. O tempo economizado no rodapé já conta assim.
 - **Put back** (`EditTimeline+PutBack`, `ClipsViewModel+PutBack`): devolve só aquele trecho, ao lado do clipe que tocava logo antes dele (ou logo
   depois, quando o de antes saiu); um clipe movido ou com outra velocidade não impede (volta na velocidade do clipe ao lado); um clipe copiado é
   um lugar a mais. Uma pausa no fim (ou no começo) do take, que ao sair moveu o fim (ou o começo) do vídeo, volta levando a borda
@@ -5057,7 +5069,7 @@ escolha de palavras. Em Pauses ele abre na **fileira de pausas**; "Pauses longer
   soube das palavras fica em `TakeEdit.cleanUpHearing` e o que soube das pausas em `TakeEdit.pauseHearings` (os dois fora do histórico).
 - **Contraste:** só tokens de texto (`ink`, `ink2`, `accText`, `accInk` sobre `acc`, `warnText`) sobre `Palette.Editor.panelCard` e `fill`;
   nenhum token novo.
-- **Testes:** `QuickEditCleanUpPanelTests`, `QuickEditQuickPassTests`, `EditTimelinePutBackTests`, `PauseGapTests`, `CleanUpStartTests`, `ScriptRetakeDetectorTests`,
+- **Testes:** `QuickEditCleanUpPanelTests`, `QuickEditQuickPassTests`, `EditTimelinePutBackTests`, `PauseGapTests`, `CutPiecesTests`, `CleanUpStartTests`, `ScriptRetakeDetectorTests`,
   `QuickEditTranscriptEditTests` (montagem reordenada), `QuickEditPausesPanelTests`; `CleanUpUITests` (abrir por Pauses e por Edit by text, abas,
   Remove com Undo, Put back).
 
