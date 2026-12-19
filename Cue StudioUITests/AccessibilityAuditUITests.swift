@@ -48,8 +48,9 @@ final class AccessibilityAuditUITests: XCTestCase {
         app.buttons["prompter.recordButton"].tap()
         XCTAssertTrue(app.element("prompter.recordingBadge").exists(within: 12))
         found += try audit(app, "Recording")
+        assertOneElementEach(app, ["Back to the top", "Play", "Pause"], "Recording")
         app.buttons["prompter.recordButton"].tap()
-        // The script is a TikTok one with Creator Rewards' one-minute minimum: a stop seconds in asks first (Stop anyway · Keep going).
+        // The script is a TikTok one with Creator Rewards' one-minute minimum: a stop seconds in asks first (Stop anyway · Keep recording).
         // Unanswered, the take ran on to the script's end (0:45) and its review came after the waits below had given up (iPhone 17
         // Simulator, 24/11/2026); a faster run made it in time.
         let stopAnyway = app.buttons["prompter.stopAnywayButton"]
@@ -57,6 +58,7 @@ final class AccessibilityAuditUITests: XCTestCase {
             found += try audit(app, "Stop warning")
             stopAnyway.tap()
         }
+        app.openReviewOfTheNewTake()
         XCTAssertTrue(app.buttons["review.shareButton"].exists(within: 20) || app.element("review.takeLabel").exists(within: 20))
         found += try audit(app, "Review")
         assertNone(found)
@@ -499,6 +501,16 @@ final class AccessibilityAuditUITests: XCTestCase {
         let row = app.element(id)
         app.scroll(to: row)
         row.tap()
+    }
+
+    /// VoiceOver meets each of these controls once: one element, with its label, and nothing else in the tree saying the same.
+    private func assertOneElementEach(_ app: XCUIApplication, _ labels: [String], _ screen: String, file: StaticString = #filePath, line: UInt = #line) {
+        for label in labels {
+            let elements = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).allElementsBoundByIndex
+            let described = elements.map { "type=\($0.elementType.rawValue) id=\($0.identifier) \($0.frame)" }
+            print("A11Y-ONCE [\(screen)] \(label): \(described)")
+            XCTAssertLessThanOrEqual(elements.count, 1, "[\(screen)] VoiceOver meets \(label) \(elements.count) times: \(described)", file: file, line: line)
+        }
     }
 
     private func assertNone(_ found: [String]) {

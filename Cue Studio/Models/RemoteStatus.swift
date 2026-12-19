@@ -20,6 +20,9 @@ nonisolated struct RemoteStatus: Codable, Hashable, Sendable {
     var canRecord: Bool?
     /// The number of the take recording now, or of the next one.
     var takeNumber: Int?
+    /// What the recorder calls that take beside REC (`PrompterViewModel.recordingTitle`), so the remote says the same; nil from a build before
+    /// it, which shows "TAKE" and `takeNumber`.
+    var takeTitle: String?
     /// Seconds the take has recorded when this was sent, while it records.
     var recordingElapsed: TimeInterval?
     /// The countdown before a take is running.
@@ -27,7 +30,8 @@ nonisolated struct RemoteStatus: Codable, Hashable, Sendable {
 
     init(
         scriptTitle: String?, isPlaying: Bool, speed: Double, followsVoice: Bool, progress: Double, isRecording: Bool,
-        canRecord: Bool? = nil, takeNumber: Int? = nil, recordingElapsed: TimeInterval? = nil, isCountingDown: Bool? = nil
+        canRecord: Bool? = nil, takeNumber: Int? = nil, takeTitle: String? = nil, recordingElapsed: TimeInterval? = nil,
+        isCountingDown: Bool? = nil
     ) {
         self.scriptTitle = scriptTitle
         self.isPlaying = isPlaying
@@ -37,6 +41,7 @@ nonisolated struct RemoteStatus: Codable, Hashable, Sendable {
         self.isRecording = isRecording
         self.canRecord = canRecord
         self.takeNumber = takeNumber
+        self.takeTitle = takeTitle
         self.recordingElapsed = recordingElapsed
         self.isCountingDown = isCountingDown
     }

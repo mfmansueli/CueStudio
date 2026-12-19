@@ -16,16 +16,16 @@
 #                                    LengthVariantsDeviceTests, ScriptToolsDeviceTests, IdeaRelevanceDeviceTests, IdeaSuggestionsDeviceTests, IdeaLanguageDeviceTests,
 #                                    CreatorDayDeviceTests,
 #                                    InspirationDeviceTests, QuickEditPreviewLatencyTests, EditorExportDeviceTests, RetakeAudioDeviceTests, CameraLifecycleDeviceTests, SkinSmoothingDeviceTests,
-#                                    BackgroundDeviceTests, ContinuedTaskDeviceTests, MotionAnalysisDeviceTests, EditorMotionDeviceTests,
+#                                    BackgroundDeviceTests, ContinuedTaskDeviceTests, RecorderAbuseDeviceTests, MotionAnalysisDeviceTests, EditorMotionDeviceTests,
 #                                    SplitScreenDeviceTests, BlurAreaDeviceTests, BlurTrackingDeviceTests, CustomFontStoreTests,
 #                                    MediaLibraryStoreTests, TextEffectDeviceTests, UltraDeviceTests, UltraCostDeviceTests, IdeaLibraryDeviceTests,
-#                                    ScriptToolsQualityDeviceTests)
-#   scripts/test.sh device-ui <class>  a UI test class (or Class/test) on that iPhone (opt-in classes skip without their flag)
+#                                    ScriptToolsQualityDeviceTests, TakeContinuationDeviceTests)
+#   scripts/test.sh device-ui <class>…  UI test classes (or Class/test) on that iPhone in one run (opt-in classes skip without their flag)
 #   scripts/test.sh device-smoke     the UISmoke plan on the iPhone or iPad named by CUE_DEVICE: every flow in memory, the device's own
 #                                    takes, scripts and settings untouched (an iPad, or a device without Apple Intelligence, sees what the
 #                                    Simulator doesn't)
 #
-# After the mode: --no-build reuses the last build; --repeat N runs until a failure, at most N times (for flaky tests);
+# After the mode: --build-only builds (signed, for CUE_DEVICE in a device mode) without running, and --no-build reuses the last build; --repeat N runs until a failure, at most N times (for flaky tests);
 # --parallel N spreads the test classes over N simulator clones (ui and full use 2 unless given; --parallel 1 runs one at a time);
 # the clones are deleted when the run ends.
 # CUE_SWIFT_OPTIMIZATION=-O builds the Swift code optimized, as Release does (still the Debug configuration, so tests and launch
@@ -62,6 +62,8 @@ if [ -n "${CUE_SWIFT_OPTIMIZATION:-}" ]; then extra+=(SWIFT_OPTIMIZATION_LEVEL="
 while [ $# -gt 0 ]; do
     case "$1" in
         --no-build) action="test-without-building" ;;
+        # A device run in two steps: build signed for the device now (the phone stays free), then run with --no-build.
+        --build-only) action="build-for-testing" ;;
         --repeat)
             [ $# -ge 2 ] || usage
             extra+=(-test-iterations "$2" -run-tests-until-failure)
@@ -112,7 +114,7 @@ case "$mode" in
         # The suites skip themselves unless their flag is on (TEST_RUNNER_ reaches the tests without the prefix).
         case "${ids[0]}" in
             VoiceFollowingSpeechTests* | VoiceFollowingLatencyTests* | CaptionSpeechTests* | SpokenLanguageDeviceTests* | CaptionLanguageDeviceTests* | CaptionRegionDeviceTests* | SpeechModelDownloadDeviceTests* | RecognizersAtOnceDeviceTests* | EditByTextDeviceTests* | \
-            SpeechResultsDeviceTests*) export TEST_RUNNER_CUE_SPEECH_E2E=1 ;;
+            SpeechResultsDeviceTests* | VoiceFollowingRelockDeviceTests* | VoiceFollowingJumpBackDeviceTests* | VoiceFollowingScriptEndDeviceTests*) export TEST_RUNNER_CUE_SPEECH_E2E=1 ;;
             SpokenLanguageScoresDeviceTests*) export TEST_RUNNER_CUE_SPOKEN_SCORES=1 ;;
             SpontaneousSpeechDeviceTests*) export TEST_RUNNER_CUE_SPONTANEOUS=1 ;;
             LanguageModelDeviceTests* | ScriptGenerationFlowDeviceTests* | VoicePersonaDeviceTests* | PromptBudgetDeviceTests* | WritingImportDeviceTests* | PlatformLengthDeviceTests* | LengthVariantsDeviceTests* | ScriptToolsDeviceTests* | IdeaRelevanceDeviceTests* | IdeaSuggestionsDeviceTests* | IdeaLanguageDeviceTests* | CreatorDayDeviceTests* | InspirationDeviceTests* | ScriptQualityDeviceTests* | CreatorInputsDeviceTests*)
@@ -125,6 +127,11 @@ case "$mode" in
             EditorExportDeviceTests*) export TEST_RUNNER_CUE_EDITOR_EXPORT=1 ;;
             # The split screen's preview drawing rate and export time, on links to this iPhone's newest takes (only read).
             SplitScreenDeviceTests*) export TEST_RUNNER_CUE_SPLIT_E2E=1 ;;
+            # The join lab (reports/plano-1-0-3/join-lab): morph cut, the cut's frames, colour and sound at a join, on links to this
+            # iPhone's takes (only read); sheets and clips in Documents/JoinLab.
+            JoinProbeDeviceTests* | MorphCutDeviceTests* | CutFrameDeviceTests* | ColorMatchDeviceTests* | JoinSoundDeviceTests* | MorphCutExportDeviceTests* | \
+            MirroredTakeDeviceTests* | MorphCut4KDeviceTests* | QuickEditJoinRepeatDeviceTests*)
+                export TEST_RUNNER_CUE_JOIN_E2E=1 ;;
             # Blur area and Mask: preview drawing rate, tracking speed and export time, on links to this iPhone's newest takes; small
             # areas tracked against the face landmarks of CUE_REAL_TAKE (BlurTrackingDeviceTests).
             BlurAreaDeviceTests* | BlurTrackingDeviceTests*) export TEST_RUNNER_CUE_BLUR_E2E=1 ;;
@@ -153,8 +160,12 @@ case "$mode" in
             CameraMountDeviceTests*) export TEST_RUNNER_CUE_CAMERA_MOUNT=1 ;;
             # The camera closed while it starts, and a take running when its session fails.
             CameraLifecycleDeviceTests*) export TEST_RUNNER_CUE_CAMERA_LIFECYCLE=1 ;;
+            # 30 takes back to back, Stop the instant Record lands and twice at once, a three-minute take (each clip deleted at once).
+            RecorderAbuseDeviceTests*) export TEST_RUNNER_CUE_RECORDER_ABUSE=1 ;;
             # A take, its review playing it, then Retake: the second take's sound and the microphone's live levels (Documents/RetakeAudio.txt).
             RetakeAudioDeviceTests*) export TEST_RUNNER_CUE_RETAKE_AUDIO=1 ;;
+            # A script recorded in parts, read by the system voice: each take starts where the last one stopped.
+            TakeContinuationDeviceTests*) export TEST_RUNNER_CUE_TAKE_CONTINUATION=1 ;;
             # Real exports that only an iPhone can run (an HLG take: the Simulator's VideoToolbox can't convert it), with no flag.
             RealExports/*) ;;
             *) usage ;;
@@ -183,8 +194,9 @@ case "$mode" in
         extra+=(-allowProvisioningUpdates)
         ;;
     device-ui)
-        # A UI test class (or one test) on a real iPhone, e.g. RealTakeWorkflowUITests (opt-in through its own TEST_RUNNER_ flag).
-        [ ${#ids[@]} -eq 1 ] || usage
+        # UI test classes (or tests) on a real iPhone, e.g. RealTakeWorkflowUITests (opt-in through its own TEST_RUNNER_ flag). Several
+        # in one run start the UI test runner once: an iPhone with a passcode asks for it each time UI Automation starts.
+        [ ${#ids[@]} -ge 1 ] || usage
         if [ -z "${CUE_DEVICE:-}" ]; then
             echo "Set CUE_DEVICE to the iPhone's name or id (xcrun devicectl list devices)." >&2
             exit 64
@@ -195,27 +207,61 @@ case "$mode" in
         else
             destination="platform=iOS,name=$CUE_DEVICE"
         fi
-        extra+=(-only-testing:"Cue StudioUITests/${ids[0]}" -allowProvisioningUpdates)
+        for id in "${ids[@]}"; do extra+=(-only-testing:"Cue StudioUITests/$id"); done
+        extra+=(-allowProvisioningUpdates)
         ;;
     *) usage ;;
 esac
 
-# Prints a result bundle's counts and every failure.
+# A device run that reuses the last build needs a signed one: scripts/build.sh device only compiles (no signature), and an unsigned app
+# fails to install, so nothing would run.
+if [[ $mode == device* && $action == test-without-building ]]; then
+    app="$DERIVED_DATA/Build/Products/Debug-iphoneos/Cue Studio.app"
+    if [ ! -d "$app" ] || ! codesign -v "$app" >/dev/null 2>&1; then
+        echo "✘ NOTHING RAN: the last device build is missing or unsigned (scripts/build.sh device only compiles). Run without --no-build." >&2
+        exit 65
+    fi
+fi
+
+# Prints a result bundle's counts, the devices it ran on and every failure. Returns 1 when nothing ran: no bundle, no test passed
+# or failed, or Cue never installed on the device (18/12/2026: an unsigned build and a filter that matched nothing were reported as
+# device runs that never happened).
 summarize() {
-    [ -d "$1" ] || return 0
+    if [ ! -d "$1" ]; then
+        echo "✘ NOTHING RAN: no result bundle (the run stopped before its tests)."
+        return 1
+    fi
     xcrun xcresulttool get test-results summary --path "$1" 2>/dev/null | python3 -c '
 import json, sys
-d = json.load(sys.stdin)
+try:
+    d = json.load(sys.stdin)
+except ValueError:
+    print("✘ NOTHING RAN: the result bundle holds no test results.")
+    sys.exit(1)
 seconds = d.get("finishTime", 0) - d.get("startTime", 0)
+devices = sorted({(c.get("device") or {}).get("deviceName", "?") for c in d.get("devicesAndConfigurations", [])})
 counts = (d.get("result"), d.get("passedTests", 0), d.get("failedTests", 0), d.get("skippedTests", 0),
-          d.get("expectedFailures", 0), seconds)
-print("▸ %s: %d passed, %d failed, %d skipped, %d expected failures in %.0f s" % counts)
-for failure in d.get("testFailures", []):
+          d.get("expectedFailures", 0), seconds, " on " + ", ".join(devices) if devices else "")
+print("▸ %s: %d passed, %d failed, %d skipped, %d expected failures in %.0f s%s" % counts)
+failures = d.get("testFailures", [])
+for failure in failures:
     print("  ✘ " + (failure.get("testIdentifierString") or failure.get("testName") or "?"))
     print("    " + failure.get("failureText", "").replace("\n", "\n    "))
-' || true
+if any("Failed to install or launch the test runner" in f.get("failureText", "") for f in failures):
+    print("✘ NOTHING RAN: Cue did not install on%s (an unsigned build? scripts/build.sh device only compiles: run without --no-build)."
+          % (" " + ", ".join(devices) if devices else " the device"))
+    sys.exit(1)
+if any(s in f.get("failureText", "") for f in failures for s in ("failed to initialize for UI testing", "enabling automation mode")):
+    print("✘ NOTHING RAN: the UI test runner never started on%s: UI Automation waits for the passcode on the device (unlock it and"
+          " type the passcode when it asks), or Settings › Developer › Enable UI Automation is off." % (" " + ", ".join(devices) if devices else " the device"))
+    sys.exit(1)
+if d.get("passedTests", 0) + d.get("failedTests", 0) + d.get("expectedFailures", 0) == 0:
+    print("✘ NOTHING RAN: no test passed or failed (a filter that matched nothing, or every test skipped). This is not a result.")
+    sys.exit(1)
+' || return 1
     echo "  result: ${1#"$REPO_ROOT"/}"
 }
+
 
 # Fails when a test process was started again in the middle of a run (returns 1). A test past its time allowance makes Xcode kill
 # the whole process: the new one runs only what hadn't started, and the tests that were waiting in the old one never run and are
@@ -255,27 +301,36 @@ if [ "$mode" = full ] && [ ${#parallel[@]} -gt 0 ]; then
     unit="$RESULTS/full-unit-$(timestamp).xcresult"
     xcb "test-full-unit" "${plan[@]}" -destination "$destination" "${diagnostics[@]}" -resultBundlePath "$unit" \
         -only-testing:"Cue StudioTests" ${extra[@]+"${extra[@]}"} "$action" || status=$?
-    summarize "$unit"
+    summarize "$unit" || status=1
     relaunches "$LOGS/test-full-unit.log" || status=1
     ui="$RESULTS/full-ui-$(timestamp).xcresult"
     xcb "test-full-ui" "${plan[@]}" -destination "$destination" "${diagnostics[@]}" -resultBundlePath "$ui" \
         -only-testing:"Cue StudioUITests" "${parallel[@]}" ${extra[@]+"${extra[@]}"} test-without-building || status=$?
-    summarize "$ui"
+    summarize "$ui" || status=1
     relaunches "$LOGS/test-full-ui.log" || status=1
     exit "$status"
 fi
 
-# Two iPhones at once (`tools/ultra/study/apple_run.py --parallel`, the owner's call, 04/11/2026): a device run that builds nothing may take
+# Two iPhones at once (`tools/ultra/study/apple_run.py --parallel`, the owner's call, 04/11/2026): a device run (`device` or `device-ui`) that builds nothing may take
 # its iPhone's own lock instead of the Mac's (CUE_DEVICE_OWN_LOCK=1), with its log and result named by the iPhone. A build, and every other
 # run, still waits for each xcodebuild on the Mac.
 tag=""
-if [[ $mode == device && $action == test-without-building && -n ${CUE_DEVICE_OWN_LOCK:-} ]]; then
+if [[ ($mode == device || $mode == device-ui) && $action == test-without-building && -n ${CUE_DEVICE_OWN_LOCK:-} ]]; then
     tag="-${CUE_DEVICE//[^A-Za-z0-9]/}"
-    LOCK="$SHARED/xcodebuild-device$tag.lock"
+    # One lock for every phone, not one per phone: a device run starting on one phone (18/12/2026) knocked the runners
+    # of the runs already going on the others off their devices ("communicating with a remote process"), both on cable.
+    LOCK="$SHARED/xcodebuild-devices.lock"
+elif [[ ($mode == device || $mode == device-ui) && $action != build-for-testing ]]; then
+    # One that builds first holds the Mac's lock and the shared device lock as well: without it, it started beside another phone's run.
+    DEVICE_LOCK="$SHARED/xcodebuild-devices.lock"
 fi
 result="$RESULTS/$mode$tag-$(timestamp).xcresult"
 xcb "test-$mode$tag" "${plan[@]}" -destination "$destination" "${diagnostics[@]}" \
     -resultBundlePath "$result" ${parallel[@]+"${parallel[@]}"} ${extra[@]+"${extra[@]}"} "$action" || status=$?
-summarize "$result"
+if [ "$action" = build-for-testing ]; then
+    [ "$status" = 0 ] && echo "▸ Built for testing, nothing ran. Run it with --no-build (CUE_DEVICE_OWN_LOCK=1 on a device: the Mac stays free)."
+    exit "$status"
+fi
+summarize "$result" || status=1
 relaunches "$LOGS/test-$mode$tag.log" || status=1
 exit "$status"

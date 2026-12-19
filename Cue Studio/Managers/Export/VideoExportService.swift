@@ -15,10 +15,27 @@ final class VideoExportService: VideoExporting {
     private let sounds: RecordingSoundCache
     /// The script libraries: an export lets the families its words need arrive first (`fontWait`).
     private let fontPacks: FontPackStore?
+    /// The morph cut at pauses cut out inside a take (`MorphCutMaking`); none in the Simulator, which has no frame processors.
+    private let morphCuts: (any MorphCutMaking)?
+    /// Where inside each pause cut out of a take the cut lands (`CutFramePicking`).
+    private let cutPicker: (any CutFramePicking)?
 
-    init(sounds: RecordingSoundCache = .shared, fontPacks: FontPackStore? = nil) {
+    init(
+        sounds: RecordingSoundCache = .shared, fontPacks: FontPackStore? = nil,
+        morphCuts: (any MorphCutMaking)? = VideoExportService.deviceMorphCuts, cutPicker: (any CutFramePicking)? = PauseCutPicker()
+    ) {
         self.sounds = sounds
         self.fontPacks = fontPacks
+        self.morphCuts = morphCuts
+        self.cutPicker = cutPicker
+    }
+
+    nonisolated static var deviceMorphCuts: (any MorphCutMaking)? {
+        #if targetEnvironment(simulator)
+        nil
+        #else
+        MorphCutMaker()
+        #endif
     }
 
     /// The longest an export waits for a script's face to download before it draws those words in the system's face (and says so:
@@ -128,12 +145,37 @@ final class VideoExportService: VideoExporting {
         let unavailable = fontPacks?.unavailable(needs) ?? []
         let missingCustom = Set(edit.customFontUses.map(\.family).filter { !CustomFontRegistry.shared.has($0) })
         let purpose = EditRenderPurpose.export(burnsInCaptions: options.burnsInCaptions, shortSide: options.shortSide, frameRate: options.frameRate)
+        let recordedRate = try await asset.loadTracks(withMediaType: .video).first?.load(.nominalFrameRate) ?? 30
+        let frameRate = max(24, (options.frameRate ?? Double(recordedRate)).rounded())
+        // Each pause cut out inside a take lands where the face is most alike on both sides, the silence kept the same
+        // (`PauseCutSlide`): nothing after it moves.
+        if let cutPicker, options.edit != nil, BetterJoins.isEnabled {
+            let slides = await cutPicker.slides(for: edit, take: source, frameRate: frameRate, cap: JoinChecks.exportCap)
+            edit = PauseCutSlide.applying(slides, to: edit)
+            try Task.checkCancellation()
+        }
         try await Self.analyzeMotion(of: source, drawing: RenderPlan(edit, purpose: purpose).drawn, progress: progress)
         // The preview's preparation (`EditRenderRequest`): a take never edited plays its own sound.
         let treatsSound = options.edit != nil
         if treatsSound { progress?(ExportProgress(.sound)) }
-        let request = try await EditRenderRequest.prepare(source: source, edit: edit, purpose: purpose, treatsSound: treatsSound, sounds: sounds)
+        var request = try await EditRenderRequest.prepare(source: source, edit: edit, purpose: purpose, treatsSound: treatsSound, sounds: sounds)
         try Task.checkCancellation()
+        // The pauses cut out inside a take morph where the picture lets them (`MorphCutPlan`); the rest stay plain cuts.
+        // The room's sound under each cut between two recordings, where the sound dips (`RoomTonePlan`). Its file is this export's.
+        if treatsSound, BetterJoins.isEnabled {
+            request.plan.roomTone = await RoomToneTrack.make(
+                for: RoomTonePlan.joins(in: request.plan.drawn), in: request.plan.drawn, take: source, sounds: request.sound,
+                dip: EditedComposition.cutFade
+            )
+        }
+        defer { if let tone = request.plan.roomTone { try? FileManager.default.removeItem(at: tone.url) } }
+        try Task.checkCancellation()
+        if let morphCuts, options.edit != nil {
+            request.plan.morphFrames = await morphCuts.morphs(
+                for: request.plan, take: source, frameRate: frameRate, shortSide: options.shortSide.map(Double.init)
+            )
+            try Task.checkCancellation()
+        }
         let composition: EditedComposition
         do {
             composition = try await request.build()

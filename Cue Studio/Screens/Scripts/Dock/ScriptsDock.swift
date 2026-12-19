@@ -46,6 +46,7 @@ struct ScriptsDock: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.logsDockMotion) private var logsDockMotion
+    @Environment(DockWaveService.self) private var wave
     @FocusState private var isFocused: Bool
     @State private var selection: TextSelection?
     @State private var scrollPosition = ScrollPosition(edge: .bottom)
@@ -149,7 +150,8 @@ struct ScriptsDock: View {
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.2)) { $0.opacity(isFolded ? 0 : 1) }
                 .frame(height: isFolded ? 0 : Self.topRowHeight, alignment: .bottom)
-                .clipped()
+                // While the wave runs through it, the lights' halo spills a little past the row.
+                .clipShape(Rectangle().inset(by: wave.isWaving && !isFolded ? -8 : 0))
                 .padding(.bottom, isFolded ? 0 : Self.rowSpacing)
                 .accessibilityHidden(isFolded)
             VStack(alignment: .leading, spacing: Self.rowSpacing) {
@@ -227,6 +229,11 @@ struct ScriptsDock: View {
         .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: isExpanded)
         .accessibilityElement(children: .contain)
         .modifier(voiceSheets)
+        // Once each time Scripts is arrived at, when it is still, a wave runs through row 1 (`DockWaveHost`, `DockWaveLight`).
+        .modifier(DockWaveHost(
+            isCovered: isCovered || !presentation.scriptsPath.isEmpty || presentation.paywall != nil,
+            isBusy: isExpanded || isFolded || transition.isActive || dictation.notice != nil
+        ))
         .onChange(of: ideaDraft.wantsFocus) { _, wants in
             guard wants else { return }
             ideaDraft.wantsFocus = false
@@ -323,7 +330,7 @@ struct ScriptsDock: View {
                         HStack(spacing: Self.chipGap) { choiceChips(.fewest) }
                     }
                     .scrollIndicators(.hidden)
-                    if showsInspiration { InspirationDockButton { presentation.present(.ideas) } }
+                    if showsInspiration { inspirationButton }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -336,17 +343,28 @@ struct ScriptsDock: View {
     private func fittedRow(_ words: RowWords) -> some View {
         HStack(spacing: Self.chipGap) {
             choiceChips(words)
-            if showsInspiration { InspirationDockButton { presentation.present(.ideas) } }
+            if showsInspiration { inspirationButton }
         }
         .fixedSize()
     }
 
+    private var inspirationButton: some View {
+        InspirationDockButton { presentation.present(.ideas) }.dockWave(.inspiration, among: waveButtons, tint: .yellow)
+    }
+
+    /// The buttons of row 1 as shown, for the wave to go through them left to right.
+    private var waveButtons: Set<DockWaveSchedule.Button> {
+        Set(DockWaveSchedule.Button.allCases.filter { ($0 != .format || showsFormat) && ($0 != .voice || hasAI) && ($0 != .writer || starter.offersUltra) })
+    }
+
     @ViewBuilder
     private func choiceChips(_ words: RowWords) -> some View {
-        if showsFormat { formatChip(words) }
-        platformChip(short: words >= .shortPlatform, tight: words >= .short)
-        if hasAI { MyCueVoiceChip(setup: $voiceSetup, hitHeight: Self.topRowHeight, isShort: words >= .short) }
-        if starter.offersUltra { writerChip(compact: words >= .short) }
+        if showsFormat {
+            DockFormatChip(isShort: words >= .short, isFewest: words >= .fewest, hitHeight: Self.topRowHeight).dockWave(.format, among: waveButtons)
+        }
+        platformChip(short: words >= .shortPlatform, tight: words >= .short).dockWave(.platform, among: waveButtons)
+        if hasAI { MyCueVoiceChip(setup: $voiceSetup, hitHeight: Self.topRowHeight, isShort: words >= .short).dockWave(.voice, among: waveButtons) }
+        if starter.offersUltra { writerChip(compact: words >= .short).dockWave(.writer, among: waveButtons) }
     }
 
     /// Who writes the next idea, where Ultra is offered (Debug, with the lab set up): `DockWriterChip`; `compact`, Apple Intelligence's symbol
@@ -481,7 +499,8 @@ struct ScriptsDock: View {
     private var motionLog: some View {
         if logsDockMotion {
             DockMotionLog(text: "ultra=\(ultraGlyph) apple=\(appleLight) platform=\(platformFlip) send=\(sendCharge) "
-                + "chip=\(showsUltraLit ? "ultra" : "apple") arrow=\(sendIsUltra ? "ultra" : "apple")")
+                + "chip=\(showsUltraLit ? "ultra" : "apple") arrow=\(sendIsUltra ? "ultra" : "apple") "
+                + "wave=\(wave.waves) waving=\(wave.isWaving ? "on" : "off") caret=\(showsIdleCaret ? "on" : "off")")
         }
     }
 
@@ -569,29 +588,6 @@ struct ScriptsDock: View {
         .accessibilityIdentifier("ideaCard.platformChip")
     }
 
-    /// Format ⌄, or the picked format's name; short of room, its symbol alone (with "AD" for a sponsored ad).
-    private func formatChip(_ words: RowWords) -> some View {
-        let isAuto = ideaDraft.formatChoice == .auto
-        let shown = isAuto ? FormatChoice.formatLabel : ideaDraft.formatChoice.title
-        let symbolOnly = words >= .fewest || (words == .short && isAuto)
-        return Button { presentation.present(.format) } label: {
-            IdeaCardChip(
-                label: symbolOnly ? "" : shown,
-                showsChevron: !symbolOnly, isTag: ideaDraft.formatChoice == .type(.ad) ? "AD" : nil, hitHeight: Self.topRowHeight,
-                symbol: symbolOnly ? Self.formatSymbol : nil, isTight: words >= .short
-            )
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("Format, \(isAuto ? String(localized: "Auto") : ideaDraft.formatChoice.title)"))
-        // Voice Control answers to what the chip shows ("Format", or the format's name).
-        .accessibilityInputLabels([Text(verbatim: shown)] + (isAuto ? [] : [Text(verbatim: FormatChoice.formatLabel)]))
-        .accessibilityShowsLargeContentViewer { Label(shown, systemImage: Self.formatSymbol) }
-        .accessibilityIdentifier("ideaCard.formatChip")
-    }
-
-    /// Format's symbol where the row is short of room: the formats stacked to pick from (the owner's pick, 30/10/2026).
-    private static let formatSymbol = "rectangle.stack"
-
     // MARK: - Row 2
 
     /// The idea in a dark box with "another idea", the microphone and the arrow at its end (their places never move). At the accessibility
@@ -674,9 +670,13 @@ struct ScriptsDock: View {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
+            if showsIdleCaret { DockIdleCaret(lineHeight: lineHeight).padding(.vertical, 6) }
             typingField
         }
     }
+
+    /// The field rests with nothing typed in it: a caret blinks at the start of the idea, to say it is there to write in.
+    private var showsIdleCaret: Bool { !isFocused && !dictation.isActive && ideaDraft.text.isEmpty && !transition.isActive }
 
     private var typingField: some View {
         TextField(text: textBinding, selection: $selection, prompt: placeholder, axis: .vertical) {

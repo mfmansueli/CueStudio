@@ -71,8 +71,9 @@ struct PrompterWatchTests {
         #expect(scenario.transport.sent.last?.phase == .noSession)
     }
 
+    /// A whole take (no script: nothing to stop inside of).
     @Test func recordThenEndSavesTheTakeAndTheWatchHearsItsNumberAndLength() async {
-        let scenario = makeScenario()
+        let scenario = makeScenario(script: false)
         defer { scenario.defaults.tearDown() }
         await scenario.viewModel.appear()
         let recording = await send(.record, to: scenario)
@@ -83,6 +84,19 @@ struct PrompterWatchTests {
         #expect(saved.phase == .saved(take: 1, seconds: scenario.camera.clipDuration))
         #expect(scenario.takes.takes.count == 1)
         #expect(scenario.viewModel.reviewingTake != nil, "the review opens on the iPhone as after its own Stop")
+    }
+
+    /// The watch's Stop does what the iPhone's own does: here the text never moved, so the take read nothing of the script and is no part;
+    /// its review opens (`stopsAsAPart`, QA 18/12/2026). A part that read something keeps the camera (`PrompterSilentTakeTests`).
+    @Test func aTakeStoppedFromTheWatchEndsAsAfterTheIPhonesOwnStop() async {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        await scenario.viewModel.appear()
+        await send(.record, to: scenario)
+        let saved = await send(.stop, to: scenario)
+        #expect(saved.phase == .saved(take: 1, seconds: scenario.camera.clipDuration))
+        #expect(scenario.takes.takes.count == 1)
+        #expect(scenario.viewModel.reviewingTake?.id == scenario.takes.takes.first?.id, "a take that read nothing opens its review")
     }
 
     @Test func recordAnotherFromASavedTakeStartsTheNextOne() async {

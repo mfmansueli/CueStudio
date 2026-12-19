@@ -44,12 +44,16 @@ extension PrompterViewModel {
         guard !hasLeft else { return }
         // Nor while a take is reviewed: the iPhone runs only a few recognizers for an app at once ("Maximum number of recognizers
         // reached"), and captions made right after recording, which use two, failed in every language with this one still listening.
-        guard session.prompter.scrollMode == .voice, script != nil, reviewingTake == nil else {
+        // Steady listens too while a take records, for the level only: a creator speaking to a paused text is told (`PausedSpeechHint`).
+        let followsVoice = session.prompter.scrollMode == .voice
+        guard followsVoice || (isRecording && mode == .selfie), script != nil, reviewingTake == nil else {
             stopVoiceMonitoring()
             return
         }
-        startSpeechIfNeeded()
-        routeSpeechAudio()
+        if followsVoice {
+            startSpeechIfNeeded()
+            routeSpeechAudio()
+        }
         listenForVoice()
     }
 
@@ -129,12 +133,13 @@ extension PrompterViewModel {
         speechLead.initialRate = ReadTime.wordsPerMinute(speed: session.prompter.speed) / 60
         followsSpeech = true
         routeSpeechAudio()
-        syncSpeechPosition()
+        followFromTheText()
         voiceMetrics.listening(at: clock())
         for await heard in started.transcripts {
             let received = clock()
-            // Words heard while the text stands still (counting in, paused) don't move it: it would jump when it starts.
-            guard isPlaying else { continue }
+            // Words heard while the text stands still (counting in, paused) don't move it: it would jump when it starts. The last ones of a
+            // take still say where it stopped (`hearsLastWords`).
+            guard isPlaying || hearsLastWords else { continue }
             if speechTracker.hear(heard) {
                 heardFirstWord = true
                 speechRestarts = 0
@@ -157,6 +162,11 @@ extension PrompterViewModel {
     /// count over.
     private func restartSpeech(after generation: Int) async {
         speechRestarts += 1
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["CUE_SPEECH_TRACE"] != nil {
+            FileHandle.standardError.write(Data("CUE SPEECH restart \(speechRestarts)\n".utf8))
+        }
+        #endif
         let quick = speechRestarts <= Self.maximumSpeechRestarts
         if speechRestarts == Self.maximumSpeechRestarts + 1 {
             toast.show(String(localized: "Voice Following paused · Scrolling while you talk"), kind: .problem)
@@ -230,6 +240,8 @@ extension PrompterViewModel {
         if isPlaying { speechOnset.hear(isLoud: voiceGate.counts(sample.level), at: sample.time, duration: sample.duration) }
         let changed = speaking != isVoiceActive
         showVoice(speaking, heardAt: sample.time)
+        notePausedSpeech(speaking, at: sample.time)
+        noteScriptEndVoice(speaking, at: sample.time)
         // The meter jumps with the voice starting or stopping; in between it redraws at a steady pace.
         guard changed || sample.time - levelShownAt >= Self.levelInterval else { return }
         levelShownAt = sample.time

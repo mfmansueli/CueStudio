@@ -16,12 +16,18 @@ struct SelfieModeView: View {
 
     @Environment(SessionSetupService.self) private var session
     @Environment(AudioInputManager.self) private var audio
+    /// The first voyage: until the first video is shared, a part's card also offers its take (`ContinuationLine.onWatch`).
+    @Environment(FirstVoyageService.self) private var voyage: FirstVoyageService?
     /// A finger is on the window's corner: the window follows it right away instead of gliding.
     @State private var isResizingWindow = false
     /// The practice's card bottom and buttons top, measured: the free plan's mark goes between them while the screen is
     /// recorded (`CaptureWatermark`).
     @State private var practiceCardBottom: CGFloat?
     @State private var practiceBarTop: CGFloat?
+    /// A finger moving the text through the picture while the take records (the area that brings the bar back sits over the text).
+    @State private var dragTranslation: CGFloat = 0
+    /// Back to rest when the drag ends or the system takes it away (`onEnded` misses that), so the text never waits for a lost finger.
+    @GestureState private var fingerDown = false
 
     var body: some View {
         let geometry = viewModel.frameGeometry
@@ -29,9 +35,32 @@ struct SelfieModeView: View {
             cameraLayers(geometry)
             if viewModel.showsCompactBar {
                 // Anywhere on the picture brings the whole bar back for a few seconds.
+                // It covers the text too, so a finger dragging on it moves the text, as on the text itself (owner, 17/12/2026: mid-take the
+                // text wouldn't follow a finger).
                 Color.clear
                     .contentShape(Rectangle())
-                    .onTapGesture { viewModel.bar.expand() }
+                    .onTapGesture {
+                        // While "Stop when script ends" counts, a tap anywhere keeps the take recording (`ScriptEndLine`).
+                        viewModel.keepRecordingPastTheEnd()
+                        viewModel.bar.expand()
+                    }
+                    .gesture(
+                        DragGesture(minimumDistance: 4)
+                            .updating($fingerDown) { _, down, _ in down = true }
+                            .onChanged { value in
+                                viewModel.drag(by: value.translation.height - dragTranslation)
+                                dragTranslation = value.translation.height
+                            }
+                            .onEnded { _ in
+                                dragTranslation = 0
+                                viewModel.dragEnded()
+                            }
+                    )
+                    .onChange(of: fingerDown) { _, down in
+                        guard !down else { return }
+                        dragTranslation = 0
+                        viewModel.dragEnded()
+                    }
                     .accessibilityElement()
                     // What it does, for VoiceOver; Voice Control also takes the hint the bar shows.
                     .accessibilityLabel(Text("Show controls"))
@@ -235,6 +264,8 @@ struct SelfieModeView: View {
         }
         .animation(.spring(duration: 0.3), value: viewModel.showsStopWarning)
         .animation(.spring(duration: 0.3), value: viewModel.showsRecommendation)
+        .animation(.easeOut(duration: 0.25), value: viewModel.continuationNote)
+        .animation(.easeOut(duration: 0.25), value: viewModel.partsNote)
         // The controls start under the navigation bar: that is where the text window may begin.
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { top in
             viewModel.measured { $0.topBarBottom = top }
@@ -243,8 +274,9 @@ struct SelfieModeView: View {
         .floatingBottomBarPlacement()
     }
 
-    /// The frame's caption, the recommendation, the storage line and the notices over the controls. Their top, while any shows, is where the text window and
-    /// the safe zone's caption end (`SelfieScreenMetrics.cardTop`): nothing over the controls covers the words or the caption.
+    /// The frame's caption, the recommendation, the storage line, where the text goes on from and the notices over the controls. Their top,
+    /// while any shows, is where the text window and the safe zone's caption end (`SelfieScreenMetrics.cardTop`): nothing over the controls
+    /// covers the words or the caption.
     private var cardsOverTheControls: some View {
         VStack(spacing: 0) {
             // A frame that leaves part of the camera out says so, first over the controls: it always has its room there.
@@ -267,6 +299,16 @@ struct SelfieModeView: View {
             // Little room left on the iPhone: a quiet line over the controls, never a pop-up ("About 9 min left in 4K").
             if let notice = viewModel.storageNotice {
                 StorageNotice(text: notice)
+                    .padding(.horizontal, 18)
+                    .padding(.bottom, 10)
+                    .transition(.opacity)
+            }
+            if viewModel.continuationNote != nil || viewModel.partsNote != nil {
+                ContinuationLine(
+                    note: viewModel.continuationNote, partsNote: viewModel.partsNote, parts: viewModel.partsInCamera,
+                    onBackToTheTop: { viewModel.rewind() }, onRedo: { viewModel.redoThisPart() }, onDone: { viewModel.editTheVideo() },
+                    onWatch: voyage?.isActive == true && voyage?.progress.isComplete == false ? { viewModel.openLastTake() } : nil
+                )
                     .padding(.horizontal, 18)
                     .padding(.bottom, 10)
                     .transition(.opacity)

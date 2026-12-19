@@ -170,7 +170,7 @@ nonisolated struct EditedComposition: @unchecked Sendable {
         var mediaFrames = placedMedia
         if options.showsPickedWhole { for index in mediaFrames.indices { mediaFrames[index].readsPreviewHold = true } }
         let videoMedia = mediaFrames.filter(\.isVideo).flatMap(\.shownSpans)
-        let voices = try await placeVoiceOvers(of: edit, at: plan.voiceOvers, in: composition)
+        let voices = try await placeVoiceOvers(of: edit, at: plan.voiceOvers, in: composition) + placeRoomTone(plan.roomTone, in: composition)
         let window = plan.window ?? TimeSpan(start: 0, end: cursor.seconds)
         let spoken = SpokenSpans(edit: edit, voiceOvers: plan.voiceOvers, speech: speech, window: window)
         let music = await placeMusic(of: edit, window: window, speech: spoken, in: composition)
@@ -223,6 +223,7 @@ nonisolated struct EditedComposition: @unchecked Sendable {
                 fades: fadeWindows,
                 timeOrigin: leadIn
             )
+            instruction.morphFrames = plan.morphFrames
             instruction.phraseZooms = phraseZooms.filter { $0.span.overlaps(stretchSpan) || $0.span.contains(stretchSpan.start) }
             // Only Cue's zooms (Punch in on cuts, phrase zooms) grow around an anchor; the creator's zoom grows from the middle.
             if zoom?.punchesInOnCut == true || !instruction.phraseZooms.isEmpty { instruction.zoomAnchor = framing.zoomAnchor(of: playedSegment) }
@@ -704,6 +705,25 @@ nonisolated struct EditedComposition: @unchecked Sendable {
         return placed
     }
 
+    /// The room's sound under the cuts between two recordings (`RoomToneTrack`), on a sound track of its own; its levels are in it.
+    private static func placeRoomTone(
+        _ tone: RoomToneTrack?, in composition: AVMutableComposition
+    ) async -> [(track: AVMutableCompositionTrack, volume: Float)] {
+        guard let tone else { return [] }
+        // The asset is held while its pieces go in: a track of a released asset can't be laid (-12780).
+        let asset = AVURLAsset(url: tone.url)
+        guard let source = try? await asset.loadTracks(withMediaType: .audio).first,
+              let track = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) else { return [] }
+        defer { withExtendedLifetime(asset) {} }
+        for piece in tone.pieces {
+            let range = CMTimeRange(
+                start: CMTime(seconds: piece.start, preferredTimescale: 44_100), duration: CMTime(seconds: piece.duration, preferredTimescale: 44_100)
+            )
+            try? track.insertTimeRange(range, of: source, at: CMTime(seconds: max(0, piece.at), preferredTimescale: 44_100))
+        }
+        return [(track, 1)]
+    }
+
     /// Each voice-over on its own sound track, where it plays (`spans`, one per voice-over: `RenderPlan.voiceOvers`) and from
     /// its trimmed start in the recording.
     private static func placeVoiceOvers(
@@ -746,8 +766,10 @@ nonisolated struct EditedComposition: @unchecked Sendable {
     /// while muted, or where it plays on another track: `plays` says which clips this track
     /// carries), the dips at the cuts scaled to it, a clip's own fades from and to silence (as
     /// long as the dip there at least), and a quick ramp where two clips that run on from each
-    /// other have different volumes. A `Fade` without duration sets the level at its start.
-    static func levels(for timeline: EditTimeline, plays: (EditSegment) -> Bool) -> [Fade] {
+    /// other have different volumes. A `Fade` without duration sets the level at its start. A join where a pause was cut
+    /// (`quietJoins`, `PauseJoin.quietJoins`) has the room's own sound on both sides: it has no dip, so the room never drops out
+    /// under it (the join lab, 17/12/2026: a dip there is a measurable hole, and room sound on both edges doesn't click without one).
+    static func levels(for timeline: EditTimeline, quietJoins: Set<Int> = [], plays: (EditSegment) -> Bool) -> [Fade] {
         var dips: [Int: TransitionWindow] = [:]
         for window in TransitionWindow.windows(in: timeline) where window.transition == .fade {
             dips[window.join] = window
@@ -773,7 +795,7 @@ nonisolated struct EditedComposition: @unchecked Sendable {
             var rise: TimeInterval?
             if let dip = dips[index] {
                 rise = dip.halfDuration
-            } else if index > 0, !timeline.isSeamless(index) {
+            } else if index > 0, !timeline.isSeamless(index), !quietJoins.contains(index) {
                 rise = length
             }
             // How long the clip's opening ramp lasts, whichever it is: the fade out waits for it (two ramps at once crash).
@@ -793,7 +815,7 @@ nonisolated struct EditedComposition: @unchecked Sendable {
             var fall: TimeInterval?
             if let dip = dips[index + 1] {
                 fall = dip.halfDuration
-            } else if index < segments.count - 1, !timeline.isSeamless(index + 1) {
+            } else if index < segments.count - 1, !timeline.isSeamless(index + 1), !quietJoins.contains(index + 1) {
                 fall = length
             }
             if fadeOut > 0 || fall != nil {

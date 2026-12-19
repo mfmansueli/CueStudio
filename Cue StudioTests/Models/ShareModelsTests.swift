@@ -36,7 +36,7 @@ struct ShareModelsTests {
     }
 
     /// Only a finished activity, or Instagram's extension (it never finishes) taking the creator into Instagram, is a delivery: asked for as
-    /// Reels, or picked in the plain share sheet ("Share to universe" › Ready to travel › the share icon).
+    /// Reels, or picked in the plain share sheet ("Share to universe" › Ready to travel › Other apps).
     @Test func whatTheLedgerCountsFromASheet() {
         let wentAway = ActivityResult.wentToAnotherApp(activityType: nil)
         let instagram = "com.burbn.instagram.shareextension"

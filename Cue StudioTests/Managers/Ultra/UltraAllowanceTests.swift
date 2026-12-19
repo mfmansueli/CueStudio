@@ -140,6 +140,25 @@ struct UltraAllowanceTests {
         #expect(UltraAllowanceLabels.menu(used) == "Ultra AI · 2 of 3 free left")
         #expect(UltraAllowanceLabels.menu(pro) == "Ultra AI · 28 left this month")
         #expect(UltraAllowanceLabels.plan(used) == "ULTRA AI · 2 OF 3 FREE LEFT")
+        #expect(UltraAllowanceLabels.plan(pro) == "ULTRA AI · 28 LEFT THIS MONTH")
+    }
+
+    /// Owner, 17/12/2026: two scripts on a new Pro and the count still said the month's 30. The free ones go first and never run out with the
+    /// month, so they are said apart, and the bar follows the month's alone.
+    @Test func proSaysTheMonthAndTheFreeOnesApart() {
+        var pro = UltraAllowance(membership: .paid, freeUsed: 0, monthUsed: 0)
+        #expect(UltraAllowanceLabels.menu(pro) == "Ultra AI · 30 left this month · 3 free")
+        #expect(UltraAllowanceLabels.plan(pro) == "ULTRA AI · 30 LEFT THIS MONTH · 3 FREE")
+        #expect(UltraAllowanceLabels.consent(pro) == "30 scripts left this month. Plus 3 free scripts.")
+        pro = pro.spending().spending()
+        #expect(UltraAllowanceLabels.menu(pro) == "Ultra AI · 30 left this month · 1 free")
+        #expect(UltraAllowanceLabels.consent(pro) == "30 scripts left this month. Plus 1 free script.")
+        #expect(UltraAllowanceLabels.fraction(pro) == 1)
+        pro = pro.spending().spending()
+        #expect(UltraAllowanceLabels.menu(pro) == "Ultra AI · 29 left this month")
+        #expect(UltraAllowanceLabels.fraction(pro) == 29.0 / 30.0)
+        let free = UltraAllowance(membership: .free, freeUsed: 1, monthUsed: 0)
+        #expect(UltraAllowanceLabels.fraction(free) == 2.0 / 3.0)
     }
 
     // MARK: - Invitation

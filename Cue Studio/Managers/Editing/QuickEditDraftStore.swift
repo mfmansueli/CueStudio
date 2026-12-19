@@ -35,6 +35,12 @@ final class QuickEditDraftStore: QuickEditDraftStoring {
         FileManager.default.fileExists(atPath: fileURL(for: takeID).path(percentEncoded: false))
     }
 
+    /// The file's own date, without reading the draft: Takes asks for every video it lists.
+    func savedAt(for takeID: UUID) -> Date? {
+        let attributes = try? FileManager.default.attributesOfItem(atPath: fileURL(for: takeID).path(percentEncoded: false))
+        return attributes?[.modificationDate] as? Date
+    }
+
     func save(_ draft: QuickEditDraft) throws {
         let directory = directory, url = fileURL(for: draft.takeID)
         try writes.sync { try Self.write(draft, to: url, in: directory) }

@@ -50,7 +50,8 @@ struct QuickEditView: View {
 
     init(
         take: Take, services: AppServices, opening: EditorTool? = nil, exportNote: @escaping (TakeEdit) -> FreeExportLabels.Label? = { _ in nil },
-        review: TakeReviewViewModel? = nil, onRecorderGone: @escaping () -> Void = {}, onClose: @escaping (EditorOutcome) -> Void
+        review: TakeReviewViewModel? = nil, parts: PartsOpening? = nil, onRecorderGone: @escaping () -> Void = {},
+        onClose: @escaping (EditorOutcome) -> Void
     ) {
         let languages = services.languages
         let model = QuickEditViewModel(
@@ -64,7 +65,8 @@ struct QuickEditView: View {
             speechLanguage: { languages.captionRequest(for: $0) },
             likelySpokenLanguages: { languages.likelySpokenLanguages(for: $0) },
             rememberSpokenLanguage: { languages.rememberSpokenLanguage($0) },
-            languageConflict: { languages.languageConflict(for: $0) }
+            languageConflict: { languages.languageConflict(for: $0) },
+            parts: parts
         )
         // Aspect ratio says the file's real size by the review's rule (its quality, Pro, the recording's frame).
         model.look.reducedExportSize = { [weak review] in review?.reducedOutputSize(for: $0) }
@@ -266,7 +268,7 @@ struct QuickEditView: View {
             .onChange(of: viewModel.isFullScreen) { _, isFullScreen in settleFullScreen(isFullScreen, lands: true) }
             .overlay {
                 if viewModel.source == .loading {
-                    EditorOpeningOverlay().transition(.opacity)
+                    EditorOpeningOverlay(partsTitle: viewModel.partsOpeningTitle).transition(.opacity)
                 }
             }
             .animation(reduceMotion ? nil : .easeOut(duration: 0.35), value: viewModel.source == .loading)

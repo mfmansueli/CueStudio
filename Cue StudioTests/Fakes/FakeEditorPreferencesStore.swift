@@ -45,4 +45,15 @@ final class FakeEditorPreferencesStore: EditorPreferencesStoring {
     func setRememberedLook(_ look: RememberedLook, forTake id: UUID) {
         rememberedLooks[id] = look.isEmpty ? nil : look
     }
+
+    var cutsLongPauses = true
+    var partsLeftOut: [UUID: Set<UUID>] = [:]
+
+    func partsLeftOut(inVideo id: UUID) -> Set<UUID> {
+        partsLeftOut[id] ?? []
+    }
+
+    func setPartsLeftOut(_ takes: Set<UUID>, inVideo id: UUID) {
+        partsLeftOut[id] = takes
+    }
 }

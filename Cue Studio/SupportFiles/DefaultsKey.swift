@@ -26,6 +26,8 @@ nonisolated enum DefaultsKey {
     static let dockWriter = "dockWriter"
     /// The dock's idea, its brief and the card's choices (`DockDraft`), as the creator left them.
     static let dockDraft = "dockDraft"
+    /// The buttons of the dock's first row the creator has used (`[String]` of `DockWaveSchedule.Button`): with two, the wave stops for good.
+    static let dockWaveButtonsUsed = "dockWaveButtonsUsed"
     /// The card's suggested ideas written by the model and not yet shown, and the titles of the ones that were (`IdeaSuggestionService`).
     static let ideaSuggestions = "ideaSuggestions"
     /// The concrete subjects of each topic's ideas, a week at a time (`IdeaIngredientStore`).
@@ -76,6 +78,10 @@ nonisolated enum DefaultsKey {
     static let timelineLanes = "editor.timelineLanes"
     /// The takes the kit for new videos already went on once (`[String]` of take ids, the last at the end; `EditorPreferencesStore`).
     static let newVideoKitTakes = "editor.newVideoKitTakes"
+    static let cutsLongPauses = "editor.cutsLongPauses"
+    static let partsLeftOut = "editor.partsLeftOut"
+    /// The videos of `partsLeftOut`, the one changed last at the end.
+    static let partsLeftOutOrder = "editor.partsLeftOut.order"
     /// What Copy and Paste look remember for each take edited lately (JSON list, the last at the end; `EditorPreferencesStore`).
     static let rememberedLooks = "editor.rememberedLooks"
     /// Free exports used, before the count moved to the Keychain; migrated and removed at launch.
@@ -91,6 +97,9 @@ nonisolated enum DefaultsKey {
     static let editMediaDeletionsPending = "editMediaDeletionsPending"
     /// The last `TakePlatformMigration.version` that ran (`Int`; absent = never): every take of a script knows its network from then on.
     static let takeNetworkMigration = "takeNetworkMigration"
+    /// The last `ScriptTitle.version` that ran (`Int`; absent = never): titles saved as a whole brief or with a translation's language glued on
+    /// are one line from then on.
+    static let scriptTitleRepair = "scriptTitleRepair"
     /// How the Takes tab lays videos out (`TakeLayout` raw value); absent = the grid.
     static let takesLayout = "takesLayout"
     /// The quality last picked in Export options (`ExportQuality` raw value; absent = the recording's own).

@@ -333,6 +333,20 @@ struct FirstVoyageServiceTests {
         #expect(VoyageProgress.isPolished(edit), "turned on, they are the creator's polish")
     }
 
+    /// The pauses Before you edit cut as the parts were put together aren't the creator's polish; one the creator cuts is.
+    @Test func pausesCutAsThePartsWerePutTogetherAreNotPolish() throws {
+        var edit = TakeEdit(sourceDuration: 30, aspect: .portrait)
+        var pause = CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 10, end: 12), confidence: 0.9, status: .removed)
+        pause.cutWhenOpened = true
+        edit.suggestions = [pause]
+        #expect(!VoyageProgress.isPolished(edit))
+        let text = try #require(ExportFingerprint.text(of: edit))
+        pause.cutWhenOpened = nil
+        edit.suggestions = [pause]
+        #expect(VoyageProgress.isPolished(edit))
+        #expect(ExportFingerprint.text(of: edit) == text, "not part of the export's recipe")
+    }
+
     @Test func hidingPutsItAwayUntilSettingsBringsItBackWithItsTips() {
         let service = makeScenario().service
         service.closeTip(.write, at: .scripts)

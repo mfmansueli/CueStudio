@@ -5,47 +5,73 @@
 
 import XCTest
 
-/// The Takes tab (the pipeline, one card or row per video, platform filter, day sections) and the
-/// take review.
+/// The Takes tab (To finish by moment and Shared by day, one card or row per video, the network chips, the search) and the take review.
 @MainActor
 final class TakesUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
     }
 
-    func testLibraryShowsVideosByDayWithThePipelineAndFilters() {
+    func testToFinishGoesByMomentAndSharedByDayWithTheNetworks() {
         let app = openTakes()
-        XCTAssertTrue(app.staticTexts["Today"].exists(within: 5))
-        XCTAssertTrue(app.staticTexts["Yesterday"].exists)
+        let shelf = app.segmentedControls["takes.shelf"]
+        XCTAssertTrue(shelf.exists(within: 5))
+        // To finish: by the moment each video waits at.
+        XCTAssertTrue(app.element("takes.section.moment.ready").exists(within: 5))
         XCTAssertTrue(videoRow(app, containing: "3 morning habits").exists)
-        XCTAssertTrue(videoRow(app, containing: "3 takes · Best: Take 3").exists)
+        XCTAssertFalse(videoRow(app, containing: "Unboxing the Lumen").exists, "a shared video isn't to finish")
 
-        // The pipeline: four stages, each with a count, in order.
-        XCTAssertTrue(app.element("takes.pipeline").exists)
-        for stage in ["pick", "edit", "ready", "shared"] {
-            XCTAssertTrue(app.buttons["takes.stage.\(stage)"].exists, "Missing the \(stage) stage")
-        }
+        // Shared: by day.
+        shelf.buttons.element(boundBy: 1).tap()
+        XCTAssertTrue(app.element("takes.section.day.yesterday").exists(within: 5))
+        XCTAssertTrue(videoRow(app, containing: "Unboxing the Lumen").exists)
+        XCTAssertFalse(videoRow(app, containing: "3 morning habits").exists)
 
-        // The platform chips filter.
+        // The network chips filter the half picked.
         app.pickFilter("takes.platform.youtube")
         XCTAssertTrue(videoRow(app, containing: "Weekly Q&A").exists(within: 5))
-        XCTAssertFalse(videoRow(app, containing: "3 morning habits").exists)
-        app.pickFilter("takes.platform.all")
-
-        // A stage in the pipeline shows only its videos; tapping it again shows everything.
-        app.buttons["takes.stage.ready"].tap()
-        XCTAssertTrue(videoRow(app, containing: "3 morning habits").exists(within: 5))
         XCTAssertFalse(videoRow(app, containing: "Unboxing the Lumen").exists)
-        app.buttons["takes.stage.ready"].tap()
+        app.pickFilter("takes.platform.all")
         XCTAssertTrue(videoRow(app, containing: "Unboxing the Lumen").exists(within: 5))
     }
 
-    func testTheNextLineOpensTheVideoThatWaitsTheLongest() {
+    /// The magnifier, as on Scripts, opens the field with the keyboard; the search finds a title in either half and says where it is.
+    func testTheSearchFindsTitlesInBothHalves() {
         let app = openTakes()
-        let next = app.buttons["takes.next"]
-        XCTAssertTrue(next.exists(within: 5))
-        next.tap()
-        XCTAssertTrue(app.element("review.takeLabel").exists(within: 5))
+        XCTAssertTrue(videoRow(app, containing: "3 morning habits").exists(within: 5))
+        XCTAssertFalse(app.element("takes.search").exists, "the field waits for the magnifier")
+        app.buttons["takes.searchButton"].tap()
+        let field = app.descendants(matching: .any)["takes.search"].searchFields.firstMatch
+        XCTAssertTrue(field.exists(within: 5), "the magnifier opened no field")
+        field.typeText("lumen")
+        XCTAssertTrue(app.element("takes.section.search.shared").exists(within: 5))
+        XCTAssertTrue(videoRow(app, containing: "Unboxing the Lumen").exists)
+        XCTAssertFalse(videoRow(app, containing: "3 morning habits").exists)
+        XCTAssertFalse(app.segmentedControls["takes.shelf"].exists, "the results replace the halves")
+    }
+
+    /// The tag on a card is the step it waits for, a button of its own: "POST ›" opens the video on its way to Share, and "✦ SHARED" is
+    /// no button.
+    func testTheStageTagGoesStraightToItsStep() {
+        let app = openTakes()
+        app.segmentedControls["takes.shelf"].buttons.element(boundBy: 1).tap()
+        XCTAssertTrue(app.takeRow(titled: "Unboxing the Lumen").exists(within: 5))
+        XCTAssertFalse(stageTag(app, "Shared").exists, "a shared video's tag leads nowhere")
+        app.segmentedControls["takes.shelf"].buttons.element(boundBy: 0).tap()
+        let post = stageTag(app, "Post")
+        XCTAssertTrue(post.exists(within: 5), "a ready video's tag asks to post it")
+        post.tap()
+        XCTAssertTrue(app.element("review.takeLabel").exists(within: 5), "Post › opens the video on its way to Share")
+    }
+
+    /// In the list the tag sits in the row's chips (a button there, an action for VoiceOver on the row); the rest of the row opens the review.
+    func testAListRowOpensItsReviewBesideItsTag() {
+        let app = openTakes()
+        layoutSegment(app, "List").tap()
+        let row = videoRow(app, containing: "3 morning habits")
+        XCTAssertTrue(row.exists(within: 5))
+        row.tap()
+        XCTAssertTrue(app.element("review.takeLabel").exists(within: 5), "the row opens the review")
     }
 
     /// Holding a video (grid and list) lifts its card and shows its actions; the preview is drawn
@@ -95,7 +121,7 @@ final class TakesUITests: XCTestCase {
         XCTAssertTrue(app.element("review.takeLabel").label.localizedCaseInsensitiveContains("Take 1"))
 
         app.buttons["review.bestButton"].tap()
-        XCTAssertTrue(app.staticTexts["Take 1 marked as best"].exists(within: 5))
+        XCTAssertTrue(app.staticTexts["Marked as best"].exists(within: 5))
         XCTAssertEqual(app.buttons["review.bestButton"].value as? String, "On")
     }
 
@@ -108,7 +134,7 @@ final class TakesUITests: XCTestCase {
         XCTAssertTrue(delete.exists(within: 5))
         delete.tap()
         // No question first: it is gone at once, and the toast brings Undo for 4 s (04 · F4).
-        XCTAssertTrue(app.staticTexts["Take 3 deleted"].exists(within: 5))
+        XCTAssertTrue(app.staticTexts["Take deleted"].exists(within: 5))
         XCTAssertTrue(app.buttons["toast.action"].exists)
         XCTAssertTrue(app.element("review.takeLabel").label.localizedCaseInsensitiveContains("Take 2"))
     }
@@ -145,6 +171,10 @@ final class TakesUITests: XCTestCase {
     /// List | Grid: a segment of the system's segmented control in the navigation bar.
     private func layoutSegment(_ app: XCUIApplication, _ label: String) -> XCUIElement {
         app.segmentedControls["takes.layout"].buttons[label]
+    }
+
+    private func stageTag(_ app: XCUIApplication, _ step: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.stageTag.' AND label == %@", step)).firstMatch
     }
 
     private func videoRow(_ app: XCUIApplication, containing text: String) -> XCUIElement {

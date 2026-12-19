@@ -113,6 +113,10 @@ nonisolated struct TakeEdit: Codable, Hashable, Sendable {
     var phraseZooms: [PhraseZoom] = []
     /// What the last Auto edit did, so each of its steps can be turned off on its own (`AutoEditRecord`); nil before one ran.
     var autoEdit: AutoEditRecord?
+    /// A video recorded in parts: the takes the editor has offered, put in or not (a part unticked, a newer take of a part waiting in
+    /// Replace), so none comes in by itself again and a clip deleted never comes back. Nil for an edit of one take. Not an undo step
+    /// (`EditDocument.see`), and not part of the video (`ExportFingerprint`).
+    var partsSeen: [UUID]?
     /// Zoom › Punch in on cuts (`CutZoom`): every other clip closer; nil plays the clips as they are. Only by the creator's choice
     /// (or their kit's, `BrandKitZoom`).
     var cutZoom: CutZoom?
@@ -140,6 +144,12 @@ nonisolated struct TakeEdit: Codable, Hashable, Sendable {
     var captionTranscript: CaptionTranscript?
     /// The same for a montage's other recordings.
     var sourceTranscripts: [CaptionTranscript] = []
+    /// The language each recording's lines were heard in, kept by undo with the lines (`CaptionsHeardIn`); nil until lines are heard
+    /// in the editor, and in edits saved before.
+    var captionsHeardIn: CaptionsHeardIn?
+    /// What was heard in another language than the lines', kept so a language picked and undone isn't heard again (`hear`,
+    /// `useTranscripts`).
+    var setAsideTranscripts: [CaptionTranscript] = []
     /// The language spoken in the take, when the creator picked it for captions; nil listens in
     /// the Voice Following language, or the script's.
     var captionLanguage: CueLanguage?
@@ -458,13 +468,14 @@ nonisolated struct TakeEdit: Codable, Hashable, Sendable {
         case vibrance, tint, autoCorrection, autoAmount, lookVersion, skin, faceFollow, safeGuide
         case aspect, cropOffset, showsCaptions, suggestsEmphasis, phraseZooms, cutZoom, phraseZoomStrength
         case captionStyle, captionLook, captionPreset, captionPosition, captions
-        case captionTranscript, sourceTranscripts, captionLanguage, captionAnimation, captionTranslations, captionDisplay
+        case captionTranscript, sourceTranscripts, captionsHeardIn, setAsideTranscripts, captionLanguage, captionAnimation, captionTranslations, captionDisplay
         case captionCollection
         case texts, media, voiceOvers, creatorStyle, textLook, textPreset, cover
         case splitScreen, brandKit, blurRegions, blurLook
         case newMusic
         case copiedLook, pasteLookChoice
         case autoEdit
+        case partsSeen
     }
 
     /// Edits saved before the timeline had pieces: trim handles, cut points, deleted sections and
@@ -537,6 +548,7 @@ nonisolated struct TakeEdit: Codable, Hashable, Sendable {
         suggestsEmphasis = (try? container.decodeIfPresent(Bool.self, forKey: .suggestsEmphasis)) ?? false
         phraseZooms = (try? container.decodeIfPresent([PhraseZoom].self, forKey: .phraseZooms)) ?? []
         autoEdit = try? container.decodeIfPresent(AutoEditRecord.self, forKey: .autoEdit)
+        partsSeen = try? container.decodeIfPresent([UUID].self, forKey: .partsSeen)
         // Added with Punch in on cuts and kits' Zoom (08/11/2026): edits saved before play their clips as they are.
         cutZoom = try? container.decodeIfPresent(CutZoom.self, forKey: .cutZoom)
         phraseZoomStrength = try? container.decodeIfPresent(PhraseZoom.Strength.self, forKey: .phraseZoomStrength)
@@ -549,6 +561,8 @@ nonisolated struct TakeEdit: Codable, Hashable, Sendable {
         captions = container.decodeLossy([CaptionCue].self, forKey: .captions)
         captionTranscript = container.decodeLenient(CaptionTranscript.self, forKey: .captionTranscript, report: report)
         sourceTranscripts = container.decodeLossy([CaptionTranscript].self, forKey: .sourceTranscripts)
+        captionsHeardIn = try? container.decodeIfPresent(CaptionsHeardIn.self, forKey: .captionsHeardIn)
+        setAsideTranscripts = container.decodeLossy([CaptionTranscript].self, forKey: .setAsideTranscripts)
         captionLanguage = try? container.decodeIfPresent(CueLanguage.self, forKey: .captionLanguage)
         captionAnimation = (try? container.decodeIfPresent(CaptionAnimation.self, forKey: .captionAnimation)) ?? .line
         captionTranslations = container.decodeLossy([CaptionTranslation].self, forKey: .captionTranslations)

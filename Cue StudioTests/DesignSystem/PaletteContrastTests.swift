@@ -696,6 +696,16 @@ struct PaletteContrastTests {
         }
     }
 
+    /// A cue in the prompter over the camera's worst scene (white, the window's shade at 0%) and over Studio's black.
+    @Test func theAICoachCuesReadOverAnyCameraScene() {
+        for appearance in Appearance.allCases {
+            for scene in [ColorContrast.RGB(red: 1, green: 1, blue: 1), ColorContrast.RGB(red: 0, green: 0, blue: 0)] {
+                let tag = rgb(PrompterParagraphs.cueBackground, in: appearance, over: scene)
+                #expect(ColorContrast.ratio(rgb(Palette.accText, in: appearance, over: tag), tag) >= ColorContrast.textMinimum, "\(scene), \(appearance)")
+            }
+        }
+    }
+
     /// A cue on the script page: its name and symbol in `chipInk` on the chip's 14% yellow, over the page or a card.
     @Test func theCueChipsReadOnTheirFill() {
         for appearance in Appearance.allCases {

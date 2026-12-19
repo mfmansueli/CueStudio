@@ -30,6 +30,8 @@ final class SpeechRecognitionManager: SpeechTranscribing {
     private var generation = 0
     /// Bumped by `discardHeard`; the transcript being read starts over when it sees a new one.
     private let transcriptEpoch = Epoch()
+    /// Counts the audio fed to the recognizer, so `discardHeard` knows where the recognizer's clock is (`HeardTranscript`).
+    private var feed: AudioFeed?
 
     private let resolver: SpeechLocaleResolver
     private let use: SpeechUse
@@ -37,10 +39,20 @@ final class SpeechRecognitionManager: SpeechTranscribing {
     /// The creator's names and terms, listened for after the script's (`RecognitionHints`).
     private let myWords: MyWordsStoring
 
-    init(catalog: SpeechLocaleCatalog = AppleSpeechLocaleCatalog(), use: SpeechUse = .following, myWords: MyWordsStoring = MyWordsStore()) {
+    /// Leaves out what is reported late about the audio before `discardHeard` (`HeardTranscript`); off only to measure it on a device.
+    private let cutsAtJumps: Bool
+    /// The script as a language model for dictation, only while it is measured (`ScriptLanguageModel.isEnabled`).
+    private let scriptLanguageModel: ScriptLanguageModel?
+
+    init(
+        catalog: SpeechLocaleCatalog = AppleSpeechLocaleCatalog(), use: SpeechUse = .following, myWords: MyWordsStoring = MyWordsStore(),
+        cutsAtJumps: Bool = true, scriptLanguageModel: ScriptLanguageModel? = ScriptLanguageModel.isEnabled ? ScriptLanguageModel() : nil
+    ) {
         resolver = SpeechLocaleResolver(catalog: catalog)
         self.use = use
         self.myWords = myWords
+        self.cutsAtJumps = cutsAtJumps
+        self.scriptLanguageModel = scriptLanguageModel
     }
 
     func start(
@@ -50,13 +62,18 @@ final class SpeechRecognitionManager: SpeechTranscribing {
         let current = generation
         preparation(.preparing)
         let route: SpeechRoute
-        switch await resolver.resolve(language, scriptText: script) {
+        switch await resolver.resolve(language, scriptText: SpeechLocaleResolver.writing(of: script, for: language)) {
         case .success(let resolved): route = resolved
         case .failure(let reason): return current == generation ? .unavailable(reason) : .cancelled
         }
+        var languageModel: SFSpeechLanguageModel.Configuration?
+        if route.engine == .dictation, let scriptLanguageModel {
+            languageModel = await scriptLanguageModel.configuration(for: script, locale: route.locale)
+            guard current == generation else { return .cancelled }
+        }
         do {
             return try await RecognizerLimit.waitingForRoom(attempts: 6) {
-                try await open(route, script: script, current: current, preparation: preparation)
+                try await open(route, script: script, current: current, languageModel: languageModel, preparation: preparation)
             }
         } catch {
             if error is CancellationError { return .cancelled }
@@ -66,10 +83,11 @@ final class SpeechRecognitionManager: SpeechTranscribing {
 
     /// Opens the recognizer for `route`. Only the system's refusal of one more recognizer is thrown (`RecognizerLimit`).
     private func open(
-        _ route: SpeechRoute, script: String, current: Int, preparation: @escaping (SpeechPreparation) -> Void
+        _ route: SpeechRoute, script: String, current: Int, languageModel: SFSpeechLanguageModel.Configuration? = nil,
+        preparation: @escaping (SpeechPreparation) -> Void
     ) async throws -> SpeechStartResult {
         guard current == generation else { return .cancelled }
-        let module = Self.module(for: route)
+        let module = Self.module(for: route, languageModel: languageModel)
         let modules: [any SpeechModule] = [module.speechModule]
         // What is open while starting, so a failure at any step lets go of it (never a recognizer left running).
         var opening: (analyzer: SpeechAnalyzer, input: AsyncStream<AnalyzerInput>.Continuation?)?
@@ -108,23 +126,36 @@ final class SpeechRecognitionManager: SpeechTranscribing {
             self.input = input
             let transcripts = listen(to: module)
             let feed = AudioFeed(analyzerFormat: format, input: input)
+            self.feed = feed
+            #if DEBUG
+            Self.traceLine("CUE SPEECH listening \(route.engine) \(route.locale.identifier)")
+            #endif
             return .listening(SpeechTranscription(audio: { feed.append($0) }, transcripts: transcripts), route)
         } catch {
             #if DEBUG
             Logger(subsystem: "studio.cue", category: "VoiceFollowing").error("Recognition couldn't start: \(error, privacy: .public)")
+            Self.traceLine("CUE SPEECH couldn't start: \(error)")
             #endif
             opening?.input?.finish()
             if let opening { await opening.analyzer.cancelAndFinishNow() }
             if RecognizerLimit.isReached(error) { throw error }
             if error is CancellationError { return .cancelled }
+            // Refused with the script's model: opened as it always is.
+            if languageModel != nil, current == generation {
+                return try await open(route, script: script, current: current, preparation: preparation)
+            }
             return current == generation ? .unavailable(.couldNotStart) : .cancelled
         }
     }
 
     func stop() {
+        #if DEBUG
+        if analyzer != nil { Self.traceLine("CUE SPEECH stop") }
+        #endif
         generation += 1
         input?.finish()
         input = nil
+        feed = nil
         resultsTask?.cancel()
         resultsTask = nil
         if let analyzer {
@@ -140,6 +171,7 @@ final class SpeechRecognitionManager: SpeechTranscribing {
         generation += 1
         input?.finish()
         input = nil
+        feed = nil
         let results = resultsTask
         resultsTask = nil
         guard let analyzer else {
@@ -157,7 +189,7 @@ final class SpeechRecognitionManager: SpeechTranscribing {
     }
 
     func discardHeard() {
-        transcriptEpoch.advance()
+        transcriptEpoch.advance(cutoff: feed?.fedSeconds ?? 0)
     }
 
     // MARK: - Recognizers
@@ -176,22 +208,22 @@ final class SpeechRecognitionManager: SpeechTranscribing {
         }
     }
 
-    private static func module(for route: SpeechRoute) -> Module {
+    private static func module(for route: SpeechRoute, languageModel: SFSpeechLanguageModel.Configuration?) -> Module {
         switch route.engine {
         case .transcriber:
             .transcriber(SpeechTranscriber(
                 locale: route.locale,
                 transcriptionOptions: [],
                 reportingOptions: [.volatileResults, .fastResults],
-                attributeOptions: []
+                attributeOptions: [.audioTimeRange]
             ))
         case .dictation:
             .dictation(DictationTranscriber(
                 locale: route.locale,
-                contentHints: [],
+                contentHints: languageModel.map { [.customizedLanguage(modelConfiguration: $0)] } ?? [],
                 transcriptionOptions: [],
                 reportingOptions: [.volatileResults, .frequentFinalization],
-                attributeOptions: []
+                attributeOptions: [.audioTimeRange]
             ))
         }
     }
@@ -201,45 +233,77 @@ final class SpeechRecognitionManager: SpeechTranscribing {
         let (transcripts, output) = AsyncStream.makeStream(of: String.self, bufferingPolicy: .bufferingNewest(1))
         let use = use
         let transcriptEpoch = transcriptEpoch
+        let cutsAtJumps = cutsAtJumps
         resultsTask = Task {
-            var finalized = ""
-            var epoch = transcriptEpoch.current
-            func joined(_ text: String) -> String {
-                finalized + use.separator(after: finalized, before: text) + text
-            }
-            func heard(_ text: String, isFinal: Bool) {
-                if transcriptEpoch.current != epoch {
-                    epoch = transcriptEpoch.current
-                    finalized = ""
-                }
-                if isFinal {
-                    finalized = joined(text)
-                    if let limit = use.transcriptLimit { finalized = String(finalized.suffix(limit)) }
-                    output.yield(finalized)
-                } else {
-                    output.yield(joined(text))
-                }
+            var transcript = HeardTranscript(use: use, cutsAtJumps: cutsAtJumps)
+            func heard(_ text: AttributedString, isFinal: Bool) {
+                let (epoch, cutoff) = transcriptEpoch.current
+                let pieces = Self.pieces(of: text)
+                let now = transcript.heard(pieces, isFinal: isFinal, epoch: epoch, cutoff: cutoff)
+                output.yield(now)
+                #if DEBUG
+                Self.trace(pieces, isFinal: isFinal, epoch: epoch, cutoff: cutoff, dropped: transcript.lastDropped, heard: now)
+                #endif
             }
             do {
                 switch module {
                 case .transcriber(let transcriber):
                     for try await result in transcriber.results {
-                        heard(String(result.text.characters), isFinal: result.isFinal)
+                        heard(result.text, isFinal: result.isFinal)
                     }
                 case .dictation(let dictation):
                     for try await result in dictation.results {
-                        heard(String(result.text.characters), isFinal: result.isFinal)
+                        heard(result.text, isFinal: result.isFinal)
                     }
                 }
             } catch {
                 // Cancelled or failed: the stream ends, and Voice follow falls back to the level.
                 #if DEBUG
                 Logger(subsystem: "studio.cue", category: "VoiceFollowing").error("Recognition ended: \(error, privacy: .public)")
+                Self.traceLine("CUE SPEECH ended: \(error)")
                 #endif
             }
+            #if DEBUG
+            Self.traceLine("CUE SPEECH results finished")
+            #endif
             output.finish()
         }
         return transcripts
+    }
+
+    #if DEBUG
+    /// Device tests (`CUE_SPEECH_TRACE`): each result, when its pieces were said and what the cut left out.
+    private nonisolated static let traces = ProcessInfo.processInfo.environment["CUE_SPEECH_TRACE"] != nil
+
+    private nonisolated static func traceLine(_ line: String) {
+        guard traces else { return }
+        FileHandle.standardError.write(Data((line + "\n").utf8))
+    }
+
+    private nonisolated static func trace(
+        _ pieces: [HeardTranscript.Piece], isFinal: Bool, epoch: Int, cutoff: Double, dropped: Int, heard: String
+    ) {
+        guard traces else { return }
+        let first = pieces.first?.start.map { String(format: "%.2f", $0) } ?? "-"
+        let last = pieces.last?.end.map { String(format: "%.2f", $0) } ?? "-"
+        let timed = pieces.filter { $0.start != nil }.count
+        let said = pieces.map { piece in
+            let times = piece.start.map { String(format: "%.2f", $0) } ?? "-"
+            return "[\(times)]\(piece.text)"
+        }.joined()
+        let line = "CUE HEARD epoch \(epoch) cutoff \(String(format: "%.2f", cutoff)) \(isFinal ? "final" : "volatile") pieces \(pieces.count)"
+            + " timed \(timed) \(first)…\(last) dropped \(dropped) · \(said) · now …\(heard.suffix(60))\n"
+        // Standard error isn't buffered: a print to standard output can be lost when the test process ends.
+        FileHandle.standardError.write(Data(line.utf8))
+    }
+    #endif
+
+    /// A result cut where its time ranges change, each stretch with when it was said.
+    private nonisolated static func pieces(of text: AttributedString) -> [HeardTranscript.Piece] {
+        text.runs.map { run in
+            let range = text[run.range].audioTimeRange
+            return HeardTranscript.Piece(text: String(text[run.range].characters), start: range?.start.seconds, end: range?.end.seconds)
+        }
     }
 
     // MARK: - Assets
@@ -285,11 +349,11 @@ final class SpeechRecognitionManager: SpeechTranscribing {
         return result
     }
 
-    /// A counter the transcript's task reads off the main actor.
+    /// A counter the transcript's task reads off the main actor, with the second of audio the latest discard happened at.
     private nonisolated final class Epoch: Sendable {
-        private let value = Mutex(0)
-        var current: Int { value.withLock { $0 } }
-        func advance() { value.withLock { $0 += 1 } }
+        private let value = Mutex((count: 0, cutoff: 0.0))
+        var current: (count: Int, cutoff: Double) { value.withLock { $0 } }
+        func advance(cutoff: Double) { value.withLock { $0 = ($0.count + 1, cutoff) } }
     }
 
     // MARK: - Audio
@@ -308,6 +372,10 @@ final class SpeechRecognitionManager: SpeechTranscribing {
         private nonisolated(unsafe) var sourceFormat: AVAudioFormat?
         private let analyzerFormat: AVAudioFormat
         private let input: AsyncStream<AnalyzerInput>.Continuation
+        /// Seconds of audio handed to the analyzer: where its clock is, since it places the inputs one after the other.
+        private let fed = Mutex(0.0)
+
+        var fedSeconds: Double { fed.withLock { $0 } }
 
         init(analyzerFormat: AVAudioFormat, input: AsyncStream<AnalyzerInput>.Continuation) {
             self.analyzerFormat = analyzerFormat
@@ -317,6 +385,8 @@ final class SpeechRecognitionManager: SpeechTranscribing {
         func append(_ buffer: AVAudioPCMBuffer) {
             let converted = lock.withLock { convert(buffer) }
             if let converted {
+                let seconds = Double(converted.frameLength) / max(1, analyzerFormat.sampleRate)
+                fed.withLock { $0 += seconds }
                 input.yield(AnalyzerInput(buffer: converted))
             }
         }

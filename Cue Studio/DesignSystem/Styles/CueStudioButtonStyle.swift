@@ -57,12 +57,14 @@ struct CueStudioButtonStyle: ButtonStyle {
         let size: Size
         let expands: Bool
         @Environment(\.isEnabled) private var isEnabled
+        @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
         var body: some View {
             let shape = Capsule()
             configuration.label
                 .font(size == .compact || size == .medium ? .subheadline.weight(.semibold) : .body.weight(.semibold))
-                .lineLimit(1)
+                .lineLimit(lineLimit)
+                .multilineTextAlignment(.center)
                 // Never "Manter minh…": a label longer than its button shrinks a little rather than lose letters (owner, 02/11/2026);
                 // screens that put buttons side by side stack them when the words don't fit (`FairShareLayout` in a `ViewThatFits`).
                 .minimumScaleFactor(0.75)
@@ -82,6 +84,12 @@ struct CueStudioButtonStyle: ButtonStyle {
                 // Glass answers the touch itself (`.interactive()`); the solid ones sink and darken (`PressResponse`).
                 .pressResponse(configuration.isPressed && !usesGlass, depth: pressDepth)
                 .opacity(isEnabled ? 1 : 0.4)
+        }
+
+        /// One line, except a primary at the accessibility text sizes: its words ("Edit video · 2 parts") are what the screen is for, and
+        /// a quarter smaller still cut them there; the button grows to two lines instead (`minHeight`).
+        private var lineLimit: Int {
+            variant == .primary && dynamicTypeSize.isAccessibilitySize ? 2 : 1
         }
 
         private var pressDepth: CGFloat {

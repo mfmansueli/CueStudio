@@ -39,6 +39,12 @@ nonisolated struct NotificationFacts: Sendable {
         var toolsUsed: Set<FeatureID>
         /// When its open edit was last kept; nil without one.
         var draftSavedAt: Date?
+        /// The video it is in (`TakeVideoKey.video`); nil for a freestyle take.
+        var video: UUID?
+        /// The parts of its video while they wait to be put together (`TakeParts`); 0 for a video of whole takes or one already edited.
+        var partsApart = 0
+        /// Stretches of its script no part says yet, while its parts are apart: the reminder asks for them before anything is shared.
+        var partsToRecord = 0
     }
 
     struct QueueFact: Hashable, Sendable {

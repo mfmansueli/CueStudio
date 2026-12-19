@@ -286,6 +286,35 @@ struct TakeReviewViewModelTests {
         #expect(viewModel.pickedOutput == nil)
     }
 
+    /// Under the switch, where the captions come from (owner, 17/12/2026): the edit's lines, shown or hidden in the editor, or heard at export when
+    /// it has none; nothing while no captions go in.
+    @Test func theCaptionsSayWhereTheyComeFrom() throws {
+        var take = TestData.take(scriptID: nil)
+        var edit = TakeEdit(sourceDuration: take.duration, aspect: .portrait)
+        edit.showsCaptions = true
+        edit.captions = [CaptionCue(text: "Okay, real talk.", start: 0, end: 1.5)]
+        take.edit = edit
+        let scenario = makeScenario(tier: .subscriber, take: take)
+        defer { scenario.defaults.tearDown() }
+        let viewModel = scenario.viewModel
+        #expect(viewModel.captionSource(for: edit) == .edit)
+        // Hidden in the editor, turned on here: still the edit's own lines.
+        var hidden = edit
+        hidden.showsCaptions = false
+        viewModel.setOutput(ExportOutputChoice(burnsInCaptions: true, captionDisplay: .original), for: hidden)
+        #expect(viewModel.captionSource(for: hidden) == .edit)
+        // Every line deleted, or never captioned: made at export.
+        var deleted = edit
+        deleted.captions = []
+        viewModel.setOutput(ExportOutputChoice(burnsInCaptions: true, captionDisplay: .original), for: deleted)
+        #expect(viewModel.captionSource(for: deleted) == .listening)
+        viewModel.setOutput(ExportOutputChoice(burnsInCaptions: true, captionDisplay: .original), for: nil)
+        #expect(viewModel.captionSource(for: nil) == .listening)
+        // Off: nothing to say.
+        viewModel.setOutput(ExportOutputChoice(burnsInCaptions: false, captionDisplay: .original), for: edit)
+        #expect(viewModel.captionSource(for: edit) == nil)
+    }
+
     /// Done's options are about the edit it is about to save: a pick there holds once that edit is saved.
     @Test func donesPickHoldsForTheEditItSaves() throws {
         let take = TestData.take(scriptID: nil)
@@ -400,7 +429,7 @@ struct TakeReviewViewModelTests {
         defer { scenario.defaults.tearDown() }
         scenario.viewModel.toggleBest()
         #expect(scenario.viewModel.take?.isBest == true)
-        #expect(scenario.toast.message == "Take 1 marked as best")
+        #expect(scenario.toast.message == "Marked as best")
     }
 
     @Test func savingMarksTheTakeShared() async {
@@ -450,7 +479,7 @@ struct TakeReviewViewModelTests {
         #expect(scenario.viewModel.siblings.allSatisfy { !$0.isBest })
         scenario.viewModel.markBest(scenario.takes[1])
         #expect(scenario.viewModel.siblings.filter(\.isBest).map(\.id) == [scenario.takes[1].id])
-        #expect(scenario.toast.message == "Take 2 marked as best")
+        #expect(scenario.toast.message == "Marked as best")
     }
 
     @Test func aSingleTakeHasNothingToCompare() {
@@ -487,7 +516,7 @@ struct TakeReviewViewModelTests {
         defer { scenario.defaults.tearDown() }
         #expect(scenario.viewModel.delete() == nil)
         #expect(scenario.takes.takes.isEmpty)
-        #expect(scenario.toast.message == "Take 1 deleted")
+        #expect(scenario.toast.message == "Take deleted")
     }
 
     @Test func deleteIsUndoneWithinTheToastAndTheVideoGoesAfterwards() throws {
@@ -498,6 +527,18 @@ struct TakeReviewViewModelTests {
         let action = try #require(scenario.toast.action)
         action.perform()
         #expect(scenario.takes.takes.count == 1)
+    }
+
+    /// Undo hands the take it put back to the review, which shows it again instead of staying on the take shown after the delete.
+    @Test func undoHandsBackTheDeletedTake() throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        let deleted = try #require(scenario.viewModel.take)
+        var restored: Take?
+        _ = scenario.viewModel.delete { restored = $0 }
+        #expect(restored == nil)
+        try #require(scenario.toast.action).perform()
+        #expect(restored?.id == deleted.id)
     }
 
     @Test func aRefusedPhotosPermissionShowsTheCardAndNoToast() async {

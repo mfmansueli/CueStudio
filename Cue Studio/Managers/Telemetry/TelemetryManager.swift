@@ -7,6 +7,7 @@ import FirebaseAnalytics
 import FirebaseCore
 import FirebaseCrashlytics
 import Foundation
+import os
 
 /// Analytics and crash reports, through Firebase (project `cuestudio-app`, `SupportFiles/GoogleService-Info.plist`), only with "Help improve Cue"
 /// on (owner, 09/11/2026: both start off, and the switch is the one control). Info.plist keeps both collections off from the very first launch
@@ -17,6 +18,9 @@ import Foundation
 enum TelemetryManager {
     /// "Help improve Cue" as the telemetry last heard it. Nothing is reported while it is false.
     private(set) static var isCollecting = false
+    /// The same switch, and whether Firebase runs, readable from any thread: the prompter's watchdog reports from its own queue while the
+    /// main thread is frozen (`record(_ hang:)`).
+    private nonisolated static let sendsFromAnyThread = OSAllocatedUnfairLock(initialState: false)
 
     /// Starts Firebase unless this launch is a test or a preview (`TelemetryPolicy`), with the creator's choice applied at once. Called once,
     /// before the services load, so a crash while they load is reported too when the switch is on.
@@ -35,6 +39,7 @@ enum TelemetryManager {
     /// The switch: Analytics and Crashlytics collect only while it is on. Nothing when Firebase isn't running (tests, previews).
     static func setCollecting(_ isOn: Bool) {
         isCollecting = isOn
+        sendsFromAnyThread.withLock { $0 = isOn && FirebaseApp.app() != nil }
         guard FirebaseApp.app() != nil else { return }
         Analytics.setAnalyticsCollectionEnabled(isOn)
         Crashlytics.crashlytics().setCrashlyticsCollectionEnabled(isOn)
@@ -51,6 +56,9 @@ enum TelemetryManager {
     /// Firebase is running and the creator said yes.
     private static var sends: Bool { isCollecting && FirebaseApp.app() != nil }
 
+    /// The teleprompter watches for its own freezes (`PrompterHangWatchdog`) only when they would be sent.
+    static var watchesPrompterHangs: Bool { sends }
+
     /// A freeze, CPU or disk-write problem MetricKit measured on the iPhone, as a non-fatal report: one issue per kind, with how
     /// big it was, the build and the system as keys and the call stack in the log line before it. Never anything the creator
     /// made. Nothing with the switch off or Firebase not running.
@@ -59,6 +67,16 @@ enum TelemetryManager {
         let crashlytics = Crashlytics.crashlytics()
         if !diagnostic.callStack.isEmpty { crashlytics.log(diagnostic.callStack) }
         crashlytics.record(error: NSError(domain: diagnostic.domain, code: 0, userInfo: diagnostic.keys))
+    }
+
+    /// The teleprompter froze (`PrompterHangWatchdog`), as a non-fatal report "Prompter.hang" with the prompter's state as keys and a log line
+    /// before it. Called from the watchdog's own queue, since the main thread is the one frozen; Crashlytics takes reports from any thread.
+    /// Nothing with the switch off or Firebase not running (tests, previews, UI tests).
+    nonisolated static func record(_ hang: PrompterHangReport) {
+        guard sendsFromAnyThread.withLock({ $0 }) else { return }
+        let crashlytics = Crashlytics.crashlytics()
+        crashlytics.log(hang.line)
+        crashlytics.record(error: NSError(domain: PrompterHangReport.domain, code: 0, userInfo: hang.keys))
     }
 
     /// An Apple Intelligence request that failed in front of the creator, as a non-fatal report (sent with the next launch): one issue

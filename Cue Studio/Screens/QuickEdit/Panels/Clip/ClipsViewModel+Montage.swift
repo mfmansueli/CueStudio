@@ -88,26 +88,13 @@ extension ClipsViewModel {
     /// Adds another take from the library at the playhead (`addSource`).
     func addClip(from take: Take) async {
         guard isReady else { return }
-        let file = takes.videoURL(for: take)
-        do {
-            let duration = try await editing.sourceDuration(ofVideoAt: file)
-            guard !isClosed else { return }
-            let name = try EditMediaFiles.link(file)
-            importedFiles.insert(name)
-            let title = String(localized: "\(take.scriptTitle) · Take \(take.number)")
-            var source = ClipSource(fileName: name, duration: duration, title: title, takeID: take.id)
-            source.scriptReference = take.captionScript(current: library.script(id: take.scriptID))
-            // The background it was recorded with comes along, so it plays here as it does on its own; its photo as one of this
-            // edit's, which stays if that take is deleted.
-            var background = take.edit?.backgroundSettings(of: nil) ?? BackgroundEffect()
-            if let photo = background.imageFileName, let own = try? EditMediaFiles.link(EditMediaFiles.url(for: photo)) {
-                importedFiles.insert(own)
-                background.imageFileName = own
-            }
-            addSource(source, background: background)
-        } catch {
-            noteFailure(error, "addTake")
+        let brought = await bring([take])
+        guard !isClosed else { return }
+        if let failure = brought.failures.first {
+            noteFailure(failure.error, "addTake")
             toast.show(String(localized: "Can't add this take"), kind: .problem)
+        } else if let clip = brought.clips.first {
+            addSource(clip)
         }
     }
 
@@ -137,8 +124,10 @@ extension ClipsViewModel {
             toast.show(String(localized: "Pick a video first"), kind: .problem)
             return
         }
-        let part = TimeSpan(start: pick.start, end: min(duration, pick.start + pick.wanted))
-        addSource(ClipSource(fileName: pick.imported.fileName, duration: duration, title: String(localized: "Video")), part: part)
+        addSource(ClipInsertion(
+            source: ClipSource(fileName: pick.imported.fileName, duration: duration, title: String(localized: "Video")),
+            part: TimeSpan(start: pick.start, end: min(duration, pick.start + pick.wanted))
+        ))
     }
 
     /// Where a clip added to the sequence goes: between two clips, never inside one (to put something in the middle of a clip, Split
@@ -167,23 +156,19 @@ extension ClipsViewModel {
         return String(localized: "Goes in at \(at), before clip \(place.index + 1)")
     }
 
-    /// The new clip goes where `sequenceInsertion` says (playing `part` of its recording, the whole of it by default, over
-    /// `background`), is picked (its tools and outline show where it went) and the playhead moves to its start; the toast says
-    /// how much longer the video got.
-    private func addSource(_ source: ClipSource, part: TimeSpan? = nil, background: BackgroundEffect = BackgroundEffect()) {
-        let place = sequenceInsertion
-        var next = arranged(edit)
-        guard let id = next.timeline.insertClip(source: source.id, duration: source.duration, span: part, at: place.index) else {
+    /// The new clip goes where `sequenceInsertion` says, is picked (its tools and outline show where it went) and the playhead moves
+    /// to its start; the toast says how much longer the video got.
+    private func addSource(_ clip: ClipInsertion) {
+        var clip = clip
+        clip.index = sequenceInsertion.index
+        let source = clip.source
+        let before = edit
+        guard let id = insert([clip]).first ?? nil, let index = edit.timeline.index(ofSegment: id) else {
             toast.show(String(localized: "Video too short to add"), kind: .problem)
             return
         }
-        next.sources.append(source)
-        next.setBackground(background, for: source.id)
-        let before = edit
-        commit(EditSnapshot(next))
-        let index = next.timeline.index(ofSegment: id) ?? 0
-        let start = next.timeline.editedStart(ofSegmentAt: index)
-        let longer = next.timeline.segments[index].duration
+        let start = edit.timeline.editedStart(ofSegmentAt: index)
+        let longer = edit.timeline.segments[index].duration
         player.seek(to: start)
         selection = .clip(id)
         let added = String(

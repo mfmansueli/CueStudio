@@ -54,6 +54,12 @@ protocol TakeEditing: AnyObject {
     /// Extract audio: a stretch of a recording's sound as an audio file of its own in the edit's media, at the clip's speed and
     /// as Studio Voice treats it (`SoundExtraction`). Throws `AudioTrackExtractor.ExtractError.noAudio` when it has no sound.
     func extractSound(_ request: SoundExtraction) async throws -> ExtractedSound
+    /// The words heard in the recording at `url`, in `language`, with when each is said (the transcript Clean up and captions share,
+    /// heard once); `script` lends its spelling. Nil when nothing could be heard.
+    func spokenWords(ofVideoAt url: URL, language: SpeechLanguageRequest, script: String) async -> [CaptionWord]?
+
+    /// Decides the export's cuts of `edit` ahead of it, in the background (`JoinPreparation`): the export then only draws.
+    func prepareJoins(forVideoAt url: URL, edit: TakeEdit) async
 }
 
 extension TakeEditing {

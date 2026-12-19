@@ -36,9 +36,11 @@ xcb() {
     fi
     echo "▸ xcodebuild $* "
     echo "  log: ${log#"$REPO_ROOT"/}"
-    local status
+    local status outer=()
+    # A device run that builds first also holds the shared device lock (`DEVICE_LOCK`, test.sh): no other phone's run starts beside it.
+    [ -n "${DEVICE_LOCK:-}" ] && outer=(lockf -k "$DEVICE_LOCK")
     set +e
-    lockf -k "$LOCK" xcodebuild -project "$PROJECT" -scheme "$SCHEME" \
+    ${outer[@]+"${outer[@]}"} lockf -k "$LOCK" xcodebuild -project "$PROJECT" -scheme "$SCHEME" \
         -derivedDataPath "$DERIVED_DATA" -clonedSourcePackagesDirPath "$PACKAGES" "$@" 2>&1 \
         | tee "$log" | grep --line-buffered -E "$XCB_FILTER" | awk '!seen[$0]++ { print; fflush() }'
     status=${PIPESTATUS[0]}

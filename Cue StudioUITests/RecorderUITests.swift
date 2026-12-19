@@ -41,10 +41,11 @@ final class RecorderUITests: XCTestCase {
         XCTAssertTrue(app.element("prompter.showControlsArea").exists(within: 8))
 
         app.buttons["prompter.recordButton"].tap()
-        // A TikTok script under a minute asks first.
+        // A take stopped inside the script is a part: no minute asked for, the camera stays and the review is a tap away. One read to
+        // the end of a TikTok script under a minute asks first.
         let stopAnyway = app.buttons["prompter.stopAnywayButton"]
-        XCTAssertTrue(stopAnyway.exists(within: 5), "a take short of the minute asks before it stops")
-        stopAnyway.tap()
+        if stopAnyway.exists(within: 3) { stopAnyway.tap() }
+        app.openReviewOfTheNewTake()
         XCTAssertTrue(app.buttons["review.shareButton"].exists(within: 20) || app.element("review.takeLabel").exists(within: 20))
     }
 

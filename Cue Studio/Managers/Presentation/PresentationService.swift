@@ -25,6 +25,8 @@ final class PresentationService {
     @ObservationIgnored private var sheetClosedAt: Date?
     /// Takes opens filtered this way (from "Your universe"); Takes takes it and clears it.
     var takesRequest: TakesRequest?
+    /// Takes opens on one video, lit for a moment (a reminder about it), or on To finish when it is gone; Takes takes it and clears it.
+    var takesLanding: TakesLanding?
     var prompter: PrompterLaunch?
     /// The take whose review is on screen (`TakeReviewView` sets it): a notification about that take doesn't open it a second time, which
     /// came back after the creator closed it (B18).
@@ -92,9 +94,18 @@ final class PresentationService {
     }
 
     /// - Parameter platform: the network to record for (a Retake of a video keeps its own); nil, the script's.
-    func openPrompter(scriptID: UUID?, mode: PrompterMode, platform: Platform? = nil) {
+    /// - Parameter startsAtTheTop: the whole script again, instead of where its takes stopped.
+    /// - Parameter video: the video the takes go in (an older card's in Takes), where its own takes stopped; nil, the script's newest.
+    func openPrompter(scriptID: UUID?, mode: PrompterMode, platform: Platform? = nil, startsAtTheTop: Bool = false, video: UUID? = nil) {
         sheet = nil
-        prompter = PrompterLaunch(scriptID: scriptID, mode: mode, platform: platform)
+        prompter = PrompterLaunch(scriptID: scriptID, mode: mode, platform: platform, startsAtTheTop: startsAtTheTop, video: video)
+    }
+
+    /// A part still to record of `video` (Before you edit's Record, from outside the recorder): the recorder with the text at `part`
+    /// ("Picking up the part still to record"), whichever part its takes would have gone on with.
+    func recordPart(at part: ScriptPlace, ofVideo video: UUID, scriptID: UUID, platform: Platform?) {
+        sheet = nil
+        prompter = PrompterLaunch(scriptID: scriptID, mode: .selfie, platform: platform, video: video, part: part)
     }
 
     func openReview(of take: Take, then action: ReviewLaunchAction? = nil) {
@@ -108,6 +119,13 @@ final class PresentationService {
     func openTakes(_ request: TakesRequest) {
         sheet = nil
         takesRequest = request
+        selectedTab = .takes
+    }
+
+    /// A reminder set from Takes: Takes on that video, lit for a moment (`TakesLanding`).
+    func openTakes(landing: TakesLanding) {
+        sheet = nil
+        takesLanding = landing
         selectedTab = .takes
     }
 

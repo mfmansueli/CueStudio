@@ -75,6 +75,14 @@ struct PlatformRulesTests {
         #expect(rules.revision >= 4, "a cached file of revision 3 (30 to 90 s TikTok) must not win over the bundled one")
     }
 
+    /// Decision I: Shorts and Reels take three minutes as a short video; the others have no maximum worth a warning.
+    @Test func shortsAndReelsStopAtThreeMinutes() {
+        #expect(rules.preset(for: .shorts, monetizationGoals: false).maximum == 180)
+        #expect(rules.preset(for: .reels, monetizationGoals: true).maximum == 180)
+        #expect([Platform.tiktok, .youtube, .linkedin, .stories].allSatisfy { rules.preset(for: $0, monetizationGoals: false).maximum == nil })
+        #expect(rules.revision >= 6, "a cached file without the maximum must not win over the bundled one")
+    }
+
     @Test func withoutMonetizationYouTubeAimsForFourToTenMinutes() {
         let preset = rules.preset(for: .youtube, monetizationGoals: false)
         #expect(preset.idealRange == 240...600)

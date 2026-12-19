@@ -25,7 +25,7 @@ struct NotificationNavigator {
             try? await Task.sleep(for: .milliseconds(450))
         }
         switch destination {
-        case .script, .scriptEditor, .voiceFollowing, .takeReview, .takeEditor, .shareQueue:
+        case .script, .scriptEditor, .voiceFollowing, .takeReview, .takeEditor, .shareQueue, .takeInTakes:
             openProject(destination)
         case .nextAction:
             let next = await services.notifications.nextActionDestination()
@@ -52,6 +52,11 @@ struct NotificationNavigator {
             presentation.openReview(of: take, then: tool.map { .editTool($0) } ?? .edit)
         case .shareQueue(let takeID, let network):
             openQueue(takeID: takeID, network: network)
+        case .takeInTakes(let id):
+            // Gone: To finish, nothing lit, and the line that says why.
+            let isHere = services.takes.take(id: id) != nil
+            presentation.openTakes(landing: TakesLanding(takeID: isHere ? id : nil))
+            if !isHere { goneTake() }
         default:
             break
         }
@@ -90,7 +95,7 @@ struct NotificationNavigator {
     func exists(_ destination: NotificationDestination) -> Bool {
         switch destination {
         case .script(let id), .scriptEditor(let id), .voiceFollowing(let id): services.library.script(id: id) != nil
-        case .takeReview(let id), .takeEditor(let id, _): services.takes.take(id: id) != nil
+        case .takeReview(let id), .takeEditor(let id, _), .takeInTakes(let id): services.takes.take(id: id) != nil
         case .shareQueue(let takeID, let network):
             services.shareQueue.queue(forTake: takeID).map { queue in network.map { waiting(queue).contains($0) } ?? !waiting(queue).isEmpty } ?? false
         case .logbook(let entryID): entryID.map { id in services.logbook.waiting.contains { $0.id == id } } ?? true

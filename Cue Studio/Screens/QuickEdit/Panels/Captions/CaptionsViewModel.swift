@@ -68,6 +68,8 @@ final class CaptionsViewModel: EditorPart {
     var keepsCaptionsHiddenAfterListening = false
     /// What listening again waits for while the creator is asked about their corrected lines (`confirmsCaptionReplacement`).
     @ObservationIgnored var listenAfterAsking: CaptionListen?
+    /// The undo step a language picked for listening took (before and after it): the lines heard in it join that step.
+    @ObservationIgnored var languagePickStep: (before: EditSnapshot, after: EditSnapshot)?
     /// The lines timed to the edit, kept until the lines or the cuts change (`captionMap`).
     @ObservationIgnored var captionMapStore: CaptionMap?
     /// The video over the take whose voice is being listened to (`setCaptionsItsVoice`): turning it off stops that.

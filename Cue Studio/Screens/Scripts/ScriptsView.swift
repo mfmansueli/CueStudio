@@ -45,6 +45,8 @@ struct ScriptsView: View {
     @State private var isDockFolded = false
     /// Reads the scroll for the fold. It changes on every frame of a scroll without redrawing the screen; only `isDockFolded` does.
     @State private var dockFold = DockFold()
+    /// The list is scrolling: the dock's wave waits (`DockWaveHost`).
+    @State private var isListScrolling = false
     /// The filter row, folded into the chosen chip or open (`FilterFan`).
     @State private var filterFan = FilterFanState()
     /// Whether there was ever a script: an empty library is then the returning state, not the first use.
@@ -97,6 +99,8 @@ struct ScriptsView: View {
                             unavailableReason: writerUnavailableReason
                         )
                         .accessibilityIdentifier(isFirstVisit ? "empty.promptCard" : "scripts.promptCard")
+                        .environment(\.isScriptsListScrolling, isListScrolling)
+                        .environment(\.isScriptsSearchTyping, isSearchFocused)
                     }
                     // The list doesn't feel the fold: the room the dock keeps under it stays the same (empty space, which lets touches
                     // through, takes the folded row's place). A list whose end moved with the dock jumped by itself under it, which
@@ -335,7 +339,10 @@ struct ScriptsView: View {
             } action: { _, position in
                 foldDock(dockFold.update(position, isEditing: isDockEditing, assistiveTechnology: voiceOver || switchControl))
             }
-            .onScrollPhaseChange { _, phase in dockFold.phase = "\(phase)" }
+            .onScrollPhaseChange { _, phase in
+                dockFold.phase = "\(phase)"
+                if phase.isScrolling != isListScrolling { isListScrolling = phase.isScrolling }
+            }
             .foldsFilterFan($filterFan)
             .onChange(of: isDockEditing) { _, editing in
                 if editing { foldDock(dockFold.unfold()) }
@@ -398,7 +405,7 @@ struct ScriptsView: View {
 
     private func row(for script: Script, state: ScriptState) -> some View {
         let rowView = ScriptRow(
-            script: script, state: state, line: line(of: script, state: state), takeCount: takes.count(for: script.id),
+            script: script, state: state, line: line(of: script, state: state), videoCount: takes.videoCount(for: script.id),
             topic: tagging.world(of: script).map { ($0.topic.label, $0.color) }, showsTrailing: !viewModel.isSelecting,
             isSelected: viewModel.isSelecting ? viewModel.selection.contains(script.id) : nil,
             onRecord: { actions.record(script) },

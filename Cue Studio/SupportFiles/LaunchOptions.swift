@@ -50,6 +50,12 @@ import Foundation
 /// - `-uiTestSampleVideo`: with the sample takes, writes small real videos behind the "3 morning
 ///   habits" takes, so Quick edit can play, scrub and trim them (with `-uiTestVoyage`, behind the freestyle take too).
 /// - `-uiTestDemoCamera`: the recorder's camera records with no hardware (a small real video per take), for the Simulator.
+/// - `-uiTestDemoVoice`: with it, the stand-in camera's microphone hears someone speaking after two quiet seconds.
+/// - `-uiTestPartsVideo [draft]`: with the sample takes, "3 morning habits" as two parts never put together (`SamplePartsVideo`).
+/// - `-uiTestPrompterLook <smallest|largest|firstUse>`: the prompter's text at its sliders' ends or the first-use look (`PrompterLookSeed`);
+///   `-uiTestPrompterProbe`: an invisible probe in the prompter tells UI tests where the text is and how often its layout reported (`PrompterProbe`).
+/// - `-uiTestNoTakeContinuation`: every take starts at its script's top, as before `TakeContinuation` (also without `-uiTestInMemory`).
+/// - `-uiTestPlainJoins`: every cut exports as in 1.0.2, without the cut slid in a pause, morph cuts or the room's sound (`BetterJoins`).
 /// - `-uiTestLayoutProbe`: the prompter's text says where it is measured and which word is on the guide (`prompter.layoutProbe`).
 /// - `-uiTestCameraScene <RRGGBB>`: a scene of that colour where the camera's picture goes, to measure what is drawn over it (`CameraBackdrop`).
 /// - `-uiTestAppsInstalled`: with the above, the platforms' apps count as installed and take the video (`DemoVideoSharing`:
@@ -94,6 +100,8 @@ import Foundation
 /// - `-uiTestPreviewFrame <white|black>`: the editor's preview shows a plain white or black frame under what's laid on the video (the
 ///   Simulator can't play it), to measure the safe zone guide over a light and a dark video (`PreviewStandInFrame`).
 /// - `-uiTestDockMotionLog`: the Scripts dock counts its lights (the writer's, the network's, the send arrow's) in `dock.motionLog`.
+/// - `-uiTestDockWave`: the Scripts dock's invitations move as on a creator's iPhone: the wave through its first row on each arrival and
+///   the field's resting caret blinking (`DockWaveService`). UI tests have neither otherwise, so no test or App Store picture catches them.
 /// - `-uiTestShareQueue`: a "Share to universe" queue left for the sample take (the Continue posting card).
 /// - `-uiTestSendOffAt <seconds>`: the send-off (8.2) stands still at that second of its timeline.
 /// - `-uiTestProAt <seconds>`: the Pro opening stands still at that second of its timeline (to take its pictures).
@@ -115,7 +123,8 @@ import Foundation
 ///   Read in `CueStudioApp`.
 /// - `-uiTestNotificationAuth <notDetermined|refuses|authorized|denied|provisional>`: with `-uiTestInMemory`, notifications use an in-memory
 ///   center that answers the permission at once (no system prompt; `notDetermined` by default, which allows when asked).
-/// - `-uiTestNotificationTap <script|cleanUp|share|deletedScript|invalid|duplicate|routine|logbook|universe>`: Cue opens as if launched
+/// - `-uiTestNotificationTap <script|cleanUp|share|deletedScript|invalid|duplicate|routine|logbook|universe|takeReminder|takeReminderShared|
+///   takeReminderGone>`: Cue opens as if launched
 ///   from that notification (`DebugNotificationTaps`). With `-uiTestNotificationTapUnderStar` the tap comes instead once an idea's star
 ///   is up and waiting, as when the creator opens a notification during a long script.
 /// - `-uiTestNotificationInvite`: Cue's invitation to allow notifications may show (UI tests leave it out otherwise, like the voice tip).
@@ -208,6 +217,8 @@ struct LaunchOptions {
     var previewStandInFrame: PreviewStandInFrame?
     /// UI tests: the Scripts dock counts its lights (`-uiTestDockMotionLog`).
     var logsDockMotion = false
+    /// The dock's wave plays and its caret blinks; UI tests turn them off unless `-uiTestDockWave`.
+    var movesDockInvitations = true
     /// UI tests: the welcome's opening is frozen at this second (`-uiTestWelcomeAt`).
     var welcomeFrozenTime: Double?
     /// UI tests: the Pro opening is frozen at this second (`-uiTestProAt`).
@@ -299,12 +310,19 @@ struct LaunchOptions {
     }
 
     /// Voice Following is the default, but the simulator can't recognize speech: a UI test's prompter opens Steady unless the test scripts
-    /// the recognition (`-uiTestVoiceFollowing`).
+    /// the recognition (`-uiTestVoiceFollowing`). `-uiTestPrompterLook` starts the text at its sliders' ends or the first-use look
+    /// (`PrompterLookSeed`).
     private static func readPrompterMode(_ arguments: [String], into defaults: UserDefaults) {
-        guard !arguments.contains("-uiTestVoiceFollowing") else { return }
-        var steady = PrompterSettings.firstUse(regularWidth: PreferencesService.isRegularWidthDevice)
-        steady.scrollMode = .steady
-        defaults.set(try? JSONEncoder().encode(steady), forKey: DefaultsKey.prompterSettings)
+        // The owner's first look (`PrompterSettings.firstUse`), Steady unless the test scripts the voice; Voice Following alone leaves the defaults.
+        let followsVoice = arguments.contains("-uiTestVoiceFollowing")
+        var settings = followsVoice ? PrompterSettings() : PrompterSettings.firstUse(regularWidth: PreferencesService.isRegularWidthDevice)
+        if !followsVoice { settings.scrollMode = .steady }
+        if let index = arguments.firstIndex(of: "-uiTestPrompterLook"), arguments.indices.contains(index + 1),
+           let look = PrompterLookSeed(rawValue: arguments[index + 1]) {
+            look.apply(to: &settings)
+        }
+        guard settings != PrompterSettings() else { return }
+        defaults.set(try? JSONEncoder().encode(settings), forKey: DefaultsKey.prompterSettings)
     }
 
     private static func readGenerationExperiment(_ arguments: [String], into options: inout LaunchOptions) {
@@ -409,9 +427,13 @@ struct LaunchOptions {
             options.assetRoot = URL.temporaryDirectory.appending(path: "UITestAssets-\(rootName ?? UUID().uuidString)", directoryHint: .isDirectory)
             if arguments.contains("-uiTestDemoCamera") { options.recorderCamera = DemoCamera() }
             var takes = Self.sampleTakes(seeded: seeded, arguments: arguments)
+            let partsVideo = SamplePartsVideo(arguments: arguments)
+            partsVideo?.seed(&takes)
             let repository = InMemoryTakeRepository(takes: takes)
             options.takeRepository = repository
-            options.draftStore = InMemoryQuickEditDraftStore()
+            let drafts = InMemoryQuickEditDraftStore()
+            partsVideo?.seed(drafts, with: takes)
+            options.draftStore = drafts
             if let index = arguments.firstIndex(of: "-uiTestExportsLeft"), arguments.indices.contains(index + 1), let left = Int(arguments[index + 1]) {
                 options.exportsUsed = max(0, UsagePolicy.freeExports - left)
             }
@@ -470,6 +492,7 @@ struct LaunchOptions {
                 options.previewStandInFrame = PreviewStandInFrame(rawValue: arguments[flag + 1])
             }
             options.logsDockMotion = arguments.contains("-uiTestDockMotionLog")
+            options.movesDockInvitations = arguments.contains("-uiTestDockWave")
             // A "Share to universe" queue the creator left: TikTok then Reels for the sample take (`-uiTestShareQueue`).
             let habits3 = takes.first { $0.scriptID == SampleScripts.morningHabits.id && $0.number == 3 }
             if arguments.contains("-uiTestShareQueue"), let take = habits3 {

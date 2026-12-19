@@ -91,4 +91,32 @@ final class EditorPreferencesStore: EditorPreferencesStoring {
     private var timelineLanes: [String] {
         defaults.stringArray(forKey: DefaultsKey.timelineLanes) ?? []
     }
+
+    // MARK: - Before you edit
+
+    var cutsLongPauses: Bool {
+        get { defaults.object(forKey: DefaultsKey.cutsLongPauses) as? Bool ?? true }
+        set { defaults.set(newValue, forKey: DefaultsKey.cutsLongPauses) }
+    }
+
+    /// Kept for the videos left out of last, so the list never grows without end.
+    static let keptPartsLeftOut = 100
+
+    func partsLeftOut(inVideo id: UUID) -> Set<UUID> {
+        Set((partsLeftOutByVideo[id.uuidString] ?? []).compactMap(UUID.init(uuidString:)))
+    }
+
+    func setPartsLeftOut(_ takes: Set<UUID>, inVideo id: UUID) {
+        var all = partsLeftOutByVideo
+        all[id.uuidString] = takes.isEmpty ? nil : takes.map(\.uuidString).sorted()
+        var order = (defaults.stringArray(forKey: DefaultsKey.partsLeftOutOrder) ?? []).filter { $0 != id.uuidString }
+        if !takes.isEmpty { order.append(id.uuidString) }
+        for old in order.dropLast(Self.keptPartsLeftOut) { all[old] = nil }
+        defaults.set(Array(order.suffix(Self.keptPartsLeftOut)), forKey: DefaultsKey.partsLeftOutOrder)
+        defaults.set(all, forKey: DefaultsKey.partsLeftOut)
+    }
+
+    private var partsLeftOutByVideo: [String: [String]] {
+        defaults.dictionary(forKey: DefaultsKey.partsLeftOut) as? [String: [String]] ?? [:]
+    }
 }

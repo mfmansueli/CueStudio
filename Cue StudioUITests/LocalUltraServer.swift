@@ -14,6 +14,7 @@ nonisolated final class LocalUltraServer: @unchecked Sendable {
     private let listener: NWListener
     private var connections: [NWConnection] = []
     private var writing = 0
+    private var allowanceReply = #"{"metering":"off"}"#
 
     init() throws {
         let parameters = NWParameters.tcp
@@ -35,6 +36,13 @@ nonisolated final class LocalUltraServer: @unchecked Sendable {
 
     /// How many calls for a script came in (each one would have been paid for).
     var calls: Int { queue.sync { writing } }
+
+    /// What it answers when Cue asks what the creator has left (`{"action": "allowance"}`): a server that counts nothing, unless the test
+    /// gives a count.
+    var allowance: String {
+        get { queue.sync { allowanceReply } }
+        set { queue.sync { allowanceReply = newValue } }
+    }
 
     /// Drops every connection with its answer unfinished, as a connection iOS takes from a suspended app ends.
     func cut() {
@@ -66,7 +74,7 @@ nonisolated final class LocalUltraServer: @unchecked Sendable {
                 return
             }
             if body["action"] != nil {
-                answer(connection, type: "application/json", #"{"metering":"off"}"#, finishing: true)
+                answer(connection, type: "application/json", allowanceReply, finishing: true)
                 // The next call comes on the same connection.
                 read(connection, so: Data())
             } else {

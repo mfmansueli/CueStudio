@@ -127,6 +127,7 @@ final class ScreenCaptureUITests: XCTestCase {
         // A TikTok take under 1:00 asks first ("50s short of 1:00").
         let stopAnyway = app.buttons["prompter.stopAnywayButton"]
         if stopAnyway.exists(within: 3) { stopAnyway.tap() }
+        app.openReviewOfTheNewTake()
         XCTAssertTrue(app.buttons["review.shareButton"].exists(within: 20), "the take was kept")
         XCTAssertTrue(watermark(app).exists(within: 5), "and its review is signed too")
         // "0:00 of 0:05": the take is as long as it was held, capture included.

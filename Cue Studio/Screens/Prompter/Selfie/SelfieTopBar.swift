@@ -26,8 +26,12 @@ struct SelfieTopBar: ToolbarContent {
             }
             .sharedBackgroundVisibility(.hidden)
         } else {
+            // Each control over the camera carries the night glass (`Palette.Camera.controlGlass`): clear glass over a white wall read 2:1,
+            // and the picture itself stays as the camera sees it.
             ToolbarItem(placement: .topBarLeading) {
                 Button(role: .close, action: onClose)
+                    .buttonStyle(.glassProminent)
+                    .tint(Palette.Camera.controlGlass)
                     .accessibilityIdentifier("prompter.closeButton")
             }
             ToolbarItem(placement: .principal) {
@@ -36,9 +40,12 @@ struct SelfieTopBar: ToolbarContent {
                         viewModel.measured { $0.topBarCenter = y }
                     }
             }
+            .sharedBackgroundVisibility(.hidden)
             if !viewModel.recordsForEdit {
                 ToolbarItem(placement: .topBarTrailing) {
                     aspectButton
+                        .buttonStyle(.glassProminent)
+                        .tint(Palette.Camera.controlGlass)
                 }
             }
         }
@@ -54,7 +61,7 @@ struct SelfieTopBar: ToolbarContent {
                 .lineLimit(1)
                 .padding(.horizontal, 16)
                 .frame(minHeight: 36)
-                .glassEffect(.regular, in: .capsule)
+                .glassEffect(.regular.tint(Palette.Camera.controlGlass), in: .capsule)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("prompter.forEditTitle")
         } else {

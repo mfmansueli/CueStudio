@@ -255,6 +255,22 @@ final class ScriptLibraryService {
         repository.deleteKeptCopies()
     }
 
+    // MARK: - Repairs
+
+    /// The one-time repair of titles saved as more than one line or with a translation's language glued on (`ScriptTitle.repaired`): only the
+    /// title (and an empty page), never the date or the place in the list. Returns the old and new title of each script it changed.
+    @discardableResult
+    func repairTitles() -> [(id: UUID, old: String, new: String)] {
+        var changed: [(id: UUID, old: String, new: String)] = []
+        for index in scripts.indices {
+            guard let fixed = ScriptTitle.repaired(scripts[index]) else { continue }
+            changed.append((scripts[index].id, scripts[index].title, fixed.title))
+            scripts[index] = fixed
+        }
+        if !changed.isEmpty { persist() }
+        return changed
+    }
+
     // MARK: - Persistence
 
     private func persist() {

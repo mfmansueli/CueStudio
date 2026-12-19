@@ -102,7 +102,7 @@ struct ScriptPageViewModelTests {
     }
 
     /// Recorded again on the new version (the camera is over the same page, the same visit): the next change is a new version again,
-    /// so "Changed since take" and the review's "From script v…" tell the truth.
+    /// so "Changed since the last take" and the review's "From script v…" tell the truth.
     @Test func aChangeAfterATakeOnTheNewVersionMakesAnotherVersionInTheSameVisit() {
         let scenario = makeScenario(takeCount: 1)
         defer { scenario.defaults.tearDown() }
@@ -551,8 +551,8 @@ struct ScriptPageViewModelTests {
         scenario.viewModel.leavePage()
         let strip = scenario.viewModel.strip
         #expect(strip?.state == .recorded)
-        #expect(strip?.changedSinceTake == 2)
-        #expect(strip?.signal == "Changed since take 2")
+        #expect(strip?.isChangedSinceLastTake == true)
+        #expect(strip?.signal == "Changed since the last take")
     }
 
     @Test func recordingADraftSendsItToTheCameraAsReady() {

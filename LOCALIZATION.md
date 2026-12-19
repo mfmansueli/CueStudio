@@ -18,7 +18,7 @@ Cue has three language settings (Settings › Language & Region) and none follow
 |---|---|---|---|
 | **App Language** | Cue's interface | the app's `AppleLanguages` (the list Settings › Cue › Language edits too) | the iPhone's language |
 | **Voice Following Language** | what Cue listens for while the creator reads | `DefaultsKey.voiceFollowingLanguage` | Same as Script |
-| **Script Language** | what new scripts are written in; each script keeps its own (`Script.language`, ••• › Script Language) | `DefaultsKey.scriptLanguage` | Auto-detect |
+| **Script Language** | what new scripts are written in; each script keeps its own (`Script.language`, ••• › Script Language). A script imported or pasted takes it only when its text is in that language; text clearly in another stays on Auto-detect (`LanguageService.scriptLanguage(forWritten:)`) | `DefaultsKey.scriptLanguage` | Auto-detect |
 
 An iPhone in Italian can run Cue in English for a script in Portuguese (Brazil) read aloud in
 Portuguese (Brazil). Changing the app language never changes the other two, never translates a
@@ -701,8 +701,86 @@ a question in their own words (`SpontaneousSpeechDeviceTests`; the clips are nev
   English got limits of its own); 7% of the words wrong.
 - **A language the iPhone doesn't list** (only English listed) can't be compared: captions nearly always ask. Taken for English without
   asking: German 3 of 24, Thai 2 of 12, Portuguese 1 of 14, the others none.
-- **Not measured yet with people talking freely:** Spanish, Italian, Dutch, Swedish, Norwegian, Japanese, Korean, Simplified and
-  Traditional Chinese, Hindi, Indonesian, Arabic and Vietnamese (their limits come from readings, above).
+- Spanish and read clips in five more languages: the next section.
+
+### More languages from Common Voice (iPhone 15 Pro, iOS 27.2, 17 Dec 2026)
+
+The same suite (`SpontaneousSpeechDeviceTests`) on Spanish people talking freely (Spontaneous Speech: 21 clips from 12 speakers, 4–36 s)
+and on Common Voice 28 **read** clips, 15 a language (2.7–9 s; Italian from 9 speakers, the others from 15). Read clips are shorter than
+a take and cleaner than free talk. Arabic's partial pack holds no clips: not measured. "English unasked" is captions in English for a
+take in another language, without asking; numbers in brackets are the same clips before the fix below.
+
+| Spoken | Clips | iPhone in that language | iPhone in English, the language listed too | iPhone in English only | Words wrong (median) |
+|---|---|---|---|---|---|
+| Spanish (free) | 21 | 20 found, 1 asks | 18 found, 2 ask, 1 English unasked | 20 ask, 1 English unasked (6) | 3% |
+| Italian (read) | 15 | 15 found | 14 found, 1 asks | 15 ask (2 English unasked) | 4% |
+| Japanese (read) | 15 | 15 found | 14 found, 1 asks | 15 ask | 9% (by letters) |
+| Korean (read) | 15 | 15 found | 14 found, 1 English unasked | 12 ask, 3 English unasked¹ | 5% (by letters) |
+| Hindi (read) | 15 | 14 found, 1 asks | 6 found, 7 ask, 2 English unasked | 13 ask, 2 English unasked (6) | 29% (100% before: Latin letters) |
+| Indonesian (read) | 15 | 15 kept² | 12 ask, 2 English unasked, 1 English | 12 ask, 2 English unasked, 1 English | 0% |
+
+¹ English's recognizer heard nothing (0 words) or one word: nothing to judge by. ² Indonesian is the first language there, so it keeps
+the take without a judgement: its dictation rates no words, and needs 11 words written in Indonesian to be found, which these 3–7 s
+clips never have (`SpokenLanguageJudge.unratedWords`, set on 10 s of speech); so with English first, Indonesian is never found in a
+short take and the creator is asked.
+
+- Finding the language took 0.2–0.3 s a clip (median), 3 s at most (Hindi, 0.9 s median: dictation).
+- **Found and fixed by these voices:** on an iPhone in English only, English's recognizer wrote what it heard in Spanish, Italian or
+  Indonesian (7 Spanish and Italian takes of 36 at 0.50–0.66), over the line where its words count as nonsense (0.5), so captions came
+  in English without asking. A take the first language's recognizer wrote in another language is now asked about
+  (`SpokenLanguageJudge.wroteAnother`), never given to another language for it. A recognizer hearing its own language wrote another one in
+  1 of about 370 takes (people talking freely and reading, FLEURS included): one French take is asked about where it was kept.
+- **Hindi without a script** (a take with none, or an idea dictated into an empty card) was written in Latin letters by `SpeechTranscriber`,
+  0 of the words in Hindi's writing in 15 of 15 takes; it is now heard by dictation in Devanagari (`SpeechLocaleResolver.writing`), 29% of
+  the words wrong, as Hindi read from a script (§5 above). A script in Latin letters is still heard in them.
+- **Not measured with people talking freely** yet: Italian, Japanese, Korean, Hindi, Indonesian, Arabic, Swedish, Norwegian,
+  Traditional Chinese and Vietnamese (read clips only, next section).
+
+### Every language on three iPhone settings (Mozilla Common Voice, iPhone 15 Pro, iOS 27.2.1, 18 Dec 2026)
+
+`SpontaneousSpeechDeviceTests` on 20 languages: people talking freely (Spontaneous Speech, 30 clips a language, 2 in Danish and
+21 in Portuguese, the packs hold no more) or Common Voice **read** clips (20 a language), at most one clip a speaker until each has
+one. Each cell is right / asked / kept the iPhone's language without asking / wrong, on an iPhone in that language, in English
+listing it too, and in English only; on the build with `SpokenLanguageJudge.heardAlmostNothing` (`fe4f9bc5`). "Unasked" is what
+the limits of `SpokenLanguageJudge.keptLimit` change, from the replay of the same scores (`SpokenLanguageReplayTests`, takes with
+speech; it adds the three settings).
+
+| Spoken | Clips | iPhone in that language | English, listed too | English only | Unasked, replay before → after | Words wrong (median) |
+|---|---|---|---|---|---|---|
+| Spanish (free) | 30 | 28/2/0/0 | 24/4/2/0 | 0/28/2/0 | 2 → 0 | 7.5% (20 with text) |
+| Italian (read) | 20 | 20/0/0/0 | 20/0/0/0 | 0/20/0/0 | 0 → 0 | 0% |
+| Japanese (read) | 20 | 20/0/0/0 | 18/0/2/0 | 0/18/2/0 | 0 → 0 | 10% (letters) |
+| Korean (read) | 20 | 20/0/0/0 | 19/1/0/0 | 0/20/0/0 | 0 → 0 | 2% (letters) |
+| Hindi (read) | 20 | 19/1/0/0 | 11/6/3/0 | 0/16/4/0 | 7 → 0 | 28%, all in Devanagari |
+| Indonesian (read) | 20 | 20/0/0/0 | 1/17/2/0 | 0/18/2/0 | 4 → 0 | 0% |
+| Dutch (free) | 30 | 26/4/0/0 | 26/3/1/0 | 0/28/2/0 | 4 → 2 | 7% (7 with text) |
+| Chinese (Simplified) (free) | 30 | 30/0/0/0 | 30/0/0/0 | 0/29/1/0 | 0 → 0 | 6% (9 with text) |
+| Swedish (read) | 20 | 20/0/0/0 | 18/1/0/1 | 0/17/2/1 | 4 → 2 | 0% |
+| Norwegian (read) | 20 | 15/5/0/0 | 9/10/1/0 | 0/18/2/0 | 3 → 0 | 17% |
+| Vietnamese (read) | 20 | 20/0/0/0 | 18/2/0/0 | 0/18/2/0 | 2 → 0 | 0% |
+| Chinese (Traditional) (read) | 20 | 19/1/0/0 | 19/1/0/0 | 0/20/0/0 | 0 → 0 | 0% |
+| Arabic (read) | 20 | 18/2/0/0 | 16/3/1/0 | 0/13/7/0 | 8 → 0 | 20% |
+| Danish (free) | 2 | 2/0/0/0 | 2/0/0/0 | 0/2/0/0 | 0 → 0 | 5.5% |
+| German (free) | 30 | 30/0/0/0 | 28/1/1/0 | 0/27/3/0 | 6 → 0 | 4% |
+| Turkish (free) | 30 | 28/2/0/0 | 28/2/0/0 | 0/28/2/0 | 2 → 0 | 17% |
+| French (free) | 30 | 27/3/0/0 | 23/6/1/0 | 0/29/1/0 | 0 → 0 | 9% (21 with text) |
+| Portuguese (Brazil) (free) | 21 | 21/0/0/0 | 21/0/0/0 | 0/21/0/0 | 0 → 0 | 8% (6 with text) |
+| Thai (free) | 30 | 30/0/0/0 | 29/1/0/0 | 0/29/1/0 | 1 → 0 | 1.5% |
+
+- **English** (30, free): in English 23/7/0/0; on an iPhone in Portuguese 18/4/7/1, in Turkish 18/9/3/0; 8% of the words wrong (17
+  with text). Replay with the limits: 9 asked in English (en-18 at 0.55, which was right, and en-29 at 0.51, whose captions were 700%
+  wrong), 0 kept unasked in Portuguese. With accents (18 more people, 1 a speaker, build `c6f00ec5`): 9 from South Asia, 8 found
+  and 1 asked (English at 0.62); 9 Greek, Chinese, Russian, Turkish, German, Italian, Spanish, Hong Kong and Czech, all found but one
+  with no speech found. The same 17 found on an iPhone in Turkish and in Portuguese.
+- **Recordings of nothing** (the pack's own, -106 to -120 dBFS; one -71): es-19, fr-21, en-14, en-22, en-27, and one Chinese-accented
+  English clip 13 dB over its room. No speech is found, and captions keep the iPhone's language; they are in the counts above.
+- **Quiet speech:** two Japanese readings (loudest -53 and -46 dBFS, over a room at -120 and -88) were never heard and kept English
+  (the 2 kept in Japanese, English only). The language is now heard down to 10 dB under a take's loudest, never under -65 dBFS, when
+  the take is 20 dB over its room (`SpokenLanguageIdentifier.speechLevel`); not yet run again on an iPhone.
+- **What's left** (replay): a Dutch two-word take English hears as well as an English "hi" (0.91), a Swedish one English understood
+  at 0.89 and an English one Portuguese wrote at 0.97, maybe not English. Tuned on half the speakers, the limits gave the same on the
+  other half.
+- **Not measured:** en-GB, es-MX, pt-PT and fr-CA (no pack); the 18 Pro Max.
 
 ### The regional variants (iPhone 15 Pro, iOS 27.2.1, 21 Nov 2026)
 

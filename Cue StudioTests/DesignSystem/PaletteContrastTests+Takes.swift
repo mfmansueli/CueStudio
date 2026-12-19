@@ -1,0 +1,38 @@
+//
+//  PaletteContrastTests+Takes.swift
+//  Cue StudioTests
+//
+
+import SwiftUI
+import Testing
+import UIKit
+@testable import Cue_Studio
+
+extension PaletteContrastTests {
+    /// The tag on a video's poster ("● POST ›", `TakeStageTag`): each stage's colour reads 4.5:1 on `Palette.Takes.stageTag` laid over the
+    /// darkest and the brightest frame, with and without Increase Contrast.
+    @Test func theStageTagsReadOverAnyPoster() {
+        for contrast in [UIAccessibilityContrast.normal, .high] {
+            let traits = UITraitCollection(userInterfaceStyle: .dark).modifyingTraits { $0.accessibilityContrast = contrast }
+            for picture in [ColorContrast.RGB(red: 0, green: 0, blue: 0), ColorContrast.RGB(red: 1, green: 1, blue: 1)] {
+                let tag = Self.layered(Palette.Takes.stageTag, over: picture, traits)
+                for stage in TakeStage.allCases {
+                    let words = ColorContrast.ratio(Self.layered(stage.boardTint, over: tag, traits), tag)
+                    #expect(words >= ColorContrast.textMinimum, "\(stage) over \(picture), contrast \(contrast.rawValue): \(words)")
+                }
+            }
+        }
+    }
+
+    /// `color` as it shows laid over `background` (its own opacity counted).
+    private static func layered(_ color: Color, over background: ColorContrast.RGB, _ traits: UITraitCollection) -> ColorContrast.RGB {
+        let resolved = UIColor(color).resolvedColor(with: traits)
+        var red: CGFloat = 0
+        var green: CGFloat = 0
+        var blue: CGFloat = 0
+        var alpha: CGFloat = 0
+        resolved.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        let solid = ColorContrast.RGB(red: Double(red), green: Double(green), blue: Double(blue))
+        return ColorContrast.composite(solid, alpha: Double(alpha), over: background)
+    }
+}

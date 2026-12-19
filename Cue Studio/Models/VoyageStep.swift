@@ -62,7 +62,8 @@ nonisolated enum VoyageStep: Int, Codable, CaseIterable, Identifiable, Sendable 
         case .practice:
             guard let duration else { return String(localized: "The text follows your voice. Nothing is recorded.") }
             return String(localized: "The text follows your voice. \(duration), nothing recorded.")
-        case .record: return String(localized: "Redo it as often as you like. You pick the take that's posted.")
+        // True whether the video is one take or several parts.
+        case .record: return String(localized: "Redo it as often as you like. Cue keeps the takes that go in your video.")
         // Never "the others": the tip only comes when there is more than one take, and says the same in every case.
         case .pick: return String(localized: "Mark the one you'll post with a star")
         case .polish: return String(localized: "Cue drafts captions from your voice. Fix any word.")

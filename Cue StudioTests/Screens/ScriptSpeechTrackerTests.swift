@@ -89,6 +89,52 @@ struct ScriptSpeechTrackerTests {
         #expect(!moved)
     }
 
+    /// The owner's jump-back on the old recognizer: after ⤒, a few words read before it still arrive. They match where they were read,
+    /// far from the top, and must not run the text back there.
+    @Test func afterAJumpAFewOldWordsDoNotRunTheTextBack() {
+        var tracker = makeTracker()
+        tracker.hear("Second, I stretch")
+        tracker.reset(to: 0)
+        let moved = tracker.hear("for five minutes")
+        #expect(!moved)
+        #expect(tracker.position == 0)
+        tracker.hear("Hi, I'm Ana")
+        #expect(tracker.position == 3)
+    }
+
+    /// The 18 Pro Max in tr-TR (dictation), 18/12/2026: the text had followed to word 10 of 22, ⤒, and the words said just before it
+    /// arrived late. The old place is within `settlingReach` of the top, so only knowing where the text was keeps them out.
+    @Test func afterAJumpLateWordsNearTheOldPlaceDoNotRunTheTextBack() {
+        let turkish = "Sabahlarımı değiştiren üç alışkanlık var. İlk olarak, telefonuma dokunmadan önce bir bardak su içiyorum. "
+            + "İkinci olarak, bugün bitirmek istediğim bir şeyi yazıyorum."
+        var tracker = ScriptSpeechTracker(words: ScriptWords(text: turkish, language: .turkish).tokens, language: .turkish)
+        tracker.hear("Sabahlarımı değiştiren üç alışkanlık var. İlk olarak, telefonuma dokunmadan")
+        #expect(tracker.position == 9)
+        tracker.hear("Sabahlarımı değiştiren üç alışkanlık var. İlk olarak, telefonuma dokunmadan önce")
+        tracker.reset(to: 0)
+        let late = tracker.hear("önce bir bardak")
+        #expect(!late, "late words from before ⤒ moved the text to \(tracker.position)")
+        tracker.hear("Sabahlarımı değiştiren üç")
+        #expect(tracker.position == 3)
+    }
+
+    /// A short move (a few words back) leaves nothing behind: the old place's words are the new reading's.
+    @Test func aShortMoveBackStillFollowsTheReading() {
+        var tracker = makeTracker()
+        tracker.hear("Hi, I'm Ana and today I'm showing you")
+        tracker.reset(to: 3)
+        tracker.hear("and today I'm showing")
+        #expect(tracker.position == index(of: "showing") + 1)
+    }
+
+    /// A creator who really reads on somewhere else after the jump is still followed once the reading agrees at length.
+    @Test func afterAJumpAReadingElsewhereStillMovesTheText() {
+        var tracker = makeTracker()
+        tracker.reset(to: 0)
+        tracker.hear("Second, I stretch for five minutes")
+        #expect(tracker.position == index(of: "minutes") + 1)
+    }
+
     @Test func resetIsClamped() {
         var tracker = makeTracker()
         tracker.reset(to: 1000)

@@ -5,13 +5,14 @@
 
 import SwiftUI
 
-/// One video in the Takes list: its best take's thumbnail in the take's own frame, platform,
-/// format and quality, when, and chips for its stage, takes and edit. The first video's first star leads the chips when Takes lights it
-/// (`TakeFirstStarPill`, D4).
+/// One video in the Takes list: its best take's thumbnail in the take's own frame, the title, then the platform, the day and what it holds
+/// ("TikTok · Dec 17 · 3 takes"), and chips for its stage and edit. The first video's first star leads the chips when Takes
+/// lights it (`TakeFirstStarPill`, D4).
 struct TakeVideoRow: View {
     let video: TakeVideo
-    let whenLabel: String
     var showsFirstStar = false
+    /// The tag's step ("PICK A TAKE ›"): nil draws the tag without a button.
+    var onStep: (() -> Void)?
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.layoutDirection) private var layoutDirection
@@ -25,23 +26,15 @@ struct TakeVideoRow: View {
                     // Two lines; four at the accessibility text sizes, where two hold a few words.
                     .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
                     .foregroundStyle(Palette.ink)
-                HStack(spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
                     ColorDot(color: video.platform?.tint ?? Palette.Platform.neutral, size: 6)
-                    Text(video.platform?.label ?? String(localized: "Freestyle")).foregroundStyle(Palette.ink)
-                    if let best = video.best {
-                        // The dot beside the network's name, then the frame and the quality, in the layout's direction.
-                        Text(verbatim: BidiText.reading(
-                            "· " + BidiText.list([best.aspect.label, best.resolution.label]), rightToLeft: layoutDirection == .rightToLeft
-                        ))
-                    }
+                    // The network's name, then the day and what it holds, in the layout's direction.
+                    Text(verbatim: BidiText.list(details, rightToLeft: layoutDirection == .rightToLeft))
                 }
                 .cueFont(.footnote)
                 .foregroundStyle(Palette.ink2)
-                // With the biggest text the platform, format and quality wrap instead of ending in "…".
-                .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
-                Text(whenLabel)
-                    .cueFont(.footnote)
-                    .foregroundStyle(Palette.ink2)
+                // With the biggest text the line wraps instead of ending in "…".
+                .lineLimit(typeSize.isAccessibilitySize ? 3 : 2)
                 chips
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -56,6 +49,12 @@ struct TakeVideoRow: View {
         // Voice Control answers to the video's title alone.
         .accessibilityInputLabels([Text(verbatim: video.title)])
         .accessibilityAddTraits(.isButton)
+        // The tag's step, which the row's one element hides.
+        .accessibilityActions {
+            if let onStep, video.stage != .shared {
+                Button(video.nextStep, action: onStep)
+            }
+        }
     }
 
     private func thumbnail(_ take: Take) -> some View {
@@ -66,7 +65,7 @@ struct TakeVideoRow: View {
             .frame(width: 72, height: 112)
             .background(Palette.Takes.thumbnailWell, in: RoundedRectangle(cornerRadius: Metrics.fieldRadius, style: .continuous))
             .overlay(alignment: .topLeading) {
-                if take.isBest {
+                if take.isBest, video.offersBest {
                     Image(systemName: "star.fill")
                         .font(.fixed(10, weight: .bold))
                         .foregroundStyle(Palette.accInk)
@@ -76,7 +75,8 @@ struct TakeVideoRow: View {
                 }
             }
             .overlay(alignment: .bottomTrailing) {
-                Text(DurationText.clock(take.duration))
+                // The video's length: a video in parts plays all of them, not only the part it is shown through.
+                Text(DurationText.clock(video.duration ?? take.duration))
                     .cueFont(.caption2, weight: .semibold).monospacedDigit()
                     .foregroundStyle(.white)
                     .padding(.horizontal, 5)
@@ -93,29 +93,12 @@ struct TakeVideoRow: View {
     private var chips: some View {
         FlowLayout(spacing: 5, lineSpacing: 5) {
             if showsFirstStar { TakeFirstStarPill(onPoster: false) }
-            stageChip
-            if let label = video.takesLabel {
-                chip(label, foreground: Palette.ink.opacity(0.85), background: Palette.surface2)
-            }
+            TakeStageTag(video: video, onPoster: false, action: onStep)
             if video.isEdited {
                 chip(String(localized: "Edited"), foreground: Palette.infoText, background: Palette.infoSoft)
             }
         }
         .padding(.top, 2)
-    }
-
-    /// "● READY": the stage in its color, in monospaced capitals like the rest of the HUD.
-    private var stageChip: some View {
-        HStack(spacing: 5) {
-            Circle().fill(video.stage.tint).frame(width: 5, height: 5)
-            Text(video.stage.badgeLabel).textCase(.uppercase)
-        }
-        .monoFont(size: 10, weight: .heavy)
-        .interfaceTracking(0.5)
-        .foregroundStyle(video.stage.tint)
-        .padding(.horizontal, 8)
-        .frame(minHeight: 22)
-        .background(Palette.surface2, in: Capsule())
     }
 
     private func chip(_ text: String, foreground: Color, background: Color) -> some View {
@@ -138,9 +121,13 @@ struct TakeVideoRow: View {
         }
     }
 
+    /// "TikTok", "Dec 17", "3 parts · 1 to record" (the thumbnail says how long).
+    private var details: [String] {
+        [video.platform?.label ?? String(localized: "Freestyle"), video.dateLabel, video.holdsLabel].filter { !$0.isEmpty }
+    }
+
     private var accessibilityText: String {
-        var parts = [video.title, video.stage.sentence, video.platform?.label ?? String(localized: "Freestyle"), whenLabel]
-        if let label = video.takesLabel { parts.append(label) }
+        var parts = [video.title, video.stageSentence] + details + [video.duration.map(DurationText.clock)].compactMap { $0 }
         if video.isEdited { parts.append(String(localized: "Edited")) }
         if showsFirstStar { parts.append(String(localized: "First star")) }
         return parts.joined(separator: ", ")

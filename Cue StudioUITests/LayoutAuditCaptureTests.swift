@@ -51,6 +51,9 @@ final class LayoutAuditCaptureTests: XCTestCase {
             } else { miss("logbook.field") }
             _ = tap(app, "logbook.doneButton")
         }
+        // The dock folds its chips while the list is scrolled down (DockFold): back at the top, they are out again.
+        let chip = app.descendants(matching: .any)["ideaCard.formatChip"].firstMatch
+        for _ in 0..<3 where chip.exists && !chip.isHittable { app.swipeDown(); sleep(1) }
         if tap(app, "ideaCard.formatChip") {
             shot(app, "format")
             app.swipeDown()
@@ -85,6 +88,12 @@ final class LayoutAuditCaptureTests: XCTestCase {
         let app = launch(seeded: true, sampleVideo: true, extra: ["-uiTestExportsLeft", "0"])
         guard openTab(app, "Takes"), let row = morningHabits(app) else { return }
         shot(app, "takes")
+        let halves = app.segmentedControls["takes.shelf"]
+        if halves.exists(within: 3) {
+            halves.buttons.element(boundBy: 1).tap()
+            shot(app, "takes-shared")
+            halves.buttons.element(boundBy: 0).tap()
+        } else { miss("takes.shelf") }
         scrollDown(app)
         shot(app, "takes-scrolled")
         let list = app.segmentedControls["takes.layout"].buttons.element(boundBy: 1)
@@ -100,9 +109,11 @@ final class LayoutAuditCaptureTests: XCTestCase {
         shot(app, "review")
         scrollDown(app)
         shot(app, "review-scrolled")
-        app.swipeDown()
-        if app.buttons["review.saveButton"].exists(within: 3) {
-            app.buttons["review.saveButton"].tap()
+        // At the accessibility sizes Save is a page or two down, and only there once it has scrolled into the list.
+        let save = app.buttons["review.saveButton"]
+        for _ in 0..<4 where !(save.exists && save.isHittable) { scrollDown(app) }
+        if save.exists(within: 3) {
+            save.tap()
             if wait(app, "exportReady.notNow") {
                 shot(app, "export-ready")
                 if tap(app, "exportReady.pro"), wait(app, "paywall.buyButton") { shot(app, "pro-calm") }
@@ -245,7 +256,13 @@ final class LayoutAuditCaptureTests: XCTestCase {
         shot(app, "ultra-consent")
         let never = app.descendants(matching: .any)["ultra.consent.neverSent"].firstMatch
         let allow = app.buttons["ultra.consent.allow"]
-        if !never.isHittable || never.frame.maxY > allow.frame.minY { miss("the summary is under the fold (\(never.frame.maxY) over Allow at \(allow.frame.minY))") }
+        let accessibilitySize = size?.contains("Accessibility") == true
+        if !accessibilitySize, !never.isHittable || never.frame.maxY > allow.frame.minY {
+            miss("the summary is under the fold (\(never.frame.maxY) over Allow at \(allow.frame.minY))")
+        }
+        // Allow and Not now stay at the bottom, half the screen at the accessibility sizes: the page scrolls above them.
+        let toggle = app.descendants(matching: .any)["ultra.consent.detailsToggle"].firstMatch
+        for _ in 0..<6 where !toggle.isHittable { app.scrollViews.firstMatch.swipeUp(velocity: .slow) }
         guard tap(app, "ultra.consent.detailsToggle") else { return }
         shot(app, "ultra-consent-open")
         scrollDown(app)
@@ -277,7 +294,8 @@ final class LayoutAuditCaptureTests: XCTestCase {
             shot(app, "sound-library")
             // Down to the last track (each page about a third of the list on the smallest iPhone).
             let last = app.descendants(matching: .any)["edit.library.info.stillWater"].firstMatch
-            for page in 2...12 {
+            // At the accessibility sizes a track takes half the screen.
+            for page in 2...(size?.contains("Accessibility") == true ? 30 : 12) {
                 scrollDown(app)
                 shot(app, "sound-library-\(page)")
                 if last.exists && last.isHittable { break }
@@ -312,8 +330,15 @@ final class LayoutAuditCaptureTests: XCTestCase {
         guard tap(app, "edit.toolbar.mediaSequence") else { return }
         let take = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'edit.addTake.'")).firstMatch
         guard take.exists(within: 8) else { return miss("edit.addTake") }
-        take.tap()
-        guard app.buttons["toast.action"].exists(within: 10) else { return miss("toast.action") }
+        // On what shows of it: at the accessibility sizes the sheet's footer (the hint) still covers the row's lower part.
+        let hint = app.staticTexts["edit.mediaPickHint"]
+        let bottom = hint.exists ? min(take.frame.maxY, hint.frame.minY) : take.frame.maxY
+        take.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: take.frame.width / 2, dy: (bottom - take.frame.minY) / 2)).tap()
+        // The take is copied into the edit before the sheet closes: on a busy simulator that has taken more than 10 s.
+        guard app.buttons["toast.action"].exists(within: 30) else {
+            miss("toast.action")
+            return shot(app, "missed-toast.action")
+        }
         shot(app, "editor-toast")
     }
 
@@ -337,7 +362,9 @@ final class LayoutAuditCaptureTests: XCTestCase {
         let timeline = app.descendants(matching: .any)["edit.timeline"]
         guard timeline.exists(within: 10) else { miss("edit.timeline"); return false }
         EditorApp.showEveryTrack(app)
-        let y = EditorApp.trackMiddle(index, of: 5, in: timeline)
+        // xxLarge and up make the editor's tracks shorter (`EditorHeightClass` compact).
+        let largeText = size.map { $0.contains("Accessibility") || $0.hasSuffix("XXL") } ?? false
+        let y = EditorApp.trackMiddle(index, of: 5, in: timeline, largeText: largeText)
         timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 110, dy: y)).tap()
         guard app.descendants(matching: .any)[id].firstMatch.exists(within: 3) else {
             miss(id)
@@ -385,7 +412,11 @@ final class LayoutAuditCaptureTests: XCTestCase {
         let element = app.descendants(matching: .any)[id].firstMatch
         guard element.exists(within: 5) else { miss(id); return false }
         for _ in 0..<4 where !element.isHittable { scrollDown(app) }
-        guard element.isHittable else { miss("\(id) (not hittable)"); return false }
+        guard element.isHittable else {
+            miss("\(id) (not hittable)")
+            shot(app, "missed-\(id)")
+            return false
+        }
         element.tap()
         sleep(1)
         return true

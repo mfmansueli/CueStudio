@@ -38,8 +38,8 @@ extension PrompterViewModel {
     /// A new recommendation for this recording (a script, another network): asked only when something on screen would change;
     /// otherwise it is settled at once, so a later change of frame never brings the card up by itself.
     func offerRecommendation() {
-        // One more clip of a video being edited keeps that video's format.
-        guard !recordsForEdit else { return }
+        // One more clip of a video being edited keeps that video's format, and so does a part of a video in parts (`matchTheFirstPart`).
+        guard !recordsForEdit, partsInCamera == nil else { return }
         session.recommend(recordableRecommendation)
         if session.choice == .undecided, session.recommendation != nil, recommendationChanges.isEmpty { session.keepAsIs() }
     }
@@ -184,9 +184,23 @@ extension PrompterViewModel {
             isRecording: isRecording,
             canRecord: recordsFromAnotherDevice,
             takeNumber: takes.nextNumber(for: scriptID),
+            takeTitle: recordingTitle,
             recordingElapsed: isRecording ? recordingStartedAt.map { Date.now.timeIntervalSince($0) } : nil,
             isCountingDown: countdown != nil
         )
+    }
+
+    /// What the recorder calls the take it records, beside REC: "Take 4" ("Freestyle · Take 4" without a script); "Part 2" ("Part 2 again" on a
+    /// redo) in a video recorded in parts, never the take's number there. The remote shows the same (`RemoteStatus.takeTitle`).
+    var recordingTitle: String {
+        if let part = recordingPart {
+            return part.isAgain
+                ? String(localized: "recorder.partAgain", defaultValue: "Part \(part.number) again")
+                : String(localized: "recorder.part", defaultValue: "Part \(part.number)")
+        }
+        let number = String(localized: "Take \(takes.nextNumber(for: scriptID))")
+        guard hasScript else { return String(localized: "Freestyle") + " · " + number }
+        return number
     }
 
     /// Tells the remote and the Apple Watch what changed.

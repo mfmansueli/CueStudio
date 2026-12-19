@@ -15,6 +15,8 @@ struct PrompterView: View {
     @State private var launchActionTaken = false
     /// The review on screen was reached by a swipe from another take.
     @State private var arrivedFromNeighbor = false
+    /// Reports a frozen teleprompter, with "Help improve Cue" on (`PrompterHangWatchdog`).
+    @State private var hangWatchdog = PrompterHangWatchdog()
     private let services: AppServices
     /// Open over the editor for one more clip (the timeline's "+" › Camera).
     private let forEdit: RecorderForEdit?
@@ -61,6 +63,7 @@ struct PrompterView: View {
                     takeID: take.id,
                     services: services,
                     onRetake: { Task { await viewModel.retake() } },
+                    onRecordAgain: { Task { await viewModel.recordNextTake() } },
                     onBack: leaveReview,
                     onSelect: { next in
                         arrivedFromNeighbor = true
@@ -74,17 +77,35 @@ struct PrompterView: View {
                             leaveReview()
                         }
                     },
+                    // Undo while still in the review: back to the take it put back. Out of the review (its last take was deleted, or
+                    // the recorder records again), the take is back in Takes and nothing opens over the camera.
+                    onRestored: { restored in
+                        guard viewModel.reviewingTake != nil else { return }
+                        arrivedFromNeighbor = false
+                        viewModel.reviewingTake = restored
+                    },
+                    onRecordPart: { place in Task { await viewModel.recordPart(at: place) } },
                     onOpenScript: { id in
                         presentation.closePrompter()
                         presentation.openScript(id)
                     },
-                    launchAction: launchActionTaken ? nil : (viewModel.reviewStartsWithPick ? .pickBest : presentation.prompter?.reviewAction),
-                    onLaunchActionDone: { launchActionTaken = true },
+                    launchAction: viewModel.reviewOpensEditor
+                        ? .edit : launchActionTaken ? nil : (viewModel.reviewStartsWithPick ? .pickBest : presentation.prompter?.reviewAction),
+                    onLaunchActionDone: {
+                        launchActionTaken = true
+                        viewModel.reviewOpensEditor = false
+                    },
                     arrivedFromNeighbor: arrivedFromNeighbor,
                     onBusyChange: { viewModel.reviewHoldsWork = $0 },
                     onEditorRecorderGone: { viewModel.takeDevicesBack() }
                 )
                 .id(take.id)
+                // After the first take "Stop when script ends" stopped, once: where to change it (`ScriptEndTip`).
+                .overlay(alignment: .bottom) {
+                    ScriptEndTipHost { viewModel.sheet = .cameraAtScriptEnd }
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, ScriptEndTipHost.reviewBarClearance)
+                }
                 .transition(.opacity)
                 // The review takes the recorder's place without a push: VoiceOver is told the screen changed (recording has stopped).
                 .onAppear { AccessibilityNotification.ScreenChanged(nil).post() }
@@ -117,13 +138,30 @@ struct PrompterView: View {
             viewModel.measured { $0.topInset = top }
         }
         .background(Color.black.ignoresSafeArea())
+        #if DEBUG
+        .overlay(alignment: .leading) {
+            // Asked through accessibility, never touched (`PrompterProbe`): out of the way of the text and the controls.
+            if PrompterProbe.isOn { PrompterProbe(viewModel: viewModel).padding(.leading, 30) }
+        }
+        #endif
         .toastHost()
         .task {
             // Reading a long script must not let the screen sleep.
             ScreenAwake.shared.hold(awakeOwner)
             await viewModel.appear()
         }
+        // The main thread's heartbeat, twice a second while Cue is on screen: silent for two seconds, the watchdog reports a freeze.
+        .task {
+            guard TelemetryManager.watchesPrompterHangs else { return }
+            hangWatchdog.start()
+            while !Task.isCancelled {
+                if UIApplication.shared.applicationState == .active { hangWatchdog.beat(hangState) } else { hangWatchdog.pause() }
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+            hangWatchdog.stop()
+        }
         .onDisappear {
+            hangWatchdog.stop()
             ScreenAwake.shared.release(awakeOwner)
             Task {
                 await viewModel.disappear()
@@ -152,10 +190,15 @@ struct PrompterView: View {
         }
         // Leaving Cue stops a countdown, and so does a call taking the camera: a take never starts unseen.
         .onChange(of: scenePhase) { _, phase in
+            if phase != .active { hangWatchdog.pause() }
             viewModel.sceneChanged(isActive: phase == .active)
         }
         .onChange(of: viewModel.camera.interruption) {
             viewModel.cameraInterruptionChanged()
+        }
+        // A deleted take that comes back (Undo) gives the script its place back too, while the text waits where Cue put it.
+        .onChange(of: viewModel.takes.takes.count) {
+            viewModel.takesChanged()
         }
         // What Aa (or any sheet) changed in the prompter is kept as Settings keeps it, as soon as the sheet closes.
         .cueSheet(item: $viewModel.sheet, onDismiss: viewModel.rememberPrompterSettings) { sheet in
@@ -163,6 +206,18 @@ struct PrompterView: View {
         }
         // After the sheets, so they read the same session.
         .environment(viewModel.session)
+    }
+
+    /// What the watchdog says the prompter was doing if it freezes: never the script.
+    private var hangState: PrompterHangReport.State {
+        PrompterHangReport.State(
+            mode: viewModel.reviewingTake == nil ? "\(viewModel.mode)" : "review",
+            scrollMode: "\(viewModel.session.prompter.scrollMode)",
+            isPlaying: viewModel.isPlaying,
+            isRecording: viewModel.isRecording,
+            isCountingDown: viewModel.countdown != nil,
+            isPlaced: viewModel.placedText != nil
+        )
     }
 
     private func close() {
@@ -202,6 +257,8 @@ struct PrompterView: View {
             DestinationSheet(current: viewModel.platform) { viewModel.setPlatform($0) }
         case .camera:
             CameraSettingsSheet(maxHeight: sheetMaxHeight)
+        case .cameraAtScriptEnd:
+            CameraSettingsSheet(maxHeight: nil, startsAtScriptEnd: true)
         case .audioInput:
             AudioInputSheet()
         case .recordingSetup:
@@ -227,7 +284,7 @@ struct PrompterView: View {
                 onImported: { document in
                     let script = library.create(
                         title: document.title, text: document.text, platform: profile.profile.defaultPlatform,
-                        language: languages.scriptLanguage
+                        language: languages.scriptLanguage(forWritten: document.text)
                     )
                     viewModel.attach(script)
                 }
@@ -241,17 +298,17 @@ struct PrompterView: View {
     }
 
     /// Back from a take: to the Takes tab when the review was opened from there or the take has left Cue (saved or shared: the video is
-    /// done, and Takes is where it now lives), otherwise to the camera for another take.
+    /// done, and Takes is where it now lives), otherwise to the camera for the next take.
     private func leaveReview() {
         arrivedFromNeighbor = false
-        let isDone = viewModel.takes.take(id: viewModel.reviewingTake?.id)?.isExported == true
+        let isDone = viewModel.reviewedVideoIsDone
         if viewModel.openedOnReview {
             presentation.closePrompter()
         } else if isDone {
             presentation.selectedTab = .takes
             presentation.closePrompter()
         } else {
-            Task { await viewModel.retake() }
+            Task { await viewModel.recordNextTake() }
         }
     }
 
@@ -264,7 +321,7 @@ struct PrompterView: View {
             title: ScriptTextNormalizer.suggestedTitle(fileName: nil, text: text),
             text: text,
             platform: profile.profile.defaultPlatform,
-            language: languages.scriptLanguage
+            language: languages.scriptLanguage(forWritten: text)
         )
         viewModel.attach(script)
     }

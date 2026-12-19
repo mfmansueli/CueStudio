@@ -109,6 +109,8 @@ final class ShareFlow {
 
     /// The networks sheet over "Ready to travel": the one the script is for is already ticked.
     func openPicker(with video: ExportedVideo) {
+        // A part of a video whose parts are apart never goes out alone: the review says so and opens the editor.
+        guard !review.refusesAPart() else { return }
         self.video = video
         // Back to a video half posted, the networks still waiting (left for later or paused) come ticked: they are what the creator came for,
         // and the script's network may already be live.
@@ -120,6 +122,17 @@ final class ShareFlow {
             if ShareNetworkLine.networks.contains(network) { picked = [network] }
         }
         step = .picker
+    }
+
+    /// "Other apps", the last row of the networks: the system share sheet with the same file, for AirDrop, Messages, Files or any app that isn't
+    /// one of the networks (it was the share icon on Ready to travel until the owner's 17/12/2026). The networks close first, so the sheet comes
+    /// up over Ready to travel and leaves the creator there, as the icon did; it counts, and asks for Pro with none left, as the icon did
+    /// (`TakeReviewViewModel.share(_:)`). The networks picked stay picked.
+    func shareToOtherApps() async {
+        guard let video else { return }
+        step = nil
+        try? await Task.sleep(for: settle)
+        review.share(video)
     }
 
     func toggle(_ network: ShareDestination) {

@@ -62,6 +62,28 @@ final class MediaSheetLayoutUITests: XCTestCase {
     /// The owner's own path (25/10): Split screen › Photos › one photo tapped → Continue · 1, on screen. The system's picker runs
     /// apart from Cue and its photos aren't in the app's hierarchy, so the first thumbnail is tapped where it shows; with no photo
     /// in the library the test says so (skipped), never passes.
+    /// In sequence a tap adds a take, so at the accessibility sizes Continue keeps no room (the owner's call, 18/12/2026): the footer is
+    /// the hint alone, on one line, and the first take is added by a tap on what shows of it.
+    func testAtTheLargestTextYourTakesHasTheRoomContinueKept() {
+        app = EditorApp.open(demo: true, arguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        EditorApp.tapTool(app, "addMedia")
+        let sequence = app.buttons["edit.toolbar.mediaSequence"]
+        XCTAssertTrue(sequence.exists(within: 5), "No In sequence in Add photo or video")
+        sequence.tap()
+        let take = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'edit.addTake.'")).firstMatch
+        XCTAssertTrue(take.exists(within: 8), "Your takes shows no take")
+        XCTAssertFalse(continueButton.exists, "Continue keeps its room in the sequence at the largest text")
+        let hint = app.staticTexts["edit.mediaPickHint"]
+        XCTAssertTrue(hint.exists)
+        // On an iPhone 17 the header, the cards and the place note leave the list a row; the footer (the hint alone, one line) leaves
+        // the row's top in sight, and the list scrolls under it.
+        XCTAssertGreaterThan(hint.frame.minY, take.frame.minY + 24, "The footer covers the first take")
+        EditorApp.capture(app, "media-takes-largest-text")
+        let shown = (take.frame.minY + min(take.frame.maxY, hint.frame.minY)) / 2 - take.frame.minY
+        take.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: take.frame.width / 2, dy: shown)).tap()
+        XCTAssertTrue(app.buttons["toast.action"].exists(within: 30), "A tap in the middle of the first take didn't add it")
+    }
+
     func testAPhotoPickedInPhotosShowsContinueInView() throws {
         openSheet()
         photosSource.tap()

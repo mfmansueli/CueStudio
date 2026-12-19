@@ -52,5 +52,10 @@ extension TakeEdit {
         if step.brandKitKnown == true { brandKit = step.brandKit }
         if let regions = step.blurRegions { blurRegions = regions }
         if step.blurLookKnown == true { blurLook = step.blurLook }
+        // The lines' own transcripts come back with them, from those set aside.
+        if let heard = step.captionsHeardIn {
+            captionsHeardIn = heard
+            useTranscripts(heardIn: heard)
+        }
     }
 }

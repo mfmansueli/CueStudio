@@ -30,6 +30,8 @@ final class EditorJobs {
         case comparison
         /// The draft written a moment after a change.
         case draft
+        /// The export's cuts decided once the edit settles (`JoinPreparation`).
+        case joins
         /// A short word said once a sheet has gone.
         case notice
         /// Finding the beats of one music file.
@@ -42,6 +44,8 @@ final class EditorJobs {
         case importing(UUID)
         /// A tool's work (`startTool`).
         case tool(UUID)
+        /// Cut long pauses as a video in parts opens (Before you edit): Done says what it waits for (`EditorPendingWork.pauses`).
+        case pauses
     }
 
     /// One run of a job: its result counts while it is current.

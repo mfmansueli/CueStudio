@@ -15,6 +15,16 @@ nonisolated enum NotificationCopy {
         switch subject {
         case .project(let campaign, let title, let network):
             return project(campaign, title: showsTitles ? quoted(title) : nil, network: network)
+        case .parts(let count):
+            return NotificationContent(
+                title: String(localized: "Your \(count) parts are safe in Takes"),
+                body: String(localized: "Put them together in one tap, then share.")
+            )
+        case .partsToRecord:
+            return NotificationContent(
+                title: String(localized: "Record what’s left of your video"),
+                body: String(localized: "Your parts are safe in Takes. Pick up where you stopped.")
+            )
         case .entryPoint:
             return NotificationContent(
                 title: String(localized: "Room for one more star"),
@@ -86,13 +96,28 @@ nonisolated enum NotificationCopy {
 
     // MARK: - Set by the creator
 
-    static func reminder(_ subject: ReminderSubject, title: String, showsTitles: Bool) -> NotificationContent {
+    /// - Parameters:
+    ///   - partsApart: a take's reminder whose video is in parts not put together yet says so.
+    ///   - partsToRecord: and words of its script are still to record (one part so far, too): it asks for them, as the campaign does.
+    static func reminder(
+        _ subject: ReminderSubject, title: String, showsTitles: Bool, partsApart: Bool = false, partsToRecord: Bool = false
+    ) -> NotificationContent {
         let named = showsTitles && !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? quoted(title) : nil
         switch subject {
         case .script:
             return NotificationContent(
                 title: named.map { String(localized: "Back to \($0)") } ?? String(localized: "Back to your script"),
                 body: String(localized: "Here’s the reminder you set. Your script is ready to edit or record.")
+            )
+        case .take where partsApart && partsToRecord:
+            return NotificationContent(
+                title: String(localized: "Record what’s left of your video"),
+                body: String(localized: "Your parts are safe in Takes. Pick up where you stopped.")
+            )
+        case .take where partsApart:
+            return NotificationContent(
+                title: named.map { String(localized: "Back to \($0)") } ?? String(localized: "Back to your video"),
+                body: String(localized: "Here’s the reminder you set. Your parts are ready to put together.")
             )
         case .take:
             return NotificationContent(

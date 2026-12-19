@@ -330,6 +330,16 @@
         "pt": "%lld de %lld partes ficaram como você escreveu",
         "pt-PT": "%lld de %lld partes ficaram como as escreveu"
       },
+      "%lld parts couldn't be found. The others are in.": {
+        "pt": {
+          "one": "%lld parte não foi encontrada. As outras já estão no vídeo.",
+          "other": "%lld partes não foram encontradas. As outras já estão no vídeo."
+        },
+        "pt-PT": {
+          "one": "Não foi possível encontrar %lld parte. As outras já estão no vídeo.",
+          "other": "Não foi possível encontrar %lld partes. As outras já estão no vídeo."
+        }
+      },
       "%lld parts to check. It may not cover what it hides there: look, then fix it or say it's right.": {
         "pt": {
           "one": "%lld trecho para conferir. Ali ela pode não cobrir o que esconde: olhe e corrija ou diga que está certo.",
@@ -338,6 +348,16 @@
         "pt-PT": {
           "one": "%lld trecho para rever. Ali ela pode não cobrir o que esconde: olhe e corrija ou diga que está certo.",
           "other": "%lld trechos para rever. Ali ela pode não cobrir o que esconde: olhe e corrija ou diga que está certo."
+        }
+      },
+      "%lld parts · %@ · in the script's order": {
+        "pt": {
+          "one": "%lld parte · %@ · na ordem do roteiro",
+          "other": "%lld partes · %@ · na ordem do roteiro"
+        },
+        "pt-PT": {
+          "one": "%lld parte · %@ · pela ordem do guião",
+          "other": "%lld partes · %@ · pela ordem do guião"
         }
       },
       "%lld points below the camera": {
@@ -375,6 +395,16 @@
       "%lld sections are still empty.": {
         "pt": "%lld seções ainda estão vazias.",
         "pt-PT": "%lld secções ainda estão vazias."
+      },
+      "%lld to record": {
+        "pt": {
+          "one": "%lld para gravar",
+          "other": "%lld para gravar"
+        },
+        "pt-PT": {
+          "one": "%lld por gravar",
+          "other": "%lld por gravar"
+        }
       },
       "%lld videos shared": {
         "pt": {
@@ -739,6 +769,10 @@
       "Agronomist": {
         "pt": "Agrônomo",
         "pt-PT": "Agrónomo"
+      },
+      "AirDrop, Messages, Files…": {
+        "pt": "AirDrop, Mensagens, Arquivos…",
+        "pt-PT": "AirDrop, Mensagens, Ficheiros…"
       },
       "Allow Camera and Microphone in Settings to record.": {
         "pt": "Permita Câmera e Microfone em Ajustes para gravar.",
@@ -1386,6 +1420,10 @@
         "pt": "Centralizar e preencher",
         "pt-PT": "Centrar e preencher"
       },
+      "Change it in Camera settings": {
+        "pt": "Mude isso em Ajustes da câmera",
+        "pt-PT": "Altere isto em Definições da câmara"
+      },
       "Change one thing tomorrow: this.": {
         "pt": "Mude uma coisa amanhã: esta.",
         "pt-PT": "Muda uma coisa amanhã: esta."
@@ -1685,6 +1723,10 @@
       "Copy your script first": {
         "pt": "Copie seu roteiro primeiro",
         "pt-PT": "Copie o seu guião primeiro"
+      },
+      "Couldn't clean up this time. Your video is as recorded.": {
+        "pt": "Não deu para limpar desta vez. Seu vídeo está como foi gravado.",
+        "pt-PT": "Desta vez não foi possível limpar. O seu vídeo está como foi gravado."
       },
       "Couldn't draw the cover": {
         "pt": "Não deu para desenhar a capa",
@@ -2020,6 +2062,10 @@
         "pt": "O Cue pula o óbvio e vai um nível mais fundo.",
         "pt-PT": "O Cue salta o óbvio e vai um nível mais fundo."
       },
+      "Cue stops when your script ends": {
+        "pt": "O Cue para quando o roteiro acaba",
+        "pt-PT": "O Cue para quando o guião acaba"
+      },
       "Cue suggests. You decide.": {
         "pt": "O Cue sugere. Você decide.",
         "pt-PT": "O Cue sugere. A decisão é sua."
@@ -2063,6 +2109,10 @@
       "Cuts filler words": {
         "pt": "Corta palavras de preenchimento",
         "pt-PT": "Corta os bordões de linguagem"
+      },
+      "Cutting long pauses…": {
+        "pt": "Cortando pausas longas…",
+        "pt-PT": "A cortar pausas longas…"
       },
       "Cyan capitals on a dark box, rises in": {
         "pt": "Maiúsculas ciano numa caixa escura, entram subindo",
@@ -2310,6 +2360,10 @@
         "pt": "Rascunho salvo · As legendas não foram concluídas",
         "pt-PT": "Rascunho guardado · As legendas não foram concluídas"
       },
+      "Draft saved · Long pauses weren't cut": {
+        "pt": "Rascunho salvo · As pausas longas não foram cortadas",
+        "pt-PT": "Rascunho guardado · As pausas longas não foram cortadas"
+      },
       "Draft saved · The Blur area wasn't tracked to the end": {
         "pt": "Rascunho salvo · A área desfocada não foi seguida até o fim",
         "pt-PT": "Rascunho guardado · A área desfocada não foi seguida até ao fim"
@@ -2438,6 +2492,10 @@
         "pt": "Edição salva · %@",
         "pt-PT": "Edição guardada · %@"
       },
+      "Edit them into one video, or record another try.": {
+        "pt": "Edite tudo num vídeo só ou grave outra tentativa.",
+        "pt-PT": "Edite tudo num só vídeo ou grave outra tentativa."
+      },
       "Editing idea": {
         "pt": "Editando a ideia",
         "pt-PT": "A editar a ideia"
@@ -2538,9 +2596,9 @@
         "pt": "Todas as estrelas que você acendeu este ano, numa história para ver e compartilhar.",
         "pt-PT": "Todas as estrelas que acendeu este ano, numa história para ver e partilhar."
       },
-      "Every video has a best take.": {
-        "pt": "Todo vídeo tem um melhor take.",
-        "pt-PT": "Todos os vídeos têm um melhor take."
+      "Every video is shared. Record something new?": {
+        "pt": "Todos os vídeos foram compartilhados. Gravar algo novo?",
+        "pt-PT": "Todos os vídeos foram partilhados. Gravar algo novo?"
       },
       "Every video you share becomes a star there. See how yours light up.": {
         "pt": "Cada vídeo que você compartilha vira uma estrela nele. Veja como as suas brilham.",
@@ -3134,6 +3192,10 @@
         "pt": "Tem uma coisa sobre %@ que quase ninguém sabe.",
         "pt-PT": "Há uma coisa sobre %@ que quase ninguém sabe."
       },
+      "Here’s the reminder you set. Your parts are ready to put together.": {
+        "pt": "Você pediu este lembrete. Suas partes estão prontas para juntar.",
+        "pt-PT": "Aqui tem o lembrete que definiu. As suas partes estão prontas para juntar."
+      },
       "Here’s the reminder you set. Your script is ready to edit or record.": {
         "pt": "Você pediu este lembrete. Seu roteiro está pronto para editar ou gravar.",
         "pt-PT": "Aqui tem o lembrete que definiu. O seu guião está pronto para editar ou gravar."
@@ -3636,6 +3698,10 @@
         "pt": "Continuar escolhendo",
         "pt-PT": "Continuar a escolher"
       },
+      "Keep recording": {
+        "pt": "Continuar gravando",
+        "pt-PT": "Continuar a gravar"
+      },
       "Keep sharing your universe.": {
         "pt": "Continue compartilhando seu universo.",
         "pt-PT": "Continue a partilhar o seu universo."
@@ -3651,6 +3717,10 @@
       "Keep your logo, photos and videos here to use them in any video. Videos you make keep their own copy.": {
         "pt": "Guarde aqui seu logo, fotos e vídeos para usar em qualquer vídeo. Os vídeos que você faz guardam a própria cópia.",
         "pt-PT": "Guarde aqui o seu logótipo, fotos e vídeos para os usar em qualquer vídeo. Os vídeos que faz guardam a sua própria cópia."
+      },
+      "Keeps a natural breath": {
+        "pt": "Deixa um respiro natural",
+        "pt-PT": "Mantém uma pausa natural para respirar"
       },
       "Keeps your edit as a draft": {
         "pt": "Guarda sua edição como rascunho",
@@ -3813,6 +3883,10 @@
       "Long distance": {
         "pt": "Relacionamento à distância",
         "pt-PT": "Relação à distância"
+      },
+      "Long pauses are still being cut · Wait a moment": {
+        "pt": "As pausas longas ainda estão sendo cortadas · Aguarde um momento",
+        "pt-PT": "As pausas longas ainda estão a ser cortadas · Aguarde um momento"
       },
       "Look copied · pick a clip and Paste look": {
         "pt": "Visual copiado · escolha um clipe e toque em Colar visual",
@@ -4200,6 +4274,10 @@
         "pt": "As novas legendas da sua voz substituem as linhas que você corrigiu ou escreveu.",
         "pt-PT": "As novas legendas da sua voz substituem as linhas que corrigiu ou escreveu."
       },
+      "New part added, in the script's order": {
+        "pt": "Parte nova adicionada na ordem do roteiro",
+        "pt-PT": "Parte nova adicionada pela ordem do guião"
+      },
       "New phone? Change these settings before anything else.": {
         "pt": "Celular novo? Mude estes ajustes antes de tudo.",
         "pt-PT": "Telemóvel novo? Muda estas definições antes de tudo."
@@ -4240,6 +4318,10 @@
         "pt": "Próxima linha",
         "pt-PT": "Linha seguinte"
       },
+      "Next part": {
+        "pt": "Próxima parte",
+        "pt-PT": "Parte seguinte"
+      },
       "Next stop: %@": {
         "pt": "Próxima parada: %@",
         "pt-PT": "Próxima paragem: %@"
@@ -4256,6 +4338,10 @@
         "pt": "Próximo: %@ · %@",
         "pt-PT": "A seguir: %@ · %@"
       },
+      "Next: Part %lld, right where the text is.": {
+        "pt": "Próxima: parte %lld, de onde o texto parou.",
+        "pt-PT": "A seguir: parte %lld, de onde o texto parou."
+      },
       "Next: brand brief. #ad is added for you.": {
         "pt": "Próximo: briefing da marca. #ad entra automaticamente.",
         "pt-PT": "A seguir: briefing da marca. O #ad é adicionado automaticamente."
@@ -4267,6 +4353,14 @@
       "No %@ scripts yet": {
         "pt": "Ainda sem roteiros de %@",
         "pt-PT": "Ainda sem guiões de %@"
+      },
+      "No %@ videos shared yet": {
+        "pt": "Nenhum vídeo de %@ compartilhado ainda",
+        "pt-PT": "Ainda nenhum vídeo de %@ partilhado"
+      },
+      "No %@ videos to finish": {
+        "pt": "Nenhum vídeo de %@ para terminar",
+        "pt-PT": "Nenhum vídeo de %@ por terminar"
       },
       "No %@ · Using %@": {
         "pt": "%1$@ indisponível · Usando %2$@",
@@ -4440,13 +4534,25 @@
         "pt": "Nada do que está embaixo sobra. A melhor para textos, placas e telas.",
         "pt-PT": "Nada do que está por baixo sobra. O melhor para textos, placas e ecrãs."
       },
-      "Nothing shared yet.": {
-        "pt": "Nada compartilhado ainda.",
-        "pt-PT": "Nada partilhado ainda."
+      "Nothing shared here": {
+        "pt": "Nada compartilhado aqui",
+        "pt-PT": "Nada partilhado aqui"
+      },
+      "Nothing shared yet": {
+        "pt": "Nada compartilhado ainda",
+        "pt-PT": "Ainda nada partilhado"
+      },
+      "Nothing to finish here": {
+        "pt": "Nada para terminar aqui",
+        "pt-PT": "Nada por terminar aqui"
       },
       "Nothing to save yet": {
         "pt": "Nada para salvar ainda",
         "pt-PT": "Nada para guardar ainda"
+      },
+      "Nothing waiting": {
+        "pt": "Nada pendente",
+        "pt-PT": "Nada à espera"
       },
       "Nothing was counted, and your take is safe.": {
         "pt": "Nada foi contado, e seu take está a salvo.",
@@ -4652,6 +4758,10 @@
         "pt": "Agricultura orgânica",
         "pt-PT": "Agricultura biológica"
       },
+      "Other apps": {
+        "pt": "Outros apps",
+        "pt-PT": "Outras apps"
+      },
       "Over the camera": {
         "pt": "Sobre a câmera",
         "pt-PT": "Sobre a câmara"
@@ -4745,6 +4855,10 @@
       "Pause settings": {
         "pt": "Ajustes das pausas",
         "pt-PT": "Definições das pausas"
+      },
+      "Pauses can't be found reliably here": {
+        "pt": "Aqui não dá para achar as pausas com segurança",
+        "pt-PT": "Aqui não é possível encontrar as pausas com segurança"
       },
       "Pauses can’t be found reliably here. Try Edit by text.": {
         "pt": "Aqui não dá para achar as pausas com segurança. Tente Editar pelo texto.",
@@ -4894,6 +5008,14 @@
         "pt": "Escolha seu melhor take",
         "pt-PT": "Escolha o seu melhor take"
       },
+      "Picking up the part still to record": {
+        "pt": "Continuando a parte que falta gravar",
+        "pt-PT": "A continuar a parte que falta gravar"
+      },
+      "Picking up where you stopped": {
+        "pt": "Continuando de onde você parou",
+        "pt-PT": "A continuar de onde parou"
+      },
       "Play, pause, change speed and move through the script from a second iPhone or iPad. Both need Cue, and Wi-Fi on.": {
         "pt": "Reproduza, pause, mude a velocidade e navegue pelo roteiro a partir de um segundo iPhone ou iPad. Os dois precisam do Cue e do Wi-Fi ligado.",
         "pt-PT": "Reproduza, pause, mude a velocidade e navegue pelo guião a partir de um segundo iPhone ou iPad. Os dois precisam do Cue e do Wi-Fi ligado."
@@ -4938,6 +5060,16 @@
         "pt": "Hidráulica",
         "pt-PT": "Canalização"
       },
+      "Plus %lld free scripts.": {
+        "pt": {
+          "one": "E mais %lld roteiro grátis.",
+          "other": "E mais %lld roteiros grátis."
+        },
+        "pt-PT": {
+          "one": "E mais %lld guião grátis.",
+          "other": "E mais %lld guiões grátis."
+        }
+      },
       "Point out common gym mistakes and the simple fix for each.": {
         "pt": "Aponte erros comuns na academia e a correção simples de cada um.",
         "pt-PT": "Aponte erros comuns no ginásio e a correção simples de cada um."
@@ -4962,9 +5094,9 @@
         "pt": "Lapidando o rascunho",
         "pt-PT": "A afinar o rascunho"
       },
-      "Post it": {
-        "pt": "Poste agora",
-        "pt-PT": "Publique agora"
+      "Post": {
+        "pt": "Postar",
+        "pt-PT": "Publicar"
       },
       "Post later": {
         "pt": "Postar depois",
@@ -5084,6 +5216,14 @@
         "pt": "Coloque quem assiste dentro de um momento",
         "pt-PT": "Coloque quem vê dentro de um momento"
       },
+      "Put them together in one tap, then share.": {
+        "pt": "Junte tudo com um toque e depois poste.",
+        "pt-PT": "Junte tudo com um toque e depois publique."
+      },
+      "Put your parts together first": {
+        "pt": "Junte suas partes primeiro",
+        "pt-PT": "Junte primeiro as suas partes"
+      },
       "Puts it in the composer to make it yours.": {
         "pt": "Coloca no campo para você deixar do seu jeito.",
         "pt-PT": "Coloca-a no campo de texto para a personalizar."
@@ -5091,6 +5231,16 @@
       "Putting it together…": {
         "pt": "Montando…",
         "pt-PT": "A montar…"
+      },
+      "Putting your %lld parts in the script's order": {
+        "pt": {
+          "one": "Colocando sua %lld parte na ordem do roteiro",
+          "other": "Colocando suas %lld partes na ordem do roteiro"
+        },
+        "pt-PT": {
+          "one": "A colocar a sua %lld parte pela ordem do guião",
+          "other": "A colocar as suas %lld partes pela ordem do guião"
+        }
       },
       "Quick one: three habits that changed everything!": {
         "pt": "Rapidinho: três hábitos que mudaram tudo!",
@@ -5224,9 +5374,9 @@
         "pt": "Registra que você revisou esta versão",
         "pt-PT": "Regista que reviu esta versão"
       },
-      "Redo it as often as you like. You pick the take that's posted.": {
-        "pt": "Refaça quantas vezes quiser. Você escolhe o take que vai ao ar.",
-        "pt-PT": "Refaça quantas vezes quiser. Escolha o take que vai ser publicado."
+      "Redo the start of this video": {
+        "pt": "Refazer o começo deste vídeo",
+        "pt-PT": "Refazer o início deste vídeo"
       },
       "Referee whistle": {
         "pt": "Apito do juiz",
@@ -5465,6 +5615,10 @@
       "Same picture as Before · pick a frame": {
         "pt": "Mesma imagem do Antes · escolha um quadro",
         "pt-PT": "Mesma imagem do Antes · escolha um fotograma"
+      },
+      "Same script, a separate video": {
+        "pt": "Mesmo roteiro, outro vídeo",
+        "pt-PT": "Mesmo guião, outro vídeo"
       },
       "Save": {
         "pt": "Salvar",
@@ -5714,6 +5868,10 @@
         "pt": "Roteiro adicionado",
         "pt-PT": "Guião adicionado"
       },
+      "Script changed since this take": {
+        "pt": "O roteiro mudou depois deste take",
+        "pt-PT": "O guião mudou depois deste take"
+      },
       "Script deleted": {
         "pt": "Roteiro apagado",
         "pt-PT": "Guião apagado"
@@ -5721,6 +5879,10 @@
       "Script details": {
         "pt": "Detalhes do roteiro",
         "pt-PT": "Detalhes do guião"
+      },
+      "Script finished · stopping in %lld · tap to keep recording": {
+        "pt": "Roteiro concluído · para em %lld · toque para continuar gravando",
+        "pt-PT": "Guião concluído · para em %lld · toque para continuar a gravar"
       },
       "Script language": {
         "pt": "Idioma do roteiro",
@@ -5785,6 +5947,10 @@
       "Search scripts": {
         "pt": "Buscar roteiros",
         "pt-PT": "Pesquisar guiões"
+      },
+      "Search titles": {
+        "pt": "Buscar títulos",
+        "pt-PT": "Pesquisar títulos"
       },
       "Search your library": {
         "pt": "Buscar na sua biblioteca",
@@ -5993,6 +6159,10 @@
       "Shared": {
         "pt": "Compartilhado",
         "pt-PT": "Partilhado"
+      },
+      "Shared %lld": {
+        "pt": "Compartilhados %lld",
+        "pt-PT": "Partilhados %lld"
       },
       "Shared with %@": {
         "pt": "Compartilhado com o %@",
@@ -6322,6 +6492,10 @@
         "pt": "Ainda rascunhando · está demorando um pouco mais",
         "pt-PT": "Ainda a rascunhar · está a demorar um pouco mais"
       },
+      "Still recording": {
+        "pt": "Ainda gravando",
+        "pt-PT": "Ainda a gravar"
+      },
       "Still working · Record when it finishes": {
         "pt": "Ainda trabalhando · Grave quando terminar",
         "pt-PT": "Ainda a trabalhar · Grave quando terminar"
@@ -6488,10 +6662,6 @@
         "pt": "Falando para a câmera, tutorial, anúncio patrocinado… você escreve",
         "pt-PT": "A falar para a câmara, tutorial, anúncio patrocinado… o texto é seu"
       },
-      "Tap Done in the editor, or pick a best take. It lands here, ready to post.": {
-        "pt": "Toque em OK no editor ou escolha um melhor take: ele aparece aqui, pronto para postar.",
-        "pt-PT": "Toque em OK no editor ou escolha um melhor take: ele aparece aqui, pronto para publicar."
-      },
       "Tap a choice to preview it on the current line.": {
         "pt": "Toque numa opção para ver na linha atual.",
         "pt-PT": "Toque numa opção para a ver na linha atual."
@@ -6591,6 +6761,10 @@
       "Text appears": {
         "pt": "Texto aparecendo",
         "pt-PT": "Texto a aparecer"
+      },
+      "Text paused · tap ▶ to go on": {
+        "pt": "Texto pausado · toque em ▶ para continuar",
+        "pt-PT": "Texto em pausa · toque em ▶ para continuar"
       },
       "Text pops": {
         "pt": "O texto se destaca",
@@ -7050,6 +7224,14 @@
         "pt": "Fonte dos títulos",
         "pt-PT": "Tipo de letra dos títulos"
       },
+      "To finish": {
+        "pt": "Para terminar",
+        "pt-PT": "Por terminar"
+      },
+      "To finish %lld": {
+        "pt": "Para terminar %lld",
+        "pt-PT": "Por terminar %lld"
+      },
       "To move it your own way": {
         "pt": "Para mover do seu jeito",
         "pt-PT": "Para mover à sua maneira"
@@ -7482,6 +7664,10 @@
         "pt": "Vídeos que você edita pela primeira vez abrem com este kit · Desfazer tira de um vídeo",
         "pt-PT": "Os vídeos que edita pela primeira vez abrem com este kit · Desfazer tira-o de um vídeo"
       },
+      "Videos you post land here, by date.": {
+        "pt": "Os vídeos que você postar aparecem aqui, por data.",
+        "pt-PT": "Os vídeos que publicar aparecem aqui, por data."
+      },
       "Vlogs, everyday talk": {
         "pt": "Vlogs, papo do dia a dia",
         "pt-PT": "Vlogs, conversa do dia a dia"
@@ -7531,6 +7717,10 @@
       "Waiting for your voice": {
         "pt": "Esperando a sua voz",
         "pt-PT": "À espera da sua voz"
+      },
+      "Waiting over a month": {
+        "pt": "Esperando há mais de um mês",
+        "pt-PT": "À espera há mais de um mês"
       },
       "Walk through a few settings worth changing on a new phone.": {
         "pt": "Mostre alguns ajustes que vale mudar num celular novo.",
@@ -8006,6 +8196,16 @@
         "pt": "Seus %1$lld roteiros grátis já foram rascunhados. O Cue Pro dá %2$lld por mês.",
         "pt-PT": "Os seus %1$lld guiões grátis já foram rascunhados. O Cue Pro dá %2$lld por mês."
       },
+      "Your %lld parts are safe in Takes": {
+        "pt": {
+          "one": "Sua %lld parte está salva em Takes",
+          "other": "Suas %lld partes estão salvas em Takes"
+        },
+        "pt-PT": {
+          "one": "A sua %lld parte está guardada em Takes",
+          "other": "As suas %lld partes estão guardadas em Takes"
+        }
+      },
       "Your Cue": {
         "pt": "Seu Cue",
         "pt-PT": "O seu Cue"
@@ -8218,6 +8418,14 @@
         "pt": "Seu próprio tema",
         "pt-PT": "O seu próprio tema"
       },
+      "Your parts are safe in Takes. Pick up where you stopped.": {
+        "pt": "Suas partes estão salvas em Takes. Continue de onde parou.",
+        "pt-PT": "As suas partes estão guardadas em Takes. Continue a partir de onde parou."
+      },
+      "Your pick": {
+        "pt": "Sua escolha",
+        "pt-PT": "A sua escolha"
+      },
       "Your point of view": {
         "pt": "Seu ponto de vista",
         "pt-PT": "O seu ponto de vista"
@@ -8426,6 +8634,14 @@
         "pt": "[o roteiro refinado na etapa 2]",
         "pt-PT": "[o guião afinado na etapa 2]"
       },
+      "beforeYouEdit.newest": {
+        "pt": "O mais novo",
+        "pt-PT": "O mais recente"
+      },
+      "beforeYouEdit.nothingSelected": {
+        "pt": "Nada marcado",
+        "pt-PT": "Nada assinalado"
+      },
       "coverStudio.next": {
         "pt": "Próximo: %@",
         "pt-PT": "Seguinte: %@"
@@ -8483,6 +8699,10 @@
       "personPlace.you": {
         "pt": "Você",
         "pt-PT": "A sua figura"
+      },
+      "recorder.partAgain": {
+        "pt": "Parte %lld de novo",
+        "pt-PT": "Parte %lld outra vez"
       },
       "status.recording": {
         "pt": "Gravando",

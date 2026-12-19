@@ -59,6 +59,7 @@ extension ClipsViewModel {
             var kept = suggestion
             kept.status = .kept
             kept.removedSpan = nil
+            kept.cutWhenOpened = nil
             return kept
         }
         player.pause()

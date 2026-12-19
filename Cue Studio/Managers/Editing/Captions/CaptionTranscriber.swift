@@ -28,7 +28,7 @@ nonisolated enum CaptionTranscriber {
     ) async throws -> TakeTranscript {
         progress?(.preparing)
         let route: SpeechRoute
-        switch await resolver.resolve(language, scriptText: script) {
+        switch await resolver.resolve(language, scriptText: SpeechLocaleResolver.writing(of: script, for: language)) {
         case .success(let resolved): route = resolved
         case .failure(let reason): throw reason
         }
@@ -232,8 +232,10 @@ nonisolated enum CaptionTranscriber {
     private static func analyze(
         _ audio: URL, with modules: [any SpeechModule], terms: [String], collecting: [Task<[TimedWord], any Error>]
     ) async throws -> [[TimedWord]] {
-        let file = try AVAudioFile(forReading: audio)
         let analyzer = SpeechAnalyzer(modules: modules)
+        // Read through the app's own reader (`AudioFileAnalyzerInput`), not `analyzeSequence(from:)`: that one stops the whole take
+        // with -39 when the sound ends a moment before the length its file states.
+        let format = try await AudioFileAnalyzerInput.format(of: audio, for: modules)
         if !terms.isEmpty {
             let context = AnalysisContext()
             context.contextualStrings[.general] = terms
@@ -242,7 +244,15 @@ nonisolated enum CaptionTranscriber {
         }
         do {
             try await withTaskCancellationHandler {
-                if let last = try await analyzer.analyzeSequence(from: file) {
+                let last: CMTime?
+                if let format {
+                    try await analyzer.prepareToAnalyze(in: format)
+                    last = try await analyzer.analyzeSequence(AudioFileAnalyzerInput(url: audio, format: format))
+                } else {
+                    // No format the modules take here (the simulator): the system's own reading says why.
+                    last = try await analyzer.analyzeSequence(from: try AVAudioFile(forReading: audio))
+                }
+                if let last {
                     try await analyzer.finalizeAndFinish(through: last)
                 } else {
                     await analyzer.cancelAndFinishNow()

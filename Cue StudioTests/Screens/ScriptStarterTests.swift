@@ -226,6 +226,23 @@ struct ScriptStarterTests {
         #expect(scenario.ideaDraft.isEmpty)
     }
 
+    /// A Find inspiration brief written by hand (no Apple Intelligence, the owner's iPhone on 17/12/2026): the draft is named by the brief's headline
+    /// alone, and its angle and opening line wait on the page, never in the title Scripts, Takes and Ready to travel show.
+    @Test func aBriefWrittenByHandIsNamedByItsHeadline() throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        let brief = IdeaBrief(
+            subject: "Why saving feels harder than spending", angle: "Explain one small habit that makes saving easier.",
+            openingLine: "Saving isn't about willpower."
+        )
+        scenario.ideaDraft.text = brief.composerText
+        let id = try #require(scenario.starter.writeByHand())
+        let script = try #require(scenario.library.script(id: id))
+        #expect(script.title == "Why saving feels harder than spending")
+        #expect(!script.text.isEmpty && script.text.contains("Explain one small habit") && script.text.contains("Saving isn't about willpower."))
+        #expect(!script.text.contains("Why saving feels harder"))
+    }
+
     /// The script made for the AI to write into says so until its words arrive: a Cue closed under the star leaves no empty "Untitled".
     @Test func theScriptMadeForTheAIWaitsForItsWords() {
         let scenario = makeScenario()

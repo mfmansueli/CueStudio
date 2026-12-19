@@ -64,6 +64,8 @@ nonisolated struct EditSnapshot: Codable, Hashable, Sendable {
     /// The look the next new Blur area starts with (`blurLookKnown`: steps saved before it was kept leave it as it is).
     var blurLook: BlurLook?
     var blurLookKnown: Bool?
+    /// The language each recording's lines were heard in (nil in steps saved before it, which leave it and the transcripts as they are).
+    var captionsHeardIn: CaptionsHeardIn?
 
     private enum CodingKeys: String, CodingKey {
         case timeline, suggestions, texts, media, voiceOvers, cover, creatorStyle, captionStyle, filter
@@ -71,7 +73,7 @@ nonisolated struct EditSnapshot: Codable, Hashable, Sendable {
         case captionTranslations, captionDisplay, music, backgrounds
         case captionCollection, captionCollectionVersion, captionPosition, look
         case lockedLayers, captionLanguage, captionLanguageKnown, captionChanges, translationChanges
-        case splitScreen, brandKit, brandKitKnown, blurRegions, blurLook, blurLookKnown
+        case splitScreen, brandKit, brandKitKnown, blurRegions, blurLook, blurLookKnown, captionsHeardIn
     }
 }
 
@@ -113,7 +115,7 @@ nonisolated extension EditSnapshot {
             captionCollectionVersion: 1, captionPosition: edit.captionPosition, look: EditLook(edit),
             lockedLayers: edit.lockedLayers, captionLanguage: edit.captionLanguage, captionLanguageKnown: true,
             splitScreen: edit.splitScreen, brandKit: edit.brandKit, brandKitKnown: true, blurRegions: edit.blurRegions,
-            blurLook: edit.blurLook, blurLookKnown: true
+            blurLook: edit.blurLook, blurLookKnown: true, captionsHeardIn: edit.captionsHeardIn
         )
     }
 
@@ -155,7 +157,8 @@ nonisolated extension EditSnapshot {
             brandKitKnown: try? container.decodeIfPresent(Bool.self, forKey: .brandKitKnown),
             blurRegions: try? container.decodeIfPresent(LossyList<BlurRegion>.self, forKey: .blurRegions).map(\.elements),
             blurLook: try? container.decodeIfPresent(BlurLook.self, forKey: .blurLook),
-            blurLookKnown: try? container.decodeIfPresent(Bool.self, forKey: .blurLookKnown)
+            blurLookKnown: try? container.decodeIfPresent(Bool.self, forKey: .blurLookKnown),
+            captionsHeardIn: try? container.decodeIfPresent(CaptionsHeardIn.self, forKey: .captionsHeardIn)
         )
     }
 }

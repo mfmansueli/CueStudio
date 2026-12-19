@@ -175,6 +175,10 @@ final class QuickEditViewModel: EditorHost, EditorPart {
     /// Auto edit while its sheet is open (`+AutoEdit`).
     var autoEdit: AutoEditSession?
     @ObservationIgnored var reportFailure: (EditorFailureReport) -> Void = { $0.send() }
+    /// A video recorded in parts, opened the first time from Before you edit (`+VideoParts`); nil for a take opened on its own.
+    let partsOpening: PartsOpening?
+    /// The parts were put together as this visit opened, so Cut long pauses can follow.
+    @ObservationIgnored var partsAssembled = false
     /// Everything the editor started and waits for (`EditorJobs`): Auto, captions, Track, the cover, a short preview, the
     /// sound compared, the draft, beats, Clean Up and tools' work. Closing cancels it all.
     @ObservationIgnored let jobs: EditorJobs
@@ -193,9 +197,11 @@ final class QuickEditViewModel: EditorHost, EditorPart {
         speechLanguage: @escaping (Script?) -> SpeechLanguageRequest = SpeechLanguageRequest.script,
         likelySpokenLanguages: @escaping (Script?) -> [CueLanguage] = { _ in [] },
         rememberSpokenLanguage: @escaping (CueLanguage) -> Void = { _ in },
-        languageConflict: @escaping (Script?) -> SpeechLanguageConflict? = { _ in nil }
+        languageConflict: @escaping (Script?) -> SpeechLanguageConflict? = { _ in nil },
+        parts: PartsOpening? = nil
     ) {
         self.take = take
+        partsOpening = parts
         let styles = styles ?? TextStyleStore()
         let mediaImporter = mediaImporter ?? EditMediaImporter()
         let preferences = editorPreferences ?? EditorPreferencesStore()
@@ -300,6 +306,10 @@ final class QuickEditViewModel: EditorHost, EditorPart {
         }
         let partial = if case .draft(_, partial: true) = reading { restored } else { false }
         draftKeeper.opened(onDraft: restored && !partial)
+        await assembleParts()
+        let newParts = await bringNewParts()
+        let newPartsStep = document.history.position
+        guard !isClosed else { return }
         sayMissingMedia()
         clips.opened()
         source = .ready
@@ -315,12 +325,15 @@ final class QuickEditViewModel: EditorHost, EditorPart {
         player.show(edit)
         player.seek(to: playhead)
         cover.drawCover()
+        prepareJoinsWhenSettled()
         // The script libraries' faces the video's words need, if they aren't here yet.
         brand.requestFontPacks()
         // Only an edit that uses Follow face or Stabilize has its recordings analyzed now; the others when Format or
         // Stabilize opens (an hour of video is a lot to analyze for nothing).
         look.requestMotionAnalysisIfNeeded()
         audio.findBeatsIfNeeded()
+        cleanUpAssembledParts()
+        captions.captionNewClips(newParts, joiningStep: newPartsStep)
     }
 
     /// Files the edit names that are gone from the iPhone, said as it opens (never a silent black stretch), with Remove as one undo step
@@ -372,6 +385,7 @@ final class QuickEditViewModel: EditorHost, EditorPart {
         brand.requestFontPacks()
         draftKeeper.changed(hasChanges: hasUnsavedChanges)
         scheduleDraftSave()
+        prepareJoinsWhenSettled()
     }
 
     /// A script's face arrived or went (`FontPackStore.generation`): the preview and the cover draw their words again.
@@ -679,24 +693,6 @@ final class QuickEditViewModel: EditorHost, EditorPart {
         selection = nil
         panel = nil
         sheet = .done
-    }
-
-    /// Work started here that changes the edit when it ends, the first that runs (`EditorPendingWork`).
-    var pendingWork: EditorPendingWork? {
-        if captions.captionState.isWorking { return .captions }
-        if captions.translationState.isWorking { return .translation }
-        if overlays.isTracking { return .tracking }
-        if blur.isFollowing { return .blurArea }
-        if jobs.isRunning(where: Self.makesAClip) { return .clip }
-        if jobs.isRunning(.auto) { return .auto }
-        return nil
-    }
-
-    private nonisolated static func makesAClip(_ kind: EditorJobs.Kind) -> Bool {
-        switch kind {
-        case .reverse, .importing, .tool: true
-        default: false
-        }
     }
 
     /// Leaves the editor the way the creator answered: the edit is saved on the take (share, download,

@@ -84,12 +84,24 @@ final class AppNotificationFacts: NotificationFactsSource {
     // MARK: - Takes
 
     private func takeFacts(_ takes: [Take]) -> [NotificationFacts.TakeFact] {
+        let library = sources.library
         // A take's stage is its video's (`TakeVideoKey`): its script's takes for the same network, as Takes shows it.
         let byVideo = Dictionary(grouping: takes, by: \.videoKey)
         let drafts = sources.drafts
+        // Once per video: a video in parts is worked out from its script's words.
+        // Read against the script as it is now, as Takes and the review read it.
+        // One part so far (`TakeParts.lonePart`) is a video in parts too: its reminder asks for what's left, never to post it.
+        let parts = byVideo.mapValues { video in
+            let script = library.script(id: video.first?.scriptID)
+            return TakeParts(video: video, script: script).flatMap { $0.isInParts ? $0 : nil } ?? TakeParts.lonePart(video: video, script: script)
+        }
         return takes.map { take in
             let video = byVideo[take.videoKey] ?? [take]
-            let stage = TakeStage(takes: video, hasDraft: { drafts.hasDraft(for: $0) })
+            let inParts = parts[take.videoKey] ?? nil
+            let playing = inParts.map { $0.parts.map(\.take.id) }
+            let stage = TakeStage(takes: video, hasDraft: { drafts.hasDraft(for: $0) }, parts: playing)
+            let partsApart = inParts.map { part in playing.map { TakeStage.holder(of: video, playing: $0) != nil ? 0 : part.parts.count } ?? 0 } ?? 0
+            let partsToRecord = partsApart > 0 ? inParts?.missing.filter(\.heldBy.isEmpty).count ?? 0 : 0
             // An edit still open is what the creator sees; the file is read only when there is one.
             let draft = drafts.hasDraft(for: take.id) ? drafts.draft(for: take.id) : nil
             let edit = draft?.edit ?? take.edit
@@ -97,7 +109,8 @@ final class AppNotificationFacts: NotificationFactsSource {
                 id: take.id, scriptID: take.scriptID, title: take.scriptTitle, recordedAt: take.recordedAt, duration: take.duration,
                 stage: stage, isExported: take.isExported, videoExported: video.contains(where: \.isExported), platform: take.platform,
                 language: nil, hasCaptions: !(edit?.captions.isEmpty ?? true), cleanUpAnalyzed: edit?.cleanUpAnalyzed ?? false,
-                toolsUsed: FeatureAdoption.tools(in: edit), draftSavedAt: draft?.savedAt
+                toolsUsed: FeatureAdoption.tools(in: edit), draftSavedAt: draft?.savedAt, video: take.videoKey.video, partsApart: partsApart,
+                partsToRecord: partsToRecord
             )
         }
     }

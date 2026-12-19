@@ -30,10 +30,12 @@ nonisolated extension CleanUpSuggestion {
         guard kind == .pause else { return span }
         // The detector's span already leaves the padding on each side (Natural, as every cut did before the choice): another
         // gap moves both ends by the difference.
-        let wanted = SilenceDetector.padding - gap.seconds / 2
+        // The breath follows the script's punctuation before the pause, and the cut stays between the words (`PauseJoin`).
+        let wanted = SilenceDetector.padding - PauseJoin.breath(gap, after: stop) / 2
         let change = hearing == nil ? wanted : min(0, wanted)
-        var start = max(0, span.start - change)
-        var end = span.end + change
+        let between = PauseJoin.narrowed(TimeSpan(start: max(0, span.start - change), end: span.end + change), between: wordsAround)
+        var start = between.start
+        var end = between.end
         // A sliver left at either end of the recording would go with the cut anyway (`EditTimeline.minimumDuration`): no word
         // is there to keep a gap for, so the cut says so and what it shows is what goes.
         if start < EditTimeline.minimumDuration { start = 0 }

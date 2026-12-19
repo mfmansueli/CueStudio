@@ -27,6 +27,7 @@ enum EditFixtures {
         edit.suggestions = [CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 1, end: 2), confidence: 0.9)]
         edit.cleanUpAnalyzed = true
         edit.cleanUpAnalyzedSources = [source.id]
+        edit.partsSeen = [source.id]
         edit.pauseHearings = [RecordingPauseHearing(sourceID: source.id, hearing: .overBackgroundSound)]
         edit.pauseThreshold = 1.2
         edit.pauseGap = .tight
@@ -86,6 +87,8 @@ enum EditFixtures {
         edit.captions = [CaptionCue(text: "Oi", start: 1, end: 2)]
         edit.captionTranscript = CaptionTranscript(words: [], languageCode: "pt")
         edit.sourceTranscripts = [CaptionTranscript(words: [], languageCode: "en")]
+        edit.captionsHeardIn = CaptionsHeardIn(take: edit.captionTranscript, sources: [])
+        edit.setAsideTranscripts = [CaptionTranscript(words: [], languageCode: "es")]
         edit.captionLanguage = .spanish
         var text = TextOverlay(role: .title, look: TypePreset.cue.look(for: .title), preset: .cue, span: TimeSpan(start: 0, end: 2))
         text.text = "Comidas de SP"

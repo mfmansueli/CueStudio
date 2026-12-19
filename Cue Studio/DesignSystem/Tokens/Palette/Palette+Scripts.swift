@@ -78,6 +78,17 @@ extension Palette {
         static let heroChipAI = Color(hex: 0x9D8CFF, opacity: 0.2)
         static let heroChipAIStroke = Color(hex: 0xC4B8FF, opacity: 0.4)
 
+        /// The wave through the dock's first row (`DockWaveLight`): the light inside a chip (behind its words), the rim it lights and its halo's two
+        /// rings; the lightbulb's in Cue's yellow. How strong each is at the peak: `DockWaveStrength`. `PaletteContrastTests+Scripts` measures the
+        /// chips' words and the bulb on the lit glass; the rim and the halo are decorative. The light inside is Cue's lilac, not the board's paler
+        /// #D6CDFF: under that one the AI chip's "65%" (`aiText`) fell to 4.41:1 at the peak; with this it keeps 4.59:1.
+        static let waveFill = Color(hex: 0xB4A7FF)
+        static let waveRim = Color(hex: 0xECE7FF)
+        static let waveHalo = Color(hex: 0xB4A7FF)
+        static let waveBulbFill = Color(hex: 0xFFD60A)
+        static let waveBulbRim = Color(hex: 0xFFE25C)
+        static let waveBulbHalo = Color(hex: 0xFFD60A)
+
         /// The soft shadow that drifts across the prompt box's golden wash.
         static let insetShade = Color.black.opacity(0.38)
 

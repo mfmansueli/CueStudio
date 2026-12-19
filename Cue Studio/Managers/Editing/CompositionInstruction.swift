@@ -60,6 +60,8 @@ final class CompositionInstruction: NSObject, AVVideoCompositionInstructionProto
     let fades: [TransitionWindow]
     /// Where the edit starts in the composition (the preview's lead-in): what the look draws over time counts from here.
     let timeOrigin: TimeInterval
+    /// The frames an export draws in place of the recording's at its morphed cuts (`MorphFrames`); nil in the preview.
+    var morphFrames: MorphFrames?
 
     init(
         timeRange: CMTimeRange, trackID: CMPersistentTrackID, blendTrackID: CMPersistentTrackID? = nil,

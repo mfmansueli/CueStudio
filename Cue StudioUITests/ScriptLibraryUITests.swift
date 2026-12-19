@@ -207,7 +207,7 @@ final class ScriptLibraryUITests: XCTestCase {
         let count = app.buttons["row.takes"].firstMatch
         XCTAssertTrue(count.exists(within: 5), "a recorded row has its ×n button")
         count.tap()
-        XCTAssertTrue(app.element("takes.pipeline").exists(within: 5), "×3 › goes to Takes")
+        XCTAssertTrue(app.segmentedControls["takes.shelf"].exists(within: 5), "×3 › goes to Takes")
         XCTAssertFalse(app.pageBackButton.exists)
     }
 

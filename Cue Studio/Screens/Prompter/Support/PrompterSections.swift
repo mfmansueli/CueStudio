@@ -32,6 +32,14 @@ nonisolated struct PrompterSections: Equatable, Sendable {
         markers.lastIndex { $0.firstParagraph <= paragraph } ?? 0
     }
 
+    /// The paragraph on the reading line once the text has scrolled `offset` points, half a line in. Measured from the text's own top
+    /// (`paragraphFrames.first`), as `ScriptWords.offset(forWord:)` reads it: the first layout can place paragraph 0 above zero (18 pt with
+    /// 22-pt text, 18/12/2026), and raw frames would put the rail one paragraph ahead.
+    static func paragraph(atOffset offset: Double, paragraphFrames: [Range<Double>], lineHeight: Double) -> Int {
+        let top = paragraphFrames.first?.lowerBound ?? 0
+        return paragraphFrames.lastIndex { $0.lowerBound - top <= offset + lineHeight * 0.5 } ?? 0
+    }
+
     /// "HOOK · 1 OF 3".
     func title(at index: Int) -> String {
         guard markers.indices.contains(index) else { return "" }
@@ -42,8 +50,7 @@ nonisolated struct PrompterSections: Equatable, Sendable {
 extension PrompterViewModel {
     /// The paragraph on the reading line now, from where the text has scrolled to.
     var readingParagraph: Int {
-        let offset = engine.offset + lineHeight * 0.5
-        return paragraphFrames.lastIndex { $0.lowerBound <= offset } ?? 0
+        PrompterSections.paragraph(atOffset: engine.offset, paragraphFrames: paragraphFrames, lineHeight: lineHeight)
     }
 
     /// The script's sections, for the rail.

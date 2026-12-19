@@ -35,7 +35,12 @@ extension CaptionsViewModel {
             return
         }
         listenAfterAsking = nil
-        if let picked = listen.picking { pick(picked) }
+        languagePickStep = nil
+        if let picked = listen.picking {
+            let before = snapshot
+            pick(picked)
+            if snapshot != before { languagePickStep = (before, snapshot) }
+        }
         let recordings = captionRecordings(hearing: edit.captionLanguage)
         captionState = .working(.preparing)
         listeningSupportID = nil
@@ -80,6 +85,61 @@ extension CaptionsViewModel {
             }
             finishCaptions(request, outcomes: outcomes)
         }
+    }
+
+    /// Clips put in after the video had captions (a part recorded later, `QuickEditViewModel+NewParts`): each new recording is heard
+    /// on its own and only its lines join the others. The lines already there, corrected ones too, stay as they are. They join the
+    /// step that put the clips in (`step`: `EditHistory.position` after it) while it's still the last one, so one Undo takes back the
+    /// part and its lines; else they're a step of their own. A clip taken out meanwhile gets none.
+    func captionNewClips(_ sourceIDs: [UUID], joiningStep step: Int) {
+        let ids = Set(sourceIDs)
+        guard isReady, !ids.isEmpty, !edit.captions.isEmpty, !captionState.isWorking else { return }
+        let recordings = captionRecordings(hearing: edit.captionLanguage).filter { $0.source.map(ids.contains) == true }
+        guard !recordings.isEmpty else { return }
+        captionState = .working(.preparing)
+        listeningSupportID = nil
+        jobs.start(.captions) { [weak self, editing] request in
+            guard let self else { return }
+            let report: @Sendable (CaptionProgress) -> Void = { [weak self] progress in
+                Task { @MainActor in self?.receiveCaptionProgress(progress, for: request) }
+            }
+            var outcomes: [(source: UUID?, outcome: CaptionOutcome)] = []
+            for recording in recordings {
+                guard !Task.isCancelled else { break }
+                // One that can't be heard leaves the others' lines in.
+                guard let outcome = try? await editing.captions(
+                    forVideoAt: recording.url, script: recording.script, language: recording.language,
+                    spokenAmong: recording.candidates, progress: report
+                ) else { continue }
+                outcomes.append((recording.source, outcome))
+            }
+            joinNewClips(CaptionsHeard(outcomes), request: request, step: step)
+        }
+    }
+
+    private func joinNewClips(_ heard: CaptionsHeard, request: EditorJobs.Ticket, step: Int) {
+        guard jobs.isCurrent(request) else { return }
+        captionState = .idle
+        let playing = Set(edit.timeline.segments.compactMap(\.sourceID))
+        var lines = heard.lines.filter { $0.sourceID.map(playing.contains) == true }
+        let transcripts = heard.others.filter { $0.sourceID.map(playing.contains) == true }
+        guard !lines.isEmpty else { return }
+        if let settings = edit.captionCollection, let format = settings.format {
+            lines = Self.blocked(lines, format: format, settings: settings, aspect: edit.aspect)
+        }
+        let sources = Set(transcripts.compactMap(\.sourceID))
+        updateFindings { edit in
+            edit.sourceTranscripts.removeAll { $0.sourceID.map(sources.contains) == true }
+            edit.sourceTranscripts += transcripts
+        }
+        let join: (inout TakeEdit) -> Void = { edit in
+            edit.captions = (edit.captions + lines).sorted { $0.start < $1.start }
+            // The new clips' lines go with what was heard in them, kept by undo with the lines (`CaptionsHeardIn`).
+            var heardIn = edit.captionsHeardIn ?? CaptionsHeardIn(take: edit.captionTranscript, sources: edit.sourceTranscripts)
+            for transcript in transcripts { if let id = transcript.sourceID { heardIn.sources[id.uuidString] = transcript.languageCode } }
+            edit.captionsHeardIn = heardIn
+        }
+        if !session.document.amendLastStep(at: step, join) { changeEdit(join) }
     }
 
     /// "Replace" where the creator was asked about the lines they corrected: listening goes on as it was asked for.
@@ -345,21 +405,8 @@ extension CaptionsViewModel {
         guard jobs.isCurrent(request) else { return }
         let shows = !keepsCaptionsHiddenAfterListening
         keepsCaptionsHiddenAfterListening = false
-        var lines: [CaptionCue] = []
-        var takeTranscript: CaptionTranscript?
-        var others: [CaptionTranscript] = []
-        var unheard: [String] = []
-        for (source, outcome) in outcomes {
-            guard case .captions(let found, var transcript) = outcome else { continue }
-            transcript.sourceID = source
-            for code in transcript.unheardLanguages ?? [] where !unheard.contains(code) { unheard.append(code) }
-            lines += found.map { line in
-                var tagged = line
-                tagged.sourceID = source
-                return tagged
-            }
-            if source == nil { takeTranscript = transcript } else { others.append(transcript) }
-        }
+        let heard = CaptionsHeard(outcomes)
+        var lines = heard.lines
         guard !lines.isEmpty else {
             switch outcomes.first?.outcome {
             case .noAudio?: captionState = .noAudio
@@ -369,14 +416,12 @@ extension CaptionsViewModel {
             sayWhyThereAreNoCaptions()
             return
         }
-        updateFindings { edit in
-            edit.captionTranscript = takeTranscript
-            edit.sourceTranscripts = others
-        }
+        // What was heard before in another language is set aside: undoing these lines brings it back with the old ones.
+        updateFindings { $0.hear(take: heard.takeTranscript, others: heard.others) }
         // One undo step: the lines, shown (unless hidden while they were made).
         var made = snapshot
+        made.captionsHeardIn = CaptionsHeardIn(take: heard.takeTranscript, sources: heard.others)
         startsCaptionsInDefaultStyle(&made)
-        lines.sort { $0.start < $1.start }
         // New lines are cut by the edit's format (the default style's, else short phrases); an edit from before formats that already had
         // lines keeps making them its way until a format is picked.
         if var settings = made.captionCollection, settings.format != nil || edit.captions.isEmpty {
@@ -385,14 +430,16 @@ extension CaptionsViewModel {
             made.captionCollection = settings
             lines = Self.blocked(lines, format: format, settings: settings, aspect: edit.aspect)
         }
-        changeEdit { edit in
+        // A language picked for these lines and the lines are one step: Undo takes both back (the language never stays on the old lines).
+        changeEdit(finishing: languagePickStep) { edit in
             edit.apply(made)
             edit.captions = lines
             edit.showsCaptions = shows
         }
+        languagePickStep = nil
         // Lines made, but a language they should have had was left out, or a whole clip: the creator is told, never left to find out.
         let leavesAClipOut = outcomes.contains { $0.outcome == .unavailable(.unknownLanguage) }
-        captionState = unheard.isEmpty ? (leavesAClipOut ? .clipsLeftOut : .idle) : .missingLanguages(unheard)
+        captionState = heard.unheardLanguages.isEmpty ? (leavesAClipOut ? .clipsLeftOut : .idle) : .missingLanguages(heard.unheardLanguages)
         // Auto captions turns into the list of the new lines.
         if panel == .autoCaptions { panel = .captions }
         toast.show(String(localized: "\(lines.count) lines to check"), kind: .cue)

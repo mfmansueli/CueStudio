@@ -23,6 +23,7 @@ extension ClipsViewModel {
                let index = suggestions.firstIndex(where: { $0.id == item.suggestion.id }) {
                 suggestions[index].status = .kept
                 suggestions[index].removedSpan = nil
+                suggestions[index].cutWhenOpened = nil
             }
         }
         guard count > 0 else { return 0 }

@@ -142,7 +142,8 @@ struct IdeaCardChip: View {
         switch style {
         case .neutral: Palette.ink
         case .ai: Palette.aiTextStrong
-        case .off: Palette.ink.opacity(0.7)
+        // A step under `ink`, measured on the chip's fill at the wave's peak (`PaletteContrastTests.theDocksChipsReadAtTheWavesPeak`).
+        case .off: Palette.inkSoft
         }
     }
 

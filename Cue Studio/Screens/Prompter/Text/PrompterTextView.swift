@@ -25,6 +25,8 @@ struct PrompterTextView: View {
     var onTap: (() -> Void)?
 
     @State private var lastTranslation: CGFloat = 0
+    /// Goes back to rest when the drag ends and also when the system takes it away (Notification Center, a call), which `onEnded` misses.
+    @GestureState private var fingerDown = false
 
     private var guideY: CGFloat { guideOffset ?? viewportHeight * settings.guidePosition }
 
@@ -52,11 +54,19 @@ struct PrompterTextView: View {
             paragraphs: viewModel.paragraphs,
             settings: settings,
             fontSize: viewModel.fontSize,
-            onParagraphFrame: { viewModel.updateParagraphFrame($1, at: $0) }
+            onParagraphFrame: { index, frame in
+                #if DEBUG
+                PrompterProbe.layoutReports += 1
+                #endif
+                viewModel.updateParagraphFrame(frame, at: index)
+            }
         )
             .equatable()
             .shadow(color: castsShadow ? Palette.textShadow : .clear, radius: 1.5, x: 0, y: 1)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                #if DEBUG
+                PrompterProbe.layoutReports += 1
+                #endif
                 viewModel.updateLayout(contentHeight: height)
             }
             .offset(y: guideY - lineHeight / 2 - viewModel.engine.offset)
@@ -80,14 +90,26 @@ struct PrompterTextView: View {
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 4)
+                    .updating($fingerDown) { _, down, _ in down = true }
                     .onChanged { value in
                         viewModel.drag(by: value.translation.height - lastTranslation)
                         lastTranslation = value.translation.height
                     }
-                    .onEnded { _ in lastTranslation = 0 }
+                    .onEnded { _ in
+                        lastTranslation = 0
+                        viewModel.dragEnded()
+                    }
             )
+            .onChange(of: fingerDown) { _, down in
+                guard !down else { return }
+                lastTranslation = 0
+                viewModel.dragEnded()
+            }
             // A trackpad or a mouse wheel scrolls the text like a finger (iPad with a keyboard, the Mac).
-            .gesture(ScrollWheelPan { viewModel.drag(by: $0) })
+            .gesture(ScrollWheelPan {
+                viewModel.drag(by: $0)
+                viewModel.dragEnded()
+            })
             .onTapGesture { onTap?() }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Script"))

@@ -77,6 +77,8 @@ struct AppServices {
     let voyage: FirstVoyageService
     /// What Cue suggests on its own, one at a time (`GuidanceGate`).
     let guidance: GuidanceGate
+    /// The Scripts dock's wave through its first row and its resting caret (`DockWaveService`).
+    let dockWave: DockWaveService
     /// Cue's drafts, and what the creator made of them once recorded.
     let draftLearning: DraftLearningService
     let shareQueue: ShareQueueService
@@ -143,7 +145,7 @@ struct AppServices {
             library: library, takes: takes, milestones: milestones, shareQueue: shareQueue, defaults: options.defaults,
             isEnabled: !options.isInMemory || options.showsVoyage
         )
-        guidance = GuidanceGate()
+        (guidance, dockWave) = (GuidanceGate(), DockWaveService(defaults: options.defaults, moves: options.movesDockInvitations))
         defaults = options.defaults
         let iconSwitcher: any AppIconSwitching = options.isInMemory ? InMemoryAppIcon() : SystemAppIcon()
         appIcon = AppIconService(switcher: iconSwitcher)
@@ -286,6 +288,7 @@ struct AppServices {
         library.load()
         takes.load()
         migrateTakeNetworks()
+        repairScriptTitles()
         brands.load()
         // Before anything draws words: the imported fonts are registered for Cue.
         fonts.load()
@@ -310,12 +313,22 @@ struct AppServices {
         )
     }
 
+    /// Cue opened or came back to the front: the purchase read again, then what Ultra AI's scripts have left asked of Cue's server, so the count
+    /// on the chip and the Profile is the server's (the month of a Pro is shared by every iPhone on the same Apple Account) from the start, not
+    /// this iPhone's own until a script is written (owner, 17/12/2026). The tier comes first: the server counts Pro's month only with the proof.
+    /// Asks nothing before the creator allowed Ultra AI (`UltraScriptService.refreshAllowance`).
+    func refreshPlan() async {
+        await store.refreshEntitlements()
+        await ultra.refreshAllowance()
+    }
+
     /// Cue in front again: what couldn't be read at launch (Cue woke in the background while the iPhone was locked) is read
     /// now, so the creator sees their libraries, what they make is saved, and the free exports are counted from the real number.
     func reloadWhatCouldntBeRead() {
         library.reloadIfUnread()
         takes.reloadIfUnread()
         migrateTakeNetworks()
+        repairScriptTitles()
         brands.reloadIfUnread()
         quota.reloadIfUnread()
         ledger.reloadIfUnread()
@@ -339,6 +352,19 @@ struct AppServices {
         if ideaDraft.isEmpty { ideaDraft.platform = nil }
         guard !takes.saveFailed else { return }
         defaults.set(TakePlatformMigration.version, forKey: DefaultsKey.takeNetworkMigration)
+    }
+
+    /// Once, with both libraries read: titles saved as a whole Find inspiration brief, or as a translation named "Title (Portuguese (Brazil))", are
+    /// one line again, the takes' copies with them (`ScriptTitle`). Marked done only once both were written.
+    private func repairScriptTitles() {
+        guard defaults.integer(forKey: DefaultsKey.scriptTitleRepair) < ScriptTitle.version, library.isRead, takes.isRead else { return }
+        let renamed = library.repairTitles()
+        let languages = Dictionary(library.scripts.map { ($0.id, $0.language) }, uniquingKeysWith: { first, _ in first })
+        takes.repairTitles(renamed: renamed) { take in
+            take.scriptID.flatMap { languages[$0] ?? nil } ?? take.scriptReference?.language
+        }
+        guard !library.saveFailed, !takes.saveFailed else { return }
+        defaults.set(ScriptTitle.version, forKey: DefaultsKey.scriptTitleRepair)
     }
 
     /// Scripts or takes changed but couldn't be written: kept in memory, lost if Cue is closed before a save works.
@@ -576,6 +602,7 @@ extension View {
             .environment(services.milestones)
             .environment(services.voyage)
             .environment(services.guidance)
+            .environment(services.dockWave)
             .environment(services.draftLearning)
             .environment(services.shareQueue)
             .environment(services.appIcon)

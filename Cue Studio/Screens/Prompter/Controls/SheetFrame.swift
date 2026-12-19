@@ -65,8 +65,12 @@ struct SheetFrame<Content: View, Drag: Gesture>: View, Animatable {
             .accessibilityElement(children: .contain)
         }
         .frame(height: handleHeight + shown, alignment: .top)
+        // The whole sheet as a container (never one element), so a UI test can measure it folding into its row as a take starts.
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("prompter.controlSheet")
         .clipShape(shape)
-        // Liquid Glass with a light touch of the night glass: the scene bends at the edges and shows through, and the glass draws its own edge.
-        .glassEffect(.regular.tint(Palette.glassBase.opacity(0.15)), in: shape)
+        // Liquid Glass tinted with the night glass: the scene bends at the edges and the glass draws its own edge, and the words on it read
+        // over a white wall (`Palette.Camera.controlGlass`).
+        .glassEffect(.regular.tint(Palette.Camera.controlGlass), in: shape)
     }
 }

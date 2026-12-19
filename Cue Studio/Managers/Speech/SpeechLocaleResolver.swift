@@ -54,6 +54,14 @@ nonisolated struct SpeechLocaleResolver: Sendable {
 
     // MARK: - Engines
 
+    /// The letters to hear `request` in where nothing is written yet (a take without a script, an idea dictated into an empty card):
+    /// the language's own, so Hindi comes back in Devanagari rather than in Latin letters. All 15 Hindi takes without a script were
+    /// captioned in Latin letters (Common Voice on an iPhone 15 Pro, 17/12/2026; LOCALIZATION.md §5).
+    static func writing(of script: String, for request: SpeechLanguageRequest) -> String {
+        guard script.allSatisfy(\.isWhitespace), case .language(let language) = request else { return script }
+        return language.nativeName
+    }
+
     /// The order the recognizers are tried in.
     static func engines(for language: CueLanguage?, scriptText: String) -> [SpeechEngine] {
         guard language == .hindi, scriptText.unicodeScalars.contains(where: { (0x0900...0x097F).contains($0.value) }) else {

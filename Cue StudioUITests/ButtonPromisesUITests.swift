@@ -183,7 +183,13 @@ final class ButtonPromisesUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'version saved'")).firstMatch.exists(within: 10))
         XCTAssertEqual(editorText(app), original, "The script that was translated changed")
         app.pageBackButton.tap()
-        XCTAssertTrue(app.staticTexts["Unboxing the Lumen desk lamp (Spanish)"].exists(within: 10) || app.scriptRowExists(containing: "(Spanish)"))
+        // A new script beside the original. Its title is the one the writer gave, one line with no language glued to it (`ScriptTitle`):
+        // the test writer leaves the title's words as they were.
+        let rows = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH 'scripts.row.' AND label CONTAINS %@", "Unboxing the Lumen desk lamp")
+        )
+        XCTAssertTrue(rows.element(boundBy: 1).waitForExistence(timeout: 10), "The translation isn't a script of its own")
+        XCTAssertFalse(app.scriptRowExists(containing: "(Spanish)"), "The language was glued to the title")
     }
 
     func testAToolHasNothingToWorkOnInABlankScript() {
@@ -206,24 +212,21 @@ final class ButtonPromisesUITests: XCTestCase {
 
     // MARK: - Takes
 
-    func testAnEmptyFilteredListOffersEveryVideoBack() {
+    func testAnEmptyNetworkOffersEveryNetworkBack() {
         let app = CueApp.launch(seeded: true)
         goToTab(app, "Takes")
-        let ready = app.buttons["takes.stage.ready"]
-        XCTAssertTrue(ready.exists(within: 10))
-        ready.tap()
-        // YouTube's video is shared, none ready (a network with no videos has no chip).
+        XCTAssertTrue(app.segmentedControls["takes.shelf"].exists(within: 10))
+        // YouTube's video is shared, none to finish (a network with no videos has no chip).
         app.pickFilter("takes.platform.youtube")
-        let empty = app.element("takes.emptyStage")
+        let empty = app.element("takes.emptyHalf")
         XCTAssertTrue(empty.exists(within: 5), "A list with nothing in it said nothing")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'YouTube'")).count > 0, "It does not say which platform has nothing")
-        let showAll = app.buttons["takes.showAll"]
+        let showAll = app.buttons["takes.emptyHalf.action"]
         if !showAll.exists(within: 5) { snap(app, "takes-empty") }
         XCTAssertTrue(showAll.exists, "An empty list is a dead end")
         showAll.tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.video.'")).firstMatch.exists(within: 5))
-        XCTAssertFalse(app.element("takes.emptyStage").exists)
-        XCTAssertFalse(ready.isSelected, "The stage is still picked after showing everything")
+        XCTAssertFalse(app.element("takes.emptyHalf").exists)
     }
 
     // MARK: - Settings
@@ -232,7 +235,7 @@ final class ButtonPromisesUITests: XCTestCase {
         let app = CueApp.launch(seeded: true)
         let pages: [(page: String, switches: [String])] = [
             ("recording", ["settings.grid"]),
-            ("prompter", ["settings.aiCoach", "settings.showReadingLine", "settings.mirrorText", "settings.flipVertically"]),
+            ("prompter", ["settings.cues", "settings.showReadingLine", "settings.mirrorText", "settings.flipVertically"]),
             ("personalize", ["settings.autoTag", "settings.celebrations", "settings.haptics"]),
         ]
         // Each page once to flip every switch, once to see each kept its value and flip it back.

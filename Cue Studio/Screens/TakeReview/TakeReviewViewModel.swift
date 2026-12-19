@@ -70,6 +70,8 @@ final class TakeReviewViewModel {
     /// Photos refused the save (Save, or the "Share to universe" queue's copy): the review and the queue show a card with Open Settings
     /// instead of a toast.
     var photosDenied = false
+    /// The take to open the editor on, asked by an export of a part while the parts are apart (`refusesAPart`); the view opens it.
+    var partsEditRequest: Take?
     /// The last export failed: the review keeps a card with why and **Try again** (`ExportFailure`) until it is closed or an export starts.
     private(set) var exportFailure: ExportFailure?
     /// Operations whose cover was saved to Photos with the video ("Video and cover saved" on Ready to travel).
@@ -85,25 +87,25 @@ final class TakeReviewViewModel {
     var pickedOutput: (editor: ExportOutputChoice, choice: ExportOutputChoice)?
     /// Whether this export burns its captions in: the editor's (`output(for:)`).
     var burnsInCaptions: Bool {
-        get { output(for: take?.edit).burnsInCaptions }
+        get { output(for: videoTake?.edit).burnsInCaptions }
         set {
-            var choice = output(for: take?.edit)
+            var choice = output(for: videoTake?.edit)
             choice.burnsInCaptions = newValue
-            setOutput(choice, for: take?.edit)
+            setOutput(choice, for: videoTake?.edit)
         }
     }
     /// Which captions this export burns in: the original, a translation or both (one export per
     /// language). Starts from what the editor shows, so a translation picked there goes out without a second pick.
     var exportCaptionDisplay: CaptionDisplay {
-        get { output(for: take?.edit).captionDisplay }
+        get { output(for: videoTake?.edit).captionDisplay }
         set {
-            var choice = output(for: take?.edit)
+            var choice = output(for: videoTake?.edit)
             choice.captionDisplay = newValue
-            setOutput(choice, for: take?.edit)
+            setOutput(choice, for: videoTake?.edit)
         }
     }
     /// Why the video being exported has no captions although they were asked for.
-    @ObservationIgnored private var captionNotice: String?
+    @ObservationIgnored var captionNotice: String?
     /// Some of the exported video's words came out in the system's face: the message after sending it says so.
     @ObservationIgnored private var fontNotice: String?
     /// What the creator picked in Export options for this video (nil until they pick); the pick is also kept for the next videos
@@ -143,11 +145,11 @@ final class TakeReviewViewModel {
     private let sharing: VideoSharing
     private let ledger: ExportLedgerService
     let editing: TakeEditing
-    private let library: ScriptLibraryService
+    let library: ScriptLibraryService
     private let rules: PlatformRulesService
     private let profile: CreatorProfileService
     private let preferences: PreferencesService
-    private let drafts: QuickEditDraftStoring
+    let drafts: QuickEditDraftStoring
     let toast: ToastService
     private let background: BackgroundExportRunning
     /// Bytes free on the iPhone (`StorageSpace.available`); a test gives its own.
@@ -155,9 +157,9 @@ final class TakeReviewViewModel {
     /// Where an export failure the creator saw is written down (Console and Crashlytics, `EditorFailureReport`); tests read it.
     @ObservationIgnored var reportFailure: (EditorFailureReport) -> Void = { $0.send() }
     /// What a script is heard in for captions (`LanguageService.captionRequest(for:)`).
-    private let speechLanguageFor: (Script?) -> SpeechLanguageRequest
+    let speechLanguageFor: (Script?) -> SpeechLanguageRequest
     /// The languages a take without a script is likely spoken in (`LanguageService.likelySpokenLanguages(for:)`).
-    private let likelySpokenLanguagesFor: (Script?) -> [CueLanguage]
+    let likelySpokenLanguagesFor: (Script?) -> [CueLanguage]
 
     init(
         takeID: UUID,
@@ -219,7 +221,7 @@ final class TakeReviewViewModel {
 
     /// Where this video is on its way out (the takes of its video): derived, never set by hand.
     var stage: TakeStage {
-        TakeStage(takes: siblings, hasDraft: { [drafts] in drafts.hasDraft(for: $0) })
+        TakeStage(video: siblings, hasDraft: { [drafts] in drafts.hasDraft(for: $0) }, script: library.script(id: take?.scriptID))
     }
 
     /// An edit left open on this take would change its video: Save and Share ask first, since they export the finished one (B4).
@@ -232,13 +234,19 @@ final class TakeReviewViewModel {
     /// (Takes, "In edit" and the reminder open the take whose edit is open: `QuickEditDraftStoring.takeInEdit`).
     var hasOpenEdit: Bool { take.map { drafts.hasDraft(for: $0.id) } ?? false }
 
-    /// The take's length against its platform's ideal range: "✓ FITS 1:00–1:30", or how far off.
-    var lengthFit: LengthFit? {
+    /// The video's length against its platform's ideal range: "✓ FITS 1:00–1:30", or how far off. A video in parts is measured whole; a try
+    /// that doesn't play in it has no line.
+    var lengthFit: LengthFit? { lengthFit(parts: partsState) }
+
+    /// `lengthFit` with the video's parts already worked out (`partsState`), for a view that shows them too: once per body, not once each.
+    func lengthFit(parts: ReviewPartsState?) -> LengthFit? {
         guard let take else { return nil }
+        if parts?.isInVideo == false { return nil }
         let platform = take.platform ?? library.script(id: take.scriptID)?.platform
         guard let platform else { return nil }
         let preset = rules.preset(for: platform, monetizationGoals: profile.profile.monetizationGoals)
-        return LengthFit(seconds: take.edit?.editedDuration ?? take.duration, ideal: preset.idealRange)
+        let isInParts = parts?.stage == .apart || parts?.stage == .together
+        return LengthFit(seconds: isInParts ? parts?.duration ?? take.duration : take.edit?.editedDuration ?? take.duration, ideal: preset.idealRange)
     }
 
     /// The script this take was read from, and its version ("v1"); nil for a freestyle take.
@@ -314,9 +322,6 @@ final class TakeReviewViewModel {
 
     // MARK: - Best take
 
-    /// "Suggest best" sits after a script's takes once there are two or more.
-    var offersBestSuggestion: Bool { take?.isFreestyle == false && siblings.count > 1 }
-
     /// The complete take closest to the script's timing, preferring the platform's ideal range, with why. The
     /// "Pick your best take" screen shows it; the creator still decides.
     func bestProposal() -> BestTakeProposal? {
@@ -336,30 +341,33 @@ final class TakeReviewViewModel {
 
     /// "Use take 2": it becomes the video's best take.
     func markBest(_ chosen: Take) {
-        takes.setBest(chosen.id, isBest: true)
-        toast.show(String(localized: "\(chosen.label) marked as best"))
+        takes.setBest(chosen.id, isBest: true, script: library.script(id: chosen.scriptID))
+        // No take number in a sentence (a part's number changes as parts are recorded): the strip shows which one.
+        toast.show(String(localized: "Marked as best"))
     }
 
     func toggleBest() {
         guard let take else { return }
-        takes.setBest(takeID, isBest: !take.isBest)
+        takes.setBest(takeID, isBest: !take.isBest, script: library.script(id: take.scriptID))
         if !take.isBest {
-            toast.show(String(localized: "\(take.label) marked as best"))
+            toast.show(String(localized: "Marked as best"))
         }
     }
 
     /// Deletes this take and returns the one to show next (the newest sibling left), or nil to
-    /// leave the review.
-    func delete() -> Take? {
+    /// leave the review. The toast's Undo puts the take back and hands it to `onUndo`, so the review can show it again.
+    func delete(onUndo: @escaping @MainActor (Take) -> Void = { _ in }) -> Take? {
         guard let take else { return nil }
         let rest = siblings.filter { $0.id != take.id }
-        guard let removed = takes.remove(take.id) else { return nil }
+        // A take holding the edit of a video in parts hands it on to another of its takes (`TakeLibraryService.remove(_:keepingEditFor:)`).
+        guard let removed = takes.remove(take.id, keepingEditFor: self.library.script(id: take.scriptID)) else { return nil }
         // Gone at once, with its Undo; its video is deleted for good only once the Undo is out of reach: when the toast leaves (its time,
         // another toast in its place) or Cue goes to the background (`TakeLibraryService.purgeAwaiting`), never on a clock of its own.
         let library = takes
         library.awaitPurge(removed)
-        toast.show(String(localized: "\(take.label) deleted"), action: ToastAction(title: String(localized: "Undo")) {
+        toast.show(String(localized: "Take deleted"), action: ToastAction(title: String(localized: "Undo")) {
             library.restore(removed)
+            onUndo(removed.take)
         })
         toast.onLeave(of: toast.pill) { library.purgeAwaiting(removed.take.id) }
         return rest.last
@@ -390,8 +398,8 @@ final class TakeReviewViewModel {
     func isSaved(_ video: ExportedVideo) -> Bool { savedOperations.contains(video.operationID) }
 
     /// The length that suits a network, for "FITS" under it in the picker.
-    func idealRange(for platform: Platform) -> ClosedRange<TimeInterval> {
-        rules.preset(for: platform, monetizationGoals: profile.profile.monetizationGoals).idealRange
+    func preset(for platform: Platform) -> PlatformPreset {
+        rules.preset(for: platform, monetizationGoals: profile.profile.monetizationGoals)
     }
 
     /// The text copied for a network's caption (`PostCaption`): the hook, the title, and "#ad" for a sponsored video.
@@ -462,6 +470,7 @@ final class TakeReviewViewModel {
     /// "Other apps" / "Share again": the system share sheet for a file that was already exported (the same operation, so
     /// it never counts twice). If the system cleared the file, it is rendered again for the same operation.
     func share(_ video: ExportedVideo) {
+        guard !refusesAPart() else { return }
         // The icon is a way out like any other: with the free exports gone, "Your video is ready" asks first.
         guard isCounted(video) || quota.canExport(tier: tier()) else {
             pendingAction = .share(nil)
@@ -480,11 +489,11 @@ final class TakeReviewViewModel {
     /// celebration or an export needs it, and for the next retry of the same edit.)
     func leave() {
         guard runningAction == nil, activity == nil, celebration == nil, !showsShareSheet else { return }
-        ledger.releaseFiles(forTake: takeID)
+        Set([takeID] + [videoTake?.id].compactMap { $0 }).forEach(ledger.releaseFiles(forTake:))
     }
 
     private func export(_ action: ExportAction, continuing operationID: UUID? = nil) async {
-        guard let take, runningAction == nil else { return }
+        guard let take = videoTake, runningAction == nil, !refusesAPart() else { return }
         // Used up, and this very video (its edit and settings, not just the take) not out yet: "Your video is ready" before any work, so no
         // "Exporting your video" and no captions made for a video that waits for Pro. Making the file is free; delivering it is not.
         guard action == .render || quota.canExport(tier: tier())
@@ -838,36 +847,9 @@ final class TakeReviewViewModel {
         await export(.share(destination), continuing: video.operationID)
     }
 
-    /// Captions to burn in come from the edit; a take never captioned gets them now from its voice
-    /// (cached as source data). When none can be made, the video exports without them and `captionNotice` says
-    /// why: nothing is ever spread over the take in their place.
-    private func editForExport(_ take: Take) async -> TakeEdit? {
-        captionNotice = nil
-        let (base, needsCaptions) = baseEditForExport(take, edit: take.edit, burnsInCaptions: burnsInCaptions)
-        guard needsCaptions, var edit = base else { return base }
-        let script = take.captionScript(current: library.script(id: take.scriptID))
-        let language = edit.captionLanguage.map(SpeechLanguageRequest.language) ?? speechLanguageFor(script)
-        // On Auto, a take without a script is heard in the language it's spoken in.
-        let candidates = edit.captionLanguage == nil ? likelySpokenLanguagesFor(script) : []
-        let outcome = try? await editing.captions(
-            forVideoAt: takes.videoURL(for: take), script: script?.text ?? "", language: language, spokenAmong: candidates,
-            progress: { _ in }
-        )
-        switch outcome {
-        case .captions(let lines, let transcript)?:
-            edit.captions = lines
-            edit.captionTranscript = transcript
-            takes.cacheCaptions(lines, transcript: transcript, for: take.id)
-        case .unavailable(let reason)?: captionNotice = reason.captionMessage
-        case .noSpeech?, .noAudio?: captionNotice = String(localized: "No speech to caption, so the video has none.")
-        case nil: captionNotice = String(localized: "Couldn’t listen to this take, so the video has no captions.")
-        }
-        return edit
-    }
-
     /// The edit as this export burns it, before any captions are made; `needsCaptions` when they are asked for and the take has none yet (then
     /// they come from its voice, `editForExport`).
-    private func baseEditForExport(_ take: Take, edit source: TakeEdit?, burnsInCaptions: Bool) -> (edit: TakeEdit?, needsCaptions: Bool) {
+    func baseEditForExport(_ take: Take, edit source: TakeEdit?, burnsInCaptions: Bool) -> (edit: TakeEdit?, needsCaptions: Bool) {
         guard burnsInCaptions else { return (source, false) }
         var edit = source ?? TakeEdit(sourceDuration: take.duration, aspect: take.aspect)
         if source == nil {
@@ -879,7 +861,7 @@ final class TakeReviewViewModel {
         CaptionSafeArea.repairMargins(of: &edit, for: take)
         edit.showsCaptions = true
         edit.captionDisplay = edit.captionTranslations.contains { $0.language == exportCaptionDisplay.language } ? exportCaptionDisplay : .original
-        return (edit, edit.captions.isEmpty)
+        return (edit, ExportOutputChoice.CaptionSource.of(edit) == .listening)
     }
 
     /// A finished export's message, with why captions are missing when they were asked for. Read after the celebration took what the

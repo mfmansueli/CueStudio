@@ -34,12 +34,14 @@ struct DockWriterChip: View {
     /// How wide the Ultra AI look is: its ✦ sits 15 pt into it, in the middle of the chip.
     let onUltraLookWidth: (CGFloat) -> Void
 
+    @Environment(DockWaveService.self) private var wave
     @State private var width: CGFloat = 0
     @State private var ultraWidth: CGFloat = 0
 
     var body: some View {
         Menu {
-            Picker(selection: writer) {
+            // A menu takes its own taps (the wave's tap on the chip never hears them): choosing in it is what uses the button.
+            Picker(selection: Binding(get: { writer.wrappedValue }, set: { wave.used(.writer); writer.wrappedValue = $0 })) {
                 Text("Apple Intelligence").tag(ScriptEngine.apple)
                 Text(verbatim: ultraItem).tag(ScriptEngine.ultra)
             } label: {

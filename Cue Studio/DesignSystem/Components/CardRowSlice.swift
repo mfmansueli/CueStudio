@@ -11,18 +11,22 @@ import SwiftUI
 struct CardRowSlice: View {
     let fill: Color
     let position: CardRowPosition
+    /// Outlined in the accent for a moment (`landingLight`): the row someone was sent to.
+    var isLit = false
 
     var body: some View {
         let shape = UnevenRoundedRectangle(cornerRadii: position.cornerRadii(Metrics.groupedListRadius), style: .continuous)
         shape
             .fill(fill)
             .cardDepth(shape, openEdges: position.openEdges)
+            .landingLight(isLit, in: shape)
     }
 }
 
 extension View {
-    /// The row sits on `fill`, as one slice of the card its section makes, with the card's shadow (`CardRowPosition`).
-    func cardRowSurface(_ fill: Color, position: CardRowPosition) -> some View {
-        listRowBackground(CardRowSlice(fill: fill, position: position))
+    /// The row sits on `fill`, as one slice of the card its section makes, with the card's shadow (`CardRowPosition`); `isLit` outlines
+    /// it for a moment (`landingLight`).
+    func cardRowSurface(_ fill: Color, position: CardRowPosition, isLit: Bool = false) -> some View {
+        listRowBackground(CardRowSlice(fill: fill, position: position, isLit: isLit))
     }
 }
