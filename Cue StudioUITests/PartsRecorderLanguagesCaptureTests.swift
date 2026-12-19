@@ -153,8 +153,10 @@ final class PartsRecorderLanguagesCaptureTests: XCTestCase {
         guard app.element("prompter.recordingBadge").exists(within: 15) else { return false }
         // On its words, then ⏸, so the part ends inside the script however fast or slow the run: a part that reads to the end warns that
         // the video is short instead of stopping (German, 19/12/2026), and one stopped past its sentence is a second try of the part before.
-        guard run.letTheTextReach(percent, app, "\(titleShot ?? "part 1") at \(percent)% of the text") else { return false }
+        let stop = "\(titleShot ?? "part 1") at \(percent)% of the text"
+        guard run.letTheTextReach(percent, app, stop) else { return false }
         pauseTheText(app)
+        guard run.textWaits(past: percent, app, stop) else { return false }
         if let titleShot {
             if app.element("prompter.recordingTitle").exists { run.shot(app, titleShot, settle: 0) } else { run.miss(titleShot) }
         }

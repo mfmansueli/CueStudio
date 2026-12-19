@@ -74,8 +74,10 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
             guard record.waitForHittable(timeout: 10) else { run.miss(app, "recorder"); continue }
             record.tap()
             guard app.element("prompter.recordingBadge").exists(within: 15) else { run.miss(app, "the first take"); continue }
-            sleep(5)
+            let stop = "part 1 at \(Self.partOneStops)% of the text"
+            guard run.letTheTextReach(Self.partOneStops, app, stop) else { continue }
             pauseTheText(app, run, shot: nil)
+            guard run.textWaits(past: Self.partOneStops, app, stop) else { continue }
             if !record.waitForHittable(timeout: 1) { app.buttons["prompter.showControlsArea"].tap() }
             guard record.waitForHittable(timeout: 5) else { run.miss(app, "Stop"); continue }
             record.tap()
@@ -113,8 +115,10 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
         record.tap()
         guard app.element("prompter.recordingBadge").exists(within: 15) else { return run.miss(app, "the first take") }
         // Inside its second sentence: part 2 then reads that sentence again from its start, with the rest of the script ahead of it.
-        guard run.letTheTextReach(Self.partOneStops, app, "part 1 at \(Self.partOneStops)% of the text") else { return }
+        let stop = "part 1 at \(Self.partOneStops)% of the text"
+        guard run.letTheTextReach(Self.partOneStops, app, stop) else { return }
         pauseTheText(app, run)
+        guard run.textWaits(past: Self.partOneStops, app, stop) else { return }
         if !record.waitForHittable(timeout: 1) { app.buttons["prompter.showControlsArea"].tap() }
         guard record.waitForHittable(timeout: 5) else { return run.miss(app, "Stop") }
         record.tap()
@@ -245,8 +249,10 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
         record.tap()
         guard app.element("prompter.recordingBadge").exists(within: 15) else { run.miss(app, "part 2"); return false }
         // Paused inside the script, past where part 1 stopped: reaching its end makes the video whole and opens its review.
-        guard run.letTheTextReach(Self.partTwoStops, app, "part 2 at \(Self.partTwoStops)% of the text") else { return false }
+        let stop = "part 2 at \(Self.partTwoStops)% of the text"
+        guard run.letTheTextReach(Self.partTwoStops, app, stop) else { return false }
         pauseTheText(app, run, shot: nil)
+        guard run.textWaits(past: Self.partTwoStops, app, stop) else { return false }
         if !record.waitForHittable(timeout: 1) { app.buttons["prompter.showControlsArea"].tap() }
         guard record.waitForHittable(timeout: 5) else { run.miss(app, "Stop part 2"); return false }
         record.tap()

@@ -92,6 +92,16 @@ struct LanguageCapture {
         return true
     }
 
+    /// After ⏸: the text stands still, at least `percent` in and short of its end. A stalled simulator can land the tap many seconds late
+    /// (16 s, Arabic on the Pro Max), past the script's end, where it is ▶: a miss that says so, and the walk stops there, so the whole
+    /// take that follows isn't read as the app's mistake.
+    func textWaits(past percent: Int, _ app: XCUIApplication, _ what: String) -> Bool {
+        let first = textProgress(app), second = textProgress(app)
+        if let first, first == second, (percent..<100).contains(first) { return true }
+        miss(app, "\(what): not paused there, the tap came late")
+        return false
+    }
+
     /// Taps `element` once it can be touched. With `scrolls` (a page, a list, a sheet; not the camera, where a swipe moves the text), swipes
     /// the screen up to reach it below the fold: a lazy list or grid builds it only as it comes near.
     @discardableResult
