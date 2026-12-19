@@ -413,7 +413,8 @@ struct PaletteContrastTests {
     /// A toolbar switch while on (Show, Compare): the accent's square on the bar, its icon on it (its name is `accText` on `bg`).
     @Test func theToolbarsLitSwitchShows() {
         for appearance in Appearance.allCases {
-            #expect(ratio(Palette.acc, on: Palette.bg, in: appearance) >= ColorContrast.componentMinimum, "acc on bg, \(appearance)")            #expect(ratio(Palette.accInk, on: Palette.acc, in: appearance) >= ColorContrast.componentMinimum, "accInk on acc, \(appearance)")
+            #expect(ratio(Palette.acc, on: Palette.bg, in: appearance) >= ColorContrast.componentMinimum, "acc on bg, \(appearance)")
+            #expect(ratio(Palette.accInk, on: Palette.acc, in: appearance) >= ColorContrast.componentMinimum, "accInk on acc, \(appearance)")
         }
     }
 
