@@ -9,13 +9,17 @@ import Foundation
 /// Listen and the cut itself all read, so what is shown is what is heard and what is cut.
 ///
 /// A pause is a silence (its `span` widened by `SilenceDetector.padding` on each side, as the detector found it); removing it
-/// leaves `PauseGap.seconds` of that silence, half on each side, so the words never lose their first or last sound. A pause
+/// leaves `PauseGap.seconds` of that silence, half on each side, so the words never lose their first or last sound. A silence heard
+/// from a recording's first reading, or to its last, has no word on that side: its cut runs to that edge. A pause
 /// shorter than the gap plus `minimumCut` isn't touched: a gap is never made longer than the pause was. A word, a filler or a
 /// retake goes as it was heard. A pause heard against a background or under a soft voice (`hearing`, D16) keeps its wider
 /// margins: its edges could be the end of a word, so a gap only ever widens them (Relaxed), never narrows them (Tight).
 nonisolated extension CleanUpSuggestion {
     /// Less than this would be cut: the pause isn't offered (nothing worth hearing changes).
     static let minimumCut: TimeInterval = 0.1
+    /// A silence heard this close to an edge of its recording reaches it: one loudness reading (`TakeEditService` reads one every
+    /// 0.05 s), so nothing was heard between the silence and the edge.
+    static let edgeReach: TimeInterval = 0.05
 
     /// The silence a pause stands for, in seconds of its recording: the one it was heard as (`silence`), or its span and the
     /// breath on each side.
@@ -37,12 +41,26 @@ nonisolated extension CleanUpSuggestion {
         var start = between.start
         var end = between.end
         // A sliver left at either end of the recording would go with the cut anyway (`EditTimeline.minimumDuration`): no word
-        // is there to keep a gap for, so the cut says so and what it shows is what goes.
-        if start < EditTimeline.minimumDuration { start = 0 }
-        if let recordingLength, recordingLength - end < EditTimeline.minimumDuration { end = recordingLength }
+        // is there to keep a gap for, so the cut says so and what it shows is what goes. A silence heard from the recording's
+        // first reading, or to its last, has no word on that side either, but the breath left there (the detector's padding,
+        // 0.12 s) outlasts that minimum: it played alone, a few frames of the take's start or end at a join (19/12/2026, a video
+        // in parts on the 15 Pro: two 0.12 s pieces, three cuts in 8 frames). The cut runs to that edge. A sound heard nearer the
+        // edge (a reading of it, or a word Clean up heard there) keeps its breath.
+        if start < EditTimeline.minimumDuration || reachesStart { start = 0 }
+        if let recordingLength, recordingLength - end < EditTimeline.minimumDuration || reachesEnd(of: recordingLength) { end = recordingLength }
         let cut = TimeSpan(start: start, end: end)
         guard cut.duration >= Self.minimumCut else { return nil }
         return cut
+    }
+
+    /// A pause whose silence was heard from the recording's first reading, with no word heard before it.
+    private var reachesStart: Bool {
+        heardSilence.start < Self.edgeReach && (wordsAround?.start ?? 0) < Self.edgeReach
+    }
+
+    /// A pause whose silence was heard to the recording's last reading, with no word heard after it.
+    private func reachesEnd(of recordingLength: TimeInterval) -> Bool {
+        recordingLength - heardSilence.end < Self.edgeReach && recordingLength - (wordsAround?.end ?? recordingLength) < Self.edgeReach
     }
 
     /// The suggestion with its span set to what removing it with `gap` takes out (the timeline cuts suggestions by their span);
