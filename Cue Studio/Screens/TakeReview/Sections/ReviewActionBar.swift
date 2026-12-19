@@ -139,11 +139,17 @@ struct ReviewActionBar: View {
                     }
                 }
                 .frame(height: isLargeText ? nil : 20)
-                Text(title)
-                    .cueFont(12.5, weight: .semibold)
-                    .lineLimit(isLargeText ? 2 : nil)
-                    .multilineTextAlignment(isLargeText ? .center : .leading)
-                    .contentTransition(.opacity)
+                Group {
+                    if isLargeText {
+                        // Two lines between its words, never inside one: a plain two-line Text split "Bearbeite-n" (German),
+                        // "Enregistre-r" (French) and "Manuskrip-t" (Danish) at the largest size (19/12/2026).
+                        WholeWordsLabel(text: title, minimumScale: 0.75)
+                    } else {
+                        Text(title).multilineTextAlignment(.leading)
+                    }
+                }
+                .cueFont(12.5, weight: .semibold)
+                .contentTransition(.opacity)
             }
             .foregroundStyle(Palette.ink)
             .frame(maxWidth: .infinity)

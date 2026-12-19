@@ -224,6 +224,14 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
             run.shot(app, "b09d_before-you-edit-not-recorded")
             let sheet = app.element("beforeYouEdit.sheet")
             if sheet.exists { sheet.swipeUp() } else { app.swipeUp() }
+            // Until Record › on the part not recorded is above Edit video, pinned at the bottom (at the largest size it was under it).
+            let record = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'beforeYouEdit.record.'")).firstMatch
+            let edit = app.buttons["beforeYouEdit.edit"]
+            for _ in 0..<3 where record.exists && edit.exists && record.frame.maxY > edit.frame.minY {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+                    .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)),
+                           withVelocity: .slow, thenHoldForDuration: 0.3)
+            }
             run.shot(app, "b09e_before-you-edit-not-recorded-scrolled")
             cancel.tap()
             _ = cancel.isGone(within: 5)
