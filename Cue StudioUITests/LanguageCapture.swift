@@ -17,7 +17,8 @@ struct LanguageCapture {
     let locale: String
     private let suite: String
     private let folder: URL
-    private let size: String?
+    /// The content size category this run is at (nil: the default size).
+    let size: String?
 
     private init(locale: String, suite: String, size: String?, root: URL) throws {
         self.locale = locale
