@@ -145,7 +145,7 @@ amarelo), o aviso de Pouca Energia e a dica da barra de ferramentas vestem a mes
   **DRAFTS** roxo (`Palette.Scripts.draftText`, só dele: 7,4:1 sobre `bg`, 11:1 com Aumentar Contraste) e **RECORDED** `ink2`, sem números, em mono
   semibold de 12 pt em maiúsculas com espaçamento largo (1,4); **SELECT** no fim do primeiro na mesma letra, em `ink2`. O título de um roteiro é
   15,5 medium (§53). A linha mono de um roteiro pronto diz só **● TIKTOK** (a duração e os cues ficam na página do roteiro); rascunho "● SHORTS · 2H AGO", gravado "● TIKTOK · 3 TAKES ·
-  READY" (`ScriptRowLine`). O tópico é a **barra no início do card** (`ThemeRail`, 3 × 30 pt) na cor do mundo dele, cinza (`separator`) sem
+  READY" (`ScriptRowLine`); em partes, "● TIKTOK · 2 PARTS · IN EDIT", e uma parte só com palavras por gravar "● TIKTOK · 1 PART · IN EDIT". O tópico é a **barra no início do card** (`ThemeRail`, 3 × 30 pt) na cor do mundo dele, cinza (`separator`) sem
   tópico (`ScriptRow`, `TopicTaggingService.world(of:)`; o VoiceOver lê o tópico como valor do título). As cores dos mundos passam de 3:1 sobre o
   card (`PaletteContrastTests+Scripts`).
 - **Linhas:** um toque abre a página do roteiro em qualquer estado (rascunho já abre escrevendo); a ponta direita é a ação do estado: **● REC** grava,
@@ -771,12 +771,20 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   quando a take leu o roteiro até o fim e o vídeo inteiro ainda é curto; parar no meio do roteiro nunca avisa, nem na primeira parte (é uma
   parte, e a linha depois de parar diz de onde o texto segue). Com "Stop when script ends", o fim do roteiro num vídeo ainda curto mostra o
   aviso em vez de parar sozinho. Sem roteiro, nada muda. "Pick your best take" não abre sozinho num roteiro gravado em partes.
+- **Máximo da rede** (decisão I do dono, 18/12/2026, como aviso): Shorts e Reels levam até 3:00 como vídeo curto (`PlatformRules.json`, `maximum`,
+  revisão 6; TikTok, YouTube, LinkedIn e Stories sem máximo que valha aviso). Passado ele, o vídeo inteiro somado (as partes antes da take e a take),
+  o chip ao lado do REC diz "Past the 3:00 maximum" no lugar da meta (`MonetizationCheck.pastMaximum`); a take segue, nada para sozinho. No Share, a
+  linha da rede diz "9:16 · 3:20 · PAST THE 3:00 MAXIMUM" (`ShareNetworkLine`, a duração da edição, que num vídeo em partes juntas é a soma).
+- O selo da contagem no ••• do Selfie ("3s", vi "3 giây") fica numa linha só, na largura dele, e cresce com o texto até `xxxLarge`; no maior tamanho
+  quem diz a contagem é o valor do menu (o VoiceOver lê "More, 3 seconds").
 - **Partes na câmera** (canvas aprovado 17/12/2026; `PartsInCamera`, `ContinuationLine`, `PartsStrip`): as partes são os trechos que as takes
   leram de verdade, não parágrafos. Uma take parada no meio do roteiro (Selfie, com roteiro, gravando de verdade) é uma parte: o Stop fica na
   câmera, sem abrir a revisão (a take entra em Takes como sempre, e a revisão está a um toque, em Last take). Uma take que leu até o fim do
-  roteiro, uma take sem roteiro e o Studio abrem a revisão como antes. Na câmera, o cartão sobre os controles mostra a faixa (cada parte gravada um traço
+  roteiro, uma take sem roteiro e o Studio abrem a revisão como antes; uma take que não leu nenhuma palavra do roteiro (o Voice numa sala em
+  silêncio ou sem ouvir quem fala, o texto parado) não é parte e também abre a revisão, para minutos gravados nunca terminarem só na câmera. Uma take que o iPhone cheio encerrou no meio do roteiro ("Storage full · Take saved") também abre a revisão, já que a câmera não teria onde gravar a próxima parte; uma que uma ligação encerrou continua parte. Na câmera, o cartão sobre os controles mostra a faixa (cada parte gravada um traço
   sólido da largura da sua fatia do roteiro, o que falta um traço tracejado no seu lugar), "Part 1 is in." · "Next: Part 2, right where the text
-  is." e **Redo this part** (grava de novo a última parte do começo dela; a nova tentativa vira a parte, a anterior fica em Takes: "Part 2 redone.
+  is." e **Redo this part** (grava de novo a última parte do começo dela; a nova tentativa vira a parte mesmo se parar antes, e o que ela não leu volta a faltar
+  (`TakePart.redoes`); a anterior fica em Takes: "Part 2 redone.
   The first try stays in Takes."); Back to the top só a partir da parte 2. Quando nada falta: "All 3 parts are in." · "Edit them into one video, or
   record another try." e **Done · Edit video · 3 parts**; enquanto a primeira viagem não terminou (nenhum vídeo compartilhado), o cartão também
   tem **Watch**, que abre a revisão da parte, onde a viagem segue (Pick, Polish, Share), e nenhuma dica espera uma revisão que não abriu. As frases e
@@ -811,7 +819,10 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
 - **As partes do vídeo** (`TakeParts`, pura; `TakeLibraryService.parts(of:script:)`): as takes do vídeo na ordem do roteiro, seja qual for a ordem em que foram
   gravadas, uma por parte: a estrela do criador enquanto vale, depois a que leu mais, depois a mais nova (`TakeOrder`). As outras são tentativas da parte.
   Diz também o que falta gravar, o que só uma take que não toca tem, e as takes cujas palavras saíram do roteiro. Sem roteiro, a take só guarda o vídeo e o
-  número; takes antigas, importadas ou inteiras ficam como sempre.
+  número; takes antigas, importadas ou inteiras ficam como sempre. Uma take gravada depois só **no meio** de uma take mais velha (uma take inteira,
+  e depois só um trecho dela, com palavras da velha antes e depois, mais que umas palavras) toca ali, e a velha toca em dois pedaços em volta dela,
+  como em volta de um trecho pulado; uma tentativa que começa ou termina onde a velha começa ou termina continua tentativa, e a velha fica inteira se o
+  criador a estrelou depois. Uma take gravada pelo "+" › Camera do editor (`TakeReading.isForEdit`) nunca divide a take: é um clipe daquela edição.
 - **Uma gravação, uma take** (`PrompterViewModel.noteCoverage`): voltar ao topo, arrastar o texto para trás e reler, tudo dentro da mesma
   gravação, é a mesma take. Ela cobre da primeira palavra lida (o topo, se o texto voltou a ele e rolou de lá) até a mais longe a que chegou, nunca
   onde o texto estava no Stop; cobrir do topo ao fim faz dela uma take inteira (a revisão abre), senão é uma parte. Um arrasto para a frente de
@@ -838,6 +849,13 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   aparece no aviso "1 part couldn't be found. The others are in.". Com Cut long pauses, o Clean up ouve cada parte e corta as pausas longas que ouviu com
   clareza, num passo só: "Cutting long pauses…", depois "7 long pauses cut · Undo", e o Undo tira só esses cortes. Não entra Punch in. Esses cortes ficam
   marcados como do Cue (`CleanUpSuggestion.cutWhenOpened`, fora da receita da exportação), então o Polish da primeira viagem espera um corte do criador.
+- **A meia frase dita duas vezes** (`JoinRepeat`, `QuickEditViewModel+JoinRepeats`): uma parte que parou no meio de uma frase, seguida da parte que a
+  releu do começo (a câmera volta ao começo da frase), é cortada onde essa frase começa nela, nas palavras ouvidas (`PartPieceTimes`), e a frase toca
+  uma vez, inteira, com a voz da parte seguinte; o mesmo para duas partes que se sobrepõem por frases inteiras. Ao abrir, é um passo de Undo próprio,
+  depois do de juntar: "1 repeated half sentence cut · Undo", e o Undo traz a meia frase de volta sem separar as partes. Numa parte gravada depois,
+  entra no mesmo passo da parte nova. Só é cortada a parte em que se ouve a última palavra antes da frase e, depois dela, o começo da frase de novo
+  (`PartPieceTimes.repeatEnd`); uma parte que não pode ser ouvida assim fica inteira (um palpite tiraria palavras ditas uma vez só), e um clipe que o
+  criador já encurtou antes desse ponto fica como está.
 - **Uma take em pedaços** (`TakeParts.Part.spoken`, `PartPieceTimes`): a take que passou por um trecho sem dizê-lo toca em pedaços, com o trecho gravado
   depois entre eles. Before you edit dá uma linha a cada pedaço, e o editor corta a take nas palavras que ela disse: ouve a take (a mesma transcrição do
   Clean up e das legendas), alinha as palavras com o texto que ela leu, e cada pedaço vai da primeira palavra à última, com até 0,3 s de pausa de cada
@@ -857,8 +875,11 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
     com o mesmo clipe dos dois lados (sem transição, mesma aparência, zoom, velocidade 1 e enquadramento) e silêncio para os 6 quadros em volta do corte,
     esses 6 quadros são feitos pelo VideoToolbox (low latency) a partir dos quadros reais de cada lado, se o `MorphCutGate` aprovar (rosto nos dois lados,
     o fluxo óptico explica o rosto e a imagem, o rosto quase não se move nem gira). Os quadros feitos substituem quadros da pausa, então o vídeo não muda
-    de duração, e o som sob eles é o da própria pausa. No máximo 15 por vídeo (o resto, corte simples); só até 1080p (a exportação 4K, ou uma gravação
-    4K, fica com o corte simples); nunca entre takes ou partes (0 de 7 no laboratório); no Simulator não há morph (sem os processadores de quadro).
+    de duração, e o som sob eles é o da própria pausa. No máximo 15 por vídeo (o resto, corte simples). Os quadros são feitos no tamanho da gravação, então só
+    gravações até 1080p têm morph. Uma take de 1080p exportada em 4K tem o morph: a exportação nunca amplia, sai em 1080p, com os mesmos quadros da
+    exportação 1080p (15 Pro, 18/12, 30 s de vídeo: 10 cortes com 4 morphs, 6,2 s sem e 6,7 s com; 40 cortes com 15 morphs, 5,9 s sem e 8,5 s
+    com; 0,12–0,17 s por morph, memória até ~300 MB contra ~65 MB sem, temperatura normal). Uma gravação 4K de verdade fica com o corte simples,
+    sem aviso nem erro (os processadores recusam 2160 × 3840); fazer os quadros do meio em 1080p e ampliá-los fica para a 1.0.5 (decisão do dono, 18/12); nunca entre takes ou partes (0 de 7 no laboratório); no Simulator não há morph (sem os processadores de quadro).
   - **Som da sala entre gravações** (`RoomTonePlan`, `RoomToneTrack`): num corte entre duas takes ou partes, sem transição, o mergulho de 12 ms continua
     (evita o clique) e por baixo dele entra o som da sala feito da pausa mais próxima de cada lado (`RoomTone`), passando de uma sala para a outra, numa
     faixa de som própria. Sem pausa ouvida em nenhum lado, o mergulho fica como antes. Dentro de uma gravação não há mergulho, então não entra.
@@ -1419,41 +1440,39 @@ câmera, fecha a câmera (nunca outra take por cima do Profile).
 qual aquela gravação foi feita; dono, 09/11/2026); uma take sem roteiro (freestyle, importada) é um vídeo sozinho. Um roteiro gravado para Reels e de
 novo para Shorts são dois cartões com o mesmo título e pés diferentes ("● REELS · 0:58", "● SHORTS · 0:41"), sem selo de versão. ★, estágio, "TAKE i
 OF n", Pick best, UP NEXT, os fatos das notificações, a primeira estrela, a primeira viagem e a última take do gravador contam por vídeo. A rede onde o
-vídeo foi postado (`ShareRecord.platforms`) nunca muda filtro nem agrupamento. Título com **Import** à esquerda (a palavra, sem ícone: a seta para a bandeja era lida como "salvar", dono 16/12/2026; em `Palette.ink`, como os outros botões de barra; o VoiceOver diz "Import video") e List | Grid à
-direita; sob o título, nenhuma contagem (dono, 30/10/2026); **trilha de status** (`TakePipelineCard`: quatro nós de 28 pt, TO PICK cinza, IN EDIT ciano, READY verde com
-anel que pulsa a cada 2 s, ✦ SHARED lilás; tocar filtra, de novo limpa); **Up next** (`TakeUpNextCard`: pôster 40 × 56, "UP NEXT · POST IT", botão amarelo
-Share/Edit/Pick que abre a take naquele passo; some enquanto a dica da primeira viagem está na tela, que diz o mesmo passo); a trilha e o UP NEXT contam
-só o que o chip amarelo deixa na lista, quando há um; **fichas** (`TakesFilterChips`: "2026 · SHARED ✕" primeiro quando vem do universo, ou o título do roteiro ("MORNING ROUTINE ✕", todas as takes dele, de todas as redes, compartilhadas ou não) quando vem do "×3 ›" de Scripts (`TakesRequest.script`), sempre à vista e fora do recolhimento, depois All e uma por
+vídeo foi postado (`ShareRecord.platforms`) nunca muda filtro nem agrupamento. Título com List | Grid, a lupa e **Import** à direita, lado a lado (dono, 17/12/2026; Import é a palavra, sem ícone: a seta para a bandeja era lida como "salvar", dono 16/12/2026; em `Palette.ink`, como os outros botões de barra; o VoiceOver diz "Import video"; a palavra fica no tamanho da barra, como um botão de barra do sistema, e um toque longo a mostra grande); nos tamanhos de acessibilidade o título desce para a linha própria sob a barra (`.large`), para caber inteiro ao lado dos três controles; sob o título, nenhuma contagem (dono, 30/10/2026). **Busca** como a de Scripts (dono, 18/12/2026): a lupa (`aiTextStrong`, "Search") ao lado de Import abre o `SearchField` "Search titles" no topo da lista com o teclado, que some quando fica sem teclado e sem palavras; os resultados das duas metades trocam as metades por "To finish · 2" e "Shared · 3" (`TakeShelves.searchBlocks`, sem caixa nem acento); nada achado é o "No matches / Try another word." + **Clear search** de Scripts. Todo vazio de Takes é o `EmptyState` do app. **Duas metades** (`TakesShelfPicker`, `Picker` `.segmented` "To finish 5 | Shared 12", contando o que a rede e o chip amarelo deixam; até `accessibility2`, onde as duas palavras ainda cabem): **To finish** em seções na ordem do trabalho (`TakeMoment`): "Put together · 2" (partes ainda não juntas), "Pick a take", "Editing", "Ready to post", cada uma com até 6 vídeos, o mais novo primeiro, e **"Show all 23 ›"** (`accText`), que abre aquele momento sozinho numa tela própria ("Editing 23", com as fichas de rede; volta sozinha quando nada sobra); um vídeo a terminar que ninguém tocou há mais de 30 dias (a gravação mais nova ou o último rascunho salvo, `QuickEditDraftStoring.savedAt`) sai do seu momento para **"Waiting over a month · 14"**, a última seção, fechada: uma linha "Show these videos" ("Show this video" com um) / "Not touched since before Nov 17" que abre todos numa tela própria. **Shared** por data (as seções abaixo). **Lembrete** ("Remind me…" no menu de um vídeo, para a melhor take dele): tocado, abre Takes na metade que guarda o vídeo (To finish enquanto espera trabalho, Shared se foi postado depois), sem a busca; se a ficha de rede ou o chip amarelo escondem o vídeo, volta a mostrar tudo (os dois saem), senão ficam; fora dos seis do momento, ou em Waiting over a month, abre a tela própria daquele momento; o vídeo vem ao meio da tela e acende por 1,4 s com o contorno do Logbook (anel `acc` de 1,5 pt com brilho, entra e sai num esmaecer de 0,6 s, mantido com Reduzir Movimento, que só tira a animação da rolagem), no cartão e na linha (`TakesLanding`, `TakesViewModel.land`, `landingLight`). Take que sumiu: To finish, nada aceso, e o toast "That recording is no longer in Cue". Vindo de um planeta abre em Shared; do "×3 ›" de um roteiro, em To finish (cada um na outra metade quando a sua está vazia). Na grade, o título de cada seção fica preso no topo enquanto os vídeos dela passam por baixo, sobre o material `.bar` só enquanto está preso (`TakesPinnedTitle`; parado, é um título sobre o céu); na lista agrupada o sistema não prende cabeçalhos. **Vazio** (`EmptyState`): To finish sem nada, "Nothing waiting / Every video is shared. Record something new?" + **Record**; Shared sem nada, "Nothing shared yet / Videos you post land here, by date."; uma rede sem nada naquela metade, "No Reels videos shared yet" (ou "No TikTok videos to finish") / "Pick another network, or see them all." + **Show all networks**; o chip amarelo sem nada ali, "Nothing shared here" / "Clear the filter to see every video." + **Show every video** (`TakesEmptyHalf`). **Fichas** (`TakesFilterChips`: "2026 · SHARED ✕" primeiro quando vem do universo, ou o título do roteiro ("MORNING ROUTINE ✕", todas as takes dele, de todas as redes, compartilhadas ou não) quando vem do "×3 ›" de Scripts (`TakesRequest.script`), sempre à vista e fora do recolhimento, depois All e uma por
 rede para a qual há vídeos gravados (a rede da take, não a atual do roteiro nem onde foi postado), nenhuma com 0, na mesma linha que se recolhe na escolhida de Scripts, `FilterFan`, §2; a escolhida branca com texto preto). O "See in Takes ›" de um planeta
 mostra os vídeos postados naquela rede pelo chip amarelo e deixa a ficha de rede em All: um vídeo de Reels postado no TikTok aparece no planeta TikTok
 e em Takes; o ✕ tira o amarelo. **List | Grid** é `Picker` `.segmented` (`TakesLayoutToggle`). Card da grade (`TakeVideoCard`, 177:270): anel de 1 pt na
-cor do estágio, a **etiqueta do próximo passo** (`TakeStageTag`), título e "● TIKTOK · 1:02" no pé; **embaixo do pôster ele diz o que tem dentro, nunca as duas palavras**: um vídeo de
+cor do estágio, a **etiqueta do próximo passo** (`TakeStageTag`), título e "● TIKTOK · DEC 17" no pé (o dia da gravação mais nova, com o ano quando é de outro, `TakeDateLabel`); **embaixo do pôster ele diz o que tem dentro e quanto dura ("3 takes · 0:58"), nunca as duas palavras**: um vídeo de
 takes inteiras com mais de uma ganha uma pilha discreta de dois cartões espiando acima do pôster (`Palette.Takes.stackNear`/`stackFar`, decorativa) e
 "3 takes" ("1 take" com uma); um vídeo em partes ganha uma faixa fina (`TakePartsStrip`, 5 pt, `ink2`) com um segmento por parte na ordem do roteiro,
 do tamanho que ela toca, e um tracejado para o trecho que falta gravar (até 8; depois, uma faixa só), e "3 parts · 1 to record" (ou "3 parts · 1:20"
-quando nada falta). Todo cartão tem a mesma altura, com pilha ou sem. **A etiqueta é um botão com o próximo passo**, nas cores de hoje de cada etapa
+quando nada falta). Uma parte só, parada no meio do roteiro e com palavras por gravar (`TakeParts.lonePart`: todas as takes do vídeo sabem o que
+leram, nenhuma take da 1.0.2 nem importada), também é vídeo em partes: "1 part · 1 to record", a faixa, ● PUT TOGETHER e Record what's left, nunca
+POST, como a câmera diz ("Part 1 is in."). Todo cartão tem a mesma altura, com pilha ou sem. **A etiqueta é um botão com o próximo passo**, nas cores de hoje de cada etapa
 (mono 10 bold, anel de 1 pt na cor a 50%): "● PICK A TAKE ›" abre o Pick best, "● PUT TOGETHER ›" (vídeo em partes ainda não juntas) abre a revisão
 dele, onde o amarelo "Edit video" junta, "● EDIT ›" abre a edição, "● POST ›" abre o Share; "✦ SHARED" não é botão. O toque tem 44 pt de altura (a
 pílula, 24); o resto do cartão abre o vídeo como antes. No pôster, o fundo é `Palette.Takes.stageTag` (`#0E101C` a 86%, mais escuro que `posterPill`: o
 verde de READY lê 4,5:1 sobre o quadro mais claro, `PaletteContrastTests.theStageTagsReadOverAnyPoster`); na lista, a etiqueta fica na linha das fichas
-sobre `surface2`, a linha não é mais um botão (o resto dela abre o vídeo) e o VoiceOver tem o passo como ação da linha. Um vídeo em partes conta como
-IN EDIT na trilha e o Up next diz "UP NEXT · EDIT VIDEO · 3 PARTS" com **Edit**, que abre a revisão; o VoiceOver do cartão e da linha
+sobre `surface2`, a linha não é mais um botão (o resto dela abre o vídeo) e o VoiceOver tem o passo como ação da linha. Um vídeo em partes ainda não juntas fica em
+Put together; o VoiceOver do cartão e da linha
 lê "Put together" enquanto as partes não estão juntas (`TakeVideo.stageSentence`). Na lista, o tempo no pôster é o do vídeo (as partes somadas, ou a
 edição que as juntou), sem ★: um vídeo em partes não tem take melhor. Segurar um vídeo em partes nunca oferece **Mark as best**, e oferece
 **Record what's left** (que grava nesse vídeo, mesmo que outro mais novo exista) enquanto falta texto, juntas ou não. Os toasts de take não citam o
 número (o número de uma parte muda com a ordem em que se grava): "Marked as best", "Take deleted". Uma take gravada depois da ★ (o vídeo foi gravado de novo) volta o vídeo
-para TO PICK e é a que abre (`TakeStage.takeAfterStar`, `Take.bestMarkedAt`); dar a ★ de novo, até à antiga, resolve. Segurar um vídeo importado não
+para Pick a take e é a que abre (`TakeStage.takeAfterStar`, `Take.bestMarkedAt`); dar a ★ de novo, até à antiga, resolve. Segurar um vídeo importado não
 oferece Retake; o Retake de um vídeo abre o gravador na rede do vídeo (`PrompterLaunch.platform`), no topo do roteiro. **Delete** (menu de contexto, deslize da lista)
 apaga na hora, sem pergunta: o toast "Video deleted · 3 takes" ("Video deleted" com uma take) tem **Undo**, que traz todas de volta; os arquivos só
 somem quando o Undo sai de alcance (o mesmo caminho da lixeira da revisão, `TakeLibraryService.awaitPurge`). **A primeira estrela** (§16, `TakeFirstStarPill`): no primeiro vídeo, quando a revisão
 dele foi deixada sem postagem, a pílula **"✦ FIRST STAR"** (mono 10 heavy, `accText`) aparece sobre o título do cartão (no fundo `Palette.Takes.posterPill`)
 ou à frente das fichas da linha (no `surface2`): abre de 60% com uma mola depois de 0,25 s e um anel de luz sai da estrela (0,9 s); com Reduzir Movimento só
 aparece. Um toque `.soft`, o VoiceOver ouve "Your first video. Your first star." e o rótulo do cartão ganha "First star". Acende uma vez, quando o vídeo
-está na lista da frente (um filtro que o esconde faz esperar), e fica no cartão até o Cue fechar; um take apagado deixa a estrela esperando a próxima revisão. Lista (`TakeVideoRow`, título 16 medium, §53): §24. Lista vazia por filtro: "No videos for Shorts here" + **Show every video**.
+está na lista da frente (um filtro que o esconde faz esperar), e fica no cartão até o Cue fechar; um take apagado deixa a estrela esperando a próxima revisão. Lista (`TakeVideoRow`, título 16 medium, §53): §24; sob o título, "● TikTok · Dec 17 · 3 takes" (o tempo fica no selo da miniatura).
 Segurar um vídeo abre o menu de contexto (a prévia recebe `.environment(services)` e o pôster lê os serviços como opcionais: o sistema redesenha o cartão
-fora do ambiente do app). **Seções por data** (`TakeDay`, pela gravação mais nova do vídeo: uma parte gravada hoje o traz para cima): Today, Yesterday, This week (a
+fora do ambiente do app). **Seções por data** de Shared (`TakeDay`, pela gravação mais nova do vídeo: uma parte gravada hoje o traz para cima), com a contagem ("Today · 2"): Today, Yesterday, This week (a
 semana começa onde o calendário do aparelho a começa), This month e depois o nome de cada mês ("November"; de outro ano, "October 2025", na forma que a
-língua escreve, "novembro de 2026"); a linha da lista diz a data com o ano quando é de outro ano ("Oct 12, 2025 · 4:10 PM"). **Não feito (decisão do
+língua escreve, "novembro de 2026"). **Não feito (decisão do
 dono):** Select (sem seleção em massa), bolinha de tema no card.
 
 **Diferenças em aberto para o dono:** a fonte é SF (o quadro usa Geist, mais larga): títulos que quebram no quadro têm escala
@@ -3140,6 +3159,9 @@ Prévia e exportação passam pelo mesmo compositor (`CueVideoCompositor`), ent�
 ## 41. Legendas: o idioma falado (20 de outubro de 2026; pedido do dono)
 
 - **Com roteiro:** no Auto, o idioma do roteiro, sem espera. **Um idioma escolhido à mão sempre vale** (dono, 16/12/2026).
+- **Roteiro importado ou colado** (dono, 19/12/2026): recebe a Script Language dos Ajustes só quando o texto está nela (pt-PT colado com pt-PT fica pt-PT);
+  um texto claramente em outro idioma fica em Auto e é lido do texto (inglês colado com a Script Language em português: legendas e Voice Following
+  ouvem em inglês). Texto curto (menos de 8 palavras) ou misto fica com a Script Language, como antes (`LanguageService.scriptLanguage(forWritten:)`).
 - **Vídeo sem roteiro, idioma em Auto:** antes de ouvir, as legendas e o Clean up ouvem 10 s de fala em até quatro idiomas
   prováveis (o padrão de antes, o último escolhido num vídeo, os do iPhone, o do app e inglês) e seguem no que o reconhecedor entendeu
   (`SpokenLanguageIdentifier`, `SpokenLanguageJudge`; regras em `LOCALIZATION.md` §1, medidas no §5). A linha de estado diz "Finding the language
@@ -3416,7 +3438,7 @@ O editor por dentro, para milhares de criadores: nada se perde, nada some, nada 
   (`ItemKey.sources`; teste Mirror de `EditSegment`). Um item que falha depois de tocar mostra "The preview couldn't be built · Your edit is safe" com
   **Try again**, e o Cue tenta sozinho ao voltar para a frente.
 - **Sair do editor** cancela tudo que ele começou (`startJob`, prévias curtas, comparação, tradução); o que termina depois é descartado. O trabalho que muda a
-  edição quando termina (`EditorPendingWork`: legendas, tradução, Track, Desfocar área seguindo, um clipe sendo feito, Auto) segura o **Done** com a frase do
+  edição quando termina (`EditorPendingWork`: legendas, tradução, Track, Desfocar área seguindo, um clipe sendo feito, Auto, o Cut long pauses do Before you edit) segura o **Done** com a frase do
   que falta ("Captions are still being made · Wait a moment"…); o **Back** guarda o rascunho, para o trabalho e diz qual não terminou ("Draft saved ·
   Captions weren't finished"…). Back enquanto o vídeo carrega, ou depois de ele não abrir, deixa o rascunho de antes como estava.
 - **Rascunho que não abre inteiro** (`QuickEditDraftReading`): um rascunho ilegível (danificado, ou de um Cue mais novo) abre a edição da take com "Couldn't
@@ -3800,9 +3822,10 @@ máscara do CapCut/InShot (o iMovie tem um "Split Screen" fixo em 50/50).
   explicação (que guarda o espaço da mais longa das quatro) e a nota de onde entra (duas linhas guardadas) nunca mudam de lugar; a origem é o
   controle segmentado do sistema (**Photos · Your library**, e **Your takes** em In sequence, que abre nelas); a galeria ocupa o que sobra e rola
   sozinha (o Fotos do sistema, ou a biblioteca inteira numa rolagem só: busca e **+** numa linha, filtros, grade). Um rodapé nativo sobre a
-  área segura (`safeAreaBar`) tem sempre a mesma altura: **Continue** (do sistema, desligado até haver escolha, depois **Continue · N**) e a dica
+  área segura (`safeAreaBar`) tem a mesma altura em todo modo: **Continue** (do sistema, desligado até haver escolha, depois **Continue · N**) e a dica
   ("Tap photos and videos in the order they’ll show, then Continue" / "Tap more to add them too, in the order you tap"); em In sequence um toque
-  basta, então só a dica aparece ("Tap a take to add it") e o botão guarda o lugar. Alturas: a do meio é 80% da tela (na
+  basta, então só a dica aparece ("Tap a take to add it") e o botão guarda o lugar, menos nos tamanhos de texto de acessibilidade, onde esse lugar
+  fica para a lista, e a dica não guarda a segunda linha (o rodapé cobria quase toda a primeira take num Pro Max). Alturas: a do meio é 80% da tela (na
   metade do sistema a galeria não tinha espaço) e a cheia; arrastar troca entre elas, nada as muda sozinho. Pouco espaço a partir da agulha
   (menos de 3 s) é dito antes de escolher, em `warnText`: "Starts at 00:22.8 · only 1.6s of room · move the playhead back for more".
   `MediaSheetLayoutUITests` mede que nada se move nos quatro modos e nas duas alturas e que Continue fica na tela com zero, uma e duas escolhas e
@@ -5177,7 +5200,9 @@ um logotipo, que a WCAG 1.4.3 deixa fora do mínimo de contraste, e a auditoria 
   `QuickEditViewModel+BarMoves`): Move to playhead, Start at playhead, End at playhead, Move earlier e Move later (um décimo de segundo); a Blur
   area só apara, travada não tem nenhuma. Cada uma é um passo de desfazer e o novo intervalo é dito. A Timeline continua ajustável (o playhead 1 s
   por gesto) e o toque duplo nela escolhe o clipe no playhead; ▾ é "All tracks" (Selected com todas as faixas para fora); a dica de uma faixa vazia
-  é botão. Uma barra rolada para fora fica alcançável (uma fresta na borda da faixa) e toda parte tem pelo menos 44 pt. Starts e Ends −/+
+  é botão. Uma barra rolada para fora fica alcançável (uma fresta na borda da faixa) e toda parte tem pelo menos 44 pt, sem passar da metade do
+  vão até a faixa vizinha: no maior tamanho de texto as faixas têm uns 27 pt, e o alcance de uma barra fica na faixa dela (o da música cobria
+  13 pt da narração). Starts e Ends −/+
   (`nudgeLayerEdge`) valem também para música e narração.
 - **Voice Control:** onde o nome dito difere do que se vê, o rótulo de entrada é a palavra da tela (`accessibilityInputLabels`): REC e Record, I
   checked, a rede e o formato da dock, o roteirista, Cues, ‹ do editor, o idioma e o Style das legendas, Record e Stop da narração, o botão de

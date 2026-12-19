@@ -77,9 +77,10 @@ nonisolated struct MorphCutMaker: MorphCutMaking {
         }
         let candidates = MorphCutPlan.joins(in: edit, frameRate: frameRate) { id in
             guard let recording = recordings[id] else { return .infinity }
-            // The larger of the recording's and the export's: a 4K recording, or a 4K export, keeps the plain cut.
-            let own = Double(min(recording.width, recording.height))
-            return max(own, shortSide ?? own)
+            // The recording's own: the frames are made at its size, and an export never scales a recording up (`ExportFrameSize`), so a
+            // 4K export of a 1080p take is drawn at 1080p and morphs like it (15 Pro, 18/12/2026: the same frames, 0.13–0.17 s a morph).
+            // A 4K recording keeps the plain cut: the frame processors refuse 2160 × 3840.
+            return Double(min(recording.width, recording.height))
         }
         return (recordings, candidates)
     }

@@ -297,9 +297,8 @@ struct PrompterRecordingSafetyTests {
         #expect(scenario.takes.takes.count == 1, "one recording, one take")
         #expect(scenario.repository.storedFiles.count == 1)
         #expect(scenario.toast.message == "Interrupted · Take saved")
-        // Stopped before the script's end, it is a part: the camera stays (`stopsAsAPart`); else its review opens.
-        let review = TakeContinuation.isEnabled ? nil : scenario.takes.takes.first?.id
-        #expect(scenario.viewModel.reviewingTake?.id == review)
+        // Nothing of the script read (the text never moved): no part, its review opens (`stopsAsAPart`, QA 18/12/2026).
+        #expect(scenario.viewModel.reviewingTake?.id == scenario.takes.takes.first?.id)
         #expect(!scenario.viewModel.isRecording)
     }
 

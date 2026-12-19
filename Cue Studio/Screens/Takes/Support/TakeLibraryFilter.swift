@@ -5,9 +5,8 @@
 
 import Foundation
 
-/// Builds the Takes library: takes grouped into videos (`TakeVideoKey`, each with its stage), filtered by the network they were recorded for
-/// and by the stage picked in the pipeline, in sections by date (`TakeDay`). Pure, so it is
-/// tested without files or the clock.
+/// Builds the Takes library: takes grouped into videos (`TakeVideoKey`, each with its stage), filtered by the network they were recorded
+/// for, in sections by date (`TakeDay`). Pure, so it is tested without files or the clock.
 nonisolated struct TakeLibraryFilter: Hashable, Sendable {
     struct Section: Hashable, Identifiable, Sendable {
         let day: TakeDay
@@ -18,8 +17,6 @@ nonisolated struct TakeLibraryFilter: Hashable, Sendable {
 
     /// Nil shows every platform.
     var platform: Platform?
-    /// Nil shows every stage; tapping a stage in the pipeline filters to it, and again clears it.
-    var stage: TakeStage?
 
     /// One video per script and network (`TakeVideoKey`), and one per freestyle recording, filed under the network its takes were recorded
     /// for. `hasDraft` says whether an edit is open on a take (it decides "In edit"); `script` gives a take's script as it is now (nil: the
@@ -38,12 +35,17 @@ nonisolated struct TakeLibraryFilter: Hashable, Sendable {
             guard let group = grouped[key]?.sorted(by: { $0.number > $1.number }), let first = group.first else { return nil }
             let title = first.isImported ? String(localized: "Imported video")
                 : first.isFreestyle ? String(localized: "Freestyle recording") : first.scriptTitle
-            let inParts = TakeParts(video: group, script: first.scriptID.flatMap(script))
+            let text = first.scriptID.flatMap(script)
+            let found = TakeParts(video: group, script: text)
+            // One part so far shows as a video in parts, as the camera says it ("Part 1 is in."), never Ready to post.
+            let lone = found?.isInParts == true ? nil : TakeParts.lonePart(video: group, script: text)
+            let inParts = lone ?? found
             var video = TakeVideo(
                 takes: group, title: title, platform: first.platform,
-                stage: TakeStage(takes: group, hasDraft: hasDraft, parts: TakeStage.playing(inParts))
+                stage: TakeStage(takes: group, hasDraft: hasDraft, parts: lone.map { $0.parts.map(\.take.id) } ?? TakeStage.playing(inParts))
             )
-            if let inParts, inParts.isInParts {
+            video.isLonePart = lone != nil
+            if let inParts, inParts.isInParts || lone != nil {
                 video.parts = inParts.parts.map(\.take)
                 video.partSeconds = inParts.seconds
                 let toRecord = inParts.missing.filter { $0.heldBy.isEmpty }
@@ -54,14 +56,8 @@ nonisolated struct TakeLibraryFilter: Hashable, Sendable {
         }
     }
 
-    /// The platform filter alone: what the pipeline counts, so its numbers don't change when a
-    /// stage is picked.
-    func onPlatform(_ videos: [TakeVideo]) -> [TakeVideo] {
-        videos.filter { platform == nil || $0.platform == platform }
-    }
-
     func apply(to videos: [TakeVideo]) -> [TakeVideo] {
-        onPlatform(videos).filter { stage == nil || $0.stage == stage }
+        videos.filter { platform == nil || $0.platform == platform }
     }
 
     func sections(of videos: [TakeVideo], now: Date, calendar: Calendar = .current) -> [Section] {

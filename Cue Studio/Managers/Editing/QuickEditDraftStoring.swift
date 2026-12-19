@@ -14,6 +14,9 @@ protocol QuickEditDraftStoring: AnyObject {
     /// Whether an edit is open on the take: what puts its video "In edit" in Takes. Cheap, so lists
     /// can ask for every take.
     func hasDraft(for takeID: UUID) -> Bool
+    /// When the take's draft was last written, nil without one: what keeps a video to finish out of "Waiting over a month" in Takes.
+    /// Cheap, so lists can ask for every take.
+    func savedAt(for takeID: UUID) -> Date?
     /// Throws when the draft couldn't be written (the iPhone full): the edit is then only in memory.
     func save(_ draft: QuickEditDraft) throws
     /// Keeps the draft without making the caller wait (the autosave while editing): written off the main thread, after every
@@ -29,6 +32,8 @@ protocol QuickEditDraftStoring: AnyObject {
 
 extension QuickEditDraftStoring {
     func hasDraft(for takeID: UUID) -> Bool { draft(for: takeID) != nil }
+
+    func savedAt(for takeID: UUID) -> Date? { draft(for: takeID)?.savedAt }
 
     func reading(for takeID: UUID) -> QuickEditDraftReading {
         draft(for: takeID).map { .draft($0, partial: false) } ?? .none

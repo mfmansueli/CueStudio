@@ -28,7 +28,7 @@ import Testing
 struct MorphCutExportDeviceTests {
     /// 30 s of the take's video with `cuts` pauses cut out evenly; with `copy` (the same take as a clip), 15 s of each, half the cuts
     /// in each.
-    private func edit(duration: TimeInterval, cuts: Int, copy: ClipSource? = nil) -> TakeEdit {
+    static func edit(duration: TimeInterval, cuts: Int, copy: ClipSource? = nil) -> TakeEdit {
         var edit = TakeEdit(sourceDuration: duration, aspect: .portrait)
         edit.voiceEnhancement = .off
         var recordings: [UUID?] = [nil]
@@ -106,7 +106,7 @@ struct MorphCutExportDeviceTests {
             lines.append(line)
         }
         for cuts in [10, 40] {
-            let edit = edit(duration: take.duration, cuts: cuts, copy: copy)
+            let edit = Self.edit(duration: take.duration, cuts: cuts, copy: copy)
             let plain = try await export(take.url, edit: edit, joins: .plain)
             // Nothing decided ahead: the export decides a few cuts itself (`JoinChecks.exportCap`), the rest stay plain.
             let cold = try await export(take.url, edit: edit, joins: .decided(JoinAnswers()))

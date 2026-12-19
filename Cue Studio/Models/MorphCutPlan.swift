@@ -12,7 +12,8 @@ import ImageIO
 /// transition, the same look, zoom, speed and frame), and enough of the pause kept on both sides that the `count` frames it replaces
 /// show silence: a morph never covers moving lips. The edit's length never changes: the frames around the cut are made from the real
 /// frames just outside them, so captions, texts and music keep their times. Never between two recordings (0 of 7 passed in the lab)
-/// and never above 1080p (the frame processors refuse 4K; a 4K export keeps the plain cut). Whether a join really morphs is decided
+/// and never from a recording above 1080p (the frame processors refuse 4K; a 4K export of a 1080p take is drawn at 1080p, since an export
+/// never scales a recording up, and morphs). Whether a join really morphs is decided
 /// by the picture (`MorphCutGate`), ahead of the export while the creator edits (`JoinAnswers`), for at most `limit` joins.
 nonisolated enum MorphCutPlan {
     /// A join that may morph: the frames it replaces and the real frames they're made from.
@@ -36,11 +37,11 @@ nonisolated enum MorphCutPlan {
     static let limit = 15
     /// The most joins of an edit the picture is judged at ahead of the export (about 0.3 s each); the rest keep the plain cut.
     static let attempts = 40
-    /// The largest short side, of the export and of the recording, a morph is made at.
+    /// The largest short side of a recording a morph is made at (its frames are made at the recording's size).
     static let largestShortSide: Double = 1080
 
-    /// The joins of `edit` (as drawn for an export) that may morph, in the order they play. `shortSide` is the larger of each
-    /// recording's short side and the export's (pixels): above `largestShortSide` either way, the cut stays plain. `frameRate` is
+    /// The joins of `edit` (as drawn for an export) that may morph, in the order they play. `shortSide` is each recording's short side
+    /// (pixels): above `largestShortSide`, the cut stays plain. `frameRate` is
     /// the export's.
     static func joins(in edit: TakeEdit, frameRate: Double, shortSide: (UUID?) -> Double) -> [Join] {
         // Follow face and Stabilize move each frame by where the recording moved at that moment: a made frame would move wrongly.

@@ -395,4 +395,51 @@ struct LanguageServiceTests {
         service.voiceFollowingLanguage = .japanese
         #expect(service.dictationRequest(existingText: "") == .language(.italian))
     }
+
+    // MARK: - Scripts that arrive written
+
+    private static let english = "Here are three habits that changed my mornings. First, I drink a glass of water before I touch my phone. "
+        + "Second, I write down one thing I want to finish today."
+    private static let portuguese = "Estes são três hábitos que mudaram as minhas manhãs. Primeiro, bebo um copo de água antes de pegar no telemóvel. "
+        + "Depois, escrevo uma coisa que quero terminar hoje."
+
+    /// English pasted with the Script Language in Portuguese is read from its text: its captions listen in English.
+    @Test func englishPastedWithPortugueseStaysEnglish() {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let service = makeService(defaults: defaults)
+        service.scriptLanguage = .portugueseBrazil
+        let language = service.scriptLanguage(forWritten: Self.english)
+        #expect(language == nil)
+        let script = Script(title: "", text: Self.english, platform: .tiktok, language: language)
+        #expect(SpeechLocaleResolver.target(for: service.captionRequest(for: script))?.language == .english)
+    }
+
+    /// Portuguese pasted with Portugal's Portuguese keeps the variant picked.
+    @Test func portuguesePastedWithPortugalKeepsPortugal() {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let service = makeService(defaults: defaults)
+        service.scriptLanguage = .portuguesePortugal
+        #expect(service.scriptLanguage(forWritten: Self.portuguese) == .portuguesePortugal)
+    }
+
+    /// Too short to tell by, or mostly the Script Language with an English line in it: the Script Language, as before.
+    @Test func aShortOrMixedTextKeepsTheScriptLanguage() {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let service = makeService(defaults: defaults)
+        service.scriptLanguage = .portugueseBrazil
+        #expect(service.scriptLanguage(forWritten: "Hello and welcome back") == .portugueseBrazil)
+        #expect(service.scriptLanguage(forWritten: Self.portuguese + " Let's get started.") == .portugueseBrazil)
+    }
+
+    /// On Auto-detect nothing is stamped, whatever the text.
+    @Test func autoDetectStampsNothing() {
+        let defaults = TestDefaults()
+        defer { defaults.tearDown() }
+        let service = makeService(defaults: defaults)
+        #expect(service.scriptLanguage(forWritten: Self.english) == nil)
+        #expect(service.scriptLanguage(forWritten: Self.portuguese) == nil)
+    }
 }

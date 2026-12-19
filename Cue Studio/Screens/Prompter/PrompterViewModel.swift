@@ -197,6 +197,8 @@ final class PrompterViewModel {
     /// The next take is a Retake, of a take of this video (`retakenVideo`; nil in Freestyle).
     @ObservationIgnored var isRetake = false
     @ObservationIgnored var retakenVideo: UUID?
+    /// The take "Redo this part" redoes: the next take stands for it (`TakePart.redoes`) while it is still a Retake.
+    @ObservationIgnored var redoneTake: UUID?
     /// "New video" from ⤒, or the video a part was asked for in (`PrompterLaunch.video`): this session's takes go in it (`recordingVideo`).
     @ObservationIgnored var startedVideo: UUID?
     /// A part still to record that the creator asked for (`recordPart(at:)`): the text waits there until a take starts.
@@ -761,7 +763,8 @@ final class PrompterViewModel {
     }
 
     /// The take ended on its own: the storage filled up or a call took the camera. What the system could finish is filed as a take,
-    /// and a toast says why it stopped (04 · F3).
+    /// and a toast says why it stopped (04 · F3). A call mid-script leaves a part and the camera; a full iPhone opens the take's review,
+    /// since the camera couldn't record the next part (QA 18/12/2026).
     func recordingEndedByItself(_ clip: RecordedClip?, reason: RecordingEndReason) {
         guard isRecording else { return }
         letGoOfText()
@@ -773,11 +776,11 @@ final class PrompterViewModel {
         isRecording = false
         updateVoiceMonitoring()
         bar.collapse()
-        file(clip, openReview: true, message: reason.toast)
+        file(clip, openReview: true, message: reason.toast, keepsTheCamera: reason != .storageFull)
     }
 
     /// The recorded clip becomes a take; `message` (why it stopped) replaces nothing when the take can't be saved.
-    private func file(_ clip: RecordedClip?, openReview: Bool, message: String?) {
+    private func file(_ clip: RecordedClip?, openReview: Bool, message: String?, keepsTheCamera: Bool = true) {
         // Leaving noted it already, while recognition was still there to ask (`disappear`).
         if !hasLeft { noteTakeEnd() }
         // Filed or not, the take no longer needs time in the background; the watch hears how it ended.
@@ -810,7 +813,11 @@ final class PrompterViewModel {
                 tellIfFormatDiffers(take)
             }
             // A part stopped inside the script keeps the camera, with where the next one starts (`stopsAsAPart`).
-            if openReview, let onClipForEdit { onClipForEdit(take) } else if openReview, stopsAsAPart { putTextWhereTheTakesStopped() } else if openReview {
+            if openReview, let onClipForEdit {
+                onClipForEdit(take)
+            } else if openReview, stopsAsAPart, keepsTheCamera {
+                putTextWhereTheTakesStopped()
+            } else if openReview {
                 reviewStartsWithPick = shouldPickBest(after: take)
                 reviewingTake = take
             }

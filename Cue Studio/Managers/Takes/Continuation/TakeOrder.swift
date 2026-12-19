@@ -9,7 +9,8 @@ import Foundation
 ///
 /// Every take that plays starts and ends later than the one before it and says words no other one says. Among the ways to do that, in order:
 /// the creator's stars, the most words of the script, the newest takes. So the tries of one passage leave one take, a try that stopped early
-/// never beats one that read on, and two takes that overlap both play when each has enough of its own.
+/// never beats one that read on (unless it was recorded to redo it: `Span.isRedone`), and two takes that overlap both play when each has
+/// enough of its own.
 nonisolated enum TakeOrder {
     /// What a take covers of the script, in words, at its sentences.
     struct Span: Equatable, Sendable {
@@ -19,6 +20,8 @@ nonisolated enum TakeOrder {
         let recordedAt: Date
         /// The creator's star, if it has it.
         var star: Star?
+        /// A later take was recorded to replace it (`TakePart.redoes`): it doesn't play, unless its star counts.
+        var isRedone = false
 
         func covers(_ other: Span) -> Bool { start <= other.start && end >= other.end }
 
@@ -35,7 +38,8 @@ nonisolated enum TakeOrder {
     static func playing(_ spans: [Span]) -> [Span] {
         let spans = spans.filter { $0.end > $0.start }
         let stars = Set(spans.filter { countsItsStar($0, among: spans) }.map(\.id))
-        let order = withoutTwins(spans, stars: stars).sorted { ($0.start, $0.end) < ($1.start, $1.end) }
+        let standing = spans.filter { !$0.isRedone || stars.contains($0.id) }
+        let order = withoutTwins(standing, stars: stars).sorted { ($0.start, $0.end) < ($1.start, $1.end) }
         // The best way to end with each take after each take right before it (nil: it opens the video).
         var ways: [[(before: Int?, way: Way)]] = []
         var best: Way?

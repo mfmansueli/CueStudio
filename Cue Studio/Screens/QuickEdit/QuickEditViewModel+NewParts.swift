@@ -32,12 +32,23 @@ extension QuickEditViewModel {
             return partPosition(of: takeID, playing: segment.span, in: video, pieces: pieces.times)
         }
         let inOrder = PartsPlacement.isInScriptOrder(positions)
-        let placed = brought.clips.map { clip in
+        let repeats = inOrder ? await repeatsAround(new.map(\.take), in: video) : []
+        guard !isClosed else { return [] }
+        var placed = brought.clips.map { clip in
             var clip = clip
             if let position = new.first(where: { $0.take.id == clip.source.takeID })?.position {
                 clip.index = PartsPlacement.index(for: position, among: positions)
             }
             return clip
+        }
+        // A half sentence said twice where a new part meets its neighbour: cut in the same step (`JoinRepeat`).
+        for (takeID, end) in repeats {
+            if let index = placed.firstIndex(where: { $0.source.takeID == takeID }) {
+                placed[index].part = TimeSpan(start: placed[index].part?.start ?? 0, end: min(end, placed[index].part?.end ?? end))
+            } else {
+                let source = takeID == take.id ? nil : next.sources.first { $0.takeID == takeID }?.id
+                if takeID == take.id || source != nil { _ = Self.cutRepeat(of: source, at: end, in: &next) }
+            }
         }
         next.insertClips(placed)
         document.changeEdit { $0 = next }
@@ -50,6 +61,20 @@ extension QuickEditViewModel {
         }
         return placed.map(\.source.id)
     }
+    /// Where each take ends that a new part (`new`) or the part after it says again from inside its last sentence, among the parts that
+    /// play in the script's order once the new ones are in. A take in pieces is left to its pieces.
+    private func repeatsAround(_ new: [Take], in video: TakeParts) async -> [(take: UUID, end: TimeInterval)] {
+        let newIDs = Set(new.map(\.id))
+        let playing = Set([take.id] + edit.sources.compactMap(\.takeID)).union(newIDs)
+        let counts = Dictionary(video.parts.map { ($0.take.id, 1) }, uniquingKeysWith: +)
+        let inEdit = video.parts.map(\.take).filter { playing.contains($0.id) && counts[$0.id] == 1 }
+        var found: [(take: UUID, end: TimeInterval)] = []
+        for (one, other) in zip(inEdit, inEdit.dropFirst()) where newIDs.contains(one.id) || newIDs.contains(other.id) {
+            if let end = await repeatEnds(of: [one, other])[0] { found.append((one.id, end)) }
+        }
+        return found
+    }
+
     /// The part a clip plays: for a take in pieces, the piece whose stretch holds the middle of the clip's.
     private func partPosition(of takeID: UUID?, playing span: TimeSpan, in video: TakeParts, pieces: [Int: TimeSpan]) -> Int? {
         guard let takeID else { return nil }

@@ -123,7 +123,8 @@ import Foundation
 ///   Read in `CueStudioApp`.
 /// - `-uiTestNotificationAuth <notDetermined|refuses|authorized|denied|provisional>`: with `-uiTestInMemory`, notifications use an in-memory
 ///   center that answers the permission at once (no system prompt; `notDetermined` by default, which allows when asked).
-/// - `-uiTestNotificationTap <script|cleanUp|share|deletedScript|invalid|duplicate|routine|logbook|universe>`: Cue opens as if launched
+/// - `-uiTestNotificationTap <script|cleanUp|share|deletedScript|invalid|duplicate|routine|logbook|universe|takeReminder|takeReminderShared|
+///   takeReminderGone>`: Cue opens as if launched
 ///   from that notification (`DebugNotificationTaps`). With `-uiTestNotificationTapUnderStar` the tap comes instead once an idea's star
 ///   is up and waiting, as when the creator opens a notification during a long script.
 /// - `-uiTestNotificationInvite`: Cue's invitation to allow notifications may show (UI tests leave it out otherwise, like the voice tip).

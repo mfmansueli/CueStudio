@@ -22,17 +22,21 @@ extension QuickEditViewModel {
         let home = parts.takes.firstIndex { $0.id == take.id } ?? 0
         let others = parts.takes.indices.filter { $0 != home }
         let pieces = await pieceSpans(of: parts)
+        let repeats = await repeatEnds(of: parts.takes, skipping: Set(pieces.keys))
         let brought = await clips.bring(others.map { parts.takes[$0] })
         guard !isClosed else { return }
         // `bring` keeps the order asked for, without the takes it couldn't read.
         let failed = Set(brought.failures.map(\.take.id))
         var remaining = brought.clips[...]
         var placed: [ClipInsertion] = []
+        // Each part's recording in the edit (nil: the take's own), for the half sentences said twice.
+        var sources: [Int: UUID?] = [home: nil]
         for index in others where !failed.contains(parts.takes[index].id) {
             guard var clip = remaining.popFirst() else { break }
             clip.index = index < home ? 0 : .max
             clip.part = pieces[index]
             placed.append(clip)
+            sources[index] = .some(clip.source.id)
         }
         let seen = Array(Set(parts.seen + parts.takes.map(\.id)).subtracting([take.id])).sorted { $0.uuidString < $1.uuidString }
         let homePiece = pieces[home]
@@ -49,7 +53,13 @@ extension QuickEditViewModel {
             document.startAssembled(assembled)
         }
         document.see(seen)
-        if !brought.failures.isEmpty { toast.show(PartsWords.notFound(brought.failures.count), kind: .problem) }
+        // Its own undo step, after the parts: one Undo brings the half sentences back.
+        let cut = cutRepeats(repeats, sources: sources)
+        if !brought.failures.isEmpty {
+            toast.show(PartsWords.notFound(brought.failures.count), kind: .problem)
+        } else if cut > 0 {
+            clips.sayUndoable(PartsWords.repeatsCut(cut))
+        }
         partsAssembled = true
     }
 
@@ -71,18 +81,22 @@ extension QuickEditViewModel {
     /// - Parameter duration: the recording's length as the edit has it; nil: the take's.
     func pieceTimes(of take: Take, pieces: [Range<Int>], duration: TimeInterval? = nil) async -> [TimeSpan] {
         let duration = duration ?? take.duration
-        let read = take.scriptReference
-        let tokens = read.map { ScriptSentences(text: $0.text, language: $0.language).words.tokens } ?? []
-        var heard: [CaptionWord] = []
-        if !tokens.isEmpty {
-            heard = await editing.spokenWords(
-                ofVideoAt: takes.videoURL(for: take), language: clips.cleanUpRequest(of: nil).language, script: read?.text ?? ""
-            ) ?? []
-        }
+        let heard = await heardWords(of: take)
         return pieces.map { words in
-            PartPieceTimes.span(of: words, script: tokens, heard: heard, language: read?.language, duration: duration)
+            PartPieceTimes.span(of: words, script: heard.tokens, heard: heard.words, language: take.scriptReference?.language, duration: duration)
                 ?? PartPieceTimes.shared(words, among: pieces, duration: duration)
         }
+    }
+
+    /// The words of the text `take` read (`Take.scriptReference`), and the words heard in its recording; none without a text or a hearing.
+    func heardWords(of take: Take) async -> (tokens: [String], words: [CaptionWord]) {
+        let read = take.scriptReference
+        let tokens = read.map { ScriptSentences(text: $0.text, language: $0.language).words.tokens } ?? []
+        guard !tokens.isEmpty else { return ([], []) }
+        let heard = await editing.spokenWords(
+            ofVideoAt: takes.videoURL(for: take), language: clips.cleanUpRequest(of: nil).language, script: read?.text ?? ""
+        )
+        return (tokens, heard ?? [])
     }
 
     /// The take the edit is kept on, cut to its piece: only while it plays as one clip (a draft that already cut it stays as it is).
@@ -96,6 +110,6 @@ extension QuickEditViewModel {
     /// Once the editor is ready: Cut long pauses, when asked.
     func cleanUpAssembledParts() {
         guard partsAssembled, partsOpening?.cutsLongPauses == true else { return }
-        startJob { [weak self] in await self?.clips.cutLongPauses() }
+        jobs.start(.pauses) { [weak self] _ in await self?.clips.cutLongPauses() }
     }
 }

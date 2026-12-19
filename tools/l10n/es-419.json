@@ -702,8 +702,8 @@
         "es-419": "Regreso a clases"
       },
       "Back to your video": {
-        "es": "Vuelve a tu vídeo",
-        "es-419": "Vuelve a tu video"
+        "es": "De vuelta a tu vídeo",
+        "es-419": "De vuelta a tu video"
       },
       "Before you add these to your cart, hear me out.": {
         "es": "Antes de añadir esto al carrito, escúchame.",
@@ -860,6 +860,10 @@
       "Classic cars": {
         "es": "Coches clásicos",
         "es-419": "Autos clásicos"
+      },
+      "Clear the filter to see every video.": {
+        "es": "Quita el filtro para ver todos los vídeos.",
+        "es-419": "Quita el filtro para ver todos los videos."
       },
       "Clip %lld added": {
         "es": "Clip %lld añadido",
@@ -1267,6 +1271,10 @@
         "es": "Borrador guardado · Los subtítulos no se han terminado",
         "es-419": "Borrador guardado · Los subtítulos no se terminaron"
       },
+      "Draft saved · Long pauses weren't cut": {
+        "es": "Borrador guardado · No se han cortado las pausas largas",
+        "es-419": "Borrador guardado · No se cortaron las pausas largas"
+      },
       "Draft saved · The Blur area wasn't tracked to the end": {
         "es": "Borrador guardado · La zona desenfocada no se ha seguido hasta el final",
         "es-419": "Borrador guardado · La zona desenfocada no se siguió hasta el final"
@@ -1345,9 +1353,9 @@
         "es": "Todas las estrellas que has encendido este año, en una historia para ver y compartir.",
         "es-419": "Todas las estrellas que encendiste este año, en una historia para ver y compartir."
       },
-      "Every video has a best take.": {
-        "es": "Cada vídeo tiene su mejor toma.",
-        "es-419": "Cada video tiene su mejor toma."
+      "Every video is shared. Record something new?": {
+        "es": "Todos los vídeos están compartidos. ¿Grabas algo nuevo?",
+        "es-419": "Todos los videos están compartidos. ¿Grabas algo nuevo?"
       },
       "Every video you share becomes a star there. See how yours light up.": {
         "es": "Cada vídeo que compartes se convierte allí en una estrella. Mira cómo brillan las tuyas.",
@@ -1801,6 +1809,14 @@
         "es": "Siguiente: brief de marca. #ad se añade solo.",
         "es-419": "Siguiente: brief de marca. #ad se agrega solo."
       },
+      "No %@ videos shared yet": {
+        "es": "Aún no hay vídeos de %@ compartidos",
+        "es-419": "Aún no hay videos de %@ compartidos"
+      },
+      "No %@ videos to finish": {
+        "es": "No hay vídeos de %@ por terminar",
+        "es-419": "No hay videos de %@ por terminar"
+      },
       "No Cue mark on screen recordings · exported videos never have one": {
         "es": "Sin la marca de Cue en grabaciones de pantalla · los vídeos exportados nunca la llevan",
         "es-419": "Sin la marca de Cue en grabaciones de pantalla · los videos exportados nunca la llevan"
@@ -1852,10 +1868,6 @@
       "No speech to caption, so the video has none.": {
         "es": "No hay voz que subtitular, así que el vídeo no tiene subtítulos.",
         "es-419": "No hay voz que subtitular, así que el video no tiene subtítulos."
-      },
-      "No videos for %@ here": {
-        "es": "No hay vídeos de %@ aquí",
-        "es-419": "No hay videos de %@ aquí"
       },
       "None with that name. Add yours below.": {
         "es": "No hay ninguno con ese nombre. Añade el tuyo abajo.",
@@ -2077,10 +2089,6 @@
         "es": "Elige un vídeo primero",
         "es-419": "Elige un video primero"
       },
-      "Pick another stage or platform, or show every video.": {
-        "es": "Elige otra etapa u otra plataforma, o muestra todos los vídeos.",
-        "es-419": "Elige otra etapa u otra plataforma, o muestra todos los videos."
-      },
       "Pick up where that video stopped: the next step or the question it left open.": {
         "es": "Retoma donde se quedó ese vídeo: el siguiente paso o la pregunta que dejó abierta.",
         "es-419": "Retoma donde se quedó ese video: el siguiente paso o la pregunta que dejó abierta."
@@ -2274,6 +2282,14 @@
       "Show how to fit a week into one small bag.": {
         "es": "Muestra cómo meter una semana en una sola maleta pequeña.",
         "es-419": "Muestra cómo meter una semana en una sola bolsa pequeña."
+      },
+      "Show these videos": {
+        "es": "Ver estos vídeos",
+        "es-419": "Ver estos videos"
+      },
+      "Show this video": {
+        "es": "Ver este vídeo",
+        "es-419": "Ver este video"
       },
       "Shows the photo or video without its mask": {
         "es": "Muestra la foto o el vídeo sin su máscara",
@@ -2850,6 +2866,10 @@
       "Videos you edit for the first time open in this kit · Undo takes it off one video": {
         "es": "Los vídeos que editas por primera vez se abren con este kit · Deshacer lo quita de un vídeo",
         "es-419": "Los videos que editas por primera vez se abren con este kit · Deshacer lo quita de un video"
+      },
+      "Videos you post land here, by date.": {
+        "es": "Los vídeos que publiques aparecen aquí, por fecha.",
+        "es-419": "Los videos que publiques aparecen aquí, por fecha."
       },
       "Voice-over added": {
         "es": "Voz en off añadida",

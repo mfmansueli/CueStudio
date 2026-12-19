@@ -398,8 +398,8 @@
       },
       "%lld to record": {
         "pt": {
-          "one": "falta gravar %lld",
-          "other": "faltam gravar %lld"
+          "one": "%lld para gravar",
+          "other": "%lld para gravar"
         },
         "pt-PT": {
           "one": "%lld por gravar",
@@ -2360,6 +2360,10 @@
         "pt": "Rascunho salvo · As legendas não foram concluídas",
         "pt-PT": "Rascunho guardado · As legendas não foram concluídas"
       },
+      "Draft saved · Long pauses weren't cut": {
+        "pt": "Rascunho salvo · As pausas longas não foram cortadas",
+        "pt-PT": "Rascunho guardado · As pausas longas não foram cortadas"
+      },
       "Draft saved · The Blur area wasn't tracked to the end": {
         "pt": "Rascunho salvo · A área desfocada não foi seguida até o fim",
         "pt-PT": "Rascunho guardado · A área desfocada não foi seguida até ao fim"
@@ -2592,9 +2596,9 @@
         "pt": "Todas as estrelas que você acendeu este ano, numa história para ver e compartilhar.",
         "pt-PT": "Todas as estrelas que acendeu este ano, numa história para ver e partilhar."
       },
-      "Every video has a best take.": {
-        "pt": "Todo vídeo tem um melhor take.",
-        "pt-PT": "Todos os vídeos têm um melhor take."
+      "Every video is shared. Record something new?": {
+        "pt": "Todos os vídeos foram compartilhados. Gravar algo novo?",
+        "pt-PT": "Todos os vídeos foram partilhados. Gravar algo novo?"
       },
       "Every video you share becomes a star there. See how yours light up.": {
         "pt": "Cada vídeo que você compartilha vira uma estrela nele. Veja como as suas brilham.",
@@ -3880,6 +3884,10 @@
         "pt": "Relacionamento à distância",
         "pt-PT": "Relação à distância"
       },
+      "Long pauses are still being cut · Wait a moment": {
+        "pt": "As pausas longas ainda estão sendo cortadas · Aguarde um momento",
+        "pt-PT": "As pausas longas ainda estão a ser cortadas · Aguarde um momento"
+      },
       "Look copied · pick a clip and Paste look": {
         "pt": "Visual copiado · escolha um clipe e toque em Colar visual",
         "pt-PT": "Aspeto copiado · escolha um clipe e toque em Colar aspeto"
@@ -4346,6 +4354,14 @@
         "pt": "Ainda sem roteiros de %@",
         "pt-PT": "Ainda sem guiões de %@"
       },
+      "No %@ videos shared yet": {
+        "pt": "Nenhum vídeo de %@ compartilhado ainda",
+        "pt-PT": "Ainda nenhum vídeo de %@ partilhado"
+      },
+      "No %@ videos to finish": {
+        "pt": "Nenhum vídeo de %@ para terminar",
+        "pt-PT": "Nenhum vídeo de %@ por terminar"
+      },
       "No %@ · Using %@": {
         "pt": "%1$@ indisponível · Usando %2$@",
         "pt-PT": "%1$@ indisponível · A usar %2$@"
@@ -4518,13 +4534,25 @@
         "pt": "Nada do que está embaixo sobra. A melhor para textos, placas e telas.",
         "pt-PT": "Nada do que está por baixo sobra. O melhor para textos, placas e ecrãs."
       },
-      "Nothing shared yet.": {
-        "pt": "Nada compartilhado ainda.",
-        "pt-PT": "Nada partilhado ainda."
+      "Nothing shared here": {
+        "pt": "Nada compartilhado aqui",
+        "pt-PT": "Nada partilhado aqui"
+      },
+      "Nothing shared yet": {
+        "pt": "Nada compartilhado ainda",
+        "pt-PT": "Ainda nada partilhado"
+      },
+      "Nothing to finish here": {
+        "pt": "Nada para terminar aqui",
+        "pt-PT": "Nada por terminar aqui"
       },
       "Nothing to save yet": {
         "pt": "Nada para salvar ainda",
         "pt-PT": "Nada para guardar ainda"
+      },
+      "Nothing waiting": {
+        "pt": "Nada pendente",
+        "pt-PT": "Nada à espera"
       },
       "Nothing was counted, and your take is safe.": {
         "pt": "Nada foi contado, e seu take está a salvo.",
@@ -5069,10 +5097,6 @@
       "Post": {
         "pt": "Postar",
         "pt-PT": "Publicar"
-      },
-      "Post it": {
-        "pt": "Poste agora",
-        "pt-PT": "Publique agora"
       },
       "Post later": {
         "pt": "Postar depois",
@@ -5924,6 +5948,10 @@
         "pt": "Buscar roteiros",
         "pt-PT": "Pesquisar guiões"
       },
+      "Search titles": {
+        "pt": "Buscar títulos",
+        "pt-PT": "Pesquisar títulos"
+      },
       "Search your library": {
         "pt": "Buscar na sua biblioteca",
         "pt-PT": "Pesquisar na sua biblioteca"
@@ -6131,6 +6159,10 @@
       "Shared": {
         "pt": "Compartilhado",
         "pt-PT": "Partilhado"
+      },
+      "Shared %lld": {
+        "pt": "Compartilhados %lld",
+        "pt-PT": "Partilhados %lld"
       },
       "Shared with %@": {
         "pt": "Compartilhado com o %@",
@@ -6629,10 +6661,6 @@
       "Talking head, tutorial, sponsored ad… you write it": {
         "pt": "Falando para a câmera, tutorial, anúncio patrocinado… você escreve",
         "pt-PT": "A falar para a câmara, tutorial, anúncio patrocinado… o texto é seu"
-      },
-      "Tap Done in the editor, or pick a best take. It lands here, ready to post.": {
-        "pt": "Toque em OK no editor ou escolha um melhor take: ele aparece aqui, pronto para postar.",
-        "pt-PT": "Toque em OK no editor ou escolha um melhor take: ele aparece aqui, pronto para publicar."
       },
       "Tap a choice to preview it on the current line.": {
         "pt": "Toque numa opção para ver na linha atual.",
@@ -7196,6 +7224,14 @@
         "pt": "Fonte dos títulos",
         "pt-PT": "Tipo de letra dos títulos"
       },
+      "To finish": {
+        "pt": "Para terminar",
+        "pt-PT": "Por terminar"
+      },
+      "To finish %lld": {
+        "pt": "Para terminar %lld",
+        "pt-PT": "Por terminar %lld"
+      },
       "To move it your own way": {
         "pt": "Para mover do seu jeito",
         "pt-PT": "Para mover à sua maneira"
@@ -7628,6 +7664,10 @@
         "pt": "Vídeos que você edita pela primeira vez abrem com este kit · Desfazer tira de um vídeo",
         "pt-PT": "Os vídeos que edita pela primeira vez abrem com este kit · Desfazer tira-o de um vídeo"
       },
+      "Videos you post land here, by date.": {
+        "pt": "Os vídeos que você postar aparecem aqui, por data.",
+        "pt-PT": "Os vídeos que publicar aparecem aqui, por data."
+      },
       "Vlogs, everyday talk": {
         "pt": "Vlogs, papo do dia a dia",
         "pt-PT": "Vlogs, conversa do dia a dia"
@@ -7677,6 +7717,10 @@
       "Waiting for your voice": {
         "pt": "Esperando a sua voz",
         "pt-PT": "À espera da sua voz"
+      },
+      "Waiting over a month": {
+        "pt": "Esperando há mais de um mês",
+        "pt-PT": "À espera há mais de um mês"
       },
       "Walk through a few settings worth changing on a new phone.": {
         "pt": "Mostre alguns ajustes que vale mudar num celular novo.",

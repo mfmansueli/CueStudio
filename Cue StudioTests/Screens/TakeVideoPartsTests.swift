@@ -33,9 +33,7 @@ struct TakeVideoPartsTests {
         #expect(video.takesLabel == "3 parts · 1 to record" && video.contentsLabel == "3 parts · 1 to record")
         #expect(video.segments.map(\.isMissing) == [false, false, false, true], "the end still to record, dashed")
         #expect(video.segments.map(\.seconds) == [30, 30, 30, 30])
-        let next = try #require(TakePipeline(videos: [video]).next)
-        #expect(next.stage == .edit && next.video.isApart)
-        #expect(String(localized: "Edit video · \(next.video.parts.count) parts") == "Edit video · 3 parts")
+        #expect(TakeMoment(video) == .putTogether, "To finish puts it under Put together")
     }
 
     /// A part trimmed or captioned alone (an edit that never offered the other parts) doesn't put the video together.
@@ -121,8 +119,10 @@ struct TakeVideoPartsTests {
         let whole = [ContinuationData.take(1, of: script, until: nil), ContinuationData.take(2, of: script, until: nil)]
         let video = try video(whole)
         #expect(!video.isInParts && video.stage == .pick && video.takesLabel == "2 takes" && video.best?.number == 2)
-        #expect(video.contentsLabel == "2 takes" && video.segments.isEmpty)
-        #expect(try self.video([whole[0]]).contentsLabel == "1 take")
+        // What it holds and how long its best take plays.
+        let length = DurationText.clock(try #require(video.duration))
+        #expect(video.contentsLabel == "2 takes · \(length)" && video.segments.isEmpty)
+        #expect(try self.video([whole[0]]).contentsLabel.hasPrefix("1 take · "))
         #expect(TakeStage(takes: whole, hasDraft: { _ in false }) == .pick)
     }
 }

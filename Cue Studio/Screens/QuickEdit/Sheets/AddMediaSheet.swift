@@ -18,6 +18,7 @@ struct AddMediaSheet: View {
     @Bindable var viewModel: QuickEditViewModel
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var items: [PhotosPickerItem] = []
     @State private var picks: [MediaPick] = []
     @State private var step: Step = .choose
@@ -232,34 +233,41 @@ struct AddMediaSheet: View {
     }
 
     /// The footer over the safe area, the same height in every mode: Continue (counting what is picked, off until something
-    /// is) and how picking works. In the sequence a tap is enough, so only the line shows; the button keeps its room.
+    /// is) and how picking works. In the sequence a tap is enough, so only the line shows; the button keeps its room, except at the
+    /// accessibility sizes, where that room (and the hint's second line) is the list's (the footer covered all but the first take's top on
+    /// a Pro Max).
     private var footer: some View {
         VStack(spacing: 6) {
-            Button {
-                continueWithPicks()
-            } label: {
-                Text(pickedCount == 0 ? String(localized: "Continue") : String(localized: "Continue · \(pickedCount)"))
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .tint(Palette.acc)
-            .foregroundStyle(Palette.accInk)
-            .disabled(pickedCount == 0 || viewModel.isImportingMedia || viewModel.brand.isAddingToLibrary)
-            .opacity(mode.allowsSeveral ? 1 : 0)
-            .allowsHitTesting(mode.allowsSeveral)
-            .accessibilityHidden(!mode.allowsSeveral)
-            .accessibilityIdentifier("edit.mediaContinue")
+            if mode.allowsSeveral || !dynamicTypeSize.isAccessibilitySize { continueButton }
             Text(footerHint)
                 .font(.caption)
                 .foregroundStyle(Palette.ink2)
                 .multilineTextAlignment(.center)
-                .lineLimit(2, reservesSpace: true)
+                // Two lines kept for the longest hint, so the footer holds still; at the accessibility sizes the list gets that room.
+                .lineLimit(2, reservesSpace: !dynamicTypeSize.isAccessibilitySize)
                 .accessibilityIdentifier("edit.mediaPickHint")
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
+    }
+
+    private var continueButton: some View {
+        Button {
+            continueWithPicks()
+        } label: {
+            Text(pickedCount == 0 ? String(localized: "Continue") : String(localized: "Continue · \(pickedCount)"))
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
+        .tint(Palette.acc)
+        .foregroundStyle(Palette.accInk)
+        .disabled(pickedCount == 0 || viewModel.isImportingMedia || viewModel.brand.isAddingToLibrary)
+        .opacity(mode.allowsSeveral ? 1 : 0)
+        .allowsHitTesting(mode.allowsSeveral)
+        .accessibilityHidden(!mode.allowsSeveral)
+        .accessibilityIdentifier("edit.mediaContinue")
     }
 
     private var footerHint: String {

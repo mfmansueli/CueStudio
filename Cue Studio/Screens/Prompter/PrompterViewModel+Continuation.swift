@@ -35,6 +35,7 @@ extension PrompterViewModel {
             }
             isRetake = true
             retakenVideo = take?.videoKey.video
+            redoneTake = nil
             refreshPartsInCamera()
         }
     }
@@ -171,8 +172,16 @@ extension PrompterViewModel {
         return !parts.isInParts || TakeStage.holder(of: takes.siblings(of: take), playing: parts.parts.map(\.take.id)) != nil
     }
 
+    /// A take that read none of the script (Voice with nobody speaking or with words the recognizer missed, a text that never moved) is
+    /// no part: it opens its review like a take without a script, so minutes recorded never end on the camera with no word.
     var stopsAsAPart: Bool {
-        TakeContinuation.isEnabled && hasScript && mode == .selfie && !isPractice && takeReading != nil && !takeReadsToTheEnd
+        TakeContinuation.isEnabled && hasScript && mode == .selfie && !isPractice && takeReading != nil && !takeReadsToTheEnd && !takeReadNothing
+    }
+
+    /// The take ends where it started: not a word of the script read.
+    private var takeReadNothing: Bool {
+        guard let reading = takeReading, let words = currentWords() else { return false }
+        return words.word(at: reading.end) <= words.word(at: reading.start)
     }
 
     /// "Redo this part": the camera again from where the newest take started; the new try becomes that part, the first one stays in Takes.
@@ -183,6 +192,7 @@ extension PrompterViewModel {
         textWasMoved = false
         isRetake = true
         retakenVideo = newest.videoKey.video
+        redoneTake = newest.id
     }
 
     /// "Done · Edit video · N parts": the newest take's review, opening the editor on the video (where Before you edit puts the parts in order).
@@ -404,7 +414,7 @@ extension PrompterViewModel {
         }
         let start = goesBackToTheTop ? .top : placeBeingRead ?? .top
         let word = words.word(at: start)
-        takeReading = TakeReading(start: start, end: start, followedVoice: followsSpeech)
+        takeReading = TakeReading(start: start, end: start, followedVoice: followsSpeech, isForEdit: recordsForEdit ? true : nil)
         recordingPart = partsInCamera?.part(startingAt: word)
         videoSecondsBefore = secondsOfTheVideo(before: word, of: words)
     }
@@ -482,7 +492,7 @@ extension PrompterViewModel {
     /// Without, every take is a video of its own, part 1 (grouping them waits for 1.0.4).
     private var partBeingRecorded: TakePart {
         let video = retakenVideo ?? takes.take(id: editedTakeID)?.videoKey.video ?? recordingVideo?.video
-        return video.map { TakePart(video: $0) } ?? TakePart(video: UUID(), number: 1)
+        return video.map { TakePart(video: $0, redoes: isRetake ? redoneTake : nil) } ?? TakePart(video: UUID(), number: 1)
     }
 
     // MARK: - The recovery note

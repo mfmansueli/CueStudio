@@ -136,7 +136,7 @@ extension TimelineScrollingView {
         let frame = bar.frame
         part.frameInTimeline = { [weak self] in
             guard let self else { return .zero }
-            return self.withReach(self.reachableFrame(ofContent: frame))
+            return self.withReach(self.reachableFrame(ofContent: frame), inside: self.trackBand(ofContent: frame))
         }
         part.onActivate = { [weak self] in
             self?.actions.tap(.item(bar.kind, bar.pickedID))
@@ -165,7 +165,7 @@ extension TimelineScrollingView {
                 x: TimelineGeometry.stripLeading, y: shown.minY,
                 width: max(0, self.bounds.width - TimelineGeometry.stripLeading - TimelineGeometry.stripTrailing), height: lane.height
             )
-            return self.withReach(strip.intersection(self.tracksArea(fromX: 0)))
+            return self.withReach(strip.intersection(self.tracksArea(fromX: 0)), inside: self.trackBand(ofContent: strip))
         }
         part.onActivate = { [weak self] in
             self?.actions.tap(ghost.target)
@@ -206,6 +206,26 @@ extension TimelineScrollingView {
 
     /// `frame` grown about its middle to the least a finger (or VoiceOver's touch) reaches, `Metrics.hitTarget` each way, and kept inside
     /// the timeline: a short caption line or a 28 pt track is still found by touch, and its middle, where a tap picks it, doesn't move.
+    ///
+    /// `band`: the track it is on (`trackBand`), which it never reaches past: at the accessibility sizes the tracks are about 27 pt tall,
+    /// and grown to 44 pt the music's reach covered the voice-over's top (13 pt), so a touch there could pick the wrong one.
+    private func withReach(_ frame: CGRect, inside band: CGRect? = nil) -> CGRect {
+        let grown = withReach(frame)
+        guard let band, !grown.isEmpty, grown.minY < band.minY || grown.maxY > band.maxY else { return grown }
+        let top = max(grown.minY, min(band.minY, frame.minY)), bottom = min(grown.maxY, max(band.maxY, frame.maxY))
+        return CGRect(x: grown.minX, y: top, width: grown.width, height: max(0, bottom - top))
+    }
+
+    /// The track `rect` (in the content) is on, as it is shown, out to halfway to the tracks above and below it. Nil off every track.
+    private func trackBand(ofContent rect: CGRect) -> CGRect? {
+        guard let lanes = geometry?.lanes.sorted(by: { $0.y < $1.y }),
+              let index = lanes.firstIndex(where: { rect.midY >= $0.y && rect.midY <= $0.y + $0.height }) else { return nil }
+        let lane = lanes[index]
+        let top = index > 0 ? (lanes[index - 1].y + lanes[index - 1].height + lane.y) / 2 : lane.y
+        let bottom = index + 1 < lanes.count ? (lane.y + lane.height + lanes[index + 1].y) / 2 : lane.y + lane.height
+        return shownFrame(ofContent: CGRect(x: rect.minX, y: top, width: max(1, rect.width), height: bottom - top))
+    }
+
     private func withReach(_ frame: CGRect) -> CGRect {
         guard !frame.isEmpty else { return frame }
         let reach = Metrics.hitTarget

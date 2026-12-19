@@ -130,7 +130,7 @@ case "$mode" in
             # The join lab (reports/plano-1-0-3/join-lab): morph cut, the cut's frames, colour and sound at a join, on links to this
             # iPhone's takes (only read); sheets and clips in Documents/JoinLab.
             JoinProbeDeviceTests* | MorphCutDeviceTests* | CutFrameDeviceTests* | ColorMatchDeviceTests* | JoinSoundDeviceTests* | MorphCutExportDeviceTests* | \
-            MirroredTakeDeviceTests*)
+            MirroredTakeDeviceTests* | MorphCut4KDeviceTests* | QuickEditJoinRepeatDeviceTests*)
                 export TEST_RUNNER_CUE_JOIN_E2E=1 ;;
             # Blur area and Mask: preview drawing rate, tracking speed and export time, on links to this iPhone's newest takes; small
             # areas tracked against the face landmarks of CUE_REAL_TAKE (BlurTrackingDeviceTests).
@@ -320,6 +320,9 @@ if [[ ($mode == device || $mode == device-ui) && $action == test-without-buildin
     # One lock for every phone, not one per phone: a device run starting on one phone (18/12/2026) knocked the runners
     # of the runs already going on the others off their devices ("communicating with a remote process"), both on cable.
     LOCK="$SHARED/xcodebuild-devices.lock"
+elif [[ ($mode == device || $mode == device-ui) && $action != build-for-testing ]]; then
+    # One that builds first holds the Mac's lock and the shared device lock as well: without it, it started beside another phone's run.
+    DEVICE_LOCK="$SHARED/xcodebuild-devices.lock"
 fi
 result="$RESULTS/$mode$tag-$(timestamp).xcresult"
 xcb "test-$mode$tag" "${plan[@]}" -destination "$destination" "${diagnostics[@]}" \

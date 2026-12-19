@@ -8,6 +8,9 @@ import Foundation
 extension TakeReviewViewModel {
     /// The video this take is a part of, as the review shows it (`ReviewPartsState`); nil without a take.
     var partsState: ReviewPartsState? {
+        #if DEBUG
+        StackDepthProbe.note()
+        #endif
         guard let take else { return nil }
         let parts = takes.parts(of: take, script: library.script(id: take.scriptID))
         let holder = TakeStage.holder(of: siblings, playing: parts.parts.map(\.take.id))

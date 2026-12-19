@@ -38,6 +38,14 @@ enum PartsWords {
         String(localized: "Couldn't clean up this time. Your video is as recorded.", comment: "Quick edit: Cut long pauses failed")
     }
 
+    /// Parts that stopped inside a sentence the next part says again from its start: their half sentence was cut (`JoinRepeat`).
+    static func repeatsCut(_ count: Int) -> String {
+        String(
+            localized: "\(count) repeated half sentences cut",
+            comment: "Quick edit, with Undo: a part stopped in the middle of a sentence and the next part said that sentence again from its start, so the unfinished half was cut where the parts meet. The count is how many places."
+        )
+    }
+
     /// A part recorded after the video was put together went in at its place.
     static var newPartInOrder: String {
         String(localized: "New part added, in the script's order", comment: "Quick edit: a part recorded later went in where the script has it; with Undo")

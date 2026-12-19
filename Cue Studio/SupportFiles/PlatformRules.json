@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "revision": 5,
+  "revision": 6,
   "platforms": {
     "tiktok": {
       "aspect": "9:16",
@@ -16,6 +16,7 @@
       "resolution": "1080p",
       "frameRate": 30,
       "ideal": [75, 150],
+      "maximum": 180,
       "prefersStudio": false,
       "safeZone": { "aspect": "9:16", "videoWidth": 1080, "videoHeight": 1920, "top": 220, "bottom": 420, "left": 60, "right": 120 }
     },
@@ -24,6 +25,7 @@
       "resolution": "1080p",
       "frameRate": 60,
       "ideal": [75, 150],
+      "maximum": 180,
       "prefersStudio": false,
       "safeZone": { "aspect": "9:16", "videoWidth": 1080, "videoHeight": 1920, "top": 190, "bottom": 380, "left": 60, "right": 140 }
     },

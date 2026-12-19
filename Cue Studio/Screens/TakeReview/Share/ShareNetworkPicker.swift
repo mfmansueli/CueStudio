@@ -126,12 +126,13 @@ struct ShareNetworkPicker: View {
         .padding(.horizontal, 4)
     }
 
-    /// "9:16 · 0:52 FITS", or how far off it is.
+    /// "9:16 · 0:52 FITS", or how far off it is, or past the network's maximum.
     private func line(for network: ShareDestination) -> String {
         let seconds = take.edit?.editedDuration ?? take.duration
+        let preset = review.preset(for: network.platform)
         return ShareNetworkLine.text(
             for: network, aspect: take.outputAspect.label, isVertical: take.outputAspect == .portrait, seconds: seconds,
-            ideal: review.idealRange(for: network.platform)
+            ideal: preset.idealRange, maximum: preset.maximum
         )
     }
 }

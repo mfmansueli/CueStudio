@@ -154,11 +154,16 @@ extension NotificationService {
 
     /// - Parameter facts: what the app holds now, for a take's video recorded in parts; nil says what a take's reminder says.
     func request(for reminder: Reminder, calendar: Calendar, facts: NotificationFacts? = nil) -> LocalNotificationRequest {
-        var partsApart = false
-        if case .take(let id) = reminder.subject { partsApart = (facts?.take(id)?.partsApart ?? 0) > 0 }
+        var partsApart = false, partsToRecord = false
+        if case .take(let id) = reminder.subject {
+            partsApart = (facts?.take(id)?.partsApart ?? 0) > 0
+            partsToRecord = (facts?.take(id)?.partsToRecord ?? 0) > 0
+        }
         return LocalNotificationRequest(
             identifier: reminder.requestID,
-            content: NotificationCopy.reminder(reminder.subject, title: reminder.title, showsTitles: state.showsTitles, partsApart: partsApart),
+            content: NotificationCopy.reminder(
+                reminder.subject, title: reminder.title, showsTitles: state.showsTitles, partsApart: partsApart, partsToRecord: partsToRecord
+            ),
             payload: NotificationPayload(
                 campaign: .reminder, destination: reminder.subject.destination, projectKey: reminder.subject.projectKey, reminderID: reminder.id
             ),

@@ -93,14 +93,16 @@ nonisolated struct TakeParts: Equatable, Sendable {
             placed = own.compactMap { places.place($0) }
             isStillWritten = false
         }
+        placed = Self.redoneMiddles(in: placed, places: &places)
         // Words written into a recorded part are missing too (M9): never what takes a whole take apart.
-        var pieces = Self.pieces(of: placed, withAdded: false)
+        let redone = Self.redone(among: placed)
+        var pieces = Self.pieces(of: placed, withAdded: false, redone: redone)
         var playing = TakeOrder.playing(pieces.map(\.span))
         let isWhole = playing.count == 1 && playing.allSatisfy {
             $0.start <= ScriptSentences.imprecision && places.now.reachesTheEnd($0.end, heard: true)
         }
         if !isWhole, placed.contains(where: { !$0.added.isEmpty }) {
-            pieces = Self.pieces(of: placed, withAdded: true)
+            pieces = Self.pieces(of: placed, withAdded: true, redone: redone)
             playing = TakeOrder.playing(pieces.map(\.span))
         }
         let isInParts = playing.count > 1
@@ -130,6 +132,22 @@ nonisolated struct TakeParts: Equatable, Sendable {
         let known = takes.filter { $0.part != nil && $0.reading != nil }
         guard known.count > 1, let newest = known.max(by: { $0.recordedAt < $1.recordedAt }) else { return nil }
         self.init(of: newest, among: takes, script: script)
+    }
+
+    /// A video of one part so far (QA 18/12/2026: the camera said "Part 1 is in." while Takes said Ready to post): every take of it knows
+    /// its video and what it read (no take from before, no import), the newest read words of the script, and words no take says are still
+    /// to record. Takes, the Scripts row and the reminders show it as a video in parts ("1 part · 2 to record"); `isInParts` stays two
+    /// parts or more for everything else. Nil for any other video.
+    static func lonePart(video takes: [Take], script: Script?, isOn: Bool = TakeContinuation.isEnabled) -> TakeParts? {
+        guard isOn, let newest = takes.max(by: { $0.recordedAt < $1.recordedAt }),
+              takes.allSatisfy({ $0.part != nil && $0.reading != nil && $0.scriptID != nil }),
+              let text = script ?? newest.scriptReference else { return nil }
+        // A take that read nothing (Voice in a silent room) has no place: it is no part.
+        var places = ScriptTakePlaces(script: text)
+        guard places.place(newest) != nil else { return nil }
+        let parts = TakeParts(of: newest, among: takes, script: script, isOn: isOn)
+        guard !parts.isInParts, parts.video != nil, parts.missing.contains(where: \.heldBy.isEmpty) else { return nil }
+        return parts
     }
 
     /// How long each part plays: its take's length, shared by words among the pieces of a take that skipped a stretch.
@@ -176,6 +194,8 @@ nonisolated struct TakeParts: Equatable, Sendable {
         let placed: ScriptTakePlaces.Placed
         let index: Int
         let words: Range<Int>
+        /// A later take of the video was recorded to redo this one (`TakePart.redoes`).
+        let isRedone: Bool
 
         var take: Take { placed.take }
 
@@ -185,15 +205,45 @@ nonisolated struct TakeParts: Equatable, Sendable {
         var span: TakeOrder.Span {
             let star: TakeOrder.Star? = take.isBest ? take.bestMarkedAt.map { .since($0) } ?? .always : nil
             return TakeOrder.Span(
-                id: TakeParts.pieceID(of: take.id, index), start: words.lowerBound, end: words.upperBound, recordedAt: take.recordedAt, star: star
+                id: TakeParts.pieceID(of: take.id, index), start: words.lowerBound, end: words.upperBound, recordedAt: take.recordedAt, star: star,
+                isRedone: isRedone
             )
         }
     }
 
-    private static func pieces(of placed: [ScriptTakePlaces.Placed], withAdded: Bool) -> [Piece] {
-        placed.flatMap { here in
-            here.pieces(withAdded: withAdded).enumerated().map { Piece(placed: here, index: $0.offset, words: $0.element) }
+    /// A take recorded again only in its middle (a whole take, then one passage of it, decision F): the newer one plays there, the older
+    /// one around it, in two pieces. Not for a try that starts or stops where the older one does (a try of the part), a few words (a false
+    /// start), or an older take starred after it (the creator chose it whole).
+    private static func redoneMiddles(in placed: [ScriptTakePlaces.Placed], places: inout ScriptTakePlaces) -> [ScriptTakePlaces.Placed] {
+        let margin = ScriptSentences.imprecision
+        var result: [ScriptTakePlaces.Placed] = []
+        for outer in placed {
+            let inside = placed.filter { inner in
+                let starredSince = outer.take.isBest && (outer.take.bestMarkedAt.map { $0 > inner.take.recordedAt } ?? true)
+                return inner.take.recordedAt > outer.take.recordedAt && !starredSince && !inner.isRewritten && inner.take.reading?.isForEdit != true
+                    && inner.start > outer.start + margin && inner.end < outer.end - margin && inner.end - inner.start > margin
+            }
+            result.append(inside.reduce(outer) { places.skipping($1.start..<$1.end, in: $0) })
         }
+        return result
+    }
+
+    private static func pieces(of placed: [ScriptTakePlaces.Placed], withAdded: Bool, redone: Set<UUID>) -> [Piece] {
+        placed.flatMap { here in
+            here.pieces(withAdded: withAdded).enumerated().map {
+                Piece(placed: here, index: $0.offset, words: $0.element, isRedone: redone.contains(here.take.id))
+            }
+        }
+    }
+
+    /// The takes a later take redoes (Redo this part), when that one was read over the same words: one read somewhere else redoes nothing.
+    private static func redone(among placed: [ScriptTakePlaces.Placed]) -> Set<UUID> {
+        let byID = Dictionary(placed.map { ($0.take.id, $0) }) { first, _ in first }
+        return Set(placed.compactMap { redo in
+            guard let id = redo.take.part?.redoes, let tried = byID[id], tried.take.recordedAt < redo.take.recordedAt,
+                  min(redo.end, tried.end) > max(redo.start, tried.start) else { return nil }
+            return id
+        })
     }
 
     /// A piece's own id: the take's for its first piece (a take in one piece is the part), one made from it for the others.
@@ -252,8 +302,10 @@ nonisolated struct TakeParts: Equatable, Sendable {
             let until = position < playing.count ? playing[position].start : script.count
             let isGap = position < playing.count ? until - word > ScriptSentences.imprecision : !script.reachesTheEnd(word, heard: true)
             if isGap {
-                // A take whose pieces only go around the stretch (it jumped over it) doesn't say it.
-                let held = pieces.filter { min($0.words.upperBound, until) - max($0.words.lowerBound, word) > ScriptSentences.imprecision }.map(\.take)
+                // A take whose pieces only go around the stretch (it jumped over it) doesn't say it, nor one redone since.
+                let held = pieces.filter {
+                    !$0.isRedone && min($0.words.upperBound, until) - max($0.words.lowerBound, word) > ScriptSentences.imprecision
+                }.map(\.take)
                 let place = script.words.place(ofWord: word)
                 let before = position > 0 ? numbers[playing[position - 1].id] : nil
                 found.append(Missing(
