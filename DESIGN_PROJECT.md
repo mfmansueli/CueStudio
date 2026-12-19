@@ -1739,7 +1739,7 @@ cabe inteira, com preto ao lado, como na tela cheia do editor; os outros quadros
 do mesmo roteiro para outra rede são outro vídeo. Num vídeo gravado em partes o título continua "TAKE 2 OF 3" (o número de uma parte muda quando as
 partes são gravadas fora de ordem; o de uma take, nunca). **Vídeo em partes** (`ReviewPartsState`): uma take só, com mais roteiro para ler, troca
 Script por **Next part** (grava no vídeo revisto); partes ainda não juntadas mostram Next part (só quando há palavras que nenhuma take diz;
-senão Script) · Retake e o botão amarelo **Edit video · N parts**, com a linha discreta "KEPT IN TAKES" no lugar das exportações grátis: uma
+senão Script) · Retake e o botão amarelo **Edit video · N parts** (nos tamanhos de acessibilidade com as linhas que precisar, para o número de partes não sumir), com a linha discreta "KEPT IN TAKES" no lugar das exportações grátis: uma
 parte fica no Cue e nunca conta (decisão A, 17/12/2026), sem Save nem Share até as partes virarem um vídeo, e o ‹ volta para a câmera enquanto
 elas estão separadas. Toda saída de uma parte separada (Save, Share, Ready to travel, uma fila, a folha do sistema) diz "Put your parts
 together first" e abre o editor; juntas, Save e Share na revisão de qualquer parte levam o vídeo (a gravação e a edição da take que o guarda),

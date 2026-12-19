@@ -46,7 +46,10 @@ struct ReviewActionBar: View {
                 Button(action: onEdit ?? {}) {
                     HStack(spacing: 8) {
                         Image(systemName: "scissors")
+                        // The number of parts is what the button says: the two lines of a primary at the accessibility sizes cut German
+                        // to "Video bearbeiten…", so these words take the lines they need there.
                         Text("Edit video · \(parts.partCount) parts")
+                            .lineLimit(isLargeText ? nil : 1)
                     }
                 }
                 .buttonStyle(.cuePrimary(.large))
