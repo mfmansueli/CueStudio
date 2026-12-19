@@ -43,6 +43,38 @@ struct CleanUpAnalyzerTests {
         #expect(!found[2].isSure)
     }
 
+    /// An "um" knows the words around it (none before the first, none after the last), so a short piece beside it is known to hold a
+    /// word or not (`CutPieces`); next to a word timed with others it knows nothing.
+    @Test func fillersKnowTheWordsAroundThem() throws {
+        func fillers(_ words: [TimedWord]) -> [CleanUpSuggestion] {
+            CleanUpAnalyzer.suggestions(silences: [], transcript: TakeTranscript(words: words, languageCode: "en")).filter { $0.kind == .filler }
+        }
+        let found = fillers(said([("um", 0.25), ("today", 1), ("we", 1.5), ("cook", 2), ("um", 2.5)]))
+        #expect(found.map(\.wordsAround) == [
+            TimeSpan(start: 0, end: 1), TimeSpan(start: 2.25, end: CleanUpSuggestion.noWordAfter),
+        ])
+        let estimated = said([("um", 0.25)]) + [TimedWord(text: "today", start: 1, end: 3, isEstimated: true)]
+        #expect(fillers(estimated).allSatisfy { $0.wordsAround == nil })
+    }
+
+    /// The silence before the first word knows no word comes before it, and the one after the last that none comes after: the tap on
+    /// Record at the edge isn't a word. Their other side is where the silence stopped, or the word when it was heard inside it.
+    @Test func theSilencesAtTheEdgesKnowNoWordIsThere() {
+        let silences = [TimeSpan(start: 0.17, end: 1), TimeSpan(start: 3, end: 4)]
+        let transcript = TakeTranscript(words: said([("today", 1.2), ("we", 1.5), ("cook", 2.5)]), languageCode: "en")
+        let found = CleanUpAnalyzer.suggestions(silences: silences, transcript: transcript)
+        #expect(found.map(\.wordsAround) == [
+            TimeSpan(start: 0, end: 1 + SilenceDetector.padding),
+            TimeSpan(start: 3 - SilenceDetector.padding, end: CleanUpSuggestion.noWordAfter),
+        ])
+        #expect(CleanUpAnalyzer.suggestions(silences: silences, transcript: nil).allSatisfy { $0.wordsAround == nil })
+        // Words too soft for the loudness, heard inside both silences: each is where its word starts, or ends.
+        let soft = TakeTranscript(words: said([("today", 0.8), ("we", 1.5), ("cook", 3.1)]), languageCode: "en")
+        #expect(CleanUpAnalyzer.suggestions(silences: silences, transcript: soft).map(\.wordsAround) == [
+            TimeSpan(start: 0, end: 0.8), TimeSpan(start: 3.1 + 0.25, end: CleanUpSuggestion.noWordAfter),
+        ])
+    }
+
     /// A take heard in a regional variant ("pt-PT", "en-GB") has its language's hesitations and restarts, and Clean up says it heard
     /// the language.
     @Test func aTakeHeardInARegionalVariantFindsItsLanguagesFillers() {

@@ -240,6 +240,117 @@ struct QuickEditCleanUpPanelTests {
         #expect(abs(viewModel.edit.editedDuration - 21.6) < 0.001)
     }
 
+    /// Cut long pauses (Before you edit) trims the silence the take opens on as the start row does, and the one it ends on to half a
+    /// second after the last sound, with the pauses, in one step: the toast counts both, they're listed with the removed pauses (Put
+    /// back brings each back), and one Undo brings back the start, the end and the pauses.
+    @Test func cutLongPausesTrimsTheStartWithThePauses() async throws {
+        let opening = CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 0.12, end: 1.08), confidence: 0.9)
+        let scenario = await makeScenario { edit in
+            edit.texts = []
+            edit.captionTranscript = nil
+            // 1.2 s of silence before the first sound.
+            edit.suggestions.append(opening)
+        }
+        let viewModel = scenario.viewModel
+        await viewModel.clips.cutLongPauses()
+        // Three pauses, the start and the end (the demo's last 1 s of silence, from 20.6 s).
+        #expect(scenario.toast.message == "5 long pauses cut")
+        #expect(abs((viewModel.edit.timeline.segments.first?.sourceStart ?? 0) - 1.0) < 0.001, "a moment before the first sound")
+        #expect(abs((viewModel.edit.timeline.segments.last?.sourceEnd ?? 0) - (20.6 + CleanUpEnd.margin)) < 0.001, "half a second after the last")
+        #expect(abs(viewModel.edit.editedDuration - (21.6 - 3.18 - 1.0 - 0.5)) < 0.001)
+        #expect(viewModel.edit.suggestions.first { $0.id == opening.id }?.cutWhenOpened == true)
+        #expect(viewModel.clips.pauseCandidates.isEmpty)
+        #expect(viewModel.clips.cleanUpStart == nil)
+        #expect(viewModel.clips.removedPauses.count == 5)
+        #expect(viewModel.document.history.past.count == 1)
+        try #require(scenario.toast.action).perform()
+        #expect(abs(viewModel.edit.editedDuration - 21.6) < 0.001)
+        #expect(viewModel.edit.timeline.segments.first?.sourceStart == 0)
+        #expect(viewModel.edit.timeline.segments.last?.sourceEnd == 21.6)
+        #expect(viewModel.edit.timeline.segments.count == 1, "the pauses are back")
+        #expect(viewModel.clips.cleanUpStart != nil)
+    }
+
+    /// The start and the end Cut long pauses trimmed are in Removed: Put back brings each back alone.
+    @Test func theTrimmedStartAndEndCanBePutBack() async throws {
+        let scenario = await makeScenario { edit in
+            edit.texts = []
+            edit.captionTranscript = nil
+            edit.suggestions.append(CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 0.12, end: 1.08), confidence: 0.9))
+        }
+        let viewModel = scenario.viewModel
+        await viewModel.clips.cutLongPauses()
+        let clips = viewModel.edit.timeline.segments.count
+        viewModel.clips.putBack(try #require(viewModel.clips.removedPauses.last))
+        #expect(viewModel.edit.timeline.segments.last?.sourceEnd == 21.6)
+        #expect(abs((viewModel.edit.timeline.segments.first?.sourceStart ?? 0) - 1.0) < 0.001, "the start stays trimmed")
+        viewModel.clips.putBack(try #require(viewModel.clips.removedPauses.first))
+        #expect(viewModel.edit.timeline.segments.first?.sourceStart == 0)
+        #expect(viewModel.edit.timeline.segments.count == clips)
+        #expect(viewModel.clips.removedPauses.count == 3)
+    }
+
+    /// A text on the end keeps it: the pauses are cut, the end and its silence stay.
+    @Test func cutLongPausesKeepsAnEndATextIsOn() async throws {
+        let scenario = await makeScenario { edit in
+            edit.captionTranscript = nil
+            edit.texts.append(TextOverlay(
+                role: .subtitle, look: TypePreset.minimal.look(for: .title), preset: .minimal, span: TimeSpan(start: 19, end: 21.6)
+            ))
+        }
+        let viewModel = scenario.viewModel
+        await viewModel.clips.cutLongPauses()
+        #expect(scenario.toast.message == "3 long pauses cut")
+        #expect(viewModel.edit.timeline.segments.last?.sourceEnd == 21.6)
+        #expect(viewModel.edit.suggestions.last { $0.kind == .pause }?.status == .pending)
+    }
+
+    /// A title on the start keeps it, as with the start row: the pauses are cut, the start isn't, and the toast counts the pauses.
+    @Test func cutLongPausesKeepsAStartATitleIsOn() async throws {
+        let opening = CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 0.12, end: 1.08), confidence: 0.9)
+        let scenario = await makeScenario { edit in
+            edit.captionTranscript = nil
+            edit.suggestions.append(opening)
+        }
+        let viewModel = scenario.viewModel
+        await viewModel.clips.cutLongPauses()
+        #expect(scenario.toast.message == "4 long pauses cut")
+        #expect(viewModel.edit.timeline.segments.first?.sourceStart == 0)
+        #expect(viewModel.edit.suggestions.first { $0.id == opening.id }?.status == .pending)
+    }
+
+    /// A photo over the start and another over the end keep both, as a text does.
+    @Test func cutLongPausesKeepsTheEdgesAPhotoIsOn() async {
+        let scenario = await makeScenario { edit in
+            edit.texts = []
+            edit.captionTranscript = nil
+            edit.suggestions.append(CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 0.12, end: 1.08), confidence: 0.9))
+            edit.media = [TimeSpan(start: 0, end: 2), TimeSpan(start: 19, end: 21.6)].map { span in
+                MediaOverlay(kind: .photo, fileName: "photo.jpg", aspect: 1, mediaDuration: nil, span: span)
+            }
+        }
+        let viewModel = scenario.viewModel
+        await viewModel.clips.cutLongPauses()
+        #expect(scenario.toast.message == "3 long pauses cut")
+        #expect(viewModel.edit.timeline.segments.first?.sourceStart == 0)
+        #expect(viewModel.edit.timeline.segments.last?.sourceEnd == 21.6)
+    }
+
+    /// A take ending on silence as the detector hears it (its padding kept at the end too): Remove cuts it to the end, with no
+    /// 0.12 s piece of it left to play after the last word.
+    @Test func removeLeavesNoPieceOfTheEnd() async throws {
+        let viewModel = await makeScenario { edit in
+            edit.suggestions = Array(edit.suggestions.dropLast()) + [
+                CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 20.72, end: 21.48), confidence: 0.9),
+            ]
+        }.viewModel
+        viewModel.perform(.open(.pauses))
+        viewModel.clips.applyCleanUp()
+        let last = try #require(viewModel.edit.timeline.segments.last)
+        #expect(abs(last.sourceEnd - 20.72) < 0.001)
+        #expect(viewModel.edit.timeline.segments.allSatisfy { $0.duration >= 0.3 })
+    }
+
     // MARK: - What Words says
 
     @Test func wordsSayWhyTheyMayBeMissing() async {

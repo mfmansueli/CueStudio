@@ -12,6 +12,8 @@ nonisolated struct CleanUpSuggestion: Codable, Hashable, Identifiable, Sendable 
     /// From this confidence up a suggestion is sure enough for "Remove all"; below it, it waits
     /// for the creator to listen.
     static let sureConfidence = 0.8
+    /// `wordsAround`'s end when no word was heard after it: past the end of any recording (a day).
+    static let noWordAfter: TimeInterval = 86_400
 
     var id = UUID()
     var kind: CleanUpKind
@@ -41,8 +43,10 @@ nonisolated struct CleanUpSuggestion: Codable, Hashable, Identifiable, Sendable 
     /// Cut by Before you edit's Cut long pauses as the parts were put together, not by the creator: the first voyage's Polish
     /// doesn't count it (`VoyageProgress.isPolished`). Cleared when the creator decides it again. Not part of the export's recipe.
     var cutWhenOpened: Bool?
-    /// A pause's words on each side as Clean up heard them: the end of the one before, the start of the one after. A cut stays
-    /// between them (`PauseJoin`). Nil without measured words there, and in every suggestion found before (a cut as it always was).
+    /// The words on each side as Clean up heard them: the end of the one before, the start of the one after. A pause's cut stays
+    /// between them (`PauseJoin`), and they say whether a short piece beside a cut holds a word (`CutPieces`): 0 with no word before
+    /// it, `noWordAfter` with none after. Nil without measured words there, and in every suggestion found before (a
+    /// cut as it always was).
     var wordsAround: TimeSpan?
     /// What the script has right before a pause, when the take follows it: the breath left after a sentence is longer than inside a
     /// phrase (`PauseJoin.Stop`). Nil: "Gap left" as chosen.

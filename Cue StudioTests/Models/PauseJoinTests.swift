@@ -93,6 +93,23 @@ struct PauseJoinTests {
         #expect(PauseJoin.marked([pause(1.2, 1.8)], words: words, followsScript: false)[0].stop == nil)
     }
 
+    /// A pause with no word before it (or after it) joins as one with no words known: a laugh or a sound may be there.
+    @Test func aPauseWithNoWordOnASideJoinsAsHeard() throws {
+        for (words, expected) in [
+            (TimeSpan(start: 0, end: 12.12), TimeSpan(start: 10, end: 12)),
+            (TimeSpan(start: 9.88, end: CleanUpSuggestion.noWordAfter), TimeSpan(start: 10, end: 12)),
+            (TimeSpan(start: 9.5, end: 12.3), TimeSpan(start: 9.5, end: 12.3)),
+        ] {
+            var removed = pause(10, 12)
+            removed.wordsAround = words
+            removed.status = .removed
+            removed.removedSpan = removed.span
+            let before = EditSegment(span: TimeSpan(start: 2, end: 10)), after = EditSegment(span: TimeSpan(start: 12, end: 20))
+            let silence = try #require(PauseJoin.silence(between: before, and: after, in: [removed]))
+            #expect(abs(silence.start - expected.start) < 0.000_1 && abs(silence.end - expected.end) < 0.000_1)
+        }
+    }
+
     /// Clean up hears a take read from its script: the pause after a sentence keeps more breath.
     @Test func cleanUpMarksThePausesItHears() throws {
         let words = [("Uma", 0.0, 0.4), ("ideia", 0.5, 1.0), ("eu", 2.0, 2.3), ("anoto", 2.4, 2.9), ("cedo", 3.0, 3.4)]

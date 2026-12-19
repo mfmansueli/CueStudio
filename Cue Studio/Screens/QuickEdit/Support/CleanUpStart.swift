@@ -13,7 +13,7 @@ import Foundation
 /// approximate. The new start stays `margin` before the first sound, so a soft first consonant or breath is kept. Only the take
 /// itself is trimmed (a montage that opens on another video is the creator's intro), only from where the edit starts now, and
 /// never under a text, photo or video that starts in what would go (the creator's visual intro): there the row says so instead.
-/// Nothing for the end of the take (D9: not now).
+/// The end has no row: Before you edit's Cut long pauses trims it (`CleanUpEnd`, owner 19/12/2026).
 nonisolated enum CleanUpStart {
     /// Less silence than this before the first word: no row.
     static let minimumSilence: TimeInterval = 0.3
@@ -45,12 +45,14 @@ nonisolated enum CleanUpStart {
         let tolerance = 0.05
         guard let quiet = pauses
             .filter({ $0.kind == .pause && $0.sourceID == nil })
-            .map(\.heardSilence)
-            .first(where: { $0.start <= start + tolerance && $0.end > start }) else { return nil }
+            .first(where: { $0.heardSilence.start <= start + tolerance && $0.heardSilence.end > start }) else { return nil }
         let heard = words.sorted { $0.start < $1.start }.first { $0.end > start + tolerance }
         // Speech already under way where the edit starts: nothing to trim.
         if let heard, heard.start < start - tolerance { return nil }
-        let onset = min(quiet.end, heard?.start ?? quiet.end)
+        // The words Clean up heard around that silence (`CleanUpSuggestion.wordsAround`), there even when the edit keeps no transcript
+        // yet (Before you edit): one said inside it, too soft for the loudness, keeps the start.
+        if let around = quiet.wordsAround, around.start > start + tolerance { return nil }
+        let onset = min(quiet.heardSilence.end, heard?.start ?? .infinity, quiet.wordsAround?.end ?? .infinity)
         guard onset - start >= minimumSilence else { return nil }
         let to = onset - margin
         guard to - start >= minimumTrim, to < first.sourceEnd - EditTimeline.minimumClipDuration else { return nil }
