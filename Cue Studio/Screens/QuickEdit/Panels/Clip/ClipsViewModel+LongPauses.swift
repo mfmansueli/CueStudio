@@ -8,8 +8,8 @@ import Foundation
 /// "Cut long pauses" (Before you edit): Clean up's own pauses, the ones it marks by itself (heard clearly, longer than "Pauses longer
 /// than", a natural breath left), cut in every recording the edit plays as one undo step. The silences the video opens and closes on
 /// are among them: the start goes as the start row trims it (`CleanUpStart`, a moment before the first sound), the end keeps half a
-/// second after the last sound (`CleanUpEnd`), in the same step, unless something the creator put there keeps it. Words, repeats and anything else stay; a room too noisy to tell pauses apart is said, and
-/// nothing is cut.
+/// second after the last sound (`CleanUpEnd`), in the same step, unless something the creator put there keeps it. Words, repeats
+/// and anything else stay; a room too noisy to tell pauses apart is said, and nothing is cut.
 extension ClipsViewModel {
     func cutLongPauses() async {
         guard isReady else { return }

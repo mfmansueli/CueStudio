@@ -84,7 +84,10 @@ struct PauseGapTests {
         var second = CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 4.32, end: 5.13), confidence: 0.95)
         second.wordsAround = TimeSpan(start: 4.26, end: 5.22)
         second.stop = .sentence
-        let natural = [try #require(first.cut(leaving: .natural, recordingLength: 10)), try #require(second.cut(leaving: .natural, recordingLength: 10.466_666))]
+        let natural = [
+            try #require(first.cut(leaving: .natural, recordingLength: 10)),
+            try #require(second.cut(leaving: .natural, recordingLength: 10.466_666)),
+        ]
         #expect(abs(natural[0].start - 5.53) < 0.000_1 && abs(natural[0].end - 6.17) < 0.000_1)
         #expect(abs(natural[1].start - 4.38) < 0.000_1 && abs(natural[1].end - 5.07) < 0.000_1)
         for gap in PauseGap.allCases {
