@@ -10,6 +10,9 @@ struct CueIconButtonStyle: ButtonStyle {
     enum Variant {
         /// Liquid Glass, for controls floating over the camera feed.
         case glass
+        /// The night glass (`Palette.Camera.controlGlass`), for a control over a video of any brightness: its icon reads over a white frame too,
+        /// where clear glass lets it through at about 2:1.
+        case nightGlass
         /// Translucent white, for controls inside a glass panel.
         case overlay
         /// Neutral surface, for controls inside sheets and cards.
@@ -27,6 +30,16 @@ struct CueIconButtonStyle: ButtonStyle {
     var variant: Variant
     var diameter: CGFloat = Metrics.hitTarget
 
+    private var isGlass: Bool { variant == .glass || variant == .nightGlass }
+
+    private var glass: Glass {
+        switch variant {
+        case .glass: .regular.interactive()
+        case .nightGlass: .regular.tint(Palette.Camera.controlGlass).interactive()
+        default: .identity
+        }
+    }
+
     func makeBody(configuration: Configuration) -> some View {
         let shape = Circle()
         configuration.label
@@ -34,14 +47,14 @@ struct CueIconButtonStyle: ButtonStyle {
             .frame(width: diameter, height: diameter)
             .foregroundStyle(foreground)
             .background {
-                if variant != .glass { shape.fill(background) }
+                if !isGlass { shape.fill(background) }
             }
-            .glassEffect(variant == .glass ? .regular.interactive() : .identity, in: shape)
+            .glassEffect(glass, in: shape)
             .contentShape(shape)
             // A pointer (trackpad, mouse) lights the solid ones softly; glass answers it itself.
-            .hoverEffect(.highlight, isEnabled: variant != .glass)
+            .hoverEffect(.highlight, isEnabled: !isGlass)
             // Glass answers the touch itself (`.interactive()`); the solid ones sink and darken (`PressResponse`).
-            .pressResponse(configuration.isPressed && variant != .glass, depth: PressResponse.iconDepth)
+            .pressResponse(configuration.isPressed && !isGlass, depth: PressResponse.iconDepth)
             // Keeps the touch target at 44pt even for smaller visuals.
             .frame(minWidth: Metrics.hitTarget, minHeight: Metrics.hitTarget)
     }
@@ -50,7 +63,7 @@ struct CueIconButtonStyle: ButtonStyle {
         switch variant {
         case .accent: Palette.accInk
         case .tinted: Palette.accText
-        case .glass, .overlay, .surface: Palette.ink
+        case .glass, .nightGlass, .overlay, .surface: Palette.ink
         case .light: Palette.bg
         case .danger: Palette.dangerText
         }
@@ -58,7 +71,7 @@ struct CueIconButtonStyle: ButtonStyle {
 
     private var background: Color {
         switch variant {
-        case .glass: .clear
+        case .glass, .nightGlass: .clear
         case .overlay: Palette.overlayFill
         case .surface: Palette.surface2
         case .tinted: Palette.accSoft

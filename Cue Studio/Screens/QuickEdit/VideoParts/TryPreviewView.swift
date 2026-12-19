@@ -83,7 +83,7 @@ struct TryPreviewView: View {
                 } label: {
                     Image(systemName: "play.fill").offset(x: 2)
                 }
-                .buttonStyle(.cueIcon(.glass, diameter: 64))
+                .buttonStyle(.cueIcon(.nightGlass, diameter: 64))
                 .accessibilityLabel(Text("Play"))
                 .accessibilityIdentifier("tryPreview.play")
                 .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.scale(scale: 0.55).combined(with: .opacity))
@@ -96,8 +96,11 @@ struct TryPreviewView: View {
 
     @ToolbarContentBuilder
     private func toolbar(for take: Take) -> some ToolbarContent {
+        // The night glass on each control, as over the camera: clear glass over a bright frame read 2.4:1 (19/12/2026).
         ToolbarItem(placement: .cancellationAction) {
             Button(role: .close) { sheet.preview = nil }
+                .buttonStyle(.glassProminent)
+                .tint(Palette.Camera.controlGlass)
                 .accessibilityIdentifier("tryPreview.close")
         }
         ToolbarItem(placement: .principal) {
@@ -109,8 +112,7 @@ struct TryPreviewView: View {
                 .minimumScaleFactor(0.75)
                 .padding(.horizontal, 14)
                 .frame(minHeight: Metrics.hitTarget)
-                // Glass like the close button: the title reads over any frame of the video, as the review's does.
-                .glassEffect(.regular, in: Capsule())
+                .glassEffect(.regular.tint(Palette.Camera.controlGlass), in: Capsule())
                 // The bar's title keeps to the bar past the largest standard size; held at an accessibility text size, it shows large.
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .accessibilityAddTraits(.isHeader)

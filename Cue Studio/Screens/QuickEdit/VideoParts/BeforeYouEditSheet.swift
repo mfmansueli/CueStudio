@@ -85,46 +85,66 @@ struct BeforeYouEditSheet: View {
         }
     }
 
+    /// At the accessibility sizes "2 takes ›" goes under the words, as Record › does: beside them it left the part's words one letter
+    /// ("„O…", German at the largest size, 19/12/2026).
+    @ViewBuilder
     private func recordedRow(_ row: PartsSheetRow, index: Int) -> some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 0) {
+                includeButton(row, index: index)
+                takesButton(row, index: index).padding(.leading, 36)
+            }
+        } else {
+            HStack(spacing: 12) {
+                includeButton(row, index: index)
+                takesButton(row, index: index)
+            }
+        }
+    }
+
+    private func includeButton(_ row: PartsSheetRow, index: Int) -> some View {
         let included = viewModel.isIncluded(row)
-        return HStack(spacing: 12) {
-            Button { viewModel.toggle(row) } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: included ? "checkmark.circle.fill" : "circle")
-                        .font(.title3)
-                        .foregroundStyle(included ? Palette.acc : Palette.ink2)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: PartsWords.quoted(row.opening)).cueFont(.body).foregroundStyle(Palette.ink).lineLimit(1)
-                        Text(verbatim: included ? viewModel.chosenTake(row).map { viewModel.takeLine($0, in: row) } ?? "" : PartsWords.notInYourVideo)
+        return Button { viewModel.toggle(row) } label: {
+            HStack(spacing: 12) {
+                Image(systemName: included ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(included ? Palette.acc : Palette.ink2)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: PartsWords.quoted(row.opening)).cueFont(.body).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(verbatim: included ? viewModel.chosenTake(row).map { viewModel.takeLine($0, in: row) } ?? "" : PartsWords.notInYourVideo)
+                        .cueFont(.footnote)
+                        .foregroundStyle(Palette.ink2)
+                    if row.isRewritten {
+                        Text(verbatim: PartsWords.scriptChanged)
                             .cueFont(.footnote)
-                            .foregroundStyle(Palette.ink2)
-                        if row.isRewritten {
-                            Text(verbatim: PartsWords.scriptChanged)
-                                .cueFont(.footnote)
-                                .foregroundStyle(Palette.warnText)
-                                .accessibilityIdentifier("beforeYouEdit.scriptChanged.\(index)")
-                        }
+                            .foregroundStyle(Palette.warnText)
+                            .accessibilityIdentifier("beforeYouEdit.scriptChanged.\(index)")
                     }
-                    Spacer(minLength: 0)
                 }
-                .contentShape(Rectangle())
+                Spacer(minLength: 0)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(included ? .isSelected : [])
+        .accessibilityIdentifier("beforeYouEdit.row.\(index)")
+    }
+
+    /// "3 takes ›": the part's takes open in place; nothing for a part with one.
+    @ViewBuilder
+    private func takesButton(_ row: PartsSheetRow, index: Int) -> some View {
+        if row.takes.count > 1 {
+            Button { viewModel.toggleTakes(row) } label: {
+                HStack(spacing: 2) {
+                    Text(verbatim: PartsWords.takes(row.takes.count))
+                    Image(systemName: viewModel.expanded == row.id ? "chevron.down" : "chevron.forward").imageScale(.small)
+                }
+                .cueFont(.footnote, weight: .semibold)
+                .foregroundStyle(Palette.ink)
+                .frame(minHeight: 44)
             }
             .buttonStyle(.plain)
-            .accessibilityAddTraits(included ? .isSelected : [])
-            .accessibilityIdentifier("beforeYouEdit.row.\(index)")
-            if row.takes.count > 1 {
-                Button { viewModel.toggleTakes(row) } label: {
-                    HStack(spacing: 2) {
-                        Text(verbatim: PartsWords.takes(row.takes.count))
-                        Image(systemName: viewModel.expanded == row.id ? "chevron.down" : "chevron.forward").imageScale(.small)
-                    }
-                    .cueFont(.footnote, weight: .semibold)
-                    .foregroundStyle(Palette.ink)
-                    .frame(minHeight: 44)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("beforeYouEdit.takes.\(index)")
-            }
+            .accessibilityIdentifier("beforeYouEdit.takes.\(index)")
         }
     }
 
@@ -207,7 +227,8 @@ struct BeforeYouEditSheet: View {
             Image(systemName: "play.circle")
                 .font(.title3)
                 .foregroundStyle(Palette.ink)
-                .frame(minWidth: Metrics.hitTarget, minHeight: Metrics.hitTarget)
+                // In line with "2 takes ›" above it, or with the words it is under.
+                .frame(minWidth: Metrics.hitTarget, minHeight: Metrics.hitTarget, alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
