@@ -232,6 +232,9 @@ final class ShareFlow {
         let topic = library.script(id: take.scriptID)?.topic
         // The milestone it reaches is told by the send-off (`MilestoneService.dueMilestone`), once the queue is done.
         milestones.recordShare(of: take.id, platform: network.platform, topic: topic)
+        // An app only opened leaves no delivery: without this the video stayed in Ready to post with its post live. Only the take's flag: the
+        // ledger counts no export and no free one is spent.
+        review.takes.markExported(take.id)
         handing = nil
         if !live.contains(network) { live.append(network) }
         queues.markPosted(takeID: take.id, network: network)

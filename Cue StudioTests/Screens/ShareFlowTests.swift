@@ -352,6 +352,27 @@ struct ShareFlowTests {
         #expect(scenario.ledger.operation(id: operation)?.deliveries.count == counted, "opening an app isn't a delivery")
     }
 
+    /// "Yes, it's live" after an app the sheet opened and never finished in (no delivery): the video is out, so it leaves Ready to post. Only
+    /// the take says so: no export is counted and no free one spent.
+    @Test func aConfirmedPostNeverStaysReadyToPostAndCostsNothing() async throws {
+        let scenario = makeScenario()
+        defer { scenario.defaults.tearDown() }
+        scenario.flow.openPicker(with: try #require(await rendered(scenario)))
+        scenario.flow.alsoSavesToPhotos = false
+        await scenario.flow.start()
+        let operation = try #require(scenario.queues.queue(forTake: scenario.take.id)?.operationID)
+        let share = ActivityShare(operationID: operation, url: URL(filePath: "/tmp/x.mov"), destination: .tiktok)
+        scenario.review.activityFinished(.wentToAnotherApp(activityType: nil), for: share)
+        await Wait.until { scenario.flow.step == .confirm(.tiktok) }
+        #expect(scenario.review.stage == .ready, "the app was opened: only the creator knows whether it went live")
+        scenario.flow.confirmLive(.tiktok)
+        #expect(scenario.review.stage == .shared)
+        #expect(scenario.review.take?.isExported == true)
+        #expect(scenario.quota.exportsUsed == 0)
+        #expect(scenario.ledger.operation(id: operation)?.isCounted == false)
+        #expect(scenario.ledger.operation(id: operation)?.deliveries.isEmpty == true)
+    }
+
     /// Reels with post text goes through the share sheet: Instagram's extension opens Instagram and never finishes, and the sheet closes as the
     /// creator comes back. Going into Instagram from it is the delivery, as Instagram's own hand-off is.
     @Test func comingBackFromInstagramsExtensionCountsTheExportAndAsks() async throws {
