@@ -168,7 +168,7 @@ struct ExportFingerprintTests {
     /// and set aside) isn't in the file: an edit with it is the same video as without, so one saved before 1.0.4, which never had it, stays
     /// the video it was exported as and costs no other free export. What does change the video (a cut, a caption's words, its style, the
     /// music) still makes another one.
-    @Test func whatTheEditorKeepsToHearCaptionsAgainIsNotTheVideo() throws {
+    @MainActor @Test func whatTheEditorKeepsToHearCaptionsAgainIsNotTheVideo() throws {
         var edit = EditFixtures.everything()
         edit.captionsHeardIn = nil
         edit.setAsideTranscripts = []
@@ -195,4 +195,3 @@ struct ExportFingerprintTests {
         }
     }
 }
-
