@@ -54,7 +54,30 @@ struct TakeDayTests {
         let calendar = Self.calendar(firstWeekday: 1)
         #expect(november.label(calendar: calendar, locale: Locale(identifier: "en_US")) == "November")
         #expect(october.label(calendar: calendar, locale: Locale(identifier: "en_US")) == "October 2025")
-        #expect(october.label(calendar: calendar, locale: Locale(identifier: "pt_BR")) == "outubro de 2025")
+    }
+
+    /// A title like "Hoje" and "Ontem" beside it: its first letter is a capital, and only that one ("de", "г." stay).
+    @Test(arguments: [
+        ("pt_BR", "Outubro", "Outubro de 2025"), ("es_ES", "Octubre", "Octubre de 2025"), ("fr_FR", "Octobre", "Octobre 2025"),
+        ("ru_RU", "Октябрь", "Октябрь 2025 г."), ("tr_TR", "Ekim", "Ekim 2025"), ("ja_JP", "10月", "2025年10月"),
+    ])
+    func aMonthStartsWithACapital(locale: String, month: String, withYear: String) {
+        let calendar = Self.calendar(firstWeekday: 1), locale = Locale(identifier: locale)
+        #expect(TakeDay.month(year: 2026, month: 10, isThisYear: true).label(calendar: calendar, locale: locale) == month)
+        #expect(TakeDay.month(year: 2025, month: 10, isThisYear: false).label(calendar: calendar, locale: locale) == withYear)
+    }
+
+    /// Turkish's "i" is "İ" as a capital, which the language's own rule gives and the plain one doesn't.
+    @Test func everyMonthKeepsItsLetters() {
+        let calendar = Self.calendar(firstWeekday: 1)
+        for identifier in ["pt_BR", "es_ES", "fr_FR", "ru_RU", "tr_TR"] {
+            let locale = Locale(identifier: identifier)
+            for month in 1...12 {
+                let title = TakeDay.month(year: 2026, month: month, isThisYear: true).label(calendar: calendar, locale: locale)
+                #expect(title.first?.isUppercase == true, "\(identifier) \(month): \(title)")
+                #expect(title.dropFirst() == title.lowercased(with: locale).dropFirst(), "\(identifier) \(month): \(title)")
+            }
+        }
     }
 
     @Test func sectionsComeNewestFirst() {

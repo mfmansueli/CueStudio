@@ -6,12 +6,15 @@
 import XCTest
 
 /// A busy Takes (`-uiTestTakesLibrary`: 12 ready to post, 5 in edit, 2 to put together, 3 to pick, one waiting, 5 finished), photographed in the
-/// list and in the grid, both halves and the search, screen by screen, with the hierarchy for `tools/contrast/audit.py`. Opt-in:
-/// `TEST_RUNNER_CUE_TAKES_DIR=<folder> [TEST_RUNNER_CUE_TAKES_LANGUAGE=pt] [TEST_RUNNER_CUE_TAKES_SIZE=UICTContentSizeCategoryAccessibilityXXXL]
-/// scripts/test.sh only "Cue StudioUITests/TakesLibraryCaptureTests"`; nothing is asserted.
+/// list and in the grid, both halves, screen by screen, with the hierarchy for `tools/contrast/audit.py`. Opt-in:
+/// `TEST_RUNNER_CUE_TAKES_DIR=<folder> [TEST_RUNNER_CUE_TAKES_LANGUAGE=pt,es] [TEST_RUNNER_CUE_TAKES_SCREENS=2]
+/// [TEST_RUNNER_CUE_TAKES_SIZE=UICTContentSizeCategoryAccessibilityXXXL] scripts/test.sh only "Cue StudioUITests/TakesLibraryCaptureTests"`; nothing is asserted.
 @MainActor
 final class TakesLibraryCaptureTests: XCTestCase {
     private let environment = ProcessInfo.processInfo.environment
+
+    /// How far down each half is photographed (`TEST_RUNNER_CUE_TAKES_SCREENS`, 4 by default).
+    private var screens: Int { environment["CUE_TAKES_SCREENS"].flatMap(Int.init) ?? 4 }
 
     private var folder: URL? { environment["CUE_TAKES_DIR"].map { URL(filePath: $0, directoryHint: .isDirectory) } }
 
@@ -25,22 +28,25 @@ final class TakesLibraryCaptureTests: XCTestCase {
     func testGrid() { walk("grid") }
 
     private func walk(_ layout: String) {
-        for order in ["nearest", "work"] {
-            let app = open(layout, extra: order == "work" ? ["-uiTestTakesWorkOrder"] : [])
-            guard app.segmentedControls["takes.shelf"].exists(within: 15) else { return XCTFail("Takes didn't open") }
-            photograph(app, "\(layout)-tofinish-\(order)", screens: 4)
-            guard order == "nearest" else { continue }
-            app.swipeDown(velocity: .fast)
-            app.swipeDown(velocity: .fast)
-            app.segmentedControls["takes.shelf"].buttons.element(boundBy: 1).tap()
-            photograph(app, "\(layout)-finished", screens: 2)
+        let languages = (environment["CUE_TAKES_LANGUAGE"] ?? "pt").split(separator: ",").map(String.init)
+        for language in languages {
+            let app = open(layout, language: language)
+            let shelf = app.segmentedControls["takes.shelf"]
+            guard shelf.exists(within: 15) else {
+                XCTFail("Takes didn't open in \(language)")
+                continue
+            }
+            photograph(app, "\(language)-\(layout)-tofinish", screens: screens)
+            for _ in 0..<(screens + 1) where !shelf.isHittable { app.swipeDown(velocity: .fast) }
+            shelf.buttons.element(boundBy: 1).tap()
+            photograph(app, "\(language)-\(layout)-finished", screens: min(screens, 3))
         }
     }
 
-    private func open(_ layout: String, extra: [String]) -> XCUIApplication {
+    private func open(_ layout: String, language: String) -> XCUIApplication {
         let app = CueApp.launch(
-            seeded: true, appLanguage: environment["CUE_TAKES_LANGUAGE"] ?? "pt", contentSize: environment["CUE_TAKES_SIZE"],
-            extraArguments: ["-uiTestTakesLibrary", "-takesLayout", layout] + extra
+            seeded: true, appLanguage: language, contentSize: environment["CUE_TAKES_SIZE"],
+            extraArguments: ["-uiTestTakesLibrary", "-takesLayout", layout]
         )
         let tab = app.cueTabBar.buttons.element(boundBy: 1)
         if tab.exists(within: 15) { tab.tap() }

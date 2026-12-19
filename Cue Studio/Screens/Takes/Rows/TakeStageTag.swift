@@ -18,17 +18,22 @@ struct TakeStageTag: View {
 
     var body: some View {
         if let action, video.hasStep {
-            Button(action: action) { pill.padding(.vertical, 10).contentShape(Rectangle()) }
+            Button(action: action) { pill.padding(.vertical, Self.touchInset).contentShape(Rectangle()) }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(video.nextStep))
                 .accessibilityHint(video.isOnlySaved ? Text("Share") : Text(verbatim: ""))
                 .accessibilityIdentifier("takes.stageTag.\(video.id)")
         } else {
+            // As much room as a step's button takes, so every tag sits at the same height; only the lifted poster places its own.
             pill
+                .padding(.vertical, onPoster && action == nil ? 0 : Self.touchInset)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(video.stageSentence))
         }
     }
+
+    /// Over and under the 24 pt pill: 44 pt to the touch.
+    private static let touchInset: CGFloat = 10
 
     private var color: Color { onPoster ? video.stage.boardTint : video.stage.tint }
 

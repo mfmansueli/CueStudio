@@ -46,8 +46,10 @@ nonisolated enum TakeDay: Hashable, Identifiable, Sendable {
             guard let date = calendar.date(from: DateComponents(year: year, month: month, day: 1)) else { return "" }
             var style = Date.FormatStyle(locale: locale, calendar: calendar).month(.wide)
             if !isThisYear { style = style.year() }
-            // As the language writes it on its own: "November", "novembro de 2026".
-            return date.formatted(style)
+            // A title beside "Today" and "Yesterday": "Novembro de 2026", where Portuguese writes "novembro" inside a sentence. Only its
+            // first letter ("İ" for Turkish "i"), never every word; a script without capitals stays as it is.
+            let name = date.formatted(style)
+            return name.prefix(1).uppercased(with: locale) + name.dropFirst()
         }
     }
 
