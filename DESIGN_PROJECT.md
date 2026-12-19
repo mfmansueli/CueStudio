@@ -856,7 +856,7 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   entra no vídeo** (`PartsSheetPlan.stretch`): a take inteira, como o editor a toca; numa take em pedaços, o pedaço dela, dividido pelas palavras como a
   duração de Takes (o editor corta onde ouve as palavras, então a ponta pode diferir um pouco). No fim volta ao começo, parada. Em cima, ✕ (volta à
   lista sem mudar nada) e "Take 3 · 0:31", e o Play no meio quando parada, os três no vidro escuro da câmera (`controlGlass`, `.cueIcon(.nightGlass)`:
-  o vidro claro lia 2,4:1 sobre um quadro claro); embaixo, sobre o véu da revisão (`reviewPanelScrim`), a barra de tempo da revisão (`ReviewScrubber`) só
+  o vidro claro lia 2,4:1 sobre um quadro claro; medido sobre um vídeo todo branco: 11,8:1 neles, 4,9:1 no texto mais apagado do painel, 8,2:1 no Next); embaixo, sobre o véu da revisão (`reviewPanelScrim`), a barra de tempo da revisão (`ReviewScrubber`) só
   sobre esse trecho (0:00 é onde a parte começa naquela take), a frase da parte, "2 of 3" com o que a linha dela diz na lista, **Next ›** (a próxima take
   da parte na ordem da lista; depois da última vem a primeira, para ir e voltar entre duas; numa parte com uma take só não há Next) e **Use this**, que a
   escolhe como o toque na lista e volta para ela (na que já está no vídeo, só volta). Deslizar o vídeo para a esquerda vai à próxima e para a direita à de

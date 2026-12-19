@@ -60,7 +60,7 @@ final class TryPreviewLanguagesCaptureTests: XCTestCase {
         guard run.tap(app, app.buttons["beforeYouEdit.preview.3"], "▶︎") else { return }
         run.shot(app, "p02_takes-of-a-part-preview", settle: 2)
         // Paused: Play over the video.
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
         if !app.buttons["tryPreview.play"].exists(within: 3) { run.miss(app, "Play in the preview") }
         run.shot(app, "p03_paused")
         guard run.tap(app, app.buttons["tryPreview.next"], "Next") else { return }
