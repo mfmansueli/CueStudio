@@ -31,6 +31,8 @@ struct EmptyState: View {
                     .tracking(-0.44)
                     .foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.center)
+                    // Every line, whatever height it is offered (below).
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Text(message)
                     .cueFont(15)
@@ -38,6 +40,9 @@ struct EmptyState: View {
                     .foregroundStyle(Palette.ink2)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 280)
+                    // Every line, whatever height it is offered: at the largest text size Takes' list gave its empty search less than it
+                    // needed, and once "Clear search" took two lines the message kept one ("Essayez un autre…", "Probeer een ander…").
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if let actionTitle {
                 Button(action: action) {
