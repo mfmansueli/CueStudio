@@ -34,7 +34,9 @@ enum EditorApp {
         tab.tap()
         let row = app.takeRow()
         XCTAssertTrue(row.exists(within: 5))
-        row.tap()
+        // On its title: the card's stage tag ("Post ›") is a button that goes straight to sharing, and in some languages (Spanish's
+        // two-line title) the card's middle is on it.
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.2)).tap()
         let edit = app.buttons["review.editButton"]
         // At the accessibility text sizes the review's controls grow and scroll (`review.controls`, DESIGN_PROJECT §53): at the largest
         // one Edit, in their lazy 2 × 2 grid, starts below the fold and is only drawn once they scroll to it.

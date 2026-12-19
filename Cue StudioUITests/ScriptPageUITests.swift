@@ -112,7 +112,8 @@ final class ScriptPageUITests: XCTestCase {
         text.tap()
         text.typeText(" Edited after the take.")
         app.element("page.strip").tap()
-        XCTAssertTrue(strip(app).uppercased().hasPrefix("CHANGED SINCE TAKE"))
+        // No take number (one take, many, or a video in parts: "the last take").
+        XCTAssertTrue(strip(app).uppercased().hasPrefix("CHANGED SINCE THE LAST TAKE"), strip(app))
         try capture(app, "4.1_recorded_changed")
     }
 

@@ -149,7 +149,7 @@ final class PrompterUITests: XCTestCase {
 
         // Under the fold on the larger iPhones (the Pro Max's list hasn't built the row yet): brought up first.
         let reset = app.element("settings.resetReadingLine")
-        app.scroll(to: reset)
+        if !(reset.exists && reset.isHittable) { app.scroll(to: reset) }
         XCTAssertTrue(reset.exists(within: 5))
         reset.tap()
         // The line glides back up to where it is recommended, just under the lens: at or a little below the first one, far above the moved one.
