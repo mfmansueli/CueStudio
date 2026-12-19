@@ -81,6 +81,13 @@ final class PartsWordsSizesCaptureTests: XCTestCase {
         guard takes.exists(within: 15) else { return run.miss(app, "the Takes tab (whole take)") }
         takes.tap()
         guard run.tap(app, app.takeRow(), "a whole take") else { return }
+        // A take ready to post opens Ready to travel, its networks over it: both closed, back to the review.
+        if app.buttons["shareFlow.start"].exists(within: 4) { app.buttons["sheet.closeButton"].firstMatch.tap() }
+        let ready = app.buttons["ready.closeButton"]
+        if ready.exists(within: 3) {
+            ready.tap()
+            _ = ready.isGone(within: 5)
+        }
         let edit = app.buttons["review.editButton"]
         guard edit.exists(within: 10) else { return run.miss(app, "the review's Edit") }
         reveal(app, edit)
