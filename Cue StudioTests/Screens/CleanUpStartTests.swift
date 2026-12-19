@@ -38,6 +38,18 @@ struct CleanUpStartTests {
         #expect(abs(proposal.to - 1.0) < 0.000_1)
     }
 
+    /// Before you edit has no transcript yet: the words around the silence, as Clean up heard them, keep a soft first word.
+    @Test func aSoftWordHeardInsideTheSilenceIsNeverTrimmed() throws {
+        var soft = opening
+        soft.wordsAround = TimeSpan(start: 0, end: 1.2)
+        let timeline = EditTimeline(sourceDuration: 10)
+        let proposal = try #require(CleanUpStart.proposal(timeline: timeline, pauses: [soft], words: [], visualStarts: []))
+        #expect(abs(proposal.to - 1.0) < 0.000_1)
+        // Said at the very start: the silence after it is a pause, not the start.
+        soft.wordsAround = TimeSpan(start: 0.4, end: 1.9)
+        #expect(CleanUpStart.proposal(timeline: timeline, pauses: [soft], words: [], visualStarts: []) == nil)
+    }
+
     @Test func lessThanThreeTenthsOfSilenceIsNoRow() {
         let short = CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 0.12, end: 0.16), confidence: 0.4)
         #expect(CleanUpStart.proposal(timeline: EditTimeline(sourceDuration: 10), pauses: [short], words: [], visualStarts: []) == nil)

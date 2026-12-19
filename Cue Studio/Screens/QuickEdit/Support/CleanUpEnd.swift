@@ -48,7 +48,10 @@ nonisolated enum CleanUpEnd {
         let heard = words.sorted { $0.end < $1.end }.last { $0.start < end - tolerance }
         // Speech still under way where the edit ends: nothing to trim.
         if let heard, heard.end > end + tolerance { return nil }
-        let lastSound = max(quiet.heardSilence.start, heard?.end ?? quiet.heardSilence.start)
+        // The words Clean up heard around that silence (`CleanUpSuggestion.wordsAround`), there even when the edit keeps no transcript
+        // yet (Before you edit): one said inside it, too soft for the loudness, keeps the end.
+        if let around = quiet.wordsAround, around.start <= 0 || around.end < end - tolerance { return nil }
+        let lastSound = max(quiet.heardSilence.start, heard?.end ?? 0, quiet.wordsAround?.start ?? 0)
         // A clip silent from its start is there for what it shows: it stays whole.
         guard lastSound > last.sourceStart + tolerance, end - lastSound >= minimumSilence else { return nil }
         let to = lastSound + margin

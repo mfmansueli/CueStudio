@@ -93,8 +93,9 @@ nonisolated enum CleanUpAnalyzer {
 
     /// The fillers, retakes and tries with the words around them (`CleanUpSuggestion.wordsAround`), so a short piece left beside one
     /// is known to hold a word or not (`CutPieces`). None next to a word timed with others: it says nothing of where it is. A pause
-    /// before the first word, or after the last, gets that side too (the tap on Record isn't a word); its other side is where its
-    /// silence was heard to stop, since a first word is often timed too early and a last one too late.
+    /// before the first word, or after the last, gets that side too (the tap on Record isn't a word). Its other side
+    /// is where that word starts, or ends, when it was heard inside the silence: one too soft for the loudness keeps the video's start
+    /// (`CleanUpStart`) or its end (`CleanUpEnd`).
     private static func besideWords(_ found: [CleanUpSuggestion], in transcript: TakeTranscript) -> [CleanUpSuggestion] {
         let words = transcript.words.filter { !$0.text.isEmpty }.sorted { $0.start < $1.start }
         let tolerance = 0.001
@@ -107,9 +108,9 @@ nonisolated enum CleanUpAnalyzer {
                 let middle = (silence.start + silence.end) / 2
                 var marked = suggestion
                 if first.start >= middle {
-                    marked.wordsAround = TimeSpan(start: 0, end: silence.end)
-                } else if last.start < middle, lastEnd <= silence.end {
-                    marked.wordsAround = TimeSpan(start: silence.start, end: CleanUpSuggestion.noWordAfter)
+                    marked.wordsAround = TimeSpan(start: 0, end: min(silence.end, first.start))
+                } else if last.start < middle {
+                    marked.wordsAround = TimeSpan(start: max(silence.start, lastEnd), end: CleanUpSuggestion.noWordAfter)
                 }
                 return marked
             }

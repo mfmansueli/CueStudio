@@ -43,6 +43,20 @@ struct CleanUpEndTests {
         #expect(abs(try #require(proposal(words: earlier)).to - 9.2) < 0.000_1)
     }
 
+    /// Before you edit has no transcript yet: the words around the silence, as Clean up heard them, keep a soft last word.
+    @Test func aSoftWordHeardInsideTheSilenceIsNeverTrimmed() throws {
+        func proposal(_ words: TimeSpan) -> CleanUpEnd.Proposal? {
+            var soft = closing
+            soft.wordsAround = words
+            return CleanUpEnd.proposal(timeline: timeline, pauses: [soft], words: [], visualEnds: [], isTake: isTake)
+        }
+        #expect(abs(try #require(proposal(TimeSpan(start: 9.3, end: CleanUpSuggestion.noWordAfter))).to - 9.8) < 0.000_1)
+        #expect(abs(try #require(proposal(TimeSpan(start: 8.7, end: CleanUpSuggestion.noWordAfter))).to - 9.2) < 0.000_1)
+        #expect(proposal(TimeSpan(start: 8.6, end: 9.6)) == nil, "a word said near the end")
+        #expect(proposal(TimeSpan(start: 0, end: 9.6)) == nil, "the only word is said there")
+        #expect(proposal(TimeSpan(start: 9.9, end: CleanUpSuggestion.noWordAfter)) == nil)
+    }
+
     @Test func speechRunningToTheEndIsNotTrimmed() {
         #expect(proposal(words: [CaptionWord(text: "fim", start: 9.8, end: 10.2)]) == nil)
     }

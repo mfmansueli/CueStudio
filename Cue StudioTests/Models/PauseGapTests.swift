@@ -88,6 +88,8 @@ struct PauseGapTests {
         let beforeAClap = CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 12.12, end: 14.88), confidence: 0.95)
         for (plain, words) in [
             (afterALaugh, TimeSpan(start: 0, end: 3.02)), (beforeAClap, TimeSpan(start: 12, end: CleanUpSuggestion.noWordAfter)),
+            // A first word timed too early, a last one too late: the cut follows the silence as heard.
+            (afterALaugh, TimeSpan(start: 0, end: 2.4)), (beforeAClap, TimeSpan(start: 12.6, end: CleanUpSuggestion.noWordAfter)),
         ] {
             var known = plain
             known.wordsAround = words

@@ -45,12 +45,14 @@ nonisolated enum CleanUpStart {
         let tolerance = 0.05
         guard let quiet = pauses
             .filter({ $0.kind == .pause && $0.sourceID == nil })
-            .map(\.heardSilence)
-            .first(where: { $0.start <= start + tolerance && $0.end > start }) else { return nil }
+            .first(where: { $0.heardSilence.start <= start + tolerance && $0.heardSilence.end > start }) else { return nil }
         let heard = words.sorted { $0.start < $1.start }.first { $0.end > start + tolerance }
         // Speech already under way where the edit starts: nothing to trim.
         if let heard, heard.start < start - tolerance { return nil }
-        let onset = min(quiet.end, heard?.start ?? quiet.end)
+        // The words Clean up heard around that silence (`CleanUpSuggestion.wordsAround`), there even when the edit keeps no transcript
+        // yet (Before you edit): one said inside it, too soft for the loudness, keeps the start.
+        if let around = quiet.wordsAround, around.start > start + tolerance { return nil }
+        let onset = min(quiet.heardSilence.end, heard?.start ?? .infinity, quiet.wordsAround?.end ?? .infinity)
         guard onset - start >= minimumSilence else { return nil }
         let to = onset - margin
         guard to - start >= minimumTrim, to < first.sourceEnd - EditTimeline.minimumClipDuration else { return nil }

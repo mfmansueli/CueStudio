@@ -37,7 +37,7 @@ nonisolated extension CleanUpSuggestion {
         // The breath follows the script's punctuation before the pause, and the cut stays between the words (`PauseJoin`).
         let wanted = SilenceDetector.padding - PauseJoin.breath(gap, after: stop) / 2
         let change = hearing == nil ? wanted : min(0, wanted)
-        let between = PauseJoin.narrowed(TimeSpan(start: max(0, span.start - change), end: span.end + change), between: wordsAround)
+        let between = PauseJoin.narrowed(TimeSpan(start: max(0, span.start - change), end: span.end + change), between: wordBounds)
         var start = between.start
         var end = between.end
         // A sliver left at either end of the recording would go with the cut anyway (`EditTimeline.minimumDuration`): no word
@@ -47,16 +47,25 @@ nonisolated extension CleanUpSuggestion {
         // in parts on the 15 Pro: two 0.12 s pieces, three cuts in 8 frames). The cut runs to that edge. A sound heard nearer the
         // edge keeps its breath, and a word heard there is never cut, however short (`CutPieces` gives it its time). A recording
         // silent from edge to edge has no pause: it's there for what it shows, and cutting it would take the whole clip.
-        let silentFromStart = heardSilence.start < Self.edgeReach && !hasWordBefore
+        let silentFromStart = heardSilence.start < Self.edgeReach
+        let silentToEnd = recordingLength.map { $0 - heardSilence.end < Self.edgeReach } ?? false
+        if silentFromStart, silentToEnd { return nil }
         if !hasWordBefore, start < EditTimeline.minimumDuration || silentFromStart { start = 0 }
-        if let recordingLength, !hasWordAfter(in: recordingLength) {
-            let silentToEnd = recordingLength - heardSilence.end < Self.edgeReach
-            if silentFromStart, silentToEnd { return nil }
-            if recordingLength - end < EditTimeline.minimumDuration || silentToEnd { end = recordingLength }
-        }
+        if let recordingLength, !hasWordAfter(in: recordingLength),
+           recordingLength - end < EditTimeline.minimumDuration || silentToEnd { end = recordingLength }
         let cut = TimeSpan(start: start, end: end)
         guard cut.duration >= Self.minimumCut else { return nil }
         return cut
+    }
+
+    /// The words the cut stays between. A recording's first word is often timed too early and its last one too late: they hold the
+    /// video's start and end (`CleanUpStart`, `CleanUpEnd`), not the cut at a part's edge, which follows the silence as heard.
+    private var wordBounds: TimeSpan? {
+        guard let wordsAround else { return nil }
+        return TimeSpan(
+            start: wordsAround.end >= Self.noWordAfter ? min(wordsAround.start, heardSilence.start) : wordsAround.start,
+            end: wordsAround.start <= 0 ? max(wordsAround.end, heardSilence.end) : wordsAround.end
+        )
     }
 
     /// A word heard between the recording's start and the pause, even where the sound was too low to tell.
@@ -64,7 +73,7 @@ nonisolated extension CleanUpSuggestion {
 
     /// A word heard between the pause and the recording's end.
     private func hasWordAfter(in recordingLength: TimeInterval) -> Bool {
-        recordingLength - (wordsAround?.end ?? recordingLength) >= Self.edgeReach
+        recordingLength - (wordBounds?.end ?? recordingLength) >= Self.edgeReach
     }
 
     /// The suggestion with its span set to what removing it with `gap` takes out (the timeline cuts suggestions by their span);

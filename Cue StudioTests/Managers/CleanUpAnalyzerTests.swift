@@ -58,16 +58,21 @@ struct CleanUpAnalyzerTests {
     }
 
     /// The silence before the first word knows no word comes before it, and the one after the last that none comes after: the tap on
-    /// Record at the edge isn't a word. Their other side is where the silence stopped, whatever the word's time.
+    /// Record at the edge isn't a word. Their other side is where the silence stopped, or the word when it was heard inside it.
     @Test func theSilencesAtTheEdgesKnowNoWordIsThere() {
         let silences = [TimeSpan(start: 0.17, end: 1), TimeSpan(start: 3, end: 4)]
-        let transcript = TakeTranscript(words: said([("today", 0.9), ("we", 1.5), ("cook", 2.5)]), languageCode: "en")
+        let transcript = TakeTranscript(words: said([("today", 1.2), ("we", 1.5), ("cook", 2.5)]), languageCode: "en")
         let found = CleanUpAnalyzer.suggestions(silences: silences, transcript: transcript)
         #expect(found.map(\.wordsAround) == [
             TimeSpan(start: 0, end: 1 + SilenceDetector.padding),
             TimeSpan(start: 3 - SilenceDetector.padding, end: CleanUpSuggestion.noWordAfter),
         ])
         #expect(CleanUpAnalyzer.suggestions(silences: silences, transcript: nil).allSatisfy { $0.wordsAround == nil })
+        // Words too soft for the loudness, heard inside both silences: each is where its word starts, or ends.
+        let soft = TakeTranscript(words: said([("today", 0.8), ("we", 1.5), ("cook", 3.1)]), languageCode: "en")
+        #expect(CleanUpAnalyzer.suggestions(silences: silences, transcript: soft).map(\.wordsAround) == [
+            TimeSpan(start: 0, end: 0.8), TimeSpan(start: 3.1 + 0.25, end: CleanUpSuggestion.noWordAfter),
+        ])
     }
 
     /// A take heard in a regional variant ("pt-PT", "en-GB") has its language's hesitations and restarts, and Clean up says it heard

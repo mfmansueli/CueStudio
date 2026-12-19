@@ -62,7 +62,7 @@ nonisolated enum CutPieces {
     ) -> Bool {
         guard !words.contains(where: { $0.overlaps(piece) }) else { return false }
         if piece.subtracting(silences).allSatisfy({ $0.duration <= 0.001 }) { return true }
-        let next = beside.before?.wordsAround.map { $0.end >= piece.end - 0.001 }
+        let next = beside.before?.wordsAround.map { $0.start <= piece.start + 0.001 && $0.end >= piece.end - 0.001 }
         let previous = beside.after?.wordsAround.map { $0.start <= piece.start + 0.001 }
         let known = [next, previous].compactMap(\.self)
         return !known.isEmpty && known.allSatisfy(\.self)

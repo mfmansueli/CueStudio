@@ -857,7 +857,7 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   entra no mesmo passo e na conta do toast, aparado como a linha do começo do Clean up (`CleanUpStart`: até 0,2 s antes do primeiro som; um texto,
   foto ou vídeo do criador nesse começo o mantém), e fica em Removed com Put back.
   O silêncio em que o vídeo termina também (`CleanUpEnd`, dono 19/12/2026; com "Stop when script ends" uma take acaba em uns 5 s quietos): fica
-  0,5 s depois do último som ouvido (uma palavra ouvida depois só atrasa o corte), no mesmo passo, contado no toast e em Removed com Put back. Só
+  0,5 s depois do último som ouvido (uma palavra ouvida depois, baixa demais para o volume, só atrasa o corte; no começo, só o adianta), no mesmo passo, contado no toast e em Removed com Put back. Só
   numa take (a da edição ou outra parte do vídeo), nunca num vídeo trazido do Fotos, e nunca sob um texto, foto ou vídeo que termine no que sairia.
   O fim de uma parte no meio do vídeo é uma junta: o silêncio dali sai como pausa, até a borda da parte, com o respiro de sempre. Uma gravação em
   silêncio do começo ao fim (algo só mostrado) não tem pausa: fica inteira. Não entra Punch in. Esses cortes ficam
