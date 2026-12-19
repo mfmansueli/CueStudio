@@ -163,4 +163,36 @@ struct ExportFingerprintTests {
             #expect(fingerprint(ExportOptions(aspect: .portrait, edit: edit)) != plain)
         }
     }
+
+    /// What the editor keeps to hear captions again (the language each recording's lines were heard in, what was heard in another language
+    /// and set aside) isn't in the file: an edit with it is the same video as without, so one saved before 1.0.4, which never had it, stays
+    /// the video it was exported as and costs no other free export. What does change the video (a cut, a caption's words, its style, the
+    /// music) still makes another one.
+    @Test func whatTheEditorKeepsToHearCaptionsAgainIsNotTheVideo() throws {
+        var edit = EditFixtures.everything()
+        edit.captionsHeardIn = nil
+        edit.setAsideTranscripts = []
+        let words = [CaptionWord(text: "Hello", start: 1, end: 1.5)]
+        var heard = edit
+        heard.captionsHeardIn = CaptionsHeardIn(take: CaptionTranscript(words: words, languageCode: "en"), sources: [])
+        heard.setAsideTranscripts = [CaptionTranscript(words: words, languageCode: "fr")]
+        let text = try #require(ExportFingerprint.text(of: edit))
+        #expect(!text.contains("setAsideTranscripts") && !text.contains("captionsHeardIn"))
+        #expect(ExportFingerprint.text(of: heard) == text)
+        let base = fingerprint(ExportOptions(aspect: .portrait, edit: edit))
+        #expect(fingerprint(ExportOptions(aspect: .portrait, edit: heard)) == base)
+
+        var cut = heard
+        cut.timeline.trimEnd(to: 5)
+        var said = heard
+        said.captions[0].text = "Olá"
+        var styled = heard
+        styled.captionStyle = styled.captionStyle == .bold ? .classic : .bold
+        var music = heard
+        music.music[0].length = 8
+        for (name, changed) in [("cut", cut), ("words", said), ("style", styled), ("music", music)] {
+            #expect(fingerprint(ExportOptions(aspect: .portrait, edit: changed)) != base, "\(name)")
+        }
+    }
 }
+

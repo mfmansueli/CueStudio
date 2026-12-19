@@ -50,9 +50,12 @@ struct UpgradeFrom103TitleRepairTests {
         let before = try JSONDecoder.library.decode(ScriptLibrarySnapshot.self, from: Fixture.data("scripts")).scripts
         let (after, _, renamed) = repair(in: folder)
         #expect(renamed == repaired.count)
-        #expect(after.map(\.id) == before.map(\.id), "the same scripts, in the same order")
-        for (old, new) in zip(before, after) {
+        // The library's order is its own (newest first); what matters is that every script is there, once.
+        #expect(Set(after.map(\.id)) == Set(before.map(\.id)) && after.count == before.count, "the same scripts")
+        let saved = Dictionary(after.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for old in before {
             let number = Int(old.id.uuidString.suffix(3)) ?? 0
+            let new = try #require(saved[old.id], "script \(number)")
             #expect(new.title == (repaired[number] ?? old.title), "script \(number): \(old.title) → \(new.title)")
             var same = new
             same.title = old.title
@@ -70,9 +73,11 @@ struct UpgradeFrom103TitleRepairTests {
         let before = try JSONDecoder.library.decode([Take].self, from: Fixture.data("takes"))
         let (_, after, _) = repair(in: folder)
         let expected: [Int: String] = [207: "Rotina da manhã", 208: "Morning routine"]
-        #expect(after.map(\.id) == before.map(\.id))
-        for (old, new) in zip(before, after) {
+        #expect(Set(after.map(\.id)) == Set(before.map(\.id)) && after.count == before.count, "the same takes")
+        let saved = Dictionary(after.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for old in before {
             let number = Int(old.id.uuidString.suffix(3)) ?? 0
+            let new = try #require(saved[old.id], "take \(number)")
             #expect(new.scriptTitle == (expected[number] ?? old.scriptTitle), "take \(number)")
             var same = new
             same.scriptTitle = old.scriptTitle
