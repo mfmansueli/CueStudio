@@ -156,13 +156,14 @@ final class TakesUITests: XCTestCase {
         XCTAssertTrue(use.exists(within: 10))
         use.tap()
         XCTAssertTrue(app.staticTexts["Marked as best · now in Ready to post"].exists(within: 5))
-        let others = app.buttons["toast.action"]
-        XCTAssertTrue(others.label.hasPrefix("Delete "), "the toast offers the other takes: \(others.label)")
+        let others = toastButton(app)
+        XCTAssertTrue(others?.label.hasPrefix("Delete ") == true, "the toast offers the other takes: \(others?.label ?? "no button")")
         keepScreenshot(app, named: "star-toast")
-        others.tap()
+        others?.tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9]+ takes? deleted'")).firstMatch.exists(within: 5))
-        XCTAssertEqual(app.buttons["toast.action"].label, "Undo")
-        app.buttons["toast.action"].tap()
+        let undo = toastButton(app)
+        XCTAssertEqual(undo?.label, "Undo")
+        undo?.tap()
         XCTAssertTrue(app.element("toast").isGone(within: 5))
 
         // The other takes are back, and the list has the video under Ready to post.
@@ -216,6 +217,11 @@ final class TakesUITests: XCTestCase {
         shot.name = name
         shot.lifetime = .keepAlways
         add(shot)
+    }
+
+    /// The toast's button in front: under a review, the root draws the same toast out of sight.
+    private func toastButton(_ app: XCUIApplication) -> XCUIElement? {
+        app.buttons.matching(identifier: "toast.action").allElementsBoundByIndex.first { $0.isHittable }
     }
 
     private func openTakes() -> XCUIApplication {
