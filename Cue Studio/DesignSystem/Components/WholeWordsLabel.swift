@@ -17,10 +17,11 @@ struct WholeWordsLabel: View {
     var body: some View {
         let lines = LabelLineBreak.twoLines(text)
         ViewThatFits(in: .horizontal) {
-            Text(text).lineLimit(1).minimumScaleFactor(minimumScale)
-            // Each line on its own, at its size while it fits, else a little smaller: a two-line `Text` cut "Colpo drammati…" rather
-            // than shrink, and, picked at the edge of its width, cut "Parte successiva" to "Parte…" (Italian, the review's Next part
-            // at the largest text size, 19/12/2026).
+            Text(text).lineLimit(1)
+            if let lines {
+                Text(lines).lineLimit(2)
+            }
+            // The last resort shrinks each line on its own: a two-line `Text` cut "Colpo drammati…" rather than shrink.
             VStack(alignment: stackAlignment, spacing: 0) {
                 ForEach(Array((lines ?? text).components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
                     Text(line)
