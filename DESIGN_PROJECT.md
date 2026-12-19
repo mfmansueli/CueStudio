@@ -788,7 +788,8 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   The first try stays in Takes."); Back to the top só a partir da parte 2. Quando nada falta: "All 3 parts are in." · "Edit them into one video, or
   record another try." e **Done · Edit video · 3 parts**; enquanto a primeira viagem não terminou (nenhum vídeo compartilhado), o cartão também
   tem **Watch**, que abre a revisão da parte, onde a viagem segue (Pick, Polish, Share), e nenhuma dica espera uma revisão que não abriu. As frases e
-  os botões do cartão quebram linha (nos tamanhos de acessibilidade o cartão cresce), nunca terminam em reticências.
+  os botões do cartão quebram linha (nos tamanhos de acessibilidade o cartão cresce), nunca terminam em reticências; o texto do cartão (e da linha
+  acima) cresce até o primeiro tamanho de acessibilidade (`accessibility1`), para o Record ficar na tela com os controles no maior tamanho.
   Done · Edit video · 3 parts abre a revisão da take mais nova já no editor (o botão de gravar continua). Gravando,
   o título ao lado do REC diz "Part 2" ("Part 2 again" ao refazer), na ordem do roteiro (preencher um buraco renumera as seguintes); nunca um total
   antes do fim. Um roteiro sem takes ou um vídeo de takes inteiras não tem faixa nem parte: "Take 4" como sempre. O Studio não grava e não tem

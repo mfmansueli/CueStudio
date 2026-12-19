@@ -145,7 +145,8 @@ struct ReviewInfoPanel: View {
         var parts = [take.resolution.label, take.aspect.label]
         if let lengthFit { parts.append(Self.fitText(lengthFit, platform: platformName)) }
         if let scriptVersion { parts.append(String(localized: "From script \(scriptVersion)")) }
-        return Text(verbatim: parts.joined(separator: " · "))
+        // Each piece isolated in Arabic (`BidiText`): the line starts with "1080p", and the Latin start made it read left to right.
+        return Text(verbatim: BidiText.list(parts))
             .cueFont(.footnote)
             .foregroundStyle(Palette.ink2)
             .fixedSize(horizontal: false, vertical: true)
