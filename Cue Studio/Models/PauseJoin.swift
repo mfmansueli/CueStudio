@@ -95,7 +95,15 @@ nonisolated enum PauseJoin {
     /// Where the speech around the pause cut out between `before` and `after` stops and starts again (seconds of the recording):
     /// the words measured around it, else the pause as heard. Nil when their join isn't a pause cut.
     static func silence(between before: EditSegment, and after: EditSegment, in suggestions: [CleanUpSuggestion]) -> TimeSpan? {
-        cutPause(between: before, and: after, in: suggestions).map { suggestions[$0].wordsAround ?? suggestions[$0].span }
+        cutPause(between: before, and: after, in: suggestions).map { index in
+            let pause = suggestions[index]
+            guard let words = pause.wordsAround else { return pause.span }
+            // With no word on a side (the pause before the first, after the last) a sound may still be there: the silence as heard.
+            return TimeSpan(
+                start: words.start > 0 ? words.start : pause.heardSilence.start,
+                end: words.end < CleanUpSuggestion.noWordAfter ? words.end : pause.heardSilence.end
+            )
+        }
     }
 
     /// `cut` kept between the words around it.
