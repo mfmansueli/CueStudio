@@ -339,19 +339,31 @@ final class TakeReviewViewModel {
         )
     }
 
-    /// "Use take 2": it becomes the video's best take.
-    func markBest(_ chosen: Take) {
-        takes.setBest(chosen.id, isBest: true, script: library.script(id: chosen.scriptID))
-        // No take number in a sentence (a part's number changes as parts are recorded): the strip shows which one.
-        toast.show(String(localized: "Marked as best"))
+    /// The star, with its toast: where the video went, and deleting the other takes (`BestTakeMarking`). No take number in its words (a part's
+    /// number changes as parts are recorded): the strip shows which one.
+    private var starring: BestTakeMarking {
+        BestTakeMarking(takes: takes, drafts: drafts, toast: toast, script: { [library] in library.script(id: $0) })
     }
 
-    func toggleBest() {
-        guard let take else { return }
-        takes.setBest(takeID, isBest: !take.isBest, script: library.script(id: take.scriptID))
-        if !take.isBest {
-            toast.show(String(localized: "Marked as best"))
-        }
+    /// "Use take 2": it becomes the video's best take.
+    /// - Parameters: as `BestTakeMarking.mark`.
+    func markBest(
+        _ chosen: Take, isInUse: @escaping @MainActor (UUID) -> Bool = { _ in false },
+        onDeletedOthers: @escaping @MainActor (Take, Set<UUID>) -> Void = { _, _ in }
+    ) {
+        starring.mark(chosen.id, isInUse: isInUse, onDeleted: onDeletedOthers)
+    }
+
+    /// The star's button: gives it to this take, or takes it off. Returns whether the video changed place in Takes or got its star there.
+    @discardableResult
+    func toggleBest(
+        isInUse: @escaping @MainActor (UUID) -> Bool = { _ in false },
+        onDeletedOthers: @escaping @MainActor (Take, Set<UUID>) -> Void = { _, _ in }
+    ) -> Bool {
+        guard let take else { return false }
+        guard !take.isBest else { return starring.unmark(takeID) }
+        markBest(take, isInUse: isInUse, onDeletedOthers: onDeletedOthers)
+        return true
     }
 
     /// Deletes this take and returns the one to show next (the newest sibling left), or nil to

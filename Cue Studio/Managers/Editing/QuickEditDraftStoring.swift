@@ -48,6 +48,12 @@ extension QuickEditDraftStoring {
             .max { $0.1 < $1.1 }?.0
     }
 
+    /// Whether an edit left open on one of a video's `takes` already has every part playing now (`parts`, the takes playing them,
+    /// `TakeStage.holds`): the creator saw them together in the editor and left before Done (reads the drafts, as `takeInEdit` does).
+    func holdParts(_ parts: [UUID], among takes: [Take]) -> Bool {
+        takes.contains { hasDraft(for: $0.id) && TakeStage.holds(seen: draft(for: $0.id)?.edit.partsSeen, on: $0.id, playing: parts) }
+    }
+
     /// The edit left open on `take`, when it would change the video: what Save and Share ask about first. An editor opened and left as it
     /// was ("Not yet" keeps a draft even then) or a draft equal to the finished edit is not one, nor is what Copy and Paste look remember
     /// (`RememberedLook`: never a change to the video).

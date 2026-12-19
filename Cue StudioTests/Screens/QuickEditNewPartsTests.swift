@@ -8,7 +8,8 @@ import Testing
 @testable import Cue_Studio
 
 /// A video whose parts were put together, opened again after another part was recorded: it goes in at its place, as one undo step
-/// (with its captions, when the video has some); a part the creator took out, or undid, never comes back.
+/// (with its captions, when the video has some); a part the creator took out, or undid, never comes back. A part recorded again stays out,
+/// and the toast says once where the new take is.
 @MainActor
 @Suite("Quick edit: a part recorded later")
 struct QuickEditNewPartsTests {
@@ -16,6 +17,7 @@ struct QuickEditNewPartsTests {
     private struct Reopened {
         let viewModel: QuickEditViewModel
         let editor: FakeTakeEditor
+        let drafts: FakeDraftStore
         let files: [URL]
         /// Opens the editor on Take 1 again, as the review does once the parts are together.
         let open: () async throws -> QuickEditViewModel
@@ -42,38 +44,39 @@ struct QuickEditNewPartsTests {
     }
 
     /// `first` takes (all but one) opened, as Before you edit puts them together when `together`, changed by `beforeDone` and saved on
-    /// the first; then `later` is in the library and the editor opens again.
+    /// the first; then `later` is in the library and the editor opens again. `leftOut`: takes Before you edit showed and the creator didn't pick.
     private func reopened(
-        first: [Take], later: Take, together: Bool = true, pieces: [Range<Int>?] = [],
+        first: [Take], leftOut: [Take] = [], later: Take..., together: Bool = true, pieces: [Range<Int>?] = [],
         beforeDone: (QuickEditViewModel) async -> Void = { _ in }
     ) async throws -> Reopened {
         // A take in pieces is in the opening once a piece, in the library once.
         let recorded = first.enumerated().filter { index, take in !first.prefix(index).contains { $0.id == take.id } }.map(\.element)
-        let repository = FakeTakeRepository(takes: recorded)
+        let repository = FakeTakeRepository(takes: recorded + leftOut)
         let takes = TakeLibraryService(repository: repository)
         takes.load()
         let library = ScriptLibraryService(repository: FakeScriptRepository(scripts: [script]))
         library.load()
         let editor = FakeTakeEditor()
         editor.duration = 30
-        let files = (recorded + [later]).map { takes.videoURL(for: $0) }
+        let drafts = FakeDraftStore()
+        let files = (recorded + leftOut + later).map { takes.videoURL(for: $0) }
         for file in files { try Data("video".utf8).write(to: file) }
         let home = first[0].id
         func open(_ opening: PartsOpening?) async throws -> QuickEditViewModel {
             let viewModel = QuickEditViewModel(
                 take: try #require(takes.take(id: home)), takes: takes, library: library, editing: editor,
-                drafts: FakeDraftStore(), toast: ToastService(), player: FakeEditPlayback(),
+                drafts: drafts, toast: ToastService(), player: FakeEditPlayback(),
                 mediaImporter: FakeMediaImporter(), recorder: FakeVoiceRecorder(), styles: FakeTextStyleStore(), parts: opening
             )
             await viewModel.prepare()
             return viewModel
         }
-        let opened = try await open(together ? PartsOpening(takes: first, seen: [], cutsLongPauses: false, pieces: pieces) : nil)
+        let opened = try await open(together ? PartsOpening(takes: first, seen: leftOut.map(\.id), cutsLongPauses: false, pieces: pieces) : nil)
         await beforeDone(opened)
         #expect(opened.done() == true)
-        repository.takes.append(later)
+        repository.takes.append(contentsOf: later)
         takes.load()
-        return Reopened(viewModel: try await open(nil), editor: editor, files: files, open: { try await open(nil) })
+        return Reopened(viewModel: try await open(nil), editor: editor, drafts: drafts, files: files, open: { try await open(nil) })
     }
 
     private func reopened(tookOutPartTwo: Bool = false) async throws -> Reopened {
@@ -155,6 +158,60 @@ struct QuickEditNewPartsTests {
         #expect(order(viewModel) == [1, 2, 4])
         #expect(viewModel.edit.captions == linesBefore)
         #expect(!viewModel.canUndo, "the part and its lines are one step")
+    }
+
+    // MARK: - A part recorded again
+
+    private static let recordedAgain = "What you recorded again isn’t in the video yet · + › Your takes"
+    /// Another try at the second part, the newest.
+    private var secondAgain: Take { ContinuationData.take(5, of: script, from: "Segunda parte", until: "Terceira parte") }
+
+    /// It never goes in by itself: the toast says where it is, with no Undo (nothing changed).
+    @Test func aPartRecordedAgainStaysOutAndIsSaid() async throws {
+        let opened = try await reopened(first: parts, later: secondAgain)
+        defer { opened.cleanUp() }
+        #expect(order(opened.viewModel) == [1, 2, 3, 4])
+        #expect(opened.viewModel.toast.message == Self.recordedAgain)
+        #expect(opened.viewModel.toast.action == nil)
+        #expect(!opened.viewModel.canUndo)
+    }
+
+    /// Once: opened again after Done, or after leaving with the back arrow (the draft remembers it was said).
+    @Test(arguments: [true, false])
+    func itIsSaidOnce(withDone: Bool) async throws {
+        let opened = try await reopened(first: parts, later: secondAgain)
+        defer { opened.cleanUp() }
+        #expect(opened.viewModel.toast.message == Self.recordedAgain)
+        if withDone {
+            #expect(opened.viewModel.done() == true)
+        } else {
+            #expect(opened.viewModel.saveDraft())
+            #expect(opened.drafts.drafts[parts[0].id] != nil)
+        }
+        let again = try await opened.open()
+        #expect(order(again) == [1, 2, 3, 4])
+        #expect(again.toast.message != Self.recordedAgain)
+    }
+
+    /// Before you edit shows every take of a part: one the creator didn't pick there was never "recorded again".
+    @Test func aTakeLeftOutInBeforeYouEditIsNeverSaid() async throws {
+        var saidAtTheOpening: String?
+        let opened = try await reopened(first: parts, leftOut: [secondAgain]) { saidAtTheOpening = $0.toast.message }
+        defer { opened.cleanUp() }
+        #expect(saidAtTheOpening != Self.recordedAgain)
+        #expect(opened.viewModel.toast.message != Self.recordedAgain)
+    }
+
+    /// A new part and a part recorded again, at once: one toast, true for both, whose Undo takes the new part out.
+    @Test func aNewPartAndAPartRecordedAgainAreOneToast() async throws {
+        let opened = try await reopened(first: [parts[0], parts[1], parts[3]], later: parts[2], secondAgain)
+        defer { opened.cleanUp() }
+        #expect(order(opened.viewModel) == [1, 2, 3, 4])
+        #expect(opened.viewModel.toast.message == "New part added. What you recorded again is in + › Your takes")
+        #expect(opened.viewModel.toast.action?.title == "Undo")
+        opened.viewModel.toast.perform(opened.viewModel.toast.action)
+        #expect(order(opened.viewModel) == [1, 2, 4])
+        #expect(!opened.viewModel.canUndo)
     }
 
     // MARK: - Between two pieces of a take

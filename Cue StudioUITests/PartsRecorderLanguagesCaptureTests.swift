@@ -16,6 +16,10 @@ import XCTest
 final class PartsRecorderLanguagesCaptureTests: XCTestCase {
     /// A sample script with no takes yet (`TakeContinuationUITests`).
     private static let script = "Oat & Co. · sponsored read"
+    /// Where each part is paused, in percent of the text (`LanguageCapture.letTheTextReach`): both in the script's long second sentence,
+    /// part 2 (and its redo) further on, so it has words of its own beyond part 1's and stays short of "Watch this pour." (61 %).
+    private static let partOneStops = 30
+    private static let partTwoStops = 50
 
     override func setUpWithError() throws {
         continueAfterFailure = true
@@ -61,13 +65,13 @@ final class PartsRecorderLanguagesCaptureTests: XCTestCase {
         defer { app.terminate() }
         guard run.openScript(app, titled: Self.script) else { return }
         guard run.tap(app, app.buttons["detail.recordButton"], "the script page's Record") else { return }
-        guard recordPart(app, run) else { return run.miss(app, "part 1") }
+        guard recordPart(app, run, stopsAt: Self.partOneStops) else { return run.miss(app, "part 1") }
         run.shot(app, "a01_part1-in")
-        guard recordPart(app, run, titleShot: "a02_part2-recording") else { return run.miss(app, "part 2") }
+        guard recordPart(app, run, stopsAt: Self.partTwoStops, titleShot: "a02_part2-recording") else { return run.miss(app, "part 2") }
         run.shot(app, "a03_part2-in")
         if run.tap(app, app.buttons["prompter.continuation.redo"], "Redo this part", timeout: 5, scrolls: false) {
             run.shot(app, "a04_redo-waits")
-            if recordPart(app, run, titleShot: "a05_part2-again-recording") {
+            if recordPart(app, run, stopsAt: Self.partTwoStops, titleShot: "a05_part2-again-recording") {
                 run.shot(app, "a06_part2-redone")
             } else {
                 run.miss(app, "part 2 again")
@@ -142,16 +146,17 @@ final class PartsRecorderLanguagesCaptureTests: XCTestCase {
         sleep(1)
     }
 
-    private func recordPart(_ app: XCUIApplication, _ run: LanguageCapture, titleShot: String? = nil) -> Bool {
+    private func recordPart(_ app: XCUIApplication, _ run: LanguageCapture, stopsAt percent: Int, titleShot: String? = nil) -> Bool {
         let record = app.buttons["prompter.recordButton"]
         guard record.waitForHittable(timeout: 10) else { return false }
         record.tap()
         guard app.element("prompter.recordingBadge").exists(within: 15) else { return false }
-        // Real time: the text has to scroll past the script's long second sentence (`TakeContinuationUITests`). Then ⏸, so the part
-        // ends inside the script however slow the run: a picture at an accessibility size takes seconds, and a part that reads to the end
-        // warns that the video is short instead of stopping (German, 19/12/2026).
-        sleep(titleShot == nil ? 7 : 6)
+        // On its words, then ⏸, so the part ends inside the script however fast or slow the run: a part that reads to the end warns that
+        // the video is short instead of stopping (German, 19/12/2026), and one stopped past its sentence is a second try of the part before.
+        let stop = "\(titleShot ?? "part 1") at \(percent)% of the text"
+        guard run.letTheTextReach(percent, app, stop) else { return false }
         pauseTheText(app)
+        guard run.textWaits(past: percent, app, stop) else { return false }
         if let titleShot {
             if app.element("prompter.recordingTitle").exists { run.shot(app, titleShot, settle: 0) } else { run.miss(titleShot) }
         }

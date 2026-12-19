@@ -95,12 +95,17 @@ final class AppNotificationFacts: NotificationFactsSource {
             let script = library.script(id: video.first?.scriptID)
             return TakeParts(video: video, script: script).flatMap { $0.isInParts ? $0 : nil } ?? TakeParts.lonePart(video: video, script: script)
         }
+        // Parts an edit holds, or a draft already has together (an open edit, as Takes says: `TakeVideo.draftHoldsParts`), aren't apart.
+        let areApart = parts.filter { key, found in
+            guard let playing = found?.parts.map(\.take.id), let video = byVideo[key] else { return false }
+            return TakeStage.holder(of: video, playing: playing) == nil && !drafts.holdParts(playing, among: video)
+        }
         return takes.map { take in
             let video = byVideo[take.videoKey] ?? [take]
             let inParts = parts[take.videoKey] ?? nil
             let playing = inParts.map { $0.parts.map(\.take.id) }
             let stage = TakeStage(takes: video, hasDraft: { drafts.hasDraft(for: $0) }, parts: playing)
-            let partsApart = inParts.map { part in playing.map { TakeStage.holder(of: video, playing: $0) != nil ? 0 : part.parts.count } ?? 0 } ?? 0
+            let partsApart = areApart[take.videoKey] != nil ? inParts?.parts.count ?? 0 : 0
             let partsToRecord = partsApart > 0 ? inParts?.missing.filter(\.heldBy.isEmpty).count ?? 0 : 0
             // An edit still open is what the creator sees; the file is read only when there is one.
             let draft = drafts.hasDraft(for: take.id) ? drafts.draft(for: take.id) : nil

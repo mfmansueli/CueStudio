@@ -30,11 +30,11 @@ final class CardDepthCaptureTests: XCTestCase {
     func testTakesAsGridAndList() throws {
         let app = launch()
         openTab(app, 1)
-        try shot(app, "04-takes-grid")
-        let list = app.segmentedControls["takes.layout"].buttons["List"]
-        if list.exists(within: 4) {
-            list.tap()
-            try shot(app, "05-takes-list")
+        for (layout, name) in [("Grid", "04-takes-grid"), ("List", "05-takes-list")] {
+            let segment = app.segmentedControls["takes.layout"].buttons[layout]
+            guard segment.exists(within: 4) else { continue }
+            segment.tap()
+            try shot(app, name)
         }
     }
 

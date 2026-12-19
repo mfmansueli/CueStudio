@@ -19,7 +19,7 @@ final class TakesViewModel {
     var query = ""
     /// A moment (or Waiting over a month) open on its own screen.
     var focus: TakesFocus?
-    /// The video a reminder brought the creator to, lit for a moment where it is drawn (`TakesCollection` brings it into view).
+    /// The video a reminder brought the creator to, or the one just starred, lit for a moment where it is drawn (`TakesCollection` brings it into view).
     private(set) var litVideoID: String?
     @ObservationIgnored private var unlight: Task<Void, Never>?
     /// How long the video stays lit: as long as the Logbook's idea that lands.
@@ -135,9 +135,22 @@ final class TakesViewModel {
     var allVideos: [TakeVideo] {
         _ = editRevision
         return TakeLibraryFilter.videos(
-            from: takes.takes, hasDraft: { [drafts] in drafts.hasDraft(for: $0) }, script: { [library] in library?.script(id: $0) }
+            from: takes.takes, hasDraft: { [drafts] in drafts.hasDraft(for: $0) }, script: { [library] in library?.script(id: $0) },
+            draftSeen: { [weak self] in self?.partsSeenInDraft(of: $0) }
         )
     }
+
+    /// What the edit left open on `takeID` has offered of its video's parts (its draft's `TakeEdit.partsSeen`), read once per save of the
+    /// draft: Takes draws its videos often, and a draft is a file to decode.
+    private func partsSeenInDraft(of takeID: UUID) -> [UUID]? {
+        let savedAt = drafts.savedAt(for: takeID)
+        if let known = draftPartsSeen[takeID], known.savedAt == savedAt { return known.seen }
+        let seen = drafts.draft(for: takeID)?.edit.partsSeen
+        draftPartsSeen[takeID] = (savedAt, seen)
+        return seen
+    }
+
+    @ObservationIgnored private var draftPartsSeen: [UUID: (savedAt: Date?, seen: [UUID]?)] = [:]
 
     /// Both halves of what the network chip and the yellow chip leave. Kept until the takes, an edit, a filter or the day change: the
     /// screen asks several times a frame.
@@ -148,8 +161,7 @@ final class TakesViewModel {
         )
         if let shelvesCache, shelvesCache.key == key { return shelvesCache.shelves }
         let shelves = TakeShelves(videos: filter.apply(to: scopedVideos), now: now()) { [drafts] video in
-            // The newest recording, or a later save of an edit left open.
-            (video.takes.compactMap { drafts.savedAt(for: $0.id) } + [video.latest?.recordedAt].compactMap { $0 }).max()
+            video.lastActivity { drafts.savedAt(for: $0) }
         }
         shelvesCache = (key, shelves)
         return shelves
@@ -252,9 +264,10 @@ final class TakesViewModel {
     /// own screen when To finish doesn't draw it there (past the six, or waiting over a month), and the video lit for a moment. The search
     /// goes; the network and yellow chips stay unless they hide it. A take that is gone opens To finish, nothing lit.
     func land(_ landing: TakesLanding) {
-        query = ""
         unlight?.cancel()
         litVideoID = nil
+        guard !landing.isAfterStar else { return landAfterStar(on: landing.takeID) }
+        query = ""
         guard let takeID = landing.takeID, let video = allVideos.first(where: { $0.takes.contains { $0.id == takeID } }) else {
             shelf = .toFinish
             focus = nil
@@ -264,9 +277,25 @@ final class TakesViewModel {
         guard let place = shelves.place(of: video.id) else { return }
         shelf = place.shelf
         focus = place.focus
+        light(video, for: Self.litDuration)
+    }
+
+    /// The star just given, or taken off: the list goes to the video where it is now, at the top of its section, and lights it. A search, the
+    /// network chips and a moment's own screen stay as the creator had them: a video that left them isn't chased (the toast said where it
+    /// is), so picking one after another in "Pick a take" goes on there.
+    private func landAfterStar(on takeID: UUID?) {
+        guard let takeID, let video = allVideos.first(where: { $0.takes.contains { $0.id == takeID } }) else { return }
+        if !isSearching, focus == nil, let place = shelves.place(of: video.id), place.focus == nil { shelf = place.shelf }
+        let shown = focus.map { blocks(for: $0) } ?? blocks
+        guard shown.contains(where: { $0.videos.contains { $0.id == video.id } }) else { return }
+        // The review is still leaving the screen as the list lights it.
+        light(video, for: Self.litDuration + .milliseconds(500))
+    }
+
+    private func light(_ video: TakeVideo, for duration: Duration) {
         litVideoID = video.id
         unlight = Task { [weak self] in
-            try? await Task.sleep(for: Self.litDuration)
+            try? await Task.sleep(for: duration)
             guard !Task.isCancelled else { return }
             self?.litVideoID = nil
         }
@@ -284,15 +313,15 @@ final class TakesViewModel {
         filter = TakeLibraryFilter()
     }
 
-    /// The tag's step, straight there: Pick best, the edit, Share; a video in parts not put together opens on its review, whose "Edit video"
-    /// puts them together.
+    /// The tag's step, straight there: Pick best, the edit (a draft that has the parts together opens as it was left), Share; a video in parts
+    /// not put together opens on its review, whose "Edit video" puts them together.
     func step(_ video: TakeVideo) {
         let action: ReviewLaunchAction = switch video.stage {
         case .pick: .pickBest
         case .edit: .edit
         case .ready, .shared: .share
         }
-        open(video, then: video.isApart ? nil : action)
+        open(video, then: video.waitsToBePutTogether ? nil : action)
     }
 
     /// A video "In edit" (and its Edit) opens on the take whose edit is open, not on the best one, where a new edit would start.
@@ -317,28 +346,18 @@ final class TakesViewModel {
         presentation.openPrompter(scriptID: take?.scriptID, mode: .selfie, platform: video.platform, video: take?.videoKey.video)
     }
 
+    /// Mark as best on a video with one take: with several, the creator picks on "Pick your best take" (the menu's Pick a take), never the
+    /// newest unseen.
     func markBest(_ video: TakeVideo) {
         guard let best = video.best, !best.isBest else { return }
-        takes.setBest(best.id, isBest: true, script: library?.script(id: best.scriptID))
-        toast.show(String(localized: "Marked as best"))
+        BestTakeMarking(takes: takes, drafts: drafts, toast: toast, script: { [library] in library?.script(id: $0) }).mark(best.id)
+        land(TakesLanding(takeID: best.id, isAfterStar: true))
     }
 
-    /// Delete on a video: its takes go at once, with no question, and the toast's Undo brings them all back (the review's way: each video
-    /// waits until the Undo is out of reach, `TakeLibraryService.awaitPurge`).
+    /// Delete on a video: its takes go at once, with no question, and the toast's Undo brings them all back (`TakeDeletion`).
     func delete(_ video: TakeVideo) {
-        let removed = video.takes.compactMap { takes.remove($0.id) }
-        guard !removed.isEmpty else { return }
-        let library = takes
-        for take in removed { library.awaitPurge(take) }
-        let message = removed.count == 1
-            ? String(localized: "Video deleted")
-            : String(localized: "Video deleted · \(removed.count) takes")
-        toast.show(message, action: ToastAction(title: String(localized: "Undo")) {
-            // Back in the opposite order they left, so each lands where it was.
-            for take in removed.reversed() { library.restore(take) }
-        })
-        toast.onLeave(of: toast.pill) {
-            for take in removed { library.purgeAwaiting(take.take.id) }
+        TakeDeletion(takes: takes, toast: toast).delete(video.takes.map(\.id)) { count in
+            count == 1 ? String(localized: "Video deleted") : String(localized: "Video deleted · \(count) takes")
         }
     }
 }

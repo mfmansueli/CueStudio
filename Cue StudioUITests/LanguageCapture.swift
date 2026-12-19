@@ -67,6 +67,41 @@ struct LanguageCapture {
         miss(what)
     }
 
+    /// How far the text has scrolled, in percent: the script's own value ("45 %", "%45", or with direction marks around the sign, by
+    /// locale). Nil while it isn't there.
+    func textProgress(_ app: XCUIApplication) -> Int? {
+        let text = app.element("prompter.text")
+        guard text.exists, let value = text.value as? String else { return nil }
+        return Int(value.filter { $0.isASCII && $0.isNumber })
+    }
+
+    /// Waits until `percent` of the text has scrolled past the guide, so a part stops on the words the walk wants whatever the screen,
+    /// the text size or the run's speed. A fixed wait stopped parts past their sentence on a fast run or a big screen and, on a slow one,
+    /// after the script's end, where the walk's ⏸ is ▶ and starts the text over from the top: that take covers the script from the top,
+    /// a whole take, and its review opens instead of Part 2 is in (19/12/2026: Vietnamese on the iPhone 17e; Spanish, German and Arabic
+    /// on the Pro Max). False, with a miss, when the text doesn't get there or is already at its end.
+    func letTheTextReach(_ percent: Int, _ app: XCUIApplication, _ what: String) -> Bool {
+        guard waitUntil(30, { (textProgress(app) ?? 0) >= percent }) else {
+            miss(app, what)
+            return false
+        }
+        guard (textProgress(app) ?? 0) < 100 else {
+            miss(app, "\(what): the script's end came first")
+            return false
+        }
+        return true
+    }
+
+    /// After ⏸: the text stands still, at least `percent` in and short of its end. A stalled simulator can land the tap many seconds late
+    /// (16 s, Arabic on the Pro Max), past the script's end, where it is ▶: a miss that says so, and the walk stops there, so the whole
+    /// take that follows isn't read as the app's mistake.
+    func textWaits(past percent: Int, _ app: XCUIApplication, _ what: String) -> Bool {
+        let first = textProgress(app), second = textProgress(app)
+        if let first, first == second, (percent..<100).contains(first) { return true }
+        miss(app, "\(what): not paused there, the tap came late")
+        return false
+    }
+
     /// Taps `element` once it can be touched. With `scrolls` (a page, a list, a sheet; not the camera, where a swipe moves the text), swipes
     /// the screen up to reach it below the fold: a lazy list or grid builds it only as it comes near.
     @discardableResult
