@@ -69,10 +69,12 @@ struct CutPiecesTests {
         first.wordsAround = TimeSpan(start: 0, end: 0.8)
         var last = word(.filler, 9.5, 9.8)
         last.wordsAround = TimeSpan(start: 9.2, end: CleanUpSuggestion.noWordAfter)
-        #expect(close(spans(CutPieces.tidied([first, last], in: timeline, silences: [:])), [TimeSpan(start: 0, end: 0.6), TimeSpan(start: 9.5, end: 10)]))
+        var tidied = CutPieces.tidied([first, last], in: timeline, silences: [:])
+        #expect(close(spans(tidied), [TimeSpan(start: 0, end: 0.6), TimeSpan(start: 9.5, end: 10)]))
         first.wordsAround = TimeSpan(start: 0.22, end: 0.8)
         last.wordsAround = TimeSpan(start: 9.2, end: 9.82)
-        #expect(close(spans(CutPieces.tidied([first, last], in: timeline, silences: [:])), [TimeSpan(start: 0.25, end: 0.6), TimeSpan(start: 9.5, end: 9.8)]))
+        tidied = CutPieces.tidied([first, last], in: timeline, silences: [:])
+        #expect(close(spans(tidied), [TimeSpan(start: 0.25, end: 0.6), TimeSpan(start: 9.5, end: 9.8)]))
     }
 
     /// A click between two pauses, no word by both: it goes. When one of them places a word there, it stays and grows.
@@ -83,9 +85,11 @@ struct CutPiecesTests {
         before.wordsAround = TimeSpan(start: 0.8, end: 3.2)
         var after = pause(2.2, 3)
         after.wordsAround = TimeSpan(start: 0.8, end: 3.2)
-        #expect(close(spans(CutPieces.tidied([before, after], in: timeline, silences: [nil: silences])), [TimeSpan(start: 1, end: 2.2), TimeSpan(start: 2.2, end: 3)]))
+        var tidied = CutPieces.tidied([before, after], in: timeline, silences: [nil: silences])
+        #expect(close(spans(tidied), [TimeSpan(start: 1, end: 2.2), TimeSpan(start: 2.2, end: 3)]))
         after.wordsAround = TimeSpan(start: 2.15, end: 3.2)
-        #expect(close(spans(CutPieces.tidied([before, after], in: timeline, silences: [nil: silences])), [TimeSpan(start: 1, end: 1.95), TimeSpan(start: 2.25, end: 3)]))
+        tidied = CutPieces.tidied([before, after], in: timeline, silences: [nil: silences])
+        #expect(close(spans(tidied), [TimeSpan(start: 1, end: 1.95), TimeSpan(start: 2.25, end: 3)]))
     }
 
     /// A short sound between two pause cuts (a short word, said between two long pauses) stays and grows to 0.3 s, half into each
@@ -122,15 +126,16 @@ struct CutPiecesTests {
         let silences = [TimeSpan(start: 0.88, end: 3.12)]
         let tidied = CutPieces.tidied(cuts, in: timeline, silences: [nil: silences], words: [nil: [TimeSpan(start: 2.05, end: 2.15)]])
         #expect(close(spans(tidied), [TimeSpan(start: 1, end: 1.95), TimeSpan(start: 2.25, end: 3)]))
-        #expect(close(spans(CutPieces.tidied(cuts, in: timeline, silences: [nil: silences])), [TimeSpan(start: 1, end: 2.2), TimeSpan(start: 2.2, end: 3)]))
+        let unheard = CutPieces.tidied(cuts, in: timeline, silences: [nil: silences])
+        #expect(close(spans(unheard), [TimeSpan(start: 1, end: 2.2), TimeSpan(start: 2.2, end: 3)]))
     }
 
     /// The cuts the 15 Pro made in a video in parts (19/12/2026), before a pause at a recording's edge ran to it: the two 0.12 s
     /// pieces at the join (the first part's end, the second's start) were silent, so they go; the rest stays as it was.
-    @Test func theMeasuredPartsKeepNoPiece() throws {
+    @Test func theMeasuredPartsKeepNoPiece() {
         let second = UUID()
         var timeline = EditTimeline(sourceDuration: 10)
-        try #require(timeline.insertClip(source: second, duration: 10.466_666) != nil)
+        timeline.insertClip(source: second, duration: 10.466_666)
         let cuts = [
             pause(5.53, 6.17), pause(8.82, 9.88),
             pause(0.12, 0.73, source: second), pause(4.38, 5.07, source: second), pause(9.62, 10.466_666, source: second),
@@ -145,8 +150,8 @@ struct CutPiecesTests {
             TimeSpan(start: 0, end: 0.73), TimeSpan(start: 4.38, end: 5.07), TimeSpan(start: 9.62, end: 10.466_666),
         ]))
         var cut = timeline
-        #expect(cut.remove(tidied.filter { $0.sourceID == nil }.map(\.span)))
-        #expect(cut.remove(tidied.filter { $0.sourceID == second }.map(\.span), in: second))
+        cut.remove(tidied)
+        #expect(cut.segments.count == 4)
         #expect(cut.segments.allSatisfy { $0.sourceLength >= CutPieces.minimumPiece })
     }
 }

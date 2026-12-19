@@ -10,8 +10,9 @@ import Foundation
 /// parts on the 15 Pro: two 0.12 s pieces at a join, three cuts in 8 frames). A short piece with no word in it (heard as silence, or
 /// between words by what Clean up heard around its cuts, `CleanUpSuggestion.wordsAround`: the breath between two "um"s) goes with the
 /// cut beside it; one that holds a word, or a sound nobody can tell from one, stays and grows to `minimumPiece` into the pauses cut
-/// beside it (their breath comes back), never into an "um" or a repeat being cut. A pause cut left shorter than `CleanUpSuggestion.minimumCut` that way isn't cut. Pieces at least that long stay as
-/// they were. Pure, so it is tested with made-up cuts.
+/// beside it (their breath comes back), never into an "um" or a repeat being cut. A pause cut left shorter than
+/// `CleanUpSuggestion.minimumCut` that way isn't cut. Pieces at least that long stay as they were. Pure, so it is tested with made-up
+/// cuts.
 nonisolated enum CutPieces {
     /// Less than this between two cuts, or between a cut and a clip's edge, plays as a flicker.
     static let minimumPiece: TimeInterval = 0.3
