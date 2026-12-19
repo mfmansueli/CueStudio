@@ -47,6 +47,9 @@ struct BeforeYouEditSheet: View {
                         }
                     }
                     .disabled(viewModel.pausesUnreliable)
+                    // The sheet's ink tint would make the switch, when on, a white pill hiding its white knob: the app's switch colour
+                    // instead (`SettingToggleRow`).
+                    .tint(Palette.success)
                     .accessibilityIdentifier("beforeYouEdit.cutPauses")
                 }
             }

@@ -103,12 +103,13 @@ struct ReviewInfoPanel: View {
 
     private var platformName: String { take.platform?.label ?? String(localized: "Freestyle") }
 
-    /// "TikTok · 0:10", or for a video in parts "TikTok · 3 parts · 1:20": the parts together.
+    /// "TikTok · 0:10", or for a video in parts "TikTok · 3 parts · 1:20": the parts together. Each piece isolated in Arabic
+    /// (`BidiText`), or "3 أجزاء" would lose its number to the length beside it ("TikTok · 3 0:30 · أجزاء").
     private var summary: String {
         guard let parts, parts.stage == .apart || parts.stage == .together else {
-            return "\(platformName) · \(DurationText.clock(take.duration))"
+            return BidiText.list([platformName, DurationText.clock(take.duration)])
         }
-        return "\(platformName) · \(String(localized: "\(parts.partCount) parts")) · \(DurationText.clock(parts.duration))"
+        return BidiText.list([platformName, String(localized: "\(parts.partCount) parts"), DurationText.clock(parts.duration)])
     }
 
     /// "● TikTok · 0:10 ›": where it goes and how long it is; a tap opens the rest.

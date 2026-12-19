@@ -838,7 +838,8 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   aspas e "Take 4 · 0:31"; "3 takes ›" abre as outras takes ali mesmo ("In your video", o motivo quando há um, "Newest"), e a escolhida vira a estrela daquela
   parte (`setBest(_:isBest:script:)`). Uma parte ainda não gravada fica tracejada com "Not recorded" e **Record ›**. Uma parte reescrita mostra as palavras de
   agora com "Script changed since this take" (`warnText`). Desmarcar tira a parte do vídeo, e ela continua desmarcada quando a folha volta
-  (`EditorPreferencesStore.partsLeftOut`). Embaixo fica **Cut long pauses** / "Keeps a natural breath", ligado de fábrica e lembrado; numa sala que já foi ouvida
+  (`EditorPreferencesStore.partsLeftOut`). Embaixo fica **Cut long pauses** / "Keeps a natural breath" (o switch verde dos Ajustes, `Palette.success`,
+  não o tom `ink` da folha, que o deixaria uma pílula branca sem o botão à vista), ligado de fábrica e lembrado; numa sala que já foi ouvida
   barulhenta demais, ele fica desligado e cinza, com "Pauses can't be found reliably here". O cabeçalho diz "3 parts · 1:20 · in the script's order" ou
   "Nothing selected", e o botão **Edit video · 3 parts** fica preso embaixo. Depois disso, Edit abre a take que guarda a edição (um rascunho que já tem as
   partes antes da edição salva). Um rascunho de uma parte editada sozinha, antes das outras serem gravadas, não conta: a folha abre, e as partes entram por cima

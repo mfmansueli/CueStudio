@@ -45,8 +45,9 @@ struct ScriptRow: View {
                     .accessibilityValue(topic?.name ?? "")
                 HStack(spacing: 6) {
                     PlatformDot(color: script.platform.tint, isSmall: true)
-                    // The topic is the bar's color; with Differentiate Without Color on, its name is on the line too.
-                    Text((line.values + (differentiateWithoutColor ? [topic?.name].compactMap(\.self) : [])).joined(separator: " · "))
+                    // The topic is the bar's color; with Differentiate Without Color on, its name is on the line too. Each piece isolated in
+                    // Arabic (`BidiText`): the line starts with a Latin network, and "1 جزء" would lose its number to the piece beside it.
+                    Text(verbatim: BidiText.list(line.values + (differentiateWithoutColor ? [topic?.name].compactMap(\.self) : [])))
                         .monoFont(size: 10, weight: .semibold)
                         .textCase(.uppercase)
                         .tracking(0.6)
