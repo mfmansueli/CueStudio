@@ -147,6 +147,20 @@ struct ScriptSpeechTrackerTests {
         #expect(tracker.position == 18)
     }
 
+    /// es-ES on the iPhone 18 Pro Max (device-000081600014398611100036-20261219-065807): Selfie ⇄ Studio puts the text back at the top
+    /// from word 27, and holding the first word heard there made Studio find the voice 1 s later. A word the old place doesn't have
+    /// still moves the text at once.
+    @Test func afterAJumpAWordTheOldPlaceDoesNotHaveMovesTheTextAtOnce() {
+        var tracker = makeSpanishTracker()
+        tracker.hear("Se recomienda enfáticamente a los viajeros que se informen sobre cualquier riesgo de clima extremo en el área que visitan, "
+            + "dado que ello puede afectar sus planes")
+        #expect(tracker.position == 27)
+        tracker.reset(to: 0)
+        let moved = tracker.hear("Se")
+        #expect(moved)
+        #expect(tracker.position == 1)
+    }
+
     /// Placed at the top with nothing before it (a take starting), one word still moves the text at once.
     @Test func withNothingLeftBehindOneWordStillMovesTheText() {
         var tracker = makeSpanishTracker()

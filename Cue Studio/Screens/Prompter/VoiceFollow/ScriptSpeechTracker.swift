@@ -111,6 +111,7 @@ nonisolated struct ScriptSpeechTracker: Equatable, Sendable {
             previous = row
         }
         // The last row ends on the newest heard word, so the match reflects where the reader is now.
+        let mayBeLate = settling && heard.last.map(saidAtThePlaceLeft) == true
         var best: (index: Int, score: Int)?
         for column in 1...script.count where previous[column] > 0 {
             let index = window.lowerBound + column - 1
@@ -118,9 +119,10 @@ nonisolated struct ScriptSpeechTracker: Equatable, Sendable {
             guard score >= Self.requiredScore(forMovingBy: index + 1 - position) else { continue }
             if settling, score < Self.settledAgreement {
                 guard index + 1 - position <= Self.settlingReach, leftBehind?.contains(index + 1) != true else { continue }
-                // After a jump, one word alone may be a late one from before it ("the" in en-US, "á" in es-ES, each reported
-                // alone as the cut dropped the rest): the first move needs two words agreeing.
-                if leftBehind != nil, score < 2 * Self.exactMatch { continue }
+                // After a jump, one word alone may be a late one from before it ("á" of "área" in es-ES, reported alone as the cut
+                // dropped the rest): a word the old place has (or begins) needs a second one agreeing. Any other moves at once, so
+                // the first word after a mode switch isn't held.
+                if mayBeLate, score < 2 * Self.exactMatch { continue }
             }
             if let current = best {
                 let isCloser = abs(index + 1 - position) < abs(current.index + 1 - position)
@@ -129,6 +131,13 @@ nonisolated struct ScriptSpeechTracker: Equatable, Sendable {
             best = (index, score)
         }
         return best?.index
+    }
+
+    /// The old place has `heard`, or a word it begins: it may have been said there, before the text was put somewhere new.
+    private func saidAtThePlaceLeft(_ heard: String) -> Bool {
+        guard let leftBehind, !heard.isEmpty else { return false }
+        let place = max(0, leftBehind.lowerBound - 1)..<min(words.count, leftBehind.upperBound)
+        return place.contains { words[$0].hasPrefix(heard) }
     }
 
     /// A word or two ahead needs one match; bigger jumps need more agreement, so a stray common
