@@ -6528,6 +6528,10 @@
         "pt": "Parar quando o roteiro acabar",
         "pt-PT": "Parar quando o guião acabar"
       },
+      "Stopped mid-sentence": {
+        "pt": "Parou no meio da frase",
+        "pt-PT": "Parou a meio da frase"
+      },
       "Stopped · %lld keyframes kept": {
         "pt": {
           "one": "Parado · %lld quadro-chave mantido",

@@ -31,17 +31,20 @@ final class ReviewPlayback {
 
     /// Shows `item` from its start, paused.
     func load(_ item: AVPlayerItem) {
-        load(item, within: nil)
+        pause()
+        start = .zero
+        player.replaceCurrentItem(with: item)
+        progress = 0
     }
 
-    /// Shows `span` of `item` (nil: all of it) from its start, paused: it stops at the span's end, and `progress` is of the span.
-    func load(_ item: AVPlayerItem, within span: TimeSpan?) {
-        pause()
-        start = CMTime(seconds: span?.start ?? 0, preferredTimescale: 600)
-        if let span { item.forwardPlaybackEndTime = CMTime(seconds: span.end, preferredTimescale: 600) }
-        player.replaceCurrentItem(with: item)
-        if start > .zero { player.seek(to: start, toleranceBefore: .zero, toleranceAfter: .zero) }
-        progress = 0
+    /// Shows only `span` of `item`, from its start, paused: it stops at the span's end, and `progress` is of the span. Returns once the
+    /// player is there, so playing never shows a frame from before it.
+    func load(_ item: AVPlayerItem, within span: TimeSpan) async {
+        item.forwardPlaybackEndTime = CMTime(seconds: span.end, preferredTimescale: 600)
+        load(item)
+        guard span.start > 0 else { return }
+        start = CMTime(seconds: span.start, preferredTimescale: 600)
+        await player.seek(to: start, toleranceBefore: .zero, toleranceAfter: .zero)
     }
 
     func play() {

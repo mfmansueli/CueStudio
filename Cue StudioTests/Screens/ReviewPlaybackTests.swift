@@ -48,6 +48,29 @@ struct ReviewPlaybackTests {
         #expect(audioSession.preparations == 1)
     }
 
+    /// A part's take previewed (Before you edit): only its stretch plays, its progress is the stretch's, and it waits back at its start.
+    @Test func aStretchPlaysFromItsStartAndStopsAtItsEnd() async throws {
+        let (playback, clip) = try await makePlayback()
+        defer { finish(playback, clip) }
+        let span = TimeSpan(start: 1, end: 1.6)
+        await playback.load(AVPlayerItem(url: clip), within: span)
+        #expect(abs(seconds(playback) - span.start) < 0.05)
+        #expect(!playback.isPlaying && playback.progress == 0)
+        playback.play()
+        let following = Task { await playback.follow { span.duration } }
+        defer { following.cancel() }
+        var furthest = 0.0
+        await Wait.until {
+            furthest = max(furthest, seconds(playback))
+            return furthest > 1.5 && !playback.isPlaying && playback.progress == 0
+        }
+        #expect(furthest < span.end + 0.05)
+        #expect(abs(seconds(playback) - span.start) < 0.05)
+        // The review's next take plays whole again.
+        playback.load(AVPlayerItem(url: clip))
+        #expect(seconds(playback) < 0.05)
+    }
+
     @Test func theVideoNeverGoesToAnAirPlayReceiver() {
         #expect(!ReviewPlayback(audioSession: FakePlaybackAudioSession()).player.allowsExternalPlayback)
     }

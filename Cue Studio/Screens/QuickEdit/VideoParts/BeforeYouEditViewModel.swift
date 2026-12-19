@@ -154,7 +154,7 @@ final class BeforeYouEditViewModel: Identifiable {
         preview = shown
     }
 
-    /// Use Take 3 in the preview: the take plays for its part, as a tap on it in the list does, and the list comes back.
+    /// Use this in the preview: the take plays for its part, as a tap on it in the list does, and the list comes back.
     func useWatched() {
         guard let shown = preview else { return }
         choose(shown.take, in: shown.row)

@@ -126,12 +126,20 @@ enum PartsWords {
         String(localized: "Watch \(take.label)")
     }
 
-    /// The preview's main action: this take plays for its part (Pick best's words).
-    static func use(_ take: Take) -> String {
-        String(localized: "Use \(take.label)")
+    /// The preview's main action: the take on screen plays for its part. No take number: the bar above names it.
+    static var useThis: String {
+        String(
+            localized: "Use this",
+            comment: "Button under a take that plays full screen, opened from a part's list of takes in Before you edit: this take goes in the video for that part. “This” is the take (a recording). Short: it sits beside “Next ›”."
+        )
     }
 
-    /// The preview goes on to the part's next take (the review's words).
+    /// The preview goes on to the part's next take.
+    static var next: String {
+        String(localized: "Next")
+    }
+
+    /// The same for VoiceOver (the review's words).
     static var nextTake: String {
         String(localized: "Next take")
     }

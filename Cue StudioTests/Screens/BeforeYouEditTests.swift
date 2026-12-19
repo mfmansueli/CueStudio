@@ -169,6 +169,103 @@ struct BeforeYouEditTests {
         #expect(sheet.notes(for: row.takes[1], in: row).first == "In your video")
     }
 
+    // MARK: - Watching a part's takes (owner, 19/12/2026)
+
+    /// ▶︎ opens the take asked for; Next goes on in the list's order and ends at the part's last take.
+    @Test func watchingGoesThroughThePartsTakesInTheListsOrder() throws {
+        let sheet = try viewModel()
+        let row = sheet.rows[1]
+        #expect(sheet.preview == nil)
+        sheet.watch(row.takes[0], in: row)
+        let first = try #require(sheet.preview)
+        #expect(first.take.number == 3 && first.hasNext)
+        #expect(sheet.previewDetails(first).hasPrefix("1 of 2 · In your video"))
+        sheet.watchNext()
+        let last = try #require(sheet.preview)
+        #expect(last.take.number == 2 && !last.hasNext)
+        #expect(last.id == first.id, "the same screen stays up")
+        #expect(sheet.previewDetails(last) == "2 of 2")
+        sheet.watchNext()
+        #expect(sheet.preview == last)
+        // Watching alone chooses nothing, and a take of another part isn't one of this one's.
+        sheet.preview = nil
+        #expect(numbers(sheet.opening) == [1, 3, 4])
+        sheet.watch(takes[0], in: row)
+        #expect(sheet.preview == nil)
+    }
+
+    /// Use this: the take on screen plays for its part, as a tap on it in the list does (its pick, and the part back in), and the list comes back.
+    @Test func useThisChoosesTheTakeOnScreenAndClosesThePreview() throws {
+        let library = TakeLibraryService(repository: FakeTakeRepository(takes: takes))
+        library.load()
+        let sheet = try viewModel(library: library)
+        let row = sheet.rows[1]
+        sheet.toggle(row)
+        sheet.watch(row.takes[0], in: row)
+        sheet.watchNext()
+        sheet.useWatched()
+        #expect(sheet.preview == nil)
+        #expect(numbers(sheet.opening) == [1, 2, 4])
+        #expect(sheet.isIncluded(row) && sheet.chosenTake(row)?.number == 2)
+        #expect(library.take(id: takes[1].id)?.isBest == true)
+        sheet.useWatched()
+        #expect(numbers(sheet.opening) == [1, 2, 4], "nothing on screen, nothing chosen")
+    }
+
+    /// The preview plays what goes in the video: a take that plays whole from its start to its end; a piece, its own stretch of the take,
+    /// as long as its line says, and never the middle another take said again.
+    @Test func thePreviewPlaysOnlyWhatGoesInTheVideo() throws {
+        let sheet = try viewModel()
+        for row in sheet.rows {
+            for take in row.takes { #expect(sheet.stretch(of: take, in: row) == TimeSpan(start: 0, end: take.duration)) }
+        }
+        let whole = take(1, until: nil), middle = take(2, from: "Segunda parte", until: "Terceira parte")
+        let pieces = try viewModel([whole, middle])
+        let spans = pieces.rows.map { pieces.stretch(of: $0.takes[0], in: $0) }
+        #expect(spans[0].start == 0 && abs(spans[2].end - whole.duration) < 0.001)
+        #expect(spans[2].start > spans[0].end, "the middle isn't in either piece")
+        #expect(spans[1] == TimeSpan(start: 0, end: middle.duration))
+        for (row, span) in zip(pieces.rows, spans) {
+            #expect(abs(span.duration - pieces.length(of: row.takes[0], in: row)) < 0.001)
+        }
+    }
+
+    // MARK: - Stopped mid-sentence
+
+    private func stopped(_ takes: [Take]) throws -> [Int] {
+        let row = try #require(PartsSheetPlan.rows(of: try parts(takes), script: script).first { $0.takes.count > 1 })
+        return row.takes.filter { row.stoppedMidSentence.contains($0.id) }.map(\.number)
+    }
+
+    /// The four takes, the part's older one (Take 2) stopped before `words`.
+    private func stoppingBefore(_ words: String, heard: Bool = true) -> [Take] {
+        [takes[0], ContinuationData.take(2, of: script, from: "Segunda parte", until: words, heard: heard), takes[2], takes[3]]
+    }
+
+    /// "Tiro da mesa tudo o que | distrai: copo, cabo, papel, chave.": most of the sentence wasn't said.
+    @Test func aTakeHeardStoppingInsideASentenceSaysSo() throws {
+        #expect(try stopped(stoppingBefore("distrai: copo")) == [2])
+        let sheet = try viewModel(stoppingBefore("distrai: copo"))
+        let row = sheet.rows[1]
+        #expect(sheet.notes(for: row.takes[1], in: row) == ["Stopped mid-sentence"])
+        #expect(!sheet.notes(for: row.takes[0], in: row).contains("Stopped mid-sentence"))
+    }
+
+    /// Nothing is said that Cue can't tell: a sentence with a word left (often heard too late), a stop between two sentences, a text that
+    /// only scrolled.
+    @Test func aTakeThatMayHaveSaidItsSentenceSaysNothing() throws {
+        #expect(try stopped(stoppingBefore("chave. O fundo")).isEmpty)
+        #expect(try stopped(stoppingBefore("O fundo verde")).isEmpty)
+        #expect(try stopped(stoppingBefore("distrai: copo", heard: false)).isEmpty)
+        #expect(try stopped(takes).isEmpty)
+    }
+
+    /// A take that went on into the next part and stopped inside a sentence there has this part whole; the sentence is said again by the next.
+    @Test func aStopInTheNextPartIsNotThisParts() throws {
+        let past = ContinuationData.take(3, of: script, from: "Segunda parte", until: "bebo água")
+        #expect(try stopped([takes[0], takes[1], past, takes[3]]).isEmpty)
+    }
+
     /// A part unticked stays unticked when the sheet comes back (after Record ›); nothing ticked leaves Edit video off.
     @Test func aPartLeftOutStaysOutAndNothingTickedCantEdit() throws {
         let preferences = FakeEditorPreferencesStore()

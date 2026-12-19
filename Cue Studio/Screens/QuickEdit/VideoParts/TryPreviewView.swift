@@ -8,8 +8,8 @@ import SwiftUI
 
 /// A part's take full screen, from its ▶︎ in Before you edit (owner, 19/12/2026: to choose a part's take knowing what each one says, not only
 /// the newest): only what goes in the video for the part (`BeforeYouEditViewModel.stretch`), playing at once, on the review's player. Under it
-/// the part's words, where the take is among the part's ("2 of 3") with what its line in the list says, **Use Take 3** (it plays for the part,
-/// as a tap on it in the list, and the list comes back) and **Next take ›** (the part's next take in the list's order; none on the last, as the
+/// the part's words, where the take is among the part's ("2 of 3") with what its line in the list says, **Use this** (it plays for the part, as
+/// a tap on it in the list, and the list comes back) and **Next ›** (the part's next take in the list's order; none on the last, as the
 /// review's Next take and Pick best end there). ✕ goes back to the list as it was.
 struct TryPreviewView: View {
     let sheet: BeforeYouEditViewModel
@@ -48,8 +48,9 @@ struct TryPreviewView: View {
             if let now { preview = now } else { playback.pause() }
         }
         .onDisappear { playback.pause() }
-        .accessibilityAction(.magicTap) { togglePlay() }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("tryPreview.screen")
+        .accessibilityAction(.magicTap) { togglePlay() }
     }
 
     // MARK: - Video
@@ -85,7 +86,7 @@ struct TryPreviewView: View {
                 .buttonStyle(.cueIcon(.glass, diameter: 64))
                 .accessibilityLabel(Text("Play"))
                 .accessibilityIdentifier("tryPreview.play")
-                .transition(reduceMotion ? .opacity : .scale(scale: 0.55).combined(with: .opacity))
+                .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.scale(scale: 0.55).combined(with: .opacity))
             }
         }
         .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.3, dampingFraction: 0.72), value: playback.isPlaying)
@@ -149,52 +150,53 @@ struct TryPreviewView: View {
                 Text(verbatim: PartsWords.quoted(preview.row.opening))
                     .cueFont(.body, weight: .semibold)
                     .foregroundStyle(Palette.ink)
-                    .lineLimit(3)
+                    // At the accessibility sizes the panel scrolls: the words show whole.
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
                 Text(verbatim: sheet.previewDetails(preview))
                     .cueFont(.footnote)
                     .foregroundStyle(Palette.ink2)
-                    .accessibilityIdentifier("tryPreview.details")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentTransition(.opacity)
             .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: preview.index)
             .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("tryPreview.details")
             // Playing, the pause is a tap on the video, which VoiceOver doesn't reach: the words offer it, as the review's playhead does.
             .accessibilityAction(named: playback.isPlaying ? Text("Pause") : Text("Play")) { togglePlay() }
-            actions(for: take)
+            actions
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
         .padding(.bottom, 12)
     }
 
-    /// Use Take 3 beside Next take while both fit whole; otherwise one over the other, Use first.
+    /// Use this beside Next while both fit whole; otherwise one over the other, Use this first.
     @ViewBuilder
-    private func actions(for take: Take) -> some View {
+    private var actions: some View {
         if preview.hasNext {
             ViewThatFits(in: .horizontal) {
                 FairShareLayout(spacing: 10) {
                     nextButton
-                    useButton(take)
+                    useButton
                 }
                 VStack(spacing: 10) {
-                    useButton(take)
+                    useButton
                     nextButton
                 }
             }
             // The row is as tall as its buttons (the layout would take all the height it is offered).
             .fixedSize(horizontal: false, vertical: true)
         } else {
-            useButton(take)
+            useButton
         }
     }
 
-    private func useButton(_ take: Take) -> some View {
+    private var useButton: some View {
         Button {
             playback.pause()
             sheet.useWatched()
         } label: {
-            Text(verbatim: PartsWords.use(take))
+            Text(verbatim: PartsWords.useThis)
         }
         .buttonStyle(.cuePrimary(.large))
         .accessibilityIdentifier("tryPreview.use")
@@ -206,11 +208,14 @@ struct TryPreviewView: View {
             sheet.watchNext()
         } label: {
             HStack(spacing: 4) {
-                Text(verbatim: PartsWords.nextTake)
-                Image(systemName: "chevron.forward").imageScale(.small).accessibilityHidden(true)
+                Text(verbatim: PartsWords.next)
+                Image(systemName: "chevron.forward").imageScale(.small)
             }
         }
         .buttonStyle(CueStudioButtonStyle(variant: .glass, size: .large))
+        .accessibilityLabel(Text(verbatim: PartsWords.nextTake))
+        // Voice Control: what the button shows works too.
+        .accessibilityInputLabels([Text(verbatim: PartsWords.next), Text(verbatim: PartsWords.nextTake)])
         .accessibilityIdentifier("tryPreview.next")
     }
 
@@ -230,7 +235,7 @@ struct TryPreviewView: View {
     /// The take's stretch, from its start, playing at once: ▶︎ asked to watch it.
     private func run(_ take: Take) async {
         let span = sheet.stretch(of: take, in: preview.row)
-        playback.load(AVPlayerItem(url: sheet.videoURL(for: take)), within: span)
+        await playback.load(AVPlayerItem(url: sheet.videoURL(for: take)), within: span)
         guard !Task.isCancelled else { return }
         playback.play()
         await playback.follow { length(of: span) }
