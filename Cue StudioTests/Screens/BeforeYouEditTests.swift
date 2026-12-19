@@ -171,22 +171,30 @@ struct BeforeYouEditTests {
 
     // MARK: - Watching a part's takes (owner, 19/12/2026)
 
-    /// ▶︎ opens the take asked for; Next goes on in the list's order and ends at the part's last take.
-    @Test func watchingGoesThroughThePartsTakesInTheListsOrder() throws {
+    /// ▶︎ opens the take asked for; Next (and the swipe) go through the part's takes in the list's order, round and round.
+    @Test func watchingGoesRoundThePartsTakesInTheListsOrder() throws {
         let sheet = try viewModel()
         let row = sheet.rows[1]
         #expect(sheet.preview == nil)
         sheet.watch(row.takes[0], in: row)
         let first = try #require(sheet.preview)
-        #expect(first.take.number == 3 && first.hasNext)
+        #expect(first.take.number == 3 && first.hasOthers)
         #expect(sheet.previewDetails(first).hasPrefix("1 of 2 · In your video"))
-        sheet.watchNext()
+        sheet.watchNeighbor(1)
         let last = try #require(sheet.preview)
-        #expect(last.take.number == 2 && !last.hasNext)
+        #expect(last.take.number == 2 && last.hasOthers)
         #expect(last.id == first.id, "the same screen stays up")
         #expect(sheet.previewDetails(last) == "2 of 2")
-        sheet.watchNext()
-        #expect(sheet.preview == last)
+        sheet.watchNeighbor(1)
+        #expect(sheet.preview == first, "after the last comes the first again")
+        sheet.watchNeighbor(-1)
+        #expect(sheet.preview == last, "and before the first, the last")
+        // A part with one take has no other to go to.
+        let alone = sheet.rows[0]
+        sheet.watch(alone.takes[0], in: alone)
+        let only = try #require(sheet.preview)
+        sheet.watchNeighbor(1)
+        #expect(!only.hasOthers && sheet.preview == only)
         // Watching alone chooses nothing, and a take of another part isn't one of this one's.
         sheet.preview = nil
         #expect(numbers(sheet.opening) == [1, 3, 4])
@@ -202,7 +210,7 @@ struct BeforeYouEditTests {
         let row = sheet.rows[1]
         sheet.toggle(row)
         sheet.watch(row.takes[0], in: row)
-        sheet.watchNext()
+        sheet.watchNeighbor(1)
         sheet.useWatched()
         #expect(sheet.preview == nil)
         #expect(numbers(sheet.opening) == [1, 2, 4])
@@ -210,6 +218,10 @@ struct BeforeYouEditTests {
         #expect(library.take(id: takes[1].id)?.isBest == true)
         sheet.useWatched()
         #expect(numbers(sheet.opening) == [1, 2, 4], "nothing on screen, nothing chosen")
+        // Use this on the one already in the video keeps it.
+        sheet.watch(row.takes[1], in: row)
+        sheet.useWatched()
+        #expect(sheet.preview == nil && numbers(sheet.opening) == [1, 2, 4])
     }
 
     /// The preview plays what goes in the video: a take that plays whole from its start to its end; a piece, its own stretch of the take,

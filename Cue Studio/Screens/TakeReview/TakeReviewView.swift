@@ -353,9 +353,8 @@ struct TakeReviewView: View {
         .onTapGesture { tapVideo() }
         .simultaneousGesture(
             DragGesture(minimumDistance: 40).onEnded { drag in
-                // A clear horizontal swipe goes to the next (left) or the previous (right) take.
-                guard abs(drag.translation.width) > 60, abs(drag.translation.width) > abs(drag.translation.height) * 1.5 else { return }
-                leave(.neighbor(drag.translation.width < 0 ? 1 : -1))
+                guard let offset = TakeSwipe.neighbor(after: drag.translation) else { return }
+                leave(.neighbor(offset))
             }
         )
     }

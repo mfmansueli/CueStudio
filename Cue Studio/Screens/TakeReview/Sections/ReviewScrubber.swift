@@ -7,12 +7,14 @@ import SwiftUI
 
 /// The playhead of a review (6.3): a 3 pt track with the played part in yellow and a white knob, dragged or tapped to seek, and under it the time in
 /// yellow on the left and the length in grey on the right. Held, the knob grows and a bubble over it says the time; a tick is felt at each second
-/// crossed, and a firmer one at the start and the end (owner's refinement, 22/10/2026).
+/// crossed, and a firmer one at the start and the end (owner's refinement, 22/10/2026). The preview of a part's takes shows it too, over the part's
+/// stretch alone (`TryPreviewView`).
 struct ReviewScrubber: View {
     /// How much has played, read here: it changes ten times a second while the take plays, and read by the review it redrew all of it.
     let readProgress: () -> Double
     let duration: TimeInterval
     let onSeek: (Double) -> Void
+    var identifier = "review.scrubber"
 
     @State private var isDragging = false
     /// The whole second the drag last crossed, for its tick.
@@ -65,7 +67,7 @@ struct ReviewScrubber: View {
         .accessibilityAdjustableAction { direction in
             onSeek(min(1, max(0, progress + (direction == .increment ? 0.1 : -0.1))))
         }
-        .accessibilityIdentifier("review.scrubber")
+        .accessibilityIdentifier(identifier)
     }
 
     /// The time over the knob while it is held.

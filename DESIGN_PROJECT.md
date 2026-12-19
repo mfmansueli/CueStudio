@@ -855,10 +855,13 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   entra no vídeo** (`PartsSheetPlan.stretch`): a take inteira, como o editor a toca; numa take em pedaços, o pedaço dela, dividido pelas palavras como a
   duração de Takes (o editor corta onde ouve as palavras, então a ponta pode diferir um pouco). No fim volta ao começo, parada. Em cima, ✕ (volta à
   lista sem mudar nada) e "Take 3 · 0:31", e o Play no meio quando parada, os três no vidro escuro da câmera (`controlGlass`, `.cueIcon(.nightGlass)`:
-  o vidro claro lia 2,4:1 sobre um quadro claro); embaixo, sobre o véu da revisão (`reviewPanelScrim`), a frase da parte, "2 of 3" com o
-  que a linha dela diz na lista, **Next ›** (a próxima take da parte na ordem da lista; a última não tem, como o Next take da revisão e o Pick best, que
-  também não dão a volta) e **Use this**, que a escolhe como o toque na lista e volta para ela. Um toque no vídeo pausa; no VoiceOver, a ação
-  Play/Pause da frase e o toque mágico. Nos tamanhos de acessibilidade os botões ficam um sobre o outro e o painel rola. Com Reduzir Movimento, o Play só aparece e some.
+  o vidro claro lia 2,4:1 sobre um quadro claro); embaixo, sobre o véu da revisão (`reviewPanelScrim`), a barra de tempo da revisão (`ReviewScrubber`) só
+  sobre esse trecho (0:00 é onde a parte começa naquela take), a frase da parte, "2 of 3" com o que a linha dela diz na lista, **Next ›** (a próxima take
+  da parte na ordem da lista; depois da última vem a primeira, para ir e voltar entre duas; numa parte com uma take só não há Next) e **Use this**, que a
+  escolhe como o toque na lista e volta para ela (na que já está no vídeo, só volta). Deslizar o vídeo para a esquerda vai à próxima e para a direita à de
+  antes, pela mesma regra da revisão em todo idioma (`TakeSwipe`); no teclado, Espaço, ← e →. O VoiceOver diz em qual take chegou, e o Play/Pause é uma
+  ação da barra de tempo e o toque mágico. Um toque no vídeo pausa. Nos tamanhos de acessibilidade os botões ficam um sobre o outro e as palavras rolam
+  sob a barra de tempo, que fica parada. Com Reduzir Movimento, o Play só aparece e some.
 - **"Stopped mid-sentence"** (`PartsSheetPlan.stoppedMidSentence`): só numa take ouvida pelo Voice Following que parou dentro de uma frase, antes do fim da
   parte, pela regra com que a câmera volta ao começo da frase (até 2 palavras sem ouvir contam como ditas). Um texto que só rolou não diz nada, nem uma take que
   passou para a parte seguinte e parou lá.
@@ -925,7 +928,7 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
 - **Testes:** `TakePartsTests`, `TakeOrderTests`, `ScriptSentencesTests`, `ScriptPlaceFinderTests`, `PrompterTakeReadingTests`, `PrompterContinuationTests`,
   `TakeContinuationUITests`, `BeforeYouEditTests`, `QuickEditPartsOpeningTests`, `QuickEditNewPartsTests`, `PartsPlacementTests`, `PauseJoinTests`,
   `PauseJoinExportTests`, `TakeReviewPartsApartTests`, `TakeNumberWordsTests`, `MorphCutPlanTests`, `MorphCutExportTests`, `PauseCutSlideTests`,
-  `RoomTonePlanTests`, `RoomToneExportTests`, `PartPieceTimesTests`, `QuickEditPartPiecesTests`, `TryPreviewUITests`; no aparelho, `TakeContinuationDeviceTests`, `MorphCutExportDeviceTests`.
+  `RoomTonePlanTests`, `RoomToneExportTests`, `PartPieceTimesTests`, `QuickEditPartPiecesTests`, `TakeSwipeTests`, `ReviewPlaybackTests`, `TryPreviewUITests`; no aparelho, `TakeContinuationDeviceTests`, `MorphCutExportDeviceTests`.
 
 ## 6. Argumentos de teste
 

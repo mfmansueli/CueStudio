@@ -8,9 +8,10 @@ import SwiftUI
 
 /// A part's take full screen, from its ▶︎ in Before you edit (owner, 19/12/2026: to choose a part's take knowing what each one says, not only
 /// the newest): only what goes in the video for the part (`BeforeYouEditViewModel.stretch`), playing at once, on the review's player. Under it
-/// the part's words, where the take is among the part's ("2 of 3") with what its line in the list says, **Use this** (it plays for the part, as
-/// a tap on it in the list, and the list comes back) and **Next ›** (the part's next take in the list's order; none on the last, as the
-/// review's Next take and Pick best end there). ✕ goes back to the list as it was.
+/// the review's scrubber over that stretch alone, the part's words, where the take is among the part's ("2 of 3") with what its line in the list
+/// says, **Use this** (it plays for the part, as a tap on it in the list, and the list comes back) and **Next ›** (the part's next take in the
+/// list's order, the first again after the last, so two takes are compared back and forth; a swipe goes to them too, as in the review). ✕
+/// goes back to the list as it was.
 struct TryPreviewView: View {
     let sheet: BeforeYouEditViewModel
 
@@ -45,8 +46,13 @@ struct TryPreviewView: View {
         }
         .task(id: take.id) { await run(take) }
         .onChange(of: sheet.preview) { _, now in
-            if let now { preview = now } else { playback.pause() }
+            guard let now else { return playback.pause() }
+            let isAnother = now.take.id != preview.take.id
+            preview = now
+            // The focus stays on Next: VoiceOver says which take it went to.
+            if isAnother { AccessibilityNotification.Announcement(sheet.takeLine(now.take, in: now.row) + ", " + sheet.previewDetails(now)).post() }
         }
+        .background { keys }
         .onDisappear { playback.pause() }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("tryPreview.screen")
@@ -68,6 +74,12 @@ struct TryPreviewView: View {
         .captureWatermarked(isSceneCaptured)
         .contentShape(Rectangle())
         .onTapGesture { togglePlay() }
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 40).onEnded { drag in
+                guard let offset = TakeSwipe.neighbor(after: drag.translation) else { return }
+                sheet.watchNeighbor(offset)
+            }
+        )
         // VoiceOver plays and pauses from the panel (and the magic tap): the video itself says nothing.
         .accessibilityHidden(true)
     }
@@ -90,6 +102,14 @@ struct TryPreviewView: View {
             }
         }
         .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.3, dampingFraction: 0.72), value: playback.isPlaying)
+    }
+
+    /// Space, ← and → on a keyboard, as in the review.
+    private var keys: some View {
+        ReviewKeyCommands(
+            isPlaying: playback.isPlaying, isEnabled: true, onTogglePlay: togglePlay,
+            onPrevious: preview.hasOthers ? { sheet.watchNeighbor(-1) } : nil, onNext: preview.hasOthers ? { sheet.watchNeighbor(1) } : nil
+        )
     }
 
     // MARK: - Chrome
@@ -129,24 +149,40 @@ struct TryPreviewView: View {
             Color.clear
                 .frame(minHeight: 80)
                 .overlay { playButton }
-            if dynamicTypeSize.isAccessibilitySize {
-                ScrollView {
-                    panel(for: take)
-                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { largeTextPanelHeight = $0 }
+            VStack(spacing: 18) {
+                scrubber(for: take)
+                if dynamicTypeSize.isAccessibilitySize {
+                    ScrollView {
+                        panel
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { largeTextPanelHeight = $0 }
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .frame(maxHeight: largeTextPanelHeight ?? .infinity)
+                } else {
+                    panel
                 }
-                .scrollBounceBehavior(.basedOnSize)
-                .frame(maxHeight: largeTextPanelHeight ?? .infinity)
-                .layoutPriority(1)
-                .background { scrim }
-            } else {
-                panel(for: take)
-                    .background { scrim }
             }
+            .layoutPriority(1)
+            .background { scrim }
         }
     }
 
+    /// The review's playhead over the part's stretch: 0:00 is where the part starts in this take. Above what scrolls at the accessibility
+    /// sizes, so a drag on it always seeks. Playing, the pause is a tap on the video, which VoiceOver doesn't reach: the playhead offers it,
+    /// as the review's does.
+    private func scrubber(for take: Take) -> some View {
+        let span = sheet.stretch(of: take, in: preview.row)
+        return ReviewScrubber(
+            readProgress: { playback.progress }, duration: span.duration,
+            onSeek: { playback.seek(to: $0, of: length(of: span)) }, identifier: "tryPreview.scrubber"
+        )
+        .accessibilityAction(named: playback.isPlaying ? Text("Pause") : Text("Play")) { togglePlay() }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+    }
+
     /// The part's words, where the take is among the part's with what its line says, and the two actions.
-    private func panel(for take: Take) -> some View {
+    private var panel: some View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: PartsWords.quoted(preview.row.opening))
@@ -163,19 +199,16 @@ struct TryPreviewView: View {
             .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: preview.index)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("tryPreview.details")
-            // Playing, the pause is a tap on the video, which VoiceOver doesn't reach: the words offer it, as the review's playhead does.
-            .accessibilityAction(named: playback.isPlaying ? Text("Pause") : Text("Play")) { togglePlay() }
             actions
         }
         .padding(.horizontal, 20)
-        .padding(.top, 8)
         .padding(.bottom, 12)
     }
 
     /// Use this beside Next while both fit whole; otherwise one over the other, Use this first.
     @ViewBuilder
     private var actions: some View {
-        if preview.hasNext {
+        if preview.hasOthers {
             ViewThatFits(in: .horizontal) {
                 FairShareLayout(spacing: 10) {
                     nextButton
@@ -205,10 +238,7 @@ struct TryPreviewView: View {
     }
 
     private var nextButton: some View {
-        Button {
-            Haptics.light()
-            sheet.watchNext()
-        } label: {
+        Button { sheet.watchNeighbor(1) } label: {
             HStack(spacing: 4) {
                 Text(verbatim: PartsWords.next)
                 Image(systemName: "chevron.forward").imageScale(.small)

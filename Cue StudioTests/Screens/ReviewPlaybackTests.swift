@@ -56,6 +56,12 @@ struct ReviewPlaybackTests {
         await playback.load(AVPlayerItem(url: clip), within: span)
         #expect(abs(seconds(playback) - span.start) < 0.05)
         #expect(!playback.isPlaying && playback.progress == 0)
+        // The scrubber's 0:00 is the stretch's start: half of it is half way through the stretch, not through the take.
+        playback.seek(to: 0.5, of: span.duration)
+        #expect(playback.progress == 0.5)
+        await Wait.until { abs(seconds(playback) - 1.3) < 0.05 }
+        playback.seek(to: 0, of: span.duration)
+        await Wait.until { abs(seconds(playback) - span.start) < 0.05 }
         playback.play()
         let following = Task { await playback.follow { span.duration } }
         defer { following.cancel() }

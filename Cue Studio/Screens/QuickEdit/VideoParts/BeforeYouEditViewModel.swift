@@ -137,8 +137,8 @@ final class BeforeYouEditViewModel: Identifiable {
         /// The part: going on to its next take keeps the same screen up.
         var id: String { row.id }
         var take: Take { row.takes[index] }
-        /// The last take of the part has no next one: the list's order ends there, as the review's Next take and Pick best do.
-        var hasNext: Bool { index + 1 < row.takes.count }
+        /// Other takes of the part to go to: Next and the swipe.
+        var hasOthers: Bool { row.takes.count > 1 }
     }
 
     /// ▶︎ on a take of a part: it plays full screen.
@@ -147,11 +147,14 @@ final class BeforeYouEditViewModel: Identifiable {
         preview = Preview(row: row, index: index)
     }
 
-    /// The part's next take, in the list's order.
-    func watchNext() {
-        guard var shown = preview, shown.hasNext else { return }
-        shown.index += 1
+    /// Goes on to the part's next take in the list's order (`offset` 1), or back to the one before it (-1). After the last comes the first
+    /// again: the creator goes back and forth between two takes to compare them (owner, 19/12/2026).
+    func watchNeighbor(_ offset: Int) {
+        guard var shown = preview, shown.hasOthers else { return }
+        let count = shown.row.takes.count
+        shown.index = (shown.index + offset % count + count) % count
         preview = shown
+        Haptics.selection()
     }
 
     /// Use this in the preview: the take plays for its part, as a tap on it in the list does, and the list comes back.

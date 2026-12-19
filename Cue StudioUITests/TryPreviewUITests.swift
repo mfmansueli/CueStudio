@@ -5,8 +5,8 @@
 
 import XCTest
 
-/// Before you edit with two takes of a part (`-uiTestPartsVideo tries`): ▶︎ beside each opens it full screen (`TryPreviewView`), Next goes to
-/// the part's other take, Use this picks the one on screen and ✕ changes nothing.
+/// Before you edit with two takes of a part (`-uiTestPartsVideo tries`): ▶︎ beside each opens it full screen (`TryPreviewView`), Next and
+/// a swipe go round the part's takes, Use this picks the one on screen and ✕ changes nothing.
 @MainActor
 final class TryPreviewUITests: XCTestCase {
     override func setUp() {
@@ -33,11 +33,21 @@ final class TryPreviewUITests: XCTestCase {
         XCTAssertTrue(details.label.contains("1 of 2"), details.label)
         XCTAssertTrue(app.buttons["tryPreview.play"].isGone(within: 5), "the take didn't play")
 
-        // Next: the other one, the last, with what its line in the list says.
+        XCTAssertTrue(app.element("tryPreview.scrubber").exists, "no scrubber over the part's stretch")
+
+        // Next: the other one, with what its line in the list says; then the first again, and back.
         let next = app.buttons["tryPreview.next"]
         next.tap()
-        XCTAssertTrue(next.isGone(within: 5), "the last take has no next one")
-        XCTAssertTrue(details.label.contains("2 of 2") && details.label.contains("Stopped mid-sentence"), details.label)
+        wait(for: details, toSay: "2 of 2")
+        XCTAssertTrue(details.label.contains("Stopped mid-sentence"), details.label)
+        next.tap()
+        wait(for: details, toSay: "1 of 2")
+        swipe(app, left: true)
+        wait(for: details, toSay: "2 of 2")
+        swipe(app, left: false)
+        wait(for: details, toSay: "1 of 2")
+        next.tap()
+        wait(for: details, toSay: "2 of 2")
 
         // Use this: the list, with that take chosen.
         app.buttons["tryPreview.use"].tap()
@@ -52,5 +62,19 @@ final class TryPreviewUITests: XCTestCase {
         close.tap()
         XCTAssertTrue(older.waitForHittable(timeout: 5))
         XCTAssertTrue(older.isSelected && !newest.isSelected, "closing the preview changed the choice")
+    }
+
+    // MARK: - Helpers
+
+    private func wait(for details: XCUIElement, toSay words: String, line: UInt = #line) {
+        let says = expectation(for: NSPredicate(format: "label CONTAINS %@", words), evaluatedWith: details)
+        XCTAssertEqual(XCTWaiter.wait(for: [says], timeout: 5), .completed, "\(words) never came: \(details.label)", line: line)
+    }
+
+    /// Across the video, in the free space above the panel.
+    private func swipe(_ app: XCUIApplication, left: Bool) {
+        let right = app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.35))
+        let middle = app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.35))
+        (left ? right : middle).press(forDuration: 0.05, thenDragTo: left ? middle : right)
     }
 }

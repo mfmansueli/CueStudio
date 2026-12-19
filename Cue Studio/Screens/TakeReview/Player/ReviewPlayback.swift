@@ -66,10 +66,12 @@ final class ReviewPlayback {
         isPlaying = false
     }
 
-    /// Jumps to `fraction` of a take `duration` seconds long.
+    /// Jumps to `fraction` of a take `duration` seconds long, or of the stretch of it that plays (`load(_:within:)`).
     func seek(to fraction: Double, of duration: TimeInterval) {
         progress = fraction
-        player.seek(to: CMTime(seconds: duration * fraction, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero)
+        player.seek(
+            to: start + CMTime(seconds: duration * fraction, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero
+        )
     }
 
     /// Follows the player until the task is cancelled: the progress, whether it plays, and back to the start once it has played
