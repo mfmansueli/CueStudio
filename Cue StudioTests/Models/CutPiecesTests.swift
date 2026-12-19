@@ -74,7 +74,7 @@ struct CutPiecesTests {
     /// A pause cut too short to give the piece its time isn't cut: the piece plays on into its silence.
     @Test func aPauseCutGivenAwayIsNotCut() {
         let timeline = EditTimeline(sourceDuration: 20)
-        let tidied = CutPieces.tidied([pause(1.92, 2), word(.filler, 2.2, 2.5)], in: timeline, silences: [nil: []])
+        let tidied = CutPieces.tidied([pause(1.85, 2), word(.filler, 2.2, 2.5)], in: timeline, silences: [nil: []])
         #expect(tidied.map(\.kind) == [.filler])
     }
 
