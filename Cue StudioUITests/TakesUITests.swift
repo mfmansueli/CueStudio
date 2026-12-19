@@ -54,6 +54,7 @@ final class TakesUITests: XCTestCase {
     /// no button.
     func testTheStageTagGoesStraightToItsStep() {
         let app = openTakes()
+        layoutSegment(app, "Grid").tap()
         app.segmentedControls["takes.shelf"].buttons.element(boundBy: 1).tap()
         XCTAssertTrue(app.takeRow(titled: "Unboxing the Lumen").exists(within: 5))
         XCTAssertFalse(stageTag(app, "Shared").exists, "a shared video's tag leads nowhere")
@@ -64,10 +65,11 @@ final class TakesUITests: XCTestCase {
         XCTAssertTrue(app.element("review.takeLabel").exists(within: 5), "Post › opens the video on its way to Share")
     }
 
-    /// In the list the tag sits in the row's chips (a button there, an action for VoiceOver on the row); the rest of the row opens the review.
+    /// Takes opens as a list. The tag sits in the row's chips (a button there, an action for VoiceOver on the row); the rest of the row opens
+    /// the review.
     func testAListRowOpensItsReviewBesideItsTag() {
         let app = openTakes()
-        layoutSegment(app, "List").tap()
+        XCTAssertTrue(layoutSegment(app, "List").isSelected, "the list is how Takes comes")
         let row = videoRow(app, containing: "3 morning habits")
         XCTAssertTrue(row.exists(within: 5))
         row.tap()
