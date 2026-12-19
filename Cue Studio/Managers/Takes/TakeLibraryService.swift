@@ -224,6 +224,7 @@ final class TakeLibraryService {
         for index in video {
             takes[index].isBest = isBest && takes[index].id == id
             takes[index].bestMarkedAt = takes[index].isBest ? markedAt : nil
+            if takes[index].id == id { takes[index].workedOnAt = markedAt }
         }
         persist()
     }
@@ -236,6 +237,7 @@ final class TakeLibraryService {
         takes[index].edit = edit
         takes[index].duration = edit.editedDuration
         takes[index].isEdited = true
+        takes[index].workedOnAt = .now
         try save()
     }
 
@@ -333,6 +335,7 @@ final class TakeLibraryService {
         if let edit = holder.edit {
             takes[index].edit = moved(edit)
             takes[index].isEdited = holder.isEdited
+            takes[index].workedOnAt = [holder.workedOnAt, before.workedOnAt].compactMap { $0 }.max()
             takes[index].isExported = holder.isExported || before.isExported
         }
         if let draft, let drafts {

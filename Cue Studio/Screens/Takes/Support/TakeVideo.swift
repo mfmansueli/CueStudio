@@ -80,6 +80,13 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
     /// The most recent recording decides where the video sits (Today, Yesterday, This week, This month, a month).
     var latest: Take? { takes.max { $0.recordedAt < $1.recordedAt } }
 
+    /// When the video was last worked on: a take recorded, its star given or taken off, an edit kept with Done (`Take.workedOnAt`), or an
+    /// edit left open saved (`draftSavedAt`, by take). The one rule of To finish's order and of what waits over a month (`TakeShelves`), so
+    /// what the creator just touched is at the top of its section.
+    func lastActivity(draftSavedAt: (UUID) -> Date? = { _ in nil }) -> Date? {
+        takes.flatMap { [$0.recordedAt, $0.bestMarkedAt, $0.workedOnAt, draftSavedAt($0.id)] }.compactMap { $0 }.max()
+    }
+
     /// The take whose review a tap opens: in parts, the one holding the edit, else the newest part (where the creator stopped); otherwise
     /// the best.
     var opening: Take? {

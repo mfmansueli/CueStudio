@@ -41,6 +41,28 @@ struct TakesLastActivityTests {
         #expect(sections(screen) == ["moment.ready Old Today"])
     }
 
+    /// Taking the star off is working on it too: back in Pick a take, at the top, never in the closed row.
+    @Test func aStarTakenOffAnOldVideoKeepsItOutOfTheWaiting() {
+        let script = UUID()
+        var old = [take("Old", daysAgo: 45, script: script), take("Old", daysAgo: 44, script: script, number: 2, best: false)]
+        old[0].bestMarkedAt = old[1].recordedAt.addingTimeInterval(60)
+        let takes = library(old + [take("Today", daysAgo: 0.1)])
+        let screen = screen(takes)
+        #expect(sections(screen) == ["moment.ready Today", "waiting"])
+        takes.setBest(old[0].id, isBest: false)
+        #expect(sections(screen) == ["moment.pick Old", "moment.ready Today"])
+    }
+
+    /// The date only says where the video sits: a library from before it was kept opens without it, and it goes to disk and back.
+    @Test func theDateIsOptionalAndKept() throws {
+        var starred = take("Old", daysAgo: 45)
+        let before = try JSONEncoder().encode(starred)
+        #expect(String(decoding: before, as: UTF8.self).contains("workedOnAt") == false, "nothing written until it happens")
+        #expect(try JSONDecoder().decode(Take.self, from: before).workedOnAt == nil)
+        starred.workedOnAt = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        #expect(try JSONDecoder().decode(Take.self, from: try JSONEncoder().encode(starred)).workedOnAt == starred.workedOnAt)
+    }
+
     @Test func doneOnAnOldVideoBringsItToTheTop() throws {
         let old = take("Old", daysAgo: 45)
         let takes = library([old, take("Today", daysAgo: 0.1)])

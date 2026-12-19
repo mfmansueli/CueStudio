@@ -161,8 +161,7 @@ final class TakesViewModel {
         )
         if let shelvesCache, shelvesCache.key == key { return shelvesCache.shelves }
         let shelves = TakeShelves(videos: filter.apply(to: scopedVideos), now: now()) { [drafts] video in
-            // The newest recording, or a later save of an edit left open.
-            (video.takes.compactMap { drafts.savedAt(for: $0.id) } + [video.latest?.recordedAt].compactMap { $0 }).max()
+            video.lastActivity { drafts.savedAt(for: $0) }
         }
         shelvesCache = (key, shelves)
         return shelves
