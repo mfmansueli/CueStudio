@@ -65,16 +65,22 @@ nonisolated struct ScriptSpeechTracker: Equatable, Sendable {
         var counts: [String: Int] = [:]
         for word in words { counts[word, default: 0] += 1 }
         weights = words.map { counts[$0, default: 0] >= Self.commonRepeats ? Self.commonMatch : Self.exactMatch }
+        Self.trace("CUE TRACKER new · \(words.count) words")
     }
 
     mutating func reset(to position: Int) {
         let old = self.position
+        let wasSettling = settling
         self.position = min(max(0, position), words.count)
         settling = true
         // Only a jump leaves a place behind; the old place's words just ahead of the new one are the new reading's.
         let lower = max(old - 2, self.position + 5)
         let upper = old + Self.lateReach
-        leftBehind = abs(old - self.position) > 4 && lower <= upper ? lower...upper : nil
+        let jumped = abs(old - self.position) > 4 && lower <= upper ? lower...upper : nil
+        // The prompter can place the text again right after a jump (the guide read once more): that keeps the place the jump left
+        // (es-ES on the iPhone 18 Pro Max, 19/12/2026: "en el área", said before ⤒, ran the text to word 18 of the old place).
+        leftBehind = jumped ?? (wasSettling ? leftBehind : nil)
+        Self.trace("CUE TRACKER reset \(old) → \(self.position) · was settling \(wasSettling) · left behind \(leftBehind.map { "\($0)" } ?? "-")")
     }
 
     /// Takes the transcription so far (only its last words matter). Returns true when the
@@ -85,6 +91,7 @@ nonisolated struct ScriptSpeechTracker: Equatable, Sendable {
         guard !heard.isEmpty, position < words.count else { return false }
         let window = max(0, position - Self.lookBehind)..<min(words.count, position + Self.lookAhead)
         guard let lastRead = bestMatch(for: heard, in: window), lastRead + 1 > position else { return false }
+        Self.trace("CUE TRACKER move \(position) → \(lastRead + 1) · settling \(settling) · heard …\(heard.suffix(4).joined(separator: " "))")
         position = lastRead + 1
         settling = false
         return true
@@ -115,6 +122,9 @@ nonisolated struct ScriptSpeechTracker: Equatable, Sendable {
             guard score >= Self.requiredScore(forMovingBy: index + 1 - position) else { continue }
             if settling, score < Self.settledAgreement {
                 guard index + 1 - position <= Self.settlingReach, leftBehind?.contains(index + 1) != true else { continue }
+                // After a jump, one word alone may be a late one from before it ("the" in en-US, "á" in es-ES, each reported
+                // alone as the cut dropped the rest): the first move needs two words agreeing.
+                if leftBehind != nil, score < 2 * Self.exactMatch { continue }
             }
             if let current = best {
                 let isCloser = abs(index + 1 - position) < abs(current.index + 1 - position)
@@ -157,4 +167,19 @@ nonisolated struct ScriptSpeechTracker: Equatable, Sendable {
         }
         return previous[b.count]
     }
+
+    // MARK: - Trace
+
+    #if DEBUG
+    /// Device tests (`CUE_SPEECH_TRACE`): each reset and each move, to tell which path let a late word through.
+    private static let traces = ProcessInfo.processInfo.environment["CUE_SPEECH_TRACE"] != nil
+    #endif
+
+    private static func trace(_ line: @autoclosure () -> String) {
+        #if DEBUG
+        guard traces else { return }
+        FileHandle.standardError.write(Data((line() + "\n").utf8))
+        #endif
+    }
+
 }
