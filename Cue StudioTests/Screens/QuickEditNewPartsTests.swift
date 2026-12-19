@@ -180,12 +180,13 @@ struct QuickEditNewPartsTests {
     }
 
     /// Where take 1's pieces meet when its words can't be heard: its recording's length (the fake editor's 30 s) shared by their words.
+    /// The stretch it jumped over (a drag forward) takes no share: only the words of its two pieces count.
     private func meeting(of takes: [Take]) throws -> (TimeInterval, [Range<Int>]) {
         let video = try #require(TakeParts(video: takes, script: script))
         let pieces = video.parts.filter { $0.take.id == takes[0].id }.compactMap(\.spoken)
         #expect(pieces.count == 2)
         guard pieces.count == 2 else { throw CancellationError() }
-        return (PartPieceTimes.shared(pieces[0], among: pieces, duration: 30).end, pieces)
+        return (30 * Double(pieces[0].count) / Double(pieces[0].count + pieces[1].count), pieces)
     }
 
     /// Put together with take 1 whole, its second part recorded later goes in between its pieces: take 1 is cut where they meet, in the
