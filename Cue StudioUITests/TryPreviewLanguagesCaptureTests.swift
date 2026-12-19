@@ -7,8 +7,8 @@ import XCTest
 
 /// Before you edit with a part's takes open (▶︎ beside each, "Stopped mid-sentence") and the preview of both, in each of Cue's 24 locales
 /// (`LanguageCapture`). Opt-in: `TEST_RUNNER_CUE_LANGUAGES_DIR=<folder> [TEST_RUNNER_CUE_AUDIT_SIZES=…] scripts/test.sh only
-/// "Cue StudioUITests/TryPreviewLanguagesCaptureTests"`; `TEST_RUNNER_CUE_REAL_TAKE=<video on the Mac>` plays that file as the newest take (a
-/// white one is the worst case for the bar and the panel). Nothing is asserted.
+/// "Cue StudioUITests/TryPreviewLanguagesCaptureTests"`; `TEST_RUNNER_CUE_REAL_TAKE=<video on the Mac>` plays that file, a little over a
+/// minute long as the sample, as the newest take (a white one is the worst case for the bar and the panel). Nothing is asserted.
 @MainActor
 final class TryPreviewLanguagesCaptureTests: XCTestCase {
     override func setUpWithError() throws {
@@ -64,9 +64,13 @@ final class TryPreviewLanguagesCaptureTests: XCTestCase {
         if !app.buttons["tryPreview.play"].exists(within: 3) { run.miss(app, "Play in the preview") }
         run.shot(app, "p03_paused")
         guard run.tap(app, app.buttons["tryPreview.next"], "Next") else { return }
-        run.shot(app, "p04_last-take", settle: 2)
+        run.shot(app, "p04_next-take", settle: 2)
         let use = app.buttons["tryPreview.use"]
         guard run.tap(app, use, "Use this"), use.isGone(within: 5) else { return run.miss(app, "the list after Use this") }
         run.shot(app, "p05_chosen")
+        // The trash: the toast with Undo, over the list once one take is left.
+        guard run.tap(app, app.buttons["beforeYouEdit.preview.2"], "▶︎ on the other"),
+              run.tap(app, app.buttons["tryPreview.delete"], "the trash") else { return }
+        run.shot(app, "p06_thrown-away")
     }
 }

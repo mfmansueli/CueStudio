@@ -621,6 +621,8 @@ struct LaunchOptions {
             takes[index].scriptReference = nil
             takes[index].scriptVersion = nil
         }
+        // In a video in parts (`-uiTestPartsVideo tries`), the copy is its Take 3 as the parts have it, reading the script.
+        SamplePartsVideo(arguments: arguments)?.seed(&takes)
         try? repository.saveTakes(takes)
     }
     #endif
