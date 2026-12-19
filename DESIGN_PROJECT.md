@@ -840,8 +840,8 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   Done separa o vídeo de novo (Edit video · N parts volta) até o editor oferecê-la. Takes, a revisão, Scripts e os lembretes leem a mesma regra.
 - **Editar um vídeo em partes** (`PartsEditEntry`, a chamada única do Edit da revisão e do Edit do Takes): uma take inteira abre o editor como sempre. Partes
   nunca juntas abrem **Before you edit** (`BeforeYouEditSheet`, lista do sistema): uma linha por parte na ordem do roteiro, com as primeiras palavras dela entre
-  aspas e "Take 4 · 0:31"; "3 takes ›" abre as outras takes ali mesmo ("In your video", o motivo quando há um, "Newest"), e a escolhida vira a estrela daquela
-  parte (`setBest(_:isBest:script:)`). Uma parte ainda não gravada fica tracejada com "Not recorded" e **Record ›** (ao lado das palavras; nos tamanhos de acessibilidade, embaixo delas, para nenhuma palavra se partir). Uma parte reescrita mostra as palavras de
+  aspas e "Take 4 · 0:31"; "3 takes ›" abre as outras takes ali mesmo ("In your video", o motivo quando há um, "Newest", "Stopped mid-sentence"), e a escolhida vira a estrela daquela
+  parte (`setBest(_:isBest:script:)`), e cada uma tem um ▶︎ para assistir antes de escolher (item abaixo). Uma parte ainda não gravada fica tracejada com "Not recorded" e **Record ›** (ao lado das palavras; nos tamanhos de acessibilidade, embaixo delas, para nenhuma palavra se partir). Uma parte reescrita mostra as palavras de
   agora com "Script changed since this take" (`warnText`). Desmarcar tira a parte do vídeo, e ela continua desmarcada quando a folha volta
   (`EditorPreferencesStore.partsLeftOut`). Embaixo fica **Cut long pauses** / "Keeps a natural breath" (o switch verde dos Ajustes, `Palette.success`,
   não o tom `ink` da folha, que o deixaria uma pílula branca sem o botão à vista), ligado de fábrica e lembrado; numa sala que já foi ouvida
@@ -850,6 +850,17 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   partes antes da edição salva). Um rascunho de uma parte editada sozinha, antes das outras serem gravadas, não conta: a folha abre, e as partes entram por cima
   dele num passo de Undo, com a mudança dele mantida. Toda entrada da revisão no editor (Edit, Open editor, Keep editing, Edit first, uma ferramenta pedida ao
   abrir) passa por essa chamada, então Share com as partes separadas nunca volta ao mesmo lugar.
+- **Assistir às takes de uma parte** (dono, 19/12/2026; `TryPreviewView`, `BeforeYouEditViewModel.Preview`): o ▶︎ ("Watch Take 3"; 44 pt, ao lado das
+  palavras e, nos tamanhos de acessibilidade, embaixo delas) abre a take em tela cheia, já tocando, no player da revisão (`ReviewPlayback`), **só o que
+  entra no vídeo** (`PartsSheetPlan.stretch`): a take inteira, como o editor a toca; numa take em pedaços, o pedaço dela, dividido pelas palavras como a
+  duração de Takes (o editor corta onde ouve as palavras, então a ponta pode diferir um pouco). No fim volta ao começo, parada. Em cima, ✕ (volta à
+  lista sem mudar nada) e "Take 3 · 0:31" no vidro do título da revisão; embaixo, sobre o véu da revisão (`reviewPanelScrim`), a frase da parte, "2 of 3" com o
+  que a linha dela diz na lista, **Next ›** (a próxima take da parte na ordem da lista; a última não tem, como o Next take da revisão e o Pick best, que
+  também não dão a volta) e **Use this**, que a escolhe como o toque na lista e volta para ela. Um toque no vídeo pausa; no VoiceOver, a ação
+  Play/Pause da frase e o toque mágico. Nos tamanhos de acessibilidade os botões ficam um sobre o outro e o painel rola. Com Reduzir Movimento, o Play só aparece e some.
+- **"Stopped mid-sentence"** (`PartsSheetPlan.stoppedMidSentence`): só numa take ouvida pelo Voice Following que parou dentro de uma frase, antes do fim da
+  parte, pela regra com que a câmera volta ao começo da frase (até 2 palavras sem ouvir contam como ditas). Um texto que só rolou não diz nada, nem uma take que
+  passou para a parte seguinte e parou lá.
 - **O editor junta as partes ao abrir** (`QuickEditViewModel+VideoParts`): o cartão de abertura diz "Putting your 3 parts in the script's order"; a take da
   edição fica no lugar dela, e as outras entram antes e depois. Juntar não é um passo de Undo, mas fica como mudança não salva. Uma parte cujo arquivo sumiu
   aparece no aviso "1 part couldn't be found. The others are in.". Com Cut long pauses, o Clean up ouve cada parte e corta as pausas longas que ouviu com
@@ -913,7 +924,7 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
 - **Testes:** `TakePartsTests`, `TakeOrderTests`, `ScriptSentencesTests`, `ScriptPlaceFinderTests`, `PrompterTakeReadingTests`, `PrompterContinuationTests`,
   `TakeContinuationUITests`, `BeforeYouEditTests`, `QuickEditPartsOpeningTests`, `QuickEditNewPartsTests`, `PartsPlacementTests`, `PauseJoinTests`,
   `PauseJoinExportTests`, `TakeReviewPartsApartTests`, `TakeNumberWordsTests`, `MorphCutPlanTests`, `MorphCutExportTests`, `PauseCutSlideTests`,
-  `RoomTonePlanTests`, `RoomToneExportTests`, `PartPieceTimesTests`, `QuickEditPartPiecesTests`; no aparelho, `TakeContinuationDeviceTests`, `MorphCutExportDeviceTests`.
+  `RoomTonePlanTests`, `RoomToneExportTests`, `PartPieceTimesTests`, `QuickEditPartPiecesTests`, `TryPreviewUITests`; no aparelho, `TakeContinuationDeviceTests`, `MorphCutExportDeviceTests`.
 
 ## 6. Argumentos de teste
 

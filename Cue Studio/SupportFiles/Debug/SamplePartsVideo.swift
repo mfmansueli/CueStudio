@@ -10,8 +10,8 @@ import Foundation
 /// (Take 1 reads the first half of the script, Take 2 the rest; Take 3 isn't there). `draft`: each part has a draft of an edit of its own
 /// (a filter), as a part edited alone leaves. `missing`: Take 1 reads the first third and Take 2 the last, so the middle is a part not
 /// recorded yet (Next part in the review, Record › in Before you edit). `tries`: Take 3 is there too and reads the second half to its end, so
-/// Take 2, which stops in the middle of a sentence of it, is another take of that part (2 takes › in Before you edit). For the ways into the editor (`TakeReviewPartsUITests`) and the
-/// words at every text size (`PartsWordsSizesCaptureTests`).
+/// Take 2, which stops in the middle of a sentence of it, is another take of that part (2 takes › in Before you edit, `TryPreviewUITests`).
+/// For the ways into the editor (`TakeReviewPartsUITests`) and the words at every text size (`PartsWordsSizesCaptureTests`).
 struct SamplePartsVideo {
     enum Kind: String {
         case plain, draft, missing, tries
