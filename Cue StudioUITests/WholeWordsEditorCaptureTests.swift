@@ -30,34 +30,44 @@ final class WholeWordsEditorCaptureTests: XCTestCase {
         }
     }
 
-    private func open(_ run: LanguageCapture) -> XCUIApplication {
-        EditorApp.open(demo: true, appLanguage: run.locale, arguments: run.size.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? [])
+    /// The demo edit open in the editor, as `EditorApp.open` does, with Ready to travel closed when the take opens with it.
+    private func open(_ run: LanguageCapture) -> XCUIApplication? {
+        let app = run.launch(["-uiTestDemoEdit", "-uiTestSampleVideo"])
+        let takes = app.cueTabs.element(boundBy: 1)
+        guard takes.exists(within: 15) else {
+            run.miss(app, "the Takes tab")
+            return nil
+        }
+        takes.tap()
+        guard run.tap(app, app.takeRow(), "the demo take") else { return nil }
+        if app.buttons["shareFlow.start"].exists(within: 4) { app.buttons["sheet.closeButton"].firstMatch.tap() }
+        let ready = app.buttons["ready.closeButton"]
+        if ready.exists(within: 3) {
+            ready.tap()
+            _ = ready.isGone(within: 5)
+        }
+        guard run.tap(app, app.buttons["review.editButton"], "the review's Edit") else { return nil }
+        guard app.buttons["edit.toolbar.edit"].exists(within: 15) else {
+            run.miss(app, "the editor")
+            return nil
+        }
+        _ = app.descendants(matching: .any)["edit.opening"].isGone(within: 8)
+        return app
     }
 
     private func panelsAndSheets(_ run: LanguageCapture) {
-        let app = open(run)
+        guard let app = open(run) else { return }
         defer { app.terminate() }
         sleep(2)
         guard tool(app, "edit") else { return run.miss(app, "Edit's clip tools") }
-        for (index, id) in ["zoom", "stabilize"].enumerated() {
+        // Zoom, Stabilize and the transition after the first clip: Edit's clip tools.
+        for (index, id) in ["zoom", "stabilize", "transition"].enumerated() {
             guard tool(app, id) else {
                 run.miss(app, id)
                 continue
             }
             run.shot(app, "e0\(index + 1)_\(id)")
             tap(app, "edit.panel.apply")
-        }
-        if tool(app, "split") {
-            tap(app, "edit.toolbar.back")
-            EditorApp.mainTrack(app, at: 0.5).tap()
-            if app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'edit.transition.'")).firstMatch.exists(within: 5) {
-                run.shot(app, "e03_transition")
-            } else {
-                run.miss(app, "the transition's tiles")
-            }
-            tap(app, "edit.panel.apply")
-        } else {
-            run.miss(app, "split")
         }
         tap(app, "edit.toolbar.back")
         if tool(app, "addMedia"), tool(app, "mediaSplit") {
@@ -79,7 +89,7 @@ final class WholeWordsEditorCaptureTests: XCTestCase {
 
     /// A B-roll's Motion: its presets.
     private func motion(_ run: LanguageCapture) {
-        let app = open(run)
+        guard let app = open(run) else { return }
         defer { app.terminate() }
         sleep(2)
         // The demo's B-roll plays from 4.2 s: the playhead goes there, and its window on the preview picks it.
