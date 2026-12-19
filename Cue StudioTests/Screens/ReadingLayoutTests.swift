@@ -52,6 +52,30 @@ struct ReadingLayoutTests {
                 "on a tall screen a card under the window changes nothing")
     }
 
+    /// A card that leaves the line less than `minimumLead + minimumBelow` of room: the line's range meets itself, and must never come out
+    /// the wrong way round by a rounding (top bar 105.6398, card 173.9768 left the lower end 1e-14 above the higher one, and the app stopped).
+    @Test func aCardThatLeavesLittleRoomNeverTurnsTheLineRangeAround() {
+        var tight = SelfieScreenMetrics(screen: CGSize(width: 440, height: 956), topInset: 62, topBarBottom: 105.6398, toolbarTop: 710)
+        tight.cardTop = 173.9768
+        let measured = layout(tight)
+        #expect(measured.lineRange.lowerBound <= measured.lineRange.upperBound)
+        #expect(measured.lineRange.contains(measured.lineY))
+        // The same over many measured-looking positions of the bar and the card.
+        var seed: UInt64 = 0x9E37_79B9_7F4A_7C15
+        func next() -> Double {
+            seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return Double(seed >> 11) / Double(1 << 53)
+        }
+        for _ in 0..<5_000 {
+            var metrics = tight
+            metrics.topBarBottom = (100 + next() * 15 * 10_000).rounded() / 10_000
+            metrics.cardTop = (120 + next() * 100 * 10_000).rounded() / 10_000
+            let layout = layout(metrics, height: 120 + next() * 300)
+            #expect(layout.lineRange.lowerBound <= layout.lineRange.upperBound)
+            #expect(layout.windowRect.height >= 0)
+        }
+    }
+
     // MARK: - Line
 
     @Test func frontCameraLineSitsJustUnderTheLens() {
