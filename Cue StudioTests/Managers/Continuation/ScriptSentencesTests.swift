@@ -13,6 +13,14 @@ struct ScriptSentencesTests {
         text: "One two three four five six seven eight. Nine ten eleven twelve thirteen. Fourteen fifteen sixteen seventeen.\nA b c d e f g h i j."
     )
 
+    /// QA 19/12/2026: a script that starts with a [cue] line quoted nothing for a take from its top ("“”" in Before you edit).
+    @Test func theOpeningOfACueOnlyParagraphIsTheNextSentenceSaid() {
+        let cued = ScriptSentences(text: "[head still the whole video]\nDo you know what helped me most? Not picking up the phone.")
+        #expect(cued.opening(at: .top) == "Do you know what helped me most?")
+        #expect(cued.opening(at: ScriptPlace(paragraph: 1, character: 0)) == "Do you know what helped me most?")
+        #expect(script.opening(at: .top) == "One two three four five six seven eight.", "a paragraph with words quotes itself")
+    }
+
     @Test func aStopInsideASentenceGoesBackToItsStart() {
         #expect(script.next(afterStoppingAt: 4, heard: true) == 0)
         #expect(script.next(afterStoppingAt: 10, heard: true) == 8)

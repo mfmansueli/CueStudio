@@ -48,7 +48,13 @@ nonisolated struct ScriptSentences: Sendable {
     func opening(at place: ScriptPlace) -> String {
         guard paragraphs.indices.contains(place.paragraph) else { return "" }
         let rest = String(paragraphs[place.paragraph].dropFirst(place.character))
-        return (ScriptParagraphs.sentences(of: rest).first ?? rest).trimmingCharacters(in: .whitespaces)
+        let opening = (ScriptParagraphs.sentences(of: rest).first ?? rest).trimmingCharacters(in: .whitespaces)
+        // A paragraph with no words to say (a [cue] line, stripped): the first sentence of the next one that has some (QA 19/12/2026:
+        // Before you edit quoted "“”" for a take from the top of a script that starts with a cue).
+        guard opening.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, paragraphs.indices.contains(place.paragraph + 1) else {
+            return opening
+        }
+        return self.opening(at: ScriptPlace(paragraph: place.paragraph + 1, character: 0))
     }
 
     /// The sentence that holds `word`.
