@@ -84,34 +84,46 @@ struct CaptionEndDeviceTests {
         ) else { Issue.record("no recognizer for \(language)"); return }
         await SpeechLocaleReservation.reserve(route.locale)
         let terms = RecognitionHints.merged(script: ScriptVocabulary.terms(in: script, language: route.language), myWords: [])
-        print("CAPTION END \(label) · \(route.engine) in \(route.locale.identifier), \(terms.count) terms")
+        let code = route.locale.language.languageCode?.identifier ?? "en"
+        let foreign = ScriptLanguageRuns.foreignCodes(in: ScriptLanguageRuns.reading(of: script, language: route.language), besides: code)
+        print("CAPTION END \(label) · \(route.engine) in \(route.locale.identifier), \(terms.count) terms, other languages in the script: \(foreign)")
 
         // The two recognizers as captions run them: one analysis, the app's reader, the script's terms.
         let transcriber = Self.transcriber(route.locale)
         let dictationLocale = await DictationTranscriber.supportedLocale(equivalentTo: route.locale)
         if let dictationLocale {
             let dictation = Self.dictation(dictationLocale)
-            let both = try await Self.results(
-                audio, modules: [transcriber, dictation], streams: [Self.stream(transcriber.results), Self.stream(dictation.results)],
-                terms: terms, appReader: true, from: from
-            )
-            print("CAPTION END \(label) · both, app's reader · transcriber:\n" + both[0].joined(separator: "\n"))
-            print("CAPTION END \(label) · both, app's reader · dictation:\n" + both[1].joined(separator: "\n"))
+            do {
+                let both = try await Self.results(
+                    audio, modules: [transcriber, dictation], streams: [Self.stream(transcriber.results), Self.stream(dictation.results)],
+                    terms: terms, appReader: true, from: from
+                )
+                print("CAPTION END \(label) · both, app's reader · transcriber:\n" + both[0].joined(separator: "\n"))
+                print("CAPTION END \(label) · both, app's reader · dictation:\n" + both[1].joined(separator: "\n"))
+            } catch {
+                print("CAPTION END \(label) · both, app's reader · failed: \(error)")
+            }
         }
-        // The transcriber alone, through the app's reader and through the system's.
-        for appReader in [true, false] {
+        // The transcriber alone, through the app's reader and through the system's, and without the script's terms.
+        for (appReader, hinted) in [(true, true), (false, true), (true, false)] {
             let alone = Self.transcriber(route.locale)
-            let heard = try await Self.results(
-                audio, modules: [alone], streams: [Self.stream(alone.results)], terms: terms, appReader: appReader, from: from
-            )
-            print("CAPTION END \(label) · transcriber alone, \(appReader ? "app's" : "system's") reader:\n" + heard[0].joined(separator: "\n"))
+            let reader = (appReader ? "app's" : "system's") + (hinted ? "" : ", no terms")
+            do {
+                let heard = try await Self.results(
+                    audio, modules: [alone], streams: [Self.stream(alone.results)], terms: hinted ? terms : [], appReader: appReader, from: from
+                )
+                print("CAPTION END \(label) · transcriber alone, \(reader) reader:\n" + heard[0].joined(separator: "\n"))
+            } catch {
+                print("CAPTION END \(label) · transcriber alone, \(reader) reader · failed: \(error)")
+            }
         }
 
         // What captions keep: the words, then the lines.
         let transcript = try await CaptionTranscriber.transcript(in: audio, language: language, script: script)
         let words = transcript.words.map { CaptionWord(text: $0.text, start: $0.start, end: $0.end, isEstimated: $0.isEstimated) }
-        print("CAPTION END \(label) · CaptionTranscriber (\(transcript.languageCode)), \(words.count) words; the last ones: "
-              + words.filter { $0.end > from }.map(Self.timed).joined(separator: " "))
+        let last = words.filter { $0.end > from }.map(Self.timed).joined(separator: " ")
+        print("CAPTION END \(label) · CaptionTranscriber (\(transcript.languageCode), unheard \(transcript.unheardLanguages)), \(words.count) words; "
+              + "the last ones: \(last)")
         let lines = CaptionBuilder.captions(heard: words, script: script, language: CueLanguage.matching(languageCode: transcript.languageCode))
         for line in lines where line.end > from {
             print(String(format: "CAPTION END %@ · line %.2f–%.2f “%@” · ", label, line.start, line.end, line.text)
