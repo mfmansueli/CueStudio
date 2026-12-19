@@ -24,7 +24,7 @@ extension ClipsViewModel {
             toast.show(PartsWords.pausesUnreliable, kind: .problem, ending: working)
             return
         }
-        let removals = pauseCandidates.filter { $0.isMarkedByDefault && cleanUpMarks[$0.id] != false }.compactMap(removal)
+        let removals = together(pauseCandidates.filter { $0.isMarkedByDefault && cleanUpMarks[$0.id] != false }.compactMap(removal))
         let opening = openingSilenceCut
         guard !removals.isEmpty || opening != nil else {
             toast.show(PartsWords.noLongPauses, ending: working)

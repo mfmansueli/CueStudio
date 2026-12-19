@@ -103,9 +103,22 @@ extension ClipsViewModel {
         removal(of: suggestion).flatMap { edit.timeline.editedSpan(of: $0) } ?? edit.timeline.editedSpan(of: suggestion)
     }
 
+    /// `removals` as they go together: no piece shorter than `CutPieces.minimumPiece` left between them or at a clip's edge, by
+    /// the silences Clean up heard in each recording and its words, when they were heard.
+    func together(_ removals: [CleanUpSuggestion]) -> [CleanUpSuggestion] {
+        var silences: [UUID?: [TimeSpan]] = [:]
+        var words: [UUID?: [TimeSpan]] = [:]
+        for source in Set(removals.map(\.sourceID)) {
+            silences[source] = edit.suggestions.filter { $0.kind == .pause && $0.sourceID == source }.map(\.heardSilence)
+            let transcript = source == nil ? edit.captionTranscript : edit.sourceTranscripts.first { $0.sourceID == source }
+            words[source] = transcript?.words.map { TimeSpan(start: $0.start, end: $0.end) } ?? []
+        }
+        return CutPieces.tidied(removals, in: edit.timeline, silences: silences, words: words)
+    }
+
     /// Seconds of the edit the marked ones would take out: every place they play (a copied clip twice), each second once.
     var cleanUpSaving: TimeInterval {
-        let cuts = markedCleanUp.compactMap(removal)
+        let cuts = together(markedCleanUp.compactMap(removal))
         return TimeSpan.merged(edit.timeline.editedSpans(ofEvery: cuts)).reduce(0) { $0 + $1.duration }
     }
 
@@ -166,7 +179,7 @@ extension ClipsViewModel {
     /// Auto edit share. Nil when nothing could go (nothing marked, or the cuts would leave no clip, which the toast says).
     @discardableResult
     func removeMarkedCleanUp() -> [CleanUpSuggestion]? {
-        let removals = markedCleanUp.compactMap(removal)
+        let removals = together(markedCleanUp.compactMap(removal))
         guard !removals.isEmpty else { return nil }
         let kept = Set((pauseCandidates + wordCandidates).filter { !isMarked($0) }.map(\.id))
         let cuts = Dictionary(removals.map { ($0.id, $0.span) }, uniquingKeysWith: { first, _ in first })
