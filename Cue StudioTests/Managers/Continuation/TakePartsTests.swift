@@ -302,6 +302,24 @@ struct TakePartsTests {
         #expect(video.missing.isEmpty && video.next == nil)
     }
 
+    /// QA 19/12/2026 (video 7): Takes said "3 parts · 1:13" for a 0:56 take and a 0:17 middle. The whole take read the middle too, so its
+    /// pieces share its length with it: the video is the whole take less its middle, plus the take that redid it.
+    @Test func aRedoneMiddleCountsOnce() throws {
+        let whole = take(1, until: nil), middle = take(2, from: "Segunda parte", until: "Terceira parte")
+        let video = try video([whole, middle])
+        let words = try video.parts.map { try #require($0.words).count }
+        let kept = Double(words[0] + words[2]), read = Double(words.reduce(0, +))
+        let expected = whole.duration * kept / read + middle.duration
+        #expect(abs(video.seconds.reduce(0, +) - expected) < 0.001)
+        #expect(video.seconds[1] == middle.duration)
+    }
+
+    /// Parts that go on one from another play whole: each its take's length.
+    @Test func partsOneAfterAnotherPlayTheirTakesWhole() throws {
+        let video = try video(parts)
+        #expect(video.seconds == video.parts.map(\.take.duration))
+    }
+
     @Test func aWholeTakeStarredAfterTheMiddleStaysWhole() throws {
         var whole = take(1, until: nil)
         let middle = take(2, from: "Segunda parte", until: "Terceira parte")

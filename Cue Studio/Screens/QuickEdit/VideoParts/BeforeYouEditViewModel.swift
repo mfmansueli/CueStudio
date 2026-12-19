@@ -56,9 +56,19 @@ final class BeforeYouEditViewModel: Identifiable {
 
     var count: Int { included.count }
 
-    /// The video's length as chosen: each ticked part's take, whole.
+    /// The video's length as chosen: each ticked part's take, whole, or its piece's share of it.
     var length: TimeInterval {
-        rows.filter { included.contains($0.id) }.compactMap(chosenTake).reduce(0) { $0 + $1.duration }
+        rows.filter { included.contains($0.id) }.reduce(0) { total, row in total + (chosenTake(row).map { length(of: $0, in: row) } ?? 0) }
+    }
+
+    /// How long `take` plays as `row`: its piece's share when it is the take that plays in pieces (another try plays whole).
+    func length(of take: Take, in row: PartsSheetRow) -> TimeInterval {
+        take.id == row.takes.first?.id ? row.seconds ?? take.duration : take.duration
+    }
+
+    /// "Take 4 · 0:31", with how long it plays as `row`.
+    func takeLine(_ take: Take, in row: PartsSheetRow) -> String {
+        PartsWords.take(take, length: length(of: take, in: row))
     }
 
     var summary: String {

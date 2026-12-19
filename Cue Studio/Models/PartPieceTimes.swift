@@ -59,12 +59,18 @@ nonisolated enum PartPieceTimes {
         return WordAlignment.reliable(WordAlignment.matches(keys, script), keys: keys).map { (owners[$0.first], $0.second) }
     }
 
-    /// Without the words: the take's length shared among its pieces (`pieces`, in order) by how many words each says, as the review
-    /// counts a part's length (`TakeParts.seconds`).
-    static func shared(_ words: Range<Int>, among pieces: [Range<Int>], duration: TimeInterval) -> TimeSpan {
+    /// Without the words: the take's length shared among its pieces (`pieces`) by how many words each says, as the review counts a
+    /// part's length (`TakeParts.seconds`). A stretch between two pieces that the take read (a middle a later take redid, decision F)
+    /// takes its share too; one it jumped over (`skipped`, a drag forward, `TakeReading.skipped`) doesn't.
+    static func shared(_ words: Range<Int>, among pieces: [Range<Int>], skipped: [Range<Int>] = [], duration: TimeInterval) -> TimeSpan {
         let ordered = pieces.sorted { $0.lowerBound < $1.lowerBound }
-        let total = Double(max(1, ordered.reduce(0) { $0 + $1.count }))
-        let before = Double(ordered.prefix { $0.lowerBound < words.lowerBound }.reduce(0) { $0 + $1.count })
+        let redone = zip(ordered, ordered.dropFirst()).compactMap { earlier, later -> Range<Int>? in
+            let between = earlier.upperBound..<max(earlier.upperBound, later.lowerBound)
+            return between.isEmpty || skipped.contains { $0.overlaps(between) } ? nil : between
+        }
+        let read = (ordered + redone).sorted { $0.lowerBound < $1.lowerBound }
+        let total = Double(max(1, read.reduce(0) { $0 + $1.count }))
+        let before = Double(read.prefix { $0.lowerBound < words.lowerBound }.reduce(0) { $0 + $1.count })
         return TimeSpan(start: duration * before / total, end: duration * min(total, before + Double(words.count)) / total)
     }
 }

@@ -71,9 +71,9 @@ enum PartsWords {
         String(localized: "beforeYouEdit.nothingSelected", defaultValue: "Nothing selected", comment: "Before you edit: every part unticked")
     }
 
-    /// "Take 4 · 0:31"
-    static func take(_ take: Take) -> String {
-        String(localized: "Take \(take.number) · \(DurationText.clock(take.duration))", comment: "Before you edit: a take's number and length")
+    /// "Take 4 · 0:31": its length, or how long its piece plays (`length`).
+    static func take(_ take: Take, length: TimeInterval? = nil) -> String {
+        String(localized: "Take \(take.number) · \(DurationText.clock(length ?? take.duration))", comment: "Before you edit: a take's number and length")
     }
 
     /// "3 takes", opening the part's takes.

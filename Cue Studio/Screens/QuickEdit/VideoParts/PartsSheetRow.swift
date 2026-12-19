@@ -27,6 +27,8 @@ nonisolated struct PartsSheetRow: Identifiable, Equatable, Sendable {
     var isRewritten = false
     /// The words it plays when its take plays in pieces (`TakeParts.Part.spoken`, in the text the take read); nil: the take whole.
     var words: Range<Int>?
+    /// How long its piece plays when its take plays in pieces (`TakeParts.seconds`, as Takes counts it); nil: the take whole.
+    var seconds: TimeInterval?
 
     var isRecorded: Bool { kind == .recorded }
 
