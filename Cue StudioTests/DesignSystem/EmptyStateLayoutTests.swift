@@ -8,29 +8,45 @@ import Testing
 import UIKit
 @testable import Cue_Studio
 
-/// The empty state keeps every line of its words whatever height it is offered: at the largest text size Takes' list gave its empty
-/// search less than it needed, and once "Clear search" took two lines the message kept one ("Essayez un autre…" in French, "Probeer
-/// een ander…" in Dutch, on a 390 × 844 iPhone, 19/12/2026).
+/// The empty state keeps every line of its words whatever height it is offered, and Takes' empty search fits above the keyboard at the
+/// largest text size: there, Takes' list gave the message one line once "Clear search" took two ("Essayez un autre…" in French,
+/// "Probeer een ander…" in Dutch), and with both whole the button went under the keyboard (390 × 844 iPhone, 19/12/2026).
 @MainActor
 @Suite("EmptyState layout")
 struct EmptyStateLayoutTests {
     /// Takes' list on a 390 pt iPhone: the screen less its margins (16 a side).
     private static let width: CGFloat = 358
+    /// On that iPhone at the largest size, from under the network chips to the keyboard's suggestions: the search's empty state starts at
+    /// 278.7 pt (its 8 pt above it), the keyboard at 526 (measured in the French capture, 19/12/2026).
+    private static let roomAboveTheKeyboard: CGFloat = 526 - 278.7
 
-    private func noMatches(at type: DynamicTypeSize) -> some View {
-        EmptyState(icon: nil, title: "No matches", message: "Try another word.", actionTitle: "Clear search")
+    private func sized(_ view: some View, at type: DynamicTypeSize, language: String = "en") -> some View {
+        view
             .environment(\.typeFollowsScreenWidth, false)
             .environment(\.dynamicTypeSize, type)
+            .environment(\.locale, Locale(identifier: language))
             .environment(\._accessibilityReduceMotion, true)
     }
 
-    private func height(of view: some View, offered: CGFloat) -> CGFloat {
+    private func height(of view: some View, offered: CGFloat = .infinity) -> CGFloat {
         UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: Self.width, height: offered)).height
     }
 
+    /// The words alone (the yellow button has its own smaller line when it has to): offered less than they need, still all of them.
     @Test(arguments: [DynamicTypeSize.large, .xxxLarge, .accessibility3, .accessibility5])
     func itsWordsKeepTheirLinesInLessRoomThanTheyNeed(type: DynamicTypeSize) {
-        let needed = height(of: noMatches(at: type), offered: .infinity)
-        #expect(height(of: noMatches(at: type), offered: needed - 40) >= needed - 0.5, "\(type)")
+        let words = sized(EmptyState(icon: nil, title: "No matches", message: "Try another word."), at: type)
+        let needed = height(of: words)
+        #expect(height(of: words, offered: needed - 40) >= needed - 0.5, "\(type)")
+    }
+
+    /// Every language at the largest size: "No matches", its line and Clear search, under the field and above the keyboard.
+    @Test func theEmptySearchFitsAboveTheKeyboardInEveryLanguage() {
+        let search = TakesEmptyHalf(emptiness: .search, shelf: .toFinish, onRecord: {}, onShowAll: {})
+        for language in Bundle.main.localizations where language != "Base" {
+            // The half's own room around it: 8 pt above, 40 below.
+            let shown = height(of: sized(search, at: .accessibility5, language: language)) - 8 - 40
+            #expect(shown <= Self.roomAboveTheKeyboard, "\(language): \(shown) pt")
+        }
     }
 }
