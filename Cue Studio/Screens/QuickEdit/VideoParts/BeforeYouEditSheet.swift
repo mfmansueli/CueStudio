@@ -133,7 +133,7 @@ struct BeforeYouEditSheet: View {
             VStack(alignment: .leading, spacing: 2) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: PartsWords.quoted(row.opening)).cueFont(.body).foregroundStyle(Palette.ink).lineLimit(1)
-                    WholeWordsLabel(text: PartsWords.notRecorded, alignment: .leading).cueFont(.footnote).foregroundStyle(Palette.ink2)
+                    Text(verbatim: PartsWords.notRecorded).cueFont(.footnote).foregroundStyle(Palette.ink2)
                 }
                 .accessibilityElement(children: .combine)
                 if stacks { recordButton(place, index: index) }
