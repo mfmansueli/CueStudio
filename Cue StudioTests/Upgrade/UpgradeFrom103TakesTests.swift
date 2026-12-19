@@ -15,24 +15,25 @@ import Testing
 struct UpgradeFrom103TakesTests {
     private typealias Fixture = Upgrade103Fixture
 
+    private struct ShownVideo: Decodable {
+        let id: String
+        let stage: Int
+        let takes: [UUID]
+        let best: String
+        let takesLabel: String
+        let title: String
+    }
+
+    private struct ShownTake: Decodable {
+        let id: UUID
+        let video: String
+        let project: String
+    }
+
+    /// What 1.0.3's Takes showed for the fixture (`upgrade-1.0.3-shown.json`).
     private struct Shown: Decodable {
-        struct Video: Decodable {
-            let id: String
-            let stage: Int
-            let takes: [UUID]
-            let best: String
-            let takesLabel: String
-            let title: String
-        }
-
-        struct TakeShown: Decodable {
-            let id: UUID
-            let video: String
-            let project: String
-        }
-
-        let videos: [Video]
-        let takes: [TakeShown]
+        let videos: [ShownVideo]
+        let takes: [ShownTake]
         let voyage: [Int]
     }
 
@@ -98,7 +99,8 @@ struct UpgradeFrom103TakesTests {
             #expect(!parts.isInParts && parts.next == nil && parts.missing.isEmpty, "nothing asks for the rest of the script")
             #expect(TakeParts.start(of: take, in: script) == nil, "a Retake starts at the top")
             var left = TakesLeftToRecord()
-            #expect(!left.answer(for: script, takes: library.takes), "no Continue on the script's page")
+            let offersContinue = left.answer(for: script, takes: library.takes)
+            #expect(!offersContinue, "no Continue on the script's page")
         }
         #expect(!VoyageProgress.hasVideoInParts(library.takes, script: library.script))
     }

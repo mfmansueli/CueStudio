@@ -69,7 +69,8 @@ struct UpgradeFrom103LibraryTests {
         let takes = LocalTakeRepository(directory: again)
         try takes.saveTakes(LocalTakeRepository(directory: folder.appending(path: "Takes")).loadTakes())
         let savedTakes = try JSONSerialization.jsonObject(with: Data(contentsOf: again.appending(path: "takes.json")))
-        #expect(Fixture.lost(try Fixture.json("takes"), in: savedTakes).isEmpty, "\(Fixture.lost(try Fixture.json("takes"), in: savedTakes))")
+        let lostTakes = Fixture.lost(try Fixture.json("takes"), in: savedTakes)
+        #expect(lostTakes.isEmpty, "\(lostTakes)")
 
         let scripts = LocalScriptRepository(directory: again)
         try scripts.save(LocalScriptRepository(directory: folder.appending(path: "Library")).load())
