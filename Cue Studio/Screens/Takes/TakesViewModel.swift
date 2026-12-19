@@ -135,9 +135,22 @@ final class TakesViewModel {
     var allVideos: [TakeVideo] {
         _ = editRevision
         return TakeLibraryFilter.videos(
-            from: takes.takes, hasDraft: { [drafts] in drafts.hasDraft(for: $0) }, script: { [library] in library?.script(id: $0) }
+            from: takes.takes, hasDraft: { [drafts] in drafts.hasDraft(for: $0) }, script: { [library] in library?.script(id: $0) },
+            draftSeen: { [weak self] in self?.partsSeenInDraft(of: $0) }
         )
     }
+
+    /// What the edit left open on `takeID` has offered of its video's parts (its draft's `TakeEdit.partsSeen`), read once per save of the
+    /// draft: Takes draws its videos often, and a draft is a file to decode.
+    private func partsSeenInDraft(of takeID: UUID) -> [UUID]? {
+        let savedAt = drafts.savedAt(for: takeID)
+        if let known = draftPartsSeen[takeID], known.savedAt == savedAt { return known.seen }
+        let seen = drafts.draft(for: takeID)?.edit.partsSeen
+        draftPartsSeen[takeID] = (savedAt, seen)
+        return seen
+    }
+
+    @ObservationIgnored private var draftPartsSeen: [UUID: (savedAt: Date?, seen: [UUID]?)] = [:]
 
     /// Both halves of what the network chip and the yellow chip leave. Kept until the takes, an edit, a filter or the day change: the
     /// screen asks several times a frame.
@@ -284,15 +297,15 @@ final class TakesViewModel {
         filter = TakeLibraryFilter()
     }
 
-    /// The tag's step, straight there: Pick best, the edit, Share; a video in parts not put together opens on its review, whose "Edit video"
-    /// puts them together.
+    /// The tag's step, straight there: Pick best, the edit (a draft that has the parts together opens as it was left), Share; a video in parts
+    /// not put together opens on its review, whose "Edit video" puts them together.
     func step(_ video: TakeVideo) {
         let action: ReviewLaunchAction = switch video.stage {
         case .pick: .pickBest
         case .edit: .edit
         case .ready, .shared: .share
         }
-        open(video, then: video.isApart ? nil : action)
+        open(video, then: video.waitsToBePutTogether ? nil : action)
     }
 
     /// A video "In edit" (and its Edit) opens on the take whose edit is open, not on the best one, where a new edit would start.

@@ -48,10 +48,14 @@ nonisolated enum TakeStage: Int, CaseIterable, Identifiable, Comparable, Sendabl
     /// video apart again until the editor offers it. Nil while the parts are apart: each is a file of its own, and sharing one would post a
     /// piece of the video.
     static func holder(of takes: [Take], playing parts: [UUID]) -> Take? {
-        takes.first { take in
-            guard take.isEdited, let seen = take.edit?.partsSeen else { return false }
-            return Set(parts).isSubset(of: Set(seen + [take.id]))
-        }
+        takes.first { $0.isEdited && holds(seen: $0.edit?.partsSeen, on: $0.id, playing: parts) }
+    }
+
+    /// Whether an edit on `take`, saved or left open as a draft, has the video's parts in it: Quick edit assembled it from them (`seen`, its
+    /// `TakeEdit.partsSeen`) and has offered every take playing a part now.
+    static func holds(seen: [UUID]?, on take: UUID, playing parts: [UUID]) -> Bool {
+        guard let seen else { return false }
+        return Set(parts).isSubset(of: Set(seen + [take]))
     }
 
     /// The pipeline header: "TO PICK", "IN EDIT", "READY", "SHARED".

@@ -26,6 +26,10 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
     var segments: [Segment] = []
     /// One part so far, words still to record (`TakeParts.lonePart`): shown as a video in parts, never Ready to post.
     var isLonePart = false
+    /// Apart, and an edit left open on one of its takes (a Quick edit draft) already has every part playing in it (`TakeStage.holds`): the
+    /// creator saw them together in the editor and left before Done. Takes reads it as any open edit ("Edit", under Editing); Save and Share
+    /// still wait for Done (`isApart`).
+    var draftHoldsParts = false
 
     /// One piece of the strip under a video in parts, as long as it plays.
     struct Segment: Hashable, Sendable {
@@ -39,6 +43,9 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
 
     /// In parts, and no edit puts them together yet: "Edit video" makes them one.
     var isApart: Bool { isInParts && holder == nil }
+
+    /// Apart, and no draft has them together either: the card's step is "Put together", under Put together.
+    var waitsToBePutTogether: Bool { isApart && !draftHoldsParts }
 
     /// In parts, the take whose edit holds them together (`TakeStage.holder`).
     var holder: Take? { isInParts ? TakeStage.holder(of: takes, playing: parts.map(\.id)) : nil }
@@ -56,10 +63,9 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
         return best?.duration
     }
 
-    /// What VoiceOver says of its stage: parts not put together "Put together" (no edit was opened yet, so never "In edit"), else the
-    /// stage's sentence.
+    /// What VoiceOver says of its stage: parts no edit or draft has together "Put together" (never "In edit"), else the stage's sentence.
     var stageSentence: String {
-        isApart ? String(localized: "Put together") : stage.sentence
+        waitsToBePutTogether ? String(localized: "Put together") : stage.sentence
     }
 
     /// A video in parts has no best take of its own (each part has its take): no "Mark as best" in its menu, and no star on its list row.
@@ -82,12 +88,12 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
 
     var isEdited: Bool { takes.contains(where: \.isEdited) }
 
-    /// The step the card's tag leads to, in the stage's words: "Pick a take", "Put together" (a video in parts not put together yet),
-    /// "Edit", "Post"; "Shared" leads nowhere (`isDone`).
+    /// The step the card's tag leads to, in the stage's words: "Pick a take", "Put together" (a video in parts no edit or draft has together
+    /// yet), "Edit", "Post"; "Shared" leads nowhere (`isDone`).
     var nextStep: String {
         switch stage {
         case .pick: String(localized: "Pick a take")
-        case .edit where isApart: String(localized: "Put together")
+        case .edit where waitsToBePutTogether: String(localized: "Put together")
         case .edit: String(localized: "Edit")
         case .ready: String(localized: "Post")
         case .shared: String(localized: "Shared")

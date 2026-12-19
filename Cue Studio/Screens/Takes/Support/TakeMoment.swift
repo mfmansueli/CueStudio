@@ -17,7 +17,8 @@ nonisolated enum TakeMoment: Int, CaseIterable, Identifiable, Hashable, Sendable
         switch video.stage {
         case .shared: return nil
         case .pick: self = .pick
-        case .edit: self = video.isApart ? .putTogether : .editing
+        // Parts a draft already has together are an open edit like any other (`TakeVideo.draftHoldsParts`).
+        case .edit: self = video.waitsToBePutTogether ? .putTogether : .editing
         case .ready: self = .ready
         }
     }

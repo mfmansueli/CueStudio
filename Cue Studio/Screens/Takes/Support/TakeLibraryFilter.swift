@@ -20,9 +20,11 @@ nonisolated struct TakeLibraryFilter: Hashable, Sendable {
 
     /// One video per script and network (`TakeVideoKey`), and one per freestyle recording, filed under the network its takes were recorded
     /// for. `hasDraft` says whether an edit is open on a take (it decides "In edit"); `script` gives a take's script as it is now (nil: the
-    /// text its takes read), for a video recorded in parts (`TakeParts`).
+    /// text its takes read), for a video recorded in parts (`TakeParts`); `draftSeen`, the takes an edit open on a take has offered (its
+    /// draft's `TakeEdit.partsSeen`), asked only of a video in parts apart with a draft.
     static func videos(
-        from takes: [Take], hasDraft: (UUID) -> Bool = { _ in false }, script: (UUID) -> Script? = { _ in nil }
+        from takes: [Take], hasDraft: (UUID) -> Bool = { _ in false }, script: (UUID) -> Script? = { _ in nil },
+        draftSeen: (UUID) -> [UUID]? = { _ in nil }
     ) -> [TakeVideo] {
         var order: [TakeVideoKey] = []
         var grouped: [TakeVideoKey: [Take]] = [:]
@@ -51,6 +53,11 @@ nonisolated struct TakeLibraryFilter: Hashable, Sendable {
                 let toRecord = inParts.missing.filter { $0.heldBy.isEmpty }
                 video.partsToRecord = toRecord.count
                 video.segments = TakeVideo.segments(seconds: video.partSeconds, missingAt: toRecord.map(\.position))
+            }
+            // Played together in the editor and left with Back or Not yet: the draft has every part (owner, 19/12/2026).
+            if video.isApart {
+                let playing = video.parts.map(\.id)
+                video.draftHoldsParts = group.contains { hasDraft($0.id) && TakeStage.holds(seen: draftSeen($0.id), on: $0.id, playing: playing) }
             }
             return video
         }
