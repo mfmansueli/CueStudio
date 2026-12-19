@@ -6,9 +6,9 @@
 import Foundation
 
 /// "Cut long pauses" (Before you edit): Clean up's own pauses, the ones it marks by itself (heard clearly, longer than "Pauses longer
-/// than", a natural breath left), cut in every recording the edit plays as one undo step. The silence the video opens on is one of
-/// them: it goes as the start row trims it (`CleanUpStart`, a moment before the first sound), in the same step, unless something the
-/// creator put on the start keeps it. Words, repeats and anything else stay; a room too noisy to tell pauses apart is said, and
+/// than", a natural breath left), cut in every recording the edit plays as one undo step. The silences the video opens and closes on
+/// are among them: the start goes as the start row trims it (`CleanUpStart`, a moment before the first sound), the end keeps half a
+/// second after the last sound (`CleanUpEnd`), in the same step, unless something the creator put there keeps it. Words, repeats and anything else stay; a room too noisy to tell pauses apart is said, and
 /// nothing is cut.
 extension ClipsViewModel {
     func cutLongPauses() async {
@@ -24,9 +24,13 @@ extension ClipsViewModel {
             toast.show(PartsWords.pausesUnreliable, kind: .problem, ending: working)
             return
         }
-        let removals = together(pauseCandidates.filter { $0.isMarkedByDefault && cleanUpMarks[$0.id] != false }.compactMap(removal))
+        let closing = closingSilence
+        let removals = together(pauseCandidates.filter { pause in
+            pause.isMarkedByDefault && cleanUpMarks[pause.id] != false && pause.id != closing?.pauseID
+        }.compactMap(removal))
         let opening = openingSilenceCut
-        guard !removals.isEmpty || opening != nil else {
+        let ending = closing?.trim
+        guard !removals.isEmpty || opening != nil || ending != nil else {
             toast.show(PartsWords.noLongPauses, ending: working)
             return
         }
@@ -45,6 +49,11 @@ extension ClipsViewModel {
             timeline = trimmed
             cuts[opening.pauseID] = TimeSpan(start: opening.proposal.from, end: opening.proposal.to)
         }
+        // And its end, a breath after the last sound (a take that stopped by itself ends on seconds of quiet).
+        if let ending, let trimmed = CleanUpEnd.trimmed(timeline, to: ending) {
+            timeline = trimmed
+            cuts[ending.pauseID] = TimeSpan(start: ending.to, end: ending.from)
+        }
         guard !cuts.isEmpty else {
             toast.show(PartsWords.noLongPauses, ending: working)
             return
@@ -59,6 +68,25 @@ extension ClipsViewModel {
         }
         commit(timeline, suggestions: decided)
         toast.show(PartsWords.pausesCut(cuts.count), kind: .cue, action: undoAction, ending: working)
+    }
+
+    /// The silence the video closes on (a take's, running to where the edit ends), and its trim (`CleanUpEnd`) when Cut long pauses
+    /// takes it: heard clearly, longer than "Pauses longer than", with no text, photo or video ending in it. That pause is never cut as
+    /// a pause: the end keeps `CleanUpEnd.margin` after the last sound, or stays.
+    private var closingSilence: (pauseID: UUID, trim: CleanUpEnd.Proposal?)? {
+        let timeline = edit.timeline
+        let pauses = edit.suggestions.filter { $0.status != .removed }
+        let sources = edit.sources
+        let isTake: (UUID?) -> Bool = { source in source == nil || sources.first { $0.id == source }?.takeID != nil }
+        guard let pause = CleanUpEnd.closingPause(timeline: timeline, pauses: pauses, isTake: isTake) else { return nil }
+        guard let heard = cleanUpSuggestions.first(where: { $0.id == pause.id }), heard.isMarkedByDefault, cleanUpMarks[pause.id] != false else {
+            return (pause.id, nil)
+        }
+        let source = timeline.segments.last?.sourceID
+        let transcript = source == nil ? edit.captionTranscript : edit.sourceTranscripts.first { $0.sourceID == source }
+        let visual = edit.editedTexts(in: timeline).map { $0.span.end } + edit.media.compactMap { $0.editedSpan(in: timeline)?.end }
+        let trim = CleanUpEnd.proposal(timeline: timeline, pauses: pauses, words: transcript?.words ?? [], visualEnds: visual, isTake: isTake)
+        return (pause.id, trim?.keepsOutro == false ? trim : nil)
     }
 
     /// The silence the video opens on, as Cut long pauses takes it: the start row's trim, when its pause is one Cut long pauses

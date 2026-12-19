@@ -20,6 +20,8 @@ nonisolated enum CleanUpEnd {
     static let margin: TimeInterval = 0.5
     /// Less than this to trim isn't worth it.
     static let minimumTrim: TimeInterval = 0.1
+    /// How near a heard silence or word must come to the end to count as reaching it.
+    private static let tolerance: TimeInterval = 0.05
 
     struct Proposal: Equatable {
         /// The recording the edit closes on (nil: the take).
@@ -41,13 +43,8 @@ nonisolated enum CleanUpEnd {
     static func proposal(
         timeline: EditTimeline, pauses: [CleanUpSuggestion], words: [CaptionWord], visualEnds: [TimeInterval], isTake: (UUID?) -> Bool
     ) -> Proposal? {
-        guard let last = timeline.segments.last, isTake(last.sourceID) else { return nil }
+        guard let last = timeline.segments.last, let quiet = closingPause(timeline: timeline, pauses: pauses, isTake: isTake) else { return nil }
         let end = last.sourceEnd
-        let tolerance = 0.05
-        // The quiet the edit closes on: a pause of that recording running across its end.
-        guard let quiet = pauses
-            .filter({ $0.kind == .pause && $0.sourceID == last.sourceID })
-            .first(where: { $0.heardSilence.end >= end - tolerance && $0.heardSilence.start < end }) else { return nil }
         let heard = words.sorted { $0.end < $1.end }.last { $0.start < end - tolerance }
         // Speech still under way where the edit ends: nothing to trim.
         if let heard, heard.end > end + tolerance { return nil }
@@ -59,6 +56,16 @@ nonisolated enum CleanUpEnd {
         let newEnd = timeline.editedDuration - saving
         let keepsOutro = visualEnds.contains { $0 > newEnd + 0.01 }
         return Proposal(source: last.sourceID, from: end, to: to, saving: saving, pauseID: quiet.id, keepsOutro: keepsOutro)
+    }
+
+    /// The quiet the edit closes on: a pause of the take it ends on running across its end. Nil when it ends on speech or on a
+    /// recording that isn't a take.
+    static func closingPause(timeline: EditTimeline, pauses: [CleanUpSuggestion], isTake: (UUID?) -> Bool) -> CleanUpSuggestion? {
+        guard let last = timeline.segments.last, isTake(last.sourceID) else { return nil }
+        let end = last.sourceEnd
+        return pauses
+            .filter { $0.kind == .pause && $0.sourceID == last.sourceID }
+            .first { $0.heardSilence.end >= end - tolerance && $0.heardSilence.start < end }
     }
 
     /// `timeline` ending at the proposal's `to`.
