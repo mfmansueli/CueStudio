@@ -45,7 +45,9 @@ nonisolated extension CleanUpSuggestion {
         // first reading, or to its last, has no word on that side either, but the breath left there (the detector's padding,
         // 0.12 s) outlasts that minimum: it played alone, a few frames of the take's start or end at a join (19/12/2026, a video
         // in parts on the 15 Pro: two 0.12 s pieces, three cuts in 8 frames). The cut runs to that edge. A sound heard nearer the
-        // edge (a reading of it, or a word Clean up heard there) keeps its breath.
+        // edge (a reading of it, or a word Clean up heard there) keeps its breath. A recording silent from edge to edge has no
+        // pause: it's there for what it shows, and cutting it would take the whole clip.
+        if reachesStart, let recordingLength, reachesEnd(of: recordingLength) { return nil }
         if start < EditTimeline.minimumDuration || reachesStart { start = 0 }
         if let recordingLength, recordingLength - end < EditTimeline.minimumDuration || reachesEnd(of: recordingLength) { end = recordingLength }
         let cut = TimeSpan(start: start, end: end)

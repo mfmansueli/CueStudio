@@ -49,7 +49,8 @@ nonisolated enum CleanUpEnd {
         // Speech still under way where the edit ends: nothing to trim.
         if let heard, heard.end > end + tolerance { return nil }
         let lastSound = max(quiet.heardSilence.start, heard?.end ?? quiet.heardSilence.start)
-        guard end - lastSound >= minimumSilence else { return nil }
+        // A clip silent from its start is there for what it shows: it stays whole.
+        guard lastSound > last.sourceStart + tolerance, end - lastSound >= minimumSilence else { return nil }
         let to = lastSound + margin
         guard end - to >= minimumTrim, to > last.sourceStart + EditTimeline.minimumClipDuration else { return nil }
         let saving = last.duration - last.editedOffset(forSource: to - last.sourceStart)

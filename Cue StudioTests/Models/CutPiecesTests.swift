@@ -51,6 +51,43 @@ struct CutPiecesTests {
         #expect(close(spans(tidied), [TimeSpan(start: 0, end: 1.5), TimeSpan(start: 9.5, end: 10)]))
     }
 
+    /// "um … uh" with a breath too short for a pause between them: no word in it, so it goes, and the cuts meet.
+    @Test func aBreathBetweenTwoUmsGoes() {
+        let timeline = EditTimeline(sourceDuration: 20)
+        var first = word(.filler, 2, 2.3)
+        first.wordsAround = TimeSpan(start: 1.6, end: 2.5)
+        var second = word(.filler, 2.5, 2.9)
+        second.wordsAround = TimeSpan(start: 2.3, end: 3.1)
+        let tidied = CutPieces.tidied([first, second], in: timeline, silences: [:])
+        #expect(close(spans(tidied), [TimeSpan(start: 2, end: 2.5), TimeSpan(start: 2.5, end: 2.9)]))
+    }
+
+    /// An "um" that is the first or the last word, a breath from the edge: the breath goes with it. With a word there, it stays.
+    @Test func anUmNearTheEdgeTakesTheBreathNeverAWord() {
+        let timeline = EditTimeline(sourceDuration: 10)
+        var first = word(.filler, 0.25, 0.6)
+        first.wordsAround = TimeSpan(start: 0, end: 0.8)
+        var last = word(.filler, 9.5, 9.8)
+        last.wordsAround = TimeSpan(start: 9.2, end: CleanUpSuggestion.noWordAfter)
+        #expect(close(spans(CutPieces.tidied([first, last], in: timeline, silences: [:])), [TimeSpan(start: 0, end: 0.6), TimeSpan(start: 9.5, end: 10)]))
+        first.wordsAround = TimeSpan(start: 0.22, end: 0.8)
+        last.wordsAround = TimeSpan(start: 9.2, end: 9.82)
+        #expect(close(spans(CutPieces.tidied([first, last], in: timeline, silences: [:])), [TimeSpan(start: 0.25, end: 0.6), TimeSpan(start: 9.5, end: 9.8)]))
+    }
+
+    /// A click between two pauses, no word by both: it goes. When one of them places a word there, it stays and grows.
+    @Test func bothCutsMustSayNoWordIsThere() {
+        let timeline = EditTimeline(sourceDuration: 20)
+        let silences = [TimeSpan(start: 0.88, end: 2.05), TimeSpan(start: 2.15, end: 3.12)]
+        var before = pause(1, 2)
+        before.wordsAround = TimeSpan(start: 0.8, end: 3.2)
+        var after = pause(2.2, 3)
+        after.wordsAround = TimeSpan(start: 0.8, end: 3.2)
+        #expect(close(spans(CutPieces.tidied([before, after], in: timeline, silences: [nil: silences])), [TimeSpan(start: 1, end: 2.2), TimeSpan(start: 2.2, end: 3)]))
+        after.wordsAround = TimeSpan(start: 2.15, end: 3.2)
+        #expect(close(spans(CutPieces.tidied([before, after], in: timeline, silences: [nil: silences])), [TimeSpan(start: 1, end: 1.95), TimeSpan(start: 2.25, end: 3)]))
+    }
+
     /// A short sound between two pause cuts (a short word, said between two long pauses) stays and grows to 0.3 s, half into each
     /// pause: the word whole, with more breath around it.
     @Test func aPieceWithSoundGrowsIntoThePausesAroundIt() throws {

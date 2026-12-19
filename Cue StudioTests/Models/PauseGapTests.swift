@@ -75,6 +75,12 @@ struct PauseGapTests {
         #expect(ending.cut(leaving: .natural, recordingLength: 10) == TimeSpan(start: 8.82, end: 10))
     }
 
+    /// A clip silent from edge to edge (something shown without a word) has no pause to cut: it was left as two 0.12 s pieces.
+    @Test func aRecordingSilentAllThroughIsNotCut() {
+        let all = CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 0.12, end: 9.88), confidence: 0.95)
+        for gap in PauseGap.allCases { #expect(all.cut(leaving: gap, recordingLength: 10) == nil, "\(gap)") }
+    }
+
     /// The two pauses between that video's sentences, as the 15 Pro cut them (words heard on each side, a sentence before):
     /// the same cuts, with the recording's length or without it.
     @Test func aPauseInTheMiddleIsCutAsBefore() throws {

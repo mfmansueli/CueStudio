@@ -57,6 +57,12 @@ struct CleanUpEndTests {
         #expect(proposal(isTake: { _ in false }) == nil)
     }
 
+    /// A clip with no sound at all is there for what it shows.
+    @Test func aSilentClipStaysWhole() {
+        let all = CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 0.12, end: 9.88), confidence: 0.95)
+        #expect(CleanUpEnd.proposal(timeline: timeline, pauses: [all], words: [], visualEnds: [], isTake: isTake) == nil)
+    }
+
     @Test func aShortTailStays() {
         // Silent from 9.6 s: 0.4 s of quiet, less than the half second kept and the least worth trimming.
         let short = CleanUpSuggestion(kind: .pause, span: TimeSpan(start: 9.72, end: 9.88), confidence: 0.95)

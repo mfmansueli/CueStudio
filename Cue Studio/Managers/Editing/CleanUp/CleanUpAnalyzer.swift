@@ -63,7 +63,7 @@ nonisolated enum CleanUpAnalyzer {
             found = (found + fillers).filter { suggestion in
                 !retakes.contains { $0.span.start <= suggestion.span.start && suggestion.span.end <= $0.span.end }
             } + retakes + tries
-            found = joined(found, transcript: transcript, script: script)
+            found = besideWords(joined(found, transcript: transcript, script: script), in: transcript)
         }
         return CleanUpFindings(
             suggestions: found.sorted { $0.span.start < $1.span.start }, pauseHearing: detection.hearing,
@@ -88,6 +88,22 @@ nonisolated enum CleanUpAnalyzer {
             var joined = bounded
             joined.stop = bounded.wordsAround == nil ? nil : stopped.stop
             return joined
+        }
+    }
+
+    /// The fillers, retakes and tries with the words around them (`CleanUpSuggestion.wordsAround`), so a short piece left beside one
+    /// is known to hold a word or not (`CutPieces`). None next to a word timed with others: it says nothing of where it is.
+    private static func besideWords(_ found: [CleanUpSuggestion], in transcript: TakeTranscript) -> [CleanUpSuggestion] {
+        let words = transcript.words.filter { !$0.text.isEmpty }.sorted { $0.start < $1.start }
+        let tolerance = 0.001
+        return found.map { suggestion in
+            guard suggestion.kind != .pause else { return suggestion }
+            let before = words.last { $0.end <= suggestion.span.start + tolerance }
+            let after = words.first { $0.start >= suggestion.span.end - tolerance }
+            guard before?.isEstimated != true, after?.isEstimated != true else { return suggestion }
+            var marked = suggestion
+            marked.wordsAround = TimeSpan(start: before?.end ?? 0, end: after?.start ?? CleanUpSuggestion.noWordAfter)
+            return marked
         }
     }
 
