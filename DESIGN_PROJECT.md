@@ -767,7 +767,10 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   sobre a câmera, abaixo do 4,5:1) e o Cue não muda a cor delas: ficam assim por decisão do dono (18/12/2026), em vez de um menu próprio.
 - **Mover o texto vence:** onde o criador o deixa, a take começa. Trocar de modo não mexe no lugar do outro; o Studio abre no topo.
 - A meta de duração da rede (o "1:00" do TikTok) é do vídeo, não da take: o chip ao lado do REC soma as partes que tocam antes da take que
-  está sendo gravada ("18s to 1:00", "Length goal met · 1:00"), e o aviso ao parar ("8s short of 1:00" · Stop anyway · Keep going) só aparece
+  está sendo gravada ("18s to 1:00", "Length goal met · 1:00"), e o aviso ao parar ("8s short of 1:00" · Stop anyway · Keep recording,
+  lado a lado enquanto os dois cabem inteiros, um sobre o outro, Keep recording em cima, quando não cabem, como "Detener de todos modos" e
+  "Seguir grabando" num iPhone de 390 pt; nos tamanhos de acessibilidade ficam lado a lado, porque o cartão já é mais baixo que as palavras
+  sobre os controles) só aparece
   quando a take leu o roteiro até o fim e o vídeo inteiro ainda é curto; parar no meio do roteiro nunca avisa, nem na primeira parte (é uma
   parte, e a linha depois de parar diz de onde o texto segue). Com "Stop when script ends", o fim do roteiro num vídeo ainda curto mostra o
   aviso em vez de parar sozinho. Sem roteiro, nada muda. "Pick your best take" não abre sozinho num roteiro gravado em partes.

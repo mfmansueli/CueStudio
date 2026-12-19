@@ -12,6 +12,8 @@ struct StopWarningCard: View {
     let onStop: () -> Void
     let onKeepGoing: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 12) {
@@ -25,14 +27,28 @@ struct StopWarningCard: View {
                     Text(message).cueFont(.subheadline).foregroundStyle(Palette.ink2)
                 }
             }
-            HStack(spacing: 8) {
-                Button("Stop anyway", action: onStop)
-                    .buttonStyle(.cueGlass())
-                    .accessibilityIdentifier("prompter.stopAnywayButton")
-                // "Keep recording" (owner, decision G of 17/12/2026: the camera canvas' words).
-                Button("Keep recording", action: onKeepGoing)
-                    .buttonStyle(.cuePrimary())
-                    .accessibilityIdentifier("prompter.keepGoingButton")
+            if dynamicTypeSize.isAccessibilitySize {
+                // Here the card is already shorter than its words over the controls, which keep their height while recording: a second
+                // row of buttons would take the title's and the message's last lines.
+                HStack(spacing: 8) {
+                    stopButton
+                    keepButton
+                }
+            } else {
+                // Side by side while both labels fit whole; otherwise one over the other, Keep recording first (owner, 02/11/2026: no label
+                // is ever cut; "Detener de todos…" beside "Seguir grabando" on a 390 pt iPhone, French and Italian on an SE).
+                ViewThatFits(in: .horizontal) {
+                    FairShareLayout(spacing: 8) {
+                        stopButton
+                        keepButton
+                    }
+                    VStack(spacing: 8) {
+                        keepButton
+                        stopButton
+                    }
+                }
+                // The row is as tall as its buttons (the layout would take all the height it is offered).
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(16)
@@ -40,6 +56,19 @@ struct StopWarningCard: View {
         .background(Palette.warningCard, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous).strokeBorder(Palette.glassBorder, lineWidth: 0.5))
         .shadow(color: .black.opacity(0.5), radius: 25, y: 20)
+    }
+
+    private var stopButton: some View {
+        Button("Stop anyway", action: onStop)
+            .buttonStyle(.cueGlass())
+            .accessibilityIdentifier("prompter.stopAnywayButton")
+    }
+
+    /// "Keep recording" (owner, decision G of 17/12/2026: the camera canvas' words).
+    private var keepButton: some View {
+        Button("Keep recording", action: onKeepGoing)
+            .buttonStyle(.cuePrimary())
+            .accessibilityIdentifier("prompter.keepGoingButton")
     }
 }
 
