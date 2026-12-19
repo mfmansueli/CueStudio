@@ -6,7 +6,8 @@
 import Foundation
 
 /// A video whose parts were put together, opened again after a new part was recorded: the new part goes in at its place in the script
-/// (`PartsPlacement`), as one undo step. A new take of a part already in the edit doesn't go in by itself: it waits in Your takes, offered
+/// (`PartsPlacement`), as one undo step. A new take of a part already in the edit doesn't go in by itself (the old one may be trimmed,
+/// captioned, cut in several clips): the toast says once that it isn't in and that it is in + › Your takes. From then on it was offered
 /// (`TakeEdit.partsSeen`), so it no longer keeps the video apart and Done holds the parts together again. A part
 /// that goes between two pieces of a take (a stretch it went over, words written into it) cuts that take's clips there first, as the
 /// first opening cuts it (`PartPieceTimes`), in the same step.
@@ -20,8 +21,14 @@ extension QuickEditViewModel {
         let playing = Set([take.id] + edit.sources.compactMap(\.takeID))
         let new = PartsPlacement.newParts(of: video, playing: playing, seen: Set(seen + [take.id]))
         // Before, the video stayed apart for good: Share asked to put the parts together, and the editor changed nothing (19/12/2026).
-        document.see(PartsPlacement.newTries(of: video, playing: playing, seen: Set(seen + [take.id])))
-        guard !new.isEmpty else { return [] }
+        let tries = PartsPlacement.newTries(of: video, playing: playing, seen: Set(seen + [take.id]))
+        document.see(tries)
+        // One the creator already put in from Your takes plays: nothing to say.
+        let recordedAgain = tries.contains { !playing.contains($0) }
+        guard !new.isEmpty else {
+            if recordedAgain { toast.show(PartsWords.recordedAgain, kind: .problem, duration: Self.recordedAgainDuration) }
+            return []
+        }
         let pieces = await piecesAround(new.map(\.position), in: video)
         let brought = await clips.bring(new.map(\.take))
         guard !isClosed else { return [] }
@@ -59,11 +66,19 @@ extension QuickEditViewModel {
         document.see(new.map(\.take.id))
         if !brought.failures.isEmpty {
             toast.show(PartsWords.notFound(brought.failures.count), kind: .problem)
+        } else if recordedAgain {
+            var undo = session.undoAction
+            undo.mayGoUnder = true
+            toast.show(PartsWords.newPartAndRecordedAgain, duration: Self.recordedAgainDuration, action: undo)
         } else {
             clips.sayUndoable(inOrder ? PartsWords.newPartInOrder : PartsWords.newPartAtTheEnd)
         }
         return placed.map(\.source.id)
     }
+
+    /// Long enough to read where the new take is: the editor's usual 2 s aren't.
+    private static let recordedAgainDuration: Duration = .seconds(6)
+
     /// Where each take ends that a new part (`new`) or the part after it says again from inside its last sentence, among the parts that
     /// play in the script's order once the new ones are in. A take in pieces is left to its pieces.
     private func repeatsAround(_ new: [Take], in video: TakeParts) async -> [(take: UUID, end: TimeInterval)] {

@@ -1793,6 +1793,10 @@
         "es": "Nueva parte añadida según el orden del guion",
         "es-419": "Nueva parte agregada según el orden del guion"
       },
+      "New part added. What you recorded again is in + › %@": {
+        "es": "Nueva parte añadida. Lo que has vuelto a grabar está en + › %@",
+        "es-419": "Nueva parte agregada. Lo que volviste a grabar está en + › %@"
+      },
       "New phone? Change these settings before anything else.": {
         "es": "¿Teléfono nuevo? Cambia estos ajustes antes que nada.",
         "es-419": "¿Teléfono nuevo? Cambia estas configuraciones antes que nada."
@@ -2902,6 +2906,10 @@
       "What you changed by hand stays": {
         "es": "Lo que has cambiado a mano se mantiene",
         "es-419": "Lo que cambiaste a mano se mantiene"
+      },
+      "What you recorded again isn’t in the video yet · + › %@": {
+        "es": "Lo que has vuelto a grabar aún no está en el vídeo · + › %@",
+        "es-419": "Lo que volviste a grabar aún no está en el video · + › %@"
       },
       "When a script or video is waiting.": {
         "es": "Cuando un guion o un vídeo te espera.",

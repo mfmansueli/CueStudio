@@ -30,8 +30,9 @@ reproduz a pílula violeta) e as dicas (`TipCard`: a da primeira viagem e a do M
 (`Palette.Toast`, `toastSurface(in:)`: `#2B2F48`, contorno claro de 24%, 40% com Aumentar Contraste, e sombra), para ler sobre a noite do app, o céu e um
 vídeo claro; texto 15 pt semibold em até duas linhas (Dynamic Type; nos tamanhos de acessibilidade, o texto não tem limite de linhas, para
 "Marquée comme la meilleure" não terminar em reticências, e um toast com botão dá a largura toda ao texto e põe os botões embaixo, porque na linha o alemão virava "Look auf…" e "Änder/n" no SE; nos maiores
-que o padrão antes deles, só quando o texto não cabe inteiro em duas linhas ao lado do botão; no padrão e nos menores é sempre a linha); o botão (**Undo**, **Settings**,
-**Write it**) é amarelo com texto preto. À esquerda,
+que o padrão antes deles, só quando o texto não cabe inteiro em duas linhas ao lado do botão; no padrão e nos menores é sempre a linha, menos num toast de botão
+ou frase longos, que pode pôr o botão embaixo em qualquer tamanho (`ToastAction.mayGoUnder`: "Delete 2 other takes · 480 MB")); o botão (**Undo**, **Settings**,
+**Write it**) é amarelo com texto preto. Tocado, o toast sai, menos quando o botão pôs outro no lugar ("2 takes deleted", com o Undo dela), que fica (`ToastService.perform`). À esquerda,
 o ícone do tipo (`ToastKind`), escolhido em cada chamada:
 - **✓ verde** (`.done`, o padrão): o que o criador fez está feito, ou já estava ("Duplicated", "Every cut already has it", todo `sayUndoable` do editor).
   Sem vibração: o toque do criador já teve a dele.
@@ -907,8 +908,10 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
   roteiro ("New part added, in the script's order") ou no fim, se o criador mudou a ordem ("New part added at the end"), num passo de Undo. Desfeita ou
   apagada, ela não volta (`TakeEdit.partsSeen` não entra no Undo). Se o vídeo tem legendas, só ela é ouvida e as linhas dela entram no mesmo passo; as que já
   existiam, corrigidas inclusive, ficam como estão. Uma take nova de uma parte que já está no vídeo (outra tentativa, Redo this part) não entra
-  sozinha: ela separa o vídeo até o editor abrir, que a conta como oferecida (`PartsPlacement.newTries`; está em + › Your takes), e o Done junta
-  as partes de novo, com a tentativa que já tocava.
+  sozinha: ela separa o vídeo até o editor abrir, que a conta como oferecida (`PartsPlacement.newTries`) e diz uma vez, num "!", "What you recorded
+  again isn’t in the video yet · + › Your takes" (6 s, sem botão: o Replace do clipe só troca por um vídeo do Fotos, no tamanho do clipe antigo); com uma parte nova na mesma
+  abertura, um toast só, "New part added. What you recorded again is in + › Your takes", com Undo. As que o Before you edit mostrou e o criador não escolheu nunca são
+  ditas. O Done junta as partes de novo, com a tentativa que já tocava.
 - **Números de take:** só como nome (título da revisão, Takes, linhas do Before you edit, nome do clipe); o que o Cue diz não nomeia take pelo número
   (`TakeNumberWordsTests`).
 - **Desligar:** `TakeContinuation.isEnabled` (em Debug, `-uiTestNoTakeContinuation`); as três escolhas do dono são constantes no mesmo arquivo.

@@ -4278,6 +4278,10 @@
         "pt": "Parte nova adicionada na ordem do roteiro",
         "pt-PT": "Parte nova adicionada pela ordem do guião"
       },
+      "New part added. What you recorded again is in + › %@": {
+        "pt": "Parte nova adicionada. O que você regravou está em + › %@",
+        "pt-PT": "Parte nova adicionada. O que voltou a gravar está em + › %@"
+      },
       "New phone? Change these settings before anything else.": {
         "pt": "Celular novo? Mude estes ajustes antes de tudo.",
         "pt-PT": "Telemóvel novo? Muda estas definições antes de tudo."
@@ -7843,6 +7847,10 @@
       "What you make": {
         "pt": "O que você cria",
         "pt-PT": "O que cria"
+      },
+      "What you recorded again isn’t in the video yet · + › %@": {
+        "pt": "O que você regravou ainda não está no vídeo · + › %@",
+        "pt-PT": "O que voltou a gravar ainda não está no vídeo · + › %@"
       },
       "What you usually do. To never ask viewers for anything, pick Calls to action under Avoid.": {
         "pt": "O que você costuma fazer. Para nunca pedir nada a quem assiste, escolha Chamadas para ação em Evitar.",

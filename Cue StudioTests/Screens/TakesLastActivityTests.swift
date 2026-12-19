@@ -57,7 +57,7 @@ struct TakesLastActivityTests {
     @Test func theDateIsOptionalAndKept() throws {
         var starred = take("Old", daysAgo: 45)
         let before = try JSONEncoder().encode(starred)
-        #expect(String(decoding: before, as: UTF8.self).contains("workedOnAt") == false, "nothing written until it happens")
+        #expect(String(bytes: before, encoding: .utf8)?.contains("workedOnAt") == false, "nothing written until it happens")
         #expect(try JSONDecoder().decode(Take.self, from: before).workedOnAt == nil)
         starred.workedOnAt = Date(timeIntervalSinceReferenceDate: 800_000_000)
         #expect(try JSONDecoder().decode(Take.self, from: try JSONEncoder().encode(starred)).workedOnAt == starred.workedOnAt)

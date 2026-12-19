@@ -21,8 +21,8 @@ struct ToastViewLayoutTests {
     private static let underTheWords: CGFloat = 44
     private static let padding: CGFloat = 12
 
-    private func toast(_ message: String, _ button: String?, at type: DynamicTypeSize) -> some View {
-        ToastView(message: message, action: button.map { ToastAction(title: $0) {} })
+    private func toast(_ message: String, _ button: String?, at type: DynamicTypeSize, mayGoUnder: Bool = false) -> some View {
+        ToastView(message: message, action: button.map { ToastAction(title: $0, mayGoUnder: mayGoUnder) {} })
             .environment(\.typeFollowsScreenWidth, false)
             .environment(\.dynamicTypeSize, type)
             .environment(\._accessibilityReduceMotion, true)
@@ -44,6 +44,20 @@ struct ToastViewLayoutTests {
         var message = ClipsViewModel.musicStaysMessage(clip: 12)
         message.locale = Locale(identifier: language)
         return (String(localized: message), String(localized: "Move music along", bundle: bundle))
+    }
+
+    /// The toasts that may put their button under the words at any size, in `language`: the star's ("Marked as best · now in Ready to post",
+    /// Delete 2 other takes · 480 MB) and the editor's, as it opens with a new part and one recorded again.
+    private func longTexts(in language: String) throws -> [(message: String, button: String)] {
+        let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
+        let bundle = try #require(Bundle(path: path))
+        func text(_ key: String, _ arguments: CVarArg...) -> String {
+            String(format: bundle.localizedString(forKey: key, value: nil, table: nil), locale: Locale(identifier: language), arguments: arguments)
+        }
+        return [
+            (text("Marked as best · now in %@", text("Ready to post")), text("Delete %lld other takes · %@", 2, "480 MB")),
+            (text("New part added. What you recorded again is in + › %@", text("Your takes")), text("Undo")),
+        ]
     }
 
     @Test(arguments: ["de", "es", "it", "nl", "pt"])
@@ -71,6 +85,46 @@ struct ToastViewLayoutTests {
                 let shown = height(of: toast(message, button, at: type), width: width)
                 #expect(shown > twoLines + Self.padding + 1, "\(language) at \(width) pt is cut: \(shown) pt tall")
             }
+        }
+    }
+
+    /// Their words are whole in every language, width and size below the accessibility ones: on two lines beside the button, or over it.
+    @Test(arguments: [DynamicTypeSize.xSmall, .large, .xLarge, .xxxLarge])
+    func aLongButtonGoesUnderTheWordsAtAnySize(type: DynamicTypeSize) throws {
+        let icon = UIFontMetrics(forTextStyle: .subheadline)
+            .scaledValue(for: 26, compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(type)))
+        for language in Bundle.main.localizations where language != "Base" {
+            for (message, button) in try longTexts(in: language) {
+                #expect(!message.contains("%") && !button.contains("%"), "\(language): \(message) | \(button)")
+                for width in Self.widths {
+                    let title = UIHostingController(rootView: words(button, at: type).fixedSize())
+                        .sizeThatFits(in: CGSize(width: 1000, height: 1000)).width
+                    let beside = width - 9 - 6 - 20 - icon - 28 - title
+                    let twoLines = height(of: words("A\nA", at: type), width: width)
+                    let fits = beside > 0 && height(of: words(message, at: type), width: beside) <= twoLines + 0.5
+                    let shown = height(of: toast(message, button, at: type, mayGoUnder: true), width: width)
+                    // Over the button, the words have the pill's whole width.
+                    let over = height(of: words(message, at: type), width: width - 9 - 6 - 10 - icon)
+                    #expect(shown >= (fits ? Self.underTheWords : over + Self.underTheWords) - 0.5, "\(language) at \(width) pt is cut: \(shown) pt")
+                }
+            }
+        }
+    }
+
+    /// What the editor says alone about a part recorded again fits the pill's two lines on an SE, no smaller than a toast may draw its words.
+    @Test func aPartRecordedAgainFitsTwoLinesInEveryLanguage() throws {
+        let font = UIFont.systemFont(ofSize: 15 * 0.87, weight: .semibold)
+        for language in Bundle.main.localizations where language != "Base" {
+            let bundle = try #require(Bundle.main.path(forResource: language, ofType: "lproj").flatMap(Bundle.init(path:)))
+            let format = bundle.localizedString(forKey: "What you recorded again isn’t in the video yet · + › %@", value: nil, table: nil)
+            let message = String(format: format, bundle.localizedString(forKey: "Your takes", value: nil, table: nil))
+            // The pill's padding (9, 16), its icon and the space beside it.
+            let room = CGSize(width: Self.widths[0] - 9 - 16 - 10 - 26, height: .infinity)
+            let needed = (message as NSString).boundingRect(with: room, options: .usesLineFragmentOrigin, attributes: [.font: font], context: nil)
+            // A script with taller letters than the font's own (Thai, Hindi, Arabic) still has two lines.
+            let twoLines = ("\(message.prefix(3))\n\(message.prefix(3))" as NSString)
+                .boundingRect(with: room, options: .usesLineFragmentOrigin, attributes: [.font: font], context: nil)
+            #expect(needed.height <= twoLines.height * 1.15, "\(language): \(message)")
         }
     }
 
@@ -105,16 +159,16 @@ struct ToastViewLayoutTests {
         }
     }
 
-    /// The pictures of this toast in German and Arabic on both widths, at the default size and the largest before the accessibility
+    /// The pictures of these toasts in German, Arabic and English on both widths, at the default size and the largest before the accessibility
     /// ones, when `TEST_RUNNER_CUE_TOAST_DIR=<folder>` asks for them.
     @Test func pictures() throws {
         guard let folder = ProcessInfo.processInfo.environment["CUE_TOAST_DIR"] else { return }
         try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
         for language in ["de", "ar", "en"] {
-            let (message, button) = try texts(in: language)
-            for width in Self.widths {
-                for type in [DynamicTypeSize.large, .xxxLarge] {
-                    let renderer = ImageRenderer(content: toast(message, button, at: type)
+            let toasts = [try texts(in: language)] + (try longTexts(in: language))
+            for (index, texts) in toasts.enumerated() {
+                for (width, type) in Self.widths.flatMap({ width in [DynamicTypeSize.large, .xxxLarge].map { (width, $0) } }) {
+                    let renderer = ImageRenderer(content: toast(texts.message, texts.button, at: type, mayGoUnder: index > 0)
                         .environment(\.layoutDirection, language == "ar" ? .rightToLeft : .leftToRight)
                         .environment(\.colorScheme, .dark)
                         .frame(width: width).padding(16).background(Color.black))
@@ -122,7 +176,7 @@ struct ToastViewLayoutTests {
                     let image = try #require(renderer.uiImage)
                     // Drawn again: the renderer's own image has no PNG on the Simulator.
                     let png = UIGraphicsImageRenderer(size: image.size).pngData { _ in image.draw(at: .zero) }
-                    try png.write(to: URL(filePath: folder).appending(path: "\(language)-\(Int(width))-\(type).png"))
+                    try png.write(to: URL(filePath: folder).appending(path: "\(language)-\(index)-\(Int(width))-\(type).png"))
                 }
             }
         }
