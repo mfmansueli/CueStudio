@@ -8,7 +8,7 @@ import Testing
 @testable import Cue_Studio
 
 /// A script's title is one line: a brief never becomes a title, a translation's language name never sticks to one, and the titles saved that way
-/// before 17/12/2026 are repaired once.
+/// before 17/12/2026 are repaired once, only where Cue wrote them (a language's name with brackets of its own), never the creator's own label.
 @Suite("ScriptTitle")
 struct ScriptTitleTests {
     private static let brief = "Why saving feels harder than spending\nAngle: Explain one small habit.\nOpen with: “Saving isn't willpower.”"
@@ -59,6 +59,31 @@ struct ScriptTitleTests {
         #expect(ScriptTitle.repaired(script, names: Self.names) == nil, "no language: nothing to compare with")
         script.title = "Three ways to focus"
         #expect(ScriptTitle.repaired(script, names: Self.names) == nil)
+    }
+
+    /// A plain language name is also how a creator labels a script ("Intro (English)" on an English one), and a script keeps no mark of being a
+    /// translation: the title stays, even with the name among the ones looked for. Only a name with a region or a writing system in brackets of its
+    /// own is Foundation's, the one Translate glued on.
+    @Test func aPlainLanguageNameIsTheCreatorsAndStays() {
+        var script = TestData.script(title: "Intro (English)", text: "Hello.")
+        script.language = .english
+        #expect(Self.names(.english).contains("English"))
+        #expect(ScriptTitle.repaired(script, names: Self.names) == nil, "the creator's own label")
+        script.title = "Rotina da manhã (Inglês)"
+        #expect(ScriptTitle.repaired(script, names: Self.names) == nil, "a translation named plainly can't be told from it: kept too")
+        #expect(ScriptTitle.repaired(takeTitle: "Intro (English)", language: .english, names: Self.names) == nil)
+        script.language = .englishUK
+        script.title = "Intro (English (United Kingdom))"
+        #expect(ScriptTitle.repaired(script, names: Self.names)?.title == "Intro")
+    }
+
+    @Test func onlyNamesWithBracketsOfTheirOwnAreCuesToTakeOff() {
+        #expect(ScriptTitle.hasOwnBrackets("Portuguese (Brazil)"))
+        #expect(ScriptTitle.hasOwnBrackets("葡萄牙语（巴西）"))
+        #expect(!ScriptTitle.hasOwnBrackets("English"))
+        #expect(!ScriptTitle.hasOwnBrackets("Chinese, Traditional"))
+        #expect(ScriptTitle.withoutLanguageName("Intro (English)", names: ["English"]) == "Intro (English)")
+        #expect(ScriptTitle.withoutLanguageName("Receita (Portuguese (Portugal))", names: ["Portuguese (Portugal)"]) == "Receita")
     }
 
     @Test func aBriefSavedAsATitleIsRepairedAndAnEmptyPageGetsTheRest() throws {
