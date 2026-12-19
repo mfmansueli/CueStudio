@@ -18,6 +18,8 @@ import Foundation
 /// words still being said as one piece timed from where the sentence began, so a piece can hold both sides of the cut. Only its
 /// words after the cut are kept: as many leading words go as the piece had before the jump, or as its share of time before the cut
 /// holds, whichever is more (measured on an iPad Pro, 18/12/2026: with the piece dropped whole, the text lost the voice after ⤒).
+/// The share counts only the seconds a voice was heard (`VoicedStretches`) when there are any: a piece timed from seconds of quiet
+/// before the cut holds no words from them.
 nonisolated struct HeardTranscript: Sendable {
     /// A stretch of a result and when it was said, in seconds of audio fed to the recognizer (nil when the recognizer didn't say).
     struct Piece: Equatable, Sendable {
@@ -40,6 +42,8 @@ nonisolated struct HeardTranscript: Sendable {
     /// Words in each piece of the latest result, by when the piece began: this epoch's, and the one before the cut.
     private var latestUnits: [Double: Int] = [:]
     private var unitsBeforeTheCut: [Double: Int] = [:]
+    /// When a voice was heard, as of the latest result (nil: not known, the share is by time).
+    private var voice: VoicedStretches?
 
     init(use: SpeechUse, cutsAtJumps: Bool = true) {
         self.use = use
@@ -48,7 +52,8 @@ nonisolated struct HeardTranscript: Sendable {
 
     /// Takes one result and returns the transcript to hand on. `epoch` and `cutoff` are the latest discard's: a new epoch
     /// starts the transcript over, keeping only what was said from `cutoff` on.
-    mutating func heard(_ pieces: [Piece], isFinal: Bool, epoch current: Int, cutoff newCutoff: Double) -> String {
+    mutating func heard(_ pieces: [Piece], isFinal: Bool, epoch current: Int, cutoff newCutoff: Double, voice: VoicedStretches? = nil) -> String {
+        self.voice = voice
         if current != epoch {
             epoch = current
             cutoff = cutsAtJumps ? newCutoff : 0
@@ -86,15 +91,31 @@ nonisolated struct HeardTranscript: Sendable {
         if start >= cutoff { return piece.text }
         if end <= cutoff { return nil }
         let units = Self.units(of: piece.text)
-        guard units.count > 1 else { return (start + end) / 2 >= cutoff ? piece.text : nil }
-        let shareBefore = (cutoff - start) / (end - start)
-        let byTime = Int((Double(units.count) * shareBefore).rounded())
-        let dropped = min(units.count, max(byTime, unitsBeforeTheCut[start] ?? 0))
+        let byVoice = shareOfVoice(before: cutoff, from: start, to: end)
+        guard units.count > 1 else {
+            if let byVoice { return byVoice < 0.5 ? piece.text : nil }
+            return (start + end) / 2 >= cutoff ? piece.text : nil
+        }
+        let shareBefore = byVoice ?? (cutoff - start) / (end - start)
+        let byShare = Int((Double(units.count) * shareBefore).rounded())
+        let dropped = min(units.count, max(byShare, unitsBeforeTheCut[start] ?? 0))
         guard dropped < units.count else { return nil }
         let rest = units.dropFirst(dropped)
         let spaced = piece.text.contains(where: \.isWhitespace)
         return " " + rest.joined(separator: spaced ? " " : "")
     }
+
+    /// The share of the voice heard between `start` and `end` that came before the cut; nil when too little voice was heard to say.
+    private func shareOfVoice(before cut: Double, from start: Double, to end: Double) -> Double? {
+        guard let voice else { return nil }
+        let before = voice.voiced(from: start, to: cut)
+        let after = voice.voiced(from: cut, to: end)
+        guard before + after >= Self.enoughVoice else { return nil }
+        return before / (before + after)
+    }
+
+    /// Less voice than this in a piece says nothing about where its words were said.
+    static let enoughVoice = 0.3
 
     /// Words of a piece, or its characters where the script writes no spaces between words (Thai, Chinese, Japanese).
     private static func units(of text: String) -> [String] {

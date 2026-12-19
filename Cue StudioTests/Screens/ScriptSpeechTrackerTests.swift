@@ -118,6 +118,63 @@ struct ScriptSpeechTrackerTests {
         #expect(tracker.position == 3)
     }
 
+    /// es-ES on the iPhone 18 Pro Max, a person reading (device-000081600014398611100036-20261219-013017, traced): the text had
+    /// followed to word 15, ⤒, and the late words came one at a time ("en", "el", "á", "área"); "á" matched "a" (word 3) and the text
+    /// ran to word 4 before anything was read.
+    @Test func afterAJumpOneLateWordAloneDoesNotMoveTheText() {
+        var tracker = makeSpanishTracker()
+        tracker.hear("Se recomienda enfáticamente a los viajeros que se informen sobre cualquier riesgo del clima extremo")
+        #expect(tracker.position == 15)
+        tracker.reset(to: 0)
+        for late in ["en", "el", "á", "área"] {
+            let moved = tracker.hear(late)
+            #expect(!moved, "\(late), said before ⤒, moved the text to \(tracker.position)")
+        }
+        tracker.hear("Se recomienda")
+        #expect(tracker.position == 2)
+    }
+
+    /// ⤒ by mistake, then the finger takes the text back to where it was and the creator reads on there: the old place is the reading
+    /// again, and its words move the text.
+    @Test func afterAMistakenJumpTheFingerBackToTheOldPlaceFollowsTheReadingThere() {
+        var tracker = makeSpanishTracker()
+        tracker.hear("Se recomienda enfáticamente a los viajeros que se informen sobre cualquier riesgo del clima extremo")
+        #expect(tracker.position == 15)
+        tracker.reset(to: 0)
+        for word in 1...15 { tracker.reset(to: word) }
+        let moved = tracker.hear("en el área")
+        #expect(moved)
+        #expect(tracker.position == 18)
+    }
+
+    /// es-ES on the iPhone 18 Pro Max (device-000081600014398611100036-20261219-065807): Selfie ⇄ Studio puts the text back at the top
+    /// from word 27, and holding the first word heard there made Studio find the voice 1 s later. A word the old place doesn't have
+    /// still moves the text at once.
+    @Test func afterAJumpAWordTheOldPlaceDoesNotHaveMovesTheTextAtOnce() {
+        var tracker = makeSpanishTracker()
+        tracker.hear("Se recomienda enfáticamente a los viajeros que se informen sobre cualquier riesgo de clima extremo en el área que visitan, "
+            + "dado que ello puede afectar sus planes")
+        #expect(tracker.position == 27)
+        tracker.reset(to: 0)
+        let moved = tracker.hear("Se")
+        #expect(moved)
+        #expect(tracker.position == 1)
+    }
+
+    /// Placed at the top with nothing before it (a take starting), one word still moves the text at once.
+    @Test func withNothingLeftBehindOneWordStillMovesTheText() {
+        var tracker = makeSpanishTracker()
+        tracker.reset(to: 0)
+        tracker.hear("Se")
+        #expect(tracker.position == 1)
+    }
+
+    private func makeSpanishTracker() -> ScriptSpeechTracker {
+        let spanish = "Se recomienda enfáticamente a los viajeros que se informen sobre cualquier riesgo de clima extremo en el área que "
+            + "visitan, dado que ello puede afectar sus planes de viaje."
+        return ScriptSpeechTracker(words: ScriptWords(text: spanish, language: .spanish).tokens, language: .spanish)
+    }
+
     /// A short move (a few words back) leaves nothing behind: the old place's words are the new reading's.
     @Test func aShortMoveBackStillFollowsTheReading() {
         var tracker = makeTracker()

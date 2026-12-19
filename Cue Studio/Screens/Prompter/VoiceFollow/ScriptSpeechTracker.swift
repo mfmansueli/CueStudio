@@ -65,6 +65,7 @@ nonisolated struct ScriptSpeechTracker: Equatable, Sendable {
         var counts: [String: Int] = [:]
         for word in words { counts[word, default: 0] += 1 }
         weights = words.map { counts[$0, default: 0] >= Self.commonRepeats ? Self.commonMatch : Self.exactMatch }
+        Self.trace("CUE TRACKER new · \(words.count) words")
     }
 
     mutating func reset(to position: Int) {
@@ -75,6 +76,7 @@ nonisolated struct ScriptSpeechTracker: Equatable, Sendable {
         let lower = max(old - 2, self.position + 5)
         let upper = old + Self.lateReach
         leftBehind = abs(old - self.position) > 4 && lower <= upper ? lower...upper : nil
+        Self.trace("CUE TRACKER reset \(old) → \(self.position) · left behind \(leftBehind.map { "\($0)" } ?? "-")")
     }
 
     /// Takes the transcription so far (only its last words matter). Returns true when the
@@ -85,6 +87,7 @@ nonisolated struct ScriptSpeechTracker: Equatable, Sendable {
         guard !heard.isEmpty, position < words.count else { return false }
         let window = max(0, position - Self.lookBehind)..<min(words.count, position + Self.lookAhead)
         guard let lastRead = bestMatch(for: heard, in: window), lastRead + 1 > position else { return false }
+        Self.trace("CUE TRACKER move \(position) → \(lastRead + 1) · settling \(settling) · heard …\(heard.suffix(4).joined(separator: " "))")
         position = lastRead + 1
         settling = false
         return true
@@ -108,6 +111,7 @@ nonisolated struct ScriptSpeechTracker: Equatable, Sendable {
             previous = row
         }
         // The last row ends on the newest heard word, so the match reflects where the reader is now.
+        let mayBeLate = settling && heard.last.map(saidAtThePlaceLeft) == true
         var best: (index: Int, score: Int)?
         for column in 1...script.count where previous[column] > 0 {
             let index = window.lowerBound + column - 1
@@ -115,6 +119,10 @@ nonisolated struct ScriptSpeechTracker: Equatable, Sendable {
             guard score >= Self.requiredScore(forMovingBy: index + 1 - position) else { continue }
             if settling, score < Self.settledAgreement {
                 guard index + 1 - position <= Self.settlingReach, leftBehind?.contains(index + 1) != true else { continue }
+                // After a jump, one word alone may be a late one from before it ("á" of "área" in es-ES, reported alone as the cut
+                // dropped the rest): a word the old place has (or begins) needs a second one agreeing. Any other moves at once, so
+                // the first word after a mode switch isn't held.
+                if mayBeLate, score < 2 * Self.exactMatch { continue }
             }
             if let current = best {
                 let isCloser = abs(index + 1 - position) < abs(current.index + 1 - position)
@@ -123,6 +131,13 @@ nonisolated struct ScriptSpeechTracker: Equatable, Sendable {
             best = (index, score)
         }
         return best?.index
+    }
+
+    /// The old place has `heard`, or a word it begins: it may have been said there, before the text was put somewhere new.
+    private func saidAtThePlaceLeft(_ heard: String) -> Bool {
+        guard let leftBehind, !heard.isEmpty else { return false }
+        let place = max(0, leftBehind.lowerBound - 1)..<min(words.count, leftBehind.upperBound)
+        return place.contains { words[$0].hasPrefix(heard) }
     }
 
     /// A word or two ahead needs one match; bigger jumps need more agreement, so a stray common
@@ -157,4 +172,19 @@ nonisolated struct ScriptSpeechTracker: Equatable, Sendable {
         }
         return previous[b.count]
     }
+
+    // MARK: - Trace
+
+    #if DEBUG
+    /// Device tests (`CUE_SPEECH_TRACE`): each reset and each move, to tell which path let a late word through.
+    private static let traces = ProcessInfo.processInfo.environment["CUE_SPEECH_TRACE"] != nil
+    #endif
+
+    private static func trace(_ line: @autoclosure () -> String) {
+        #if DEBUG
+        guard traces else { return }
+        FileHandle.standardError.write(Data((line() + "\n").utf8))
+        #endif
+    }
+
 }
