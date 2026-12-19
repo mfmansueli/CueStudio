@@ -40,13 +40,23 @@ final class WholeWordsEditorCaptureTests: XCTestCase {
         }
         takes.tap()
         guard run.tap(app, app.takeRow(), "the demo take") else { return nil }
-        if app.buttons["shareFlow.start"].exists(within: 4) { app.buttons["sheet.closeButton"].firstMatch.tap() }
-        let ready = app.buttons["ready.closeButton"]
-        if ready.exists(within: 3) {
-            ready.tap()
-            _ = ready.isGone(within: 5)
+        // A take ready to post opens Ready to travel with its networks over it, now and then a moment late: closed until the review shows.
+        let edit = app.buttons["review.editButton"]
+        let review = app.descendants(matching: .any)["review.controls"]
+        var clear = 0
+        for _ in 0..<10 where clear < 2 {
+            if app.buttons["shareFlow.start"].exists {
+                app.buttons["sheet.closeButton"].firstMatch.tap()
+                clear = 0
+            } else if app.buttons["ready.closeButton"].exists {
+                app.buttons["ready.closeButton"].tap()
+                clear = 0
+            } else if edit.exists || review.exists {
+                clear += 1
+            }
+            sleep(1)
         }
-        guard run.tap(app, app.buttons["review.editButton"], "the review's Edit") else { return nil }
+        guard run.tap(app, edit, "the review's Edit") else { return nil }
         guard app.buttons["edit.toolbar.edit"].exists(within: 15) else {
             run.miss(app, "the editor")
             return nil
