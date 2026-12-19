@@ -9,7 +9,8 @@ import SwiftUI
 /// action and, when there is a second way out, a text link. Motion is ambient and slow (one turn in 9 s); it is
 /// still with Reduce Motion and when the app is not active, with the star at the top right.
 struct EmptyState: View {
-    var icon: EmptyStateIcon = .star
+    /// Nil leaves the mark out, for a state that has to fit above the keyboard.
+    var icon: EmptyStateIcon? = .star
     var title: LocalizedStringKey
     /// One sentence, 60 characters or fewer.
     var message: LocalizedStringKey
@@ -23,13 +24,15 @@ struct EmptyState: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            EmptyStateMark(icon: icon)
+            if let icon { EmptyStateMark(icon: icon) }
             VStack(spacing: 6) {
                 Text(title)
                     .cueFont(22, weight: .bold)
                     .tracking(-0.44)
                     .foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.center)
+                    // Every line, whatever height it is offered (below).
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Text(message)
                     .cueFont(15)
@@ -37,6 +40,9 @@ struct EmptyState: View {
                     .foregroundStyle(Palette.ink2)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 280)
+                    // Every line, whatever height it is offered: at the largest text size Takes' list gave its empty search less than it
+                    // needed, and once "Clear search" took two lines the message kept one ("Essayez un autre…", "Probeer een ander…").
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if let actionTitle {
                 Button(action: action) {

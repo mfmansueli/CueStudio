@@ -63,7 +63,10 @@ nonisolated struct ReadingLayout: Equatable, Sendable {
         // Short layouts keep the window visible instead of inventing space below the screen.
         let minimumLead = min(Self.minimumLead, availableHeight * Self.leadFraction)
         let minimumBelow = min(Self.minimumBelow, availableHeight - minimumLead)
-        lineRange = (topLimit + minimumLead)...(bottomLimit - minimumBelow)
+        // In a short layout (a tall card over the toolbar, at the largest text sizes) the two ends meet, and rounding can leave the lower
+        // one a hair above the higher one: a range the wrong way round stopped the app (Arabic at the largest size on a Pro Max, 19/12/2026).
+        let highestLine = topLimit + minimumLead
+        lineRange = highestLine...max(highestLine, bottomLimit - minimumBelow)
 
         isRecommended = lineOffset == nil
         // Beside the screen the lens is at the line's own height; above it, the line sits just under it.

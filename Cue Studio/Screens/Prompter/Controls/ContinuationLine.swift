@@ -46,6 +46,9 @@ struct ContinuationLine: View {
             if let partsNote { partsCard(partsNote) } else { placedLine }
         }
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        // Over the controls, which take most of the screen at the accessibility sizes: past the first of them the card's lines pushed Record
+        // under the screen's edge (German, Spanish and Danish at the largest size on a 390 × 844 iPhone; English for All 3 parts are in).
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityElement(children: .contain)
         // The text isn't at the top any more, which only the screen says: VoiceOver hears it as the line comes.
         .onChange(of: text, initial: true) { AccessibilityNotification.Announcement(text).post() }

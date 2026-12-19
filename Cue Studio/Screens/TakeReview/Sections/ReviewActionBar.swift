@@ -46,7 +46,10 @@ struct ReviewActionBar: View {
                 Button(action: onEdit ?? {}) {
                     HStack(spacing: 8) {
                         Image(systemName: "scissors")
+                        // The number of parts is what the button says: the two lines of a primary at the accessibility sizes cut German
+                        // to "Video bearbeiten…", so these words take the lines they need there.
                         Text("Edit video · \(parts.partCount) parts")
+                            .lineLimit(isLargeText ? nil : 1)
                     }
                 }
                 .buttonStyle(.cuePrimary(.large))
@@ -136,11 +139,17 @@ struct ReviewActionBar: View {
                     }
                 }
                 .frame(height: isLargeText ? nil : 20)
-                Text(title)
-                    .cueFont(12.5, weight: .semibold)
-                    .lineLimit(isLargeText ? 2 : nil)
-                    .multilineTextAlignment(isLargeText ? .center : .leading)
-                    .contentTransition(.opacity)
+                Group {
+                    if isLargeText {
+                        // Two lines between its words, never inside one: a plain two-line Text split "Bearbeite-n" (German),
+                        // "Enregistre-r" (French) and "Manuskrip-t" (Danish) at the largest size (19/12/2026).
+                        WholeWordsLabel(text: title, minimumScale: 0.75)
+                    } else {
+                        Text(title).multilineTextAlignment(.leading)
+                    }
+                }
+                .cueFont(12.5, weight: .semibold)
+                .contentTransition(.opacity)
             }
             .foregroundStyle(Palette.ink)
             .frame(maxWidth: .infinity)
