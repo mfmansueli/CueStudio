@@ -51,8 +51,8 @@ struct TakeVideoRow: View {
         .accessibilityAddTraits(.isButton)
         // The tag's step, which the row's one element hides.
         .accessibilityActions {
-            if let onStep, video.stage != .shared {
-                Button(video.nextStep, action: onStep)
+            if let onStep, video.hasStep {
+                Button(video.isOnlySaved ? String(localized: "Share") : video.nextStep, action: onStep)
             }
         }
     }

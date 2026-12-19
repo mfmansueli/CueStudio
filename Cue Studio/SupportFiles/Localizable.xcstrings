@@ -75707,139 +75707,139 @@
         }
       }
     },
-    "Every video is shared. Record something new?" : {
+    "Every video is finished. Record something new?" : {
       "comment" : "Takes: under Nothing waiting, above Record",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "شاركت كل الفيديوهات. هل تسجّل شيئًا جديدًا؟"
+            "value" : "اكتملت كل الفيديوهات. هل تسجّل شيئًا جديدًا؟"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle videoer er delt. Optag noget nyt?"
+            "value" : "Alle videoer er færdige. Optag noget nyt?"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jedes Video ist geteilt. Etwas Neues aufnehmen?"
+            "value" : "Jedes Video ist fertig. Etwas Neues aufnehmen?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos los vídeos están compartidos. ¿Grabas algo nuevo?"
+            "value" : "Todos los vídeos están terminados. ¿Grabas algo nuevo?"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos los videos están compartidos. ¿Grabas algo nuevo?"
+            "value" : "Todos los videos están terminados. ¿Grabas algo nuevo?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toutes les vidéos sont partagées. Filmer quelque chose de nouveau ?"
+            "value" : "Toutes les vidéos sont terminées. Filmer quelque chose de nouveau ?"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toutes les vidéos sont partagées. Filmer quelque chose de nouveau?"
+            "value" : "Toutes les vidéos sont terminées. Filmer quelque chose de nouveau?"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "हर वीडियो शेयर हो चुका है। कुछ नया रिकॉर्ड करें?"
+            "value" : "हर वीडियो पूरा हो चुका है। कुछ नया रिकॉर्ड करें?"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Semua video sudah dibagikan. Rekam sesuatu yang baru?"
+            "value" : "Semua video sudah selesai. Rekam sesuatu yang baru?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ogni video è condiviso. Registri qualcosa di nuovo?"
+            "value" : "Ogni video è finito. Registri qualcosa di nuovo?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべての動画を共有しました。新しく撮りますか？"
+            "value" : "すべての動画が完成しました。新しく撮りますか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "모든 영상을 공유했어요. 새로 찍어 볼까요?"
+            "value" : "모든 영상을 완성했어요. 새로 찍어 볼까요?"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle videoene er delt. Ta opp noe nytt?"
+            "value" : "Alle videoene er ferdige. Ta opp noe nytt?"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elke video is gedeeld. Iets nieuws opnemen?"
+            "value" : "Elke video is afgerond. Iets nieuws opnemen?"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos os vídeos foram compartilhados. Gravar algo novo?"
+            "value" : "Todos os vídeos estão terminados. Gravar algo novo?"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos os vídeos foram partilhados. Gravar algo novo?"
+            "value" : "Todos os vídeos estão terminados. Gravar algo novo?"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alla videor är delade. Spela in något nytt?"
+            "value" : "Alla videor är klara. Spela in något nytt?"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แชร์วิดีโอครบทุกอันแล้ว อัดอันใหม่ไหม"
+            "value" : "ทำวิดีโอเสร็จครบทุกอันแล้ว อัดอันใหม่ไหม"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tüm videolar paylaşıldı. Yeni bir şey çekmeye ne dersin?"
+            "value" : "Tüm videolar bitti. Yeni bir şey çekmeye ne dersin?"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mọi video đều đã chia sẻ. Quay video mới nhé?"
+            "value" : "Mọi video đều đã hoàn tất. Quay video mới nhé?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "所有视频都已分享。要录个新的吗？"
+            "value" : "所有视频都已完成。要录个新的吗？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "所有影片都已分享。要錄個新的嗎？"
+            "value" : "所有影片都已完成。要錄個新的嗎？"
           }
         }
       }
@@ -82309,6 +82309,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已完成"
+          }
+        }
+      }
+    },
+    "Finished %lld" : {
+      "comment" : "Takes: the segment of the videos already saved or shared, with how many, beside To finish. Plural: the finished videos.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المكتملة %lld"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Færdige %lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminados %lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminados %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminées %lld"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminées %lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरे हुए %lld"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selesai %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finiti %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成 %lld"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완성된 영상 %lld"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ferdige %lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afgerond %lld"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminados %lld"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminados %lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klara %lld"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เสร็จแล้ว %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biten %lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã hoàn tất %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成 %lld"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成 %lld"
           }
         }
       }
@@ -126422,139 +126559,139 @@
         }
       }
     },
-    "No %@ videos shared yet" : {
-      "comment" : "Takes: Shared is empty on a network; %@ is the network (Reels)",
+    "No %@ videos finished yet" : {
+      "comment" : "Takes: Finished is empty on a network; %@ is the network (Reels)",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لم تتم مشاركة فيديوهات %@ بعد"
+            "value" : "لا توجد فيديوهات %@ مكتملة بعد"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingen %@-videoer delt endnu"
+            "value" : "Ingen %@-videoer færdige endnu"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch keine %@-Videos geteilt"
+            "value" : "Noch keine %@-Videos fertig"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aún no hay vídeos de %@ compartidos"
+            "value" : "Aún no hay vídeos de %@ terminados"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aún no hay videos de %@ compartidos"
+            "value" : "Aún no hay videos de %@ terminados"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune vidéo %@ partagée pour l’instant"
+            "value" : "Aucune vidéo %@ terminée pour l’instant"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune vidéo %@ partagée pour l’instant"
+            "value" : "Aucune vidéo %@ terminée pour l’instant"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अभी तक कोई %@ वीडियो शेयर नहीं हुआ"
+            "value" : "अभी तक कोई %@ वीडियो पूरा नहीं हुआ"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Belum ada video %@ yang dibagikan"
+            "value" : "Belum ada video %@ yang selesai"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ancora nessun video %@ condiviso"
+            "value" : "Ancora nessun video %@ finito"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "共有した%@動画はまだありません"
+            "value" : "完成した%@動画はまだありません"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "아직 공유한 %@ 영상이 없어요"
+            "value" : "아직 완성한 %@ 영상이 없어요"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingen %@-videoer delt ennå"
+            "value" : "Ingen %@-videoer ferdige ennå"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nog geen %@-video’s gedeeld"
+            "value" : "Nog geen %@-video’s afgerond"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nenhum vídeo de %@ compartilhado ainda"
+            "value" : "Nenhum vídeo de %@ terminado ainda"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ainda nenhum vídeo de %@ partilhado"
+            "value" : "Ainda nenhum vídeo de %@ terminado"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inga %@-videor delade än"
+            "value" : "Inga %@-videor klara än"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ยังไม่ได้แชร์วิดีโอ %@"
+            "value" : "ยังไม่มีวิดีโอ %@ ที่เสร็จ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Henüz paylaşılan %@ videosu yok"
+            "value" : "Henüz biten %@ videosu yok"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chưa chia sẻ video %@ nào"
+            "value" : "Chưa có video %@ nào hoàn tất"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "还没有分享过 %@ 视频"
+            "value" : "还没有已完成的 %@ 视频"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "還沒有分享過 %@ 影片"
+            "value" : "還沒有已完成的 %@ 影片"
           }
         }
       }
@@ -130830,139 +130967,276 @@
         }
       }
     },
-    "Nothing shared here" : {
-      "comment" : "Takes: Shared is empty inside the yellow filter chip",
+    "Nothing finished here" : {
+      "comment" : "Takes: Finished is empty inside the yellow filter chip",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا شيء تمت مشاركته هنا"
+            "value" : "لا شيء مكتمل هنا"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Intet delt her"
+            "value" : "Intet færdigt her"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hier ist nichts geteilt"
+            "value" : "Hier ist nichts fertig"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada compartido aquí"
+            "value" : "Nada terminado aquí"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada compartido aquí"
+            "value" : "Nada terminado aquí"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien de partagé ici"
+            "value" : "Rien de terminé ici"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien de partagé ici"
+            "value" : "Rien de terminé ici"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "यहाँ कुछ शेयर नहीं हुआ"
+            "value" : "यहाँ कुछ पूरा नहीं हुआ"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Belum ada yang dibagikan di sini"
+            "value" : "Belum ada yang selesai di sini"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niente di condiviso qui"
+            "value" : "Niente di finito qui"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ここに共有した動画はありません"
+            "value" : "ここに完成した動画はありません"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "여기엔 공유한 영상이 없어요"
+            "value" : "여기엔 완성한 영상이 없어요"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingenting delt her"
+            "value" : "Ingenting ferdig her"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hier is niets gedeeld"
+            "value" : "Hier is niets afgerond"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada compartilhado aqui"
+            "value" : "Nada terminado aqui"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada partilhado aqui"
+            "value" : "Nada terminado aqui"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inget delat här"
+            "value" : "Inget klart här"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ไม่มีอะไรที่แชร์ไว้ที่นี่"
+            "value" : "ไม่มีอะไรเสร็จที่นี่"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burada paylaşılan bir şey yok"
+            "value" : "Burada biten bir şey yok"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chưa chia sẻ gì ở đây"
+            "value" : "Chưa có gì hoàn tất ở đây"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这里没有分享过的视频"
+            "value" : "这里没有已完成的视频"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這裡沒有分享過的影片"
+            "value" : "這裡沒有已完成的影片"
+          }
+        }
+      }
+    },
+    "Nothing finished yet" : {
+      "comment" : "Takes: Finished is empty",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يكتمل شيء بعد"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet færdigt endnu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nichts fertig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay nada terminado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay nada terminado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien de terminé pour l’instant"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien de terminé pour l’instant"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी तक कुछ पूरा नहीं हुआ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada yang selesai"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora niente di finito"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ完成した動画はありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 완성한 영상이 없어요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingenting ferdig ennå"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog niets afgerond"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada terminado ainda"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda nada terminado"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget klart än"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังไม่มีอะไรเสร็จ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz biten bir şey yok"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa có gì hoàn tất"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有已完成的视频"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒有已完成的影片"
           }
         }
       }
@@ -131100,143 +131374,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這裡沒有待完成的影片"
-          }
-        }
-      }
-    },
-    "Nothing shared yet" : {
-      "comment" : "Takes: Shared is empty",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لم تتم مشاركة شيء بعد"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Intet delt endnu"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch nichts geteilt"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay nada compartido"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay nada compartido"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien de partagé pour l’instant"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien de partagé pour l’instant"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अभी तक कुछ शेयर नहीं हुआ"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belum ada yang dibagikan"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ancora niente di condiviso"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "まだ共有した動画はありません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아직 공유한 영상이 없어요"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ingenting delt ennå"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nog niets gedeeld"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nada compartilhado ainda"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda nada partilhado"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inget delat än"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ยังไม่ได้แชร์อะไร"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Henüz paylaşılan bir şey yok"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chưa chia sẻ gì"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "还没有分享过视频"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "還沒有分享過影片"
           }
         }
       }
@@ -167243,143 +167380,6 @@
         }
       }
     },
-    "Shared %lld" : {
-      "comment" : "Takes: the segment of the shared videos, with how many",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تمت المشاركة %lld"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delt %lld"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geteilt %lld"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compartidos %lld"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compartidos %lld"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partagées %lld"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partagées %lld"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "शेयर हुए %lld"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dibagikan %lld"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Condivisi %lld"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "共有済み %lld"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "공유됨 %lld"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delt %lld"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gedeeld %lld"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compartilhados %lld"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partilhados %lld"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delade %lld"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "แชร์แล้ว %lld"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paylaşılan %lld"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đã chia sẻ %lld"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已分享 %lld"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已分享 %lld"
-          }
-        }
-      }
-    },
     "Short-term rentals" : {
       "comment" : "My Cue Voice: a more specific topic inside the theme “real estate” (a short chip)",
       "localizations" : {
@@ -180439,6 +180439,155 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 的拍攝 · 清除篩選"
+          }
+        }
+      }
+    },
+    "takes.saved" : {
+      "comment" : "Tag on a video that was saved to Photos or Files and not shared yet, where another video's tag says Shared. It describes the video and agrees with the word for video; not the confirmation that something was just saved.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محفوظ"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemt"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesichert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauvegardée"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauvegardée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेव हुआ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tersimpan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장됨"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagret"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaard"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparad"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydedildi"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã lưu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已存储"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已儲存"
           }
         }
       }
@@ -205434,139 +205583,139 @@
         }
       }
     },
-    "Videos you post land here, by date." : {
-      "comment" : "Takes: under Nothing shared yet",
+    "Videos you save or share land here, by date." : {
+      "comment" : "Takes: under Nothing finished yet",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الفيديوهات التي تنشرها تظهر هنا، حسب التاريخ."
+            "value" : "الفيديوهات التي تحفظها أو تشاركها تظهر هنا، حسب التاريخ."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De videoer, du slår op, lander her efter dato."
+            "value" : "De videoer, du gemmer eller deler, lander her efter dato."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gepostete Videos landen hier, nach Datum."
+            "value" : "Gesicherte und geteilte Videos landen hier, nach Datum."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los vídeos que publiques aparecen aquí, por fecha."
+            "value" : "Los vídeos que guardes o compartas aparecen aquí, por fecha."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los videos que publiques aparecen aquí, por fecha."
+            "value" : "Los videos que guardes o compartas aparecen aquí, por fecha."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les vidéos publiées arrivent ici, par date."
+            "value" : "Les vidéos sauvegardées ou partagées arrivent ici, par date."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les vidéos publiées arrivent ici, par date."
+            "value" : "Les vidéos sauvegardées ou partagées arrivent ici, par date."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आप जो वीडियो पोस्ट करेंगे, वे तारीख के हिसाब से यहाँ आएँगे।"
+            "value" : "आप जो वीडियो सेव या शेयर करेंगे, वे तारीख के हिसाब से यहाँ आएँगे।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Video yang kamu posting masuk ke sini, menurut tanggal."
+            "value" : "Video yang kamu simpan atau bagikan masuk ke sini, menurut tanggal."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I video che pubblichi arrivano qui, per data."
+            "value" : "I video che salvi o condividi arrivano qui, per data."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "投稿した動画は日付順にここに並びます。"
+            "value" : "保存または共有した動画は日付順にここに並びます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "올린 영상은 날짜별로 여기에 모여요."
+            "value" : "저장하거나 공유한 영상은 날짜별로 여기에 모여요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videoene du poster havner her, etter dato."
+            "value" : "Videoene du lagrer eller deler, havner her, etter dato."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Video’s die je post komen hier, op datum."
+            "value" : "Video’s die je bewaart of deelt komen hier, op datum."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os vídeos que você postar aparecem aqui, por data."
+            "value" : "Os vídeos que você salvar ou compartilhar aparecem aqui, por data."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os vídeos que publicar aparecem aqui, por data."
+            "value" : "Os vídeos que guardar ou partilhar aparecem aqui, por data."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videor du postar hamnar här, efter datum."
+            "value" : "Videor du sparar eller delar hamnar här, efter datum."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "วิดีโอที่คุณโพสต์จะมาอยู่ที่นี่ เรียงตามวันที่"
+            "value" : "วิดีโอที่คุณบันทึกหรือแชร์จะมาอยู่ที่นี่ เรียงตามวันที่"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paylaştığın videolar tarihe göre burada toplanır."
+            "value" : "Kaydettiğin veya paylaştığın videolar tarihe göre burada toplanır."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Video bạn đăng sẽ nằm ở đây, theo ngày."
+            "value" : "Video bạn lưu hoặc chia sẻ sẽ nằm ở đây, theo ngày."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你发布的视频会按日期出现在这里。"
+            "value" : "你存储或分享的视频会按日期出现在这里。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你發布的影片會按日期出現在這裡。"
+            "value" : "你儲存或分享的影片會按日期出現在這裡。"
           }
         }
       }
@@ -453404,143 +453553,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "停頓時"
-          }
-        }
-      }
-    },
-    "In Photos" : {
-      "comment" : "Done sheet › Download video: where the answer leaves the video, as a small capitals pill (the Photos app's name)",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "في الصور"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I Fotos"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Fotos"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En Fotos"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En Fotos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dans Photos"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dans Photos"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "तस्वीर ऐप में"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Di Foto"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Foto"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "写真へ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "사진 앱에"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I Bilder"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Foto’s"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Em Fotos"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Em Fotografias"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I Bilder"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ในรูปภาพ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fotoğraflar’da"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trong Ảnh"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在照片中"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在照片中"
           }
         }
       }

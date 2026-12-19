@@ -30,6 +30,8 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
     /// creator saw them together in the editor and left before Done. Takes reads it as any open edit ("Edit", under Editing); Save and Share
     /// still wait for Done (`isApart`).
     var draftHoldsParts = false
+    /// How a finished video went out (shared or only saved, where, when); nil for one still to finish, or when nothing says.
+    var finish: TakeFinish?
 
     /// One piece of the strip under a video in parts, as long as it plays.
     struct Segment: Hashable, Sendable {
@@ -63,9 +65,42 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
         return best?.duration
     }
 
-    /// What VoiceOver says of its stage: parts no edit or draft has together "Put together" (never "In edit"), else the stage's sentence.
+    /// Finished, and only saved: what is left is to post it, so its tag is a step ("SAVED ›" opens Share).
+    var isOnlySaved: Bool { stage == .shared && finish?.kind == .saved }
+
+    /// The tag leads to a step; a shared video's says it is done.
+    var hasStep: Bool { stage != .shared || isOnlySaved }
+
+    /// The networks a shared video was confirmed on.
+    private var networks: [Platform] { stage == .shared ? finish?.networks ?? [] : [] }
+
+    /// What VoiceOver says of its stage: parts no edit or draft has together "Put together" (never "In edit"), a finished video "Saved" or
+    /// "Shared with TikTok and Shorts", else the stage's sentence.
     var stageSentence: String {
-        waitsToBePutTogether ? String(localized: "Put together") : stage.sentence
+        if waitsToBePutTogether { return String(localized: "Put together") }
+        if isOnlySaved { return TakeFinish.savedLabel }
+        guard !networks.isEmpty else { return stage.sentence }
+        let names = networks.map(\.label).formatted(.list(type: .and).locale(.interface))
+        return String(localized: "Shared with \(names)")
+    }
+
+    /// What the tag may say in a row of the list, the fullest first, for the row to pick the one that fits: "Shared · TikTok · Reels · +1",
+    /// "Shared · TikTok · +2", "Shared". One for any other video, the poster's.
+    var rowTagLabels: [String] {
+        guard !networks.isEmpty else { return [nextStep] }
+        let shown = stride(from: min(networks.count, Self.networksOnTag), through: 1, by: -1).map { count in
+            let rest = networks.count - count
+            let more = rest > 0 ? ["+" + rest.formatted(.number.locale(.interface))] : []
+            return BidiText.list([nextStep] + networks.prefix(count).map(\.label) + more)
+        }
+        return shown + [nextStep]
+    }
+
+    private static let networksOnTag = 2
+
+    /// The day Takes files a finished video under: when it last went out; when nothing says, its newest recording.
+    var filedAt: Date? {
+        (stage == .shared ? finish?.date : nil) ?? latest?.recordedAt
     }
 
     /// A video in parts has no best take of its own (each part has its take): no "Mark as best" in its menu, and no star on its list row.
@@ -77,7 +112,7 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
     /// The take marked best, if any.
     var starred: Take? { takes.first(where: \.isBest) }
 
-    /// The most recent recording decides where the video sits (Today, Yesterday, This week, This month, a month).
+    /// The most recent recording.
     var latest: Take? { takes.max { $0.recordedAt < $1.recordedAt } }
 
     /// When the video was last worked on: a take recorded, its star given or taken off, an edit kept with Done (`Take.workedOnAt`), or an
@@ -96,14 +131,14 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
     var isEdited: Bool { takes.contains(where: \.isEdited) }
 
     /// The step the card's tag leads to, in the stage's words: "Pick a take", "Put together" (a video in parts no edit or draft has together
-    /// yet), "Edit", "Post"; "Shared" leads nowhere (`isDone`).
+    /// yet), "Edit", "Post", "Saved" (opens Share: what is left is to post it); "Shared" leads nowhere (`hasStep`).
     var nextStep: String {
         switch stage {
         case .pick: String(localized: "Pick a take")
         case .edit where waitsToBePutTogether: String(localized: "Put together")
         case .edit: String(localized: "Edit")
         case .ready: String(localized: "Post")
-        case .shared: String(localized: "Shared")
+        case .shared: isOnlySaved ? TakeFinish.savedLabel : String(localized: "Shared")
         }
     }
 
@@ -137,9 +172,9 @@ nonisolated struct TakeVideo: Hashable, Identifiable, Sendable {
         return takes.count == 1 ? String(localized: "1 take") : String(localized: "\(takes.count) takes")
     }
 
-    /// "Dec 17": the day of its newest recording.
+    /// "Dec 17": the day of its newest recording; of a finished video, the day it went out (`filedAt`), the one its section goes by.
     var dateLabel: String {
-        latest.map { TakeDateLabel.short($0.recordedAt) } ?? ""
+        filedAt.map { TakeDateLabel.short($0) } ?? ""
     }
 
     private var partsLabel: String? {

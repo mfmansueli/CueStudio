@@ -8,13 +8,15 @@ import PhotosUI
 import SwiftUI
 
 /// The Takes library: videos (takes grouped by script and the network they were recorded for, `TakeVideoKey`, each at the stage its takes
-/// put it in) filtered by that network, in two halves (`TakeShelves`): To finish, by moment, and Shared, by date; and a search over both.
+/// put it in) filtered by that network, in two halves (`TakeShelves`): To finish, by moment, and Finished, by date; and a search over both.
 @MainActor
 @Observable
 final class TakesViewModel {
     var filter = TakeLibraryFilter()
-    /// To finish or Shared.
+    /// To finish or Finished.
     var shelf: TakeShelf = .toFinish
+    /// List or grid: how many videos a moment draws depends on it (`TakeLayout.shownPerMoment`).
+    var layout: TakeLayout
     /// The search field's text: while it has some, the results of both halves replace the half picked.
     var query = ""
     /// A moment (or Waiting over a month) open on its own screen.
@@ -27,8 +29,9 @@ final class TakesViewModel {
 
     /// Why the half picked has nothing to show.
     enum Emptiness: Equatable {
-        /// Every video is shared.
+        /// Every video is finished.
         case nothingToFinish
+        /// Nothing saved or shared.
         case nothingShared
         /// The network chip leaves nothing in this half.
         case network(Platform)
@@ -59,12 +62,14 @@ final class TakesViewModel {
     private let guidance: GuidanceGate?
     /// The scripts as they are now: a video in parts is read against them, as the review and the reminders read it.
     private let library: ScriptLibraryService?
+    /// How each finished video went out.
+    private let finishes: TakeFinishService?
 
     init(
         takes: TakeLibraryService, drafts: QuickEditDraftStoring,
         presentation: PresentationService, toast: ToastService, importer: TakeVideoImporting? = nil,
         onboarding: OnboardingService? = nil, guidance: GuidanceGate? = nil, library: ScriptLibraryService? = nil,
-        now: @escaping () -> Date = Date.init
+        finishes: TakeFinishService? = nil, layout: TakeLayout = .standard, now: @escaping () -> Date = Date.init
     ) {
         self.takes = takes
         self.drafts = drafts
@@ -74,6 +79,8 @@ final class TakesViewModel {
         self.onboarding = onboarding
         self.guidance = guidance
         self.library = library
+        self.finishes = finishes
+        self.layout = layout
         self.now = now
     }
 
@@ -136,7 +143,7 @@ final class TakesViewModel {
         _ = editRevision
         return TakeLibraryFilter.videos(
             from: takes.takes, hasDraft: { [drafts] in drafts.hasDraft(for: $0) }, script: { [library] in library?.script(id: $0) },
-            draftSeen: { [weak self] in self?.partsSeenInDraft(of: $0) }
+            draftSeen: { [weak self] in self?.partsSeenInDraft(of: $0) }, finish: { [finishes] in finishes?.finish(of: $0) }
         )
     }
 
@@ -152,15 +159,16 @@ final class TakesViewModel {
 
     @ObservationIgnored private var draftPartsSeen: [UUID: (savedAt: Date?, seen: [UUID]?)] = [:]
 
-    /// Both halves of what the network chip and the yellow chip leave. Kept until the takes, an edit, a filter or the day change: the
-    /// screen asks several times a frame.
+    /// Both halves of what the network chip and the yellow chip leave. Kept until the takes, an edit, an export, a confirmed post, a filter,
+    /// the layout or the day change: the screen asks several times a frame.
     var shelves: TakeShelves {
         let key = ShelvesKey(
-            takes: takes.takes, revision: editRevision, filter: filter, isScoped: scope != nil, scope: scopeTakeIDs,
+            takes: takes.takes, revision: editRevision, finishRevision: finishes?.revision ?? 0, layout: layout,
+            filter: filter, isScoped: scope != nil, scope: scopeTakeIDs,
             day: Calendar.current.startOfDay(for: now())
         )
         if let shelvesCache, shelvesCache.key == key { return shelvesCache.shelves }
-        let shelves = TakeShelves(videos: filter.apply(to: scopedVideos), now: now()) { [drafts] video in
+        let shelves = TakeShelves(videos: filter.apply(to: scopedVideos), now: now(), layout: layout) { [drafts] video in
             video.lastActivity { drafts.savedAt(for: $0) }
         }
         shelvesCache = (key, shelves)
@@ -170,6 +178,8 @@ final class TakesViewModel {
     private struct ShelvesKey: Equatable {
         let takes: [Take]
         let revision: Int
+        let finishRevision: Int
+        let layout: TakeLayout
         let filter: TakeLibraryFilter
         let isScoped: Bool
         let scope: Set<UUID>
@@ -211,7 +221,7 @@ final class TakesViewModel {
     /// The platform chips: All, then each network a video was recorded for (`Take.platform`, never where it was posted), none for a network
     /// with no videos (the owner, 30/10/2026); the chosen one keeps its chip while it is chosen.
     var platformOptions: [Platform?] {
-        let used = Set(allVideos.compactMap(\.platform))
+        let used = Set(takes.takes.compactMap(\.platform))
         return [nil] + Platform.allCases.filter { used.contains($0) || filter.platform == $0 }
     }
 
@@ -241,7 +251,7 @@ final class TakesViewModel {
     }
 
     /// A request from "Your universe" or a script's "×3 ›": the chip goes first and the network filter and the search are cleared; a planet's
-    /// videos are shared, so Takes shows Shared, and a script's show To finish (each the other half when its own is empty). A planet's
+    /// videos are shared, so Takes shows Finished, and a script's show To finish (each the other half when its own is empty). A planet's
     /// request names where the videos were posted, which is the scope's own (a Reels video posted on TikTok is on the TikTok planet): it never
     /// picks a network chip, which files videos by the network they were recorded for and would hide it.
     func apply(_ request: TakesRequest, sharedVideos: [UniverseVideo]) {
@@ -260,8 +270,8 @@ final class TakesViewModel {
         shelf = shelves.count(of: preferred) == 0 && shelves.count(of: other) > 0 ? other : preferred
     }
 
-    /// A reminder set from Takes: the half that holds its video (To finish while it waits for work, Shared once it is posted), its moment's
-    /// own screen when To finish doesn't draw it there (past the six, or waiting over a month), and the video lit for a moment. The search
+    /// A reminder set from Takes: the half that holds its video (To finish while it waits for work, Finished once it went out), its moment's
+    /// own screen when To finish doesn't draw it there (past the ones it draws, or waiting over a month), and the video lit for a moment. The search
     /// goes; the network and yellow chips stay unless they hide it. A take that is gone opens To finish, nothing lit.
     func land(_ landing: TakesLanding) {
         unlight?.cancel()
@@ -313,7 +323,8 @@ final class TakesViewModel {
         filter = TakeLibraryFilter()
     }
 
-    /// The tag's step, straight there: Pick best, the edit (a draft that has the parts together opens as it was left), Share; a video in parts
+    /// The tag's step, straight there: Pick best, the edit (a draft that has the parts together opens as it was left), Share (a video only
+    /// saved too: what is left is to post it); a video in parts
     /// not put together opens on its review, whose "Edit video" puts them together.
     func step(_ video: TakeVideo) {
         let action: ReviewLaunchAction = switch video.stage {

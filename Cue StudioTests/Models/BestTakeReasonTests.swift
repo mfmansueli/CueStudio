@@ -50,5 +50,14 @@ struct BestTakeReasonTests {
         #expect(picking.subtitle == "TO PICK · 2 TAKES")
         let shared = BestTakeProposal(takes: all, best: all[1], reasons: [], platformLabel: "TikTok", ideal: 15...60, stage: .shared)
         #expect(shared.subtitle == "SHARED · 2 TAKES")
+        var saved = shared
+        let operation = ExportOperation(
+            id: UUID(), takeID: all[1].id, fingerprint: "f", fileName: "f.mov", createdAt: TestData.now, countedAt: TestData.now,
+            deliveries: [.photoLibrary(assetID: nil)]
+        )
+        var exported = all[1]
+        exported.isExported = true
+        saved.finish = TakeFinish(takes: [exported], facts: TakeFinishFacts(operations: [operation], records: []))
+        #expect(saved.subtitle == "SAVED · 2 TAKES")
     }
 }

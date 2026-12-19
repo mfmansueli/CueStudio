@@ -24,7 +24,6 @@ final class ExportLedgerService {
     /// twice, after a week; a counted one stays with its take.
     nonisolated static let fileRetention: TimeInterval = 24 * 3600
     nonisolated static let recordRetention: TimeInterval = 7 * 24 * 3600
-    private static let maxDeliveriesKept = 8
 
     private(set) var operations: [ExportOperation]
 
@@ -50,6 +49,9 @@ final class ExportLedgerService {
     }
 
     // MARK: - Reading
+
+    /// False while the file is there and couldn't be read (`reloadIfUnread`): `operations` misses what it holds.
+    var isRead: Bool { !store.isUnread }
 
     func operation(id: UUID) -> ExportOperation? {
         operations.first { $0.id == id }
@@ -115,7 +117,7 @@ final class ExportLedgerService {
         var operation = operations[index]
         if !operation.deliveries.contains(evidence) {
             operation.deliveries.append(evidence)
-            if operation.deliveries.count > Self.maxDeliveriesKept { operation.deliveries.removeFirst() }
+            if operation.deliveries.count > ExportOperation.maxDeliveriesKept { operation.deliveries.removeFirst() }
         }
         if case .photoLibrary(let assetID?) = evidence { operation.photosAssetID = assetID }
         let isFirst = !isCounted(fingerprint: operation.fingerprint)

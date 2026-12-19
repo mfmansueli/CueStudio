@@ -7,9 +7,10 @@ import PhotosUI
 import SwiftUI
 
 /// Every recording, one card or row per video (takes grouped by script and the network they were recorded for), in two halves (6.2): **To
-/// finish**, by the moment each waits at in the order of the work (Put together, Pick a take, Editing, Ready to post; up to six each, then
-/// "Show all N ›", and Waiting over a month closed at the end), and **Shared**, by date. The network chips under the halves, a search pulled
-/// down from the top, a list by default or a 9:16 grid on request. "Import" brings a video from Photos in to edit, shown as imported.
+/// finish**, by the moment each waits at, the nearest to being posted first (Ready to post, Editing, Put together, Pick a take; a few of each,
+/// then "Show all N ›", and Waiting over a month closed at the end), and **Finished**, saved or shared, by the day it went out. The network
+/// chips under the halves, a search pulled down from the top, a list by default or a 9:16 grid on request. "Import" brings a video from
+/// Photos in to edit, shown as imported.
 struct TakesView: View {
     @State private var viewModel: TakesViewModel
     @AppStorage(DefaultsKey.takesLayout) private var layoutValue: String?
@@ -45,7 +46,8 @@ struct TakesView: View {
         _viewModel = State(initialValue: TakesViewModel(
             takes: services.takes, drafts: services.drafts,
             presentation: services.presentation, toast: services.toast, onboarding: services.onboarding, guidance: services.guidance,
-            library: services.library
+            library: services.library, finishes: services.finishes,
+            layout: TakeLayout(kept: UserDefaults.standard.string(forKey: DefaultsKey.takesLayout))
         ))
     }
 
@@ -55,7 +57,7 @@ struct TakesView: View {
     }
 
     private var layout: Binding<TakeLayout> {
-        Binding(get: { TakeLayout(kept: layoutValue) }, set: { layoutValue = $0.rawValue })
+        Binding(get: { viewModel.layout }, set: { viewModel.layout = $0; layoutValue = $0.rawValue })
     }
 
     var body: some View {

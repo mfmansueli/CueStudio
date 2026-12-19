@@ -22,5 +22,15 @@ nonisolated struct ExportOperation: Codable, Identifiable, Equatable, Sendable {
     /// Every delivery seen, in order (a repeated callback is not added twice).
     var deliveries: [DeliveryEvidence] = []
 
+    /// The oldest delivery goes past this many.
+    static let maxDeliveriesKept = 8
+
     var isCounted: Bool { countedAt != nil }
+
+    /// The last moment this file is known to have left Cue: when it first counted, or, for one that carries an earlier count (the same video
+    /// made again, a queue's) and was delivered itself, no earlier than when it was made. Nil for one that never left.
+    var lastKnownDelivery: Date? {
+        guard let countedAt else { return nil }
+        return deliveries.isEmpty ? countedAt : max(countedAt, createdAt)
+    }
 }

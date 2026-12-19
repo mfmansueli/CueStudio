@@ -6,7 +6,7 @@
 import SwiftUI
 
 /// "Is it ready to post?": asked every time the creator taps Done. Four answers, each saying where
-/// the video goes (SHARED, IN PHOTOS, READY, IN EDIT). The first, the way most videos end, is yellow.
+/// the video goes (SHARED, SAVED, READY, IN EDIT, the words of its tag in Takes). The first, the way most videos end, is yellow.
 /// No platform names: sharing is generic, the app is picked in the share sheet. With the last free export (or none) left, one line under
 /// the question says so, where the creator decides (owner, 06/11/2026: no new flow); so does a font that isn't here
 /// (`EditorDoneFontNote`). Under the answers, a quiet "Export options · 1080p · captions on" turns the sheet to its second page (F19, no sheet
@@ -171,11 +171,11 @@ struct EditorDoneSheet<Options: View>: View {
         .accessibilityIdentifier("edit.done.\(outcome.rawValue)")
     }
 
-    /// "● SHARED", "● IN PHOTOS", "● READY", "● IN EDIT": where the answer leaves the video (the edit itself is saved in every
+    /// "● SHARED", "● SAVED", "● READY", "● IN EDIT": where the answer leaves the video (the edit itself is saved in every
     /// case, as the line above the question says).
     @ViewBuilder
     private func pill(_ stage: TakeStage?, isPrimary: Bool) -> some View {
-        let label: String = stage?.badgeLabel ?? String(localized: "In Photos")
+        let label: String = stage?.badgeLabel ?? TakeFinish.savedLabel
         let tint: Color = isPrimary ? Palette.accInk : (stage?.tint ?? Palette.ink2)
         HStack(spacing: 5) {
             Circle().fill(tint).frame(width: 5, height: 5)

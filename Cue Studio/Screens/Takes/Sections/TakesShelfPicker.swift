@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// "To finish 5 | Shared 12" (6.2): the system's segmented control, the two halves of Takes with how many each holds for the network picked.
+/// "To finish 5 | Finished 12" (6.2): the system's segmented control, the two halves of Takes with how many each holds for the network picked.
 struct TakesShelfPicker: View {
     @Binding var shelf: TakeShelf
     let count: (TakeShelf) -> Int

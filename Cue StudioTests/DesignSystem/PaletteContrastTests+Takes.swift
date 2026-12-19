@@ -24,6 +24,22 @@ extension PaletteContrastTests {
         }
     }
 
+    /// The same tag in a row of the list ("● SAVED ›", "✦ SHARED · TIKTOK"): each stage's text colour reads 4.5:1 on `surface2`, in both
+    /// appearances, with and without Increase Contrast.
+    @Test func theStageTagsReadInARow() {
+        for style in [UIUserInterfaceStyle.dark, .light] {
+            for contrast in [UIAccessibilityContrast.normal, .high] {
+                let traits = UITraitCollection(userInterfaceStyle: style).modifyingTraits { $0.accessibilityContrast = contrast }
+                let row = Self.layered(Palette.surface, over: ColorContrast.RGB(red: 0, green: 0, blue: 0), traits)
+                let tag = Self.layered(Palette.surface2, over: row, traits)
+                for stage in TakeStage.allCases {
+                    let words = ColorContrast.ratio(Self.layered(stage.tint, over: tag, traits), tag)
+                    #expect(words >= ColorContrast.textMinimum, "\(stage), style \(style.rawValue), contrast \(contrast.rawValue): \(words)")
+                }
+            }
+        }
+    }
+
     /// The outline of a video in Takes lit after its star or a reminder (`LandingLight`): 3:1 on a list row and on the sky around a card.
     @Test func theLitVideosOutlineShows() {
         for contrast in [UIAccessibilityContrast.normal, .high] {

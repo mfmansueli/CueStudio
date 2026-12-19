@@ -9,7 +9,7 @@ import XCTest
 /// on" while the voice goes on, the ⤒ menu (New video, Back to the top), the script page's Continue, its Scripts row, its Takes card in both
 /// layouts and the card's menu, the part's review (Next part, Edit video · 1 part), its Before you edit (Not recorded beside Record),
 /// Next part's "Picking up where you stopped", and another network's toast. Two parts never put together (`-uiTestPartsVideo`): Takes'
-/// To finish and Shared, a network with nothing in it, the search with and without a match, a part's review (In your video, Kept in Takes,
+/// To finish and Finished, a network with nothing in it, the search with and without a match, a part's review (In your video, Kept in Takes,
 /// Edit video · 2 parts, Marked as best) and Before you edit. Opt-in: `TEST_RUNNER_CUE_LANGUAGES_DIR=<folder> [TEST_RUNNER_CUE_AUDIT_SIZES=…]
 /// scripts/test.sh only "Cue StudioUITests/PartsTakesLanguagesCaptureTests"`; nothing is asserted.
 @MainActor

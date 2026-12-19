@@ -48,7 +48,7 @@ struct TakesLandingTests {
         #expect(viewModel.blocks.flatMap(\.videos).contains { $0.id == id }, "drawn where it is lit")
     }
 
-    @Test func aVideoPostedSinceOpensShared() {
+    @Test func aVideoPostedSinceOpensFinished() {
         let posted = take("Posted", exported: true)
         let viewModel = makeViewModel([take("Waiting"), posted])
         viewModel.land(TakesLanding(takeID: posted.id))
@@ -56,7 +56,7 @@ struct TakesLandingTests {
         #expect(viewModel.litVideoID == videoID(viewModel, holding: posted))
     }
 
-    @Test func aVideoPastTheSixOpensItsMomentsScreen() {
+    @Test func aVideoItsMomentDoesntDrawOpensTheMomentsScreen() {
         let recorded = (0..<7).map { take("Ready \($0)", hoursAgo: Double($0 + 1)) }
         let viewModel = makeViewModel(recorded)
         viewModel.land(TakesLanding(takeID: recorded[6].id))

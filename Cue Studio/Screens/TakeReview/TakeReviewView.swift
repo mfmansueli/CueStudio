@@ -110,7 +110,7 @@ struct TakeReviewView: View {
             photos: services.photos, sharing: services.sharing, ledger: services.ledger, editing: services.editing, library: services.library,
             rules: services.rules, profile: services.profile, preferences: services.preferences, drafts: services.drafts, toast: services.toast,
             background: services.backgroundExports, speechLanguage: { languages.captionRequest(for: $0) },
-            likelySpokenLanguages: { languages.likelySpokenLanguages(for: $0) }
+            likelySpokenLanguages: { languages.likelySpokenLanguages(for: $0) }, finishes: services.finishes
         )
         let notifications = services.notifications
         model.onExported = { takeID, saved in Task { await notifications.exportFinished(takeID: takeID, savedToPhotos: saved) } }

@@ -2596,10 +2596,6 @@
         "pt": "Todas as estrelas que você acendeu este ano, numa história para ver e compartilhar.",
         "pt-PT": "Todas as estrelas que acendeu este ano, numa história para ver e partilhar."
       },
-      "Every video is shared. Record something new?": {
-        "pt": "Todos os vídeos foram compartilhados. Gravar algo novo?",
-        "pt-PT": "Todos os vídeos foram partilhados. Gravar algo novo?"
-      },
       "Every video you share becomes a star there. See how yours light up.": {
         "pt": "Cada vídeo que você compartilha vira uma estrela nele. Veja como as suas brilham.",
         "pt-PT": "Lá, cada vídeo que partilha torna-se uma estrela. Veja como as suas brilham."
@@ -3562,10 +3558,6 @@
         "pt": "Em Capa, escolha um quadro, adicione um título e salve em Fotos junto com o vídeo.",
         "pt-PT": "Em Capa, escolha um fotograma, adicione um título e guarde-a em Fotografias com o vídeo."
       },
-      "In Photos": {
-        "pt": "Em Fotos",
-        "pt-PT": "Em Fotografias"
-      },
       "In edit · Autosaved": {
         "pt": "Em edição · Salvo automaticamente",
         "pt-PT": "Em edição · Guardado automaticamente"
@@ -4358,9 +4350,9 @@
         "pt": "Ainda sem roteiros de %@",
         "pt-PT": "Ainda sem guiões de %@"
       },
-      "No %@ videos shared yet": {
-        "pt": "Nenhum vídeo de %@ compartilhado ainda",
-        "pt-PT": "Ainda nenhum vídeo de %@ partilhado"
+      "No %@ videos finished yet": {
+        "pt": "Nenhum vídeo de %@ terminado ainda",
+        "pt-PT": "Ainda nenhum vídeo de %@ terminado"
       },
       "No %@ videos to finish": {
         "pt": "Nenhum vídeo de %@ para terminar",
@@ -4534,6 +4526,10 @@
         "pt": "Não seguido por %@ · Confira o trecho marcado",
         "pt-PT": "Não seguido durante %@ · Verifique o trecho marcado"
       },
+      "Nothing finished yet": {
+        "pt": "Nada terminado ainda",
+        "pt-PT": "Ainda nada terminado"
+      },
       "Nothing is sold or shared.": {
         "pt": "Nada é vendido ou compartilhado.",
         "pt-PT": "Nada é vendido ou partilhado."
@@ -4541,14 +4537,6 @@
       "Nothing of what's under it is left. Best for text, plates and screens.": {
         "pt": "Nada do que está embaixo sobra. A melhor para textos, placas e telas.",
         "pt-PT": "Nada do que está por baixo sobra. O melhor para textos, placas e ecrãs."
-      },
-      "Nothing shared here": {
-        "pt": "Nada compartilhado aqui",
-        "pt-PT": "Nada partilhado aqui"
-      },
-      "Nothing shared yet": {
-        "pt": "Nada compartilhado ainda",
-        "pt-PT": "Ainda nada partilhado"
       },
       "Nothing to finish here": {
         "pt": "Nada para terminar aqui",
@@ -6168,10 +6156,6 @@
         "pt": "Compartilhado",
         "pt-PT": "Partilhado"
       },
-      "Shared %lld": {
-        "pt": "Compartilhados %lld",
-        "pt-PT": "Partilhados %lld"
-      },
       "Shared with %@": {
         "pt": "Compartilhado com o %@",
         "pt-PT": "Partilhado com o %@"
@@ -7672,9 +7656,9 @@
         "pt": "Vídeos que você edita pela primeira vez abrem com este kit · Desfazer tira de um vídeo",
         "pt-PT": "Os vídeos que edita pela primeira vez abrem com este kit · Desfazer tira-o de um vídeo"
       },
-      "Videos you post land here, by date.": {
-        "pt": "Os vídeos que você postar aparecem aqui, por data.",
-        "pt-PT": "Os vídeos que publicar aparecem aqui, por data."
+      "Videos you save or share land here, by date.": {
+        "pt": "Os vídeos que você salvar ou compartilhar aparecem aqui, por data.",
+        "pt-PT": "Os vídeos que guardar ou partilhar aparecem aqui, por data."
       },
       "Vlogs, everyday talk": {
         "pt": "Vlogs, papo do dia a dia",
@@ -8727,6 +8711,10 @@
       "studio.remote": {
         "pt": "Remoto",
         "pt-PT": "Comando"
+      },
+      "takes.saved": {
+        "pt": "Salvo",
+        "pt-PT": "Guardado"
       },
       "username": {
         "pt": "usuário",

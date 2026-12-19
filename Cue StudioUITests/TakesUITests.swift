@@ -5,14 +5,14 @@
 
 import XCTest
 
-/// The Takes tab (To finish by moment and Shared by day, one card or row per video, the network chips, the search) and the take review.
+/// The Takes tab (To finish by moment and Finished by day, one card or row per video, the network chips, the search) and the take review.
 @MainActor
 final class TakesUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
     }
 
-    func testToFinishGoesByMomentAndSharedByDayWithTheNetworks() {
+    func testToFinishGoesByMomentAndFinishedByDayWithTheNetworks() {
         let app = openTakes()
         let shelf = app.segmentedControls["takes.shelf"]
         XCTAssertTrue(shelf.exists(within: 5))
@@ -21,7 +21,8 @@ final class TakesUITests: XCTestCase {
         XCTAssertTrue(videoRow(app, containing: "3 morning habits").exists)
         XCTAssertFalse(videoRow(app, containing: "Unboxing the Lumen").exists, "a shared video isn't to finish")
 
-        // Shared: by day.
+        // Finished: by the day each went out, or of its recording when nothing is known of it.
+        XCTAssertTrue(shelf.buttons.element(boundBy: 1).label.hasPrefix("Finished"), shelf.buttons.element(boundBy: 1).label)
         shelf.buttons.element(boundBy: 1).tap()
         XCTAssertTrue(app.element("takes.section.day.yesterday").exists(within: 5))
         XCTAssertTrue(videoRow(app, containing: "Unboxing the Lumen").exists)
@@ -63,6 +64,31 @@ final class TakesUITests: XCTestCase {
         XCTAssertTrue(post.exists(within: 5), "a ready video's tag asks to post it")
         post.tap()
         XCTAssertTrue(app.element("review.takeLabel").exists(within: 5), "Post › opens the video on its way to Share")
+    }
+
+    /// Finished tells a video only saved from one posted (a busy library, `-uiTestTakesLibrary`): "SAVED ›" goes on to Share, and a posted video says
+    /// where it went and is done.
+    func testFinishedTellsSavedFromSharedAndSavedOpensShare() {
+        let app = CueApp.launch(seeded: true, extraArguments: ["-uiTestTakesLibrary", "-takesLayout", "list"])
+        let tab = app.cueTabs["Takes"]
+        XCTAssertTrue(tab.exists(within: 15))
+        tab.tap()
+        // To finish starts with what can be posted, a few of each.
+        let ready = app.element("takes.section.moment.ready")
+        XCTAssertTrue(ready.exists(within: 5))
+        XCTAssertTrue(ready.frame.minY < app.frame.midY, "Ready to post comes first")
+        XCTAssertFalse(videoRow(app, containing: "Treino de 10 minutos").exists, "the fourth waits behind Show all")
+
+        app.segmentedControls["takes.shelf"].buttons.element(boundBy: 1).tap()
+        let posted = videoRow(app, containing: "O vídeo de novembro")
+        XCTAssertTrue(posted.exists(within: 5))
+        XCTAssertTrue(posted.label.contains("Shared with TikTok"), posted.label)
+        XCTAssertTrue(videoRow(app, containing: "Dia de mercado").label.contains("Saved"))
+        keepScreenshot(app, named: "takes-finished")
+        let saved = stageTag(app, "Saved")
+        XCTAssertTrue(saved.waitForHittable(timeout: 5), "a video only saved still asks to be posted")
+        saved.tap()
+        XCTAssertTrue(app.element("review.takeLabel").exists(within: 5), "Saved › opens the video on its way to Share")
     }
 
     /// Takes opens as a list. The tag sits in the row's chips (a button there, an action for VoiceOver on the row); the rest of the row opens

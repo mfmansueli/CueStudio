@@ -73,6 +73,8 @@ struct AppServices {
     let personalization: PersonalizationService
     let onboarding: OnboardingService
     let milestones: MilestoneService
+    /// How each finished video went out, shared or only saved: one answer for Takes, the review and Scripts.
+    let finishes: TakeFinishService
     /// The guide from the first script to the first video shared.
     let voyage: FirstVoyageService
     /// What Cue suggests on its own, one at a time (`GuidanceGate`).
@@ -171,7 +173,7 @@ struct AppServices {
         )
         store = StoreManager()
         ledger = ExportLedgerService(store: options.exportLedger, quota: quota)
-        presentation = PresentationService()
+        (presentation, finishes) = (PresentationService(), TakeFinishService(ledger: ledger, milestones: milestones))
         toast = Self.makeToast(welcomingProFrom: store)
         panelNotes = PanelNoteMemory(defaults: options.defaults)
         let realCamera = CameraManager()
@@ -600,6 +602,7 @@ extension View {
             .environment(services.personalization)
             .environment(services.onboarding)
             .environment(services.milestones)
+            .environment(services.finishes)
             .environment(services.voyage)
             .environment(services.guidance)
             .environment(services.dockWave)

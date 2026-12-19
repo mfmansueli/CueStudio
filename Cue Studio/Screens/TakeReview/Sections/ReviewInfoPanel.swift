@@ -7,11 +7,13 @@ import SwiftUI
 
 /// What a take is (6.3), on the video with no card around it (owner's refinement, 22/10/2026: less to read): a dot and the title in 19 pt,
 /// one line "● TikTok · 0:10 ›" that opens the rest ("1080p · 9:16 · 51s shorter than TikTok’s sweet spot · From script v1"), and the
-/// pipeline (PICK · EDIT · READY · SHARED ✦) as four bars. The bar of the stage the video is at fills as the review opens, and again when it
-/// moves on (the next one lights with a success tap).
+/// pipeline (PICK · EDIT · READY · SHARED ✦, or SAVED for a video only saved) as four bars. The bar of the stage the video is at fills as
+/// the review opens, and again when it moves on (the next one lights with a success tap).
 struct ReviewInfoPanel: View {
     let take: Take
     let stage: TakeStage
+    /// Finished, and only saved: the last stage reads SAVED until the video is shared.
+    var isOnlySaved = false
     let lengthFit: LengthFit?
     let scriptVersion: String?
     /// The colour of the take's theme, for the dot before the title.
@@ -174,7 +176,8 @@ struct ReviewInfoPanel: View {
     }
 
     private var stageBar: some View {
-        let labels = TakeStage.allCases.map { $0 == .shared ? "\($0.stepLabel.uppercased()) ✦" : $0.stepLabel.uppercased() }
+        let done = isOnlySaved ? TakeFinish.savedLabel.uppercased() : "\(TakeStage.shared.stepLabel.uppercased()) ✦"
+        let labels = TakeStage.allCases.map { $0 == .shared ? done : $0.stepLabel.uppercased() }
         return Group {
             if dynamicTypeSize.isAccessibilitySize {
                 // Two by two at the accessibility text sizes, where a quarter of the width holds no word.

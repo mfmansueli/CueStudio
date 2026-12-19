@@ -1353,9 +1353,9 @@
         "es": "Todas las estrellas que has encendido este año, en una historia para ver y compartir.",
         "es-419": "Todas las estrellas que encendiste este año, en una historia para ver y compartir."
       },
-      "Every video is shared. Record something new?": {
-        "es": "Todos los vídeos están compartidos. ¿Grabas algo nuevo?",
-        "es-419": "Todos los videos están compartidos. ¿Grabas algo nuevo?"
+      "Every video is finished. Record something new?": {
+        "es": "Todos los vídeos están terminados. ¿Grabas algo nuevo?",
+        "es-419": "Todos los videos están terminados. ¿Grabas algo nuevo?"
       },
       "Every video you share becomes a star there. See how yours light up.": {
         "es": "Cada vídeo que compartes se convierte allí en una estrella. Mira cómo brillan las tuyas.",
@@ -1813,9 +1813,9 @@
         "es": "Siguiente: brief de marca. #ad se añade solo.",
         "es-419": "Siguiente: brief de marca. #ad se agrega solo."
       },
-      "No %@ videos shared yet": {
-        "es": "Aún no hay vídeos de %@ compartidos",
-        "es-419": "Aún no hay videos de %@ compartidos"
+      "No %@ videos finished yet": {
+        "es": "Aún no hay vídeos de %@ terminados",
+        "es-419": "Aún no hay videos de %@ terminados"
       },
       "No %@ videos to finish": {
         "es": "No hay vídeos de %@ por terminar",
@@ -2871,9 +2871,9 @@
         "es": "Los vídeos que editas por primera vez se abren con este kit · Deshacer lo quita de un vídeo",
         "es-419": "Los videos que editas por primera vez se abren con este kit · Deshacer lo quita de un video"
       },
-      "Videos you post land here, by date.": {
-        "es": "Los vídeos que publiques aparecen aquí, por fecha.",
-        "es-419": "Los videos que publiques aparecen aquí, por fecha."
+      "Videos you save or share land here, by date.": {
+        "es": "Los vídeos que guardes o compartas aparecen aquí, por fecha.",
+        "es-419": "Los videos que guardes o compartas aparecen aquí, por fecha."
       },
       "Voice-over added": {
         "es": "Voz en off añadida",

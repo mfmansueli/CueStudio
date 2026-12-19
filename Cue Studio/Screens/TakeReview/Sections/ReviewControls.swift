@@ -39,8 +39,8 @@ struct ReviewControls: View {
                 .accessibilityAction(named: playback.isPlaying ? Text("Pause") : Text("Play")) { onTapVideo() }
             Rectangle().fill(Color.white.opacity(0.1)).frame(height: 0.5).padding(.top, 14)
             ReviewInfoPanel(
-                take: take, stage: viewModel.stage, lengthFit: viewModel.lengthFit(parts: parts), scriptVersion: viewModel.scriptVersionLabel,
-                dotColor: dotColor, parts: parts
+                take: take, stage: viewModel.stage, isOnlySaved: viewModel.finish?.kind == .saved, lengthFit: viewModel.lengthFit(parts: parts),
+                scriptVersion: viewModel.scriptVersionLabel, dotColor: dotColor, parts: parts
             )
                 .padding(.top, 20)
             ReviewActionBar(

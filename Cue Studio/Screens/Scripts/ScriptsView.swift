@@ -13,6 +13,7 @@ struct ScriptsView: View {
 
     @Environment(ScriptLibraryService.self) private var library
     @Environment(TakeLibraryService.self) private var takes
+    @Environment(TakeFinishService.self) private var finishes
     @Environment(PresentationService.self) private var presentation
     @Environment(CreatorProfileService.self) private var profile
     @Environment(LanguageService.self) private var languages
@@ -582,8 +583,9 @@ struct ScriptsView: View {
 
     private func line(of script: Script, state: ScriptState) -> ScriptRowLine {
         ScriptRowLine(
-            script: script, state: state, takes: takes.takes(for: script.id)
-        ) { [drafts] in drafts?.hasDraft(for: $0) ?? false }
+            script: script, state: state, takes: takes.takes(for: script.id), hasDraft: { [drafts] in drafts?.hasDraft(for: $0) ?? false },
+            finish: { [finishes] in finishes.finish(of: $0) }
+        )
     }
 
     private func newBlankScript() {

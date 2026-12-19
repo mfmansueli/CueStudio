@@ -6,7 +6,8 @@
 import Foundation
 
 /// Where a video (the takes of one script) is on its way out: pick the best take, edit, ready to
-/// post, shared. **Never set by hand**: it is read from what the creator did, so it can't drift.
+/// post, shared (the finished ones: `TakeFinish` tells a video only saved from a shared one). **Never set by hand**: it is read from what the
+/// creator did, so it can't drift.
 nonisolated enum TakeStage: Int, CaseIterable, Identifiable, Comparable, Sendable {
     case pick, edit, ready, shared
 
@@ -78,6 +79,11 @@ nonisolated enum TakeStage: Int, CaseIterable, Identifiable, Comparable, Sendabl
         case .ready: String(localized: "Ready")
         case .shared: String(localized: "Shared")
         }
+    }
+
+    /// The same, for a video whose `finish` is known: "SAVED" when it was only saved.
+    func pipelineLabel(finish: @autoclosure () -> TakeFinish?) -> String {
+        self == .shared && finish()?.kind == .saved ? TakeFinish.savedLabel : pipelineLabel
     }
 
     /// The pill on a video's poster: "PICK BEST", "IN EDIT", "READY", "SHARED".

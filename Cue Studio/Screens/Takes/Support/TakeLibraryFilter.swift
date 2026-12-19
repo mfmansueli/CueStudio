@@ -21,10 +21,11 @@ nonisolated struct TakeLibraryFilter: Hashable, Sendable {
     /// One video per script and network (`TakeVideoKey`), and one per freestyle recording, filed under the network its takes were recorded
     /// for. `hasDraft` says whether an edit is open on a take (it decides "In edit"); `script` gives a take's script as it is now (nil: the
     /// text its takes read), for a video recorded in parts (`TakeParts`); `draftSeen`, the takes an edit open on a take has offered (its
-    /// draft's `TakeEdit.partsSeen`), asked only of a video in parts apart with a draft.
+    /// draft's `TakeEdit.partsSeen`), asked only of a video in parts apart with a draft; `finish`, how a finished video went out, asked only
+    /// of one.
     static func videos(
         from takes: [Take], hasDraft: (UUID) -> Bool = { _ in false }, script: (UUID) -> Script? = { _ in nil },
-        draftSeen: (UUID) -> [UUID]? = { _ in nil }
+        draftSeen: (UUID) -> [UUID]? = { _ in nil }, finish: ([Take]) -> TakeFinish? = { _ in nil }
     ) -> [TakeVideo] {
         var order: [TakeVideoKey] = []
         var grouped: [TakeVideoKey: [Take]] = [:]
@@ -59,6 +60,7 @@ nonisolated struct TakeLibraryFilter: Hashable, Sendable {
                 let playing = video.parts.map(\.id)
                 video.draftHoldsParts = group.contains { hasDraft($0.id) && TakeStage.holds(seen: draftSeen($0.id), on: $0.id, playing: playing) }
             }
+            if video.stage == .shared { video.finish = finish(group) }
             return video
         }
     }
@@ -68,12 +70,12 @@ nonisolated struct TakeLibraryFilter: Hashable, Sendable {
     }
 
     func sections(of videos: [TakeVideo], now: Date, calendar: Calendar = .current) -> [Section] {
-        // A video goes under its newest recording: one part recorded today brings its video up.
+        // A finished video goes under the day it went out; one nothing is known of, under its newest recording.
         var order: [TakeDay] = []
         var byDay: [TakeDay: [TakeVideo]] = [:]
         for video in apply(to: videos) {
-            guard let latest = video.latest else { continue }
-            let day = TakeDay(date: latest.recordedAt, now: now, calendar: calendar)
+            guard let date = video.filedAt else { continue }
+            let day = TakeDay(date: date, now: now, calendar: calendar)
             if byDay[day] == nil { order.append(day) }
             byDay[day, default: []].append(video)
         }

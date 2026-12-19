@@ -5,14 +5,23 @@
 
 import Foundation
 
-/// Where a video still to finish waits, in the order the work goes (6.2, To finish): parts to put together, takes to pick from, an edit to
-/// finish, a video ready to post. A shared video has none: it is in Shared.
+/// Where a video still to finish waits (6.2, To finish): parts to put together, takes to pick from, an edit to finish, a video ready to post. A
+/// video that went out has none: it is in Finished.
 nonisolated enum TakeMoment: Int, CaseIterable, Identifiable, Hashable, Sendable {
     case putTogether, pick, editing, ready
 
     var id: Int { rawValue }
 
-    /// The moment a video waits at; nil once it is shared.
+    /// The order To finish shows them in: from the nearest to being posted to the farthest. A creator opens Takes to post, and a video just
+    /// marked best goes up, not down.
+    static let nearestFirst: [TakeMoment] = {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-uiTestTakesWorkOrder") { return allCases }
+        #endif
+        return [.ready, .editing, .putTogether, .pick]
+    }()
+
+    /// The moment a video waits at; nil once it went out.
     init?(_ video: TakeVideo) {
         switch video.stage {
         case .shared: return nil

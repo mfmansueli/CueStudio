@@ -19,6 +19,10 @@ nonisolated enum TakeLayout: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
+    /// How many videos a moment of To finish draws before "Show all N ›" (owner, 19/12/2026: every moment in little scrolling): three rows, or
+    /// two lines of two cards on an iPhone.
+    var shownPerMoment: Int { self == .grid ? 4 : 3 }
+
     var label: String {
         switch self {
         case .grid: String(localized: "Grid")

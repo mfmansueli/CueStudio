@@ -15,9 +15,11 @@ nonisolated struct BestTakeProposal: Equatable, Identifiable, Sendable {
     let ideal: ClosedRange<TimeInterval>
     /// The video's stage (`TakeStage`): a video already shared still compares its takes, and the screen says SHARED, never TO PICK.
     var stage: TakeStage = .pick
+    /// How a finished video went out: one only saved says SAVED.
+    var finish: TakeFinish?
 
     /// The line under the title: "TO PICK · 3 TAKES", or the stage the video is really at ("SHARED · 3 TAKES").
     var subtitle: String {
-        String(localized: "\(stage.pipelineLabel.uppercased()) · \(takes.count) TAKES")
+        String(localized: "\(stage.pipelineLabel(finish: finish).uppercased()) · \(takes.count) TAKES")
     }
 }

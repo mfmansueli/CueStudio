@@ -50,7 +50,7 @@ struct TakesLastActivityTests {
         let screen = screen(takes)
         #expect(sections(screen) == ["moment.ready Today", "waiting"])
         takes.setBest(old[0].id, isBest: false)
-        #expect(sections(screen) == ["moment.pick Old", "moment.ready Today"])
+        #expect(sections(screen) == ["moment.ready Today", "moment.pick Old"])
     }
 
     /// The date only says where the video sits: a library from before it was kept opens without it, and it goes to disk and back.
@@ -70,7 +70,7 @@ struct TakesLastActivityTests {
         let edit = TakeEdit(sourceDuration: old.duration, aspect: old.aspect)
         try drafts.save(QuickEditDraft(takeID: old.id, edit: edit, playhead: 0, history: EditHistory(), savedAt: .now))
         let screen = screen(takes, drafts: drafts)
-        #expect(sections(screen) == ["moment.editing Old", "moment.ready Today"])
+        #expect(sections(screen) == ["moment.ready Today", "moment.editing Old"])
         // Done: the edit is the take's, the draft goes.
         try takes.applyEdit(edit, to: old.id)
         drafts.discard(takeID: old.id)

@@ -50,6 +50,23 @@ struct ScriptRowLineTests {
         #expect(edit.values.last == "In edit")
     }
 
+    /// Only saved says Saved, as Takes does, and nothing asks how a video went out while it is still to finish.
+    @Test func aFinishedVideoSaysWhetherItWasSavedOrShared() {
+        let script = TestData.script(platform: .tiktok)
+        var exported = take(script)
+        exported.isExported = true
+        func line(_ take: Take, _ deliveries: [DeliveryEvidence]) -> ScriptRowLine {
+            let operation = ExportOperation(
+                id: UUID(), takeID: take.id, fingerprint: "f", fileName: "f.mov", createdAt: TestData.now, countedAt: TestData.now, deliveries: deliveries
+            )
+            let facts = TakeFinishFacts(operations: [operation], records: [])
+            return ScriptRowLine(script: script, state: .recorded, takes: [take], hasDraft: { _ in false }, finish: { TakeFinish(takes: $0, facts: facts) })
+        }
+        #expect(line(exported, [.photoLibrary(assetID: nil)]).values.last == "Saved")
+        #expect(line(exported, [.tikTokShareKit]).values.last == "Shared")
+        #expect(line(take(script), []).values.last == "Ready")
+    }
+
     /// A video recorded in parts says what Takes says of it: its parts and In edit, never "takes" to pick from.
     @Test func aScriptRecordedInPartsShowsItsParts() {
         let script = ContinuationData.script()

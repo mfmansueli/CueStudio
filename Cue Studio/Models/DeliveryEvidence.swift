@@ -22,4 +22,20 @@ nonisolated enum DeliveryEvidence: Codable, Equatable, Hashable, Sendable {
     /// file was accepted by an app, Share Kit says TikTok received it and the pasteboard hand-off says Instagram was opened with it,
     /// nothing more. Messages and celebrations must read "shared" or "delivered", never "posted".
     var confirmsPublication: Bool { false }
+
+    /// The video stayed with the creator: in Photos, in Files, or sent by AirDrop (owner's rule, 19/12/2026). Anything else left their hands
+    /// (a network, WhatsApp, Messages, Mail) or may have, and `TakeFinish` never calls it saved.
+    var staysWithTheCreator: Bool {
+        switch self {
+        case .photoLibrary: true
+        case .activity(let type): type.map(Self.keepingActivities.contains) ?? false
+        case .pasteboardHandoff, .tikTokShareKit: false
+        }
+    }
+
+    /// iOS's own activities that keep the video with the creator: Save Video, Save to Files (and its older name) and AirDrop.
+    private static let keepingActivities: Set<String> = [
+        "com.apple.UIKit.activity.SaveToCameraRoll", "com.apple.UIKit.activity.AirDrop", "com.apple.DocumentManagerUICore.SaveToFiles",
+        "com.apple.CloudDocsUI.AddToiCloudDrive",
+    ]
 }

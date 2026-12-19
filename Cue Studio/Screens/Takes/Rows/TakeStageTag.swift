@@ -6,8 +6,10 @@
 import SwiftUI
 
 /// The stage of a video as the step it waits for (6.2): "● PICK A TAKE ›", "● PUT TOGETHER ›", "● EDIT ›", "● POST ›", in the stage's colour,
-/// a button that goes straight to that step (44 pt tall to the touch, the pill 24). "✦ SHARED" is done and leads nowhere. On a poster it sits on
-/// its dark glass (`Palette.Takes.stageTag`) with a ring in the stage's colour; in a row of the list, on `surface2` with the stage's text colour.
+/// a button that goes straight to that step (44 pt tall to the touch, the pill 24); "● SAVED ›" for a finished video only saved, whose next step
+/// is to post it. "✦ SHARED" is done and leads nowhere; a row of the list says where too, "✦ SHARED · TIKTOK", as much as fits
+/// (`TakeVideo.rowTagLabels`). On a poster it sits on its dark glass (`Palette.Takes.stageTag`) with a ring in the stage's colour; in a row of the
+/// list, on `surface2` with the stage's text colour.
 struct TakeStageTag: View {
     let video: TakeVideo
     var onPoster = true
@@ -15,35 +17,46 @@ struct TakeStageTag: View {
     var action: (() -> Void)?
 
     var body: some View {
-        if let action, video.stage != .shared {
+        if let action, video.hasStep {
             Button(action: action) { pill.padding(.vertical, 10).contentShape(Rectangle()) }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(video.nextStep))
+                .accessibilityHint(video.isOnlySaved ? Text("Share") : Text(verbatim: ""))
                 .accessibilityIdentifier("takes.stageTag.\(video.id)")
         } else {
             pill
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(video.stage.sentence))
+                .accessibilityLabel(Text(video.stageSentence))
         }
     }
 
-    private var isDone: Bool { video.stage == .shared }
-
     private var color: Color { onPoster ? video.stage.boardTint : video.stage.tint }
 
+    @ViewBuilder
     private var pill: some View {
-        HStack(spacing: 5) {
-            if isDone {
-                Text(verbatim: "✦").foregroundStyle(Palette.acc)
-            } else {
-                Circle().fill(color).frame(width: 5, height: 5)
+        let labels = onPoster ? [video.nextStep] : video.rowTagLabels
+        if labels.count > 1 {
+            ViewThatFits(in: .horizontal) {
+                ForEach(labels, id: \.self) { pill($0) }
             }
-            Text(video.nextStep)
+        } else {
+            pill(labels.first ?? video.nextStep)
+        }
+    }
+
+    private func pill(_ label: String) -> some View {
+        HStack(spacing: 5) {
+            if video.hasStep {
+                Circle().fill(color).frame(width: 5, height: 5)
+            } else {
+                Text(verbatim: "✦").foregroundStyle(Palette.acc)
+            }
+            Text(label)
                 .textCase(.uppercase)
                 .lineLimit(1)
                 // On a small poster a long step shrinks a little rather than lose letters.
                 .minimumScaleFactor(0.7)
-            if action != nil, !isDone {
+            if action != nil, video.hasStep {
                 Image(systemName: "chevron.forward").font(.fixed(8, weight: .bold))
             }
         }
@@ -55,7 +68,7 @@ struct TakeStageTag: View {
         .frame(minHeight: 24)
         .background(onPoster ? Palette.Takes.stageTag : Palette.surface2, in: Capsule())
         .overlay {
-            if onPoster, !isDone { Capsule().strokeBorder(color.opacity(0.5), lineWidth: 1) }
+            if onPoster, video.hasStep { Capsule().strokeBorder(color.opacity(0.5), lineWidth: 1) }
         }
     }
 }

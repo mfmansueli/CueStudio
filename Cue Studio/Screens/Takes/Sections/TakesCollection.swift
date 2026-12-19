@@ -50,7 +50,7 @@ struct TakesCollection<Header: View>: View {
 
     private var grid: some View {
         ScrollView {
-            // Each section's title stays at the top while its videos scroll under it (a long Shared reads by month).
+            // Each section's title stays at the top while its videos scroll under it (a long Finished reads by month).
             LazyVStack(alignment: .leading, spacing: 0, pinnedViews: showsTitles ? [.sectionHeaders] : []) {
                 header().padding(.horizontal, Metrics.gutter).padding(.top, 4).id(Self.top)
                 ForEach(blocks) { block in

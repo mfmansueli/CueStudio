@@ -11,7 +11,10 @@ import Foundation
 nonisolated struct ScriptRowLine: Equatable, Sendable {
     let values: [String]
 
-    init(script: Script, state: ScriptState, takes: [Take], hasDraft: (UUID) -> Bool) {
+    /// - Parameter finish: how a finished video went out, asked only of one: "SAVED" when it was only saved.
+    init(
+        script: Script, state: ScriptState, takes: [Take], hasDraft: (UUID) -> Bool, finish: ([Take]) -> TakeFinish? = { _ in nil }
+    ) {
         var values = [script.platform.label]
         switch state {
         case .ready:
@@ -26,10 +29,10 @@ nonisolated struct ScriptRowLine: Equatable, Sendable {
             let found = TakeParts(video: video, script: script).flatMap { $0.isInParts ? $0 : nil }
             if let parts = found ?? TakeParts.lonePart(video: video, script: script) {
                 values.append(String(localized: "\(parts.parts.count) parts"))
-                values.append(TakeStage(takes: video, hasDraft: hasDraft, parts: parts.parts.map(\.take.id)).pipelineLabel)
+                values.append(TakeStage(takes: video, hasDraft: hasDraft, parts: parts.parts.map(\.take.id)).pipelineLabel(finish: finish(video)))
             } else {
                 values.append(takes.count == 1 ? String(localized: "1 take") : String(localized: "\(takes.count) takes"))
-                values.append(TakeStage(takes: takes, hasDraft: hasDraft).pipelineLabel)
+                values.append(TakeStage(takes: takes, hasDraft: hasDraft).pipelineLabel(finish: finish(takes)))
             }
         }
         self.values = values

@@ -5,7 +5,7 @@
 
 import Foundation
 
-/// One section of Takes as it is drawn: a moment of To finish ("Editing · 23", up to six videos and "Show all 23 ›"), a date of Shared
+/// One section of Takes as it is drawn: a moment of To finish ("Editing · 23", its first videos and "Show all 23 ›"), a date of Finished
 /// ("Yesterday · 1"), the closed "Waiting over a month · 14", or a half of the search's results ("To finish · 2"). Pure.
 nonisolated struct TakesBlock: Identifiable, Hashable, Sendable {
     enum Kind: Hashable, Sendable {
@@ -17,7 +17,7 @@ nonisolated struct TakesBlock: Identifiable, Hashable, Sendable {
     }
 
     let kind: Kind
-    /// The videos drawn: at most `TakeShelves.shownPerMoment` of a moment, none of the waiting ones.
+    /// The videos drawn: at most `TakeLayout.shownPerMoment` of a moment, none of the waiting ones.
     let videos: [TakeVideo]
     /// How many videos the section holds.
     let total: Int

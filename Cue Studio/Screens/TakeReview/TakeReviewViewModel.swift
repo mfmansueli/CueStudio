@@ -160,6 +160,8 @@ final class TakeReviewViewModel {
     let speechLanguageFor: (Script?) -> SpeechLanguageRequest
     /// The languages a take without a script is likely spoken in (`LanguageService.likelySpokenLanguages(for:)`).
     let likelySpokenLanguagesFor: (Script?) -> [CueLanguage]
+    /// How the video went out, once it did.
+    private let finishes: TakeFinishService?
 
     init(
         takeID: UUID,
@@ -180,8 +182,10 @@ final class TakeReviewViewModel {
         background: BackgroundExportRunning? = nil,
         freeSpace: @escaping () -> Int64? = { StorageSpace.available() },
         speechLanguage: @escaping (Script?) -> SpeechLanguageRequest = SpeechLanguageRequest.script,
-        likelySpokenLanguages: @escaping (Script?) -> [CueLanguage] = { _ in [] }
+        likelySpokenLanguages: @escaping (Script?) -> [CueLanguage] = { _ in [] },
+        finishes: TakeFinishService? = nil
     ) {
+        self.finishes = finishes
         speechLanguageFor = speechLanguage
         likelySpokenLanguagesFor = likelySpokenLanguages
         self.takeID = takeID
@@ -223,6 +227,9 @@ final class TakeReviewViewModel {
     var stage: TakeStage {
         TakeStage(video: siblings, hasDraft: { [drafts] in drafts.hasDraft(for: $0) }, script: library.script(id: take?.scriptID))
     }
+
+    /// How the finished video went out: only saved, it says SAVED and never SHARED. Nil while it is still to finish.
+    var finish: TakeFinish? { stage == .shared ? finishes?.finish(of: siblings) : nil }
 
     /// An edit left open on this take would change its video: Save and Share ask first, since they export the finished one (B4).
     var hasUnfinishedEdit: Bool { take.map { drafts.unfinishedEdit(of: $0) != nil } ?? false }
@@ -335,7 +342,7 @@ final class TakeReviewViewModel {
         return BestTakeProposal(
             takes: siblings, best: best,
             reasons: BestTakeReason.reasons(for: best, among: siblings, expectedDuration: expected, idealRange: preset.idealRange),
-            platformLabel: platform.label, ideal: preset.idealRange, stage: stage
+            platformLabel: platform.label, ideal: preset.idealRange, stage: stage, finish: finish
         )
     }
 

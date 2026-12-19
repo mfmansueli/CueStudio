@@ -55,6 +55,8 @@ import Foundation
 /// - `-uiTestDemoVoice`: with it, the stand-in camera's microphone hears someone speaking after two quiet seconds.
 /// - `-uiTestPartsVideo [draft|missing]`: with the sample takes, "3 morning habits" as two parts never put together (`SamplePartsVideo`;
 ///   `missing`: with its middle part not recorded).
+/// - `-uiTestTakesLibrary`: a busy Takes in place of the sample takes: every section of To finish full, and finished videos gone out each way
+///   (`SampleTakesLibrary`).
 /// - `-uiTestPrompterLook <smallest|largest|firstUse>`: the prompter's text at its sliders' ends or the first-use look (`PrompterLookSeed`);
 ///   `-uiTestPrompterProbe`: an invisible probe in the prompter tells UI tests where the text is and how often its layout reported (`PrompterProbe`).
 /// - `-uiTestNoTakeContinuation`: every take starts at its script's top, as before `TakeContinuation` (also without `-uiTestInMemory`).
@@ -432,17 +434,20 @@ struct LaunchOptions {
             var takes = Self.sampleTakes(seeded: seeded, arguments: arguments)
             let partsVideo = SamplePartsVideo(arguments: arguments)
             partsVideo?.seed(&takes)
+            let busyLibrary = SampleTakesLibrary(arguments: arguments)
+            takes = busyLibrary?.takes ?? takes
             let repository = InMemoryTakeRepository(takes: takes)
             options.takeRepository = repository
             let drafts = InMemoryQuickEditDraftStore()
             partsVideo?.seed(drafts, with: takes)
+            busyLibrary?.seed(drafts)
             options.draftStore = drafts
             if let index = arguments.firstIndex(of: "-uiTestExportsLeft"), arguments.indices.contains(index + 1), let left = Int(arguments[index + 1]) {
                 options.exportsUsed = max(0, UsagePolicy.freeExports - left)
             }
             options.exportCounter = InMemoryExportCountStore(count: options.exportsUsed)
             Self.readReferral(arguments, into: &options)
-            options.exportLedger = InMemoryExportLedgerStore()
+            options.exportLedger = InMemoryExportLedgerStore(operations: busyLibrary?.operations ?? [])
             if options.appsAreInstalled { options.sharing = DemoVideoSharing() }
             // Videos written by an earlier launch stay in the temporary folder: without the flag
             // they go, so every launch starts from the state it asked for.
@@ -490,6 +495,7 @@ struct LaunchOptions {
                let kind = UniverseSeed.Kind(rawValue: arguments[index + 1]) {
                 UniverseSeed.apply(kind, to: options.defaults)
             }
+            busyLibrary?.seed(options.defaults)
             options.fakesShareSheet = arguments.contains("-uiTestFakeShareSheet")
             options.forcesLowPowerMode = arguments.contains("-uiTestLowPower")
             if let flag = arguments.firstIndex(of: "-uiTestPreviewFrame"), arguments.indices.contains(flag + 1) {
