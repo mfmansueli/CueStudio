@@ -9,7 +9,8 @@ import SwiftUI
 /// action and, when there is a second way out, a text link. Motion is ambient and slow (one turn in 9 s); it is
 /// still with Reduce Motion and when the app is not active, with the star at the top right.
 struct EmptyState: View {
-    var icon: EmptyStateIcon = .star
+    /// Nil leaves the mark out, for a state that has to fit above the keyboard.
+    var icon: EmptyStateIcon? = .star
     var title: LocalizedStringKey
     /// One sentence, 60 characters or fewer.
     var message: LocalizedStringKey
@@ -23,7 +24,7 @@ struct EmptyState: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            EmptyStateMark(icon: icon)
+            if let icon { EmptyStateMark(icon: icon) }
             VStack(spacing: 6) {
                 Text(title)
                     .cueFont(22, weight: .bold)

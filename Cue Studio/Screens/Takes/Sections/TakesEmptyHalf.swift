@@ -14,6 +14,12 @@ struct TakesEmptyHalf: View {
     let onRecord: () -> Void
     let onShowAll: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// A search with no title at the accessibility sizes: the keyboard is up, and with the mark and the usual room above it "Clear search"
+    /// was under the keyboard (390 × 844, every language).
+    private var fitsAboveTheKeyboard: Bool { emptiness == .search && dynamicTypeSize.isAccessibilitySize }
+
     var body: some View {
         Group {
             switch emptiness {
@@ -42,12 +48,13 @@ struct TakesEmptyHalf: View {
                 )
             case .search:
                 EmptyState(
-                    title: "No matches", message: "Try another word.", actionTitle: "Clear search", action: onShowAll,
-                    accessibilityPrefix: prefix
+                    icon: fitsAboveTheKeyboard ? nil : .star, title: "No matches", message: "Try another word.", actionTitle: "Clear search",
+                    action: onShowAll, accessibilityPrefix: prefix
                 )
             }
         }
-        .padding(.vertical, 40)
+        .padding(.top, fitsAboveTheKeyboard ? 8 : 40)
+        .padding(.bottom, 40)
     }
 
     private let prefix = "takes.emptyHalf"
