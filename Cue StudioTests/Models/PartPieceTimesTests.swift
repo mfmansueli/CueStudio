@@ -39,10 +39,17 @@ struct PartPieceTimesTests {
         #expect(PartPieceTimes.span(of: 0..<3, script: script, heard: [], language: nil, duration: 6) == nil)
     }
 
-    /// Without words, the take is shared by how many words each piece says.
+    /// Without words, a take that jumped over a stretch is shared by how many words each piece says.
     @Test func withoutWordsTheLengthIsSharedByWords() {
         let pieces = [0..<3, 6..<9]
-        #expect(PartPieceTimes.shared(0..<3, among: pieces, duration: 6) == TimeSpan(start: 0, end: 3))
-        #expect(PartPieceTimes.shared(6..<9, among: pieces, duration: 6) == TimeSpan(start: 3, end: 6))
+        #expect(PartPieceTimes.shared(0..<3, among: pieces, skipped: [3..<6], duration: 6) == TimeSpan(start: 0, end: 3))
+        #expect(PartPieceTimes.shared(6..<9, among: pieces, skipped: [3..<6], duration: 6) == TimeSpan(start: 3, end: 6))
+    }
+
+    /// A whole take whose middle a later take redid (decision F) read the middle: it keeps its share, so neither piece plays it.
+    @Test func aRedoneMiddleKeepsItsShare() {
+        let pieces = [0..<3, 6..<9]
+        #expect(PartPieceTimes.shared(0..<3, among: pieces, duration: 9) == TimeSpan(start: 0, end: 3))
+        #expect(PartPieceTimes.shared(6..<9, among: pieces, duration: 9) == TimeSpan(start: 6, end: 9))
     }
 }

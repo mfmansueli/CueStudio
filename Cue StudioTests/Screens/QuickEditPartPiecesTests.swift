@@ -35,10 +35,16 @@ struct QuickEditPartPiecesTests {
         }
     }
 
-    /// The take that jumped (first and last sentences) and the middle one recorded later; `heard`: whether its words can be heard.
-    private func open(heard: Bool, pieces: Bool = true) async throws -> Opened {
+    /// The take that jumped (first and last sentences) and the middle one recorded later; `heard`: whether its words can be heard;
+    /// `jumps`: false for a whole take whose middle the later one redid (decision F), which read the middle too.
+    private func open(heard: Bool, pieces: Bool = true, jumps: Bool = true) async throws -> Opened {
         var jumped = TestData.take(scriptID: script.id, number: 1)
         jumped.scriptReference = script
+        let words = ScriptWords(text: script.text, language: script.language)
+        jumped.reading = TakeReading(
+            start: .top, end: words.place(ofWord: 9), followedVoice: true,
+            skipped: jumps ? [TakeReading.Skip(from: words.place(ofWord: 3), to: words.place(ofWord: 6))] : nil
+        )
         let stretch = TestData.take(scriptID: script.id, number: 2)
         let takes = TakeLibraryService(repository: FakeTakeRepository(takes: [jumped, stretch]))
         takes.load()
@@ -95,5 +101,16 @@ struct QuickEditPartPiecesTests {
         #expect(plays.map(\.take) == [opened.jumped.id, opened.stretch.id, opened.jumped.id])
         #expect(plays[0].span == TimeSpan(start: 0, end: 15))
         #expect(plays[2].span == TimeSpan(start: 15, end: 30))
+    }
+
+    /// QA 19/12/2026 (video 7): a whole take whose middle was recorded again, and that can't be heard, read the middle too. Shared over
+    /// its pieces only, the middle's seconds went into both pieces and played again around the take that redid it.
+    @Test func aWholeTakeNotHeardKeepsItsMiddleOut() async throws {
+        let opened = try await open(heard: false, jumps: false)
+        defer { opened.cleanUp() }
+        let plays = opened.plays
+        #expect(plays.map(\.take) == [opened.jumped.id, opened.stretch.id, opened.jumped.id])
+        #expect(plays[0].span == TimeSpan(start: 0, end: 10))
+        #expect(plays[2].span == TimeSpan(start: 20, end: 30))
     }
 }

@@ -61,7 +61,8 @@ nonisolated struct TakeParts: Equatable, Sendable {
     let nextFillsAGap: Bool
     /// Takes of the video with no place in the script as it is now: their words were rewritten, or where they stopped isn't known.
     let unplaced: [Take]
-    /// For each take in pieces, how many words all its pieces have, played or not: its length is shared by them (`seconds`).
+    /// For each take in pieces, how many words it read: all its pieces, played or not, and a middle a later take redid (decision F), not
+    /// a stretch it jumped over. Its length is shared by them (`seconds`).
     private var pieceWords: [UUID: Int] = [:]
 
     /// Two takes or more play: the video has to be put together. A video of whole takes never is.
@@ -93,16 +94,19 @@ nonisolated struct TakeParts: Equatable, Sendable {
             placed = own.compactMap { places.place($0) }
             isStillWritten = false
         }
+        let read = placed
         placed = Self.redoneMiddles(in: placed, places: &places)
         // Words written into a recorded part are missing too (M9): never what takes a whole take apart.
         let redone = Self.redone(among: placed)
-        var pieces = Self.pieces(of: placed, withAdded: false, redone: redone)
+        var withAdded = false
+        var pieces = Self.pieces(of: placed, withAdded: withAdded, redone: redone)
         var playing = TakeOrder.playing(pieces.map(\.span))
         let isWhole = playing.count == 1 && playing.allSatisfy {
             $0.start <= ScriptSentences.imprecision && places.now.reachesTheEnd($0.end, heard: true)
         }
         if !isWhole, placed.contains(where: { !$0.added.isEmpty }) {
-            pieces = Self.pieces(of: placed, withAdded: true, redone: redone)
+            withAdded = true
+            pieces = Self.pieces(of: placed, withAdded: withAdded, redone: redone)
             playing = TakeOrder.playing(pieces.map(\.span))
         }
         let isInParts = playing.count > 1
@@ -123,7 +127,11 @@ nonisolated struct TakeParts: Equatable, Sendable {
             video: video, parts: Self.parts(playing, pieces: pieces), missing: missing, next: next,
             nextFillsAGap: after == nil && next != nil, unplaced: own.filter { !known.contains($0.id) }
         )
-        pieceWords = Dictionary(grouping: pieces, by: \.take.id).mapValues { $0.reduce(0) { $0 + $1.words.count } }
+        // A take redone only in its middle read that stretch too: its length is shared by everything it read, not only what plays.
+        let wholes = Dictionary(read.map { ($0.take.id, $0.pieces(withAdded: withAdded)) }) { first, _ in first }
+        pieceWords = Dictionary(grouping: pieces, by: \.take.id).mapValues { group in
+            (wholes[group[0].take.id] ?? group.map(\.words)).reduce(0) { $0 + $1.count }
+        }
     }
 
     /// The parts of one video's takes (`TakeVideoKey`), asked only of one that can have them: two takes or more that know their video and
@@ -150,7 +158,8 @@ nonisolated struct TakeParts: Equatable, Sendable {
         return parts
     }
 
-    /// How long each part plays: its take's length, shared by words among the pieces of a take that skipped a stretch.
+    /// How long each part plays: its take's length, shared by the words it read among the pieces of a take that skipped a stretch or
+    /// whose middle a later take redid.
     var seconds: [TimeInterval] {
         parts.map { part in
             guard let count = part.words?.count, let total = pieceWords[part.take.id], total > 0, total != count else {
