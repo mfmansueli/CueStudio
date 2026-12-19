@@ -51,7 +51,8 @@ import Foundation
 ///   habits" takes, so Quick edit can play, scrub and trim them (with `-uiTestVoyage`, behind the freestyle take too).
 /// - `-uiTestDemoCamera`: the recorder's camera records with no hardware (a small real video per take), for the Simulator.
 /// - `-uiTestDemoVoice`: with it, the stand-in camera's microphone hears someone speaking after two quiet seconds.
-/// - `-uiTestPartsVideo [draft]`: with the sample takes, "3 morning habits" as two parts never put together (`SamplePartsVideo`).
+/// - `-uiTestPartsVideo [draft|missing]`: with the sample takes, "3 morning habits" as two parts never put together (`SamplePartsVideo`;
+///   `missing`: with its middle part not recorded).
 /// - `-uiTestPrompterLook <smallest|largest|firstUse>`: the prompter's text at its sliders' ends or the first-use look (`PrompterLookSeed`);
 ///   `-uiTestPrompterProbe`: an invisible probe in the prompter tells UI tests where the text is and how often its layout reported (`PrompterProbe`).
 /// - `-uiTestNoTakeContinuation`: every take starts at its script's top, as before `TakeContinuation` (also without `-uiTestInMemory`).
