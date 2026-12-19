@@ -13,7 +13,7 @@ import Foundation
 /// approximate. The new start stays `margin` before the first sound, so a soft first consonant or breath is kept. Only the take
 /// itself is trimmed (a montage that opens on another video is the creator's intro), only from where the edit starts now, and
 /// never under a text, photo or video that starts in what would go (the creator's visual intro): there the row says so instead.
-/// Nothing for the end of the take (D9: not now).
+/// The end has no row: Before you edit's Cut long pauses trims it (`CleanUpEnd`, owner 19/12/2026).
 nonisolated enum CleanUpStart {
     /// Less silence than this before the first word: no row.
     static let minimumSilence: TimeInterval = 0.3
