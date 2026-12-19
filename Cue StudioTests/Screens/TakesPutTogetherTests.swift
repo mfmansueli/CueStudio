@@ -198,6 +198,19 @@ struct TakesPutTogetherTests {
         #expect(try words(studio.video().video) == editing)
     }
 
+    /// What the creator's reminder asks on that video (`AppNotificationFacts`): a draft with every part is never "ready to put together";
+    /// with none, or a part recorded after it, it is.
+    @Test func theDraftHoldsThePartsForAReminderToo() async throws {
+        let parts = threeParts()
+        let studio = try Studio(script: script, takes: Array(parts.prefix(2)))
+        defer { studio.cleanUp() }
+        let two = Array(parts.prefix(2))
+        #expect(!studio.drafts.holdParts(two.map(\.id), among: two))
+        #expect(try await studio.putTogether(from: try studio.take(parts[1].id)).cancel())
+        #expect(studio.drafts.holdParts(two.map(\.id), among: two))
+        #expect(!studio.drafts.holdParts(parts.map(\.id), among: parts))
+    }
+
     // MARK: - Done, then another take
 
     /// Put together and Done, then a part recorded again (a newer try at the same words, or Redo this part): it plays that part now, so

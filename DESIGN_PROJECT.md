@@ -906,7 +906,9 @@ o ponto é a última palavra ouvida; em Steady, a palavra na linha de leitura.
 - **Uma parte gravada depois** (`QuickEditViewModel+NewParts`, `PartsPlacement`): ao abrir de novo um vídeo já juntado, a parte nova entra no lugar dela no
   roteiro ("New part added, in the script's order") ou no fim, se o criador mudou a ordem ("New part added at the end"), num passo de Undo. Desfeita ou
   apagada, ela não volta (`TakeEdit.partsSeen` não entra no Undo). Se o vídeo tem legendas, só ela é ouvida e as linhas dela entram no mesmo passo; as que já
-  existiam, corrigidas inclusive, ficam como estão. Uma take nova de uma parte que já está no vídeo não entra sozinha.
+  existiam, corrigidas inclusive, ficam como estão. Uma take nova de uma parte que já está no vídeo (outra tentativa, Redo this part) não entra
+  sozinha: ela separa o vídeo até o editor abrir, que a conta como oferecida (`PartsPlacement.newTries`; está em + › Your takes), e o Done junta
+  as partes de novo, com a tentativa que já tocava.
 - **Números de take:** só como nome (título da revisão, Takes, linhas do Before you edit, nome do clipe); o que o Cue diz não nomeia take pelo número
   (`TakeNumberWordsTests`).
 - **Desligar:** `TakeContinuation.isEnabled` (em Debug, `-uiTestNoTakeContinuation`); as três escolhas do dono são constantes no mesmo arquivo.
