@@ -59,17 +59,18 @@ final class PartsWordsSizesCaptureTests: XCTestCase {
         takes.tap()
         guard run.tap(app, app.takeRow(), "the parts video") else { return }
         let editVideo = app.buttons["review.editVideoButton"]
-        guard editVideo.exists(within: 10) else { return run.miss(app, "Edit video · 2 parts") }
+        guard app.element("review.keptInTakes").exists(within: 10) || editVideo.exists else { return run.miss(app, "the part's review") }
         reveal(app, app.buttons["review.nextPartButton"])
         run.shot(app, "w01_part-review", settle: 2)
         guard run.tap(app, editVideo, "Edit video · 2 parts") else { return }
         guard app.buttons["beforeYouEdit.cancel"].exists(within: 10) else { return run.miss(app, "Before you edit") }
         run.shot(app, "w02_before-you-edit")
         let record = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'beforeYouEdit.record.'")).firstMatch
-        guard record.exists(within: 5) else { return run.miss(app, "Record › on the part not recorded") }
-        // Above Edit video, pinned at the bottom.
+        // The sheet opens at half height at the larger sizes, and its list builds a row only as it comes near: dragged up until Record › is
+        // above Edit video, pinned at the bottom.
         let pinned = app.buttons["beforeYouEdit.edit"]
-        for _ in 0..<4 where pinned.exists && record.frame.maxY > pinned.frame.minY - 4 { drag(app) }
+        for _ in 0..<6 where !record.exists || (pinned.exists && record.frame.maxY > pinned.frame.minY - 4) { drag(app) }
+        guard record.exists(within: 2) else { return run.miss(app, "Record › on the part not recorded") }
         run.shot(app, "w03_before-you-edit-record")
     }
 
@@ -89,8 +90,9 @@ final class PartsWordsSizesCaptureTests: XCTestCase {
             _ = ready.isGone(within: 5)
         }
         let edit = app.buttons["review.editButton"]
-        guard edit.exists(within: 10) else { return run.miss(app, "the review's Edit") }
+        guard app.buttons["review.retakeButton"].exists(within: 10) else { return run.miss(app, "the review's buttons") }
         reveal(app, edit)
+        guard edit.exists else { return run.miss(app, "the review's Edit") }
         run.shot(app, "w04_review", settle: 2)
         let save = app.buttons["review.saveButton"]
         if save.exists, save.frame.maxY > app.frame.maxY - 8 {
@@ -99,9 +101,10 @@ final class PartsWordsSizesCaptureTests: XCTestCase {
         }
     }
 
-    /// Drags the screen up (slowly, so nothing is tapped) until `element` is whole above the bottom edge.
+    /// Drags the screen up (slowly, so nothing is tapped) until `element` is whole above the bottom edge (a lazy grid builds it only as it
+    /// comes near).
     private func reveal(_ app: XCUIApplication, _ element: XCUIElement) {
-        for _ in 0..<4 where element.exists && element.frame.maxY > app.frame.maxY - 8 { drag(app) }
+        for _ in 0..<5 where !element.exists || element.frame.maxY > app.frame.maxY - 8 { drag(app) }
     }
 
     private func drag(_ app: XCUIApplication) {
