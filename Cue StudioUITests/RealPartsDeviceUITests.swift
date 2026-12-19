@@ -65,6 +65,12 @@ final class RealPartsDeviceUITests: XCTestCase {
             guard row.exists else { break }
             say("\(step) · Before you edit row \(index): '\(row.label)'")
         }
+        // TEST_RUNNER_CUE_REAL_PARTS_KEEP_PAUSES=1: Cut long pauses off, to tell what the pieces keep from what the pause cut takes.
+        if ProcessInfo.processInfo.environment["CUE_REAL_PARTS_KEEP_PAUSES"] != nil {
+            let cut = app.switches["beforeYouEdit.cutPauses"].firstMatch
+            if cut.exists(within: 5), (cut.value as? String) == "1" { cut.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap() }
+            say("\(step) · Cut long pauses: \(cut.exists ? String(describing: cut.value ?? "-") : "no switch")")
+        }
         say("\(step) · Before you edit says: \(words(app).joined(separator: " "))")
         shot(app, "\(step) · Before you edit")
         let edit = app.buttons["beforeYouEdit.edit"]
