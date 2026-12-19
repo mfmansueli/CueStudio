@@ -82,7 +82,9 @@ struct PartsTakeDeletionTests {
         takes[1].edit = TakeEdit(sourceDuration: takes[1].duration, aspect: .portrait)
         takes[2].isExported = true
         let scenario = try open(takes)
-        scenario.drafts.save(QuickEditDraft(takeID: takes[3].id, edit: TakeEdit(sourceDuration: takes[3].duration, aspect: .portrait)))
+        try scenario.drafts.save(QuickEditDraft(
+            takeID: takes[3].id, edit: TakeEdit(sourceDuration: takes[3].duration, aspect: .portrait), playhead: 0, history: EditHistory(), savedAt: .now
+        ))
         for number in 2...4 {
             try scenario.watch(number)
             #expect(!scenario.offersTheTrash, "Take \(number)")

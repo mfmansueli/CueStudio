@@ -46,10 +46,18 @@ final class TryPreviewUITests: XCTestCase {
         wait(for: details, toSay: "2 of 2")
         swipe(app, left: false)
         wait(for: details, toSay: "1 of 2")
+
+        // Use this on the take already in the video keeps it.
+        app.buttons["tryPreview.use"].tap()
+        XCTAssertTrue(details.isGone(within: 5), "Use this left the preview up")
+        XCTAssertTrue(newest.waitForHittable(timeout: 5))
+        XCTAssertTrue(newest.isSelected && !older.isSelected, "Use this changed the take already in the video")
+
+        // On the other: the list, with that take chosen.
+        watch.tap()
+        XCTAssertTrue(next.waitForHittable(timeout: 10))
         next.tap()
         wait(for: details, toSay: "2 of 2")
-
-        // Use this: the list, with that take chosen.
         app.buttons["tryPreview.use"].tap()
         XCTAssertTrue(details.isGone(within: 5), "Use this left the preview up")
         XCTAssertTrue(older.waitForHittable(timeout: 5))

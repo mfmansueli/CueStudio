@@ -83,7 +83,9 @@ struct TakesPutTogetherTests {
                 Issue.record("Before you edit didn't open")
                 throw CancellationError()
             }
-            let sheet = BeforeYouEditViewModel(parts: parts, script: script, takes: takes, preferences: FakeEditorPreferencesStore())
+            let sheet = BeforeYouEditViewModel(
+                parts: parts, script: script, takes: takes, drafts: drafts, toast: ToastService(), preferences: FakeEditorPreferencesStore()
+            )
             choosing(sheet)
             let opening = try #require(sheet.opening)
             return try await open(opening.takes[0], opening: opening)

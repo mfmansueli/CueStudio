@@ -187,7 +187,7 @@ final class BeforeYouEditViewModel: Identifiable {
     func canDelete(_ shown: Preview) -> Bool {
         let take = shown.take
         return shown.hasOthers && !shown.row.saysAnotherPart.contains(take.id) && rows.count(where: { $0.takes.contains { $0.id == take.id } }) == 1
-            && !OtherTakes.holdsWork(take, hasDraft: drafts.hasDraft)
+            && !OtherTakes.holdsWork(take) { drafts.hasDraft(for: $0) }
     }
 
     /// The trash in the preview: the take goes at once, with the review's Undo, and the part's next take comes on screen; with one left there

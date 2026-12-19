@@ -612,7 +612,7 @@ struct TakeReviewView: View {
     /// Before you edit over the review. The take the review shows can be thrown away there (its preview's trash): the review goes on with
     /// another of the video under the sheet, which stays up, and back to it with Undo.
     private func openBeforeYouEdit(_ parts: TakeParts) {
-        let sheet = viewModel.beforeYouEdit(parts)
+        let sheet = viewModel.beforeYouEdit(parts), presentation = presentation
         var gone: UUID?
         sheet.onDeleted = { deleted, next in
             guard deleted.id == viewModel.takeID else { return }
@@ -620,7 +620,7 @@ struct TakeReviewView: View {
             goOn(with: next)
         }
         sheet.onRestored = { take in
-            // Undo can come once another review, or none, is on screen.
+            // Undo can come once another review, or none, is on screen: the take is then back in Takes, and nothing opens.
             if take.id == gone, presentation.reviewOnScreen == viewModel.takeID { goOn(with: take) }
         }
         partsSheet = sheet
