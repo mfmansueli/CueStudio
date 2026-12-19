@@ -16,6 +16,10 @@ import XCTest
 final class PartsTakesLanguagesCaptureTests: XCTestCase {
     /// A sample script with no takes yet (`TakeContinuationUITests`).
     private static let script = "Oat & Co. · sponsored read"
+    /// Where each part is paused, in percent of the text (`LanguageCapture.letTheTextReach`): both in the script's second sentence, part 2 further on,
+    /// short of "Watch this pour." (61 %), which stays Not recorded in Before you edit.
+    private static let partOneStops = 30
+    private static let partTwoStops = 50
 
     override func setUpWithError() throws {
         continueAfterFailure = true
@@ -70,8 +74,10 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
             guard record.waitForHittable(timeout: 10) else { run.miss(app, "recorder"); continue }
             record.tap()
             guard app.element("prompter.recordingBadge").exists(within: 15) else { run.miss(app, "the first take"); continue }
-            sleep(5)
+            let stop = "part 1 at \(Self.partOneStops)% of the text"
+            guard run.letTheTextReach(Self.partOneStops, app, stop) else { continue }
             pauseTheText(app, run, shot: nil)
+            guard run.textWaits(past: Self.partOneStops, app, stop) else { continue }
             if !record.waitForHittable(timeout: 1) { app.buttons["prompter.showControlsArea"].tap() }
             guard record.waitForHittable(timeout: 5) else { run.miss(app, "Stop"); continue }
             record.tap()
@@ -108,8 +114,11 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
         guard record.waitForHittable(timeout: 10) else { return run.miss(app, "recorder") }
         record.tap()
         guard app.element("prompter.recordingBadge").exists(within: 15) else { return run.miss(app, "the first take") }
-        sleep(7)
+        // Inside its second sentence: part 2 then reads that sentence again from its start, with the rest of the script ahead of it.
+        let stop = "part 1 at \(Self.partOneStops)% of the text"
+        guard run.letTheTextReach(Self.partOneStops, app, stop) else { return }
         pauseTheText(app, run)
+        guard run.textWaits(past: Self.partOneStops, app, stop) else { return }
         if !record.waitForHittable(timeout: 1) { app.buttons["prompter.showControlsArea"].tap() }
         guard record.waitForHittable(timeout: 5) else { return run.miss(app, "Stop") }
         record.tap()
@@ -196,17 +205,7 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
     /// A second part, stopped inside the script: the card and the review of a video apart with the rest still to record (Edit video ·
     /// 2 parts, Record the rest), and its Before you edit, where that stretch says Not recorded beside its Record. Ends back on the camera.
     private func twoPartsAndOneToRecord(_ app: XCUIApplication, _ run: LanguageCapture) -> Bool {
-        let record = app.buttons["prompter.recordButton"]
-        guard record.waitForHittable(timeout: 10) else { run.miss(app, "Record part 2"); return false }
-        record.tap()
-        guard app.element("prompter.recordingBadge").exists(within: 15) else { run.miss(app, "part 2"); return false }
-        sleep(7)
-        // Paused, so the part stops inside the script however slow the run: reaching its end makes the video whole and opens its review.
-        pauseTheText(app, run, shot: nil)
-        if !record.waitForHittable(timeout: 1) { app.buttons["prompter.showControlsArea"].tap() }
-        guard record.waitForHittable(timeout: 5) else { run.miss(app, "Stop part 2"); return false }
-        record.tap()
-        guard app.staticTexts["prompter.continuation"].exists(within: 20) else { run.miss(app, "Part 2 is in"); return false }
+        guard recordPartTwo(app, run) else { return false }
         guard run.tap(app, app.buttons["prompter.closeButton"], "the recorder's close", scrolls: false) else { return false }
         let back = app.buttons["review.backButton"]
         if back.exists(within: 3) { back.tap() }
@@ -240,6 +239,24 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
         }
         guard run.tap(app, app.buttons["review.nextPartButton"], "Record the rest") else { return false }
         guard app.staticTexts["prompter.continuation"].exists(within: 10) else { run.miss(app, "the camera after Record the rest"); return false }
+        return true
+    }
+
+    /// Part 2, from the sentence where part 1 stopped, stopped further on inside the script: Part 2 is in, on the camera.
+    private func recordPartTwo(_ app: XCUIApplication, _ run: LanguageCapture) -> Bool {
+        let record = app.buttons["prompter.recordButton"]
+        guard record.waitForHittable(timeout: 10) else { run.miss(app, "Record part 2"); return false }
+        record.tap()
+        guard app.element("prompter.recordingBadge").exists(within: 15) else { run.miss(app, "part 2"); return false }
+        // Paused inside the script, past where part 1 stopped: reaching its end makes the video whole and opens its review.
+        let stop = "part 2 at \(Self.partTwoStops)% of the text"
+        guard run.letTheTextReach(Self.partTwoStops, app, stop) else { return false }
+        pauseTheText(app, run, shot: nil)
+        guard run.textWaits(past: Self.partTwoStops, app, stop) else { return false }
+        if !record.waitForHittable(timeout: 1) { app.buttons["prompter.showControlsArea"].tap() }
+        guard record.waitForHittable(timeout: 5) else { run.miss(app, "Stop part 2"); return false }
+        record.tap()
+        guard app.staticTexts["prompter.continuation"].exists(within: 20) else { run.miss(app, "Part 2 is in"); return false }
         return true
     }
 
