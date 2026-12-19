@@ -11,7 +11,8 @@ import XCTest
 /// `default` and content size categories (`default,UICTContentSizeCategoryAccessibilityXXXL`; the default alone without it), one suite's own
 /// list in `TEST_RUNNER_CUE_AUDIT_SIZES_<SUITE>` (`RECORDER`, `SCRIPTEND`, `TAKES`), and `TEST_RUNNER_CUE_AUDIT_LANGUAGES=de,ar` runs only
 /// those locales. A screen that didn't open is a picture (`x_…`) and a line in `misses-<suite>.txt`, never a failure: one locale's miss
-/// leaves the other pictures.
+/// leaves the other pictures. On a real device, which can't write to the Mac's folder, the pictures and the misses are the result's own
+/// attachments instead (`xcrun xcresulttool export attachments`), under the same names.
 @MainActor
 struct LanguageCapture {
     let locale: String
@@ -37,7 +38,11 @@ struct LanguageCapture {
         }
         let list = environment["CUE_AUDIT_SIZES_\(suite.uppercased())"] ?? environment["CUE_AUDIT_SIZES"] ?? "default"
         let sizes = list.split(separator: ",").map { $0 == "default" ? nil : String($0) }
+        #if targetEnvironment(simulator)
         let folder = URL(fileURLWithPath: root, isDirectory: true)
+        #else
+        let folder = FileManager.default.temporaryDirectory.appending(path: "LanguageCapture", directoryHint: .isDirectory)
+        #endif
         return try sizes.map { try LanguageCapture(locale: locale, suite: suite, size: $0, root: folder) }
     }
 
@@ -49,16 +54,31 @@ struct LanguageCapture {
     /// `name`.png and `name`.txt, after `settle` seconds for the screen to stand still.
     func shot(_ app: XCUIApplication, _ name: String, settle: UInt32 = 1) {
         if settle > 0 { sleep(settle) }
-        try? app.screenshot().pngRepresentation.write(to: folder.appending(path: "\(name).png"))
+        let picture = app.screenshot()
+        #if !targetEnvironment(simulator)
+        attach(XCTAttachment(screenshot: picture), name)
+        #endif
+        try? picture.pngRepresentation.write(to: folder.appending(path: "\(name).png"))
         try? app.debugDescription.write(to: folder.appending(path: "\(name).txt"), atomically: true, encoding: .utf8)
     }
 
     /// A screen or control that didn't come, added to the suite's own `misses-<suite>.txt` (two suites of one locale may run at once).
     func miss(_ what: String) {
+        #if !targetEnvironment(simulator)
+        attach(XCTAttachment(string: what), "misses-\(suite)")
+        #endif
         let file = folder.appending(path: "misses-\(suite).txt")
         let before = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
         try? (before + what + "\n").write(to: file, atomically: true, encoding: .utf8)
     }
+
+    #if !targetEnvironment(simulator)
+    private func attach(_ attachment: XCTAttachment, _ name: String) {
+        attachment.name = "\(size ?? "default")_\(locale)_\(name)"
+        attachment.lifetime = .keepAlways
+        XCTContext.runActivity(named: name) { $0.add(attachment) }
+    }
+    #endif
 
     /// `miss` with a picture of the screen it stopped on (`x_<what>`).
     func miss(_ app: XCUIApplication, _ what: String) {

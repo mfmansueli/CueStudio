@@ -50,8 +50,16 @@ enum CueApp {
         case .none: app.launchArguments.append("-uiTestNoAI")
         case .appleIntelligence: break
         }
+        turnTheIPad()
         app.launch()
         return app
+    }
+
+    /// `TEST_RUNNER_CUE_UI_ORIENTATION=landscape` (or `portrait`) runs every test with the iPad turned that way from the launch on; an
+    /// iPhone, and a run that names none, stay as they are.
+    private static func turnTheIPad() {
+        guard UIDevice.current.userInterfaceIdiom == .pad, let named = ProcessInfo.processInfo.environment["CUE_UI_ORIENTATION"] else { return }
+        XCUIDevice.shared.orientation = named == "landscape" ? .landscapeLeft : .portrait
     }
 
     /// Takes › the take titled `title`, tapped: its review opens.
