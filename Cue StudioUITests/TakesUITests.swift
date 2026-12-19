@@ -127,6 +127,52 @@ final class TakesUITests: XCTestCase {
         XCTAssertEqual(app.buttons["review.bestButton"].value as? String, "On")
     }
 
+    /// The star taken off and given again: the toast says where the video is, the list shows it there, the video's menu asks to pick while it is
+    /// to pick, and the other takes go only at the tap on their button, with Undo.
+    func testTheStarSaysWhereTheVideoIsAndOffersToDeleteTheOtherTakes() {
+        let app = CueApp.launch(seeded: true, sampleVideo: true)
+        let tab = app.cueTabs["Takes"]
+        XCTAssertTrue(tab.exists(within: 15))
+        tab.tap()
+        let row = videoRow(app, containing: "3 morning habits")
+        XCTAssertTrue(row.exists(within: 5))
+        row.tap()
+        let star = app.buttons["review.bestButton"]
+        XCTAssertTrue(star.exists(within: 5))
+        star.tap()
+        XCTAssertTrue(app.staticTexts["Back in Pick a take"].exists(within: 5))
+        app.buttons["review.backButton"].tap()
+        XCTAssertTrue(app.element("takes.section.moment.pick").exists(within: 5))
+
+        // To pick: its menu opens the pick, and never stars one unseen.
+        XCTAssertTrue(row.waitForHittable(timeout: 5))
+        row.press(forDuration: 1.2)
+        let pick = app.buttons["Pick a take"]
+        XCTAssertTrue(pick.exists(within: 5), "a video to pick asks for it in its menu")
+        XCTAssertFalse(app.buttons["Mark as best"].exists)
+        pick.tap()
+        let use = app.buttons["pick.use"]
+        XCTAssertTrue(use.exists(within: 10))
+        use.tap()
+        XCTAssertTrue(app.staticTexts["Marked as best · now in Ready to post"].exists(within: 5))
+        let others = app.buttons["toast.action"]
+        XCTAssertTrue(others.label.hasPrefix("Delete "), "the toast offers the other takes: \(others.label)")
+        others.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9]+ takes? deleted'")).firstMatch.exists(within: 5))
+        XCTAssertEqual(app.buttons["toast.action"].label, "Undo")
+        app.buttons["toast.action"].tap()
+        XCTAssertTrue(app.element("toast").isGone(within: 5))
+
+        // The other takes are back, and the list has the video under Ready to post.
+        app.element("review.takeLabel").tap()
+        XCTAssertTrue(app.buttons["Suggest best"].exists(within: 3), "the video has several takes again")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        app.buttons["review.backButton"].tap()
+        XCTAssertTrue(row.waitForHittable(timeout: 5))
+        XCTAssertFalse(app.element("takes.section.moment.pick").exists)
+        XCTAssertTrue(app.element("takes.section.moment.ready").exists)
+    }
+
     func testDeletingATakeMovesToAnother() {
         let app = openTakes()
         let row = videoRow(app, containing: "3 morning habits")

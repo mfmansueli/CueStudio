@@ -27,9 +27,9 @@ nonisolated enum TakeMoment: Int, CaseIterable, Identifiable, Hashable, Sendable
     var title: String {
         switch self {
         case .putTogether: String(localized: "Put together")
-        case .pick: String(localized: "Pick a take")
-        case .editing: String(localized: "Editing")
-        case .ready: String(localized: "Ready to post")
+        case .pick: TakeStage.pick.placeTitle
+        case .editing: TakeStage.edit.placeTitle
+        case .ready: TakeStage.ready.placeTitle
         }
     }
 

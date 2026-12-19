@@ -1477,8 +1477,15 @@ edição aberta como outra qualquer (dono, 19/12/2026): "● EDIT ›", em Editi
 como ficou, sem juntar de novo, e o resto do cartão abre a revisão da take dele. Save e Share continuam esperando o Done (a revisão ainda diz
 Edit video · N parts). Um rascunho sem alguma parte (uma parte editada sozinha, ou uma parte gravada depois dele) continua Put together. Na lista, o tempo no pôster é o do vídeo (as partes somadas, ou a
 edição que as juntou), sem ★: um vídeo em partes não tem take melhor. Segurar um vídeo em partes nunca oferece **Mark as best**, e oferece
-**Record what's left** (que grava nesse vídeo, mesmo que outro mais novo exista) enquanto falta texto, juntas ou não. Os toasts de take não citam o
-número (o número de uma parte muda com a ordem em que se grava): "Marked as best", "Take deleted". Uma take gravada depois da ★ (o vídeo foi gravado de novo) volta o vídeo
+**Record what's left** (que grava nesse vídeo, mesmo que outro mais novo exista) enquanto falta texto, juntas ou não. Com várias takes e nenhuma
+escolhida, o menu diz **Pick a take** e abre o Pick best, como a etiqueta: marcar dali daria a ★ à mais nova sem o criador ver as outras. **A ★ diz para onde o vídeo
+foi** (`BestTakeMarking`, o mesmo no menu, na estrela da revisão e no Pick your best take; dono, 19/12/2026): "Marked as best · now in Ready to post" (ou Editing, ou
+Finished, a metade dos prontos) quando o vídeo saiu de Pick a take, só "Marked as best" quando ficou onde estava; tirada, "Back in Pick a take". Se sobraram takes
+que só ocupam espaço, o botão **"Delete 2 other takes · 480 MB"** (6 s) apaga na hora, com "2 takes deleted" · **Undo**, que traz todas de volta com o que tinham; nada
+é apagado sem esse toque. Ficam de fora (`OtherTakes`): qualquer take de um vídeo em partes, uma com edição pronta ou aberta, uma já salva ou compartilhada, e a que a revisão
+tem no editor ou exportando; o tamanho é o dos arquivos (`recordedBytes`), e sem nada a liberar não há botão. Ao voltar a Takes (no menu, na hora), a lista vai até o vídeo, o primeiro da seção nova, e o acende como um
+lembrete (`TakesLanding.isAfterStar`); a busca, as fichas e a tela de um momento ficam como estavam, e o vídeo que saiu delas não é perseguido. Os toasts de take não citam o
+número (o número de uma parte muda com a ordem em que se grava): "Take deleted". Uma take gravada depois da ★ (o vídeo foi gravado de novo) volta o vídeo
 para Pick a take e é a que abre (`TakeStage.takeAfterStar`, `Take.bestMarkedAt`); dar a ★ de novo, até à antiga, resolve. Segurar um vídeo importado não
 oferece Retake; o Retake de um vídeo abre o gravador na rede do vídeo (`PrompterLaunch.platform`), no topo do roteiro. **Delete** (menu de contexto, deslize da lista)
 apaga na hora, sem pergunta: o toast "Video deleted · 3 takes" ("Video deleted" com uma take) tem **Undo**, que traz todas de volta; os arquivos só

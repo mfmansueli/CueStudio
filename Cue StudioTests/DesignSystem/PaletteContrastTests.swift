@@ -414,6 +414,8 @@ struct PaletteContrastTests {
     @Test func theToolbarsLitSwitchShows() {
         for appearance in Appearance.allCases {
             #expect(ratio(Palette.acc, on: Palette.bg, in: appearance) >= ColorContrast.componentMinimum, "acc on bg, \(appearance)")
+            // The outline of a video in Takes lit after its star or a reminder (`LandingLight`), on a list row.
+            #expect(ratio(Palette.acc, on: Palette.surface, in: appearance) >= ColorContrast.componentMinimum, "acc on surface, \(appearance)")
             #expect(ratio(Palette.accInk, on: Palette.acc, in: appearance) >= ColorContrast.componentMinimum, "accInk on acc, \(appearance)")
         }
     }

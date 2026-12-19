@@ -138,7 +138,7 @@ struct TakesView: View {
         .onChange(of: presentation.takesRequest) { _, _ in takeRequest() }
         .onChange(of: presentation.takesLanding) { _, _ in takeLanding() }
         // Back from the camera or a review, or on its tab again: the first star lights where the creator sees it.
-        .onChange(of: isQuiet) { _, quiet in if quiet { lightFirstStar() } }
+        .onChange(of: isQuiet) { _, quiet in if quiet { lightFirstStar(); takeLanding() } }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { viewModel.refresh() }
         }
@@ -160,15 +160,18 @@ struct TakesView: View {
     private func takeRequest() {
         guard let request = presentation.takesRequest else { return }
         presentation.takesRequest = nil
+        // Asked for by name: a star given before it no longer moves the list.
+        if presentation.takesLanding?.isAfterStar == true { presentation.takesLanding = nil }
         let videos = UniverseVideo.resolve(
             records: milestones.records, takes: takes.takes, scripts: library.scripts, fallbackDate: milestones.firstShareDate ?? .now
         )
         viewModel.apply(request, sharedVideos: videos)
     }
 
-    /// The video a reminder named, taken once: its half, brought into view and lit (`TakesViewModel.land`).
+    /// The video a reminder named, or the one just starred, taken once: its half, brought into view and lit (`TakesViewModel.land`). After
+    /// the star, once the review has left: behind it, nobody would see the list move.
     private func takeLanding() {
-        guard let landing = presentation.takesLanding else { return }
+        guard let landing = presentation.takesLanding, !landing.isAfterStar || isQuiet else { return }
         presentation.takesLanding = nil
         viewModel.land(landing)
     }

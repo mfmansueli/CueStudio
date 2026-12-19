@@ -106,6 +106,15 @@ final class TakeLibraryService {
         TakeVideoKey.count(in: takes(for: scriptID))
     }
 
+    /// The space these takes' recordings give back once deleted, from their files: none for one an edit also plays (a hard link, which stays).
+    func recordedBytes(of takes: [Take]) -> Int64 {
+        takes.reduce(0) { total, take in
+            let file = try? videoURL(for: take).resourceValues(forKeys: [.fileSizeKey, .linkCountKey])
+            guard let size = file?.fileSize, (file?.linkCount ?? 1) < 2 else { return total }
+            return total + Int64(size)
+        }
+    }
+
     func videoURL(for take: Take) -> URL {
         repository.videoURL(named: take.fileName)
     }

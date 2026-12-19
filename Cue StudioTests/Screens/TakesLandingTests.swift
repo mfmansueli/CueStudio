@@ -19,12 +19,15 @@ struct TakesLandingTests {
         return take
     }
 
-    private func makeViewModel(_ recorded: [Take]) -> TakesViewModel {
+    private func makeViewModel(_ recorded: [Take]) -> TakesViewModel { makeScreen(recorded, now: TestData.now).viewModel }
+
+    private func makeScreen(_ recorded: [Take], now: Date) -> (viewModel: TakesViewModel, takes: TakeLibraryService) {
         let takes = TakeLibraryService(repository: FakeTakeRepository(takes: recorded))
         takes.load()
-        return TakesViewModel(
-            takes: takes, drafts: FakeDraftStore(), presentation: PresentationService(), toast: ToastService(), now: { TestData.now }
+        let viewModel = TakesViewModel(
+            takes: takes, drafts: FakeDraftStore(), presentation: PresentationService(), toast: ToastService(), now: { now }
         )
+        return (viewModel, takes)
     }
 
     private func videoID(_ viewModel: TakesViewModel, holding take: Take) -> String? {
@@ -84,6 +87,74 @@ struct TakesLandingTests {
         viewModel.shelf = .shared
         viewModel.land(TakesLanding(takeID: nil))
         #expect(viewModel.shelf == .toFinish && viewModel.focus == nil)
+    }
+
+    // MARK: - After the star
+
+    /// The star notes the moment it is given (the clock's), so these videos were recorded before the test runs.
+    private static let today = Date.now
+
+    /// Two takes of a script, none starred: a video to pick.
+    private func toPick(_ title: String, hoursAgo: Double = 1) -> [Take] {
+        let script = UUID()
+        return (1...2).map {
+            TestData.take(scriptID: script, title: title, number: $0, recordedAt: Self.today.addingTimeInterval(-hoursAgo * 3600 + Double($0)))
+        }
+    }
+
+    /// The video just starred leaves Pick a take: the list goes to it, first in its new section, however old it is.
+    @Test func theStarBringsTheListToTheVideosNewPlace() throws {
+        let starred = toPick("Starred", hoursAgo: 24 * 40)
+        let waiting = (0..<7).map { index in
+            var ready = take("Ready \(index)")
+            ready.recordedAt = Self.today.addingTimeInterval(-Double(index + 1) * 3600)
+            return ready
+        }
+        let (viewModel, takes) = makeScreen(starred + waiting, now: Self.today)
+        viewModel.shelf = .shared
+        takes.setBest(starred[0].id, isBest: true)
+        viewModel.land(TakesLanding(takeID: starred[0].id, isAfterStar: true))
+        #expect(viewModel.shelf == .toFinish && viewModel.focus == nil)
+        let id = try #require(videoID(viewModel, holding: starred[0]))
+        #expect(viewModel.litVideoID == id)
+        let section = try #require(viewModel.blocks.first { $0.videos.contains { $0.id == id } })
+        #expect(section.videos.first?.id == id)
+        #expect(section.videos.first?.stage == .ready)
+    }
+
+    /// The creator's search, chip and moment's screen stay as they left them: a video no longer there isn't chased.
+    @Test func afterTheStarTheScreenStaysAsItWasLeft() {
+        let first = toPick("First"), second = toPick("Second", hoursAgo: 2)
+        let (viewModel, takes) = makeScreen(first + second, now: Self.today)
+        viewModel.focus = .moment(.pick)
+        takes.setBest(first[0].id, isBest: true)
+        viewModel.land(TakesLanding(takeID: first[0].id, isAfterStar: true))
+        #expect(viewModel.focus == .moment(.pick), "the next one to pick is there")
+        #expect(viewModel.litVideoID == nil)
+
+        viewModel.focus = nil
+        viewModel.query = "Second"
+        takes.setBest(second[0].id, isBest: true)
+        viewModel.land(TakesLanding(takeID: second[0].id, isAfterStar: true))
+        #expect(viewModel.query == "Second")
+        #expect(viewModel.litVideoID != nil && viewModel.litVideoID == videoID(viewModel, holding: second[0]), "lit among the results")
+
+        viewModel.query = ""
+        viewModel.filter.platform = .reels
+        viewModel.land(TakesLanding(takeID: second[0].id, isAfterStar: true))
+        #expect(viewModel.filter.platform == .reels)
+        #expect(viewModel.litVideoID == nil, "the chip hides it")
+    }
+
+    /// Mark as best in the video's own menu, on Takes: said and lit at once.
+    @Test func theMenusStarLightsItsVideo() throws {
+        var alone = take("Alone")
+        alone.isBest = false
+        let viewModel = makeViewModel([alone, take("Other", hoursAgo: 2)])
+        let video = try #require(viewModel.allVideos.first { $0.takes.contains { $0.id == alone.id } })
+        viewModel.markBest(video)
+        #expect(viewModel.allVideos.first { $0.id == video.id }?.best?.isBest == true)
+        #expect(viewModel.litVideoID == video.id)
     }
 
     @Test func theLightGoesAfterAMoment() async {
