@@ -48,7 +48,7 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
     func test_zhHant() throws { try walk("zh-Hant") }
 
     private func walk(_ locale: String) throws {
-        for run in try LanguageCapture.runs(locale: locale) {
+        for run in try LanguageCapture.runs(locale: locale, suite: "takes") {
             onePartSoFar(run)
             partsNeverPutTogether(run)
         }
@@ -60,24 +60,24 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
         // The stand-in microphone hears someone speaking: the text paused mid-take says so.
         let app = run.launch(["-uiTestDemoCamera", "-uiTestCameraScene", "FFFFFF", "-uiTestDemoVoice"])
         defer { app.terminate() }
-        app.openScriptPage(titled: Self.script)
+        guard run.openScript(app, titled: Self.script) else { return }
         guard run.tap(app, app.buttons["detail.recordButton"], "the script page's Record") else { return }
         let record = app.buttons["prompter.recordButton"]
-        guard record.waitForHittable(timeout: 10) else { return run.miss("recorder") }
+        guard record.waitForHittable(timeout: 10) else { return run.miss(app, "recorder") }
         record.tap()
-        guard app.element("prompter.recordingBadge").exists(within: 15) else { return run.miss("the first take") }
+        guard app.element("prompter.recordingBadge").exists(within: 15) else { return run.miss(app, "the first take") }
         sleep(7)
         pauseTheText(app, run)
         if !record.waitForHittable(timeout: 1) { app.buttons["prompter.showControlsArea"].tap() }
-        guard record.waitForHittable(timeout: 5) else { return run.miss("Stop") }
+        guard record.waitForHittable(timeout: 5) else { return run.miss(app, "Stop") }
         record.tap()
         guard app.staticTexts["prompter.continuation"].exists(within: 20) else {
             run.shot(app, "b01x_no-part-1-card")
-            return run.miss("Part 1 is in")
+            return run.miss(app, "Part 1 is in")
         }
         topMenu(app, run)
-        guard run.tap(app, app.buttons["prompter.closeButton"], "the recorder's close") else { return }
-        guard app.buttons["detail.recordButton"].waitForHittable(timeout: 10) else { return run.miss("the script page after a part") }
+        guard run.tap(app, app.buttons["prompter.closeButton"], "the recorder's close", scrolls: false) else { return }
+        guard app.buttons["detail.recordButton"].waitForHittable(timeout: 10) else { return run.miss(app, "the script page after a part") }
         run.shot(app, "b03_page-continue")
         app.pageBackButton.tap()
         run.shot(app, "b04_scripts-row")
@@ -87,20 +87,20 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
     /// The compact bar's ⏸ while the take records and the voice goes on: the line on the recording card.
     private func pauseTheText(_ app: XCUIApplication, _ run: LanguageCapture) {
         let plays = app.buttons.matching(identifier: "prompter.playButton")
-        guard plays.firstMatch.exists(within: 5) else { return run.miss("the text's Pause") }
+        guard plays.firstMatch.exists(within: 5) else { return run.miss(app, "the text's Pause") }
         let pause = plays.allElementsBoundByIndex.first { $0.isHittable } ?? plays.firstMatch
         pause.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let hint = app.element("prompter.textPausedLine")
         if !hint.exists(within: 10) { app.buttons["prompter.showControlsArea"].tap() }
-        if hint.exists(within: 10) { run.shot(app, "b01_text-paused", settle: 0) } else { run.miss("Text paused · tap ▶ to go on") }
+        if hint.exists(within: 10) { run.shot(app, "b01_text-paused", settle: 0) } else { run.miss(app, "Text paused · tap ▶ to go on") }
     }
 
     /// The ⤒ menu once the video has a take: New video (Same script, a separate video) and Back to the top.
     private func topMenu(_ app: XCUIApplication, _ run: LanguageCapture) {
         let menu = app.buttons.matching(identifier: "prompter.topMenu").element(boundBy: 0)
-        guard menu.exists(within: 5) else { return run.miss("the ⤒ menu") }
+        guard menu.exists(within: 5) else { return run.miss(app, "the ⤒ menu") }
         menu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        guard app.buttons["prompter.newVideo"].exists(within: 5) else { return run.miss("New video in the ⤒ menu") }
+        guard app.buttons["prompter.newVideo"].exists(within: 5) else { return run.miss(app, "New video in the ⤒ menu") }
         run.shot(app, "b02_top-menu")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).tap()
         _ = app.buttons["prompter.newVideo"].isGone(within: 5)
@@ -109,10 +109,10 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
     /// Takes with the video of one part: its card in both layouts, the card's menu, its review, and Next part back to the camera.
     private func takesOfOnePart(_ app: XCUIApplication, _ run: LanguageCapture) {
         let takes = app.cueTabs.element(boundBy: 1)
-        guard takes.exists(within: 10) else { return run.miss("the Takes tab") }
+        guard takes.exists(within: 10) else { return run.miss(app, "the Takes tab") }
         takes.tap()
         let card = app.takeRow(titled: "Oat & Co.")
-        guard card.exists(within: 10) else { return run.miss("the card of the video in parts") }
+        guard card.exists(within: 10) else { return run.miss(app, "the card of the video in parts") }
         run.shot(app, "b05_takes-one-part")
         card.press(forDuration: 1.2)
         run.shot(app, "b06_card-menu")
@@ -124,44 +124,44 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
             run.shot(app, "b07_takes-one-part-other-layout")
             layouts.buttons.element(boundBy: 0).tap()
         } else {
-            run.miss("takes.layout")
+            run.miss(app, "takes.layout")
         }
         guard run.tap(app, app.takeRow(titled: "Oat & Co."), "the card") else { return }
-        guard app.buttons["review.backButton"].exists(within: 10) else { return run.miss("the part's review") }
+        guard app.buttons["review.backButton"].exists(within: 10) else { return run.miss(app, "the part's review") }
         run.shot(app, "b08_one-part-review", settle: 2)
         guard run.tap(app, app.buttons["review.nextPartButton"], "Next part") else { return }
-        guard app.staticTexts["prompter.continuation"].exists(within: 10) else { return run.miss("Picking up where you stopped") }
+        guard app.staticTexts["prompter.continuation"].exists(within: 10) else { return run.miss(app, "Picking up where you stopped") }
         run.shot(app, "b09_picking-up")
         guard twoPartsAndOneToRecord(app, run) else { return }
         // Another network starts a video of its own: the toast says so.
-        guard run.tap(app, app.buttons["prompter.aspectButton"], "the network button") else { return }
+        guard run.tap(app, app.buttons["prompter.aspectButton"], "the network button", scrolls: false) else { return }
         guard run.tap(app, app.buttons["destination.youtube"], "YouTube", timeout: 5) else { return }
-        if app.element("toast").exists(within: 5) { run.shot(app, "b10_toast-own-video") } else { run.miss("another network's toast") }
+        if app.element("toast").exists(within: 5) { run.shot(app, "b10_toast-own-video") } else { run.miss(app, "another network's toast") }
     }
 
     /// A second part, stopped inside the script: the card and the review of a video apart with the rest still to record (Edit video ·
     /// 2 parts, Record the rest), and its Before you edit, where that stretch says Not recorded beside its Record. Ends back on the camera.
     private func twoPartsAndOneToRecord(_ app: XCUIApplication, _ run: LanguageCapture) -> Bool {
         let record = app.buttons["prompter.recordButton"]
-        guard record.waitForHittable(timeout: 10) else { run.miss("Record part 2"); return false }
+        guard record.waitForHittable(timeout: 10) else { run.miss(app, "Record part 2"); return false }
         record.tap()
-        guard app.element("prompter.recordingBadge").exists(within: 15) else { run.miss("part 2"); return false }
+        guard app.element("prompter.recordingBadge").exists(within: 15) else { run.miss(app, "part 2"); return false }
         sleep(7)
         if !record.waitForHittable(timeout: 1) { app.buttons["prompter.showControlsArea"].tap() }
-        guard record.waitForHittable(timeout: 5) else { run.miss("Stop part 2"); return false }
+        guard record.waitForHittable(timeout: 5) else { run.miss(app, "Stop part 2"); return false }
         record.tap()
-        guard app.staticTexts["prompter.continuation"].exists(within: 20) else { run.miss("Part 2 is in"); return false }
-        guard run.tap(app, app.buttons["prompter.closeButton"], "the recorder's close") else { return false }
+        guard app.staticTexts["prompter.continuation"].exists(within: 20) else { run.miss(app, "Part 2 is in"); return false }
+        guard run.tap(app, app.buttons["prompter.closeButton"], "the recorder's close", scrolls: false) else { return false }
         let back = app.buttons["review.backButton"]
         if back.exists(within: 3) { back.tap() }
         let card = app.takeRow(titled: "Oat & Co.")
         if !card.exists(within: 5) {
             app.cueTabs.element(boundBy: 1).tap()
         }
-        guard card.exists(within: 10) else { run.miss("the card of two parts"); return false }
+        guard card.exists(within: 10) else { run.miss(app, "the card of two parts"); return false }
         run.shot(app, "b09b_takes-two-parts")
         guard run.tap(app, card, "the card of two parts") else { return false }
-        guard back.exists(within: 10) else { run.miss("the review of two parts"); return false }
+        guard back.exists(within: 10) else { run.miss(app, "the review of two parts"); return false }
         run.shot(app, "b09c_two-parts-review", settle: 2)
         let cancel = app.buttons["beforeYouEdit.cancel"]
         if run.tap(app, app.buttons["review.editVideoButton"], "Edit video · 2 parts"), cancel.exists(within: 10) {
@@ -172,10 +172,10 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
             cancel.tap()
             _ = cancel.isGone(within: 5)
         } else {
-            run.miss("Before you edit with a part not recorded")
+            run.miss(app, "Before you edit with a part not recorded")
         }
         guard run.tap(app, app.buttons["review.nextPartButton"], "Record the rest") else { return false }
-        guard app.staticTexts["prompter.continuation"].exists(within: 10) else { run.miss("the camera after Record the rest"); return false }
+        guard app.staticTexts["prompter.continuation"].exists(within: 10) else { run.miss(app, "the camera after Record the rest"); return false }
         return true
     }
 
@@ -184,9 +184,9 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
     private func partsNeverPutTogether(_ run: LanguageCapture) {
         let app = run.launch(["-uiTestPartsVideo", "plain"])
         let takes = app.cueTabs.element(boundBy: 1)
-        guard takes.exists(within: 15) else { return run.miss("the Takes tab (parts video)") }
+        guard takes.exists(within: 15) else { return run.miss(app, "the Takes tab (parts video)") }
         takes.tap()
-        guard app.takeRow().exists(within: 10) else { return run.miss("the parts video in Takes") }
+        guard app.takeRow().exists(within: 10) else { return run.miss(app, "the parts video in Takes") }
         run.shot(app, "c01_takes-to-finish")
         let shelf = app.segmentedControls["takes.shelf"]
         if shelf.exists(within: 3) {
@@ -194,7 +194,7 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
             run.shot(app, "c02_takes-shared")
             shelf.buttons.element(boundBy: 0).tap()
         } else {
-            run.miss("takes.shelf")
+            run.miss(app, "takes.shelf")
         }
         emptyNetwork(app, run)
         search(app, run)
@@ -207,10 +207,10 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
         let linkedIn = app.buttons["takes.platform.linkedin"]
         if !linkedIn.exists(within: 2) {
             let chosen = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'takes.platform.'")).firstMatch
-            guard chosen.exists(within: 5) else { return run.miss("the network chips") }
+            guard chosen.exists(within: 5) else { return run.miss(app, "the network chips") }
             chosen.tap()
         }
-        guard linkedIn.exists(within: 5) else { return run.miss("the LinkedIn chip") }
+        guard linkedIn.exists(within: 5) else { return run.miss(app, "the LinkedIn chip") }
         linkedIn.waitUntilStill()
         linkedIn.tap()
         run.shot(app, "c03_takes-empty-network")
@@ -226,7 +226,7 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
     private func search(_ app: XCUIApplication, _ run: LanguageCapture) {
         guard run.tap(app, app.buttons["takes.searchButton"], "Takes' magnifier") else { return }
         let field = app.descendants(matching: .any)["takes.search"].searchFields.firstMatch
-        guard field.exists(within: 5) else { return run.miss("Takes' search field") }
+        guard field.exists(within: 5) else { return run.miss(app, "Takes' search field") }
         field.typeText("morning")
         run.shot(app, "c04_search-found")
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 7) + "zzzz")
@@ -237,10 +237,10 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
     private func review(_ run: LanguageCapture) {
         let app = run.launch(["-uiTestPartsVideo", "plain"])
         let takes = app.cueTabs.element(boundBy: 1)
-        guard takes.exists(within: 15) else { return run.miss("the Takes tab (review)") }
+        guard takes.exists(within: 15) else { return run.miss(app, "the Takes tab (review)") }
         takes.tap()
         guard run.tap(app, app.takeRow(), "the parts video") else { return }
-        guard app.element("review.keptInTakes").exists(within: 10) else { return run.miss("Kept in Takes") }
+        guard app.element("review.keptInTakes").exists(within: 10) else { return run.miss(app, "Kept in Takes") }
         run.shot(app, "c06_part-review", settle: 2)
         // The summary's details: the line under "TikTok · 2 parts · 2:15".
         if run.tap(app, app.buttons["review.summary"], "the review's summary", timeout: 3) {
@@ -253,12 +253,12 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
         let best = app.buttons["review.bestButton"]
         if best.exists(within: 2), best.isHittable {
             best.tap()
-            if app.element("toast").exists(within: 5) { run.shot(app, "c08_toast-marked-as-best") } else { run.miss("Marked as best") }
+            if app.element("toast").exists(within: 5) { run.shot(app, "c08_toast-marked-as-best") } else { run.miss(app, "Marked as best") }
         } else {
-            run.miss("review.bestButton")
+            run.miss(app, "review.bestButton")
         }
         guard run.tap(app, app.buttons["review.editVideoButton"], "Edit video · 2 parts") else { return }
-        guard app.buttons["beforeYouEdit.cancel"].exists(within: 10) else { return run.miss("Before you edit (parts video)") }
+        guard app.buttons["beforeYouEdit.cancel"].exists(within: 10) else { return run.miss(app, "Before you edit (parts video)") }
         run.shot(app, "c09_before-you-edit")
         let sheet = app.element("beforeYouEdit.sheet")
         if sheet.exists { sheet.swipeUp() } else { app.swipeUp() }
