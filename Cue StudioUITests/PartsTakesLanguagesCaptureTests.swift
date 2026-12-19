@@ -16,7 +16,7 @@ import XCTest
 final class PartsTakesLanguagesCaptureTests: XCTestCase {
     /// A sample script with no takes yet (`TakeContinuationUITests`).
     private static let script = "Oat & Co. · sponsored read"
-    /// Where each part is paused, in percent of the text (`letTheTextReach`): both in the script's second sentence, part 2 further on,
+    /// Where each part is paused, in percent of the text (`LanguageCapture.letTheTextReach`): both in the script's second sentence, part 2 further on,
     /// short of "Watch this pour." (61 %), which stays Not recorded in Before you edit.
     private static let partOneStops = 30
     private static let partTwoStops = 50
@@ -113,7 +113,7 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
         record.tap()
         guard app.element("prompter.recordingBadge").exists(within: 15) else { return run.miss(app, "the first take") }
         // Inside its second sentence: part 2 then reads that sentence again from its start, with the rest of the script ahead of it.
-        guard letTheTextReach(Self.partOneStops, app, run, "part 1 at \(Self.partOneStops)% of the text") else { return }
+        guard run.letTheTextReach(Self.partOneStops, app, "part 1 at \(Self.partOneStops)% of the text") else { return }
         pauseTheText(app, run)
         if !record.waitForHittable(timeout: 1) { app.buttons["prompter.showControlsArea"].tap() }
         guard record.waitForHittable(timeout: 5) else { return run.miss(app, "Stop") }
@@ -148,25 +148,6 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
         if !hint.exists(within: 10) { app.buttons["prompter.showControlsArea"].tap() }
         if !hint.exists(within: 10) { return run.miss(app, "Text paused · tap ▶ to go on") }
         run.shot(app, shot, settle: 0)
-    }
-
-    /// How far the text has scrolled, in percent: the script's own value ("45 %", "%45", or with direction marks around the sign, by
-    /// locale). Nil while it isn't there.
-    private func textProgress(_ app: XCUIApplication) -> Int? {
-        let text = app.element("prompter.text")
-        guard text.exists, let value = text.value as? String else { return nil }
-        return Int(value.filter { $0.isASCII && $0.isNumber })
-    }
-
-    /// The text scrolls until `percent` of it is on the guide, so a part stops where the walk wants it however slow the run. A fixed
-    /// wait (7 s) let part 1 read all of its second sentence once in about 70 walks (Vietnamese, 19/12/2026): part 2, with only the last
-    /// lines left, reached the script's end before its Pause, which then was ▶, and the text started over from the top. The take covered
-    /// the script from the top, a whole one: its review opened on Pick your best take instead of Part 2 is in. False, with a miss, when
-    /// it never gets there.
-    private func letTheTextReach(_ percent: Int, _ app: XCUIApplication, _ run: LanguageCapture, _ what: String) -> Bool {
-        if waitUntil(30, { (textProgress(app) ?? 0) >= percent }) { return true }
-        run.miss(app, what)
-        return false
     }
 
     /// The ⤒ menu once the video has a take: New video (Same script, a separate video) and Back to the top.
@@ -264,9 +245,7 @@ final class PartsTakesLanguagesCaptureTests: XCTestCase {
         record.tap()
         guard app.element("prompter.recordingBadge").exists(within: 15) else { run.miss(app, "part 2"); return false }
         // Paused inside the script, past where part 1 stopped: reaching its end makes the video whole and opens its review.
-        guard letTheTextReach(Self.partTwoStops, app, run, "part 2 at \(Self.partTwoStops)% of the text") else { return false }
-        // A text already stopped at its end would take the Pause as ▶ and start over from the top, a whole take (`letTheTextReach`).
-        guard (textProgress(app) ?? 0) < 100 else { run.miss(app, "part 2 at the script's end before Pause"); return false }
+        guard run.letTheTextReach(Self.partTwoStops, app, "part 2 at \(Self.partTwoStops)% of the text") else { return false }
         pauseTheText(app, run, shot: nil)
         if !record.waitForHittable(timeout: 1) { app.buttons["prompter.showControlsArea"].tap() }
         guard record.waitForHittable(timeout: 5) else { run.miss(app, "Stop part 2"); return false }
