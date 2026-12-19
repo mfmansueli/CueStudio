@@ -57,6 +57,19 @@ struct CleanUpAnalyzerTests {
         #expect(fillers(estimated).allSatisfy { $0.wordsAround == nil })
     }
 
+    /// The silence before the first word knows no word comes before it, and the one after the last that none comes after: the tap on
+    /// Record at the edge isn't a word. Their other side is where the silence stopped, whatever the word's time.
+    @Test func theSilencesAtTheEdgesKnowNoWordIsThere() {
+        let silences = [TimeSpan(start: 0.17, end: 1), TimeSpan(start: 3, end: 4)]
+        let transcript = TakeTranscript(words: said([("today", 0.9), ("we", 1.5), ("cook", 2.5)]), languageCode: "en")
+        let found = CleanUpAnalyzer.suggestions(silences: silences, transcript: transcript)
+        #expect(found.map(\.wordsAround) == [
+            TimeSpan(start: 0, end: 1 + SilenceDetector.padding),
+            TimeSpan(start: 3 - SilenceDetector.padding, end: CleanUpSuggestion.noWordAfter),
+        ])
+        #expect(CleanUpAnalyzer.suggestions(silences: silences, transcript: nil).allSatisfy { $0.wordsAround == nil })
+    }
+
     /// A take heard in a regional variant ("pt-PT", "en-GB") has its language's hesitations and restarts, and Clean up says it heard
     /// the language.
     @Test func aTakeHeardInARegionalVariantFindsItsLanguagesFillers() {

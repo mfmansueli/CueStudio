@@ -45,24 +45,26 @@ nonisolated extension CleanUpSuggestion {
         // first reading, or to its last, has no word on that side either, but the breath left there (the detector's padding,
         // 0.12 s) outlasts that minimum: it played alone, a few frames of the take's start or end at a join (19/12/2026, a video
         // in parts on the 15 Pro: two 0.12 s pieces, three cuts in 8 frames). The cut runs to that edge. A sound heard nearer the
-        // edge (a reading of it, or a word Clean up heard there) keeps its breath. A recording silent from edge to edge has no
+        // edge keeps its breath, and a word heard there is never cut, however short (`CutPieces` gives it its time). A recording silent from edge to edge has no
         // pause: it's there for what it shows, and cutting it would take the whole clip.
-        if reachesStart, let recordingLength, reachesEnd(of: recordingLength) { return nil }
-        if start < EditTimeline.minimumDuration || reachesStart { start = 0 }
-        if let recordingLength, recordingLength - end < EditTimeline.minimumDuration || reachesEnd(of: recordingLength) { end = recordingLength }
+        let silentFromStart = heardSilence.start < Self.edgeReach && !hasWordBefore
+        if !hasWordBefore, start < EditTimeline.minimumDuration || silentFromStart { start = 0 }
+        if let recordingLength, !hasWordAfter(in: recordingLength) {
+            let silentToEnd = recordingLength - heardSilence.end < Self.edgeReach
+            if silentFromStart, silentToEnd { return nil }
+            if recordingLength - end < EditTimeline.minimumDuration || silentToEnd { end = recordingLength }
+        }
         let cut = TimeSpan(start: start, end: end)
         guard cut.duration >= Self.minimumCut else { return nil }
         return cut
     }
 
-    /// A pause whose silence was heard from the recording's first reading, with no word heard before it.
-    private var reachesStart: Bool {
-        heardSilence.start < Self.edgeReach && (wordsAround?.start ?? 0) < Self.edgeReach
-    }
+    /// A word heard between the recording's start and the pause, even where the sound was too low to tell.
+    private var hasWordBefore: Bool { (wordsAround?.start ?? 0) >= Self.edgeReach }
 
-    /// A pause whose silence was heard to the recording's last reading, with no word heard after it.
-    private func reachesEnd(of recordingLength: TimeInterval) -> Bool {
-        recordingLength - heardSilence.end < Self.edgeReach && recordingLength - (wordsAround?.end ?? recordingLength) < Self.edgeReach
+    /// A word heard between the pause and the recording's end.
+    private func hasWordAfter(in recordingLength: TimeInterval) -> Bool {
+        recordingLength - (wordsAround?.end ?? recordingLength) >= Self.edgeReach
     }
 
     /// The suggestion with its span set to what removing it with `gap` takes out (the timeline cuts suggestions by their span);

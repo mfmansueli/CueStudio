@@ -44,8 +44,8 @@ nonisolated struct CleanUpSuggestion: Codable, Hashable, Identifiable, Sendable 
     /// doesn't count it (`VoyageProgress.isPolished`). Cleared when the creator decides it again. Not part of the export's recipe.
     var cutWhenOpened: Bool?
     /// The words on each side as Clean up heard them: the end of the one before, the start of the one after. A pause's cut stays
-    /// between them (`PauseJoin`); beside an "um" or a repeat they say whether a short piece holds a word (`CutPieces`), 0 with no
-    /// word before it and `noWordAfter` with none after. Nil without measured words there, and in every suggestion found before (a
+    /// between them (`PauseJoin`), and they say whether a short piece beside a cut holds a word (`CutPieces`): 0 with no word before
+    /// it, `noWordAfter` with none after. Nil without measured words there, and in every suggestion found before (a
     /// cut as it always was).
     var wordsAround: TimeSpan?
     /// What the script has right before a pause, when the take follows it: the breath left after a sentence is longer than inside a

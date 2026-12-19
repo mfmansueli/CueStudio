@@ -77,6 +77,24 @@ struct CutPiecesTests {
         #expect(close(spans(tidied), [TimeSpan(start: 0.25, end: 0.6), TimeSpan(start: 9.5, end: 9.8)]))
     }
 
+    /// The tap on Record before a pause, with no word there: it goes, to the edge. A word that short stays, and gets its time.
+    @Test func aTapAtTheEdgeGoesAWordStays() throws {
+        let timeline = EditTimeline(sourceDuration: 10)
+        var opening = pause(0.17, 1)
+        opening.wordsAround = TimeSpan(start: 0, end: 1.12)
+        let silences = [TimeSpan(start: 0.05, end: 1.12), TimeSpan(start: 9, end: 9.95)]
+        #expect(close(spans(CutPieces.tidied([opening], in: timeline, silences: [nil: silences])), [TimeSpan(start: 0, end: 1)]))
+        opening.wordsAround = TimeSpan(start: 0.05, end: 1.2)
+        #expect(close(spans(CutPieces.tidied([opening], in: timeline, silences: [nil: silences])), [TimeSpan(start: 0.3, end: 1)]))
+        // The last word, 0.05 s from the end: the cut stops before it (Tight), and it gets its 0.3 s.
+        var ending = pause(9.12, 9.88)
+        ending.wordsAround = TimeSpan(start: 8.9, end: 9.94)
+        let cut = try #require(ending.removal(leaving: .tight, recordingLength: 10))
+        #expect(cut.span.end <= 9.94)
+        let tidied = CutPieces.tidied([cut], in: timeline, silences: [nil: [TimeSpan(start: 9, end: 10)]], words: [nil: [TimeSpan(start: 9.94, end: 10)]])
+        #expect(close(spans(tidied), [TimeSpan(start: 9.06, end: 9.7)]))
+    }
+
     /// A click between two pauses, no word by both: it goes. When one of them places a word there, it stays and grows.
     @Test func bothCutsMustSayNoWordIsThere() {
         let timeline = EditTimeline(sourceDuration: 20)
