@@ -9,7 +9,8 @@ import SwiftUI
 /// (two when a language needs them, so an instruction is never cut; at the accessibility text sizes as many as it needs, with the
 /// buttons under it; at the larger sizes before them, and with a long button at any size (`ToastAction.mayGoUnder`), the buttons go
 /// under it when it doesn't fit beside them) and its button ("Undo") at the end, in the app's yellow, with a quieter second one before it
-/// when the toast has two ("Change"), on the toasts' pill (`toastSurface(in:)`). When work under way ends, the same pill turns into what came of it: a new icon arrives and the words cross-fade.
+/// when the toast has two ("Change"), on the toasts' pill (`toastSurface(in:)`). When work under way ends, the same pill turns into what
+/// came of it: a new icon arrives and the words cross-fade.
 struct ToastView: View {
     var message: String
     var kind: ToastKind = .done

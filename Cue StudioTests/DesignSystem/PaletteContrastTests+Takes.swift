@@ -24,6 +24,18 @@ extension PaletteContrastTests {
         }
     }
 
+    /// The outline of a video in Takes lit after its star or a reminder (`LandingLight`): 3:1 on a list row and on the sky around a card.
+    @Test func theLitVideosOutlineShows() {
+        for contrast in [UIAccessibilityContrast.normal, .high] {
+            let traits = UITraitCollection(userInterfaceStyle: .dark).modifyingTraits { $0.accessibilityContrast = contrast }
+            for ground in [Palette.surface, Palette.bg] {
+                let background = Self.layered(ground, over: ColorContrast.RGB(red: 0, green: 0, blue: 0), traits)
+                let ring = ColorContrast.ratio(Self.layered(Palette.acc, over: background, traits), background)
+                #expect(ring >= ColorContrast.componentMinimum, "\(ground), contrast \(contrast.rawValue): \(ring)")
+            }
+        }
+    }
+
     /// `color` as it shows laid over `background` (its own opacity counted).
     private static func layered(_ color: Color, over background: ColorContrast.RGB, _ traits: UITraitCollection) -> ColorContrast.RGB {
         let resolved = UIColor(color).resolvedColor(with: traits)

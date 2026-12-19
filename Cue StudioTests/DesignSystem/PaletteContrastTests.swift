@@ -413,10 +413,7 @@ struct PaletteContrastTests {
     /// A toolbar switch while on (Show, Compare): the accent's square on the bar, its icon on it (its name is `accText` on `bg`).
     @Test func theToolbarsLitSwitchShows() {
         for appearance in Appearance.allCases {
-            #expect(ratio(Palette.acc, on: Palette.bg, in: appearance) >= ColorContrast.componentMinimum, "acc on bg, \(appearance)")
-            // The outline of a video in Takes lit after its star or a reminder (`LandingLight`), on a list row.
-            #expect(ratio(Palette.acc, on: Palette.surface, in: appearance) >= ColorContrast.componentMinimum, "acc on surface, \(appearance)")
-            #expect(ratio(Palette.accInk, on: Palette.acc, in: appearance) >= ColorContrast.componentMinimum, "accInk on acc, \(appearance)")
+            #expect(ratio(Palette.acc, on: Palette.bg, in: appearance) >= ColorContrast.componentMinimum, "acc on bg, \(appearance)")            #expect(ratio(Palette.accInk, on: Palette.acc, in: appearance) >= ColorContrast.componentMinimum, "accInk on acc, \(appearance)")
         }
     }
 

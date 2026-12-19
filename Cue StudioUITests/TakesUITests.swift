@@ -147,7 +147,8 @@ final class TakesUITests: XCTestCase {
         // To pick: its menu opens the pick, and never stars one unseen.
         XCTAssertTrue(row.waitForHittable(timeout: 5))
         row.press(forDuration: 1.2)
-        let pick = app.buttons["Pick a take"]
+        // The video's tag says the same, under the menu.
+        let pick = app.buttons.matching(NSPredicate(format: "label == 'Pick a take' AND NOT identifier BEGINSWITH 'takes.'")).firstMatch
         XCTAssertTrue(pick.exists(within: 5), "a video to pick asks for it in its menu")
         XCTAssertFalse(app.buttons["Mark as best"].exists)
         pick.tap()
